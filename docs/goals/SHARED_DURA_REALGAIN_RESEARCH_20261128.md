@@ -36,7 +36,7 @@ LoRa 实增益原版的历史 Full：六景均值 82.2967%、低城区 62.1167%�
 
 clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的 clean 教师 KL，完成[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 117/200，相对实增益 118/200 改对 4、改错 5，半区 0/-1，区间 -7 至 +5；WiSig 176/259，相对 R17 182/259 改对 11、改错 17，半区 +1/-7，区间 -16 至 +4。WiSig clean 225/259，相对 DURA 227/259 净 -2，达到筛查保持下限；两侧困难场景未通过。
 
-2000 步变体从各数据集合规父模型独立训练，保持 clean 教师与共同 DURA/实增益目标，增加源 U 曝光；[已登记目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanlong-target-pilot-s2026112957-r01/report.md)。两侧真实 checkpoint smoke 通过、目标接力运行，尚无目标评分。
+2000 步变体从各数据集合规父模型独立训练，保持 clean 教师与共同 DURA/实增益目标，增加源 U 曝光；完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanlong-target-pilot-s2026112957-r01/report.md)。LoRa 低城区 114/200，相对实增益 118/200 改对 6、改错 10，半区 -1/-3，区间 -12 至 +3；WiSig 176/259，相对 R17 182/259 改对 13、改错 19，半区 0/-6，区间 -17 至 +5。两侧 clean 保持，困难场景均未通过。
 
 ## 固定低城区源 V 筛查结果
 
