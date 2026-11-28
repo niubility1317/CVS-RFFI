@@ -28,6 +28,9 @@ LORA_RX, LORA_N, LORA_START = 'b200_2', 200, 200
 WISIG_RX, WISIG_N = 0, 2000
 WISIG_RX_LABEL = '1-1'
 SEED = 2026112852
+WISIG_SELECTION_DESCRIPTION = 'RX0 among fixed evenly spaced positions disjoint from prior pilot pools, group only after freeze'
+WISIG_EXPOSURE = ('Selected WiSig positions exclude prior pilot prediction pools, but the WiSig truth file '
+                  'and historical Main test were already exposed; this is development testing, not independent blind acceptance.')
 
 
 def modes_for(dataset):
@@ -144,7 +147,7 @@ def predict(rt, dataset):
     write(folder/'frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset, views=list(VIEWS),
         modes=list(modes_for(dataset)), count=len(selected_ids), receiver=LORA_RX if dataset == 'lora' else WISIG_RX,
         receiver_selection=f'fixed physical indices {LORA_START}..{LORA_START+LORA_N-1}' if dataset == 'lora' else
-                           'RX0 among fixed evenly spaced positions disjoint from prior pilot pools, group only after freeze',
+                           WISIG_SELECTION_DESCRIPTION,
         truth_read=False, target_fit=False, candidate=PARENT))
 
 
@@ -215,7 +218,7 @@ def score_wisig(rt):
         raise ValueError('Insufficient predetermined RX0 target packets')
     score = score_values(ids[mask], {v:x[:, mask] for v, x in values.items()}, labels, WISIG_RX_LABEL, days, 'wisig')
     score['predicted_blind_pool'] = len(ids)
-    score['prior_truth_exposure'] = 'Selected WiSig positions exclude prior pilot prediction pools, but the WiSig truth file and historical Main test were already exposed; this is development testing, not independent blind acceptance.'
+    score['prior_truth_exposure'] = WISIG_EXPOSURE
     write(root/'wisig'/'target-score.json', score)
 
 
@@ -285,7 +288,7 @@ def launch(runtime):
         if result.returncode:
             raise RuntimeError('Independent WiSig target scoring failed')
         write(root/'state.json', dict(status='TARGET_PREDICTIONS_FROZEN_WISIG_SCORED',
-            lora_score='pending independent local truth; new pilot IDs disjoint from prior pilot, historical test and WiSig truth exposed', truth_last=True), exclusive=False)
+            lora_score='pending independent local truth; see preregistered sample exposure', truth_last=True), exclusive=False)
     except Exception as error:
         write(root/'state.json', dict(status='FAILED', error=str(error)), exclusive=False)
         raise
