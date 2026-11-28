@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-multiguard-gain-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前状态：RUNNING；两侧真实 checkpoint smoke 通过，目标表现待独立评分。
+- 当前状态：两侧 1000 步源训练完成并冻结，目标筛查两侧均未通过。
 
 ## 目的与对照
 
@@ -23,9 +23,10 @@ N607 控制器 PID 771966；LoRa PID 772012/GPU 5，WiSig PID 772013/GPU 0。已
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+源训练分别耗时 LoRa 1600.42 秒、WiSig 1030.47 秒；记录的峰值 CUDA 分配分别为 2,130,352,640 和 563,473,408 字节。源 U 曝光分别为 2000 和 16000 包，冻结教师前向读取 12012 和 96096 次；源 U 真 TX、源 V、目标读取均为 0。伪标签接受 1853/2002 与 15450/16016（含一次 smoke 批次）；教师分别为 LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 默认头。训练锚点分别为实增益与 R17，历史上依据已曝光源 V 选定；本轮无源 V 选模。
+
+每侧训练三个 R17 prior 共 2,507,526 参数、action 851,589 参数、共同增益 14,244 参数、实增益分支 11,233 参数；完整 R17 4,665,073 参数。固定 1000 步，独立源数据、权重及输入适配，共用核心方法。目标结果见[筛查报告](../20261129-phase1-shared-multiguard-target-pilot-s2026112957-r01/report.md)，不以源训练完成视为性能达标。完整端到端参数汇总和实测推理延迟待测。
 
 ## 交接
 
-记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+原始父模型与输出均保留；目标筛查未达门槛，后续方案另行固定。
