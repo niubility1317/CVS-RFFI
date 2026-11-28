@@ -152,7 +152,7 @@ def make_eval_gain(dataset, r17):
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
-        train_all_priors=False, prior_cap=.01):
+        train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1.):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -166,7 +166,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
                              {'params': trainable_prior, 'lr': 1e-5}], weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: .1+.9*(1+math.cos(math.pi*step/STEPS))/2)
     started = monotonic()
-    pseudo_counts = torch.zeros(2, dtype=torch.int64, device=DEVICE)
+    pseudo_counts = torch.zeros(3, dtype=torch.int64, device=DEVICE)
 
     def objective(clean, observed, check=False):
         input_scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
@@ -188,11 +188,12 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
                 + .2*wave + 1.5*keep + .5*prior_keep)
         if pseudo_ce_weight:
             from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
-            pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits)
+            pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits, wrong_weight=pseudo_wrong_weight)
             loss = loss + pseudo_ce_weight*pseudo_loss
             with torch.no_grad():
                 pseudo_counts[0] += accepted.sum()
                 pseudo_counts[1] += accepted.numel()
+                pseudo_counts[2] += (accepted & (output_logits.argmax(-1) != clean_logits.argmax(-1))).sum()
         if check:
             anchor = real if ANCHOR_REAL[dataset] else physical
             if initial_anchor_identity:
@@ -246,9 +247,10 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     if native_lora_gain:
         proof['lora_gain_input'] = 'original_packet_amplitude' if dataset == 'lora' else 'normalized_default'
     if pseudo_ce_weight:
-        accepted, exposed = pseudo_counts.cpu().tolist()
+        accepted, exposed, wrong = pseudo_counts.cpu().tolist()
         proof['source_pseudo_labels'] = dict(teacher='clean source-U default head', threshold=.95,
-            weight=pseudo_ce_weight, accepted=accepted, exposures=exposed, includes_one_smoke_batch=True)
+            weight=pseudo_ce_weight, wrong_weight=pseudo_wrong_weight, accepted=accepted, exposures=exposed,
+            accepted_current_output_wrong=wrong, includes_one_smoke_batch=True)
     if train_all_priors:
         proof['trainable_r17_priors'] = len(r17_model.priors if dataset == 'lora' else r17_model.prior)
         proof['trainable_r17_prior_parameters'] = sum(p.numel() for p in trainable_prior)

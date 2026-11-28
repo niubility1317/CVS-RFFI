@@ -22,3 +22,14 @@ def test_empty_confident_set_has_finite_zero_loss_and_gradient():
     assert not accepted.any() and loss.item() == 0
     loss.backward()
     assert torch.isfinite(restored.grad).all() and restored.grad.abs().sum() == 0
+
+
+def test_wrong_restored_prediction_receives_fixed_source_weight():
+    clean = torch.tensor([[8., 0.], [0., 8.], [0., 0.]])
+    restored = torch.tensor([[2., 0.], [2., 0.], [3., 0.]], requires_grad=True)
+    loss, accepted = source_pseudo_ce(clean, restored, wrong_weight=5.)
+    ce = torch.nn.functional.cross_entropy(restored[:2], torch.tensor([0, 1]), reduction='none')
+    torch.testing.assert_close(loss, (ce[0] + 5*ce[1]) / 2)
+    assert accepted.tolist() == [True, True, False]
+    loss.backward()
+    assert restored.grad[2].abs().sum() == 0
