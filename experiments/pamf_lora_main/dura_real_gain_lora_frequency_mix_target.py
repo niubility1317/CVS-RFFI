@@ -141,7 +141,7 @@ def dispatch(runtime):
     root.mkdir(exist_ok=False)
     try:
         available = free_gpus()
-        gpu = next(g for g in (5, 7, 2, 3, 6, 1, 4, 0) if g in available)
+        gpu = next(g for g in (0, 5, 2, 3, 6, 1, 4, 7) if g in available)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
         with (root / 'predict.log').open('x', encoding='utf-8') as log:
             proc = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, 'predict', str(runtime)],
