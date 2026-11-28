@@ -241,21 +241,42 @@ def launch(runtime):
     for name in ('lora', 'wisig'):
         (root/name).mkdir()
     try:
-        gpus = [i for i in free_gpus() if i in rt['allowed_gpus']]
-        if len(gpus) < 2:
-            raise RuntimeError('Two distinct GPUs with 8 GiB free required')
-        jobs = {}
-        for name, gpu in zip(('lora', 'wisig'), gpus[:2], strict=True):
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
-                       OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
-            with (root/f'{name}-worker.log').open('x', encoding='utf-8') as out:
-                jobs[name] = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, 'worker',
-                    str(runtime), name], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
-        write(root/'state.json', dict(status='TARGET_PREDICTING', workers={k: p.pid for k,p in jobs.items()},
-                                     gpus=dict(zip(('lora','wisig'), gpus[:2], strict=True))))
-        failures = {name: proc.wait() for name, proc in jobs.items()}
-        if any(failures.values()):
-            raise RuntimeError(f'Target prediction workers failed: {failures}')
+        source = Path(rt['project'])/'runs'/PARENT
+        pending, jobs, assigned, completed = {'lora', 'wisig'}, {}, {}, []
+        deadline = time.monotonic()+4*3600
+        write(root/'state.json', dict(status='WAIT_SOURCE_FREEZE', pending=sorted(pending)))
+        while pending or jobs:
+            source_state = read(source/'state.json')
+            if source_state['status'] == 'FAILED':
+                raise RuntimeError('Source training failed; no missing row may be predicted')
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Source checkpoint or GPU capacity wait exceeded four hours')
+            available = [i for i in free_gpus() if i in rt['allowed_gpus'] and i not in assigned.values()]
+            for name in sorted(pending):
+                folder = source/name
+                if not available or not all((folder/x).is_file() for x in ('fit.json','gain.pt','prior_last.pt')):
+                    continue
+                gpu = available.pop(0)
+                env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
+                           OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
+                with (root/f'{name}-worker.log').open('x', encoding='utf-8') as out:
+                    jobs[name] = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, 'worker',
+                        str(runtime), name], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
+                assigned[name] = gpu
+                pending.remove(name)
+            for name, proc in list(jobs.items()):
+                code = proc.poll()
+                if code is not None:
+                    if code:
+                        raise RuntimeError(f'Target {name} prediction failed with exit code {code}')
+                    del jobs[name]
+                    del assigned[name]
+                    completed.append(name)
+            write(root/'state.json', dict(status='TARGET_PREDICTING' if jobs else 'WAIT_SOURCE_FREEZE',
+                workers={k:p.pid for k,p in jobs.items()}, gpus=assigned,
+                pending=sorted(pending), completed=completed), exclusive=False)
+            if pending or jobs:
+                time.sleep(5)
         frozen_pair(root)
         write(root/'state.json', dict(status='TARGET_PREDICTIONS_FROZEN', truth_read=False), exclusive=False)
         result = subprocess.run([sys.executable, '-u', '-m', __spec__.name, 'score-wisig', str(runtime)],
@@ -277,7 +298,7 @@ def publish(repo, output, context, ssh_config):
     runs, releases = project/'runs', project/'releases'
     rt.update(run_id=RUN, runner=__spec__.name, code_commit=release_commit(repo),
         release_root=str(releases/f'{RUN}-release'), run_root=str(runs/RUN),
-        lora_frozen_root=str(runs/candidate.PARENT), allowed_gpus=[2, 3],
+        lora_frozen_root=str(runs/candidate.PARENT), allowed_gpus=[4, 6],
         external_releases=[str(runs/PARENT), str(releases/REFERENCE),
                            str(runs/'20261123-phase1-wisig-r69-paired-main-m6-r01')])
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
