@@ -51,6 +51,8 @@ def wisig_target_indices(total):
 
 
 def bind(rt, dataset):
+    if hasattr(candidate, 'bind_target'):
+        return candidate.bind_target(rt, dataset)
     source, ids, original, gain = shared.experts(rt, dataset)
     candidate_gain = shared.experts(rt, dataset)[3] if getattr(candidate, 'TRAIN_REAL', False) else gain
     teacher = source_teacher(rt, dataset)
@@ -279,7 +281,8 @@ def launch(runtime):
             available = [i for i in free_gpus() if i in rt['allowed_gpus'] and i not in assigned.values()]
             for name in sorted(pending):
                 folder = source/name
-                if not available or not all((folder/x).is_file() for x in ('fit.json','gain.pt','prior_last.pt')):
+                required = getattr(candidate, 'TARGET_REQUIRED_FILES', ('fit.json', 'gain.pt', 'prior_last.pt'))
+                if not available or not all((folder/x).is_file() for x in required):
                     continue
                 gpu = available.pop(0)
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
