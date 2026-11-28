@@ -3,13 +3,15 @@
 - run_id：`20261129-phase1-shared-cleanteacher-gain-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前状态：RUNNING；两侧真实 checkpoint 无查询 smoke 通过，目标表现待独立评分。
+- 当前状态：两侧固定 1000 步，目标独立评分完成；两侧低城区筛查均未通过。
 
 ## 目的与对照
 
 在共同实增益、DURA 三先验与信道估计联合训练中加入源 U clean 教师一致性。
 
 N607 控制器 PID 346970；LoRa PID 347021/GPU 5、WiSig PID 347022/GPU 0。已核实 CWD、GPU 显存、两侧 smoke 和日志增长；commit `b12ffb2058fca6216d115bad0d8e0a502ef692f1`，传输 VERIFIED、远端编译 PASS。固定 1000 更新、clean 教师 KL 权重 1.0，原 clean 真实 TX 标签始终隐藏。第 1000 步自动冻结，两侧分开训练。
+
+LoRa/WiSig 实际耗时 1399.67/842.93 秒，峰值显存 2030943232/532880896 字节；共同增益 14244 参数、三个可训练先验 2507526 参数、作用估计器 851589 参数，完整 R17 4665073 参数。冻结教师分别为 W24 E104 和 Tri-SIG-TIME SSL F0；各有 8008/64064 次教师样本前向，高置信伪标签接受 1853/2002、15450/16016（计数各含一次 smoke）。源 U TX、源 V、目标训练读取均为 0。权重位于 N607 `runs/20261129-phase1-shared-cleanteacher-gain-s2026112957-r01/{lora,wisig}/{gain.pt,prior_all.pt,action.pt}`；目标性能见[同包筛查](../20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01/report.md)。
 
 ## 数据、seed与模型来源
 

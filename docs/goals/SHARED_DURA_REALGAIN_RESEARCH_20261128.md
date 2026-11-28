@@ -34,7 +34,7 @@ LoRa 实增益原版的历史 Full：六景均值 82.2967%、低城区 62.1167%�
 
 信道估计联合训练候选将各数据集的 R17 信道作用估计器与三个展开先验、共同实增益 MAP 联合训练，粗恢复冻结。相同训练授权与 1000 步预算后完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-action-target-pilot-s2026112957-r02/report.md)：LoRa 低城区 115/200，相对实增益 118/200 改对 5、改错 8，半区 0/-3，区间 -10 至 +4；WiSig 179/259，相对 R17 182/259 改对 12、改错 15，半区 +2/-5，区间约 -13 至 +7。WiSig clean 222/259，相对 DURA 227/259 改错 5，净 -5，区间 -10 至 -1，超过保持上限；两侧均未通过。r01 控制器因 GPU 容量不足在训练前退出，r02 技术补跑完成。
 
-下一候选在同一结构和源域权限下加入 clean 教师一致性损失，权重 1.0 预先固定，期望减轻 clean 识别退化；[目标筛查已登记](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01/report.md)。两侧真实 checkpoint smoke 通过，训练和目标接力正在运行，尚无目标结果。
+clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的 clean 教师 KL，完成[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 117/200，相对实增益 118/200 改对 4、改错 5，半区 0/-1，区间 -7 至 +5；WiSig 176/259，相对 R17 182/259 改对 11、改错 17，半区 +1/-7，区间 -16 至 +4。WiSig clean 225/259，相对 DURA 227/259 净 -2，达到筛查保持下限；两侧困难场景未通过。
 
 ## 固定低城区源 V 筛查结果
 
