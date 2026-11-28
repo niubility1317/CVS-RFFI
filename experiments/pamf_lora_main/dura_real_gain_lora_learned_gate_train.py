@@ -98,7 +98,7 @@ def fit(rt):
     optimizer=torch.optim.AdamW(gate.parameters(),lr=1e-3,weight_decay=1e-4)
     schedule=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,STEPS,eta_min=1e-5)
     for step in range(1,STEPS+1):
-        index=torch.as_tensor(rng.choice(len(target),BATCH,replace=True),device=DEVICE)
+        index=torch.as_tensor(rng.choice(len(target),BATCH,replace=True),device=DEVICE,dtype=torch.long)
         loss=F.binary_cross_entropy_with_logits(gate(features[index]),target[index])
         optimizer.zero_grad(set_to_none=True);loss.backward()
         if step==1 and (not torch.isfinite(gate.net[-1].weight.grad).all() or not bool(gate.net[-1].weight.grad.norm()>0)):
