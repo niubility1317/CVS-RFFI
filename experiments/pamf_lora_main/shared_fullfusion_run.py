@@ -134,7 +134,7 @@ def bound_prior(reference, physical, *, cap=.01):
     return reference + (limit/rms).clamp(max=1.)*delta
 
 
-def restore(received, r17, gain, model, *, gain_input_scale=None, train_real=False):
+def restore(received, r17, gain, model, *, gain_input_scale=None, train_real=False, return_action=False):
     scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
     y = received / scale
     with torch.set_grad_enabled(train_real and torch.is_grad_enabled()):
@@ -144,7 +144,16 @@ def restore(received, r17, gain, model, *, gain_input_scale=None, train_real=Fal
             original_scale = scale * gain_input_scale
             real = gain(y * original_scale) / original_scale
     physical, action = r17(y)
-    return model(y, real, physical, action) * scale, physical * scale, real * scale
+    result = (model(y, real, physical, action) * scale, physical * scale, real * scale)
+    return (*result, action) if return_action else result
+
+
+def paired_action_consistency(action, clean, observed):
+    """Source-only observation consistency in the action estimator's input scale."""
+    if clean.shape != observed.shape or not clean.is_complex() or not observed.is_complex():
+        raise ValueError('Matching complex source clean/observed packets required')
+    scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
+    return (action(clean / scale) - observed / scale).abs().square().mean()
 
 
 def make_eval_gain(dataset, r17):
@@ -159,7 +168,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
         train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
-        clean_teacher_weight=0., train_real=False):
+        clean_teacher_weight=0., train_real=False, action_pair_weight=0.):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     frozen_gain = shared.experts(rt, dataset)[3] if train_real else None
     teacher = source_teacher(rt, dataset)
@@ -186,7 +195,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         input_scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         clean, observed = clean/input_scale, observed/input_scale
         gain_scale = input_scale if native_lora_gain and dataset == 'lora' else None
-        output, physical, real = restore(observed, r17, gain, model, gain_input_scale=gain_scale, train_real=train_real)
+        output, physical, real, action = restore(observed, r17, gain, model, gain_input_scale=gain_scale,
+                                                  train_real=train_real, return_action=True)
         preserved, physical_clean, real_clean = restore(clean, r17, gain, model, gain_input_scale=gain_scale, train_real=train_real)
         clean_scale = clean.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         with torch.no_grad():
@@ -208,6 +218,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             loss = loss + clean_teacher_weight * teacher_kl(clean_logits, teacher(preserved))
         if train_real:
             loss = loss + .2 * teacher_kl(clean_logits, teacher(real))
+        if action_pair_weight:
+            loss = loss + action_pair_weight * paired_action_consistency(action, clean, observed)
         if pseudo_ce_weight:
             from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
             pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits, wrong_weight=pseudo_wrong_weight)
@@ -290,6 +302,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     if train_real:
         proof['trainable_real_gain_parameters'] = sum(p.numel() for p in gain.spectral_module.parameters())
         proof['real_gain_teacher_kl_weight'] = .2
+    if action_pair_weight:
+        proof['source_paired_action_consistency_weight'] = action_pair_weight
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
