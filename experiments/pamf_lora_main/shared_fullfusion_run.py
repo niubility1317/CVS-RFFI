@@ -142,7 +142,8 @@ def make_eval_gain(dataset, r17):
     return lambda width: EvalGain(width, anchor_real=ANCHOR_REAL[dataset], correction_cap=.05)
 
 
-def fit(rt, dataset):
+def fit(rt, dataset, *, initial_anchor_identity=True,
+        solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -173,7 +174,8 @@ def fit(rt, dataset):
                 + .2*wave + 1.5*keep + .5*prior_keep)
         if check:
             anchor = real if ANCHOR_REAL[dataset] else physical
-            torch.testing.assert_close(output, anchor, rtol=0, atol=0)
+            if initial_anchor_identity:
+                torch.testing.assert_close(output, anchor, rtol=0, atol=0)
             grads = torch.autograd.grad(loss, (model.net[-1].weight, model.phase_net[-1].weight, last.out.weight), retain_graph=True)
             if any(not torch.isfinite(g).all() or not bool(g.norm() > 0) for g in grads):
                 raise ValueError('Both gain and last prior need finite nonzero gradients')
@@ -204,13 +206,16 @@ def fit(rt, dataset):
         F_reads=3*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
-        anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17', correction_rms_fraction_cap=.05,
+        anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
+        correction_rms_fraction_cap=.05 if final_correction_capped else None,
         anchor_selection='previously exposed source V low-urban strongest of real-gain and R17',
-        prior_parent=LORA_ACTION if dataset == 'lora' else WISIG_PARENT, prior_rms_fraction_cap=.01, spectrum='full_native_packet_fft', projected_solver='two_cg_steps_fused_minus_anchor', phase_tracking='bounded_packet_local_relative_adjacent_iq',
+        prior_parent=LORA_ACTION if dataset == 'lora' else WISIG_PARENT, prior_rms_fraction_cap=.01, spectrum='full_native_packet_fft', projected_solver=solver_description, phase_tracking='bounded_packet_local_relative_adjacent_iq',
         gain_parameters=sum(p.numel() for p in model.parameters()),
         last_prior_parameters=sum(p.numel() for p in last.parameters()),
         total_r17_parameters=sum(p.numel() for p in r17_model.parameters()),
         seconds=monotonic()-started, peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    if not final_correction_capped:
+        proof['pre_solve_prior_rms_fraction_cap'] = .05
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
