@@ -50,7 +50,7 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 四路逐包置信度候选从 R17、原实增益、输入和共同恢复四种当前包 IQ 中选最高冻结默认头置信度，再对所选 IQ 识别；推理额外四次 F 前向及多路恢复成本。各侧独立源训练，[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-multiguard-target-pilot-s2026112957-r01/report.md)两侧均未通过：LoRa 低城区 92/200，相对实增益 118/200 改对 16、改错 42，半区 -12/-14，配对区间 -40 至 -12 包；WiSig 184/259，相对 R17 182/259 改对 8、改错 6，半区 +6/-4，区间 -5 至约 +9 包，clean 相对 DURA 净 -4 超出容忍。原 DURA v1 的 LoRa 同契约权重仍不可用，LoRa R69 为独立源训练适配。
 
-下一候选在合法源 U 模拟配对上，用 clean 冻结教师伪标签学习输入、R17、实增益与相位对齐融合四路的识别可靠度，推理对当前包四路选择实际 IQ 再经同一冻结默认头识别。两侧共用结构、分别训练权重；[源训练](../../automation_reports/CV-SincNet/20261129-phase1-shared-calibrated-gain-s2026112957-r01/report.md)和[已曝光目标筛查接力](../../automation_reports/CV-SincNet/20261129-phase1-shared-calibrated-target-pilot-s2026112957-r01/report.md)已启动，真实权重检查通过，结果待评分。
+源教师校准候选在合法源 U 模拟配对上，用 clean 冻结教师伪标签学习输入、R17、实增益与相位对齐融合四路的识别可靠度，推理对当前包四路选择实际 IQ 再经同一冻结默认头识别。两侧共用结构、分别训练权重；[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-calibrated-target-pilot-s2026112957-r01/report.md)两侧均未晋级：LoRa 低城区 118/200，相对实增益改对 6、改错 6，半区 0/0，区间约 -7 至 +6 包；WiSig 182/259，相对 R17 改对 2、改错 2，半区 +1/-1，区间 -4 至 +4 包。LoRa clean 保持，WiSig clean 相对 DURA 净 -2 达容忍下限。
 
 ## 固定低城区源 V 筛查结果
 

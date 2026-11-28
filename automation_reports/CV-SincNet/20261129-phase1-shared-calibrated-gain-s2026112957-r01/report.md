@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-calibrated-gain-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：两侧源训练和目标筛查完成，候选未通过。
 
 ## 目的与对照
 
@@ -18,16 +18,17 @@
 
 ## 执行与存储
 
-N607 归档传输 VERIFIED、远端编译 PASS；控制器 PID 830552，LoRa worker 830580/GPU 7，WiSig worker 830581/GPU 0，实际 CWD、命令与 GPU 进程已核验。两侧源 U 真实 checkpoint smoke 通过，日志增长；训练中，结果待目标评分。
+N607 归档传输 VERIFIED、远端编译 PASS；控制器 PID 830552，LoRa worker 830580/GPU 7，WiSig worker 830581/GPU 0，实际 CWD、命令与 GPU 进程已核验。两侧源 U 真实 checkpoint smoke 通过、训练完成。
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+源 U 训练均完成 1000 步并冻结，目标筛查两侧均未通过，具体结果见[筛查报告](../20261129-phase1-shared-calibrated-target-pilot-s2026112957-r01/report.md)。LoRa/WiSig 教师分别为 W24 E104 与 Tri-SIG-TIME SSL F0 默认头；训练曝光 2000/16000 包，阈值 0.95 伪标签接受 1851/15434 次，另含 16 包真实权重 smoke；教师样本前向 10080/80080 次。无 U 真 TX、源 V 或目标训练读取。
+
+可靠度网络各 321 参数，冻结 R17、实增益专家及识别器成本另计；源训练耗时 571.20/209.34 秒，峰值 CUDA 分配 297,218,560/57,982,976 字节。LoRa 模型与输入为独立 8192 点契约，WiSig 为各自 256 点契约；仅结构相同、权重和教师分别训练或加载。终端固定权重在远端各自 `runs/20261129-phase1-shared-calibrated-gain-s2026112957-r01/{lora,wisig}/gain.pt`，来源及终端冻结记录见同目录 `fit.json`。
 
 ## 交接
 
-记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+固定版本及目标负结果保留；不可依据本轮源训练损失宣称识别达标。
