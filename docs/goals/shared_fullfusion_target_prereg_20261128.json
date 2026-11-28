@@ -46,7 +46,7 @@
     "20261128-phase1-shared-fullfusion-gain-s2026112957-r01"
   ],
   "code": {
-    "commit": "7c7828e4dbe98c234ad94eae21822854f02fa2f9",
+    "commit": "46f42e66c57c46709adc7a8354af93543d96bfc8",
     "checkout": "E:/codex/home/worktrees/wisig-r69-screen-audit/CVS-RFFI-repo",
     "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
     "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261128-phase1-shared-fullfusion-target-pilot-s2026112957-r01-release"
@@ -109,7 +109,7 @@
   "execution": {
     "host": "N607",
     "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
-    "gpu_policy": "N607 GPU 2 and 3, each >=8192 MiB free, one worker per card; preserve all other owners.",
+    "gpu_policy": "N607 GPU 4/6, each >=8192 MiB free; launch each target row promptly after its own 1000-step source checkpoint freeze; keep source workers on GPU 2/3 and other owners untouched.",
     "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261128-phase1-shared-fullfusion-target-pilot-s2026112957-r01",
     "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261128-phase1-shared-fullfusion-target-pilot-s2026112957-r01",
     "local_artifact_root": "E:/type10-7/local_artifacts/20261128-phase1-shared-fullfusion-target-pilot-s2026112957-r01",
@@ -220,6 +220,7 @@
     }
   ],
   "notes": [
+    "Automatic row relay: each independently source-frozen terminal checkpoint starts its target prediction as soon as a separate preregistered GPU has capacity; both datasets and both views must finish before any truth scorer. If source training fails, stop dependent target launch and preserve outputs.",
     "User requires actual target test for performance; source V is only reference. Target run waits for both per-dataset 1000-step source weights and strict frozen checkpoint validation, with no target-dependent model selection.",
     "LoRa fixed b200_2 indices 200..399, native Full 8192 samples, channel generated with actual physical index; WiSig fixed 2000 positions selected uniformly over remaining 126000 cross_rx indices after excluding previous pilot pools. Predeclared RX0/1-1 subset scored. Both datasets five readouts and two views freeze before current-run truth scoring.",
     "Current pilot physical IDs are disjoint from prior task target pilots. Existing historical LoRa Full and WiSig Main tests and earlier failure opening WiSig truth are disclosed; this is development testing, not independent blind final acceptance.",
