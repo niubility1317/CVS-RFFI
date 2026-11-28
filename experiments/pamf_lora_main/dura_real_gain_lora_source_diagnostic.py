@@ -44,11 +44,14 @@ def diagnose(rt):
     packets, receivers, ids, _ = joint.source_role(source,contract,'U_s')
     with np.load(parent_root/'train-source-ids.npz',allow_pickle=False) as train:
         used=train['ids'].copy()
+    ancestor_root=project/'runs/20261128-phase1-lora-r07-packet2d-s2026113057-r01'
+    with np.load(ancestor_root/'train-source-ids.npz',allow_pickle=False) as train:
+        used=np.concatenate((used,train['ids'].copy()))
     rng=np.random.default_rng(SEED)
     selected=np.sort(np.concatenate([rng.choice(np.flatnonzero((receivers==rx)&~np.isin(ids,used)),20,replace=False)
                                      for rx in joint.SOURCE]))
     if len(np.unique(ids[selected])) != 100:
-        raise ValueError('Expected 100 distinct held-out source U IDs')
+        raise ValueError('Expected 100 distinct source U IDs outside two direct fusion training pools')
     np.savez(root/'source-panel.npz',ids=ids[selected],receivers=receivers[selected])
     clean=np.stack([normalize_input(value)[0] for value in packets[selected]]).astype(np.complex64)
     def generate(i):
@@ -92,7 +95,9 @@ def diagnose(rt):
     for _ in range(20):
         torch.cuda.synchronize();start=perf_counter();p,z=restore(raw);logits(z);torch.cuda.synchronize()
         times.append((perf_counter()-start)*1000)
-    write(root/'diagnostic.json',dict(status='SOURCE_DIAGNOSTIC_COMPLETE',source_U_count=100,training_overlap=0,
+    write(root/'diagnostic.json',dict(status='SOURCE_DIAGNOSTIC_COMPLETE',source_U_count=100,
+        overlap_with_s3273_and_s3057_training=0,
+        inherited_exposure='Frozen E104 and real-gain ancestors may have trained on these source U packets',
         F_access='frozen E104 for source-only diagnostic',TX_truth_reads=0,V_reads=0,target_reads=0,
         results=results,batch1_G_plus_F_ms=dict(median=float(np.median(times)),p90=float(np.quantile(times,.9)),
         includes='packet normalization, baseline gain, R07/2D gain, aperture transfer and frozen reader; warmup 3, repeats 20'),
