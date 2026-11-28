@@ -296,7 +296,7 @@ def score(rt):
     pairs = {name: paired(hard[-1], hard[i], labels, permutation, 2) for i, name in enumerate(MODES[:-1])}
     clean_net = {name: int(((clean[-1] == labels).astype(np.int16) - (clean[i] == labels).astype(np.int16)).sum())
                  for i, name in enumerate(MODES[:-1])}
-    primary = ('wisig_r17', 'dura_v1', 'real_gain')
+    primary = ('direct', 'wisig_r17', 'dura_v1', 'real_gain')
     promote = all(pairs[name]['passes'] for name in primary) and min(clean_net[name] for name in primary) >= -2
     write(root / 'screen-score.json', dict(status='TARGET_SCREEN_SCORED', truth_last=True, count=len(ids),
           modes=list(MODES), correct={v: (x == labels).sum(1).tolist() for v, x in predictions.items()},
