@@ -41,10 +41,28 @@ def pairwise_loss(scores, targets, accepted):
     return (F.softplus(-margins) * mask).sum() / mask.sum().clamp_min(1)
 
 
+def physical_features(signals):
+    if len(signals) != 4 or any(x.shape != signals[0].shape or not x.is_complex() for x in signals):
+        raise ValueError('Four matching current-packet complex signals required')
+    z = signals[0]
+    power = z.abs().square().mean(-1).clamp_min(1e-12)
+    spectrum = torch.fft.fft(z, norm='ortho').abs() / power.sqrt()[:, None]
+    rows = []
+    for value in signals:
+        other_power = value.abs().square().mean(-1).clamp_min(1e-12)
+        ratio = (other_power / power).log()
+        distortion = ((value-z).abs().square().mean(-1)/power).log1p()
+        coherence = (value.conj()*z).mean(-1).abs() / (other_power*power).sqrt()
+        other_spectrum = torch.fft.fft(value, norm='ortho').abs() / other_power.sqrt()[:, None]
+        spectral_difference = (other_spectrum-spectrum).abs().mean(-1)
+        rows.append(torch.stack((ratio, distortion, coherence, spectral_difference), -1))
+    return torch.stack(rows, 1)
+
+
 class Reliability(nn.Module):
-    def __init__(self):
+    def __init__(self, input_features=8):
         super().__init__()
-        self.net = nn.Sequential(nn.Linear(8, 32), nn.SiLU(), nn.Linear(32, 1))
+        self.net = nn.Sequential(nn.Linear(input_features, 32), nn.SiLU(), nn.Linear(32, 1))
 
     def forward(self, x):
         return self.net(x).squeeze(-1)

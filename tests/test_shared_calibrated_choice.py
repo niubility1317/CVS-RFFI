@@ -66,3 +66,26 @@ def test_pairwise_loss_excludes_unaccepted_teacher_pseudolabels():
     loss = pairwise_loss(scores, torch.tensor([[True, False, True, False]]), torch.tensor([False]))
     loss.backward()
     assert torch.equal(scores.grad, torch.zeros_like(scores))
+
+
+def test_physical_features_describe_each_current_packet_branch():
+    from experiments.pamf_lora_main.shared_calibrated_choice import physical_features
+    received = torch.tensor([[1+0j, 1+0j], [2+0j, 2+0j]])
+    signals = (received, received * 2, received * 1j, received * .5)
+    x = physical_features(signals)
+    assert x.shape == (2, 4, 4)
+    assert torch.isfinite(x).all()
+    torch.testing.assert_close(x[0], x[1])
+    torch.testing.assert_close(x[:, 0, 0], torch.zeros(2))
+    assert (x[:, 1, 0] > 0).all()
+
+
+def test_physicalrank_target_uses_its_own_candidate():
+    from experiments.pamf_lora_main import shared_physicalrank_run as candidate
+    from experiments.pamf_lora_main import shared_physicalrank_target as target
+    from experiments.pamf_lora_main import shared_fullfusion_target as base
+    before = base.candidate
+    with target.target_scope():
+        assert base.candidate is candidate
+        assert base.PARENT == candidate.RUN
+    assert base.candidate is before

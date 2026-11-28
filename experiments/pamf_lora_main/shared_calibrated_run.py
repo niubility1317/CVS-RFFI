@@ -13,7 +13,7 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, L
 from experiments.pamf_lora_main.shared_dura_realgain_run import REFERENCE, dispatch
 from experiments.pamf_lora_main import shared_twoprior_run as shared
 from experiments.pamf_lora_main.shared_practical_urban_run import practical_pool, source_teacher
-from experiments.pamf_lora_main.shared_calibrated_choice import Reliability, choices, choose, features, pseudo_targets, pairwise_loss
+from experiments.pamf_lora_main.shared_calibrated_choice import Reliability, choices, choose, features, pseudo_targets, pairwise_loss, physical_features
 
 RUN = '20261129-phase1-shared-calibrated-gain-s2026112957-r01'
 PARENT = '20261128-phase1-dura-realgain-crossdata-s2026112845-r02'
@@ -30,12 +30,12 @@ def branches(z, r17, gain, dataset):
     return choices(z, physical, real)
 
 
-def fit(rt, dataset, *, pairwise=False):
+def fit(rt, dataset, *, pairwise=False, physical=False):
     source, ids, r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
-    model = Reliability().to(DEVICE).train()
+    model = Reliability(12 if physical else 8).to(DEVICE).train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3e-5)
     started = monotonic()
@@ -49,6 +49,8 @@ def fit(rt, dataset, *, pairwise=False):
             logits = torch.stack([teacher(value) for value in values], 1)
             targets, accepted = pseudo_targets(clean_logits, logits)
             x = features(logits)
+            if physical:
+                x = torch.cat((x, physical_features(values)), -1)
         scores = model(x)
         calibration = (F.binary_cross_entropy_with_logits(scores, targets.float(), reduction='none') * accepted[:, None]).sum() / (4 * accepted.sum()).clamp_min(1)
         loss = pairwise_loss(scores, targets, accepted) + .1 * calibration if pairwise else calibration
@@ -83,6 +85,7 @@ def fit(rt, dataset, *, pairwise=False):
                  teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
                  parameters=sum(p.numel() for p in model.parameters()), seconds=monotonic()-started,
                  objective='pairwise_correct_vs_wrong_plus_0.1_calibration' if pairwise else 'per_branch_calibration',
+                 physical_features=physical,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated(), branch_order=['input','r17','real_gain','aligned_half_fusion'])
     folder = Path(rt['run_root']) / dataset
     with (folder/'gain.pt').open('xb') as out:
@@ -102,7 +105,8 @@ def bind_target(rt, dataset):
             (proof['dataset'], proof['seed'], proof['updates']) != (dataset, SEED, STEPS) or
             any(proof[k] for k in ('TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Expected the preregistered source-only frozen reliability model')
-    model = Reliability().to(DEVICE).eval().requires_grad_(False)
+    physical = bool(proof.get('physical_features', False))
+    model = Reliability(12 if physical else 8).to(DEVICE).eval().requires_grad_(False)
     model.load_state_dict(frozen['weights'], strict=True)
     if dataset == 'lora':
         from experiments.pamf_lora_main.lora_r69_w24_source_control import boot, restore_packets
@@ -125,7 +129,10 @@ def bind_target(rt, dataset):
         z = as_complex(raw)
         values = branches(z, r17, gain, dataset)
         logits = torch.stack([teacher(value) for value in values], 1)
-        selected = choose(values, model(features(logits)))
+        x = features(logits)
+        if physical:
+            x = torch.cat((x, physical_features(values)), -1)
+        selected = choose(values, model(x))
         signals = (z, values[1], values[2], dura(z), selected)
         output = [np.asarray(teacher(value).argmax(1).detach().cpu().tolist(), dtype=np.int16) for value in signals]
         if any(row.shape != (len(z),) for row in output):
