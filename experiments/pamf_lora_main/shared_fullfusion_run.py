@@ -156,6 +156,23 @@ def paired_action_consistency(action, clean, observed):
     return (action(clean / scale) - observed / scale).abs().square().mean()
 
 
+def source_anchor_margin(clean_logits, anchor_logits, output_logits, *, confidence=.95, margin=.1):
+    """Keep/improve the clean teacher's pseudo-class margin relative to the frozen expert."""
+    if clean_logits.ndim != 2 or clean_logits.shape != anchor_logits.shape or clean_logits.shape != output_logits.shape:
+        raise ValueError('Matching source teacher logits required')
+    if not all(torch.isfinite(z).all() for z in (clean_logits, anchor_logits, output_logits)):
+        raise ValueError('Finite source teacher logits required')
+    with torch.no_grad():
+        probabilities = clean_logits.softmax(-1)
+        accepted = probabilities.max(-1).values >= confidence
+        labels = probabilities.argmax(-1)
+        mask = torch.nn.functional.one_hot(labels, clean_logits.shape[-1]).bool()
+        anchor_margin = anchor_logits.gather(1, labels[:, None]).squeeze(1) - anchor_logits.masked_fill(mask, -torch.inf).max(-1).values
+    output_margin = output_logits.gather(1, labels[:, None]).squeeze(1) - output_logits.masked_fill(mask, -torch.inf).max(-1).values
+    penalty = torch.relu(anchor_margin + margin - output_margin)
+    return (penalty * accepted).sum() / accepted.sum().clamp_min(1)
+
+
 def make_eval_gain(dataset, r17):
     class EvalGain(SharedPhysicalSolveGain):
         def forward(self, received, real_gain, physical, action):
@@ -168,7 +185,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
         train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
-        clean_teacher_weight=0., train_real=False, action_pair_weight=0., second_source_view=False):
+        clean_teacher_weight=0., train_real=False, action_pair_weight=0., second_source_view=False,
+        anchor_margin_weight=0.):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     frozen_gain = shared.experts(rt, dataset)[3] if train_real else None
     teacher = source_teacher(rt, dataset)
@@ -221,6 +239,16 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             loss = loss + .2 * teacher_kl(clean_logits, teacher(real))
         if action_pair_weight:
             loss = loss + action_pair_weight * paired_action_consistency(action, clean, observed)
+        if anchor_margin_weight:
+            with torch.no_grad():
+                if ANCHOR_REAL[dataset]:
+                    if frozen_gain is None:
+                        raise ValueError('Frozen real-gain expert required for margin reference')
+                    anchor = frozen_gain(observed * gain_scale) / gain_scale if gain_scale is not None else frozen_gain(observed)
+                else:
+                    anchor, _ = frozen_r17(observed)
+                anchor_logits = teacher(anchor)
+            loss = loss + anchor_margin_weight * source_anchor_margin(clean_logits, anchor_logits, output_logits)
         if pseudo_ce_weight:
             from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
             pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits, wrong_weight=pseudo_wrong_weight)
@@ -280,7 +308,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, updates=STEPS,
         batch=BATCH[dataset], U_pool=len(ids), simulation_pool=4096, simulation_scenes=counts,
         simulation_seed=SEED+61, U_exposures=STEPS*BATCH[dataset],
-        F_reads=(1+int(second_source_view))*(3+int(bool(clean_teacher_weight))+int(train_real))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
+        F_reads=(1+int(second_source_view))*(3+int(bool(clean_teacher_weight))+int(train_real)+int(bool(anchor_margin_weight)))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
         anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
@@ -317,6 +345,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         proof['source_views_per_sample'] = 2
         proof['source_view_exposures'] = 2*STEPS*BATCH[dataset]
         proof['second_source_view_seed'] = SEED + 71
+    if anchor_margin_weight:
+        proof['source_frozen_anchor_margin'] = dict(weight=anchor_margin_weight, margin=.1, confidence=.95)
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
