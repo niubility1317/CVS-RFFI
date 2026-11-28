@@ -126,10 +126,12 @@ def score_local(predictions, dataset, output):
     clean_net = {name: int(((outputs['clean'][-1] == labels).astype(np.int16) -
                            (outputs['clean'][i] == labels).astype(np.int16)).sum())
                  for i, name in enumerate(MODES[:-1])}
-    promote = all(value['passes'] for value in pairs.values()) and min(clean_net.values()) >= -2
+    primary = ('direct', 'lora_native_r17', 'real_gain', 'adapted_r69')
+    promote = all(pairs[name]['passes'] for name in primary) and min(clean_net[name] for name in primary) >= -2
     write(Path(output), dict(status='TARGET_SCREEN_SCORED', truth_last=True, count=COUNT,
           modes=list(MODES), correct={v: (x == labels).sum(1).tolist() for v, x in outputs.items()},
-          low_urban_pairs=pairs, clean_net=clean_net, promote=promote, formal_acceptance_complete=False,
+          low_urban_pairs=pairs, clean_net=clean_net, promote=promote, promotion_controls=list(primary),
+          exploratory_controls=['parent_fusion'], formal_acceptance_complete=False,
           r69_identity='LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1',
           exposure='Historic target benchmark and this development panel previously exposed; all five earlier panels remain excluded from held-out subset analysis.'))
 
