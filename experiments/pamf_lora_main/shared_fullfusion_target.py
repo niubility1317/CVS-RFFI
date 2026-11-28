@@ -142,8 +142,8 @@ def predict(rt, dataset):
         np.savez(stream, ids=selected_ids, **values)
     write(folder/'frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset, views=list(VIEWS),
         modes=list(modes_for(dataset)), count=len(selected_ids), receiver=LORA_RX if dataset == 'lora' else WISIG_RX,
-        receiver_selection='fixed blind indices 200..399' if dataset == 'lora' else
-                           'RX0 among fixed 2000 evenly spaced positions disjoint from prior pilot pools, group only after freeze',
+        receiver_selection=f'fixed physical indices {LORA_START}..{LORA_START+LORA_N-1}' if dataset == 'lora' else
+                           'RX0 among fixed evenly spaced positions disjoint from prior pilot pools, group only after freeze',
         truth_read=False, target_fit=False, candidate=PARENT))
 
 
