@@ -158,7 +158,8 @@ def make_eval_gain(dataset, r17):
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
-        train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False):
+        train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
+        clean_teacher_weight=0.):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -193,6 +194,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         output_logits = teacher(output)
         loss = (teacher_kl(clean_logits, output_logits) + .2*teacher_kl(clean_logits, teacher(physical))
                 + .2*wave + 1.5*keep + .5*prior_keep)
+        if clean_teacher_weight:
+            loss = loss + clean_teacher_weight * teacher_kl(clean_logits, teacher(preserved))
         if pseudo_ce_weight:
             from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
             pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits, wrong_weight=pseudo_wrong_weight)
@@ -241,7 +244,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, updates=STEPS,
         batch=BATCH[dataset], U_pool=len(ids), simulation_pool=4096, simulation_scenes=counts,
         simulation_seed=SEED+61, U_exposures=STEPS*BATCH[dataset],
-        F_reads=3*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
+        F_reads=(3+int(bool(clean_teacher_weight)))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
         anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
@@ -267,6 +270,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     if train_action:
         estimator = r17_model.estimator if dataset == 'lora' else r17_model.frozen.estimator
         proof['trainable_action_parameters'] = sum(p.numel() for p in estimator.parameters())
+    if clean_teacher_weight:
+        proof['clean_teacher_kl_weight'] = clean_teacher_weight
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
