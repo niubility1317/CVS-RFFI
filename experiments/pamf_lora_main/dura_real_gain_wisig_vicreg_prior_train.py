@@ -104,6 +104,14 @@ def fit(rt):
         if step==1 or step%50==0:print('WISIG_VICREG_ENCODER_FIT',step,float(encoder_loss.detach()),float(encoder_norm),flush=True)
     encoder_seconds=monotonic()-encoder_start
     encoder.eval().requires_grad_(False)
+    diagnostic_indices=np.concatenate([pools[rx][:min(40,len(pools[rx]))] for rx in receiver_ids])
+    with torch.no_grad():
+        diagnostic_iq=as_complex(source[diagnostic_indices])
+        diagnostic_z=encoder(diagnostic_iq/packet_scale(diagnostic_iq))
+        diagnostic_std=diagnostic_z.std(0,unbiased=False)
+        diagnostic_mean_std=float(diagnostic_std.mean())
+        diagnostic_min_std=float(diagnostic_std.min())
+        diagnostic_max_std=float(diagnostic_std.max())
     optimizer = torch.optim.AdamW([{'params':gain.parameters(),'lr':1e-4},{'params':candidate.frozen.estimator.parameters(),'lr':1e-5},{'params':candidate.prior.parameters(),'lr':1e-5}],weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,STEPS,eta_min=1e-6)
     started = monotonic()
@@ -161,7 +169,7 @@ def fit(rt):
         F_reads=0,TX_reads=0,V_reads=0,target_reads=0,initialization='new seeded global frequency mix',
         physical_restorers='DURA v1 initialized R07 estimator and two-stage priors updated; frozen R02, real gain and CG; R17 conditioning',source_receiver_batch='4 U packets per source RX',R02_trainable=False,
         R07_trainable=True,R17_priors_trainable=True,prior_parameters=sum(x.numel() for x in candidate.prior.parameters()),parameters=sum(x.numel() for x in gain.parameters()), action_parameters=sum(x.numel() for x in candidate.frozen.estimator.parameters()),
-        source_carrier_hz=2450000000,source_view_route='residual/post_sync/noEQ',moment_loss_weight=.2,packet_regret_weight=2.,moment_regret_weight=.2,reference_path='fixed DURA same eager prior/CG and unit gain',encoder_updates=STEPS,encoder_parameters=sum(x.numel() for x in encoder.parameters()),encoder_seconds=encoder_seconds,encoder_loss='noncontrastive alignment variance covariance',embedding_weight=.2,
+        source_carrier_hz=2450000000,source_view_route='residual/post_sync/noEQ',moment_loss_weight=.2,packet_regret_weight=2.,moment_regret_weight=.2,reference_path='fixed DURA same eager prior/CG and unit gain',encoder_updates=STEPS,encoder_parameters=sum(x.numel() for x in encoder.parameters()),encoder_seconds=encoder_seconds,encoder_loss='noncontrastive alignment variance covariance',embedding_weight=.2,encoder_diagnostic_source_count=len(diagnostic_indices),encoder_diagnostic_mean_std=diagnostic_mean_std,encoder_diagnostic_min_std=diagnostic_min_std,encoder_diagnostic_max_std=diagnostic_max_std,
         preparation_seconds=preparation_seconds,seconds=monotonic()-started,peak_cuda_bytes=torch.cuda.max_memory_allocated())
     root=Path(rt['run_root'])
     with (root/'gain.pt').open('xb') as stream:
