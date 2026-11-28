@@ -96,10 +96,10 @@ def fit(rt):
         contrast = sum(pair_contrastive(out, target) for out, target in zip(outputs, clean, strict=True))/2
         moments = sum((packet_moments(out)-packet_moments(target)).square().mean()
                       for out,target in zip(outputs,clean,strict=True))/2
-        regret = sum((((out-target).abs().square().mean(-1) - (reference-target).abs().square().mean(-1)).clamp_min(0)).mean()
+        regret = sum((((out-target).abs().square().mean(-1) - (reference-target).abs().square().mean(-1)).relu()).mean()
                      for out,target,reference in zip(outputs,clean,d,strict=True))/2
         moment_regret = sum((((packet_moments(out)-packet_moments(target)).square().mean(-1) -
-                              (packet_moments(reference)-packet_moments(target)).square().mean(-1)).clamp_min(0)).mean()
+                              (packet_moments(reference)-packet_moments(target)).square().mean(-1)).relu()).mean()
                             for out,target,reference in zip(outputs,clean,d,strict=True))/2
         loss = wave + .5*aligned + 2.*keep + .01*smooth + .1*contrast + .2*moments + 2.*regret + .2*moment_regret
         optimizer.zero_grad(set_to_none=True)
