@@ -78,7 +78,9 @@ def fit(rt):
     indices = np.intersect1d(allowed, np.flatnonzero((scenes[0]==5)&(scenes[1]==5)&(quantile[0]>=.15)&(quantile[1]>=.15)))
     if len(indices) < BATCH:
         raise ValueError('Insufficient lawful source U paired observations')
+    preparation_started = monotonic()
     views = source_residual_views(project, source, indices)
+    preparation_seconds = monotonic() - preparation_started
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
     optimizer = torch.optim.AdamW([{'params':model.frozen.estimator.parameters(),'lr':5e-6},
@@ -125,7 +127,8 @@ def fit(rt):
     result=dict(status='SOURCE_FROZEN',dataset='wisig',seed=SEED,updates=STEPS,batch=BATCH,
         U_exposures=STEPS*BATCH,U_pool=len(indices),source_views_per_exposure=2,
         F_reads=0,TX_reads=0,V_reads=0,target_reads=0,parent=PARENT,
-        source_channel='2450 MHz 25 MHz residual post-sync no EQ',R02_trainable=False,
+        source_channel='2450 MHz 25 MHz residual post-sync no EQ',
+        channel_preparation_seconds=preparation_seconds,R02_trainable=False,
         R07_trainable=True,R17_priors_trainable=False,parameters=sum(x.numel() for x in gain.parameters()),
         seconds=monotonic()-started,peak_cuda_bytes=torch.cuda.max_memory_allocated())
     root=Path(rt['run_root'])
