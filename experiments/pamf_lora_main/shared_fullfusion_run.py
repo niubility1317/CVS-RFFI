@@ -168,12 +168,13 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
         train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
-        clean_teacher_weight=0., train_real=False, action_pair_weight=0.):
+        clean_teacher_weight=0., train_real=False, action_pair_weight=0., second_source_view=False):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     frozen_gain = shared.experts(rt, dataset)[3] if train_real else None
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
+    view_rng = torch.Generator(device=DEVICE).manual_seed(SEED + 71) if second_source_view else None
     r17_model, last, r17 = load_trainable_r17(Path(rt['project']), dataset,
                                                train_all_priors=train_all_priors, prior_cap=prior_cap,
                                                train_action=train_action)
@@ -249,15 +250,23 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
                 raise ValueError('Both gain and last prior need finite nonzero gradients')
         return loss
 
+    def batch_objective(clean, observed, check=False):
+        first = objective(clean, observed, check=check)
+        if not second_source_view:
+            return first
+        from experiments.pamf_lora_main.w24_native_dura import source_pair
+        another_clean, another_observed, _, _ = source_pair(clean, view_rng)
+        return .5 * (first + objective(another_clean, another_observed))
+
     def smoke(clean, observed):
         n = min(BATCH[dataset], len(clean))
-        objective(as_complex(clean[:n]), as_complex(observed[:n]), check=True)
+        batch_objective(as_complex(clean[:n]), as_complex(observed[:n]), check=True)
         print('SHARED_FULLFUSION_REAL_CHECKPOINT_SMOKE', dataset, n, 'PASS', flush=True)
 
     clean_pool, observed_pool, counts = practical_pool(source, ids, dataset, smoke)
     for step in range(1, STEPS+1):
         chosen = rng.choice(len(clean_pool), BATCH[dataset], replace=False)
-        loss = objective(as_complex(clean_pool[chosen]), as_complex(observed_pool[chosen]), check=step == 1)
+        loss = batch_objective(as_complex(clean_pool[chosen]), as_complex(observed_pool[chosen]), check=step == 1)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
@@ -271,7 +280,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, updates=STEPS,
         batch=BATCH[dataset], U_pool=len(ids), simulation_pool=4096, simulation_scenes=counts,
         simulation_seed=SEED+61, U_exposures=STEPS*BATCH[dataset],
-        F_reads=(3+int(bool(clean_teacher_weight))+int(train_real))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
+        F_reads=(1+int(second_source_view))*(3+int(bool(clean_teacher_weight))+int(train_real))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
         anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
@@ -304,6 +313,10 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         proof['real_gain_teacher_kl_weight'] = .2
     if action_pair_weight:
         proof['source_paired_action_consistency_weight'] = action_pair_weight
+    if second_source_view:
+        proof['source_views_per_sample'] = 2
+        proof['source_view_exposures'] = 2*STEPS*BATCH[dataset]
+        proof['second_source_view_seed'] = SEED + 71
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
