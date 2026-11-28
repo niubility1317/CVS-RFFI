@@ -52,6 +52,7 @@ def wisig_target_indices(total):
 
 def bind(rt, dataset):
     source, ids, original, gain = shared.experts(rt, dataset)
+    candidate_gain = shared.experts(rt, dataset)[3] if getattr(candidate, 'TRAIN_REAL', False) else gain
     teacher = source_teacher(rt, dataset)
     project = Path(rt['project'])
     folder = project/'runs'/PARENT/dataset
@@ -70,6 +71,9 @@ def bind(rt, dataset):
     if getattr(candidate, 'TRAIN_ACTION', False):
         estimator = dura_model.estimator if dataset == 'lora' else dura_model.frozen.estimator
         estimator.load_state_dict(torch.load(folder/'action.pt', map_location=DEVICE, weights_only=True), strict=True)
+    if getattr(candidate, 'TRAIN_REAL', False):
+        candidate_gain.spectral_module.load_state_dict(torch.load(folder/'real_expert.pt', map_location=DEVICE, weights_only=True), strict=True)
+        candidate_gain.spectral_module.eval().requires_grad_(False)
     dura_model.eval().requires_grad_(False)
     fusion = candidate.SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=candidate.ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE)
     fusion.load_state_dict(frozen['weights'], strict=True)
@@ -94,9 +98,11 @@ def bind(rt, dataset):
         z = as_complex(raw)
         scale = z.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         normalized = z/scale
-        real_normalized = (gain(z)/scale if dataset == 'lora' and getattr(candidate, 'NATIVE_LORA_GAIN', False)
-                           else gain(normalized))
-        real = gain(z) if dataset == 'lora' else real_normalized*scale
+        control_normalized = (gain(z)/scale if dataset == 'lora' and getattr(candidate, 'NATIVE_LORA_GAIN', False)
+                              else gain(normalized))
+        real_normalized = (candidate_gain(z)/scale if dataset == 'lora' and getattr(candidate, 'NATIVE_LORA_GAIN', False)
+                           else candidate_gain(normalized)) if getattr(candidate, 'TRAIN_REAL', False) else control_normalized
+        real = gain(z) if dataset == 'lora' else control_normalized*scale
         r17, _ = original(z)
         physical, action = trained(normalized)
         restored = fusion(normalized, real_normalized, physical, action)*scale

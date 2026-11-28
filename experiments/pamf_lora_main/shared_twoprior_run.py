@@ -33,6 +33,7 @@ def experts(rt, dataset):
 
         def gain(y):
             return real(y)[0]
+        gain.spectral_module = real.spectral_module
     else:
         packet = wisig_real_prior(project)
         control = load_gain(project / 'runs' / PARENT, 'wisig', real=True)
@@ -40,6 +41,7 @@ def experts(rt, dataset):
         def gain(y):
             observed, prior, scale = packet(y)
             return ((prior + control(observed, prior)) * scale).flatten(-2)
+        gain.spectral_module = control
     return source, ids, r17, gain
 
 

@@ -134,10 +134,10 @@ def bound_prior(reference, physical, *, cap=.01):
     return reference + (limit/rms).clamp(max=1.)*delta
 
 
-def restore(received, r17, gain, model, *, gain_input_scale=None):
+def restore(received, r17, gain, model, *, gain_input_scale=None, train_real=False):
     scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
     y = received / scale
-    with torch.no_grad():
+    with torch.set_grad_enabled(train_real and torch.is_grad_enabled()):
         if gain_input_scale is None:
             real = gain(y)
         else:
@@ -159,8 +159,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
         train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
-        clean_teacher_weight=0.):
+        clean_teacher_weight=0., train_real=False):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
+    frozen_gain = shared.experts(rt, dataset)[3] if train_real else None
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
@@ -170,8 +171,13 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     model = SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE).train()
     trainable_prior = [p for p in r17_model.parameters() if p.requires_grad]
     params = list(model.parameters()) + trainable_prior
-    opt = torch.optim.AdamW([{'params': model.parameters(), 'lr': 3e-4},
-                             {'params': trainable_prior, 'lr': 1e-5}], weight_decay=1e-4)
+    groups = [{'params': model.parameters(), 'lr': 3e-4}, {'params': trainable_prior, 'lr': 1e-5}]
+    if train_real:
+        gain.spectral_module.requires_grad_(True)
+        real_params = list(gain.spectral_module.parameters())
+        params += real_params
+        groups.append({'params': real_params, 'lr': 1e-5})
+    opt = torch.optim.AdamW(groups, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: .1+.9*(1+math.cos(math.pi*step/STEPS))/2)
     started = monotonic()
     pseudo_counts = torch.zeros(3, dtype=torch.int64, device=DEVICE)
@@ -180,14 +186,18 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         input_scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         clean, observed = clean/input_scale, observed/input_scale
         gain_scale = input_scale if native_lora_gain and dataset == 'lora' else None
-        output, physical, real = restore(observed, r17, gain, model, gain_input_scale=gain_scale)
-        preserved, physical_clean, real_clean = restore(clean, r17, gain, model, gain_input_scale=gain_scale)
+        output, physical, real = restore(observed, r17, gain, model, gain_input_scale=gain_scale, train_real=train_real)
+        preserved, physical_clean, real_clean = restore(clean, r17, gain, model, gain_input_scale=gain_scale, train_real=train_real)
         clean_scale = clean.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         with torch.no_grad():
             reference, _ = frozen_r17(clean/clean_scale)
             reference = reference*clean_scale
             clean_logits = teacher(clean)
-        fixed_anchor = real_clean if ANCHOR_REAL[dataset] else reference
+        if ANCHOR_REAL[dataset] and train_real:
+            with torch.no_grad():
+                fixed_anchor = frozen_gain(clean * gain_scale) / gain_scale if gain_scale is not None else frozen_gain(clean / clean_scale) * clean_scale
+        else:
+            fixed_anchor = real_clean if ANCHOR_REAL[dataset] else reference
         wave = ((output-clean)/clean_scale).abs().square().mean()
         keep = ((preserved-fixed_anchor)/clean_scale).abs().square().mean()
         prior_keep = ((physical_clean-reference)/clean_scale).abs().square().mean()
@@ -196,6 +206,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
                 + .2*wave + 1.5*keep + .5*prior_keep)
         if clean_teacher_weight:
             loss = loss + clean_teacher_weight * teacher_kl(clean_logits, teacher(preserved))
+        if train_real:
+            loss = loss + .2 * teacher_kl(clean_logits, teacher(real))
         if pseudo_ce_weight:
             from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
             pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits, wrong_weight=pseudo_wrong_weight)
@@ -215,6 +227,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             if train_action:
                 estimator = r17_model.estimator if dataset == 'lora' else r17_model.frozen.estimator
                 targets += (estimator.global_head.weight,)
+            if train_real:
+                final_layer = gain.spectral_module.gain[-1] if dataset == 'lora' else gain.spectral_module.net[-1]
+                targets += (final_layer.weight,)
             if extra_gradient_layer is not None:
                 targets += (getattr(model, extra_gradient_layer)[-1].weight,)
             grads = torch.autograd.grad(loss, targets, retain_graph=True)
@@ -244,7 +259,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, updates=STEPS,
         batch=BATCH[dataset], U_pool=len(ids), simulation_pool=4096, simulation_scenes=counts,
         simulation_seed=SEED+61, U_exposures=STEPS*BATCH[dataset],
-        F_reads=(3+int(bool(clean_teacher_weight)))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
+        F_reads=(3+int(bool(clean_teacher_weight))+int(train_real))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
         anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
@@ -272,6 +287,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         proof['trainable_action_parameters'] = sum(p.numel() for p in estimator.parameters())
     if clean_teacher_weight:
         proof['clean_teacher_kl_weight'] = clean_teacher_weight
+    if train_real:
+        proof['trainable_real_gain_parameters'] = sum(p.numel() for p in gain.spectral_module.parameters())
+        proof['real_gain_teacher_kl_weight'] = .2
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
@@ -284,6 +302,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     if train_action:
         with (folder / 'action.pt').open('xb') as stream:
             torch.save(estimator.state_dict(), stream)
+    if train_real:
+        with (folder / 'real_expert.pt').open('xb') as stream:
+            torch.save(gain.spectral_module.state_dict(), stream)
     write(folder / 'fit.json', proof)
 
 
