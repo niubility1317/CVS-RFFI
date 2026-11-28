@@ -80,7 +80,7 @@ class SharedPhysicalSolveGain(SharedPhaseTrackGain):
         return anchor + (self.correction_cap*anchor_rms/delta_rms).clamp(max=1.)*delta
 
 
-def load_trainable_r17(project, dataset, *, train_all_priors=False, prior_cap=.01):
+def load_trainable_r17(project, dataset, *, train_all_priors=False, prior_cap=.01, train_action=False):
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main import w24_native_training as native
@@ -90,7 +90,7 @@ def load_trainable_r17(project, dataset, *, train_all_priors=False, prior_cap=.0
         prior = model.priors[-1]
 
         def forward(y):
-            with torch.no_grad():
+            with torch.set_grad_enabled(train_action and torch.is_grad_enabled()):
                 _, action, variance = model.estimate(pair(y))
             return model(y), ActionWithVariance(action, variance)
     else:
@@ -102,12 +102,18 @@ def load_trainable_r17(project, dataset, *, train_all_priors=False, prior_cap=.0
         prior = model.prior[-1]
 
         def forward(y):
-            p, variance, action, _ = model.training_outputs(pair(y))
+            if train_action:
+                from experiments.pamf_lora_main.shared_action_training import differentiable_wisig_outputs
+                p, variance, action, _ = differentiable_wisig_outputs(model, pair(y))
+            else:
+                p, variance, action, _ = model.training_outputs(pair(y))
             return complex_iq(p), ActionWithVariance(action, variance)
     original = copy.deepcopy(model).eval().requires_grad_(False)
     model.requires_grad_(False)
     prior_modules = model.priors if dataset == 'lora' else model.prior
     (prior_modules if train_all_priors else prior).requires_grad_(True)
+    if train_action:
+        (model.estimator if dataset == 'lora' else model.frozen.estimator).requires_grad_(True)
     raw_forward = forward
 
     def forward(y):
@@ -152,13 +158,14 @@ def make_eval_gain(dataset, r17):
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
-        train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1.):
+        train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
     r17_model, last, r17 = load_trainable_r17(Path(rt['project']), dataset,
-                                               train_all_priors=train_all_priors, prior_cap=prior_cap)
+                                               train_all_priors=train_all_priors, prior_cap=prior_cap,
+                                               train_action=train_action)
     model = SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE).train()
     trainable_prior = [p for p in r17_model.parameters() if p.requires_grad]
     params = list(model.parameters()) + trainable_prior
@@ -202,6 +209,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             if train_all_priors:
                 modules = r17_model.priors if dataset == 'lora' else r17_model.prior
                 targets += (modules[0].out.weight,)
+            if train_action:
+                estimator = r17_model.estimator if dataset == 'lora' else r17_model.frozen.estimator
+                targets += (estimator.global_head.weight,)
             if extra_gradient_layer is not None:
                 targets += (getattr(model, extra_gradient_layer)[-1].weight,)
             grads = torch.autograd.grad(loss, targets, retain_graph=True)
@@ -253,7 +263,10 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             accepted_current_output_wrong=wrong, includes_one_smoke_batch=True)
     if train_all_priors:
         proof['trainable_r17_priors'] = len(r17_model.priors if dataset == 'lora' else r17_model.prior)
-        proof['trainable_r17_prior_parameters'] = sum(p.numel() for p in trainable_prior)
+        proof['trainable_r17_prior_parameters'] = sum(p.numel() for p in (r17_model.priors if dataset == 'lora' else r17_model.prior).parameters())
+    if train_action:
+        estimator = r17_model.estimator if dataset == 'lora' else r17_model.frozen.estimator
+        proof['trainable_action_parameters'] = sum(p.numel() for p in estimator.parameters())
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
@@ -263,6 +276,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         with (folder / 'prior_all.pt').open('xb') as stream:
             modules = r17_model.priors if dataset == 'lora' else r17_model.prior
             torch.save(modules.state_dict(), stream)
+    if train_action:
+        with (folder / 'action.pt').open('xb') as stream:
+            torch.save(estimator.state_dict(), stream)
     write(folder / 'fit.json', proof)
 
 

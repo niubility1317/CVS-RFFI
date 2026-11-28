@@ -67,6 +67,9 @@ def bind(rt, dataset):
         modules.load_state_dict(torch.load(folder/'prior_all.pt', map_location=DEVICE, weights_only=True), strict=True)
     else:
         last.load_state_dict(torch.load(folder/'prior_last.pt', map_location=DEVICE, weights_only=True), strict=True)
+    if getattr(candidate, 'TRAIN_ACTION', False):
+        estimator = dura_model.estimator if dataset == 'lora' else dura_model.frozen.estimator
+        estimator.load_state_dict(torch.load(folder/'action.pt', map_location=DEVICE, weights_only=True), strict=True)
     dura_model.eval().requires_grad_(False)
     fusion = candidate.SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=candidate.ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE)
     fusion.load_state_dict(frozen['weights'], strict=True)
