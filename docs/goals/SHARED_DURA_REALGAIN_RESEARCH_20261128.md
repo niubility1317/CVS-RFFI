@@ -52,6 +52,8 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 源教师校准候选在合法源 U 模拟配对上，用 clean 冻结教师伪标签学习输入、R17、实增益与相位对齐融合四路的识别可靠度，推理对当前包四路选择实际 IQ 再经同一冻结默认头识别。两侧共用结构、分别训练权重；[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-calibrated-target-pilot-s2026112957-r01/report.md)两侧均未晋级：LoRa 低城区 118/200，相对实增益改对 6、改错 6，半区 0/0，区间约 -7 至 +6 包；WiSig 182/259，相对 R17 改对 2、改错 2，半区 +1/-1，区间 -4 至 +4 包。LoRa clean 保持，WiSig clean 相对 DURA 净 -2 达容忍下限。
 
+成对排序候选使用相同四路和源教师伪标签，重点训练正确与错误分支之间的排序，并保留 0.1 倍可靠度校准；[源训练](../../automation_reports/CV-SincNet/20261129-phase1-shared-pairrank-gain-s2026112957-r01/report.md)及[已曝光目标筛查接力](../../automation_reports/CV-SincNet/20261129-phase1-shared-pairrank-target-pilot-s2026112957-r01/report.md)已启动，待两侧预测冻结后独立评分。
+
 ## 固定低城区源 V 筛查结果
 
 下表单位为正确包数；LoRa 分母 60，WiSig 分母 360。LoRa 原输入/R17/实增益/R69 适配依次为 30/15/34/33；WiSig 原输入/R17/实增益/DURA v1 为 200/332/190/313。R17 是用户指定优先研究路线之一，R69 只作为已固定或合法适配的对照。
