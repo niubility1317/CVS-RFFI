@@ -143,7 +143,8 @@ def make_eval_gain(dataset, r17):
 
 
 def fit(rt, dataset, *, initial_anchor_identity=True,
-        solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True):
+        solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
+        extra_gradient_layer=None):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -176,7 +177,10 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             anchor = real if ANCHOR_REAL[dataset] else physical
             if initial_anchor_identity:
                 torch.testing.assert_close(output, anchor, rtol=0, atol=0)
-            grads = torch.autograd.grad(loss, (model.net[-1].weight, model.phase_net[-1].weight, last.out.weight), retain_graph=True)
+            targets = (model.net[-1].weight, model.phase_net[-1].weight, last.out.weight)
+            if extra_gradient_layer is not None:
+                targets += (getattr(model, extra_gradient_layer)[-1].weight,)
+            grads = torch.autograd.grad(loss, targets, retain_graph=True)
             if any(not torch.isfinite(g).all() or not bool(g.norm() > 0) for g in grads):
                 raise ValueError('Both gain and last prior need finite nonzero gradients')
         return loss
