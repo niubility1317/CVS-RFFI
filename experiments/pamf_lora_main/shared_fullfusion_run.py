@@ -148,7 +148,7 @@ def make_eval_gain(dataset, r17):
 
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
-        extra_gradient_layer=None, native_lora_gain=False):
+        extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -160,6 +160,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
                              {'params': last.parameters(), 'lr': 1e-5}], weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: .1+.9*(1+math.cos(math.pi*step/STEPS))/2)
     started = monotonic()
+    pseudo_counts = torch.zeros(2, dtype=torch.int64, device=DEVICE)
 
     def objective(clean, observed, check=False):
         input_scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
@@ -176,8 +177,16 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         wave = ((output-clean)/clean_scale).abs().square().mean()
         keep = ((preserved-fixed_anchor)/clean_scale).abs().square().mean()
         prior_keep = ((physical_clean-reference)/clean_scale).abs().square().mean()
-        loss = (teacher_kl(clean_logits, teacher(output)) + .2*teacher_kl(clean_logits, teacher(physical))
+        output_logits = teacher(output)
+        loss = (teacher_kl(clean_logits, output_logits) + .2*teacher_kl(clean_logits, teacher(physical))
                 + .2*wave + 1.5*keep + .5*prior_keep)
+        if pseudo_ce_weight:
+            from experiments.pamf_lora_main.shared_source_pseudolabel import source_pseudo_ce
+            pseudo_loss, accepted = source_pseudo_ce(clean_logits, output_logits)
+            loss = loss + pseudo_ce_weight*pseudo_loss
+            with torch.no_grad():
+                pseudo_counts[0] += accepted.sum()
+                pseudo_counts[1] += accepted.numel()
         if check:
             anchor = real if ANCHOR_REAL[dataset] else physical
             if initial_anchor_identity:
@@ -227,6 +236,10 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         proof['pre_solve_prior_rms_fraction_cap'] = .05
     if native_lora_gain:
         proof['lora_gain_input'] = 'original_packet_amplitude' if dataset == 'lora' else 'normalized_default'
+    if pseudo_ce_weight:
+        accepted, exposed = pseudo_counts.cpu().tolist()
+        proof['source_pseudo_labels'] = dict(teacher='clean source-U default head', threshold=.95,
+            weight=pseudo_ce_weight, accepted=accepted, exposures=exposed, includes_one_smoke_batch=True)
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
