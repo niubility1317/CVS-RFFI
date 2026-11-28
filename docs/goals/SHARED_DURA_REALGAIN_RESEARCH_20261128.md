@@ -54,7 +54,7 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 成对排序候选使用相同四路和源教师伪标签，重点训练正确与错误分支之间的排序，并保留 0.1 倍可靠度校准；[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-pairrank-target-pilot-s2026112957-r01/report.md)两侧均未晋级：LoRa 低城区 117/200，相对实增益 118/200 改对 0、改错 1，半区 0/-1，区间 -3 至 0 包；WiSig 182/259，相对 R17 改对 2、改错 2，半区 +1/-1，区间 -4 至 +4 包。LoRa clean 保持，WiSig clean 相对 DURA 净 -1。
 
-物理特征排序候选在源教师成对排序上增加分支相对当前接收包的功率、失真、相关性和归一化频谱差；两侧共同结构、独立训练权重。[源训练](../../automation_reports/CV-SincNet/20261129-phase1-shared-physicalrank-gain-s2026112957-r01/report.md)和[已曝光目标筛查接力](../../automation_reports/CV-SincNet/20261129-phase1-shared-physicalrank-target-pilot-s2026112957-r01/report.md)已启动，预测冻结后再独立评分。
+物理特征排序候选在源教师成对排序上增加分支相对当前接收包的功率、失真、相关性和归一化频谱差；两侧共同结构、独立训练权重。[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-physicalrank-target-pilot-s2026112957-r01/report.md)两侧均未晋级：LoRa 低城区 117/200，相对实增益 118/200 改对 5、改错 6，半区 0/-1，区间 -7 至 +5 包；WiSig 182/259，相对 R17 改对 1、改错 1，半区 +1/-1，区间 -3 至 +3 包。LoRa clean 保持，WiSig clean 相对 DURA 净 -2 达容忍下限。
 
 ## 固定低城区源 V 筛查结果
 
