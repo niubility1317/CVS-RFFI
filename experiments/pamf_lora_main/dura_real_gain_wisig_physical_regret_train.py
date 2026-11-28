@@ -29,8 +29,8 @@ SEED, STEPS, BATCH = 2026113417, 1500, 16
 
 def fit(rt):
     project = Path(rt['project'])
-    source, allowed, r17, real_gain, _ = base.setup(rt)
     dura = load_dura(project)
+    source, allowed, r17, real_gain, _ = base.setup(rt)
     parent_root = project/'runs'/PARENT
     parent = torch.load(parent_root/'gain.pt', map_location=DEVICE, weights_only=True)
     proof = read(parent_root/'fit.json')
