@@ -36,6 +36,8 @@ LoRa 实增益原版的历史 Full：六景均值 82.2967%、低城区 62.1167%�
 
 clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的 clean 教师 KL，完成[已曝光目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 117/200，相对实增益 118/200 改对 4、改错 5，半区 0/-1，区间 -7 至 +5；WiSig 176/259，相对 R17 182/259 改对 11、改错 17，半区 +1/-7，区间 -16 至 +4。WiSig clean 225/259，相对 DURA 227/259 净 -2，达到筛查保持下限；两侧困难场景未通过。
 
+2000 步变体从各数据集合规父模型独立训练，保持 clean 教师与共同 DURA/实增益目标，增加源 U 曝光；[已登记目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-cleanlong-target-pilot-s2026112957-r01/report.md)。两侧真实 checkpoint smoke 通过、目标接力运行，尚无目标评分。
+
 ## 固定低城区源 V 筛查结果
 
 下表单位为正确包数；LoRa 分母 60，WiSig 分母 360。LoRa 原输入/R17/实增益/R69 适配依次为 30/15/34/33；WiSig 原输入/R17/实增益/DURA v1 为 200/332/190/313。R17 是用户指定优先研究路线之一，R69 只作为已固定或合法适配的对照。
