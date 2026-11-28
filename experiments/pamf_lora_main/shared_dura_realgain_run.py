@@ -217,7 +217,7 @@ def score(rt, dataset, *, candidate_name='fusion'):
           exposure='Previously exposed source V panel; no target read', formal_acceptance_complete=False))
 
 
-def dispatch(runtime, worker_module=None):
+def dispatch(runtime, worker_module=None, success_status='SOURCE_SCREEN_SCORED'):
     rt = read(runtime)
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
@@ -247,7 +247,7 @@ def dispatch(runtime, worker_module=None):
                     del jobs[row]
             if jobs:
                 sleep(3)
-        write(root / 'state.json', dict(status='FAILED' if failures else 'SOURCE_SCREEN_SCORED',
+        write(root / 'state.json', dict(status='FAILED' if failures else success_status,
                                       failures=failures), exclusive=False)
     except Exception as error:
         write(root / 'state.json', dict(status='FAILED', error=str(error)), exclusive=False)

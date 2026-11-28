@@ -84,7 +84,8 @@ def bind(rt, dataset):
         z = as_complex(raw)
         scale = z.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         normalized = z/scale
-        real_normalized = gain(normalized)
+        real_normalized = (gain(z)/scale if dataset == 'lora' and getattr(candidate, 'NATIVE_LORA_GAIN', False)
+                           else gain(normalized))
         real = gain(z) if dataset == 'lora' else real_normalized*scale
         r17, _ = original(z)
         physical, action = trained(normalized)

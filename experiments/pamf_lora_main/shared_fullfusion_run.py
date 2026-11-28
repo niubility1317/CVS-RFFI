@@ -125,11 +125,15 @@ def bound_prior(reference, physical):
     return reference + (limit/rms).clamp(max=1.)*delta
 
 
-def restore(received, r17, gain, model):
+def restore(received, r17, gain, model, *, gain_input_scale=None):
     scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
     y = received / scale
     with torch.no_grad():
-        real = gain(y)
+        if gain_input_scale is None:
+            real = gain(y)
+        else:
+            original_scale = scale * gain_input_scale
+            real = gain(y * original_scale) / original_scale
     physical, action = r17(y)
     return model(y, real, physical, action) * scale, physical * scale, real * scale
 
@@ -144,7 +148,7 @@ def make_eval_gain(dataset, r17):
 
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
-        extra_gradient_layer=None):
+        extra_gradient_layer=None, native_lora_gain=False):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -160,8 +164,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
     def objective(clean, observed, check=False):
         input_scale = observed.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         clean, observed = clean/input_scale, observed/input_scale
-        output, physical, real = restore(observed, r17, gain, model)
-        preserved, physical_clean, real_clean = restore(clean, r17, gain, model)
+        gain_scale = input_scale if native_lora_gain and dataset == 'lora' else None
+        output, physical, real = restore(observed, r17, gain, model, gain_input_scale=gain_scale)
+        preserved, physical_clean, real_clean = restore(clean, r17, gain, model, gain_input_scale=gain_scale)
         clean_scale = clean.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         with torch.no_grad():
             reference, _ = frozen_r17(clean/clean_scale)
@@ -220,6 +225,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         seconds=monotonic()-started, peak_cuda_bytes=torch.cuda.max_memory_allocated())
     if not final_correction_capped:
         proof['pre_solve_prior_rms_fraction_cap'] = .05
+    if native_lora_gain:
+        proof['lora_gain_input'] = 'original_packet_amplitude' if dataset == 'lora' else 'normalized_default'
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
