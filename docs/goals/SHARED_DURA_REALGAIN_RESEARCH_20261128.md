@@ -42,6 +42,8 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 源配对信道一致性候选在共同实增益与 DURA 联合训练中加入源 U 配对观测一致性，固定权重 0.1，不读取信道标签或 U TX。完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-actionpair-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 115/200，相对实增益 118/200 改对 3、改错 6，半区 -1/-2，区间 -9 至 +3；WiSig 178/259，相对 R17 182/259 改对 12、改错 16，半区 +2/-6，区间约 -14 至 +6。两侧 clean 保持，困难场景均未通过。
 
+双源模拟视图候选对同一合法源 U 包生成 practical 与独立通用物理受扰视图，保留 clean 教师、信道观测约束和共同求解，等权训练；[已登记目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-twinview-target-pilot-s2026112957-r01/report.md)。两侧真实 checkpoint smoke 通过，训练和目标接力运行，目标结果待评分。
+
 ## 固定低城区源 V 筛查结果
 
 下表单位为正确包数；LoRa 分母 60，WiSig 分母 360。LoRa 原输入/R17/实增益/R69 适配依次为 30/15/34/33；WiSig 原输入/R17/实增益/DURA v1 为 200/332/190/313。R17 是用户指定优先研究路线之一，R69 只作为已固定或合法适配的对照。
