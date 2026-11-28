@@ -44,7 +44,7 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 双源模拟视图候选对同一合法源 U 包生成 practical 与独立通用物理受扰视图，保留 clean 教师、信道观测约束和共同求解，等权训练；完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-twinview-target-pilot-s2026112957-r01/report.md)。LoRa 低城区 119/200，相对实增益 118/200 改对 4、改错 3，半区 +3/-2，区间 -4 至 +6；WiSig 173/259，相对 R17 182/259 改对 8、改错 17，半区 0/-9，区间 -19 至 0。两侧 clean 保持，困难场景均未通过。
 
-源教师锚点间隔候选在共同 DURA／实增益训练中，对置信度至少 0.95 的源 U clean 教师伪类，约束恢复后的分类间隔相对冻结原专家增加 0.1；该约束只用于源域训练，目标推理仍采用固定恢复器和默认识别头。[目标同包筛查已登记](../../automation_reports/CV-SincNet/20261129-phase1-shared-anchormargin-target-pilot-s2026112957-r01/report.md)，两侧真实 checkpoint smoke 通过，尚无目标分数。
+源教师锚点间隔候选对置信度至少 0.95 的源 U clean 教师伪类，约束恢复后的分类间隔相对冻结原专家增加 0.1；完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-anchormargin-target-pilot-s2026112957-r01/report.md)。LoRa 低城区 117/200，相对实增益 118/200 改对 3、改错 4，半区 0/-1，区间 -6 至 +4；WiSig 180/259，相对 R17 182/259 改对 7、改错 9，半区 -1/-1，区间 -10 至 +6。两侧 clean 保持，困难场景均未通过。
 
 ## 固定低城区源 V 筛查结果
 
