@@ -88,7 +88,7 @@ def fit(rt):
     optimizer = torch.optim.AdamW(gain.parameters(), lr=1e-4, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=1e-6)
     for step in range(1, STEPS + 1):
-        idx = rng.choice(len(clean), BATCH, replace=False)
+        idx = torch.tensor(rng.choice(len(clean), BATCH, replace=False).tolist(), dtype=torch.long)
         y, a, b = cached[0][idx].to(DEVICE).unbind(1)
         yc, ac, bc = cached[1][idx].to(DEVICE).unbind(1)
         target = clean_norm[idx].to(DEVICE)
