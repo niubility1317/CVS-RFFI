@@ -106,6 +106,10 @@ def bind(rt, dataset):
         r17, _ = original(z)
         physical, action = trained(normalized)
         restored = fusion(normalized, real_normalized, physical, action)*scale
+        if getattr(candidate, 'CONFIDENCE_GUARD', False):
+            from experiments.pamf_lora_main.shared_confidence_guard import select_signal
+            anchor = real if candidate.ANCHOR_REAL[dataset] else r17
+            restored = select_signal(anchor, restored, teacher(anchor), teacher(restored))
         signals = (z, r17, real, dura(z), restored)
         outputs = [np.asarray(teacher(x).argmax(1).detach().cpu().tolist(), dtype=np.int16) for x in signals]
         if any(a.shape != (len(z),) for a in outputs):
