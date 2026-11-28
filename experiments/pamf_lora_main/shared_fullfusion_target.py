@@ -62,7 +62,11 @@ def bind(rt, dataset):
             any(proof[k] for k in ('TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Expected the preregistered source-frozen physical-solve candidate')
     dura_model, last, trained = candidate.load_trainable_r17(project, dataset)
-    last.load_state_dict(torch.load(folder/'prior_last.pt', map_location=DEVICE, weights_only=True), strict=True)
+    if getattr(candidate, 'ALL_PRIORS', False):
+        modules = dura_model.priors if dataset == 'lora' else dura_model.prior
+        modules.load_state_dict(torch.load(folder/'prior_all.pt', map_location=DEVICE, weights_only=True), strict=True)
+    else:
+        last.load_state_dict(torch.load(folder/'prior_last.pt', map_location=DEVICE, weights_only=True), strict=True)
     dura_model.eval().requires_grad_(False)
     fusion = candidate.SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=candidate.ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE)
     fusion.load_state_dict(frozen['weights'], strict=True)

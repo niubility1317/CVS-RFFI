@@ -80,7 +80,7 @@ class SharedPhysicalSolveGain(SharedPhaseTrackGain):
         return anchor + (self.correction_cap*anchor_rms/delta_rms).clamp(max=1.)*delta
 
 
-def load_trainable_r17(project, dataset):
+def load_trainable_r17(project, dataset, *, train_all_priors=False, prior_cap=.01):
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main import w24_native_training as native
@@ -106,22 +106,25 @@ def load_trainable_r17(project, dataset):
             return complex_iq(p), ActionWithVariance(action, variance)
     original = copy.deepcopy(model).eval().requires_grad_(False)
     model.requires_grad_(False)
-    prior.requires_grad_(True)
+    prior_modules = model.priors if dataset == 'lora' else model.prior
+    (prior_modules if train_all_priors else prior).requires_grad_(True)
     raw_forward = forward
 
     def forward(y):
         physical, action = raw_forward(y)
         with torch.no_grad():
             reference = original(y) if dataset == 'lora' else complex_iq(original.training_outputs(pair(y))[0])
-        return bound_prior(reference, physical), action
+        return bound_prior(reference, physical, cap=prior_cap), action
 
     return model, prior, forward
 
 
-def bound_prior(reference, physical):
+def bound_prior(reference, physical, *, cap=.01):
+    if not math.isfinite(cap) or cap <= 0:
+        raise ValueError('Positive finite prior correction cap required')
     delta = physical-reference
     rms = delta.abs().square().mean(-1, keepdim=True).clamp_min(1e-20).sqrt()
-    limit = .01*reference.abs().square().mean(-1, keepdim=True).sqrt()
+    limit = cap*reference.abs().square().mean(-1, keepdim=True).sqrt()
     return reference + (limit/rms).clamp(max=1.)*delta
 
 
@@ -148,16 +151,19 @@ def make_eval_gain(dataset, r17):
 
 def fit(rt, dataset, *, initial_anchor_identity=True,
         solver_description='two_cg_steps_fused_minus_anchor', final_correction_capped=True,
-        extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.):
+        extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
+        train_all_priors=False, prior_cap=.01):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
-    r17_model, last, r17 = load_trainable_r17(Path(rt['project']), dataset)
+    r17_model, last, r17 = load_trainable_r17(Path(rt['project']), dataset,
+                                               train_all_priors=train_all_priors, prior_cap=prior_cap)
     model = SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE).train()
-    params = list(model.parameters()) + list(last.parameters())
+    trainable_prior = [p for p in r17_model.parameters() if p.requires_grad]
+    params = list(model.parameters()) + trainable_prior
     opt = torch.optim.AdamW([{'params': model.parameters(), 'lr': 3e-4},
-                             {'params': last.parameters(), 'lr': 1e-5}], weight_decay=1e-4)
+                             {'params': trainable_prior, 'lr': 1e-5}], weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.LambdaLR(opt, lambda step: .1+.9*(1+math.cos(math.pi*step/STEPS))/2)
     started = monotonic()
     pseudo_counts = torch.zeros(2, dtype=torch.int64, device=DEVICE)
@@ -192,6 +198,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
             if initial_anchor_identity:
                 torch.testing.assert_close(output, anchor, rtol=0, atol=0)
             targets = (model.net[-1].weight, model.phase_net[-1].weight, last.out.weight)
+            if train_all_priors:
+                modules = r17_model.priors if dataset == 'lora' else r17_model.prior
+                targets += (modules[0].out.weight,)
             if extra_gradient_layer is not None:
                 targets += (getattr(model, extra_gradient_layer)[-1].weight,)
             grads = torch.autograd.grad(loss, targets, retain_graph=True)
@@ -227,7 +236,7 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         anchor='real_gain' if ANCHOR_REAL[dataset] else 'r17',
         correction_rms_fraction_cap=.05 if final_correction_capped else None,
         anchor_selection='previously exposed source V low-urban strongest of real-gain and R17',
-        prior_parent=LORA_ACTION if dataset == 'lora' else WISIG_PARENT, prior_rms_fraction_cap=.01, spectrum='full_native_packet_fft', projected_solver=solver_description, phase_tracking='bounded_packet_local_relative_adjacent_iq',
+        prior_parent=LORA_ACTION if dataset == 'lora' else WISIG_PARENT, prior_rms_fraction_cap=prior_cap, spectrum='full_native_packet_fft', projected_solver=solver_description, phase_tracking='bounded_packet_local_relative_adjacent_iq',
         gain_parameters=sum(p.numel() for p in model.parameters()),
         last_prior_parameters=sum(p.numel() for p in last.parameters()),
         total_r17_parameters=sum(p.numel() for p in r17_model.parameters()),
@@ -240,11 +249,18 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         accepted, exposed = pseudo_counts.cpu().tolist()
         proof['source_pseudo_labels'] = dict(teacher='clean source-U default head', threshold=.95,
             weight=pseudo_ce_weight, accepted=accepted, exposures=exposed, includes_one_smoke_batch=True)
+    if train_all_priors:
+        proof['trainable_r17_priors'] = len(r17_model.priors if dataset == 'lora' else r17_model.prior)
+        proof['trainable_r17_prior_parameters'] = sum(p.numel() for p in trainable_prior)
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
     with (folder / 'prior_last.pt').open('xb') as stream:
         torch.save(last.state_dict(), stream)
+    if train_all_priors:
+        with (folder / 'prior_all.pt').open('xb') as stream:
+            modules = r17_model.priors if dataset == 'lora' else r17_model.prior
+            torch.save(modules.state_dict(), stream)
     write(folder / 'fit.json', proof)
 
 
