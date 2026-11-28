@@ -36,3 +36,33 @@ def test_target_scope_installs_calibrated_candidate_without_truth_access():
         assert base.candidate is candidate
         assert candidate.TARGET_REQUIRED_FILES == ('fit.json', 'gain.pt')
     assert base.candidate is before
+
+
+def test_pairrank_target_uses_its_own_candidate():
+    from experiments.pamf_lora_main import shared_pairrank_run as candidate
+    from experiments.pamf_lora_main import shared_pairrank_target as target
+    from experiments.pamf_lora_main import shared_fullfusion_target as base
+    before = base.candidate
+    with target.target_scope():
+        assert base.candidate is candidate
+        assert base.PARENT == candidate.RUN
+    assert base.candidate is before
+
+
+def test_pairwise_loss_ranks_only_disagreeing_pseudolabels():
+    from experiments.pamf_lora_main.shared_calibrated_choice import pairwise_loss
+    scores = torch.zeros(2, 4, requires_grad=True)
+    hits = torch.tensor([[True, False, True, False], [True, True, True, True]])
+    loss = pairwise_loss(scores, hits, torch.tensor([True, True]))
+    loss.backward()
+    assert (scores.grad[0, [0, 2]] < 0).all()
+    assert (scores.grad[0, [1, 3]] > 0).all()
+    assert (scores.grad[1] == 0).all()
+
+
+def test_pairwise_loss_excludes_unaccepted_teacher_pseudolabels():
+    from experiments.pamf_lora_main.shared_calibrated_choice import pairwise_loss
+    scores = torch.zeros(1, 4, requires_grad=True)
+    loss = pairwise_loss(scores, torch.tensor([[True, False, True, False]]), torch.tensor([False]))
+    loss.backward()
+    assert torch.equal(scores.grad, torch.zeros_like(scores))

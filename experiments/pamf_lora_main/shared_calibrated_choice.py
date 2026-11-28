@@ -2,6 +2,7 @@
 import math
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 
 def choices(received, r17, real):
@@ -30,6 +31,14 @@ def pseudo_targets(clean_logits, logits):
         raise ValueError('Matching clean and branch teacher logits required')
     p = clean_logits.softmax(-1)
     return logits.argmax(-1) == p.argmax(-1)[:, None], p.max(-1).values >= .95
+
+
+def pairwise_loss(scores, targets, accepted):
+    if scores.ndim != 2 or targets.shape != scores.shape or accepted.shape != scores.shape[:1]:
+        raise ValueError('Matching scores, correctness and acceptance required')
+    mask = targets[:, :, None] & ~targets[:, None, :] & accepted[:, None, None]
+    margins = scores[:, :, None] - scores[:, None, :]
+    return (F.softplus(-margins) * mask).sum() / mask.sum().clamp_min(1)
 
 
 class Reliability(nn.Module):

@@ -13,7 +13,7 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, L
 from experiments.pamf_lora_main.shared_dura_realgain_run import REFERENCE, dispatch
 from experiments.pamf_lora_main import shared_twoprior_run as shared
 from experiments.pamf_lora_main.shared_practical_urban_run import practical_pool, source_teacher
-from experiments.pamf_lora_main.shared_calibrated_choice import Reliability, choices, choose, features, pseudo_targets
+from experiments.pamf_lora_main.shared_calibrated_choice import Reliability, choices, choose, features, pseudo_targets, pairwise_loss
 
 RUN = '20261129-phase1-shared-calibrated-gain-s2026112957-r01'
 PARENT = '20261128-phase1-dura-realgain-crossdata-s2026112845-r02'
@@ -30,7 +30,7 @@ def branches(z, r17, gain, dataset):
     return choices(z, physical, real)
 
 
-def fit(rt, dataset):
+def fit(rt, dataset, *, pairwise=False):
     source, ids, r17, gain = shared.experts(rt, dataset)
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
@@ -50,7 +50,8 @@ def fit(rt, dataset):
             targets, accepted = pseudo_targets(clean_logits, logits)
             x = features(logits)
         scores = model(x)
-        loss = (F.binary_cross_entropy_with_logits(scores, targets.float(), reduction='none') * accepted[:, None]).sum() / (4 * accepted.sum()).clamp_min(1)
+        calibration = (F.binary_cross_entropy_with_logits(scores, targets.float(), reduction='none') * accepted[:, None]).sum() / (4 * accepted.sum()).clamp_min(1)
+        loss = pairwise_loss(scores, targets, accepted) + .1 * calibration if pairwise else calibration
         return loss, accepted, scores
 
     def smoke(clean, observed):
@@ -81,6 +82,7 @@ def fit(rt, dataset):
                  F_reads=5*(STEPS*BATCH[dataset]+smoke_count), TX_reads=0, V_reads=0, target_reads=0,
                  teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
                  parameters=sum(p.numel() for p in model.parameters()), seconds=monotonic()-started,
+                 objective='pairwise_correct_vs_wrong_plus_0.1_calibration' if pairwise else 'per_branch_calibration',
                  peak_cuda_bytes=torch.cuda.max_memory_allocated(), branch_order=['input','r17','real_gain','aligned_half_fusion'])
     folder = Path(rt['run_root']) / dataset
     with (folder/'gain.pt').open('xb') as out:
