@@ -40,7 +40,7 @@ clean 教师一致性候选在同一结构和源域权限下加入权重 1.0 的
 
 原生实增益联合训练候选以共同 DURA 物理求解和损失为核心，分别更新 LoRa 原生频谱创新和 WiSig 独立实增益分支，并保留独立冻结的原对照。完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-jointreal-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 117/200，相对实增益 118/200 改对 4、改错 5，半区 0/-1，区间 -7 至 +5；WiSig 179/259，相对 R17 182/259 改对 13、改错 16，半区 +1/-4，区间 -13 至 +8。两侧 clean 保持，困难场景均未通过。
 
-下一候选在共同实增益与 DURA 联合训练中加入源 U 配对信道观测一致性：估计作用于同尺度 clean IQ 后应接近模拟受扰 IQ，固定权重 0.1，不读取信道标签或 U TX；[目标同包筛查已登记](../../automation_reports/CV-SincNet/20261129-phase1-shared-actionpair-target-pilot-s2026112957-r01/report.md)。两侧真实 checkpoint smoke 通过，训练与接力正在运行，尚无目标分数。
+源配对信道一致性候选在共同实增益与 DURA 联合训练中加入源 U 配对观测一致性，固定权重 0.1，不读取信道标签或 U TX。完成[已曝光目标同包筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-actionpair-target-pilot-s2026112957-r01/report.md)：LoRa 低城区 115/200，相对实增益 118/200 改对 3、改错 6，半区 -1/-2，区间 -9 至 +3；WiSig 178/259，相对 R17 182/259 改对 12、改错 16，半区 +2/-6，区间约 -14 至 +6。两侧 clean 保持，困难场景均未通过。
 
 ## 固定低城区源 V 筛查结果
 
