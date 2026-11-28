@@ -106,7 +106,11 @@ def bind(rt, dataset):
         r17, _ = original(z)
         physical, action = trained(normalized)
         restored = fusion(normalized, real_normalized, physical, action)*scale
-        if getattr(candidate, 'CONFIDENCE_GUARD', False):
+        if getattr(candidate, 'MULTI_GUARD', False):
+            from experiments.pamf_lora_main.shared_confidence_guard import select_among
+            choices = (r17, real, z, restored)
+            restored = select_among(choices, [teacher(value) for value in choices])
+        elif getattr(candidate, 'CONFIDENCE_GUARD', False):
             from experiments.pamf_lora_main.shared_confidence_guard import select_signal
             anchor = real if candidate.ANCHOR_REAL[dataset] else r17
             restored = select_signal(anchor, restored, teacher(anchor), teacher(restored))
