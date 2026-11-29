@@ -14,6 +14,8 @@ LoRa 实增益原版的历史 Full：六景均值 82.2967%、低城区 62.1167%�
 
 按研发诊断转向共同困难包直接恢复：[小规模目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01/report.md)两侧未达到原门槛：LoRa 低城区 117/200、实增益 118/200，WiSig 候选与 R17 均为 182/259；clean 均通过保持检查。按用户最新要求，两数据集七景全接收机正式测试已在本轮小筛查评分前预登记并启动。r01 的 LoRa 信道子进程导入失败，r02 的 LoRa smoke 导入顺序失败；[r03 技术补跑](../../automation_reports/CV-SincNet/20261129-phase1-shared-jointfailure-formal-s2026112957-r03/report.md)已通过真实权重及线程／串行信道检查，复用 r01 已完成的 LoRa clean，原 WiSig worker 健康继续。全部预测固定后独立评分；正式结论待完成。
 
+[正式独立评分接力](../../automation_reports/CV-SincNet/20261129-phase1-shared-jointfailure-formal-score-s2026112957-r01/report.md)已启动：WiSig 在 N607 CPU、LoRa 在本机 CPU 等待两数据集全部预测冻结后分别评分；冻结前不连接真值。WiSig 已曝光开发预测共 13968 个物理 ID，LoRa b200_2 为 0..1199，正式报告同时列全量与排除本任务开发样本的结果，并披露历史 Full/Main 真值曝光。
+
 用户要求以目标测试确认性能；已冻结的物理求解共同方法在开发目标测试上未达到两数据集筛查门槛。LoRa b200_2 低城区 123/200，对实增益 127/200 改对 1、改错 5；WiSig RX0/1-1 低城区 191/286，对固定 DURA v1 198/286 改对 16、改错 23。clean 分别 200/200 和 243/286，WiSig 与 DURA 同数但有 3 对 3 错的互换。[目标测试报告](../../automation_reports/CV-SincNet/20261128-phase1-shared-physicalsolve-target-pilot-s2026112957-r03/report.md)包含区间、逐 TX/日期、对照来源和测试曝光。源 V 只作参考；两景单 RX 开发测试不代表正式七景或全接收机验收。
 
 相位跟踪共同方法也在同一已曝光目标样本独立评分：LoRa 低城区 124/200，对实增益 127/200 改对 2、改错 5；WiSig 192/286，对 DURA v1 198/286 改对 17、改错 23。两侧 clean 总数保持，两侧均未通过筛查。[相位跟踪目标测试报告](../../automation_reports/CV-SincNet/20261128-phase1-shared-phasetrack-target-pilot-s2026112957-r01/report.md)记录同包区间和曝光。
