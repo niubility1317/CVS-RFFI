@@ -10,7 +10,7 @@ LoRa 实增益原版的历史 Full：六景均值 82.2967%、低城区 62.1167%�
 
 ### 实际目标测试进展
 
-2026-11-29 对进展、已曝光面板互补性、研发流程反省及后续路径的完整分析见[研发诊断](SHARED_DURA_REALGAIN_DIAGNOSIS_20261129.md)。逐频编码候选的[源训练](../../automation_reports/CV-SincNet/20261129-phase1-shared-spectrumrank-gain-s2026112957-r01/report.md)和[目标筛查接力](../../automation_reports/CV-SincNet/20261129-phase1-shared-spectrumrank-target-pilot-s2026112957-r01/report.md)进行中；WiSig 两景预测已冻结，待 LoRa 完成后独立评分。
+2026-11-29 对进展、已曝光面板互补性、研发流程反省及后续路径的完整分析见[研发诊断](SHARED_DURA_REALGAIN_DIAGNOSIS_20261129.md)。逐频编码选择候选的[目标筛查](../../automation_reports/CV-SincNet/20261129-phase1-shared-spectrumrank-target-pilot-s2026112957-r01/report.md)两侧未通过：LoRa 低城区相对实增益正确包集合相同，WiSig 相对 R17 净 0、半区 +1/-1，WiSig clean 相对 DURA 净 -6，区间 -12 至 -1 包。
 
 用户要求以目标测试确认性能；已冻结的物理求解共同方法在开发目标测试上未达到两数据集筛查门槛。LoRa b200_2 低城区 123/200，对实增益 127/200 改对 1、改错 5；WiSig RX0/1-1 低城区 191/286，对固定 DURA v1 198/286 改对 16、改错 23。clean 分别 200/200 和 243/286，WiSig 与 DURA 同数但有 3 对 3 错的互换。[目标测试报告](../../automation_reports/CV-SincNet/20261128-phase1-shared-physicalsolve-target-pilot-s2026112957-r03/report.md)包含区间、逐 TX/日期、对照来源和测试曝光。源 V 只作参考；两景单 RX 开发测试不代表正式七景或全接收机验收。
 
