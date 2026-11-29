@@ -7,7 +7,7 @@ from experiments.pamf_lora_main import shared_jointfailure_report as report
 from experiments.pamf_lora_main.shared_extended_train import BATCH, RUN, SEED, STEPS
 
 
-def render(scores, proofs, output, *, latencies=None, method_detail=None):
+def render(scores, proofs, output, *, latencies=None, method_detail=None, weight_runs=None):
     if set(proofs) != {'lora', 'wisig'}:
         raise ValueError('Both source training proofs required')
     for dataset, proof in proofs.items():
@@ -46,9 +46,12 @@ def render(scores, proofs, output, *, latencies=None, method_detail=None):
                      f"{p['seconds']:.2f} | {p['peak_cuda_bytes']} | {p['parameters']} | "
                      f"{p['pseudo_accepted']} / {p['source_u_exposures']} | "
                      f"{p['margin_accepted']} / {p['source_u_exposures']} | {delay} |")
+    weights = {'lora': RUN, 'wisig': RUN} if weight_runs is None else weight_runs
+    if set(weights) != {'lora', 'wisig'}:
+        raise ValueError('Both dataset weight runs required')
     timing = ('时延待实测。' if latencies is None else
               '时延为共享 GPU 上同步批量 1 恢复加默认头，含输入转换及输出回传，不含 checkpoint 载入与信道生成。')
-    lines += ['', f'权重：LoRa `runs/{RUN}/lora/model.pt`；WiSig `runs/{RUN}/wisig/model.pt`。'
+    lines += ['', f"权重：LoRa `runs/{weights['lora']}/lora/model.pt`；WiSig `runs/{weights['wisig']}/wisig/model.pt`。"
               '训练耗时不含两类教师的历史训练成本。', '',
               '教师来源、已有标签和伪标签知识及可核实的历史预算见 '
               '`docs/goals/SHARED_FUSION_TEACHER_LINEAGE_20261130.md`；未核全的上游耗时保持未知。', '',

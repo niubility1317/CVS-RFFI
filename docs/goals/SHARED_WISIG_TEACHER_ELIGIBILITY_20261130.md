@@ -18,3 +18,7 @@
 替代 run 分别为 `20261130-phase1-shared-extended-wisig-r17-s2026112979-r02` 和 `20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02`，两者模型 seed 2026112979、模拟 seed 2026112980、抽样 seed 2026112981，batch 16；依次固定 36000 和 10000 步末步，AdamW 3e-4、权重衰减 1e-4、余弦末值 3e-5。每个 run 仅有 WiSig 训练行，目标 GPU 分别 0 和 6、空闲显存至少 8192 MiB，其他 owner 健康任务不停止。源 U pseudo label 阈值、双教师 KL、波形及间隔损失沿用原版，新的波形教师为同合同源选择 R17，识别教师为授权的 Tri-SIG-TIME SSL F0 默认头。真实 checkpoint/source U 的 no-query 首步反向检查通过后立即训练；输出冲突、契约错误、非有限损失或梯度、非法目标访问及不能产生合法预测时停止受影响行并保留所有产物。
 
 冻结后每条替代 WiSig 与对应独立重训的 LoRa 权重组成新登记的双侧预测版本；输入和 LoRa 15 RX×2000、WiSig cross_rx 126000／cross_both 42000 物理包及 clean＋六 practical 不变。所有预测固定后独立评分，按三个主要指标、逐景与同包差、置信区间及 RX/TX/day 分组报告；目标历史已曝光。新版本与受影响旧 WiSig 权重分别保留，任何旧教师产生的 WiSig 分数不作为有效验收依据。
+
+每一结构各建独立正式预测、评分及时延 run：`20261130-phase1-shared-{extended|innovation}-r17-formal-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-formal-score-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-latency-s2026112979-r02`。预测在原 LoRa 行与替代 WiSig 行的固定末步权重均就绪后启动，真实源 U no-query smoke 后使用 GPU 3/7（各至少 8192 MiB 空闲）和原登记输入；LoRa 原组合 run 因停止其 WiSig 行而记为 FAILED 时，只有 LoRa 自身 `fit.json` 已冻结才能继续。沿用同包已固定直通、R17、实增益以及 DURA v1／LoRa 适配 R69 对照；DURA v1 只参与固定对照推理，不用作新训练教师。全部预测固定后独立 CPU truth-last，LoRa 本地、WiSig N607；按原始历史曝光标注。
+
+时延 run 在两侧权重固定后，以源 U 先核对 batch 1／2 结果一致，再于 GPU 0 或 5 的一张卡测量 10 次预热和 100 次同步单包恢复加默认头，记录平均、中位、P95、设备和共享负载。训练、测试、评分和时延使用独立 run/output root；任一 provenance／契约错误、模型身份不符、权重 smoke 失败、输出冲突、非法真值访问或无法形成合法预测时只停止受影响 run，保留已有产物。可用数据预先 `VALIDATED_ONCE`，不另行重复校验或根据目标结果选权／重跑。
