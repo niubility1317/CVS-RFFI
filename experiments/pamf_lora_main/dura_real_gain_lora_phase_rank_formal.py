@@ -83,7 +83,8 @@ def dispatch(runtime):
     root.mkdir(exist_ok=False)
     try:
         available = set(free_gpus())
-        gpus = [g for g in (5, 2, 3, 6, 1, 4) if g in available][:3]
+        # GPU 3 is reserved by the already-running WiSig formal prediction.
+        gpus = [g for g in (5, 2, 6, 1, 4, 7) if g in available][:3]
         if not gpus:
             raise RuntimeError('No registered GPU has 8 GiB free')
         (root / 'predictions').mkdir()
