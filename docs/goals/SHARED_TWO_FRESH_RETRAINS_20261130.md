@@ -22,3 +22,7 @@
 N607 FP32、TF32 off，extended 使用 GPU 1/2，innovation 使用 GPU 3/6；每 run 每卡一 worker，启动各卡至少空闲 8192 MiB，保护其他 owner。真实 checkpoint 和合法源 U 的首步 no-query 正反向检查通过即继续；训练最后保存 `model.pt` 和 `fit.json`，正式预测完成后固定预测矩阵。数据或来源不符、输出碰撞、非有限损失／梯度、违法目标访问、无法形成合法预测等系统性错误只停止本 run 对应部分并保留产物；低准确率不触发停止或重跑。
 
 每套训练冻结后单独测量 `20261130-phase1-shared-{variant}-fresh-latency-s2026113019-r01`，仅用各自合法源 U：先核对 batch 1 与 batch 2 的预测，再在 GPU 0/5 可用卡上预热 10 次、同步测量 100 次 batch 1 恢复加冻结默认头，记录平均、中位、P95、设备及共享负载；不读取目标或真值。测时启动入口为 `experiments.pamf_lora_main.shared_fresh_latency`，单独 release 和 output 根。
+
+## 评分控制器技术修正
+
+预登记要求两套候选和匹配对照的全部预测固定后才连接真值。已启动的原评分等待器仅等待本候选两侧，因此在两个候选完成时间不同的情况下可能提前连接真值。核查时两个候选都仍在源训练，原评分器和本地等待器均未读取真值。保留原输出并仅停止本轮精确归属的两个远端评分等待器及其本地评分／报告等待器；训练、预测及时延进程继续。替代评分 run 为 `20261130-phase1-shared-{variant}-fresh-scorebarrier-s2026113019-r02`，使用 `experiments.pamf_lora_main.shared_fresh_score_barrier`。远端 WiSig 和本地 LoRa 评分均先等待 extended、innovation 两个正式 run 的双数据集七景预测及同包对照全冻结，任一失败则不连接真值；随后沿用独立评分实现。新输出与报告根独立，原未评分根不覆盖，模型、权重、测试样本、信道、预测和对照均不变。
