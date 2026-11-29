@@ -27,3 +27,5 @@
 独立运行 `20261129-phase1-shared-distill-relaxed-s2026112979-r01`，训练默认 N607 GPU 0/5 各一个本 run worker，空闲显存至少 8192 MiB；保留其他 owner 健康进程。冻结后另用独立正式预测和评分 run，保持不可覆盖 root。首步以真实源 U、恢复教师及识别教师执行 no-query 正反向检查，有限且非零梯度后立即继续；无权限、契约不符、输出冲突、非有限值或无法形成合法预测时只停止该 run 并保留产物。完整命令、commit、路径、状态和实际成本记录于实验登记。
 
 原 run WiSig 首步因 Python 历史 archive 引擎模块路径冲突而退出，尚未训练；LoRa worker 仍健康运行。WiSig 以独立替代 run `20261129-phase1-shared-distill-relaxed-wisig-s2026112979-r02` 使用相同 seed、数据、损失、预算和固定末步，先加载固定 DURA 归档再加载源数据。替代仅修复模块加载顺序；两侧权重分别取原 run LoRa 和替代 run WiSig，正式矩阵及预先登记的推理规则不变。原失败记录与产物保留。
+
+正式预测独立 run 为 `20261129-phase1-shared-distill-relaxed-formal-s2026112979-r01`；预测 worker 固定 GPU 3/7 各一，满足各自空闲显存至少 8192 MiB 后启动。只有两侧候选及同包对照全部预测固定，独立 scoring run `20261129-phase1-shared-distill-relaxed-formal-score-s2026112979-r01` 才连接真值；LoRa 本地评分与 WiSig N607 CPU 评分分开执行。模型性能好坏不触发技术停止或重跑。

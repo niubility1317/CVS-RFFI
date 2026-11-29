@@ -37,3 +37,12 @@ def test_wisig_loads_fixed_expert_before_source_archive(monkeypatch):
     monkeypatch.setattr(train, 'source_teacher', lambda rt, ds: calls.append('teacher') or 'teacher')
     assert train.setup_training({}, 'wisig') == ('source', [1], 'expert', 'teacher')
     assert calls.index('expert') < calls.index('source')
+
+
+def test_formal_reads_distinct_training_roots_and_rejects_unknown_dataset(tmp_path):
+    import pytest
+    from experiments.pamf_lora_main.shared_distilled_formal import checkpoint_folder
+    assert checkpoint_folder(tmp_path, 'lora') == tmp_path / 'runs' / train.RUN / 'lora'
+    assert checkpoint_folder(tmp_path, 'wisig') == tmp_path / 'runs' / '20261129-phase1-shared-distill-relaxed-wisig-s2026112979-r02' / 'wisig'
+    with pytest.raises(ValueError):
+        checkpoint_folder(tmp_path, 'unexpected')
