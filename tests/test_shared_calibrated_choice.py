@@ -89,3 +89,30 @@ def test_physicalrank_target_uses_its_own_candidate():
         assert base.candidate is candidate
         assert base.PARENT == candidate.RUN
     assert base.candidate is before
+
+
+def test_spectral_encoder_handles_both_packet_lengths_and_trains():
+    from experiments.pamf_lora_main.shared_calibrated_choice import spectral_features, SpectrumReliability
+    model = SpectrumReliability()
+    for length in (256, 8192):
+        received = torch.randn(2, length, dtype=torch.complex64)
+        signals = (received, received * 2, received * 1j, received * .5)
+        x = spectral_features(signals)
+        assert x.shape == (2, 4, 4, 256)
+        torch.testing.assert_close(x, spectral_features(tuple(y * 3 for y in signals)), rtol=1e-5, atol=1e-5)
+        scores = model(torch.zeros(2, 4, 12), x)
+        assert scores.shape == (2, 4)
+        assert torch.isfinite(scores).all()
+        scores.sum().backward()
+        assert model.spectral[0].weight.grad.abs().sum() > 0
+
+
+def test_spectrumrank_target_uses_its_own_candidate():
+    from experiments.pamf_lora_main import shared_spectrumrank_run as candidate
+    from experiments.pamf_lora_main import shared_spectrumrank_target as target
+    from experiments.pamf_lora_main import shared_fullfusion_target as base
+    before = base.candidate
+    with target.target_scope():
+        assert base.candidate is candidate
+        assert base.PARENT == candidate.RUN
+    assert base.candidate is before

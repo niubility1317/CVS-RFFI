@@ -59,6 +59,21 @@ def physical_features(signals):
     return torch.stack(rows, 1)
 
 
+def spectral_features(signals):
+    if len(signals) != 4 or signals[0].ndim != 2 or any(x.shape != signals[0].shape or not x.is_complex() for x in signals):
+        raise ValueError('Four matching current-packet complex signals required')
+    y = torch.fft.fft(signals[0], norm='ortho')
+    power = y.abs().square().mean(-1, keepdim=True).clamp_min(1e-12)
+    rows = []
+    for value in signals:
+        branch = torch.fft.fft(value, norm='ortho')
+        cross = y.conj() * branch / power
+        sample = torch.stack(((y.abs().square()/power).log1p(), (branch.abs().square()/power).log1p(),
+                              cross.real.tanh(), cross.imag.tanh()), 1)
+        rows.append(F.adaptive_avg_pool1d(sample, 256))
+    return torch.stack(rows, 1)
+
+
 class Reliability(nn.Module):
     def __init__(self, input_features=8):
         super().__init__()
@@ -66,6 +81,20 @@ class Reliability(nn.Module):
 
     def forward(self, x):
         return self.net(x).squeeze(-1)
+
+
+class SpectrumReliability(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.spectral = nn.Sequential(nn.Conv1d(4, 32, 7, stride=2, padding=3), nn.SiLU(),
+            nn.Conv1d(32, 64, 5, stride=2, padding=2), nn.SiLU(),
+            nn.Conv1d(64, 64, 3, stride=2, padding=1), nn.SiLU(), nn.AdaptiveAvgPool1d(1))
+        self.net = nn.Sequential(nn.Linear(76, 64), nn.SiLU(), nn.Linear(64, 1))
+
+    def forward(self, x, spectra):
+        batch, routes = x.shape[:2]
+        encoded = self.spectral(spectra.reshape(batch*routes, 4, 256)).reshape(batch, routes, 64)
+        return self.net(torch.cat((x, encoded), -1)).squeeze(-1)
 
 
 def choose(signals, scores):
