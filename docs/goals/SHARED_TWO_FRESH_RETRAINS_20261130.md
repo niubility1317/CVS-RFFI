@@ -20,3 +20,5 @@
 入口 `python -m experiments.pamf_lora_main.shared_retrain_pair publish`，每个 variant 分别发布 `train`、`formal`、`score`，使用本仓库实际提交、`E:/type10-7/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json` 和 `E:/type10-7/tools/n607_ssh_config`。各独立 run/release 根命名 `20261130-phase1-shared-{variant}-fresh-{train|formal|score}-s2026113019-r01`；LoRa 本地独立评分使用单独目录及 watcher。实际 commit、命令、N607 路径、PID 和日志由发布产物与实验登记记录。
 
 N607 FP32、TF32 off，extended 使用 GPU 1/2，innovation 使用 GPU 3/6；每 run 每卡一 worker，启动各卡至少空闲 8192 MiB，保护其他 owner。真实 checkpoint 和合法源 U 的首步 no-query 正反向检查通过即继续；训练最后保存 `model.pt` 和 `fit.json`，正式预测完成后固定预测矩阵。数据或来源不符、输出碰撞、非有限损失／梯度、违法目标访问、无法形成合法预测等系统性错误只停止本 run 对应部分并保留产物；低准确率不触发停止或重跑。
+
+每套训练冻结后单独测量 `20261130-phase1-shared-{variant}-fresh-latency-s2026113019-r01`，仅用各自合法源 U：先核对 batch 1 与 batch 2 的预测，再在 GPU 0/5 可用卡上预热 10 次、同步测量 100 次 batch 1 恢复加冻结默认头，记录平均、中位、P95、设备及共享负载；不读取目标或真值。测时启动入口为 `experiments.pamf_lora_main.shared_fresh_latency`，单独 release 和 output 根。
