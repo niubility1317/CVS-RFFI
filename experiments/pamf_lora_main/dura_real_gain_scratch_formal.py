@@ -106,17 +106,22 @@ def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_c
 
 
 @torch.no_grad()
-def predict_wisig(rt, checkpoint_loader=load_checkpoint):
+def predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=True):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
     from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
     numerical_policy()
     project, root = Path(rt['project']), Path(rt['run_root'])
     # Register the historical DURA runtime before importing the fresh model.
-    unused_pipeline = load_dura(project)
+    if load_legacy_runtime:
+        unused_pipeline = load_dura(project)
+        del unused_pipeline
+    else:
+        source, ids, old_r17 = wisig_models(project, rt['frozen_sources'])
     from experiments.pamf_lora_main.dura_real_gain_scratch import WiSigScratchFusion
-    source, ids, old_r17 = wisig_models(project, rt['frozen_sources'])
-    del unused_pipeline, old_r17
+    if load_legacy_runtime:
+        source, ids, old_r17 = wisig_models(project, rt['frozen_sources'])
+    del old_r17
     original = importlib.import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
     config = read(project/'releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')
     reader = original.tri.reader_factory(config).eval().requires_grad_(False)

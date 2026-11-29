@@ -16,7 +16,7 @@ from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main.dura_real_gain_multiview_source import RUNS as TRAIN, SEEDS, SOURCE_SCENES
 
 RUNS = {'lora': '20261130-phase1-lora-multiviewformal-s2026114929-r01',
-        'wisig': '20261130-phase1-wisig-multiviewformal-s2026114937-r01'}
+        'wisig': '20261130-phase1-wisig-source-r17-formal-s2026114969-r01'}
 
 
 def lora_channel_context():
@@ -32,7 +32,8 @@ def validate_staged_proof(proof, dataset):
     if dataset == 'lora':
         expected.update(U_truth_reads=0, exact_action_reads=0, F_frozen=True)
     else:
-        expected.update(F_reads=0, TX_reads=0, pseudo_labels=0, source_views=list(SOURCE_SCENES))
+        expected.update(F_reads=0, TX_reads=0, pseudo_labels=0, source_views=list(SOURCE_SCENES),
+                        teacher_policy='source_preselected_r17')
     if any(proof.get(key) != value for key, value in expected.items()):
         raise ValueError('Incomplete or unauthorized staged source proof')
 
@@ -112,7 +113,6 @@ def dispatch(runtime):
 def publish(repo, output, context, ssh_config, dataset):
     from experiments.pamf_lora_main.publish import release, release_commit
     from experiments.pamf_lora_main.dura_real_gain_fit import LORA_ACTION, LORA_GAIN, WISIG_PARENT
-    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import R69_RUN, R69_RELEASE
     source = read(context)
     rt = {key: source[key] for key in ('project', 'python', 'frozen_sources')}
     project, run = PurePosixPath(rt['project']), RUNS[dataset]
@@ -120,7 +120,7 @@ def publish(repo, output, context, ssh_config, dataset):
     target = releases/'20261122-phase1-lora-full-aligned-data-r01-release/data/target'
     external = ([runs/TRAIN[dataset], runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release', target]
                 if dataset == 'lora' else
-                [runs/TRAIN[dataset], runs/R69_RUN, runs/WISIG_PARENT, releases/R69_RELEASE,
+                [runs/TRAIN[dataset], runs/WISIG_PARENT,
                  runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference',
                  releases/'20261125-phase1-wisig-native-fir-source-m4-r01-release'])
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
@@ -153,6 +153,6 @@ if __name__ == '__main__':
             base.predict_lora(rt, args['shard'], args['shards'], checkpoint_loader=load_staged_checkpoint,
                               channel_context=lora_channel_context())
         elif (args['shard'], args['shards']) == (0, 1):
-            base.predict_wisig(rt, checkpoint_loader=load_staged_checkpoint)
+            base.predict_wisig(rt, checkpoint_loader=load_staged_checkpoint, load_legacy_runtime=False)
         else:
             raise ValueError('WiSig uses one formal worker')

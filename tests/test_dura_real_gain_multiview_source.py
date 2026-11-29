@@ -28,3 +28,13 @@ def test_wisig_source_views_cover_six_registered_practical_scenarios():
     from experiments.pamf_lora_main import dura_real_gain_multiview_source as candidate
     from experiments.pamf_lora_main.dura_real_gain_scratch_formal import VIEWS
     assert candidate.SOURCE_SCENES == VIEWS[1:]
+
+
+def test_wisig_teacher_is_frozen_source_r17_waveform():
+    from experiments.pamf_lora_main import dura_real_gain_multiview_source as candidate
+    observed = torch.ones(2, 8, dtype=torch.complex64, requires_grad=True)
+    def source_r17(x):
+        return (x * 2, 'unused source context')
+    result = candidate.wisig_teacher_target(source_r17, observed)
+    assert torch.equal(result, torch.full_like(observed, 2))
+    assert not result.requires_grad

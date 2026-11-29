@@ -16,8 +16,8 @@ from experiments.pamf_lora_main.dura_real_gain_scratch_train import verify_first
 from experiments.pamf_restoration.models import complex_iq, pair
 
 RUNS = {'lora': '20261130-phase1-lora-multiview-s2026114913-r01',
-        'wisig': '20261130-phase1-wisig-multiview-s2026114921-r01'}
-SEEDS = {'lora': 2026114913, 'wisig': 2026114921}
+        'wisig': '20261130-phase1-wisig-source-r17-mv-s2026114961-r01'}
+SEEDS = {'lora': 2026114913, 'wisig': 2026114961}
 GPUS = {'lora': 1, 'wisig': 5}
 MIN_FREE_MIB = {'lora': 10240, 'wisig': 4096}
 PHASE_STEPS = 6000
@@ -42,6 +42,11 @@ def teacher_loss(output, clean, teacher):
 def branch_retention(anchor, physical, clean, teacher_anchor, teacher_physical):
     return .5 * (teacher_loss(anchor, clean, teacher_anchor.detach()) +
                  teacher_loss(physical, clean, teacher_physical.detach()))
+
+
+@torch.no_grad()
+def wisig_teacher_target(source_r17, observed):
+    return source_r17(observed)[0].detach()
 
 
 def source_six_views(project, source, indices):
@@ -166,12 +171,10 @@ def lora_fit(rt):
 def wisig_fit(rt):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
-    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
     numerical_policy()
     project = Path(rt['project'])
-    teacher = load_dura(project)
-    from experiments.pamf_lora_main.dura_real_gain_scratch import WiSigScratchFusion, _trainable_r17
     source, allowed, physical_teacher = wisig_models(project, rt['frozen_sources'])
+    from experiments.pamf_lora_main.dura_real_gain_scratch import WiSigScratchFusion, _trainable_r17
     cache = project/'runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache'
     receivers = np.load(cache/'train/rx.npy', mmap_mode='r', allow_pickle=False)
     days = np.load(cache/'train/day.npy', mmap_mode='r', allow_pickle=False)
@@ -203,9 +206,8 @@ def wisig_fit(rt):
         selected = np.asarray([rng.choice(pools[domain]) for domain in domains])
         observed = as_complex(views[(step-1) % len(SOURCE_SCENES)][selected])
         clean = as_complex(source[indices[selected]])
-        with torch.no_grad():
-            target = physical_teacher(observed)[0] if phase == 'physical' else complex_iq(teacher(pair(observed))[0].clone())
-            physical_target = physical_teacher(observed)[0] if phase == 'joint' else None
+        target = wisig_teacher_target(physical_teacher, observed)
+        physical_target = target if phase == 'joint' else None
         if phase == 'anchor':
             output = complex_iq(model.dura(pair(observed)))
             clean_output = complex_iq(model.dura(pair(clean)))
@@ -236,8 +238,8 @@ def wisig_fit(rt):
     return model, dict(dataset='wisig', seed=seed, updates=STEPS, phase_steps=PHASE_STEPS,
         phase_times=phase_times, U_pool=len(indices), U_exposures=STEPS*len(domains), source_views=list(SOURCE_SCENES),
         F_reads=0, TX_reads=0, pseudo_labels=0, V_reads=0, target_reads=0,
-        joint_branch_teacher_weight=.5,
-        preparation_seconds=preparation_seconds, source_teachers='fixed same-contract DURA v1 and R17, training only',
+        joint_branch_teacher_weight=.5, teacher_policy='source_preselected_r17',
+        preparation_seconds=preparation_seconds, source_teachers='original R17 selected on source before target access, training only',
         initialization='fresh DURA, R17 and real frequency mix', seconds=monotonic()-started,
         peak_cuda_bytes=torch.cuda.max_memory_allocated())
 
@@ -286,13 +288,12 @@ def dispatch(runtime):
 def publish(repo, output, context, ssh_config, dataset):
     from experiments.pamf_lora_main.publish import release, release_commit
     from experiments.pamf_lora_main.dura_real_gain_fit import LORA_ACTION, LORA_GAIN, WISIG_PARENT
-    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import R69_RUN, R69_RELEASE
     source = read(context)
     rt = {key: source[key] for key in ('project', 'python', 'frozen_sources')}
     project, run = PurePosixPath(rt['project']), RUNS[dataset]
     runs, releases = project/'runs', project/'releases'
     external = ([runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release'] if dataset == 'lora' else
-                [runs/R69_RUN, runs/WISIG_PARENT, releases/R69_RELEASE,
+                [runs/WISIG_PARENT,
                  runs/'20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache',
                  releases/'20261125-phase1-wisig-native-fir-source-m4-r01-release'])
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),

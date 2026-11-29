@@ -14,7 +14,7 @@ from experiments.pamf_lora_main.dura_real_gain_multiview_formal import (
 )
 
 RUNS = {'lora': '20261130-phase1-lora-multiview-b1-s2026114945-r01',
-        'wisig': '20261130-phase1-wisig-multiview-b1-s2026114953-r01'}
+        'wisig': '20261130-phase1-wisig-source-r17-b1-s2026114977-r01'}
 
 
 def dispatch(runtime):
