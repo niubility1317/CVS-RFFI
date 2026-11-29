@@ -46,3 +46,13 @@ def test_formal_reads_distinct_training_roots_and_rejects_unknown_dataset(tmp_pa
     assert checkpoint_folder(tmp_path, 'wisig') == tmp_path / 'runs' / '20261129-phase1-shared-distill-relaxed-wisig-s2026112979-r02' / 'wisig'
     with pytest.raises(ValueError):
         checkpoint_folder(tmp_path, 'unexpected')
+
+
+def test_latency_scope_uses_distilled_candidate_and_restores_original():
+    from experiments.pamf_lora_main import shared_distilled_latency as latency
+    from experiments.pamf_lora_main import shared_scratch_relaxed_latency as old
+    previous = old.candidate
+    with latency.scope():
+        assert old.candidate.RUN == train.RUN
+        assert old.formal.RUN == latency.formal.RUN
+    assert old.candidate is previous

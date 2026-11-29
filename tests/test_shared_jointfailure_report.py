@@ -94,3 +94,23 @@ def test_scratch_report_rejects_incomplete_source_proof(tmp_path):
         render_scratch({}, {'lora': {}, 'wisig': {}},
                        '20261129-phase1-shared-scratch-relaxed-s2026112967-r01', tmp_path/'missing')
     assert not (tmp_path/'missing').exists()
+
+
+def test_distilled_report_records_both_teachers_and_rejects_wrong_training(tmp_path, monkeypatch):
+    from experiments.pamf_lora_main.shared_distilled_report import render as render_distilled
+    monkeypatch.setattr('experiments.pamf_lora_main.shared_jointfailure_report.COUNTS', {'lora': 4, 'wisig': 4})
+    candidate = '20261129-phase1-shared-distill-relaxed-s2026112979-r01'
+    scores = {dataset: completed_score(dataset) for dataset in MODES}
+    for value in scores.values():
+        value['candidate'] = candidate
+    proofs = {dataset: dict(status='SOURCE_FROZEN', dataset=dataset, seed=2026112979, steps=10000,
+              initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,
+              seconds=123., peak_cuda_bytes=1024, parameters=2000, pseudo_accepted=7, margin_accepted=6,
+              source_u_exposures=8, teacher='teacher F', restoration_teacher='teacher G') for dataset in MODES}
+    output = tmp_path/'distilled-report'
+    render_distilled(scores, proofs, output)
+    text = (output/'report.md').read_text(encoding='utf-8')
+    assert 'teacher G' in text and 'teacher F' in text and '6 / 8' in text
+    proofs['wisig']['TX_reads'] = 1
+    with pytest.raises(ValueError, match='training proof'):
+        render_distilled(scores, proofs, tmp_path/'invalid')
