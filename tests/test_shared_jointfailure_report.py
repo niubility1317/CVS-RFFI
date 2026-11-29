@@ -39,6 +39,7 @@ def test_report_includes_paired_and_receiver_results(tmp_path, monkeypatch):
     text = (out/'report.md').read_text(encoding='utf-8')
     assert 'practical_low_urban' in text and 'historically exposed' in text
     assert 'LoRa 发射机标签索引 0 至 9 对应实际发射机 31 至 40' in text
+    assert 'WiSig 发射机标签索引 0 至 5 依次对应 TX 14-10、14-7、20-15、20-19、6-15、8-20' in text
 
 
 def test_unfinished_score_refused_before_creating_report(tmp_path, monkeypatch):
