@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 import subprocess
 import time
 
-from experiments.cric_dura_comparison.io import read
+from experiments.cric_dura_comparison.io import read, write
 from experiments.pamf_lora_main import shared_retrain_pair as fresh
 from experiments.pamf_lora_main import shared_scratch_score_dispatch as score
 
@@ -72,7 +72,14 @@ def dispatch(runtime):
 
 def watch_local(variant, ssh_config, prediction_remote, local_root, dataset, exposure_file):
     project = '/home/szu2070436088/2510044040/CV-SincNet'
-    await_local(ssh_config, project)
+    if local_root.exists():
+        raise FileExistsError(f'Local scoring root already exists: {local_root}')
+    try:
+        await_local(ssh_config, project)
+    except Exception as error:
+        local_root.mkdir(parents=True, exist_ok=False)
+        write(local_root/'state.json', dict(status='FAILED', truth_read=False, error=str(error)))
+        raise
     with fresh.formal_scope(variant):
         score.watch_local(ssh_config, prediction_remote, local_root, dataset, exposure_file)
 

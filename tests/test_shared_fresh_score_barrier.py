@@ -1,6 +1,9 @@
 import pytest
+import json
 
-from experiments.pamf_lora_main.shared_fresh_score_barrier import all_frozen
+from experiments.pamf_lora_main import shared_fresh_score_barrier as barrier
+
+all_frozen = barrier.all_frozen
 
 
 def test_truth_stays_closed_until_both_complete():
@@ -18,3 +21,14 @@ def test_failed_or_missing_candidate_never_opens_truth():
         all_frozen({'innovation': frozen})
     with pytest.raises(RuntimeError):
         all_frozen({'innovation': frozen, 'extended': {'status': 'FAILED'}})
+
+
+def test_local_barrier_failure_is_visible_without_reading_truth(tmp_path, monkeypatch):
+    def fail(*args):
+        raise RuntimeError('candidate failed')
+    monkeypatch.setattr(barrier, 'await_local', fail)
+    root = tmp_path/'local'
+    with pytest.raises(RuntimeError, match='candidate failed'):
+        barrier.watch_local('innovation', tmp_path/'ssh', '/unused', root, tmp_path/'dataset', tmp_path/'exposure')
+    state = json.loads((root/'state.json').read_text(encoding='utf-8'))
+    assert state['status'] == 'FAILED' and state['truth_read'] is False
