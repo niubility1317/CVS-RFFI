@@ -29,8 +29,8 @@ def predict(rt):
     project, root = Path(rt['project']), Path(rt['run_root'])
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     numerical_policy()
-    source, source_ids, _ = wisig_models(project, rt['frozen_sources'])
     pipeline = load_dura(project)
+    source, source_ids, _ = wisig_models(project, rt['frozen_sources'])
     original = importlib.import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
     config = read(project / 'releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')
     reader = original.tri.reader_factory(config).eval().requires_grad_(False)
