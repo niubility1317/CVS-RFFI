@@ -9,6 +9,8 @@
 - `20261129-phase1-shared-distill-relaxed-wisig-s2026112979-r02` 已训练完成并进入同包预测，WiSig 来源资格未核实，不进入正式有效结果汇总或晋级；其 WiSig truth-side 等待评分器在尚未读取真值时停止。该组 LoRa 训练和测试独立，LoRa 本地评分等待器继续。
 - `20261130-phase1-shared-extended-s2026112979-r01` 与 `20261130-phase1-shared-innovation-s2026112979-r01` 的 WiSig worker 分别为 PID 2522217 和 2565729，按预登记来源异常停止条件核对 PID／命令／工作目录后停止，独立读回确认退出；各自 LoRa worker 按原计划继续。合并训练状态在 LoRa 完成前可能仍显示 RUNNING；其 WiSig row 事件为 STOPPED，随后合并状态应记录失败。已排队的旧双侧 formal 会在缺失 WiSig 合法冻结权重时停止，不应重启或覆盖。
 
+上一版 LoRa 全部预测与原先已固定的其他预登记预测完成后，使用本地 CPU truth-last 评分及 `experiments.pamf_lora_main.shared_distilled_lora_report` 生成 LoRa 单侧报告，包含同包对照、配对区间和 RX/TX 分组；明确标为单数据集证据，不作双数据集达标声明。WiSig 旧结果不用于该报告的验收判断。
+
 ## 待启动的合法源教师替代
 
 原 R17 `20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/unroll_unshared/native_map_prior/final.pt` 按目标访问前固定的源 V 规则选择 `unroll_unshared` 和固定末步 E20/4940，随后才执行目标确认；原报告明确 no-after-test-selection。R17 继承 R07，R07 为固定末步并继承从零训练、源 V 选定的 R02 `tf_unet_mixed`，三者的原 7/63/30 源角色和物理 ID 契约相同。本任务 WiSig 缓存来自原 R02 cache：`source_iq` 从 56700 个 U 中排除 4096 个源校准包，剩余 52604 个包仍属同一原 U 角色；不读取 U TX、源 V 或目标。[R17 实验](E:/type10-7/automation_reports/CV-SincNet/20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/experiment.json)、[R07 实验](E:/type10-7/automation_reports/CV-SincNet/20261019-phase1-restoration-learned-action-source-s2026092701-r07/experiment.json)、[R02 实验](E:/type10-7/automation_reports/CV-SincNet/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/experiment.json)可追溯。

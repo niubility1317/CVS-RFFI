@@ -58,8 +58,8 @@ def rows_for(scores, candidate=PARENT):
     return overall, paired, grouped
 
 
-def render(scores, output, *, candidate=PARENT, method_lines=None):
-    if set(scores) != set(MODES):
+def render(scores, output, *, candidate=PARENT, method_lines=None, allow_lora_only=False):
+    if set(scores) != set(MODES) and not (allow_lora_only and set(scores) == {'lora'}):
         raise ValueError('Both independently scored datasets are required')
     overall, paired, grouped = rows_for(scores, candidate)
     output.mkdir(parents=True, exist_ok=False)
@@ -76,7 +76,8 @@ def render(scores, output, *, candidate=PARENT, method_lines=None):
             writer = csv.writer(handle)
             writer.writerow(header)
             writer.writerows(rows)
-    lines = ['# 双数据集正式测试结果', '',
+    title = '# LoRa 单数据集正式测试结果' if set(scores) == {'lora'} else '# 双数据集正式测试结果'
+    lines = [title, '',
              '独立评分后的已冻结预测；百分比差及置信区间单位为百分点。',
              '六景均值对六个 practical 场景等权；其改对、改错为六景包-场景次数之和。',
              '配对区间按接收机分层重采样物理包，并在各视图中共享抽样。', '',
