@@ -59,7 +59,7 @@ class ScratchDuraRealGain(nn.Module):
         nn.init.zeros_(self.gain[-1].weight)
         nn.init.zeros_(self.gain[-1].bias)
 
-    def forward(self, received):
+    def forward(self, received, *, return_context=False):
         if received.ndim != 2 or received.shape[-1] not in (256, 8192) or not received.is_complex():
             raise ValueError('Expected a complex 256- or 8192-sample packet')
         scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
@@ -85,4 +85,7 @@ class ScratchDuraRealGain(nn.Module):
         features = torch.stack((a.abs().square()/power, b.abs().square()/power,
                                 (a-b).abs().square()/power), 1).log1p()
         real_gain = torch.exp(math.log(2.) * self.gain(features).squeeze(1).tanh())
-        return scale * phase * torch.fft.ifft(real_gain * a, norm='ortho')
+        restored = scale * phase * torch.fft.ifft(real_gain * a, norm='ortho')
+        if return_context:
+            return restored, observed, scale, action, variance
+        return restored

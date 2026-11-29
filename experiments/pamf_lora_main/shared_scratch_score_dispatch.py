@@ -30,7 +30,7 @@ def dispatch(runtime):
             time.sleep(30)
         write(root/'state.json', dict(status='WISIG_INDEPENDENT_SCORING', truth_read=False), exclusive=False)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES='', OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
-        command = [sys.executable, '-u', '-m', 'experiments.pamf_lora_main.shared_scratch_formal_score',
+        command = [sys.executable, '-u', '-m', rt.get('scorer_module', 'experiments.pamf_lora_main.shared_scratch_formal_score'),
                    'wisig', '--root', str(target), '--project', str(project),
                    '--exposure-file', rt['exposure_file'], '--output', str(root/'wisig')]
         with (root/'wisig-score.log').open('x', encoding='utf-8') as log:

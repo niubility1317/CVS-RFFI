@@ -97,6 +97,7 @@ def worker(runtime, dataset):
     torch.cuda.synchronize()
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, steps=STEPS,
                  batch=BATCH[dataset], source_u_count=len(ids), source_u_exposures=STEPS*BATCH[dataset],
+                 architecture=model.__class__.__name__,
                  pseudo_accepted=accepted_count, pseudo_confidence=.95,
                  teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
                  initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,
