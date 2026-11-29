@@ -110,12 +110,9 @@ def dispatch(runtime):
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
-        lines = subprocess.check_output(['nvidia-smi', '--query-gpu=index,memory.free',
-                                         '--format=csv,noheader,nounits'], text=True).splitlines()
-        devices = [gpu for gpu, free in (tuple(int(value.strip()) for value in line.split(','))
-                                          for line in lines) if free >= 14336]
+        devices = free_gpus()
         if not devices:
-            raise RuntimeError('No GPU with 14 GiB free for the real-checkpoint batch')
+            raise RuntimeError('No GPU with 8 GiB free for the real-checkpoint batch')
         gpu = next(g for g in (5, 7, 2, 3, 6, 1, 4, 0) if g in devices)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
         with (root / 'fit.log').open('x', encoding='utf-8') as log:
