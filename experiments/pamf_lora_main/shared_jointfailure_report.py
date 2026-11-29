@@ -90,7 +90,8 @@ def render(scores, output, *, candidate=PARENT, method_lines=None, allow_lora_on
              '两数据集共享 R17 粗恢复、信道作用估计、三个可训练先验、原 R17 参考约束、'
              '逐频实增益和物理求解的共同结构；LoRa 使用 8192 点输入，WiSig 使用 256 点输入，'
              '分别按合法数据契约训练权重。LoRa 实增益分支接收原包幅度，WiSig 分支接收归一化包。'
-             '历史 LoRa 实增益锚点及 WiSig R17 锚点来自已曝光的源 V 选择。', '',
+             'LoRa 实增益锚点由用户指定，历史实、复增益行均已完成 Full；'
+             'WiSig R17 锚点按源 V 选定。历史目标测试已有曝光。', '',
              '训练使用各自源 U 的 4096 个 clean／模拟受扰配对；LoRa 与 WiSig 的批量分别为 2 和 16，'
              '固定 1000 步末权重。冻结教师分别为 LoRa W24 默认头和 WiSig Tri-SIG-TIME SSL F0 默认头，'
              'U 的真实 TX 标签隐藏。clean 教师置信度至少 0.95 时，额外强调两个原专家均偏离伪标签的样本；'
