@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-jointfailure-formal-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：LoRa worker 因信道生成子进程模块路径错误卡住，按技术停止规则精确停止；控制器标记 FAILED，WiSig 原 worker 继续独立运行。所有已生成结果保留。
 
 ## 目的与对照
 
@@ -18,7 +18,9 @@
 
 ## 执行与存储
 
-归档传输 VERIFIED、远端编译 PASS；N607 正式控制器 PID 1005018，LoRa worker 1005128/GPU 2，WiSig worker 1005129/GPU 6。两侧真实 checkpoint 的无查询 smoke 已通过，实际 CWD、命令、GPU 占用和日志已核实；完整预测进行中，未连接正式真值。预登记和详细矩阵见 experiment.json，代码在本次源域小筛查评分前固定。
+归档传输 VERIFIED、远端编译 PASS；N607 正式控制器 PID 1005018，LoRa worker 1005128/GPU 2，WiSig worker 1005129/GPU 6。两侧真实 checkpoint 的无查询 smoke 已通过，实际 CWD、命令、GPU 占用和日志已核实。LoRa 完成 b200_2 clean 2000 包后，spawn 信道生成子进程报无法导入 `shared_jointfailure_formal` 并卡住；核实完整 PID／命令后仅向该 LoRa worker 发送 TERM，控制器记录 `Formal lora prediction failed: -15`。WiSig worker 已由系统接管，仍健康运行，不停止、不重启；正式真值未连接。
+
+`b200_2/clean.npy` 形状 5×2000，完成日志存在，与本版小筛查 200..399 包五路 clean 预测逐包一致。后续使用独立技术补跑根修复 LoRa 信道生成并复用该已完成 clean；WiSig 完成后复用原输出，不重复其健康 worker。固定候选、观测、测试矩阵与对照不变。
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
