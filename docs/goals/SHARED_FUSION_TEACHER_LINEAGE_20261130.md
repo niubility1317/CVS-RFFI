@@ -17,4 +17,12 @@
 - 冻结波形教师为 DURA v1 `20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69/stage2/native_map_prior/final.pt`。R69 从 R65 三阶段父版复制粗恢复、作用估计和先验，再训练 E20／4940 更新；参见 [DURA 机制和来源](../DURA_V1.md)。4940 是该阶段增量，完整教师成本还包括 R65 及其上游训练。
 - 当前记录尚未核全该识别器与恢复器各上游阶段的墙钟耗时；对应值保持未知，不以 R69 增量代替全部成本。
 
+## WiSig 匹配实增益对照
+
+正式匹配对照使用 WiSig 自身的 256 点观测，先按 8×32 分组并归一化，再由 WiSig Packet U-Net 生成包级恢复先验和逐频实增益修正；最终连接同合同冻结 Tri-SIG-TIME SSL F0 原默认头。它是 LoRa 机制在 WiSig 输入形态上的独立适配，未加载 LoRa 实增益权重，不能将两者表述成同一组权重。
+
+WiSig Packet U-Net 在本数据集源 U 上从头训练 1600 步、batch 24，固定末步，见 [Packet U-Net 实验登记](E:/type10-7/automation_reports/CV-SincNet/20261127-phase1-lora-wisig-packet-dura-s2026113021-r02/experiment.json)；其输出用于训练独立的实增益模块 2000 步、batch 24，固定末步，见[实增益适配实验登记](E:/type10-7/automation_reports/CV-SincNet/20261128-phase1-dura-realgain-crossdata-s2026112845-r02/experiment.json)和 `experiments/pamf_lora_main/dura_real_gain_fit.py`。两段各使用 52604 个合法源 U 池，冻结记录中的 TX、目标和识别器读取均为 0；实增益续训记录源 U 曝光 48000 次、11233 个新增参数、84.81 秒和峰值 CUDA 分配 57982976 字节。Packet U-Net 的实际墙钟与完整成本在此保持未知，不把增益模块成本当作完整对照成本。其权重分别为 N607 `runs/20261127-phase1-lora-wisig-packet-dura-s2026113021-r02/wisig/packet_unet.pt` 和 `runs/20261128-phase1-dura-realgain-crossdata-s2026112845-r02/wisig_real_gain/gain.pt`。
+
+在已曝光的 WiSig Main 同包正式对照中，该实增益适配的六景均值、低城区和 clean 分别为 67.7895%、45.7012% 和 85.1988%；同一次 DURA v1 对照分别为 79.3768%、68.8089% 和 86.6155%。数据范围为 cross_rx 126000 与 cross_both 42000 个登记物理包，七景、冻结默认头，具体逐景及配对结果见[同口径正式报告](E:/type10-7/local_artifacts/20261129-phase1-shared-scratch-relaxed-formal-score-s2026112967-r01/analysis/report.md)。这些结果只用于对应数据集和测试条件。
+
 本轮每侧训练的实际源 U 曝光、教师伪标签接受数、耗时与峰值显存以对应冻结权重的 `fit.json` 为准。目标测试已在历史研发中曝光；正式结果应结合曝光背景及同包比较解释。
