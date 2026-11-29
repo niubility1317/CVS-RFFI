@@ -21,3 +21,5 @@
 正式预测 run `20261130-phase1-shared-extended-formal-s2026112979-r01` 等待两侧同一训练 run 固定末步，再于 GPU 3/7 各运行一个 worker，使用逐数据集真实 checkpoint 的源 U no-query smoke；两卡各需至少 8192 MiB 空闲。沿用 `20261129-phase1-shared-jointfailure-formal-s2026112957-r03` 固定的同包对照；全部候选和对照预测固定后才由 `20261130-phase1-shared-extended-formal-score-s2026112979-r01` 独立接入真值。LoRa 真值侧在本地 CPU，WiSig 真值侧在 N607 CPU。
 
 `20261130-phase1-shared-extended-latency-s2026112979-r01` 在两侧权重冻结后使用合法源 U，检查批量 1 和 2 的预测一致性，再使用 GPU 0/5 任一满足 8192 MiB 空闲的卡预热 10 次、同步测量 100 次单包恢复加默认头预测，记录平均、中位、P95 与设备和共享负载。三个 run 的 release 和输出根独立，任何技术失败保留状态与产物；测试分数不触发重跑或重选。
+
+评分完成后使用 `experiments.pamf_lora_main.shared_extended_report` 同时核验两侧 36000 步、各自 batch、源 U 曝光数、冻结来源及独立时延身份，生成逐景、配对和分组分析；不得将旧版技术替代权重的路径写入本版报告。

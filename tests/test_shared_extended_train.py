@@ -6,6 +6,7 @@ from experiments.pamf_lora_main import shared_distilled_formal as prior_formal
 from experiments.pamf_lora_main import shared_extended_latency as latency
 from experiments.pamf_lora_main import shared_scratch_formal as scratch_formal
 from experiments.pamf_lora_main import shared_scratch_formal_score as scorer
+from experiments.pamf_lora_main import shared_extended_report as report
 import pytest
 
 
@@ -54,3 +55,22 @@ def test_independent_score_identifies_extended_candidate(monkeypatch):
     with formal.scope():
         assert scorer.score('lora') == extended.RUN
     assert scorer.scoring.formal.PARENT == old
+
+
+def test_report_requires_extended_training_and_identifies_both_weights(tmp_path, monkeypatch):
+    proofs = {}
+    for dataset, batch in extended.BATCH.items():
+        proofs[dataset] = dict(status='SOURCE_FROZEN', dataset=dataset, seed=extended.SEED,
+                               steps=extended.STEPS, batch=batch, source_u_exposures=extended.STEPS*batch,
+                               initialization='random_restorer_no_restoration_checkpoint', TX_reads=0,
+                               V_reads=0, target_reads=0, teacher='F', restoration_teacher='G', seconds=1,
+                               peak_cuda_bytes=1, parameters=1, pseudo_accepted=0, margin_accepted=0)
+    captured = {}
+    monkeypatch.setattr(report.report, 'render', lambda scores, output, **kw: captured.update(kw))
+    report.render({}, proofs, tmp_path)
+    assert captured['candidate'] == extended.RUN
+    assert f'runs/{extended.RUN}/lora/model.pt' in '\n'.join(captured['method_lines'])
+    assert f'runs/{extended.RUN}/wisig/model.pt' in '\n'.join(captured['method_lines'])
+    proofs['lora']['steps'] = 10000
+    with pytest.raises(ValueError, match='mismatched lora'):
+        report.render({}, proofs, tmp_path)
