@@ -18,7 +18,7 @@ from experiments.pamf_lora_main.shared_dura_realgain_run import REFERENCE
 from experiments.pamf_lora_main import shared_jointfailure_formal as core
 from experiments.pamf_lora_main import shared_jointfailure_target as pilot
 
-RUN = '20261129-phase1-shared-jointfailure-formal-s2026112957-r02'
+RUN = '20261129-phase1-shared-jointfailure-formal-s2026112957-r03'
 PREVIOUS = core.RUN
 WISIG_PID = 1005129
 
@@ -44,8 +44,6 @@ def worker(runtime):
 @torch.no_grad()
 def predict_lora(rt):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
-    from experiments.pamf_lora_main import w24_joint_pamf as joint
-    from experiments.pamf_lora_main.w24_native_full import TARGET
     from experiments.pamf_lora_main.shared_practical_urban_run import complex_packet
     numerical_policy()
     root, project = Path(rt['run_root']), Path(rt['project'])
@@ -53,6 +51,8 @@ def predict_lora(rt):
     source, ids, decide = core.bind(rt, 'lora')
     if decide(source[np.asarray(ids[:2])]).shape != (5, 2):
         raise ValueError('No-query real-checkpoint formal smoke failed')
+    from experiments.pamf_lora_main import w24_joint_pamf as joint
+    from experiments.pamf_lora_main.w24_native_full import TARGET
     raw_smoke = np.stack([complex_packet(source[int(i)], 8192) for i in ids[:2]])
     expected = np.stack([joint.channel_job('practical_low_urban', 'b200_1', item) for item in enumerate(raw_smoke)])
     concurrent = threaded_views(joint.channel_job, 'practical_low_urban', 'b200_1', raw_smoke, rt['cpu_workers'])
