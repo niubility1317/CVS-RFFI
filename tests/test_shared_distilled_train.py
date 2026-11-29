@@ -1,5 +1,6 @@
 import torch
 
+from experiments.pamf_lora_main import shared_distilled_train as train
 from experiments.pamf_lora_main.shared_distilled_train import margin_retention
 
 
@@ -24,3 +25,15 @@ def test_margin_retention_handles_no_accepted_labels_without_nan():
     assert torch.isfinite(loss) and loss == 0
     loss.backward()
     assert torch.equal(student.grad, torch.zeros_like(student.grad))
+
+
+def test_wisig_loads_fixed_expert_before_source_archive(monkeypatch):
+    from experiments.cric_dura_comparison import bootstrap
+    calls = []
+    monkeypatch.setattr(bootstrap, 'activate', lambda rt: calls.append('activate'))
+    monkeypatch.setattr(bootstrap, 'numerical_policy', lambda: calls.append('policy'))
+    monkeypatch.setattr(train, 'load_expert', lambda rt, ds: calls.append('expert') or 'expert')
+    monkeypatch.setattr(train.base, 'source_data', lambda rt, ds: (calls.append('source') or 'source', [1]))
+    monkeypatch.setattr(train, 'source_teacher', lambda rt, ds: calls.append('teacher') or 'teacher')
+    assert train.setup_training({}, 'wisig') == ('source', [1], 'expert', 'teacher')
+    assert calls.index('expert') < calls.index('source')

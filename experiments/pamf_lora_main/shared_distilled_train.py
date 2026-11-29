@@ -59,11 +59,23 @@ def load_expert(rt, dataset):
     return lambda signal: complex_iq(expert(pair(signal))[0].clone())
 
 
+def setup_training(rt, dataset):
+    from experiments.cric_dura_comparison.bootstrap import activate, numerical_policy
+    numerical_policy()
+    activate(rt)
+    # WiSig's source archive also supplies inference modules. Select the fixed
+    # DURA archive before importing that source helper, so its package is cached.
+    expert = load_expert(rt, dataset) if dataset == 'wisig' else None
+    source, ids = base.source_data(rt, dataset)
+    if expert is None:
+        expert = load_expert(rt, dataset)
+    teacher = source_teacher(rt, dataset)
+    return source, ids, expert, teacher
+
+
 def worker(runtime, dataset):
     rt = read(runtime)
-    source, ids = base.source_data(rt, dataset)
-    expert = load_expert(rt, dataset)
-    teacher = source_teacher(rt, dataset)
+    source, ids, expert, teacher = setup_training(rt, dataset)
     torch.manual_seed(SEED)
     torch.cuda.manual_seed_all(SEED)
     generator = torch.Generator(device=DEVICE).manual_seed(SEED + 1)
