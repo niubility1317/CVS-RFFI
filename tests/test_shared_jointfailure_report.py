@@ -79,6 +79,14 @@ def test_scratch_report_uses_its_own_candidate_and_training_proof(tmp_path, monk
     assert '待实测' in text and '7 / 8' in text
     assert '双专家均偏离' not in text
     assert (output/'groups.csv').is_file()
+    latency = {dataset: dict(dataset=dataset, candidate=candidate, source_only=True, truth_read=False,
+                             batch=1, samples=100, ms_mean=12.3456) for dataset in MODES}
+    timed = tmp_path/'timed-report'
+    render_scratch(scores, proofs, candidate, timed, latencies=latency)
+    assert '12.346 ms' in (timed/'report.md').read_text(encoding='utf-8')
+    latency['wisig']['truth_read'] = True
+    with pytest.raises(ValueError, match='latency measurement'):
+        render_scratch(scores, proofs, candidate, tmp_path/'invalid-latency', latencies=latency)
 
 
 def test_scratch_report_rejects_incomplete_source_proof(tmp_path):
