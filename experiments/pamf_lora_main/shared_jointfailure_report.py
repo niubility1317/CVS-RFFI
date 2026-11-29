@@ -19,21 +19,21 @@ def accuracy(readout, view):
             else readout[view]['accuracy_percent'])
 
 
-def check_score(value, dataset):
+def check_score(value, dataset, candidate=PARENT):
     if (value.get('status') != 'ANALYZED' or value.get('truth_last') is not True or
             value.get('dataset') != dataset or tuple(value.get('modes', ())) != MODES[dataset] or
             set(value.get('results', {})) != set(SUBSETS) or value.get('target_feedback_to_weights') is not False or
-            value.get('candidate') != PARENT):
+            value.get('candidate') != candidate):
         raise ValueError(f'Expected completed independent {dataset} formal score')
     counts = [value['results'][subset]['overall']['count'] for subset in SUBSETS]
     if counts[0] != COUNTS[dataset] or not 0 < counts[1] <= counts[0]:
         raise ValueError(f'Unexpected registered {dataset} sample coverage')
 
 
-def rows_for(scores):
+def rows_for(scores, candidate=PARENT):
     overall, paired, grouped = [], [], []
     for dataset, score in scores.items():
-        check_score(score, dataset)
+        check_score(score, dataset, candidate)
         modes = MODES[dataset]
         for subset in SUBSETS:
             part = score['results'][subset]
@@ -58,10 +58,10 @@ def rows_for(scores):
     return overall, paired, grouped
 
 
-def render(scores, output):
+def render(scores, output, *, candidate=PARENT, method_lines=None):
     if set(scores) != set(MODES):
         raise ValueError('Both independently scored datasets are required')
-    overall, paired, grouped = rows_for(scores)
+    overall, paired, grouped = rows_for(scores, candidate)
     output.mkdir(parents=True, exist_ok=False)
     tables = (
         ('overall.csv', ['dataset','subset','view','mode','physical_packets','accuracy_percent'], overall),
@@ -109,6 +109,9 @@ def render(scores, output):
              '初始化、数据与权重完整来源见该训练 run 的登记。', '',
              '正式测试前的小筛查均未通过原晋级门槛；用户随后要求本版按预先固定矩阵进行完整测试。'
              '本次训练未读取 U 真 TX、源 V 或目标信号、标签及统计；历史锚点选择背景如上。', '']
+    if method_lines is not None:
+        section = lines.index('## 方法、训练和成本')
+        lines = lines[:section] + ['## 方法、训练和成本', ''] + list(method_lines) + ['']
     for dataset, score in scores.items():
         lines.extend([f'## {dataset}', '', f"数据曝光：{score['prior_exposure']}", ''])
         for limit in score['limitations']:

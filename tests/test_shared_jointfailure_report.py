@@ -6,6 +6,7 @@ import pytest
 from experiments.pamf_lora_main.shared_formal_score_core import summarize
 from experiments.pamf_lora_main.shared_jointfailure_formal_score import verdict
 from experiments.pamf_lora_main.shared_jointfailure_report import MODES, PARENT, render
+from experiments.pamf_lora_main.shared_scratch_report import render as render_scratch
 
 
 def completed_score(dataset):
@@ -59,3 +60,29 @@ def test_wrong_candidate_or_incomplete_population_rejected(tmp_path, monkeypatch
     scores['wisig']['results']['all_registered']['overall']['count'] = 3
     with pytest.raises(ValueError, match='registered wisig sample coverage'):
         render(scores, tmp_path/'missing-samples')
+
+
+def test_scratch_report_uses_its_own_candidate_and_training_proof(tmp_path, monkeypatch):
+    monkeypatch.setattr('experiments.pamf_lora_main.shared_jointfailure_report.COUNTS', {'lora': 4, 'wisig': 4})
+    candidate = '20261129-phase1-shared-scratch-relaxed-s2026112967-r01'
+    scores = {dataset: completed_score(dataset) for dataset in MODES}
+    for value in scores.values():
+        value['candidate'] = candidate
+    proofs = {dataset: dict(status='SOURCE_FROZEN', dataset=dataset, seed=2026112967, steps=10000,
+              initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,
+              seconds=123., peak_cuda_bytes=1024, parameters=2000, pseudo_accepted=7, source_u_exposures=8)
+              for dataset in MODES}
+    output = tmp_path/'scratch-report'
+    render_scratch(scores, proofs, candidate, output)
+    text = (output/'report.md').read_text(encoding='utf-8')
+    assert candidate in text and '逐包学习 MAP 松弛权重' in text
+    assert '待实测' in text and '7 / 8' in text
+    assert '双专家均偏离' not in text
+    assert (output/'groups.csv').is_file()
+
+
+def test_scratch_report_rejects_incomplete_source_proof(tmp_path):
+    with pytest.raises(ValueError, match='source training proof'):
+        render_scratch({}, {'lora': {}, 'wisig': {}},
+                       '20261129-phase1-shared-scratch-relaxed-s2026112967-r01', tmp_path/'missing')
+    assert not (tmp_path/'missing').exists()
