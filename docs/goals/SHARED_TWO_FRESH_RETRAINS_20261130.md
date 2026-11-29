@@ -1,0 +1,22 @@
+# 两套共同融合方案的新种子重训和正式测试
+
+2026-11-30，用户要求从昨晚以来的研发版本中挑选两套，分别在 LoRa 和 WiSig 重新训练并正式测试。此前完整目标和多个开发包已曝光，本轮属于开发性正式评估；当前两套候选的原训练或双侧正式评分尚在运行，不以其未完成结果选权重或声称最佳。
+
+## 候选及训练
+
+两套均是两数据集共用同一恢复结构、各数据集独立从随机或恒等初值训练，模型、模拟、抽样种子分别为 2026113019、2026113020、2026113021；冻结固定末步，不以源域或目标分数选 checkpoint。LoRa 为 8192 点、WiSig 为 256 点。
+
+1. `extended`：`ScratchRelaxedDuraRealGain`，粗恢复、信道作用和噪声估计、三次物理 MAP 展开及逐包松弛，加相位对齐的正实频率增益；每侧 36000 步，LoRa batch 4、WiSig batch 16。
+2. `innovation`：`SharedInnovationDura`，同一物理恢复骨架，对逐包接收与恢复差值施加有界逐频实增益；每侧 10000 步，LoRa batch 2、WiSig batch 16。
+
+选择依据是两者共享完整骨架，覆盖全恢复谱增益和残差信息增益两种可证伪机制；已有松弛 MAP 完整双侧结果及 LoRa 蒸馏结果均低于对照，不能据此保证新轮改善。两套旧版在新轮开始前已有其他独立训练和测试进程，全部保留。两数据集均使用各自合法源 U 通用模拟配对、用户授权冻结识别器及默认头，LoRa 波形教师为同契约原生实增益，WiSig 为目标访问前源选 R17。隐藏 U TX 真值，禁用源 V、目标和统计训练；教师不参与部署。教师祖先和旧版资格详见 `SHARED_FUSION_TEACHER_LINEAGE_20261130.md` 与 `SHARED_WISIG_TEACHER_ELIGIBILITY_20261130.md`。
+
+## 预测和评分
+
+固定每数据集原登记物理样本和观察链：LoRa 15 RX、30000 包；WiSig 168000 包（cross_rx 126000、cross_both 42000）。各自冻结默认识别器和原分类头，完整 clean、high、mid、low_suburban、high_urban、mid_urban、low_urban；复用同包固定直通、R17、实增益及 DURA 对照。所有候选与匹配对照预测固定后才由独立 truth-side 评分，报告逐景、六景等权、低城区、clean、同包改对／改错、配对区间、RX/TX/day 和训练及推理成本；缺项和负结果保留。已有历史目标曝光，结果解释不作未曝光确认集。
+
+## 执行和停止
+
+入口 `python -m experiments.pamf_lora_main.shared_retrain_pair publish`，每个 variant 分别发布 `train`、`formal`、`score`，使用本仓库实际提交、`E:/type10-7/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json` 和 `E:/type10-7/tools/n607_ssh_config`。各独立 run/release 根命名 `20261130-phase1-shared-{variant}-fresh-{train|formal|score}-s2026113019-r01`；LoRa 本地独立评分使用单独目录及 watcher。实际 commit、命令、N607 路径、PID 和日志由发布产物与实验登记记录。
+
+N607 FP32、TF32 off，extended 使用 GPU 1/2，innovation 使用 GPU 3/6；每 run 每卡一 worker，启动各卡至少空闲 8192 MiB，保护其他 owner。真实 checkpoint 和合法源 U 的首步 no-query 正反向检查通过即继续；训练最后保存 `model.pt` 和 `fit.json`，正式预测完成后固定预测矩阵。数据或来源不符、输出碰撞、非有限损失／梯度、违法目标访问、无法形成合法预测等系统性错误只停止本 run 对应部分并保留产物；低准确率不触发停止或重跑。
