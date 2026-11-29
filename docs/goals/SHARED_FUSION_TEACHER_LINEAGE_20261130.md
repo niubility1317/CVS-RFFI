@@ -8,6 +8,7 @@
 
 - 冻结识别教师为同合同 W24 E104 原默认头，来源 `20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01`。其登记为从零训练，按源 clean V 在 E100、E104、E108、E112 中以正确数及 NLL 固定检查点，未使用目标选模；具体训练设置见 [E104 实验配置](E:/type10-7/automation_reports/CV-SincNet/20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01/experiment.json)。识别器训练涉及的 L 标签知识通过教师间接传递，本轮不读取 U 的真实 TX。
 - 冻结波形教师为 `20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt` 的原生实增益。其可追溯恢复器链包括源 U-Net 24000 步、clean 伪标签续训 6000 步、W24 强扰动续训 10000 步、原生 8192 点续训 18000 步，最后实增益续训 36000 步，合计所列阶段 94000 次更新。源角色和完整父项分别见 [W24 强扰动报告](E:/type10-7/automation_reports/CV-SincNet/20261127-phase1-lora-w24-strong-source-s2026112997-r01/report.md)、[原生 8192 点报告](E:/type10-7/automation_reports/CV-SincNet/20261127-phase1-lora-raw8192-e104-strong-s2026113011-r01/report.md)和[实增益报告](E:/type10-7/automation_reports/CV-SincNet/20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/report.md)。这些历史阶段使用各自已登记的源 L 标签和源 U clean 伪标签；该历史权限不自动扩展当前共同方法。
+- 原实增益实验预先登记实增益和复增益两行均在 36000 步冻结并进入 Full；源 V 只作参考，未登记从两行择优的源域选模规则。两行的 Full 结果随后均已公布，本任务按用户指定的实增益机制和路径使用其中实增益行。因此报告须同时披露用户指定及历史目标结果曝光，不应声称该行是在两行之间预先按源 V 选出的胜者，也不应把历史 Full 当作未曝光的确认性测试。
 - 可核实的后两段训练时间分别为 91.90 分钟和 162.85 分钟；此前恢复器各段及识别教师的完整墙钟时间未在本记录核全，不能把 254.75 分钟当成教师总成本。实增益续训接受源 U 伪标签 264746/288000 次；采样可重复，次数不代表独立物理包数。
 
 ## WiSig
