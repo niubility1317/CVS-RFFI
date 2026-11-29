@@ -13,7 +13,7 @@ from experiments.pamf_lora_main.dura_real_gain_staged_formal import (
     RUNS as FORMAL, TRAIN, load_staged_checkpoint, wait_for_source,
 )
 
-RUNS = {'lora': '20261130-phase1-lora-staged-b1-s2026114889-r01',
+RUNS = {'lora': '20261130-phase1-lora-staged-b1-s2026114905-r01',
         'wisig': '20261129-phase1-wisig-staged-b1-s2026114873-r01'}
 
 

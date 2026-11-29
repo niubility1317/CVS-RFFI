@@ -15,7 +15,7 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
 from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main.dura_real_gain_staged_source import RUNS as TRAIN, SEEDS
 
-RUNS = {'lora': '20261130-phase1-lora-stagedformal-s2026114881-r01',
+RUNS = {'lora': '20261130-phase1-lora-stagedformal-s2026114897-r01',
         'wisig': '20261129-phase1-wisig-stagedformal-s2026114857-r01'}
 
 

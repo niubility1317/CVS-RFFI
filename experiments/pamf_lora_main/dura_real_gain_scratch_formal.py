@@ -44,6 +44,11 @@ def restore_lora(model, raw):
     return model(raw / scale) * scale
 
 
+def prefer_release_imports(release_root):
+    """Keep spawned workers' main module ahead of historical package roots."""
+    sys.path.insert(0, str(Path(release_root).resolve()))
+
+
 def load_checkpoint(project, dataset):
     root = Path(project) / 'runs' / TRAIN[dataset]
     checkpoint = torch.load(root / 'model.pt', map_location=DEVICE, weights_only=True)
@@ -80,6 +85,8 @@ def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_c
     target = Path(rt['native_target_root'])
     joint.target_contract(target)
     times = {}
+    if channel_context is not None and channel_context.get_start_method() == 'spawn':
+        prefer_release_imports(rt['release_root'])
     with ProcessPoolExecutor(max_workers=4, mp_context=channel_context) as pool:
         for rx in TARGET[shard::shards]:
             raw = joint.native(target, rx, 2000)
