@@ -23,6 +23,10 @@ R69_RUN = '20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69'
 R69_RELEASE = 'pamf_stage2_inference_20261021_r01'
 
 
+def restoration_teacher_name(dataset):
+    return 'LoRa native real gain' if dataset == 'lora' else 'WiSig fixed DURA v1'
+
+
 def margin_retention(clean_logits, expert_logits, student_logits):
     """Keep an expert margin only when it agrees with a confident clean pseudo-label."""
     clean_logits, expert_logits = clean_logits.detach(), expert_logits.detach()
@@ -121,7 +125,7 @@ def worker(runtime, dataset):
                  batch=base.BATCH[dataset], source_u_count=len(ids), source_u_exposures=STEPS*base.BATCH[dataset],
                  architecture=model.__class__.__name__, pseudo_accepted=accepted, margin_accepted=retained,
                  pseudo_confidence=.95, teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
-                 restoration_teacher='LoRa native real gain' if dataset == 'lora' else 'WiSig fixed DURA v1',
+                 restoration_teacher=restoration_teacher_name(dataset),
                  initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,
                  parameters=sum(p.numel() for p in model.parameters()), seconds=monotonic()-started,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated())

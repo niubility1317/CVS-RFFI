@@ -1,5 +1,7 @@
 # 共用 DURA 实增益：扩展源 U 训练
 
+**2026-11-30 资格更新：**WiSig DURA v1 波形教师来源现列 `CHECKPOINT_PROVENANCE_UNVERIFIED`，该 WiSig worker 已停止；LoRa 继续，原产物保留。见 [教师资格复核](SHARED_WISIG_TEACHER_ELIGIBILITY_20261130.md)。
+
 ## 假设与候选
 
 原 LoRa 实增益版本在同源合同下继承 18000 步父版并续训 36000 步，每步各有 8 个 L 和 U 样本。当前共同结构双教师版本各训练 10000 步，LoRa 每步 2 个 U、WiSig 每步 16 个 U；两者训练预算与数据构成存在显著差异，不能据此确定性能原因。已曝光的其他重训融合结果有明显场景与分组退化，见 `SHARED_EXPERT_DISTILLATION_20261129.md` 和各自正式报告。
