@@ -1,0 +1,269 @@
+"""Three source-only scratch phases: anchor, physical branch, then fusion."""
+import argparse
+from pathlib import Path, PurePosixPath
+import os
+import subprocess
+import sys
+from time import monotonic
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, as_complex
+from experiments.pamf_lora_main.dura_real_gain_scratch_train import verify_first_step
+from experiments.pamf_restoration.models import complex_iq, pair
+
+RUNS = {'lora': '20261129-phase1-lora-stagedscratch-s2026114833-r01',
+        'wisig': '20261129-phase1-wisig-stagedscratch-s2026114841-r01'}
+SEEDS = {'lora': 2026114833, 'wisig': 2026114841}
+GPUS = {'lora': 1, 'wisig': 7}
+MIN_FREE_MIB = {'lora': 12288, 'wisig': 6144}
+PHASE_STEPS = 3000
+STEPS = 3*PHASE_STEPS
+
+
+def phase_of(step):
+    if not 1 <= step <= STEPS:
+        raise ValueError('Step outside fixed source schedule')
+    return ('anchor', 'physical', 'joint')[(step-1)//PHASE_STEPS]
+
+
+def teacher_loss(output, clean, teacher):
+    power = clean.abs().square().mean(-1).clamp_min(1e-8)
+    imitation = (output-teacher).abs().square().mean(-1)/power
+    reconstruction = (output-clean).abs().square().mean(-1)/power
+    return 2.*imitation.mean() + .1*reconstruction.mean()
+
+
+def optimizer_for(model):
+    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad),
+                                  lr=1e-4, weight_decay=1e-4)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, PHASE_STEPS, eta_min=1e-6)
+    return optimizer, schedule
+
+
+def lora_fit(rt):
+    from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
+    from experiments.pamf_lora_main.dura_real_gain_scratch import LoRaScratchFusion
+    from experiments.pamf_lora_main.w24_native_spectral_innovation import SpectralInnovation
+    joint, native, old, contract, reader, tracker, teacher, physical_teacher = boot(rt)
+    source = Path(old['source_root'])
+    labeled, _, _, _ = joint.source_role(source, contract, 'L_s')
+    unlabeled, _, _, _ = joint.source_role(source, contract, 'U_s')
+    labels = joint.training_labels(source, contract)
+    if len(labels) != len(labeled):
+        raise ValueError('Source L labels and packets differ')
+    seed = SEEDS['lora']
+    rng = np.random.default_rng(seed)
+    torch.manual_seed(seed)
+    generator = torch.Generator(device=DEVICE).manual_seed(seed+1)
+    anchor = native.task_model(None, DEVICE)
+    anchor.core.innovation = SpectralInnovation(phase_aware=True).to(DEVICE)
+    model = LoRaScratchFusion(anchor).to(DEVICE).train()
+    model.anchor.tracker.requires_grad_(False).eval()
+    accepted, started, phase_times = 0, monotonic(), {}
+    optimizer = schedule = None
+    for step in range(1, STEPS+1):
+        phase = phase_of(step)
+        if (step-1) % PHASE_STEPS == 0:
+            optimizer, schedule = optimizer_for(model)
+            phase_start = monotonic()
+        li = rng.choice(len(labeled), 2, replace=False)
+        ui = rng.choice(len(unlabeled), 2, replace=False)
+        raw = as_complex(np.concatenate((labeled[li], unlabeled[ui])))
+        # Use only clean and observed; exact simulated action/noise never enter a loss.
+        clean, observed = native.source_pair(raw, generator)[:2]
+        with torch.no_grad():
+            target = physical_teacher(observed) if phase == 'physical' else teacher(observed)[0]
+            if phase != 'physical':
+                clean_ap, _ = joint.normalize_aperture(tracker.aperture(clean))
+                confidence, pseudo = reader(clean_ap)[0][2:].softmax(-1).max(-1)
+        branch = model.anchor if phase == 'anchor' else model.r17 if phase == 'physical' else model
+        output, clean_output = branch(observed), branch(clean)
+        loss = teacher_loss(output, clean, target) + 2.*(clean_output-clean).abs().square().mean()
+        if phase != 'physical':
+            aperture, _ = joint.normalize_aperture(tracker.aperture(output))
+            logits = reader(aperture)[0]
+            targets = torch.cat((torch.as_tensor(labels[li], device=DEVICE, dtype=torch.long), pseudo))
+            active = torch.cat((torch.ones(2, dtype=torch.bool, device=DEVICE), confidence >= .95))
+            loss = loss + (F.cross_entropy(logits, targets, reduction='none')*active).sum()/active.sum()
+            accepted += int(active[2:].sum())
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        if (step-1) % PHASE_STEPS == 0:
+            parts = (dict(anchor=model.anchor.core, inphase=model.anchor.core.innovation) if phase == 'anchor' else
+                     dict(coarse=model.r17.coarse, action=model.r17.estimator, priors=model.r17.priors) if phase == 'physical' else
+                     dict(anchor=model.anchor.core, coarse=model.r17.coarse, action=model.r17.estimator,
+                          priors=model.r17.priors, gain=model.gain))
+            verify_first_step(parts)
+        grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+        if not torch.isfinite(loss):
+            raise FloatingPointError('Nonfinite LoRa source loss')
+        optimizer.step()
+        schedule.step()
+        if step == 1 or step % 50 == 0:
+            print('LORA_STAGED_FIT', step, phase, float(loss.detach()), float(grad), flush=True)
+        if step % PHASE_STEPS == 0:
+            phase_times[phase] = monotonic()-phase_start
+    return model, dict(dataset='lora', seed=seed, updates=STEPS, phase_steps=PHASE_STEPS,
+        phase_times=phase_times, source_L_pool=len(labeled), source_U_pool=len(unlabeled),
+        L_exposures=2*STEPS, U_exposures=2*STEPS, E104_exposures_each_role=2*2*PHASE_STEPS,
+        accepted_pseudolabels=accepted, pseudo_threshold=.95, F_frozen=True, U_truth_reads=0,
+        V_reads=0, target_reads=0, exact_action_reads=0, training_channel='generic independent perturbation',
+        source_teachers='same-contract original native realgain and R17, training only',
+        initialization='fresh packet anchor, in-phase gain, R02, R07, R17 and fusion gain',
+        seconds=monotonic()-started, peak_cuda_bytes=torch.cuda.max_memory_allocated())
+
+
+def wisig_fit(rt):
+    from experiments.cric_dura_comparison.bootstrap import numerical_policy
+    from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
+    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
+    from experiments.pamf_lora_main.dura_real_gain_wisig_matched_carrier_train import source_residual_views
+    numerical_policy()
+    project = Path(rt['project'])
+    teacher = load_dura(project)
+    from experiments.pamf_lora_main.dura_real_gain_scratch import WiSigScratchFusion, _trainable_r17
+    source, allowed, physical_teacher = wisig_models(project, rt['frozen_sources'])
+    cache = project/'runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache'
+    receivers = np.load(cache/'train/rx.npy', mmap_mode='r', allow_pickle=False)
+    days = np.load(cache/'train/day.npy', mmap_mode='r', allow_pickle=False)
+    if receivers.shape != (len(source),) or days.shape != (len(source),):
+        raise ValueError('Source receiver/date metadata differ')
+    seed = SEEDS['wisig']
+    domains = tuple((rx, day) for rx in (1, 3, 4, 6, 8) for day in (1, 2, 3))
+    rng = np.random.default_rng(seed+4)
+    indices = np.sort(np.concatenate([rng.choice(allowed[(receivers[allowed] == rx) & (days[allowed] == day)],
+                                                 300, replace=False) for rx, day in domains]))
+    if len(indices) != 4500 or len(np.unique(indices)) != 4500:
+        raise ValueError('Expected 4500 distinct authorized source U packets')
+    pools = {(rx, day): np.flatnonzero((receivers[indices] == rx) & (days[indices] == day)) for rx, day in domains}
+    preparation = monotonic()
+    views = source_residual_views(project, source, indices)
+    preparation_seconds = monotonic()-preparation
+    with (Path(rt['run_root'])/'train-source-indices.npy').open('xb') as stream:
+        np.save(stream, indices, allow_pickle=False)
+    torch.manual_seed(seed)
+    model = WiSigScratchFusion().to(DEVICE).train()
+    rng = np.random.default_rng(seed)
+    started, phase_times = monotonic(), {}
+    optimizer = schedule = None
+    for step in range(1, STEPS+1):
+        phase = phase_of(step)
+        if (step-1) % PHASE_STEPS == 0:
+            optimizer, schedule = optimizer_for(model)
+            phase_start = monotonic()
+        selected = np.asarray([rng.choice(pools[domain]) for domain in domains])
+        observed = as_complex(views[step % 2][selected])
+        clean = as_complex(source[indices[selected]])
+        with torch.no_grad():
+            target = physical_teacher(observed)[0] if phase == 'physical' else complex_iq(teacher(pair(observed))[0].clone())
+        if phase == 'anchor':
+            output = complex_iq(model.dura(pair(observed)))
+            clean_output = complex_iq(model.dura(pair(clean)))
+        elif phase == 'physical':
+            output, clean_output = _trainable_r17(model.r17, observed), _trainable_r17(model.r17, clean)
+        else:
+            output, clean_output = model(observed), model(clean)
+        loss = teacher_loss(output, clean, target) + 2.*(clean_output-clean).abs().square().mean()
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        if (step-1) % PHASE_STEPS == 0:
+            a = dict(dura_coarse=model.dura.frozen.coarse, dura_action=model.dura.frozen.estimator, dura_prior=model.dura.prior)
+            b = dict(r17_coarse=model.r17.frozen.coarse, r17_action=model.r17.frozen.estimator, r17_prior=model.r17.prior)
+            verify_first_step(a if phase == 'anchor' else b if phase == 'physical' else dict(**a, **b, gain=model.gain))
+        grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+        if not torch.isfinite(loss):
+            raise FloatingPointError('Nonfinite WiSig source loss')
+        optimizer.step()
+        schedule.step()
+        if step == 1 or step % 50 == 0:
+            print('WISIG_STAGED_FIT', step, phase, float(loss.detach()), float(grad), flush=True)
+        if step % PHASE_STEPS == 0:
+            phase_times[phase] = monotonic()-phase_start
+    return model, dict(dataset='wisig', seed=seed, updates=STEPS, phase_steps=PHASE_STEPS,
+        phase_times=phase_times, U_pool=len(indices), U_exposures=STEPS*len(domains), source_views=2,
+        F_reads=0, TX_reads=0, pseudo_labels=0, V_reads=0, target_reads=0,
+        preparation_seconds=preparation_seconds, source_teachers='fixed same-contract DURA v1 and R17, training only',
+        initialization='fresh DURA, R17 and real frequency mix', seconds=monotonic()-started,
+        peak_cuda_bytes=torch.cuda.max_memory_allocated())
+
+
+def fit(rt):
+    dataset = rt['dataset']
+    if dataset not in RUNS or rt['run_id'] != RUNS[dataset]:
+        raise ValueError('Unexpected staged scratch run')
+    model, proof = (lora_fit if dataset == 'lora' else wisig_fit)(rt)
+    torch.cuda.synchronize()
+    proof.update(status='SOURCE_FROZEN', parameters=sum(p.numel() for p in model.parameters()))
+    root = Path(rt['run_root'])
+    with (root/'model.pt').open('xb') as stream:
+        torch.save(dict(model=model.state_dict(), proof=proof), stream)
+    write(root/'fit.json', proof)
+
+
+def dispatch(runtime):
+    rt = read(runtime)
+    dataset = rt['dataset']
+    if dataset not in RUNS or rt['run_id'] != RUNS[dataset]:
+        raise ValueError('Unexpected staged scratch run')
+    root = Path(rt['run_root'])
+    root.mkdir(exist_ok=False)
+    try:
+        gpu = GPUS[dataset]
+        lines = subprocess.check_output(['nvidia-smi', '--query-gpu=index,memory.free',
+                                         '--format=csv,noheader,nounits'], text=True).splitlines()
+        free = dict(tuple(int(v.strip()) for v in line.split(',')) for line in lines)
+        if free[gpu] < MIN_FREE_MIB[dataset]:
+            raise RuntimeError('Registered GPU lacks required free memory')
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
+                   OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
+        with (root/'fit.log').open('x', encoding='utf-8') as log:
+            proc = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, 'fit', str(runtime)],
+                                    env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+            write(root/'state.json', dict(status='FIT', pid=proc.pid, gpu=gpu), exclusive=False)
+            if proc.wait():
+                raise RuntimeError('Source training failed; partial artifacts retained')
+        write(root/'state.json', dict(status='SOURCE_FROZEN', gpu=gpu), exclusive=False)
+    except Exception as error:
+        write(root/'state.json', dict(status='FAILED', error=str(error)), exclusive=False)
+        raise
+
+
+def publish(repo, output, context, ssh_config, dataset):
+    from experiments.pamf_lora_main.publish import release, release_commit
+    from experiments.pamf_lora_main.dura_real_gain_fit import LORA_ACTION, LORA_GAIN, WISIG_PARENT
+    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import R69_RUN, R69_RELEASE
+    source = read(context)
+    rt = {key: source[key] for key in ('project', 'python', 'frozen_sources')}
+    project, run = PurePosixPath(rt['project']), RUNS[dataset]
+    runs, releases = project/'runs', project/'releases'
+    external = ([runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release'] if dataset == 'lora' else
+                [runs/R69_RUN, runs/WISIG_PARENT, releases/R69_RELEASE,
+                 runs/'20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache',
+                 releases/'20261125-phase1-wisig-native-fir-source-m4-r01-release'])
+    rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
+              release_root=str(releases/f'{run}-release'), run_root=str(runs/run),
+              external_releases=[str(path) for path in external])
+    release(repo, output, rt, ssh_config)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action', required=True)
+    for action in ('dispatch', 'fit'):
+        commands.add_parser(action).add_argument('runtime', type=Path)
+    pub = commands.add_parser('publish')
+    for field in ('repo', 'output', 'context', 'ssh-config'):
+        pub.add_argument('--'+field, type=Path, required=True)
+    pub.add_argument('--dataset', choices=tuple(RUNS), required=True)
+    args = vars(parser.parse_args())
+    action = args.pop('action')
+    if action == 'publish':
+        publish(**args)
+    elif action == 'dispatch':
+        dispatch(args['runtime'])
+    else:
+        fit(read(args['runtime']))
