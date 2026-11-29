@@ -17,3 +17,7 @@
 训练 run 为 `20261130-phase1-shared-extended-s2026112979-r01`，代码身份为实际发布 Git commit，N607 CUDA FP32 / TF32 off，目标 GPU 0/5、每卡至少 8192 MiB 空闲且每卡一个本 run worker。独立输出根 `runs/<run>`，worker 首步使用真实教师和源 U 执行 no-query 正反向检查，PASS 立即继续；不得覆盖输出或干预其他 owner。身份／数据契约错误、输出冲突、非有限损失或梯度、非法目标访问及无法产生合法预测时仅停止受影响 run，保留产物。预期两侧 `model.pt`、`fit.json`、各 worker 日志和 `state.json`；完整测试、独立评分及时延另用独立 run。
 
 执行入口：`python -m experiments.pamf_lora_main.shared_extended_train publish`，参数指定本工作树、独立 release 输出、已登记源上下文与 N607 SSH 配置；发布器记录解析后的命令、环境和路径。训练完成及源损失变化不作为性能结论。
+
+正式预测 run `20261130-phase1-shared-extended-formal-s2026112979-r01` 等待两侧同一训练 run 固定末步，再于 GPU 3/7 各运行一个 worker，使用逐数据集真实 checkpoint 的源 U no-query smoke；两卡各需至少 8192 MiB 空闲。沿用 `20261129-phase1-shared-jointfailure-formal-s2026112957-r03` 固定的同包对照；全部候选和对照预测固定后才由 `20261130-phase1-shared-extended-formal-score-s2026112979-r01` 独立接入真值。LoRa 真值侧在本地 CPU，WiSig 真值侧在 N607 CPU。
+
+`20261130-phase1-shared-extended-latency-s2026112979-r01` 在两侧权重冻结后使用合法源 U，检查批量 1 和 2 的预测一致性，再使用 GPU 0/5 任一满足 8192 MiB 空闲的卡预热 10 次、同步测量 100 次单包恢复加默认头预测，记录平均、中位、P95 与设备和共享负载。三个 run 的 release 和输出根独立，任何技术失败保留状态与产物；测试分数不触发重跑或重选。
