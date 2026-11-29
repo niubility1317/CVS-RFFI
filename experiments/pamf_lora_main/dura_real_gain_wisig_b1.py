@@ -20,7 +20,7 @@ from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dur
 from experiments.pamf_lora_main.dura_real_gain_wisig_source_groups_target import PARENT, setup
 from experiments.pamf_restoration.models import complex_iq, pair
 
-RUN = '20261129-phase1-wisig-fusion-b1-s2026114729-r01'
+RUN = '20261129-phase1-wisig-fusion-b1-s2026114737-r01'
 PHASE = '20261128-phase1-wisig-phase-rank-s2026114633-r01'
 BEST = '20261129-phase1-wisig-best-retrain-s2026114697-r01'
 
@@ -34,7 +34,7 @@ def unique_parameters(*modules):
     return total
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def bench(rt):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     numerical_policy()
