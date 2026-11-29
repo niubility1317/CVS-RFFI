@@ -55,7 +55,7 @@ def load_checkpoint(project, dataset):
 
 
 @torch.no_grad()
-def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint):
+def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_context=None):
     from experiments.pamf_lora_main import dura_real_gain_lora_probe_action as base
     from experiments.pamf_lora_main.data import TARGET
     from experiments.pamf_lora_main.w24_native_full import channel_job
@@ -80,7 +80,7 @@ def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint):
     target = Path(rt['native_target_root'])
     joint.target_contract(target)
     times = {}
-    with ProcessPoolExecutor(max_workers=4) as pool:
+    with ProcessPoolExecutor(max_workers=4, mp_context=channel_context) as pool:
         for rx in TARGET[shard::shards]:
             raw = joint.native(target, rx, 2000)
             for scene in VIEWS:

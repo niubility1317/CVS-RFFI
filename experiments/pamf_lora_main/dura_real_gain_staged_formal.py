@@ -1,5 +1,6 @@
 """Truth-blind full formal predictions for fixed staged scratch restorers."""
 import argparse
+import multiprocessing
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -14,8 +15,12 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
 from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main.dura_real_gain_staged_source import RUNS as TRAIN, SEEDS
 
-RUNS = {'lora': '20261129-phase1-lora-stagedformal-s2026114849-r01',
+RUNS = {'lora': '20261130-phase1-lora-stagedformal-s2026114881-r01',
         'wisig': '20261129-phase1-wisig-stagedformal-s2026114857-r01'}
+
+
+def lora_channel_context():
+    return multiprocessing.get_context('spawn')
 
 
 def validate_staged_proof(proof, dataset):
@@ -144,7 +149,8 @@ if __name__ == '__main__':
     else:
         rt = read(args['runtime'])
         if rt['dataset'] == 'lora':
-            base.predict_lora(rt, args['shard'], args['shards'], checkpoint_loader=load_staged_checkpoint)
+            base.predict_lora(rt, args['shard'], args['shards'], checkpoint_loader=load_staged_checkpoint,
+                              channel_context=lora_channel_context())
         elif (args['shard'], args['shards']) == (0, 1):
             base.predict_wisig(rt, checkpoint_loader=load_staged_checkpoint)
         else:

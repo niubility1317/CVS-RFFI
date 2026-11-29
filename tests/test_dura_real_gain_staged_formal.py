@@ -1,6 +1,15 @@
 import pytest
+from concurrent.futures import ProcessPoolExecutor
 
+from experiments.pamf_lora_main import dura_real_gain_staged_formal as staged
 from experiments.pamf_lora_main.dura_real_gain_staged_formal import validate_staged_proof
+
+
+def test_lora_channel_workers_start_fresh_and_execute():
+    context = staged.lora_channel_context()
+    assert context.get_start_method() == 'spawn'
+    with ProcessPoolExecutor(max_workers=1, mp_context=context) as pool:
+        assert pool.submit(abs, -7).result(timeout=30) == 7
 
 
 @pytest.mark.parametrize(('dataset', 'seed'), [('lora', 2026114833), ('wisig', 2026114841)])
