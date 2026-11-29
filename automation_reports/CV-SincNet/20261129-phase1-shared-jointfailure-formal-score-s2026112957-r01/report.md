@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-jointfailure-formal-score-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：两数据集正式预测、独立评分和分析已完成；LoRa 验收权限待确认。
 
 ## 目的与对照
 
@@ -25,8 +25,9 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+两数据集全部七景预测固定后已独立评分。LoRa 六景 82.0794%、低城区 62.0200%、clean 95.5133%，相对较强匹配对照分别下降 0.2172、0.0967、0.0333 个百分点；WiSig 分别为 78.1401%、67.7601%、86.4464%，相对固定 DURA 分别下降 1.2367、1.0488、0.1690 个百分点。两侧均未达到目标。
+
+LoRa 候选使用 E104 指导与已登记 practical 源 U 扰动的组合，其验收权限待确认；LoRa 结果仅作为诊断保留，不继承其权重。全部逐景、配对区间和分组见[完整独立评分报告](../../../local_artifacts/20261129-phase1-shared-jointfailure-formal-score-s2026112957-r01/analysis/report.md)。
 
 ## 交接
 

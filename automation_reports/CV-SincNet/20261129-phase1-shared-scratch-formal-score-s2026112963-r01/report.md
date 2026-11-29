@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-scratch-formal-score-s2026112963-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前状态：已启动；实时状态以独立进程和 state.json 为准
+- 当前状态：两数据集正式预测、独立评分和分析已完成。
 
 ## 目的与对照
 
@@ -21,8 +21,9 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+两数据集全部七景预测固定后已独立评分。LoRa 六景 60.0944%、低城区 41.5500%、clean 93.7567%，相对较强匹配对照分别下降 22.2022、20.5667、1.7900 个百分点；WiSig 分别为 54.0427%、42.7827%、84.2065%，相对固定 DURA 分别下降 25.3341、26.0262、2.4089 个百分点。两侧均未达到目标。
+
+逐景、配对区间和分组见[完整独立评分报告](../../../local_artifacts/20261129-phase1-shared-scratch-formal-score-s2026112963-r01/analysis/report.md)。本版本的批量 1 时延尚未实测。
 
 ## 交接
 
@@ -30,4 +31,4 @@
 
 ## 本轮运行证据
 
-N607 WiSig 评分接力 PID 1568254 与本机 LoRa 接力 PID 42872 已核实，均等待两个数据集完整预测冻结；当前未连接真值。
+历史运行：N607 WiSig 评分接力 PID 1568254、本机 LoRa 接力 PID 42872 在两侧预测冻结后分别完成 truth-last 评分；详细结果以上述报告为准。
