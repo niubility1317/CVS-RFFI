@@ -7,7 +7,7 @@ from experiments.pamf_lora_main import shared_jointfailure_report as report
 from experiments.pamf_lora_main.shared_extended_train import BATCH, RUN, SEED, STEPS
 
 
-def render(scores, proofs, output, *, latencies=None):
+def render(scores, proofs, output, *, latencies=None, method_detail=None):
     if set(proofs) != {'lora', 'wisig'}:
         raise ValueError('Both source training proofs required')
     for dataset, proof in proofs.items():
@@ -28,6 +28,10 @@ def render(scores, proofs, output, *, latencies=None):
     lines = [
         '两数据集共享粗恢复、信道作用估计、三个展开先验、相位对齐逐频实增益与逐包松弛 MAP 求解；'
         'LoRa 为 8192 点，WiSig 为 256 点，分别从随机初始化训练全部恢复参数。', '',
+    ]
+    if method_detail:
+        lines += [method_detail, '']
+    lines += [
         '合法源 U 通用扰动／clean 同包训练；冻结识别器与各数据集原恢复教师共同指导，教师只在训练时使用。'
         'clean 识别器置信度至少 0.95 时生成伪标签；分类间隔约束仅用于恢复教师与伪标签一致的包。'
         '损失包含 clean 与恢复教师识别 KL、伪标签交叉熵、波形教师拟合、分类间隔及 clean 保持。'

@@ -15,3 +15,5 @@
 ## 发布和停止
 
 独立训练 run `20261130-phase1-shared-innovation-s2026112979-r01`，N607 FP32、TF32 off，GPU 2/6 各至少 8192 MiB 空闲，各一个本 run worker，保留其他 owner 进程；两侧真实冻结教师和源 U 的无 query 正反向 smoke 在首步执行、PASS 即继续。训练参数、模型、日志、执行 commit、命令和环境写入实验登记。契约不符、输出冲突、非有限损失或梯度、非法目标访问、无法产生合法预测时仅停止受影响 run，保留产物。预计各侧 `model.pt`、`fit.json`、worker 日志及状态；正式预测、评分、时延各使用独立 run/output root，教师完整来源与已有成本见 `SHARED_FUSION_TEACHER_LINEAGE_20261130.md`。
+
+正式预测 `20261130-phase1-shared-innovation-formal-s2026112979-r01` 等待两侧末步冻结，并在 GPU 3/7 各有至少 8192 MiB 空闲时各启动一个本 run worker；真实权重以合法源 U 做 no-query smoke 后立即执行全矩阵。复用 `20261129-phase1-shared-jointfailure-formal-s2026112957-r03` 已固定同包对照。`20261130-phase1-shared-innovation-formal-score-s2026112979-r01` 只在全部候选和对照预测固定后分别在本机 CPU（LoRa）与 N607 CPU（WiSig）独立评分。`20261130-phase1-shared-innovation-latency-s2026112979-r01` 在源 U 上先核对批量 1／2 的预测一致性，再在 GPU 0/5 的一张卡上预热 10 次并同步测量 100 次单包恢复加默认头，记录共享负载和资源。三个 run 各自独立 output root；正式结果不回流本版权重或重跑。
