@@ -7,6 +7,7 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import time
 from time import monotonic
 
 import numpy as np
@@ -24,6 +25,19 @@ from experiments.pamf_lora_main.dura_real_gain_screen import packet_scale
 RUN = '20261129-phase1-lora-phasegain-formal-s2026114673-r01'
 TRAIN = '20261128-phase1-lora-phase-rank-s2026114649-r01'
 COUNT, BATCH = 2000, 8
+
+
+def wait_for_source(project, root):
+    source_state = Path(project) / 'runs' / TRAIN / 'state.json'
+    while True:
+        state = read(source_state)
+        if state['status'] == 'SOURCE_FROZEN':
+            return
+        if state['status'] != 'FIT':
+            raise RuntimeError(f"Source training did not freeze: {state['status']}")
+        write(root / 'state.json', dict(status='WAIT_SOURCE', source_run=TRAIN,
+              source_pid=state['pid']), exclusive=False)
+        time.sleep(30)
 
 
 @torch.no_grad()
@@ -82,6 +96,7 @@ def dispatch(runtime):
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
+        wait_for_source(rt['project'], root)
         available = set(free_gpus())
         # GPU 3 is reserved by the already-running WiSig formal prediction.
         gpus = [g for g in (5, 2, 6, 1, 4, 7) if g in available][:3]
