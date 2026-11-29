@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：两侧小规模目标预测冻结并独立评分，均未通过原筛查门槛；按用户最新要求，正式全矩阵已单独固定并启动。
 
 ## 目的与对照
 
@@ -18,16 +18,28 @@
 
 ## 执行与存储
 
-发布归档传输 VERIFIED、远端编译 PASS；目标接力控制器 955072 已启动，当前等待各侧源权重冻结，尚无目标预测或评分。
+发布归档传输 VERIFIED、远端编译 PASS；目标接力控制器 955072，WiSig 预测 worker 981705/GPU 3、LoRa 预测 worker 1003326/GPU 7；两侧真实 checkpoint smoke 通过，预测已冻结并独立评分。
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+两侧小样本目标预测全部固定后独立评分，均未达到原困难场景筛查门槛。用户最新要求直接进行正式测试，完整矩阵和候选权重在读取本轮筛查分数前已固定并启动。
+
+| 数据集／视图 | 输入 | R17 | 实增益 | DURA／适配 | 困难包候选 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LoRa clean，n=200 | 200 | 200 | 200 | 200 | 200 |
+| LoRa 低城区，n=200 | 91 | 51 | 118 | 95 | 117 |
+| WiSig clean，n=259 | 226 | 226 | 218 | 227 | 228 |
+| WiSig 低城区，n=259 | 139 | 182 | 116 | 172 | 182 |
+
+LoRa 低城区相对实增益改对 4、改错 5，净 -1，半区 0/-1，配对 bootstrap 95% 区间 -7 至 +5 包；相对 LoRa R69 适配净 +22。WiSig 低城区相对 R17 改对 10、改错 10，净 0，半区 +2/-2，区间 -9 至 +9 包；相对 DURA 改对 25、改错 15，净 +10，区间 -2 至 +22 包。LoRa clean 相对各对照净 0；WiSig clean 相对 DURA 改对 2、改错 1，净 +1，区间 -2 至 +4 包。
+
+LoRa 低城区 TX 1 候选 6/15、实增益 8/15；WiSig TX 5 候选 34/48、R17 37/48，TX 1 候选 11/48、R17 7/48。WiSig 低城区三个日期候选为 63/81、51/81、68/97，R17 为 62/81、51/81、69/97。完整逐 TX、日期和对照配对结果见 `E:/type10-7/local_artifacts/20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01/score-local/{lora,wisig}/target-score.json`。
+
+本面板与 WiSig 历史真值文件已曝光；这些结果不可代表完整七景或其他接收机。正式全矩阵见[正式测试报告](../20261129-phase1-shared-jointfailure-formal-s2026112957-r01/report.md)，当前正在预测，正式独立评分未完成。
 
 ## 交接
 
-记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+按用户最新要求继续已预登记的正式矩阵，不使用本次筛查结果更换模型或改变测试范围。

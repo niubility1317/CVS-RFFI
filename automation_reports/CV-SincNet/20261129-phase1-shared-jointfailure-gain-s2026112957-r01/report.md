@@ -3,7 +3,7 @@
 - run_id：`20261129-phase1-shared-jointfailure-gain-s2026112957-r01`
 - group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前状态：两侧源训练和小规模目标评分完成，正式全矩阵预测进行中。
 
 ## 目的与对照
 
@@ -18,16 +18,17 @@
 
 ## 执行与存储
 
-发布归档传输 VERIFIED、远端编译 PASS；控制器 954274，LoRa worker 954520/GPU 5，WiSig worker 954521/GPU 0。两侧真实 checkpoint smoke 通过，命令、CWD、GPU 进程及日志增长已核实；源训练进行中。
+发布归档传输 VERIFIED、远端编译 PASS；控制器 954274，LoRa worker 954520/GPU 5，WiSig worker 954521/GPU 0。两侧真实 checkpoint smoke 通过、训练完成。
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+两侧固定 1000 步后独立目标筛查，均未达到原小筛查门槛；用户最新要求正式测试，完整预测正在进行。详见[小筛查报告](../20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01/report.md)和[正式测试](../20261129-phase1-shared-jointfailure-formal-s2026112957-r01/report.md)。
+
+LoRa/WiSig 的源 U 双专家都偏离高置信 clean 教师伪标签的曝光为 312/2002、923/16016（含一次 smoke），伪标签可能有误；教师前向为 20020/160160 次，无 U 真 TX、源 V 和目标训练读取。三个可训练 R17 prior 共 2,507,526 参数，action 851,589，融合增益 14,244，实增益分支 11,233；完整 R17 4,665,073 参数，识别器成本另计。源训练耗时分别为 2103.32/1240.20 秒，峰值 CUDA 分配 2,135,209,472/578,212,352 字节。固定权重分别位于远端 `runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/{lora,wisig}`，完整部署参数和实测时延待测。
 
 ## 交接
 
-记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+保留源权重和小筛查负结果，继续已冻结的正式测试，不用目标表现选权重。
