@@ -35,7 +35,7 @@ def unique_parameters(*modules):
 
 
 @torch.no_grad()
-def lora_parts(rt):
+def lora_parts(rt, checkpoint_loader=load_checkpoint):
     from experiments.pamf_lora_main import dura_real_gain_lora_probe_action as base
     joint, native, old, contract, reader, _, baseline, old_r17 = base.boot(rt)
     del old_r17
@@ -44,7 +44,7 @@ def lora_parts(rt):
     anchor = native.task_model(None, DEVICE)
     anchor.core.innovation = SpectralInnovation(phase_aware=True).to(DEVICE)
     model = LoRaScratchFusion(anchor).to(DEVICE).eval().requires_grad_(False)
-    model.load_state_dict(load_checkpoint(rt['project'], 'lora'), strict=True)
+    model.load_state_dict(checkpoint_loader(rt['project'], 'lora'), strict=True)
     raw = as_complex(joint.source_role(Path(old['source_root']), contract, 'U_s')[0][:1])
 
     def execute(name, with_reader):
@@ -58,7 +58,7 @@ def lora_parts(rt):
 
 
 @torch.no_grad()
-def wisig_parts(rt):
+def wisig_parts(rt, checkpoint_loader=load_checkpoint):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
     from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
@@ -72,7 +72,7 @@ def wisig_parts(rt):
     config = read(project/'releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')
     reader = original.tri.reader_factory(config).eval().requires_grad_(False)
     model = WiSigScratchFusion().to(DEVICE).eval().requires_grad_(False)
-    model.load_state_dict(load_checkpoint(project, 'wisig'), strict=True)
+    model.load_state_dict(checkpoint_loader(project, 'wisig'), strict=True)
     raw = as_complex(source[indices[:1]])
 
     def execute(name, with_reader):
@@ -83,11 +83,11 @@ def wisig_parts(rt):
 
 
 @torch.no_grad()
-def bench(rt):
+def bench(rt, *, runs=RUNS, checkpoint_loader=load_checkpoint):
     dataset = rt['dataset']
-    if dataset not in RUNS or rt['run_id'] != RUNS[dataset]:
+    if dataset not in runs or rt['run_id'] != runs[dataset]:
         raise ValueError('Unexpected benchmark run')
-    execute, counts = (lora_parts if dataset == 'lora' else wisig_parts)(rt)
+    execute, counts = (lora_parts if dataset == 'lora' else wisig_parts)(rt, checkpoint_loader=checkpoint_loader)
     order = [(name, flag) for name in ('baseline', 'scratch') for flag in (False, True)]
     for _ in range(12):
         for name, flag in order:
