@@ -98,13 +98,15 @@ def summarize(predictions, labels, groups, exposure):
                 group_review='Review all receiver, transmitter, day and scene differences before final acceptance.')
 
 
-def score_wisig(project, output):
+def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-formal-s2026114665-r01'):
     runs = Path(project) / 'runs'
-    candidate = runs/'20261129-phase1-wisig-phasegain-formal-s2026114665-r01'
+    candidate = runs/candidate_run
     base = runs/'20261128-phase1-wisig-dura-formal-control-s2026114425-r01'
     real = runs/'20261128-phase1-wisig-realgain-formal-control-s2026114417-r01'
     n = 168000
-    validate_frozen(candidate, n, 'phase_gain')
+    meta = validate_frozen(candidate, n)
+    if meta.get('modes') not in (['phase_gain'], ['fusion']):
+        raise ValueError('Expected fixed phase-gain or explored fusion candidate')
     validate_frozen(base, n)
     validate_frozen(real, n, 'real_gain')
     ids = np.load(candidate/'physical_ids.npy', allow_pickle=False)
@@ -133,7 +135,9 @@ def score_wisig(project, output):
 
 def score_lora(prediction_root, control_root, historical_root, dataset, output):
     candidate, base, hist = map(Path, (prediction_root, control_root, historical_root))
-    cmeta, bmeta = validate_frozen(candidate, None, 'phase_gain'), validate_frozen(base, None, 'adapted_r69')
+    cmeta, bmeta = validate_frozen(candidate, None), validate_frozen(base, None, 'adapted_r69')
+    if cmeta.get('mode') not in ('phase_gain', 'fusion'):
+        raise ValueError('Expected fixed phase-gain or explored fusion candidate')
     if any(meta['receivers'] != list(TARGET) or meta['per_receiver'] != 2000 for meta in (cmeta, bmeta)):
         raise ValueError('Full registered LoRa receiver set and 2000 packets are required')
     parts = sorted(hist.glob('full_native-*'))
@@ -160,7 +164,7 @@ def score_lora(prediction_root, control_root, historical_root, dataset, output):
                 predictions['direct'][i].append(matrix[0, modes.index('direct')].copy())
                 predictions['real_gain'][i].append(matrix[0, modes.index('frequency_inphase_native')].copy())
                 predictions['dura'][i].append(load_vector(base/'predictions'/f'{rx}__{view}__adapted_r69.npy', 2000, 10))
-                predictions['candidate'][i].append(load_vector(candidate/'predictions'/f'{rx}__{view}__phase_gain.npy', 2000, 10))
+                predictions['candidate'][i].append(load_vector(candidate/'predictions'/f"{rx}__{view}__{cmeta['mode']}.npy", 2000, 10))
     predictions = {mode: np.stack([np.concatenate(view) for view in views]) for mode, views in predictions.items()}
     # The dataset truth archive is opened only after all formal arrays validate.
     labels = []
@@ -181,6 +185,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
     wisig = sub.add_parser('wisig'); wisig.add_argument('--project', required=True); wisig.add_argument('--output', required=True)
+    wisig.add_argument('--candidate-run', default='20261129-phase1-wisig-phasegain-formal-s2026114665-r01')
     lora = sub.add_parser('lora')
     for name in ('prediction-root', 'control-root', 'historical-root', 'dataset', 'output'):
         lora.add_argument('--'+name, required=True)
