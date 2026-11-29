@@ -10,6 +10,8 @@ SUBSETS = ('all_registered', 'development_excluded')
 GROUPS = ('by_receiver', 'by_transmitter', 'by_day')
 MODES = {'lora': ('direct', 'r17', 'real_gain', 'lora_r69_adapt', 'fusion'),
          'wisig': ('direct', 'r17', 'real_gain', 'dura_v1', 'fusion')}
+PARENT = '20261129-phase1-shared-jointfailure-gain-s2026112957-r01'
+COUNTS = {'lora': 30000, 'wisig': 168000}
 
 
 def accuracy(readout, view):
@@ -20,8 +22,12 @@ def accuracy(readout, view):
 def check_score(value, dataset):
     if (value.get('status') != 'ANALYZED' or value.get('truth_last') is not True or
             value.get('dataset') != dataset or tuple(value.get('modes', ())) != MODES[dataset] or
-            set(value.get('results', {})) != set(SUBSETS) or value.get('target_feedback_to_weights') is not False):
+            set(value.get('results', {})) != set(SUBSETS) or value.get('target_feedback_to_weights') is not False or
+            value.get('candidate') != PARENT):
         raise ValueError(f'Expected completed independent {dataset} formal score')
+    counts = [value['results'][subset]['overall']['count'] for subset in SUBSETS]
+    if counts[0] != COUNTS[dataset] or not 0 < counts[1] <= counts[0]:
+        raise ValueError(f'Unexpected registered {dataset} sample coverage')
 
 
 def rows_for(scores):
