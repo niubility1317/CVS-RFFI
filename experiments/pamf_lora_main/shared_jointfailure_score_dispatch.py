@@ -66,9 +66,19 @@ def watch_local(ssh_config, prediction_remote, local_root, dataset, exposure_fil
     flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
     connection = ['-F', str(ssh_config), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10']
     try:
+        failures = 0
         while True:
-            result = subprocess.run(['ssh', *connection, 'N607', 'cat', prediction_remote+'/state.json'],
-                capture_output=True, text=True, timeout=30, creationflags=flags, check=True)
+            try:
+                result = subprocess.run(['ssh', *connection, 'N607', 'cat', prediction_remote+'/state.json'],
+                    capture_output=True, text=True, timeout=30, creationflags=flags, check=True)
+                failures = 0
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                failures += 1
+                print(f'Formal state SSH check failed ({failures}/5): {error}', flush=True)
+                if failures >= 5:
+                    raise
+                time.sleep(30)
+                continue
             state = json.loads(result.stdout)
             if state['status'] == 'FAILED':
                 raise RuntimeError('Formal prediction failed; local truth remains closed')
