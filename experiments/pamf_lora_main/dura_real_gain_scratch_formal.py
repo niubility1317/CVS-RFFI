@@ -55,7 +55,7 @@ def load_checkpoint(project, dataset):
 
 
 @torch.no_grad()
-def predict_lora(rt, shard, shards):
+def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint):
     from experiments.pamf_lora_main import dura_real_gain_lora_probe_action as base
     from experiments.pamf_lora_main.data import TARGET
     from experiments.pamf_lora_main.w24_native_full import channel_job
@@ -66,7 +66,7 @@ def predict_lora(rt, shard, shards):
     anchor = native.task_model(None, DEVICE)
     anchor.core.innovation = SpectralInnovation(phase_aware=True).to(DEVICE)
     model = LoRaScratchFusion(anchor).to(DEVICE).eval().requires_grad_(False)
-    model.load_state_dict(load_checkpoint(rt['project'], 'lora'), strict=True)
+    model.load_state_dict(checkpoint_loader(rt['project'], 'lora'), strict=True)
     root, source = Path(rt['run_root']), Path(old['source_root'])
 
     def decisions(raw):
@@ -99,7 +99,7 @@ def predict_lora(rt, shard, shards):
 
 
 @torch.no_grad()
-def predict_wisig(rt):
+def predict_wisig(rt, checkpoint_loader=load_checkpoint):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
     from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
@@ -114,7 +114,7 @@ def predict_wisig(rt):
     config = read(project/'releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')
     reader = original.tri.reader_factory(config).eval().requires_grad_(False)
     model = WiSigScratchFusion().to(DEVICE).eval().requires_grad_(False)
-    model.load_state_dict(load_checkpoint(project, 'wisig'), strict=True)
+    model.load_state_dict(checkpoint_loader(project, 'wisig'), strict=True)
 
     def decisions(batch):
         wave = model(as_complex(batch))
