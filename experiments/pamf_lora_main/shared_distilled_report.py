@@ -45,6 +45,8 @@ def render(scores, proofs, output, *, latencies=None):
               '时延为共享 GPU 上同步批量 1 恢复加默认头，含输入转换及输出回传，不含 checkpoint 载入与信道生成。')
     lines += ['', f'权重：LoRa `runs/{RUN}/lora/model.pt`；WiSig `runs/{WISIG_RUN}/wisig/model.pt`。'
               'WiSig 为加载顺序错误的同预算技术替代；训练耗时不含教师历史训练。', '',
+              '教师来源、已有标签和伪标签知识及可核实的历史预算见 '
+              '`docs/goals/SHARED_FUSION_TEACHER_LINEAGE_20261130.md`；未核全的上游耗时保持未知。', '',
               '目标历史 Full、此前筛查及正式成绩在定义本候选前已曝光；完整样本和排除本任务部分开发包另列，'
               '均须结合该曝光背景解读。' + timing, '']
     report.render(scores, output, candidate=RUN, method_lines=lines)
