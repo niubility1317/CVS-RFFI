@@ -105,8 +105,8 @@ def fit(rt):
         raise ValueError('Source-only receiver feature normalizers must be finite')
     with (Path(rt['run_root'])/'source-relational.npz').open('xb') as stream:
         np.savez(stream, source_indices=indices, means=means, deviations=deviations, receiver_ids=receiver_ids)
-    means = torch.as_tensor(means, device=DEVICE)
-    deviations = torch.as_tensor(deviations, device=DEVICE)
+    means = torch.tensor(means.tolist(), device=DEVICE, dtype=torch.float32)
+    deviations = torch.tensor(deviations.tolist(), device=DEVICE, dtype=torch.float32)
     batch_receivers = torch.arange(len(receiver_ids), device=DEVICE).repeat_interleave(4)
     rng = np.random.default_rng(SEED)
     optimizer = torch.optim.AdamW([{'params':gain.parameters(),'lr':1e-4},{'params':candidate.frozen.estimator.parameters(),'lr':1e-5},{'params':candidate.prior.parameters(),'lr':1e-5}],weight_decay=1e-4)
