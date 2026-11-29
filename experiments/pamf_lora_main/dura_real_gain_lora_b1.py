@@ -20,7 +20,7 @@ from experiments.pamf_lora_main.dura_real_gain_screen import packet_scale
 from experiments.pamf_lora_main.dura_real_gain_unroll import fused_anchor_unroll
 from experiments.pamf_lora_main.dura_real_gain_wisig_b1 import unique_parameters
 
-RUN = '20261129-phase1-lora-fusion-b1-s2026114745-r01'
+RUN = '20261129-phase1-lora-fusion-b1-s2026114753-r01'
 PHASE = '20261128-phase1-lora-phase-rank-s2026114649-r01'
 BEST = '20261129-phase1-lora-best-retrain-s2026114689-r01'
 
@@ -57,11 +57,14 @@ def bench(rt):
     candidate.priors.load_state_dict(ck['priors'], strict=True)
     source = Path(old['source_root'])
     y = as_complex(joint.source_role(source, contract, 'U_s')[0][:1])
+    check = y / packet_scale(y)
+    torch.testing.assert_close(baseline.model(check), baseline(check)[0], rtol=1e-5, atol=1e-6)
 
     def restore(mode):
         scale = packet_scale(y); normalized = y / scale
+        if mode == 'real_gain_only': return baseline.model(normalized) * scale
         anchor = baseline(normalized)[0]
-        if mode == 'real_gain': return anchor * scale
+        if mode == 'real_gain_wrapped': return anchor * scale
         if mode == 'phase_gain': return phase(normalized, anchor, r17(normalized))[0] * scale
         return fused_anchor_unroll(candidate, gain, normalized, anchor) * scale
 
@@ -72,7 +75,7 @@ def bench(rt):
             result = joint.classify_aperture(reader, joint.received_aperture(cpu, DEVICE))
         return result
 
-    order = [(mode, flag) for mode in ('real_gain','phase_gain','explored_fusion') for flag in (False,True)]
+    order = [(mode, flag) for mode in ('real_gain_only','real_gain_wrapped','phase_gain','explored_fusion') for flag in (False,True)]
     for _ in range(12):
         for mode,flag in order: execute(mode,flag)
     torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats()
@@ -81,7 +84,8 @@ def bench(rt):
         for mode,flag in (order if step % 2 == 0 else reversed(order)):
             torch.cuda.synchronize(); start=perf_counter(); execute(mode,flag); torch.cuda.synchronize()
             times[f'{mode}/{"G+F" if flag else "G"}'].append(1000*(perf_counter()-start))
-    counts = {'real_gain_complete_G':unique_parameters(*captured), 'reader':unique_parameters(reader),
+    counts = {'real_gain_only_G':unique_parameters(baseline.model),
+              'real_gain_wrapper_loaded_G':unique_parameters(*captured), 'reader':unique_parameters(reader),
               'r17':unique_parameters(r17), 'phase_gain_new_gain':unique_parameters(phase),
               'explored_fusion_new_gain':unique_parameters(gain),
               'phase_gain_complete_G':unique_parameters(*captured,r17,phase),
