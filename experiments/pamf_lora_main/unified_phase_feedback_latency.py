@@ -19,8 +19,7 @@ from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 
 
 MODULE = 'experiments.pamf_lora_main.unified_phase_feedback_latency'
-RUN = f'20261130-phase1-unified-phase-b1-s{training.SEED}-r01'
-TRAIN_COMMIT = 'efb2844f96eb51bc716ec8a950ef8c2343a042db'
+RUN = f'20261130-phase1-unified-phase-b1-s{training.SEED}-{training.REVISION}'
 WIDTH = {'lora': 8192, 'wisig': 256}
 WARMUP = 10
 SAMPLES = 100
@@ -31,8 +30,8 @@ BOUNDARIES = {
 
 
 def check_runtime(rt):
-    if rt['run_id'] != RUN or rt['training_code_commit'] != TRAIN_COMMIT:
-        raise ValueError('Expected the registered first-round benchmark and training commit')
+    if rt['run_id'] != RUN or rt['training_code_commit'] != rt['code_commit']:
+        raise ValueError('Expected the benchmark and training to use the same registered release commit')
     if type(rt['gpu']) is not int or not 0 <= rt['gpu'] < 8:
         raise ValueError('Expected one preregistered N607 physical GPU 0–7')
 
@@ -96,7 +95,7 @@ def worker(runtime, dataset):
     values = dict(
         status='COMPLETE', dataset=dataset, iq_points=WIDTH[dataset], batch=1, samples=SAMPLES,
         warmup=WARMUP, gpu=torch.cuda.get_device_name(), physical_gpu=rt['gpu'],
-        source_only=True, target_reads=0, truth_read=False, training_code_commit=TRAIN_COMMIT,
+        source_only=True, target_reads=0, truth_read=False, training_code_commit=rt['training_code_commit'],
         benchmark_code_commit=rt['code_commit'], sample_choice='First legal source-U packet',
         timing_order='Rotate both arms and both paths on the same packet each repeat',
         clock='perf_counter with CUDA synchronization after every measured path',
@@ -170,8 +169,9 @@ def publish(repo, output, context, ssh_config, gpu):
     rt = {key: ctx[key] for key in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
     releases = project / 'releases'
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), gpu=gpu,
-              training_code_commit=TRAIN_COMMIT, release_root=str(releases / (RUN + '-release')),
+    commit = release_commit(repo)
+    rt.update(run_id=RUN, runner=MODULE, code_commit=commit, gpu=gpu,
+              training_code_commit=commit, release_root=str(releases / (RUN + '-release')),
               run_root=str(project / 'runs' / RUN),
               external_releases=[str(releases / (training.run_id(variant, 'train') + '-release'))
                                  for variant in training.VARIANTS])

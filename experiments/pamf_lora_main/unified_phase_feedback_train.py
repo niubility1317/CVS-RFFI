@@ -1,7 +1,6 @@
 """Paired source training, target prediction and independent scoring for phase feedback."""
 
 import argparse
-from collections import Counter
 from contextlib import contextmanager
 import os
 from pathlib import Path, PurePosixPath
@@ -25,6 +24,7 @@ from experiments.pamf_lora_main.w24_native_dura import source_pair
 
 MODULE = 'experiments.pamf_lora_main.unified_phase_feedback_train'
 SEED = 2026113057
+REVISION = 'r02'
 STAGES = ('anchor', 'physical', 'joint')
 STAGE_STEPS = 3000
 BATCH = {'lora': 2, 'wisig': 16}
@@ -37,7 +37,7 @@ EXPERTS = {'lora': 'LoRa source native R17', 'wisig': 'WiSig source-selected R17
 def run_id(variant, phase):
     if variant not in VARIANTS or phase not in PHASES:
         raise ValueError('Expected a registered variant and phase')
-    return f'20261130-phase1-unified-phase-{variant}-{phase}-s{SEED}-r01'
+    return f'20261130-phase1-unified-phase-{variant}-{phase}-s{SEED}-{REVISION}'
 
 
 def validate_runtime(rt):
@@ -205,18 +205,13 @@ def prediction_scope(variant, code_commit=None):
 
 def eligible_gpus():
     devices = subprocess.check_output(
-        ['nvidia-smi', '--query-gpu=index,uuid,memory.free', '--format=csv,noheader,nounits'],
+        ['nvidia-smi', '--query-gpu=index,memory.free', '--format=csv,noheader,nounits'],
         text=True, timeout=15,
     )
-    processes = subprocess.check_output(
-        ['nvidia-smi', '--query-compute-apps=gpu_uuid,pid', '--format=csv,noheader,nounits'],
-        text=True, timeout=15,
-    )
-    counts = Counter(line.split(',')[0].strip() for line in processes.splitlines() if ',' in line)
     available = set()
     for line in devices.splitlines():
-        index, uuid, memory = (value.strip() for value in line.split(','))
-        if int(memory) >= MIN_FREE_MIB and counts[uuid] < 2:
+        index, memory = line.split(',')
+        if int(memory) >= MIN_FREE_MIB:
             available.add(int(index))
     return available
 

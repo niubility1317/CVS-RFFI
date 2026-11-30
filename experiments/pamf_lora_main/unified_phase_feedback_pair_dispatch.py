@@ -13,7 +13,7 @@ from experiments.pamf_lora_main.unified_phase_feedback_pair_score import MODES
 from experiments.pamf_lora_main.unified_phase_feedback_train import SEED, run_id, write_atomic
 
 
-RUN = f'20261130-phase1-unified-phase-pair-score-s{SEED}-r01'
+RUN = f'20261130-phase1-unified-phase-pair-score-s{SEED}-r02'
 MODULE = 'experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch'
 SCORER = 'experiments.pamf_lora_main.unified_phase_feedback_pair_score'
 FROZEN = 'ALL_FORMAL_PREDICTIONS_FROZEN'
