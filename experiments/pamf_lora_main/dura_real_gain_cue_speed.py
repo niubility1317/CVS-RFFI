@@ -12,12 +12,13 @@ import torch
 
 from experiments.cric_dura_comparison.bootstrap import numerical_policy
 from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_cue_fit as cue
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, as_complex
 from experiments.pamf_lora_main.dura_real_gain_cue import PhaseResolvedRealGain
 
 
-RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r01'
+RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r02'
 GPU = {'lora':7,'wisig':1}
 INFERENCE_ROWS = 256
 REPEATS = 8
@@ -74,7 +75,6 @@ def training(rt, dataset, checkpoint):
 
 @torch.no_grad()
 def prediction(rt,dataset,checkpoint):
-    project = Path(rt['project'])
     if dataset=='lora':
         from experiments.pamf_lora_main.dura_real_gain_paired_lora import lora_classifier
         from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
@@ -100,15 +100,34 @@ def prediction(rt,dataset,checkpoint):
     generator=torch.Generator(device=DEVICE).manual_seed(cue.SEEDS[dataset]+19)
     noise=torch.randn(records[1::2].shape,device=DEVICE,dtype=records.dtype,generator=generator)
     records[1::2] += .25*records[1::2].abs().square().mean(-1,keepdim=True).sqrt()*noise
+    if dataset=='lora':
+        raw = np.asarray(records.cpu().view(torch.float32).tolist(),dtype=np.float32).view(np.complex64)
+    else:
+        from experiments.pamf_restoration.models import pair
+
+        raw = np.asarray(pair(records).cpu().tolist(),dtype=np.float32)
+
+    def recover(iq):
+        return anchor(iq),physical(iq),None
+
+    def gain(base,received,proposal,action,*,block):
+        return model(base,received,proposal)
 
     def run(faster):
         batch=cue.PREDICT_BATCH[dataset] if faster else old_batch
         reader=classify[int(faster)]
-        return np.concatenate([reader(model(anchor(iq),iq,physical(iq))[0]) for iq in records.split(batch)])
+        parts = [screen.decisions(raw[i:i+batch],reader,recover,1024 if dataset=='lora' else 32,transform=gain)
+                 for i in range(0,len(raw),batch)]
+        return tuple(np.concatenate(x) for x in zip(*parts,strict=True))
 
-    if not np.array_equal(run(False),run(True)):
+    old,new = run(False),run(True)
+    if not all(np.array_equal(x,y) for x,y in zip(old[:2],new[:2],strict=True)):
         raise ValueError('Packed inference must preserve all source no-query classifications')
+    dose_difference = float(np.abs(old[2]-new[2]).max())
+    if dose_difference>1e-4:
+        raise ValueError(f'Packed inference changed bounded correction dose by {dose_difference}')
     return dict(**compare(run),identical_predictions=INFERENCE_ROWS,
+                identical_anchor_predictions=INFERENCE_ROWS,max_dose_abs_delta=dose_difference,
                 old_batch=old_batch,new_batch=cue.PREDICT_BATCH[dataset])
 
 
