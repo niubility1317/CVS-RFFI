@@ -14,7 +14,7 @@ MODULE = 'experiments.pamf_lora_main.shared_fresh_score_barrier'
 
 
 def score_run(variant):
-    return f'20261130-phase1-shared-{variant}-fresh-scorebarrier-s{fresh.SEED}-r02'
+    return f'20261130-phase1-shared-{variant}-fresh-scorebarrier-s{fresh.SEED}-r03'
 
 
 def all_frozen(states):

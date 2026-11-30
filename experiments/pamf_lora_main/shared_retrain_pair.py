@@ -40,7 +40,8 @@ def read_allow_inflight_state(path):
 
 
 def run_id(variant, phase):
-    return f'20261130-phase1-shared-{variant}-fresh-{phase}-s{SEED}-r01'
+    revision = 'r02' if (variant, phase) == ('innovation', 'formal') else 'r01'
+    return f'20261130-phase1-shared-{variant}-fresh-{phase}-s{SEED}-{revision}'
 
 
 @contextmanager
@@ -128,7 +129,8 @@ def publish(repo, output, context, ssh_config, variant, phase):
                   str(runs/LORA_ACTION), str(runs/source.WISIG_CACHE), str(runs/WISIG_PARENT),
                   str(releases/source.REFERENCE)])
     elif phase == 'formal':
-        rt.update(allowed_gpus=MODELS[variant][3], cpu_workers=4,
+        formal_gpus = [6, 7] if variant == 'innovation' else MODELS[variant][3]
+        rt.update(allowed_gpus=formal_gpus, cpu_workers=4,
                   external_releases=[str(runs/run_id(variant, 'train')), str(runs/formal.base.BASELINE),
                     str(releases/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'),
                     str(runs/'20261123-phase1-wisig-r69-paired-main-m6-r01')])

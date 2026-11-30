@@ -26,3 +26,9 @@ N607 FP32、TF32 off，extended 使用 GPU 1/2，innovation 使用 GPU 3/6；每
 ## 评分控制器技术修正
 
 预登记要求两套候选和匹配对照的全部预测固定后才连接真值。已启动的原评分等待器仅等待本候选两侧，因此在两个候选完成时间不同的情况下可能提前连接真值。核查时两个候选都仍在源训练，原评分器和本地等待器均未读取真值。保留原输出并仅停止本轮精确归属的两个远端评分等待器及其本地评分／报告等待器；训练、预测及时延进程继续。替代评分 run 为 `20261130-phase1-shared-{variant}-fresh-scorebarrier-s2026113019-r02`，使用 `experiments.pamf_lora_main.shared_fresh_score_barrier`。远端 WiSig 和本地 LoRa 评分均先等待 extended、innovation 两个正式 run 的双数据集七景预测及同包对照全冻结，任一失败则不连接真值；随后沿用独立评分实现。新输出与报告根独立，原未评分根不覆盖，模型、权重、测试样本、信道、预测和对照均不变。
+
+## innovation 正式预测显卡改派
+
+innovation 双侧源训练已固定末步。原正式 run `20261130-phase1-shared-innovation-fresh-formal-s2026113019-r01` 等待预登记 GPU 3/6：GPU 3 被其他健康任务占用，空闲显存持续低于 8192 MiB，而 GPU 6、7 当前均达到门槛。按用户要求及时启动，保留尚未开始预测的原 run，在独立根 `20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02` 使用 GPU 6/7 重发同一冻结权重、样本、信道、对照和七景矩阵。启动前核实旧 dispatcher 仍为 WAIT_REGISTERED_GPUS 且未读真值，精确停止本 run 的等待进程；不停止其他 owner。新 run 沿用首步真实 checkpoint 源 U no-query smoke、每卡一个本 run worker、8192 MiB 门槛及原技术失败停止规则。
+
+由于 innovation 预测根改变，将旧的两套 `scorebarrier ... r02` 等待器保留为未评分历史，替换为两套 `scorebarrier ... r03`，以及对应的独立本地 LoRa 评分和报告等待器。r03 同时等待 innovation 正式 r02 和 extended 正式 r01 的全部双侧预测固定后才接真值；旧等待器停止前再次核实真值未读取。重发 commit、命令、环境、PID、GPU、日志及评分根记录在各 run 登记和发布产物中。目标历史曝光及结果解释范围不变。
