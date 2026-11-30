@@ -73,14 +73,26 @@ def results(dataset, predictions, labels, receivers, days, heldout, modes, expos
                 target_feedback_to_weights=False)
 
 
+def lora_heldout(receivers, exposure):
+    first = dict(receiver='b200_2',positions_start=0,positions_end_exclusive=1200)
+    if exposure['lora'] != first:
+        raise ValueError('LoRa exclusion does not match preregistered range')
+    keep = {rx:np.ones(formal.LORA_N,dtype=bool) for rx in receivers}
+    for item in (first,*exposure.get('lora_additional', [])):
+        rx,start,end = (item[k] for k in ('receiver','positions_start','positions_end_exclusive'))
+        if rx not in keep or type(start) is not int or type(end) is not int or not 0<=start<end<=formal.LORA_N:
+            raise ValueError('Invalid recorded LoRa development positions')
+        keep[rx][start:end] = False
+    return keep
+
+
 def score_lora(root, dataset, exposure_file, output):
     from experiments.pamf_lora_main.w24_native_full import TARGET
     from experiments.pamf_lora_main.data import label_ids, packet_indices, recording
     validate_local(root)
     exposure = read(exposure_file)
-    if exposure['lora'] != dict(receiver='b200_2', positions_start=0, positions_end_exclusive=1200):
-        raise ValueError('LoRa exclusion does not match preregistered range')
-    predictions, labels, receivers, keep = [], [], [], []
+    keep = lora_heldout(TARGET,exposure)
+    predictions, labels, receivers = [], [], []
     with tempfile.TemporaryDirectory(prefix='formal_lora_truth_') as scratch:
         with zipfile.ZipFile(dataset/'multiple_receiver_test.zip') as archive:
             for i, rx in enumerate(TARGET):
@@ -89,12 +101,13 @@ def score_lora(root, dataset, exposure_file, output):
                 predictions.append(np.stack([np.load(root/'lora'/rx/(view+'.npy'), allow_pickle=False)
                                              for view in formal.VIEWS]))
                 receivers.extend([rx]*formal.LORA_N)
-                keep.extend([not (rx == 'b200_2' and j < 1200) for j in range(formal.LORA_N)])
     labels = np.concatenate(labels)
     matrix = np.concatenate(predictions, axis=2)
     rx = np.asarray(receivers)
-    result = results('lora', matrix, labels, rx, np.full(len(labels), 'date_unavailable'), np.asarray(keep),
-        formal.modes_for('lora'), 'Historical Full and this task\'s b200_2 positions 0..1199 were exposed.')
+    scope = ('Historical Full and the explicitly registered development receiver/position ranges were exposed.'
+             if exposure.get('lora_additional') else 'Historical Full and this task\'s b200_2 positions 0..1199 were exposed.')
+    result = results('lora',matrix,labels,rx,np.full(len(labels),'date_unavailable'),np.concatenate(list(keep.values())),
+                     formal.modes_for('lora'),scope)
     output.mkdir(parents=True, exist_ok=False)
     write(output/'scores.json', result)
 
