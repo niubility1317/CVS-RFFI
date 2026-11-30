@@ -19,16 +19,20 @@ from experiments.pamf_lora_main.dura_real_gain_fit import as_complex
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestorer
 from experiments.pamf_lora_main.unified_packet_selector import (
-    ADVANTAGE, ROUTES, UnifiedPacketSelector, choose_route, packet_features,
+    ADVANTAGE, BASE_FEATURES, ROUTES, UnifiedPacketSelector, choose_route, packet_features,
 )
 
 
 MODULE = 'experiments.pamf_lora_main.unified_packet_selector_screen'
-RUN = '20261130-phase1-unified-input-selector-source-s2026113162-r01'
+RUN = '20261130-phase1-unified-input-segmented-selector-source-s2026113177-r01'
 BACKBONE = prior.RUN
 BACKBONE_COMMIT = '8ca59f1489a4de191945a9328f2e2eee4c5cdb1b'
-SEED, STEPS, BATCH = 2026113162, 400, 32
-FIT, SCREEN = 256, 128
+REFERENCE = '20261130-phase1-unified-input-selector-source-s2026113162-r01'
+REFERENCE_COMMIT = '290c8bae554b7451bf531e005d21054237738786'
+SEED, STEPS, BATCH = 2026113177, 600, 32
+FIT, SCREEN = 768, 128
+SOFT_UTILITY = .40
+REPORT_THRESHOLDS = (0., .05, ADVANTAGE, .20)
 SCENES = ('clean', *probe.PRACTICAL)
 GPUS = prior.GPUS
 
@@ -39,6 +43,8 @@ def partition(ids):
     third = prior.fresh_screen(ids, fitted, first, second, seed=prior.SEED + 5)
     prior_ids = np.concatenate((prior.prior_diagnostic_ids(ids), fitted, first, second, third))
     allowed = ids[~np.isin(ids, prior_ids)]
+    previous_gate = np.random.default_rng(2026113163).choice(allowed, 256 + 128, replace=False)
+    allowed = allowed[~np.isin(allowed, previous_gate)]
     sample = np.random.default_rng(SEED + 1).choice(allowed, FIT + SCREEN, replace=False)
     return sample[:FIT], sample[FIT:]
 
@@ -59,26 +65,56 @@ def load_backbone(project, dataset, device):
     return backbone.eval().requires_grad_(False)
 
 
+def load_reference(project, dataset, backbone, device):
+    folder = project / 'runs' / REFERENCE / dataset
+    proof = read(folder / 'fit.json')
+    expected = dict(status='SOURCE_FROZEN', dataset=dataset, code_commit=REFERENCE_COMMIT,
+                    backbone_commit=BACKBONE_COMMIT, backbone_frozen=True, steps=400,
+                    source_tx_reads=0, source_v_reads=0, target_reads=0, threshold=ADVANTAGE)
+    if any(proof.get(key) != value for key, value in expected.items()):
+        raise ValueError('Expected the exact old selector from the same source contract')
+    state = torch.load(folder / 'model.pt', map_location=device, weights_only=True)
+    if state['proof'] != proof:
+        raise ValueError('Reference selector and source proof disagree')
+    ranker = UnifiedPacketSelector(backbone).to(device)
+    weights = {key.removeprefix('ranker.'): value for key, value in state['model'].items()
+               if key.startswith('ranker.')}
+    ranker.ranker.load_state_dict(weights, strict=True)
+    return ranker.eval().requires_grad_(False)
+
+
+def route_logits(teacher, ref, options):
+    logits = teacher(torch.cat((ref, *options.unbind(dim=1)))).split(len(ref))
+    return logits[0], torch.stack(logits[1:], dim=1)
+
+
 @torch.no_grad()
 def profile(selector, teacher, clean, observation, batch):
-    features, clean_labels, labels = [], [], []
+    features, clean_labels, labels, confidence = [], [], [], []
     for start in range(0, len(clean), batch):
         ref = clean[start:start + batch]
         options = selector.options(observation[start:start + batch])
-        row_features = packet_features(options)
-        reference = teacher(ref)
-        prediction = torch.stack([teacher(wave) for wave in options.unbind(dim=1)], dim=1)
+        row_features = packet_features(options, segmented=selector.segmented)
+        reference, prediction = route_logits(teacher, ref, options)
         if not all(bool(x.isfinite().all()) for x in (row_features, reference, prediction)):
             raise FloatingPointError('Nonfinite source classification or route features')
         features.append(row_features)
-        clean_labels.append(reference.argmax(1))
+        referenced = reference.argmax(1)
+        clean_labels.append(referenced)
         labels.append(prediction.argmax(2))
-    return torch.cat(features), torch.cat(clean_labels), torch.cat(labels)
+        position = referenced[:, None, None].expand(-1, len(ROUTES), 1)
+        confidence.append(prediction.softmax(2).gather(2, position).squeeze(2))
+    return tuple(torch.cat(rows) for rows in (features, clean_labels, labels, confidence))
 
 
 def utility(reference, predictions):
     correct = predictions == reference[:, None]
     return correct[:, 1:].float() - correct[:, :1].float()
+
+
+def soft_utility(reference, predictions, confidence):
+    delta = confidence[:, 1:] - confidence[:, :1]
+    return utility(reference, predictions) + SOFT_UTILITY * delta
 
 
 def counts(raw, candidate):
@@ -88,14 +124,24 @@ def counts(raw, candidate):
 
 @torch.no_grad()
 def evaluate(selector, profile_result):
-    features, reference, predictions = profile_result
+    features, reference, predictions = profile_result[:3]
     correct = predictions == reference[:, None]
     raw = correct[:, 0]
-    choices = choose_route(selector.ranker(features))
-    chosen = correct.gather(1, choices.unsqueeze(1)).squeeze(1)
-    return dict(raw=counts(raw, raw), selected=counts(raw, chosen), oracle=counts(raw, correct.any(1)),
+    rank_input = features if selector.segmented else features[:, :BASE_FEATURES]
+    scores = selector.ranker(rank_input)
+
+    def summarize(threshold):
+        choices = choose_route(scores, threshold)
+        chosen = correct.gather(1, choices.unsqueeze(1)).squeeze(1)
+        return dict(**counts(raw, chosen),
+                    route_counts={name: int((choices == index).sum()) for index, name in enumerate(ROUTES)})
+
+    fixed = summarize(ADVANTAGE)
+    return dict(raw=counts(raw, raw), selected={key: fixed[key] for key in ('matches', 'recovered', 'lost')},
+                oracle=counts(raw, correct.any(1)),
                 candidates={name: counts(raw, column) for name, column in zip(ROUTES, correct.unbind(1), strict=True)},
-                route_counts={name: int((choices == index).sum()) for index, name in enumerate(ROUTES)})
+                route_counts=fixed['route_counts'],
+                threshold_diagnostic={f'{threshold:.2f}': summarize(threshold) for threshold in REPORT_THRESHOLDS})
 
 
 def accepts(results):
@@ -117,12 +163,20 @@ def worker(runtime, dataset):
     teacher = source_teacher(rt, dataset)
     torch.manual_seed(SEED)
     backbone = load_backbone(Path(rt['project']), dataset, clean.device)
-    selector = UnifiedPacketSelector(backbone).to(clean.device)
+    selector = UnifiedPacketSelector(backbone, segmented=True).to(clean.device)
     batch = probe.BATCH[dataset]
 
-    smoke = profile(selector, teacher, clean[:batch], clean[:batch], batch)
-    if not bool((choose_route(selector.ranker(smoke[0])) == 0).all()):
-        raise ValueError('Fresh selector must use direct IQ for the real source smoke')
+    with torch.no_grad():
+        ref = clean[:batch]
+        observed = as_complex(probe.practical_observations(clean_packets[:batch], fit[:batch], dataset, 'practical_high'))
+        options = selector.options(observed)
+        ref_logits, batched_logits = route_logits(teacher, ref, options)
+        independent = torch.stack([teacher(wave).argmax(1) for wave in options.unbind(1)], dim=1)
+        if (not torch.equal(batched_logits.argmax(2), independent)
+                or not torch.equal(ref_logits.argmax(1), teacher(ref).argmax(1))):
+            raise ValueError('Batched source profiling changed a frozen default-head decision')
+        if not bool((choose_route(selector.ranker(packet_features(options, segmented=True))) == 0).all()):
+            raise ValueError('Fresh selector must use direct IQ for the real source smoke')
     print('UNIFIED_SELECTOR_REAL_SOURCE_SMOKE', dataset, 'PASS', flush=True)
     fit_views = []
     for view in SCENES:
@@ -130,7 +184,7 @@ def worker(runtime, dataset):
             probe.practical_observations(clean_packets, fit, dataset, view))
         fit_views.append(profile(selector, teacher, clean, observation, batch))
     features = torch.cat([row[0] for row in fit_views])
-    targets = torch.cat([utility(row[1], row[2]) for row in fit_views])
+    targets = torch.cat([soft_utility(row[1], row[2], row[3]) for row in fit_views])
     optimizer = torch.optim.AdamW(selector.ranker.parameters(), lr=1.e-3, weight_decay=1.e-4)
     rng = np.random.default_rng(SEED + 2)
     setup_done = time.monotonic()
@@ -153,6 +207,7 @@ def worker(runtime, dataset):
                  fit_source_u=FIT, screen_source_u=SCREEN, source_tx_reads=0, source_v_reads=0, target_reads=0,
                  ranker_parameters=sum(p.numel() for p in selector.ranker.parameters()),
                  total_parameters=sum(p.numel() for p in selector.parameters()), threshold=ADVANTAGE,
+                 segmented=True, soft_utility=SOFT_UTILITY,
                  setup_seconds=setup_done - started, training_seconds=fit_done - setup_done)
     with (root / 'model.pt').open('xb') as stream:
         torch.save(dict(model=selector.state_dict(), proof=proof), stream)
@@ -160,12 +215,16 @@ def worker(runtime, dataset):
 
     packets = prior.packet_arrays(source, screen, dataset)
     clean = prior.unit_iq(packets)
-    views = {}
+    reference = load_reference(Path(rt['project']), dataset, backbone, clean.device)
+    views, reference_views = {}, {}
     for view in SCENES:
         observation = clean if view == 'clean' else as_complex(probe.practical_observations(packets, screen, dataset, view))
-        views[view] = evaluate(selector, profile(selector, teacher, clean, observation, batch))
+        values = profile(selector, teacher, clean, observation, batch)
+        views[view] = evaluate(selector, values)
+        reference_views[view] = evaluate(reference, values)
     result = dict(status='SOURCE_SCREENED', dataset=dataset, packets=SCREEN, code_commit=rt['code_commit'],
-                  source_tx_reads=0, source_v_reads=0, target_reads=0, passes=accepts(views), views=views)
+                  source_tx_reads=0, source_v_reads=0, target_reads=0, passes=accepts(views),
+                  reference=REFERENCE, reference_commit=REFERENCE_COMMIT, views=views, reference_views=reference_views)
     training.write_atomic(root / 'screen.json', result)
     print('UNIFIED_SELECTOR_SOURCE_SCREENED', dataset, result['passes'], flush=True)
 
@@ -207,7 +266,8 @@ def publish(repo, output, context, ssh_config):
     project = PurePosixPath(rt['project'])
     rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo),
               release_root=str(project / 'releases' / (RUN + '-release')), run_root=str(project / 'runs' / RUN),
-              external_releases=[str(project / 'runs' / BACKBONE / domain / 'model.pt') for domain in GPUS])
+              external_releases=[str(project / 'runs' / parent / domain / 'model.pt')
+                                 for parent in (BACKBONE, REFERENCE) for domain in GPUS])
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
 
 
