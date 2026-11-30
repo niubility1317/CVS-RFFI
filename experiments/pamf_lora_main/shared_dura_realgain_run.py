@@ -224,7 +224,14 @@ def dispatch(runtime, worker_module=None, success_status='SOURCE_SCREEN_SCORED')
     for row in WIDTH:
         (root / row).mkdir()
     try:
-        gpus = [gpu for gpu in free_gpus() if gpu in rt.get('allowed_gpus', tuple(range(8)))]
+        available = free_gpus()
+        registered = rt.get('gpu_by_dataset')
+        if registered is None:
+            gpus = [gpu for gpu in available if gpu in rt.get('allowed_gpus', tuple(range(8)))]
+        else:
+            if set(registered) != set(WIDTH) or len(set(registered.values())) != len(WIDTH):
+                raise ValueError('Each registered dataset requires a distinct GPU')
+            gpus = [registered[row] for row in WIDTH if registered[row] in available]
         if len(gpus) < 2:
             raise RuntimeError('Two distinct GPUs with 8 GiB free required')
         jobs = {}

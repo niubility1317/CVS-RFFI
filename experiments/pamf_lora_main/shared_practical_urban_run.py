@@ -90,7 +90,7 @@ def complex_packet(value, expected_length):
     return result
 
 
-def practical_pool(source, ids, dataset, smoke):
+def practical_pool(source, ids, dataset, smoke, *, seed=None, positions_output=None):
     """Generate a small fixed source-U-only synthetic pool; no target access."""
     from leo_practical.channel import normalize_input
     from experiments.pamf_restoration.data import SCENES, corrupt_one
@@ -98,7 +98,8 @@ def practical_pool(source, ids, dataset, smoke):
     length = 8192 if dataset == 'lora' else 256
     if len(ids) < 4096:
         raise ValueError('Insufficient permitted source U packets')
-    rng = np.random.default_rng(SEED + 61)
+    seed = SEED if seed is None else seed
+    rng = np.random.default_rng(seed + 61)
     selected = rng.choice(ids, 4096, replace=False)
     clean_pool = np.empty((len(selected), length), np.complex64)
     observed_pool = np.empty_like(clean_pool)
@@ -107,7 +108,7 @@ def practical_pool(source, ids, dataset, smoke):
         packet = complex_packet(source[int(source_index)], length)
         clean, _ = normalize_input(packet)
         j = i - i // 8 - 1
-        scene = 'clean' if i % 8 == 0 else (SCENES[-1] if j % 2 == 0 else SCENES[(j // 2 + SEED) % 5])
+        scene = 'clean' if i % 8 == 0 else (SCENES[-1] if j % 2 == 0 else SCENES[(j // 2 + seed) % 5])
         if scene == 'clean':
             observed = clean
         elif dataset == 'lora':
@@ -115,7 +116,7 @@ def practical_pool(source, ids, dataset, smoke):
         else:
             pair = np.stack((clean.real, clean.imag)).astype(np.float32)
             _, impaired, _ = corrupt_one((i, pair, scene, f'source-u-{int(source_index)}',
-                                           f'synthetic-source-{i % 5}', 'shared-source-train-v1', SEED + 63))
+                                           f'synthetic-source-{i % 5}', 'shared-source-train-v1', seed + 63))
             observed = complex_packet(impaired, length)
         clean_pool[i], observed_pool[i] = clean, observed
         counts[scene] += 1
@@ -125,6 +126,9 @@ def practical_pool(source, ids, dataset, smoke):
             print('SHARED_PRACTICAL_URBAN_POOL', dataset, i + 1, len(selected), flush=True)
     if not np.isfinite(clean_pool).all() or not np.isfinite(observed_pool).all():
         raise ValueError('Nonfinite source practical simulation')
+    if positions_output is not None:
+        with positions_output.open('xb') as stream:
+            np.save(stream, selected, allow_pickle=False)
     return clean_pool, observed_pool, counts
 
 

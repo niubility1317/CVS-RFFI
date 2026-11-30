@@ -195,17 +195,20 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         extra_gradient_layer=None, native_lora_gain=False, pseudo_ce_weight=0.,
         train_all_priors=False, prior_cap=.01, pseudo_wrong_weight=1., train_action=False,
         clean_teacher_weight=0., train_real=False, action_pair_weight=0., second_source_view=False,
-        anchor_margin_weight=0., joint_failure_weight=0.):
+        anchor_margin_weight=0., joint_failure_weight=0., seed=None, source_pool=None,
+        fusion_type=None, proof_details=None):
     source, ids, frozen_r17, gain = shared.experts(rt, dataset)
     frozen_gain = shared.experts(rt, dataset)[3] if train_real else None
     teacher = source_teacher(rt, dataset)
-    torch.manual_seed(SEED)
-    rng = np.random.default_rng(SEED)
-    view_rng = torch.Generator(device=DEVICE).manual_seed(SEED + 71) if second_source_view else None
+    seed = SEED if seed is None else seed
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    view_rng = torch.Generator(device=DEVICE).manual_seed(seed + 71) if second_source_view else None
     r17_model, last, r17 = load_trainable_r17(Path(rt['project']), dataset,
                                                train_all_priors=train_all_priors, prior_cap=prior_cap,
                                                train_action=train_action)
-    model = SharedPhysicalSolveGain(shared.WIDTH[dataset], anchor_real=ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE).train()
+    fusion = SharedPhysicalSolveGain if fusion_type is None else fusion_type
+    model = fusion(shared.WIDTH[dataset], anchor_real=ANCHOR_REAL[dataset], correction_cap=.05).to(DEVICE).train()
     trainable_prior = [p for p in r17_model.parameters() if p.requires_grad]
     params = list(model.parameters()) + trainable_prior
     groups = [{'params': model.parameters(), 'lr': 3e-4}, {'params': trainable_prior, 'lr': 1e-5}]
@@ -315,7 +318,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         batch_objective(as_complex(clean[:n]), as_complex(observed[:n]), check=True)
         print('SHARED_FULLFUSION_REAL_CHECKPOINT_SMOKE', dataset, n, 'PASS', flush=True)
 
-    clean_pool, observed_pool, counts = practical_pool(source, ids, dataset, smoke)
+    make_pool = practical_pool if source_pool is None else source_pool
+    clean_pool, observed_pool, counts = make_pool(source, ids, dataset, smoke)
     for step in range(1, STEPS+1):
         chosen = rng.choice(len(clean_pool), BATCH[dataset], replace=False)
         loss = batch_objective(as_complex(clean_pool[chosen]), as_complex(observed_pool[chosen]), check=step == 1)
@@ -329,9 +333,9 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         if step == 1 or step % 50 == 0:
             print('SHARED_FULLFUSION_FIT', dataset, step, float(loss.detach()), float(norm), flush=True)
     torch.cuda.synchronize()
-    proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, updates=STEPS,
-        batch=BATCH[dataset], U_pool=len(ids), simulation_pool=4096, simulation_scenes=counts,
-        simulation_seed=SEED+61, U_exposures=STEPS*BATCH[dataset],
+    proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=seed, updates=STEPS,
+        batch=BATCH[dataset], U_pool=len(ids), simulation_pool=len(clean_pool), simulation_scenes=counts,
+        simulation_seed=seed+61, U_exposures=STEPS*BATCH[dataset],
         F_reads=(1+int(second_source_view))*(3+int(bool(clean_teacher_weight))+int(train_real)+int(bool(anchor_margin_weight))+4*int(bool(joint_failure_weight)))*(STEPS+1)*BATCH[dataset], TX_reads=0, V_reads=0, target_reads=0,
         teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
         lora_backward='exact scipy forward; WideTracker surrogate gradient' if dataset == 'lora' else 'not applicable',
@@ -376,6 +380,8 @@ def fit(rt, dataset, *, initial_anchor_identity=True,
         proof['source_joint_expert_failure'] = dict(weight=joint_failure_weight, confidence=.95,
             selected=hard_count, exposures=exposed, includes_one_smoke_batch=True,
             condition='both original R17 and original real-gain teacher predictions differ from clean pseudo-label')
+    if proof_details is not None:
+        proof.update(proof_details)
     folder = Path(rt['run_root']) / dataset
     with (folder / 'gain.pt').open('xb') as stream:
         torch.save(dict(weights=model.state_dict(), proof=proof), stream)
