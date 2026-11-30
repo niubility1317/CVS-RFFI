@@ -26,3 +26,16 @@ LoRa 固定权重来自 `20261128-phase1-lora-raw8192-frequency-quadrature-s2026
 | WiSig | 182/259 | 182/259 | 0/0 | 0、0 | 226/259 |
 
 LoRa 相对实增益的低城区 95% 配对区间为净增 0 至 3.025 包，WiSig 相对 R17 的区间为 0 至 0 包。两侧 clean 与各自锚点判对结果一致。WiSig 相对 DURA 的 clean 净少 1 包，低城区两半净增 2、8 包，对 R17 仍持平。本版两侧均未达到预登记按半区对全部对照的晋级要求，筛查结束。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/score/lora/report.md) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/score/wisig/report.md)
+
+## 等口径训练与预测加速
+
+优化去除 LoRa 实增益恢复路径中未使用的独立 R07 前向，训练统计留在 GPU 到记录时再读取。预测侧合并有限值检查和分类结果回传。两套路径使用同一固定权重、同一合法源输入、同一 N607 RTX 3090 和 FP32 数值设置，按正反顺序交错同步测量 20 次，预热各 3 次。训练计时含前向、反向和梯度裁剪。预测计时含恢复、原默认头及输出回传。
+
+| 数据集与操作 | Batch | 原中位数 | 优化中位数 | 中位耗时下降 | 优化更快的配对数 |
+|---|---:|---:|---:|---:|---:|
+| LoRa 训练步骤 | 4 | 413.85 ms | 369.56 ms | 10.70% | 20/20 |
+| LoRa 筛查预测 | 4 | 328.50 ms | 291.58 ms | 11.24% | 20/20 |
+| WiSig 训练步骤 | 16 | 220.37 ms | 216.77 ms | 1.64% | 12/20 |
+| WiSig 筛查预测 | 32 | 152.50 ms | 151.84 ms | 0.43% | 11/20 |
+
+两侧源波形、损失、伪标签相关计数和全部分类结果逐位相同。首轮测速要求梯度逐位相同，在 LoRa 上退出。重复旧路径也观察到浮点梯度波动，修正版固定 FP32 比较容差为相对 1e-5、绝对 2e-6，优化比较通过。WiSig 两项的收益较小，在配对测量中波动明显。测速复用源 U，未读取目标。上表为阶段计时，筛查结果仍对应原发布提交。 [LoRa 原始计时](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-speed-s2026113031-r02/lora/measurements.json) · [WiSig 原始计时](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-speed-s2026113031-r02/wisig/measurements.json)
