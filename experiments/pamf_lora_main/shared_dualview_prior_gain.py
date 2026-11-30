@@ -1,0 +1,196 @@
+"""Train the shared native prior and real gain with independent source disturbances."""
+
+import argparse
+import os
+from pathlib import Path
+from time import monotonic
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from experiments.cric_dura_comparison.bootstrap import numerical_policy
+from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_action_restore.operators import Action
+from experiments.pamf_lora_main import shared_balanced_prior_gain as balanced
+from experiments.pamf_lora_main import shared_gain_subspace as base
+from experiments.pamf_lora_main import shared_inline_prior_gain as inline
+from experiments.pamf_lora_main import shared_learned_physical_gain as learned
+from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
+
+
+SEED = 2026120201
+RUN = f'20261201-phase1-shared-dualview-prior-gain-s{SEED}-r01'
+MODULE = 'experiments.pamf_lora_main.shared_dualview_prior_gain'
+SECOND_SIM_SEED = SEED+1
+STEPS = inline.STEPS
+PANEL = base.ScreenPanel(RUN, 'dualview_prior_gain', SEED+2, 'rtl_8', 1000,
+    exclude_wisig_runs=(*balanced.PANEL.exclude_wisig_runs, balanced.RUN),
+    wisig_rx='8-8', wisig_blind=7200, comparisons=('ungained_dualview_prior',))
+
+
+def fixed_proof(dataset):
+    return dict(balanced.fixed_proof(dataset), run_id=RUN, seed=SEED,
+                second_source_simulation_seed=SECOND_SIM_SEED,
+                source_sampling_seed=SEED+3, consistency_weight=.5,
+                consistency='stronger frozen anchor guides its weaker independent view at margin > 0.15')
+
+
+def matching_order(first, second):
+    """Return the second view's row indices in the first view's physical order."""
+    index = {position: row for row, position in enumerate(second)}
+    if len(first)!=len(second) or len(index)!=len(second) or set(first)!=index.keys():
+        raise ValueError('Source views need exactly the same unique physical positions')
+    return np.fromiter((index[position] for position in first), dtype=np.intp, count=len(first))
+
+
+def consistency_weights(margin_a, margin_b):
+    strongest = torch.maximum(margin_a, margin_b)
+    return ((margin_a-margin_b).abs()/.75).clamp(max=1)*(strongest>.15)
+
+
+def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, margin_b):
+    stronger_b = margin_b>margin_a
+    teacher = torch.where(stronger_b[:, None], anchor_b, anchor_a).detach()
+    student = torch.where(stronger_b[:, None], candidate_a, candidate_b)
+    divergence = F.kl_div(student.log_softmax(-1), teacher.softmax(-1), reduction='none').sum(-1)
+    return (divergence*consistency_weights(margin_a, margin_b).detach()).mean()
+
+
+def replay(packets, ids, dataset, prepare, reader):
+    count = inline.previous.POOL[dataset]
+    clean, observed, quiet, ids_a = inline.native.source_views(
+        packets, ids, dataset, count=count, seed=inline.SOURCE_SIM_SEED)
+    bank_a = inline.encode_source_pairs(clean, observed, quiet, dataset, prepare, reader,
+                                        include_anchor_logits=True)
+    del clean, observed, quiet
+    clean, observed, quiet, ids_b = inline.native.source_views(
+        packets, ids_a, dataset, count=count, seed=SECOND_SIM_SEED)
+    order = matching_order(ids_a, ids_b)
+    bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset,
+                                        prepare, reader, include_anchor_logits=True)
+    return bank_a, bank_b, ids_a
+
+
+def fit(rt, dataset):
+    started = monotonic()
+    torch.manual_seed(SEED)
+    packets, ids, reader, prepare, tail, model = inline.bind(rt, dataset)
+    shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, tail, model)
+    print('DUALVIEW_NATIVE_SOURCE_SMOKE', dataset, 'PASS', 'input', shape, 'output', shape, flush=True)
+    bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader)
+    label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
+    label_b, accepted_b, baseline_b, quiet_b = bank_b[-4:]
+    pair_accepted = accepted_a & accepted_b & (label_a==label_b)
+    pair_quiet = quiet_a | quiet_b
+    _, classes, _ = base.ROWS[dataset]
+    batch = inline.previous.BATCH[dataset]
+    pair_count = batch//4
+    draw_count = STEPS*pair_count
+    generator = torch.Generator(device=DEVICE).manual_seed(SEED+3)
+    pair_draws, pair_groups = balanced.balanced_draws(label_a, pair_accepted, pair_quiet,
+                                                     classes, draw_count, generator)
+    single_draws, single_groups = balanced.balanced_draws(label_a, accepted_a, quiet_a,
+                                                         classes, draw_count, generator)
+    clean_positions = quiet_a.nonzero().flatten()
+    quiet_draws = clean_positions[torch.randint(len(clean_positions), (draw_count,),
+                                               device=DEVICE, generator=generator)]
+    pairs = pair_draws.reshape(STEPS, pair_count)
+    batches_a = torch.cat((pairs, single_draws.reshape(STEPS, pair_count),
+                           quiet_draws.reshape(STEPS, pair_count)), dim=1)
+    pair_sizes = [len(group) for group in pair_groups]
+    print('DUALVIEW_SOURCE_PAIRS_BY_PSEUDO_CLASS', dataset, pair_sizes, flush=True)
+
+    optimizer = torch.optim.AdamW(
+        [{'params':model.prior.parameters(),'lr':1e-4},
+         {'params':model.gain.parameters(),'lr':3e-4}], weight_decay=1e-4)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=1e-5)
+    for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
+        *terms, kernel, main, image, clean, anchors, label, accepted, baseline, quiet = (
+            torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
+        restored = model(tail, *terms, Action(kernel, main, image))
+        logits = reader(restored)
+        first = slice(0, pair_count)
+        second = slice(-pair_count, None)
+        consistency = paired_distillation(logits[first], logits[second], anchors[first], anchors[second],
+                                          baseline[first], baseline[second])
+        risk = balanced.paired_source_loss(logits, restored, terms[0], clean, label, accepted, baseline, quiet)
+        loss = risk+.5*consistency
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        prior_norm = torch.nn.utils.clip_grad_norm_(model.prior.parameters(), 1., error_if_nonfinite=True)
+        gain_norm = torch.nn.utils.clip_grad_norm_(model.gain.parameters(), 1., error_if_nonfinite=True)
+        if not torch.isfinite(loss) or (step==1 and not bool(prior_norm>0 and gain_norm>0)):
+            raise FloatingPointError('Expected finite nonzero first-stage gradients')
+        optimizer.step()
+        schedule.step()
+        if step==1 or step%100==0:
+            print('DUALVIEW_PRIOR_GAIN_TRAIN', dataset, step, float(loss.detach()),
+                  float(consistency.detach()), float(prior_norm), float(gain_norm), flush=True)
+
+    torch.cuda.synchronize()
+    drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
+    drawn_margins = torch.cat((baseline_a[pair_draws], baseline_b[pair_draws], baseline_a[single_draws]))
+    weights = consistency_weights(baseline_a[pair_draws], baseline_b[pair_draws])
+    proof = fixed_proof(dataset)
+    proof.update(params=sum(p.numel() for p in model.parameters()),
+                 gain_params=sum(p.numel() for p in model.gain.parameters()), seconds=monotonic()-started,
+                 peak_cuda_bytes=torch.cuda.max_memory_allocated(),
+                 native_complex_source_input=list(shape), native_complex_source_output=list(shape),
+                 pseudo_labels_by_view=[int(accepted_a.sum()), int(accepted_b.sum())],
+                 paired_eligible_by_pseudo_class=pair_sizes,
+                 single_eligible_by_pseudo_class=[len(group) for group in single_groups],
+                 impaired_draws_by_pseudo_class=torch.bincount(drawn_labels, minlength=classes).tolist(),
+                 impaired_anchor_error_draws_by_pseudo_class=torch.bincount(
+                     drawn_labels[drawn_margins<=0], minlength=classes).tolist(),
+                 consistency_active_draws=int((weights>0).sum()),
+                 paired_anchor_correct_disagreement_draws=int(
+                     ((baseline_a[pair_draws]>0) != (baseline_b[pair_draws]>0)).sum()),
+                 teacher_forward_samples=4*len(positions)+batch*STEPS+2)
+    folder = Path(rt['run_root'])/'source'/dataset
+    folder.mkdir(parents=True, exist_ok=False)
+    with (folder/'source_positions.npy').open('xb') as handle:
+        np.save(handle, positions, allow_pickle=False)
+    torch.save(dict(proof=proof, weights=model.state_dict()), folder/'gain.pt')
+    write(folder/'fit.json', proof)
+
+
+def worker(runtime, dataset, phase):
+    rt = read(runtime)
+    if rt['run_id']!=RUN or os.environ.get('CUDA_VISIBLE_DEVICES')!=str(rt['gpu_by_dataset'][dataset]):
+        raise ValueError('Expected the preregistered dual-view source row and GPU')
+    numerical_policy()
+    if phase=='fit':
+        fit(rt, dataset)
+    else:
+        inline.predict_on_panel(rt, dataset, PANEL, fixed_proof)
+
+
+def dispatch(runtime):
+    learned.dispatch_pipeline(runtime, (RUN,), MODULE)
+
+
+def publish(repo, output, context, ssh_config, gpu, wisig_gpu):
+    learned.publish_pipeline(repo, output, context, ssh_config, gpu, RUN, MODULE, PANEL.exclude_wisig_runs,
+                             wisig_gpu=wisig_gpu, fast_lora=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('dispatch').add_argument('runtime', type=Path)
+    row = sub.add_parser('worker')
+    row.add_argument('runtime', type=Path)
+    row.add_argument('dataset', choices=tuple(base.ROWS))
+    row.add_argument('phase', choices=('fit', 'predict'))
+    launch = sub.add_parser('publish')
+    for option in ('repo', 'output', 'context', 'ssh-config'):
+        launch.add_argument('--'+option, type=Path, required=True)
+    for option in ('gpu', 'wisig-gpu'):
+        launch.add_argument('--'+option, type=int, required=True)
+    args = vars(parser.parse_args())
+    {'dispatch':dispatch, 'worker':worker, 'publish':publish}[args.pop('command')](**args)
+
+
+if __name__=='__main__':
+    main()

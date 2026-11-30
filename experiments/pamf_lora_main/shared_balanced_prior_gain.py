@@ -64,20 +64,26 @@ def paired_source_loss(logits, output, anchor, clean, labels, accepted, baseline
     return risk+.15*aligned_error.mean()+4*clean_cost+.1*edit_power.mean()
 
 
+@torch.no_grad()
+def check_source_path(packets,ids,dataset,reader,prepare,tail,model):
+    sample = as_complex(packets[np.asarray(ids[:2])])
+    *terms, action = inline.encode(sample,prepare)
+    cached = Action(action.kernel,action.main,action.image)
+    torch.testing.assert_close(cached(terms[1]),action(terms[1]),atol=2e-6,rtol=2e-6)
+    torch.testing.assert_close(cached.adjoint(terms[1]),action.adjoint(terms[1]),atol=2e-6,rtol=2e-6)
+    restored = model(tail,*terms,cached)
+    torch.testing.assert_close(restored,terms[0],atol=2e-6,rtol=2e-6)
+    native_shape = (2,inline.native.NATIVE_LENGTH[dataset])
+    if sample.shape!=native_shape or restored.shape!=native_shape or not torch.isfinite(reader(restored)).all():
+        raise ValueError('Expected the same native IQ input and output with finite default-head readout')
+    return native_shape
+
+
 def fit(rt,dataset):
     started = monotonic()
     torch.manual_seed(SEED)
     packets,ids,reader,prepare,tail,model = inline.bind(rt,dataset)
-    with torch.no_grad():
-        sample = as_complex(packets[np.asarray(ids[:2])])
-        *terms, action = inline.encode(sample,prepare)
-        cached = Action(action.kernel,action.main,action.image)
-        torch.testing.assert_close(cached(terms[1]),action(terms[1]),atol=2e-6,rtol=2e-6)
-        torch.testing.assert_close(cached.adjoint(terms[1]),action.adjoint(terms[1]),atol=2e-6,rtol=2e-6)
-        restored = model(tail,*terms,cached)
-        torch.testing.assert_close(restored,terms[0],atol=2e-6,rtol=2e-6)
-        if restored.shape!=(2,inline.native.NATIVE_LENGTH[dataset]) or not torch.isfinite(reader(restored)).all():
-            raise ValueError('Expected a native source IQ and finite default-head readout')
+    check_source_path(packets,ids,dataset,reader,prepare,tail,model)
     print('BALANCED_PRIOR_GAIN_SOURCE_SMOKE',dataset,'PASS',flush=True)
     bank, strata, positions = inline.replay(packets,ids,dataset,prepare,reader)
     label, accepted, baseline, clean_mask = bank[-4:]

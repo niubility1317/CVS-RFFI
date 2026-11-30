@@ -106,25 +106,33 @@ def bind(rt, dataset):
 
 
 @torch.no_grad()
-def replay(packets, ids, dataset, prepare, reader):
-    clean, observed, clean_mask, positions = native.source_views(
-        packets, ids, dataset, count=previous.POOL[dataset], seed=SOURCE_SIM_SEED)
+def encode_source_pairs(clean, observed, clean_mask, dataset, prepare, reader, *, include_anchor_logits=False):
     source_bank = None
     batch = base.ROWS[dataset][2]
-    for start in range(0, len(positions), batch):
+    for start in range(0, len(clean), batch):
         subset = slice(start, start+batch)
         *terms, action = encode(as_complex(observed[subset]), prepare)
         reference = as_complex(clean[subset])
         confidence, label = reader(reference).softmax(-1).max(-1)
         clean_view = torch.tensor(clean_mask[subset].tolist(), dtype=torch.bool, device=DEVICE)
-        fields = (*terms, action.kernel, action.main, action.image, reference, label,
-                  confidence>=learned.PSEUDO_MIN, margin(reader(terms[0]), label), clean_view)
+        anchor_logits = reader(terms[0])
+        fields = (*terms, action.kernel, action.main, action.image, reference)
+        if include_anchor_logits:
+            fields += (anchor_logits,)
+        fields += (label, confidence>=learned.PSEUDO_MIN, margin(anchor_logits, label), clean_view)
         if source_bank is None:
-            source_bank = tuple(field.new_empty((len(positions), *field.shape[1:])) for field in fields)
+            source_bank = tuple(field.new_empty((len(clean), *field.shape[1:])) for field in fields)
         for full, field in zip(source_bank, fields, strict=True):
             full[subset].copy_(field)
     if not all(torch.isfinite(item).all() for item in source_bank):
         raise FloatingPointError('Nonfinite same-packet source replay')
+    return source_bank
+
+
+def replay(packets, ids, dataset, prepare, reader):
+    clean, observed, clean_mask, positions = native.source_views(
+        packets, ids, dataset, count=previous.POOL[dataset], seed=SOURCE_SIM_SEED)
+    source_bank = encode_source_pairs(clean, observed, clean_mask, dataset, prepare, reader)
     accepted, baseline, quiet = source_bank[-3:]
     groups = (accepted & (baseline<=0) & ~quiet, accepted & (baseline>0) & ~quiet, quiet)
     groups = tuple(group.nonzero().flatten() for group in groups)
