@@ -28,14 +28,18 @@ experts = physical.experts
 READOUTS = ('raw', 'synchronized', 'coarse', 'restored', 'physical_expert')
 
 
-def partition(ids):
+def partition(ids, *, followup_seed=None):
     selection = experts.selection
     history = selection.used_rows(ids)
     fit, previous = history
     _, formal = experts.formal_train.source_rows(ids, history=history)
     held = (selection.partition(ids, used=previous), experts.partition(ids, history=history))
     used = np.concatenate((fit, previous, formal, *held))
-    return fit, np.random.default_rng(SEED + 1).choice(ids[~np.isin(ids, used)], 256, replace=False)
+    available = ids[~np.isin(ids, used)]
+    screen = np.random.default_rng(SEED + 1).choice(available, 256, replace=False)
+    if followup_seed is not None:
+        screen = np.random.default_rng(followup_seed).choice(available[~np.isin(available, screen)], 256, replace=False)
+    return fit, screen
 
 
 def check_cache(project, dataset):
