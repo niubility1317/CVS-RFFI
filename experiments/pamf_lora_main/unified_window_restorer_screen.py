@@ -32,7 +32,7 @@ BATCH = {'lora': 4, 'wisig': 32}
 BRANCHES = ('fused', 'amplitude', 'phase')
 
 
-def partition(ids):
+def earlier_panels(ids):
     earlier_fit, first = prior.partition(ids)
     second = prior.fresh_screen(ids, earlier_fit, first)
     third = prior.fresh_screen(ids, earlier_fit, first, second, seed=prior.SEED + 5)
@@ -41,32 +41,47 @@ def partition(ids):
     first_selector = np.random.default_rng(2026113163).choice(remaining, 384, replace=False)
     segmented_fit, segmented_screen = selector.partition(ids)
     measurement = prior.measurement_screen_ids(ids, earlier_fit, first)
-    used = np.concatenate((past, first_selector, segmented_fit, segmented_screen, measurement))
-    unused = ids[~np.isin(ids, used)]
+    return np.concatenate((past, first_selector, segmented_fit, segmented_screen, measurement))
+
+
+def partition(ids):
+    unused = ids[~np.isin(ids, earlier_panels(ids))]
     chosen = np.random.default_rng(SEED + 1).choice(unused, FIT_COUNT + SCREEN_COUNT, replace=False)
     return chosen[:FIT_COUNT], chosen[FIT_COUNT:]
+
+
+def source_with_spawn_path(rt, dataset):
+    spawn_imports = sys.path.copy()
+    source, ids = training.source.source_data(rt, dataset)
+    if dataset == 'lora':
+        from leo_practical import channel
+        spawn_imports.insert(0, str(Path(channel.__file__).resolve().parents[1]))
+    return source, ids, spawn_imports
+
+
+def simulate_batches(batches, dataset, spawn_imports):
+    if dataset != 'lora':
+        return [probe.practical_observations(packets, ids, dataset, scene) for packets, ids, scene in batches]
+    parent_imports = sys.path.copy()
+    try:
+        # Spawn must import this release's runner before resolving the frozen simulator.
+        if spawn_imports is not None:
+            sys.path[:] = spawn_imports
+        with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
+            jobs = [pool.submit(probe.practical_observations, packets, ids, dataset, scene)
+                    for packets, ids, scene in batches]
+            return [job.result() for job in jobs]
+    finally:
+        sys.path[:] = parent_imports
 
 
 def fit_observations(packets, ids, dataset, *, spawn_imports=None):
     practical = VIEWS[1:]
     parts = [slice(i, None, len(practical)) for i in range(len(practical))]
+    batches = [(packets[part], ids[part], scene) for part, scene in zip(parts, practical, strict=True)]
     observed = np.empty_like(packets)
-    if dataset == 'lora':
-        parent_imports = sys.path.copy()
-        try:
-            # Spawn must import this release's runner before resolving the frozen simulator.
-            if spawn_imports is not None:
-                sys.path[:] = spawn_imports
-            with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
-                futures = [pool.submit(probe.practical_observations, packets[part], ids[part], dataset, scene)
-                           for part, scene in zip(parts, practical, strict=True)]
-                for part, future in zip(parts, futures, strict=True):
-                    observed[part] = future.result()
-        finally:
-            sys.path[:] = parent_imports
-    else:
-        for part, scene in zip(parts, practical, strict=True):
-            observed[part] = probe.practical_observations(packets[part], ids[part], dataset, scene)
+    for part, signal in zip(parts, simulate_batches(batches, dataset, spawn_imports), strict=True):
+        observed[part] = signal
     return observed
 
 
@@ -93,11 +108,7 @@ def worker(runtime, dataset):
     job_started = time.monotonic()
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-    spawn_imports = sys.path.copy()
-    source, ids = training.source.source_data(rt, dataset)
-    if dataset == 'lora':
-        from leo_practical import channel
-        spawn_imports.insert(0, str(Path(channel.__file__).resolve().parents[1]))
+    source, ids, spawn_imports = source_with_spawn_path(rt, dataset)
     fit_ids, screen_ids = partition(np.asarray(ids))
     packets = prior.packet_arrays(source, fit_ids, dataset)
     simulated = fit_observations(packets, fit_ids, dataset, spawn_imports=spawn_imports)
@@ -160,22 +171,22 @@ def worker(runtime, dataset):
     print('UNIFIED_WINDOW_SOURCE_SCREENED', dataset, result['passes'], flush=True)
 
 
-def dispatch(runtime):
+def dispatch(runtime, *, run=RUN, module=MODULE, gpus=GPUS):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
-    if rt['run_id'] != RUN or root != project / 'runs' / RUN:
+    if rt['run_id'] != run or root != project / 'runs' / run:
         raise ValueError('Expected an immutable short-time source root')
-    if not set(GPUS.values()) <= training.eligible_gpus():
+    if not set(gpus.values()) <= training.eligible_gpus():
         raise ValueError('A registered GPU lacks the free memory for the short-time source run')
     root.mkdir(exist_ok=False)
     jobs = {}
-    for dataset, gpu in GPUS.items():
+    for dataset, gpu in gpus.items():
         folder = root / dataset
         folder.mkdir()
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
                    OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
         with (folder / 'worker.log').open('x', encoding='utf-8') as log:
-            command = [sys.executable, '-u', '-m', MODULE, 'worker', str(runtime), dataset]
+            command = [sys.executable, '-u', '-m', module, 'worker', str(runtime), dataset]
             jobs[dataset] = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
                                              stdout=log, stderr=subprocess.STDOUT)
     state = root / 'state.json'
@@ -184,20 +195,20 @@ def dispatch(runtime):
     if any(exit_codes.values()):
         training.write_atomic(state, dict(status='FAILED', exit_codes=exit_codes))
         raise RuntimeError('At least one short-time source worker failed')
-    results = [read(root / name / 'screen.json') for name in GPUS]
+    results = [read(root / name / 'screen.json') for name in gpus]
     if any(row['status'] != 'SOURCE_SCREENED' for row in results):
         raise ValueError('Short-time source screens are incomplete')
     training.write_atomic(state, dict(status='COMPLETE', source_screen_pass=all(row['passes'] for row in results)))
 
 
-def publish(repo, output, context, ssh_config):
+def publish(repo, output, context, ssh_config, *, run=RUN, module=MODULE):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     ctx = read(context)
     rt = {key: ctx[key] for key in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo),
-              release_root=str(project / 'releases' / (RUN + '-release')), run_root=str(project / 'runs' / RUN))
+    rt.update(run_id=run, runner=module, code_commit=release_commit(repo),
+              release_root=str(project / 'releases' / (run + '-release')), run_root=str(project / 'runs' / run))
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
 
 
