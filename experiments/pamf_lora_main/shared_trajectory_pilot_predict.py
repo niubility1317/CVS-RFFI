@@ -109,7 +109,7 @@ def decide(batch, model, teacher, classes, *, require_final_parity=False):
         if (standard_logits.shape != logits[-1].shape or not torch.isfinite(standard_logits).all() or
                 not torch.equal(logits[-1].argmax(1), standard_logits.argmax(1))):
             raise ValueError('The trajectory final decisions differ from standard inference')
-    return logits.argmax(-1).cpu().numpy().astype(np.int16, copy=False)
+    return np.asarray(logits.argmax(-1).cpu().tolist(), dtype=np.int16)
 
 
 def load_candidate(project, dataset):

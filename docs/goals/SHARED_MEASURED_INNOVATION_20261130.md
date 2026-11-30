@@ -13,3 +13,5 @@ LoRa 保留固定原生 8192 点实增益和 LoRa 源 R17，WiSig 保留源选 R
 沿用原候选同包两景，以验证增加方向带来的变化。LoRa b200_2 固定 200 包，WiSig 从固定 2000 包盲池在独立评分侧评分 1-1 的 259 包。开发面板与历史 Full/Main 均已曝光。两侧预测全冻结后独立 CPU 读真值。原四路对照保持，按每个对照的低城区两半净纠错及 clean 损失判断。LoRa 每半至少净增 1 包，WiSig 至少 2 包，clean 均至多净少 2 包。报告同包改对、改错、两半和 95% 配对区间。两侧均通过才进入扩大测试。
 
 N607 独立训练和预测根分别为 `20261130-phase1-shared-measured-innovation-train-s2026113031-r01` 和 `20261130-phase1-shared-measured-innovation-pilot-s2026113031-r01`。训练 GPU 为 5、7，筛查为 GPU 7；每卡空闲显存至少 8192 MiB，保留其他 owner 任务。执行 `python -m experiments.pamf_lora_main.shared_measured_innovation publish`，训练参数 `--stage train --gpus 5 7`，筛查参数 `--stage pilot --gpus 7`。commit、完整命令、CWD、环境和路径均在各 run 登记。实际权重仅用合法源做无查询检查，PASS 后继续。来源、契约、数值、重叠输出或合法预测完整性失败时停止受影响 run，保留已经生成的产物。预计每侧固定权重、训练统计、盲预测、独立评分和报告。
+
+预测 r01 在 LoRa 源无查询检查的数组范围核对处退出。N607 共享 Python 同时存在 NumPy 2.2.5 与 1.26.4 的发行元数据，直接从 PyTorch 构建的 NumPy 数组触发旧内部模块导入。改用一次 GPU 回传后由 NumPy 原生构造整数预测矩阵。预测技术补跑使用独立 r02 根，训练权重、数值规则、样本、场景、对照和晋级门槛继续沿用原登记。原 r01 未接触目标真值，保留其失败记录，r02 仍在双侧预测闭合后独立评分。

@@ -6,7 +6,7 @@ from experiments.pamf_lora_main import shared_spectral_retention as base
 
 
 RUN = '20261130-phase1-shared-measured-innovation-train-s2026113031-r01'
-SCREEN = '20261130-phase1-shared-measured-innovation-pilot-s2026113031-r01'
+SCREEN = '20261130-phase1-shared-measured-innovation-pilot-s2026113031-r02'
 MODULE = 'experiments.pamf_lora_main.shared_measured_innovation'
 retention_proof = base.fixed_proof
 
