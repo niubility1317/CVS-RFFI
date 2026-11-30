@@ -91,12 +91,16 @@ def decide(batch, model, teacher, classes, *, require_final_parity=False):
     signal = as_complex(batch)
     trajectory = model(signal, return_trajectory=True)
     if (tuple(trajectory) != ('raw', *EXIT_MODES) or
-            not torch.equal(trajectory['raw'], signal) or
-            any(value.shape != signal.shape or not torch.isfinite(value).all() for value in trajectory.values())):
+            (trajectory['raw'] is not signal and not torch.equal(trajectory['raw'], signal)) or
+            any(value.shape != signal.shape for value in trajectory.values()) or
+            not torch.isfinite(torch.stack(tuple(trajectory.values()))).all()):
         raise ValueError('Invalid native waveform trajectory')
     logits = [teacher(value) for value in trajectory.values()]
-    if any(value.shape != (len(signal), classes) or not torch.isfinite(value).all() for value in logits):
+    if any(value.shape != (len(signal), classes) for value in logits):
         raise ValueError('Invalid frozen default-head logits')
+    logits = torch.stack(logits)
+    if not torch.isfinite(logits).all():
+        raise ValueError('Nonfinite frozen default-head logits')
     if require_final_parity:
         standard = model(signal)
         if not torch.allclose(trajectory['final'], standard, atol=1e-5, rtol=1e-5):
@@ -105,7 +109,7 @@ def decide(batch, model, teacher, classes, *, require_final_parity=False):
         if (standard_logits.shape != logits[-1].shape or not torch.isfinite(standard_logits).all() or
                 not torch.equal(logits[-1].argmax(1), standard_logits.argmax(1))):
             raise ValueError('The trajectory final decisions differ from standard inference')
-    return np.asarray([value.argmax(1).cpu().tolist() for value in logits], dtype=np.int16)
+    return logits.argmax(-1).cpu().numpy().astype(np.int16, copy=False)
 
 
 def load_candidate(project, dataset):

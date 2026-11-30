@@ -25,7 +25,7 @@ WISIG_PARENT = '20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17'
 WISIG_PACKET = '20261127-phase1-lora-wisig-packet-dura-s2026113021-r02'
 
 
-def lora_models(project):
+def lora_models(project, *, waveform_only=False):
     from experiments.pamf_lora_main import w24_joint_pamf as joint
     from experiments.pamf_lora_main import w24_native_training as native
 
@@ -41,9 +41,12 @@ def lora_models(project):
     prior.core.innovation = native.spectral_innovation('frequency_inphase_native', DEVICE)
     native.load_stage(root, 'frequency_inphase_native', contract, prior.core, DEVICE)
     prior.eval().requires_grad_(False)
+    source = joint.source_role(Path(rt['source_root']), contract, 'U_s')[0]
+    indices = np.arange(len(source))
+    if waveform_only:
+        return source, indices, prior
     action_model = native.dura_model(project / 'runs' / LORA_ACTION, contract, DEVICE,
                                      stage='raw_r07').eval().requires_grad_(False)
-    source = joint.source_role(Path(rt['source_root']), contract, 'U_s')[0]
 
     def base(y):
         p = prior(y)
@@ -51,7 +54,7 @@ def lora_models(project):
         return p, action
 
     base.spectral_module = prior.core.innovation
-    return source, np.arange(len(source)), base
+    return source, indices, base
 
 
 def activate_wisig_archive(reference):

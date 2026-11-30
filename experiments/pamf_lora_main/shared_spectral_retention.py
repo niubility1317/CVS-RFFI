@@ -80,11 +80,11 @@ def experts(rt, dataset):
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main import w24_native_training as native
 
-        _, _, real = lora_models(project)
+        _, _, real = lora_models(project, waveform_only=True)
         fit = read(project/'runs'/LORA_GAIN/'frequency_inphase_native'/'fit-inputs.json')
         contract = joint.source_contract(Path(fit['source_root']))
         physical = native.dura_model(project/'runs'/LORA_ACTION, contract, DEVICE).eval().requires_grad_(False)
-        return lambda y: (real(y)[0], physical(y))
+        return lambda y: (real(y), physical(y))
     if dataset != 'wisig':
         raise ValueError('Expected the registered recovery dataset')
     _, _, physical = wisig_models(project, rt['frozen_sources'])
@@ -130,7 +130,8 @@ def objective(model, branches, teacher, clean, first, second, *, identity_check=
     repair = (F.relu(REPAIR_MARGIN - candidate_margin) * repairable).sum() / repairable.sum().clamp_min(1)
     clean_energy = ((outcome[-batch:] - anchor[-batch:]) / packet_scale(anchor[-batch:])).abs().square().mean()
     clean_keep = teacher_kl(anchor_logits[-batch:], logits[-batch:]) + clean_energy
-    return 2 * retention + repair + clean_keep, (int(eligible.sum()), int(retained.sum()), int(repairable.sum()))
+    coverage = torch.stack((eligible.sum(), retained.sum(), repairable.sum()))
+    return 2 * retention + repair + clean_keep, coverage
 
 
 def fixed_proof(dataset):
@@ -157,7 +158,7 @@ def fit(runtime, dataset):
     model = SpectralRetention().to(DEVICE).train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3e-5)
-    counts = np.zeros(3, dtype=np.int64)
+    counts = torch.zeros(3, dtype=torch.int64, device=DEVICE)
     seen = set()
     start = monotonic()
     for step in range(1, STEPS + 1):
@@ -178,11 +179,12 @@ def fit(runtime, dataset):
         schedule.step()
         counts += coverage
         if step == 1 or step % 50 == 0:
-            print('SPECTRAL_RETENTION_TRAIN', dataset, step, float(loss.detach()), *counts, flush=True)
+            print('SPECTRAL_RETENTION_TRAIN', dataset, step, float(loss.detach()), *counts.tolist(), flush=True)
     torch.cuda.synchronize()
+    pseudo_views, retained_views, repair_views = counts.tolist()
     proof = dict(fixed_proof(dataset), source_u_pool=len(ids), source_u_unique=len(seen),
-                 source_u_exposures=STEPS*BATCH[dataset], pseudo_views=int(counts[0]),
-                 retained_reference_views=int(counts[1]), repair_reference_views=int(counts[2]),
+                 source_u_exposures=STEPS*BATCH[dataset], pseudo_views=pseudo_views,
+                 retained_reference_views=retained_views, repair_reference_views=repair_views,
                  parameters=sum(p.numel() for p in model.parameters()), seconds=monotonic()-start,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
     folder = Path(rt['run_root'])/dataset
