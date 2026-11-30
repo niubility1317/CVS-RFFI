@@ -79,3 +79,7 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 ## 2026-11-30 旧探索发布包与权重继续清理
 
 发布包无损压缩、重复权重清理及逐项恢复方法见[本轮清理报告](20261130_cleanup_deep_r02/REPORT.md)。
+
+## 2026-11-30 旧数据包与临时归档继续清理
+
+旧数据包、历史发布压缩和重复实验输入的清理及恢复方法见[本轮清理报告](20261130_cleanup_deep_r03/REPORT.md)。

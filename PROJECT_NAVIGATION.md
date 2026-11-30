@@ -44,3 +44,5 @@
 2026-11-30 旧实验数据与权重深度清理见[深度清理记录](docs/project_governance/20261130_cleanup_deep/REPORT.md)。
 
 2026-11-30 旧探索发布包无损压缩与重复权重清理见[本轮清理记录](docs/project_governance/20261130_cleanup_deep_r02/REPORT.md)。
+
+2026-11-30 旧数据包、临时归档及重复实验输入继续清理见[本轮清理记录](docs/project_governance/20261130_cleanup_deep_r03/REPORT.md)。

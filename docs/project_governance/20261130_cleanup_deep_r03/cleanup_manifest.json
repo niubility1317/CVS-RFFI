@@ -1,0 +1,32 @@
+{
+  "schema": "project-file-cleanup-v1",
+  "date": "2026-11-30",
+  "root": "E:/type10-7",
+  "scope": "old local experiment packages, duplicate checkpoints, staging archives and test input copies",
+  "original_files_removed": 113,
+  "release_archives_compressed": 40,
+  "temporary_archives_compressed": 3,
+  "compressed_original_bytes": 41840793600,
+  "compressed_retained_bytes": 5913718771,
+  "duplicate_files_removed": 69,
+  "duplicate_removed_bytes": 1124711641,
+  "duplicate_kinds": {
+    "duplicate_extracted_archive": 20,
+    "duplicate_temporary_features": 1,
+    "duplicate_old_experiment_input": 17,
+    "duplicate_synthetic_fixture": 29,
+    "duplicate_old_checkpoint_input": 2
+  },
+  "reconstructed_archive_removed": 1,
+  "reconstructed_archive_original_bytes": 6400317440,
+  "reconstructed_archive_source_count": 80,
+  "reconstructed_archive_sha256": "967589f0257c168ba6a4095f50718bb0a7628845b464b68894e5668d77380da9",
+  "net_saved_bytes_approx_excluding_small_recovery_metadata": 43452103910,
+  "independent_verification": "all 43 compressed archives decompressed and matched original SHA-256; all retained duplicate contents matched; deleted Tweak archive reconstructed from 80 verified source files and recorded TAR structure with matching SHA-256",
+  "restore_map": "restore_map.csv",
+  "archive_dependencies": "tweak_archive_restore_map.csv",
+  "tweak_recovery_script": "restore_tweak_archive.py",
+  "archive_codec": "Zstandard",
+  "preserved": "original data files, current fixed checkpoints, historical restoration anchors, selected formal/reference archives, uncertain or active-owner material, unique scientific evidence",
+  "free_bytes_after": 419023757312
+}
