@@ -43,13 +43,36 @@ PROPOSAL = {'lora': 'r17', 'wisig': 'real_gain'}
 class SpectralRetention(nn.Module):
     """Use real radial and tangential gains along the observed restoration difference."""
 
-    def __init__(self):
+    def __init__(self, *, measured_direction=False):
         super().__init__()
         self.gain = nn.Sequential(nn.Conv1d(6, 24, 5, padding=2), nn.SiLU(),
                                   nn.Conv1d(24, 24, 3, padding=1), nn.SiLU(),
                                   nn.Conv1d(24, 2, 3, padding=1))
         nn.init.zeros_(self.gain[-1].weight)
         nn.init.zeros_(self.gain[-1].bias)
+        self.measured_gain = None
+        if measured_direction:
+            self.measured_gain = nn.Sequential(nn.Conv1d(8, 24, 5, padding=2), nn.SiLU(),
+                                               nn.Conv1d(24, 24, 3, padding=1), nn.SiLU(),
+                                               nn.Conv1d(24, 2, 3, padding=1))
+            nn.init.zeros_(self.measured_gain[-1].weight)
+            nn.init.zeros_(self.measured_gain[-1].bias)
+
+    def measured_update(self, received, anchor, y, a, p, axis, scale, features):
+        overlap = (anchor.conj() * received).sum(-1, keepdim=True)
+        amplitude = overlap.abs()
+        phase = torch.where(amplitude > 1e-8, overlap.conj() / amplitude.clamp_min(1e-8),
+                            torch.ones_like(overlap)).unsqueeze(-1)
+        proposal = p - a
+        received_residual = y * phase - a
+        projection = (proposal.conj() * received_residual).sum(-1, keepdim=True)
+        energy = proposal.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
+        extra = (received_residual - proposal * (projection / energy)) * axis.conj()
+        extra_features = torch.stack((extra.real / scale, extra.imag / scale), dim=-2).clamp(-8, 8)
+        inputs = torch.cat((features, extra_features), dim=-2).flatten(0, 1)
+        gains = GAIN_LIMIT * self.measured_gain(inputs).tanh()
+        radial, tangent = gains.reshape(*a.shape[:-1], 2, a.shape[-1]).unbind(-2)
+        return torch.complex(radial * extra.real, tangent * extra.imag) * axis
 
     def forward(self, received, anchor, proposal):
         width = WIDTH[anchor.shape[-1]]
@@ -69,6 +92,8 @@ class SpectralRetention(nn.Module):
         gains = GAIN_LIMIT * self.gain(features.flatten(0, 1)).tanh()
         radial, tangent = gains.reshape(*a.shape[:-1], 2, width).unbind(-2)
         correction = torch.complex(radial * innovation.real, tangent * innovation.imag) * axis
+        if self.measured_gain is not None:
+            correction = correction + self.measured_update(received, anchor, y, a, p, axis, scale, features)
         correction = torch.fft.ifft(correction, norm='ortho').flatten(-2)
         limit = (RADIUS * packet_scale(anchor) / packet_scale(correction)).clamp_max(1)
         return anchor + correction * limit
