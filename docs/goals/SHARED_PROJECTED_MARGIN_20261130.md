@@ -26,3 +26,14 @@
 | WiSig | 182/259 | 178/259 | 1/5 | −1、−3 | 225/259 |
 
 低城区相对锚点的 95% 配对区间分别为净变化 −3 至 0 包、−9 至 +0.025 包。WiSig clean 相对 R17 净少 1 包，相对 DURA v1 净少 2 包。符合源双条件的目标多数存在，但目标筛查的实际新增正确包稀少。两侧均未达到低城区晋级要求，筛查结束。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-projected-margin-pilot-s2026113031-r01/score/lora/report.md) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-projected-margin-pilot-s2026113031-r01/score/wisig/report.md)
+
+## 冻结分支的同包覆盖
+
+用此前两套从头重训方案的 r02 冻结预测和 r04 独立评分复核全七景。对照行及物理包顺序在两套结果中一致。先将输入、R17 和各自实增益视为原有分支，再把 Innovation、Extended 加入组合。较强参照为 LoRa 实增益与 WiSig DURA v1。任一路正确由评分方按真值选出，表中数值为该固定组合在已曝光记录上的事后覆盖上限。
+
+| 低城区 | 物理包 | 较强对照正确 | 原有分支任一正确 | 含融合任一正确 | 两种融合独有正确 | 较强对照正确但组合全错 |
+|---|---:|---:|---:|---:|---:|---:|
+| LoRa | 30,000 | 18,635 | 22,139 | 23,821 | 1,682 | 0 |
+| WiSig | 168,000 | 115,599 | 134,978 | 141,795 | 6,817 | 6,941 |
+
+当前组合的低城区事后覆盖在所有登记接收机上均高于各自较强对照。最低额外覆盖为 LoRa rtl_9 的 292/2000 包和 WiSig 8-8 的 2,202/24,000 包。WiSig 在 8-8 同时有 1,033 包由 DURA v1 判对、已有组合全错。排除原已标记的开发物理包后，分别还有 1,595 和 6,327 个融合独有正确包。该子集仍有历史曝光。分析复核原独立评分的整数正确数，保留两种数据范围下的逐场景、接收机、发射机及可用日期。 [LoRa 覆盖诊断](E:/type10-7/local_artifacts/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01/lora/report.md) · [WiSig 覆盖诊断](E:/type10-7/local_artifacts/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01/wisig/report.md)
