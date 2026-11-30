@@ -191,7 +191,8 @@ def fit(rt, *, smoke=False):
             with torch.no_grad():
                 raw = np.asarray(observed.cpu().view(torch.float32).tolist(),dtype=np.float32).view(np.complex64)
                 torch.testing.assert_close(aperture(observed),joint.received_aperture(raw,DEVICE),rtol=1e-5,atol=2e-6)
-        loss = source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,verify=step==1)
+        loss = source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,verify=step==1,
+                           reuse_solver=dataset=='lora')
         optimizer.zero_grad(set_to_none=True)
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite source cue objective')
@@ -218,7 +219,7 @@ def fit(rt, *, smoke=False):
         practical_reads=0 if dataset=='lora' else None,physical_exact_action_reads=0,
         guidance='frozen_E104_source_features' if reader is not None else 'none',
         LoRa_generic_pairs=dataset=='lora',packet_rms_limit=PACKET_LIMIT,gain_param_count=params,
-        packed_train_forward=True,
+        packed_train_forward=True,reused_cg_innovation=dataset=='lora',
         physical_param_count=sum(p.numel() for p in physical.parameters()),
         training_param_count=sum(p.numel() for p in (*coarse_params,*remain))+params,
         preparation_seconds=preparation,seconds=monotonic()-start,peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -253,8 +254,10 @@ def predict(rt):
     gain = PhaseResolvedRealGain().to(DEVICE).requires_grad_(False).eval()
     gain.load_state_dict(checkpoint['gain'],strict=True)
 
+    solver = partial(lora_reused_solve,physical) if dataset=='lora' else physical
+
     def recover(received):
-        return anchor(received),physical(received),None
+        return anchor(received),solver(received),None
 
     def transform(base,received,proposal,action,*,block):
         return gain(base,received,proposal)
