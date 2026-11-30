@@ -3,9 +3,9 @@
   "date": "2026-11-30",
   "scope": "E:/type10-7 local, selected root legacy helper scripts, empty pytest directories and source-backed test bytecode",
   "counts": {
-    "removed_files": 236,
+    "removed_files": 376,
     "removed_empty_directories": 35,
-    "removed_logical_bytes": 1920091,
+    "removed_logical_bytes": 827368326,
     "recovery_archive_bytes": 89187
   },
   "reference_scan": {
@@ -1697,6 +1697,846 @@
       "status": "VERIFIED",
       "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
       "member": "tmp_verify_results_2043.py"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 40249770,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 30940676,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 38991742,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx3_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f2\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 40249772,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 30940680,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 38991745,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx3_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f1\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 40249775,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 30940680,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 38991747,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx3_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_f0\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\analyze_d92_fisher_subspace_joint_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\cvs_native_artifacts.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\d92_orbit_feature_cache.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\d92_registration_score_diagnostics.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_branch_local_ridge_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_branch_support_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_fisher_subspace_joint_benchmark.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_fisher_subspace_joint_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_margin_joint_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_proto_frame_joint_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\evaluate_d92_registration_diagnostic.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\export_d92_branch_features.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\export_d92_branch_support_features.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\export_d92_ground_classifier_a_packet.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\export_d92_mv_kme_features.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\publish_d92_fisher_subspace_joint_benchmark.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\run_d92_branch_support_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\run_d92_fisher_subspace_joint_benchmark.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\run_d92_margin_joint_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\run_d92_registration_diagnostic.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\tools\\score_d92_fisher_subspace_joint_benchmark.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\configs\\d92_branch_local_ridge_frozen_20260929.json",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\configs\\SOURCE_ONLY_FISHER_SUBSPACE_QUERY.json",
+      "kind": "synthetic_test_output",
+      "bytes": 5347,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_affine_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_branch_interaction.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_branch_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_branch_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_branch_support_probe.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_conditional_affine_kernel.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_conditional_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_fisher_joint_primitives.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_fisher_metric_step.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_fisher_subspace_adapter.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_fisher_subspace_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_function_coordinate_residual8_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_ground_classifier_a.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_ground_summary.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_group_balanced_barrier_gate.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_group_barrier_gate.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_group_barrier_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_joint_channel_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_margin_constrained_residual8_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_margin_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_margin_qp_head.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_prototype_transport_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_proto_frame_ground_geometry.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_proto_frame_joint_local_ridge.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_proto_frame_primitives.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\d92_support_metric_basis.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\phase1_center_lowrank_prototype_bundle.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\source_only_repository\\code\\cvsrffi\\__init__.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\publication\\fisher_subspace_query\\binding.json",
+      "kind": "synthetic_test_output",
+      "bytes": 10724,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\publication\\fisher_subspace_query\\fisher_subspace_query.tar",
+      "kind": "synthetic_test_output",
+      "bytes": 27,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\publication\\fisher_subspace_query\\publication.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1038,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\publication\\fisher_subspace_query\\TRANSFER.timeout.stderr",
+      "kind": "synthetic_test_output",
+      "bytes": 17,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preserve0\\publication\\fisher_subspace_query\\TRANSFER.timeout.stdout",
+      "kind": "synthetic_test_output",
+      "bytes": 16,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 40249550,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 30939370,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 38991520,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx3_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_ever0\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\source.tar",
+      "kind": "synthetic_test_output",
+      "bytes": 10240,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\isolated_import.stderr",
+      "kind": "synthetic_test_output",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\isolated_import.stdout",
+      "kind": "synthetic_test_output",
+      "bytes": 22,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\launch.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1219,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\supervisor.log",
+      "kind": "synthetic_test_output",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\tools\\run_d92_fisher_subspace_joint_benchmark.py",
+      "kind": "synthetic_test_output",
+      "bytes": 33,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_st0\\fresh_release\\configs\\SOURCE_ONLY_FISHER_SUBSPACE_QUERY.json",
+      "kind": "synthetic_test_output",
+      "bytes": 5731,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 40249779,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 30940684,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 38991751,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx3_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe1\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\complete.json",
+      "kind": "synthetic_test_output",
+      "bytes": 25240564,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\events.jsonl",
+      "kind": "synthetic_test_output",
+      "bytes": 19415854,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\resolved_algorithm.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\startup.json",
+      "kind": "synthetic_test_output",
+      "bytes": 14067,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\state.json",
+      "kind": "synthetic_test_output",
+      "bytes": 24450802,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx3_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 13602790,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx3_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx3_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx1_model_2026092702\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx1_model_2026092702\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx1_model_2026092701\\preflight.json",
+      "kind": "synthetic_test_output",
+      "bytes": 4635169,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othe0\\exclusive_run\\rx1_model_2026092701\\resolved_config.json",
+      "kind": "synthetic_test_output",
+      "bytes": 1953,
+      "status": "VERIFIED"
     }
   ],
   "preflight_skipped": [
@@ -1704,5 +2544,21 @@
       "path": ".pytest_cache",
       "reason": "[WinError 5] 拒绝访问。: 'E:\\\\type10-7\\\\.pytest_cache'"
     }
-  ]
+  ],
+  "synthetic_test_cleanup": {
+    "directory": ".codex_tmp/pytest_native_temp_1790919055217889100",
+    "removed_files": 140,
+    "removed_logical_bytes": 825448235,
+    "skipped_links": [
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_failed_row_preserves_othecurrent",
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_remote_literal_archive_stcurrent",
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_supervisor_prefights_evercurrent",
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_transfer_timeout_preservecurrent",
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_unauthorized_host_rejectecurrent",
+      ".codex_tmp\\pytest_native_temp_1790919055217889100\\test_validator_failure_keeps_fcurrent"
+    ],
+    "evidence": "docs/evidence/d92_fisher_query_validation_20261002/query_control_publication_first.json",
+    "reconstruction": "tests/test_d92_fisher_subspace_joint_benchmark_control.py and tests/test_d92_fisher_subspace_joint_benchmark_publication.py",
+    "status": "VERIFIED"
+  }
 }
