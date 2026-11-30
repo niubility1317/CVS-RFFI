@@ -25,17 +25,23 @@ PARENT = '20261128-phase1-dura-realgain-crossdata-s2026112845-r02'
 
 
 def exact_forward_surrogate(exact, surrogate):
-    if exact.shape != surrogate.shape or not torch.isfinite(exact).all() or not torch.isfinite(surrogate).all():
+    if exact.shape != surrogate.shape or not (torch.isfinite(exact).all() & torch.isfinite(surrogate).all()):
         raise ValueError('Exact and surrogate teacher inputs must be finite and match')
     return exact.detach() + (surrogate-surrogate.detach())
 
 
 def teacher_kl(clean_logits, restored_logits):
     if (clean_logits.shape != restored_logits.shape or clean_logits.ndim != 2 or
-            not torch.isfinite(clean_logits).all() or not torch.isfinite(restored_logits).all()):
+            not (torch.isfinite(clean_logits).all() & torch.isfinite(restored_logits).all())):
         raise ValueError('Expected finite matching teacher logits')
     clean_logp = F.log_softmax(clean_logits.detach(), dim=-1)
     return (clean_logp.exp()*(clean_logp-F.log_softmax(restored_logits, dim=-1))).sum(-1).mean()
+
+
+def lora_cpu_iq(signal):
+    """Expose contiguous float32 IQ on the CPU without materializing Python floats."""
+    interleaved = signal.detach().contiguous().view(torch.float32).cpu()
+    return np.from_dlpack(interleaved).view(np.complex64)
 
 
 def source_teacher(rt, dataset):
@@ -52,8 +58,7 @@ def source_teacher(rt, dataset):
         tracker.eval().requires_grad_(False)
 
         def teacher(z):
-            cpu = np.asarray(z.detach().contiguous().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
-            exact = joint.received_aperture(cpu, DEVICE)
+            exact = joint.received_aperture(lora_cpu_iq(z), DEVICE)
             if z.requires_grad:
                 surrogate, _ = joint.normalize_aperture(tracker.aperture(z))
                 if not surrogate.requires_grad:

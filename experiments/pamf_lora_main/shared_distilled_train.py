@@ -37,7 +37,8 @@ def margin_retention(clean_logits, expert_logits, student_logits):
     expert_margin = expert_logits.gather(1, index).squeeze(1) - expert_logits.masked_fill(mask, -torch.inf).max(-1).values
     student_margin = student_logits.gather(1, index).squeeze(1) - student_logits.masked_fill(mask, -torch.inf).max(-1).values
     penalty = F.relu(expert_margin - student_margin)
-    return (penalty * eligible).sum() / eligible.sum().clamp_min(1), int(eligible.sum())
+    accepted = eligible.sum()
+    return (penalty * eligible).sum() / accepted.clamp_min(1), accepted
 
 
 def load_expert(rt, dataset):
@@ -77,6 +78,26 @@ def setup_training(rt, dataset):
     return source, ids, expert, teacher
 
 
+def objective(model, expert, teacher, clean, observed):
+    with torch.no_grad():
+        reference = expert(observed).detach()
+        clean_logits = teacher(clean).detach()
+        expert_logits = teacher(reference).detach()
+        confidence, label = clean_logits.softmax(-1).max(-1)
+        mask = confidence >= .95
+    output, preserved = model(observed), model(clean)
+    logits, preserved_logits = teacher(output), teacher(preserved)
+    accepted = mask.sum()
+    pseudo = (F.cross_entropy(logits, label, reduction='none') * mask).sum() / accepted.clamp_min(1)
+    margin, kept = margin_retention(clean_logits, expert_logits, logits)
+    power = clean.abs().square().mean(-1).clamp_min(1e-8)
+    imitation = ((output-reference).abs().square().mean(-1) / power).mean()
+    loss = (teacher_kl(clean_logits, logits) + teacher_kl(clean_logits, preserved_logits)
+            + .5 * teacher_kl(expert_logits, logits) + .2 * pseudo + margin + imitation
+            + .2 * (output-clean).abs().square().mean() + 1.5 * (preserved-clean).abs().square().mean())
+    return loss, accepted, kept
+
+
 def worker(runtime, dataset):
     rt = read(runtime)
     source, ids, expert, teacher = setup_training(rt, dataset)
@@ -87,26 +108,13 @@ def worker(runtime, dataset):
     model = ScratchRelaxedDuraRealGain().to(DEVICE).train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3e-5)
-    accepted = retained = 0
+    accepted = torch.zeros((), device=DEVICE, dtype=torch.int64)
+    retained = torch.zeros_like(accepted)
     started = monotonic()
     for step in range(1, STEPS + 1):
         raw = as_complex(source[rng.choice(ids, base.BATCH[dataset], replace=False)])
         clean, observed, _, _ = source_pair(raw, generator)
-        with torch.no_grad():
-            reference = expert(observed).detach()
-            clean_logits = teacher(clean).detach()
-            expert_logits = teacher(reference).detach()
-            confidence, label = clean_logits.softmax(-1).max(-1)
-            mask = confidence >= .95
-        output, preserved = model(observed), model(clean)
-        logits, preserved_logits = teacher(output), teacher(preserved)
-        pseudo = (F.cross_entropy(logits, label, reduction='none') * mask).sum() / mask.sum().clamp_min(1)
-        margin, kept = margin_retention(clean_logits, expert_logits, logits)
-        power = clean.abs().square().mean(-1).clamp_min(1e-8)
-        imitation = ((output-reference).abs().square().mean(-1) / power).mean()
-        loss = (teacher_kl(clean_logits, logits) + teacher_kl(clean_logits, preserved_logits)
-                + .5 * teacher_kl(expert_logits, logits) + .2 * pseudo + margin + imitation
-                + .2 * (output-clean).abs().square().mean() + 1.5 * (preserved-clean).abs().square().mean())
+        loss, pseudo_count, kept = objective(model, expert, teacher, clean, observed)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
@@ -116,14 +124,14 @@ def worker(runtime, dataset):
             print('DISTILL_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
         optimizer.step()
         schedule.step()
-        accepted += int(mask.sum())
+        accepted += pseudo_count
         retained += kept
         if step == 1 or step % 50 == 0:
             print('DISTILL_TRAIN', dataset, step, float(loss.detach()), float(norm), flush=True)
     torch.cuda.synchronize()
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, steps=STEPS,
                  batch=base.BATCH[dataset], source_u_count=len(ids), source_u_exposures=STEPS*base.BATCH[dataset],
-                 architecture=model.__class__.__name__, pseudo_accepted=accepted, margin_accepted=retained,
+                 architecture=model.__class__.__name__, pseudo_accepted=int(accepted), margin_accepted=int(retained),
                  pseudo_confidence=.95, teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
                  restoration_teacher=restoration_teacher_name(dataset),
                  initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,
