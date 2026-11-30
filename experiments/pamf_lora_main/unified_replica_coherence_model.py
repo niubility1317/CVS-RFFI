@@ -20,7 +20,7 @@ class ReplicaBasis(NamedTuple):
     period: torch.Tensor
 
 
-def nearby_replicas(iq):
+def aligned_repetitions(iq):
     """Align available copies of the strongest observable repetition on the native grid."""
     width = iq.shape[-1]
     power = iq.abs().square()
@@ -41,10 +41,14 @@ def nearby_replicas(iq):
     phases = torch.cat((rotation.conj().square(), rotation.conj(), rotation, rotation.square()), dim=1)
     others = iq[:, None].expand(-1, offsets.shape[1], -1).gather(2, positions.clamp(0, width - 1))
     aligned = others * phases[:, :, None] * valid
+    return aligned, valid, repeat_quality, period
 
-    span = min(65, width // 16 + 1)
+
+def nearby_replicas(iq):
+    aligned, valid, repeat_quality, period = aligned_repetitions(iq)
+    span = min(65, iq.shape[-1] // 16 + 1)
     measures = torch.cat(((aligned * iq[:, None].conj()).real, aligned.abs().square(),
-                          power[:, None] * valid), dim=1)
+                          iq.abs().square()[:, None] * valid), dim=1)
     local_cross, local_other, local_own = F.avg_pool1d(
         measures, span, stride=1, padding=span // 2, count_include_pad=False).chunk(3, dim=1)
     quality = (local_cross / (local_other * local_own).clamp_min(1.e-8).sqrt()).clamp(-1, 1)

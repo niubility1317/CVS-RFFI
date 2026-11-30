@@ -111,10 +111,11 @@ def passes(views):
     return net('practical_low_urban') >= 6 and net('practical_high') >= 0 and net('clean') >= -2
 
 
-def train_steps(module, loss_at, device, *, size, batch, steps, seed, lr, label, dataset):
+def train_steps(module, loss_at, device, *, size, batch, steps, seed, lr, label, dataset, clip_modules=None):
     optimizer = torch.optim.AdamW(module.parameters(), lr=lr, weight_decay=1.e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps, eta_min=.1 * lr)
     rng = np.random.default_rng(seed)
+    clip_modules = (module,) if clip_modules is None else clip_modules
     for step in range(1, steps + 1):
         i = tensor(rng.choice(size, batch, replace=False), device)
         optimizer.zero_grad(set_to_none=True)
@@ -122,7 +123,8 @@ def train_steps(module, loss_at, device, *, size, batch, steps, seed, lr, label,
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite routed recovery objective')
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(module.parameters(), 1., error_if_nonfinite=True)
+        for group in clip_modules:
+            torch.nn.utils.clip_grad_norm_(group.parameters(), 1., error_if_nonfinite=True)
         if step == 1:
             if any(p.grad is None for p in module.parameters()):
                 raise ValueError('A trainable routed stage has no real-source gradient')
