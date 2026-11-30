@@ -69,6 +69,15 @@ def summarize(dataset, receiver, matrices, label, day, panel=prediction.PANEL):
                     pair_nets={model: int(candidate[mask].sum()-hits[model][mask].sum()) for model in modes[:-1]})
         views[view] = dict(correct={key: int(accuracy.sum()) for key, accuracy in hits.items()}, groups=groups,
                            pairs={key: paired(candidate, hits[key], draws, halves) for key in modes[:-1]})
+        if 'physical_subspace_proposal' in hits:
+            original = hits['direct'] | hits['r17'] | hits['real_gain']
+            proposal = hits['physical_subspace_proposal']
+            anchor = hits['real_gain' if dataset=='lora' else 'r17']
+            views[view]['lawful_proposal_coverage'] = dict(
+                original_union=int(original.sum()), all_union=int((original|proposal).sum()),
+                unique_fusion=int((proposal & ~original).sum()),
+                recoverable_anchor_errors=int(((original|proposal) & ~anchor).sum()),
+                realized_anchor_repairs=int((candidate & ~anchor).sum()))
     urban = views['practical_low_urban']['pairs']
     clean = views['clean']['pairs']
     gates = {model: min(urban[model]['half_nets']) >= HALF_MARGIN and clean[model]['net'] >= -CLEAN_ALLOWANCE
@@ -114,6 +123,7 @@ def main():
     candidates.add_argument('--two-stage-prior', action='store_true')
     candidates.add_argument('--warm-prior-gain', action='store_true')
     candidates.add_argument('--warm-prior-gain-retry', action='store_true')
+    candidates.add_argument('--posterior-risk', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -132,6 +142,9 @@ def main():
     if args.warm_prior_gain or args.warm_prior_gain_retry:
         from experiments.pamf_lora_main.shared_warm_prior_gain import PANEL, RETRY_PANEL
         panel = RETRY_PANEL if args.warm_prior_gain_retry else PANEL
+    if args.posterior_risk:
+        from experiments.pamf_lora_main.shared_posterior_risk import PANEL
+        panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
     result = score(ids, matrices, args.reference, panel)
