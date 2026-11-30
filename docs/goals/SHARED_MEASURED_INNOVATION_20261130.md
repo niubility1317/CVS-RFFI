@@ -15,3 +15,14 @@ LoRa 保留固定原生 8192 点实增益和 LoRa 源 R17，WiSig 保留源选 R
 N607 独立训练和预测根分别为 `20261130-phase1-shared-measured-innovation-train-s2026113031-r01` 和 `20261130-phase1-shared-measured-innovation-pilot-s2026113031-r01`。训练 GPU 为 5、7，筛查为 GPU 7；每卡空闲显存至少 8192 MiB，保留其他 owner 任务。执行 `python -m experiments.pamf_lora_main.shared_measured_innovation publish`，训练参数 `--stage train --gpus 5 7`，筛查参数 `--stage pilot --gpus 7`。commit、完整命令、CWD、环境和路径均在各 run 登记。实际权重仅用合法源做无查询检查，PASS 后继续。来源、契约、数值、重叠输出或合法预测完整性失败时停止受影响 run，保留已经生成的产物。预计每侧固定权重、训练统计、盲预测、独立评分和报告。
 
 预测 r01 在 LoRa 源无查询检查的数组范围核对处退出。N607 共享 Python 同时存在 NumPy 2.2.5 与 1.26.4 的发行元数据，直接从 PyTorch 构建的 NumPy 数组触发旧内部模块导入。改用一次 GPU 回传后由 NumPy 原生构造整数预测矩阵。预测技术补跑使用独立 r02 根，训练权重、数值规则、样本、场景、对照和晋级门槛继续沿用原登记。原 r01 未接触目标真值，保留其失败记录，r02 仍在双侧预测闭合后独立评分。
+
+## 试验结果
+
+LoRa 与 WiSig 各训练 1,200 步，固定末步；各新增 5,524 个可训练增益参数。训练循环分别为 550.83 秒和 278.57 秒，峰值 CUDA 已分配 333,780,992 与 461,423,104 字节。合法源 U 分别覆盖 4,376、16,113 个唯一物理包，接受的受扰伪标签视图分别为 8,840、37,042。预测 r02 通过两侧真实权重源检查，全部四个视图固定之后才由独立 CPU 评分。
+
+| 数据集 | 低城区锚点 | 低城区候选 | 相对锚点改对／改错 | 两半净值 | 候选 clean |
+|---|---:|---:|---:|---:|---:|---:|
+| LoRa | 118/200 | 119/200 | 1/0 | 0、+1 | 200/200 |
+| WiSig | 182/259 | 182/259 | 0/0 | 0、0 | 226/259 |
+
+LoRa 相对实增益低城区的 95% 配对区间为净增 0 至 3.025 包，WiSig 相对 R17 为 0 至 0 包。与原锚点频谱版逐包配对，LoRa 低城区有 2 包改为另一个错误标签，净纠错和正确集合均相同。WiSig 的 2,000 包盲池有 10 个低城区预测变化，独立评分的 259 包正确集合相同。两侧 clean 的逐包预测与原候选一致。新增接收方向能改变标签，但在此次登记面板上没有增加原候选的正确包。两侧均未达到按半区对匹配对照的晋级规则，筛查结束。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-measured-innovation-pilot-s2026113031-r02/score/lora/report.md) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-measured-innovation-pilot-s2026113031-r02/score/wisig/report.md)
