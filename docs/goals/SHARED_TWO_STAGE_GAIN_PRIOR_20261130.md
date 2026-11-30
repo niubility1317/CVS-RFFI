@@ -13,3 +13,35 @@
 LoRa 选原登记覆盖完整的下一台 `n210_1`，位置 1000–1599。WiSig 预先固定 Main `cross_rx` 7,200 个盲包，种子 2026113121，排除既有共享开发包、测速位置、本线程前四个完整盲池和四个已登记的 14-7 面板。WiSig 14-7 保持同一登记 DURA 覆盖，独立评分在双侧全部盲预测冻结后取该接收机前 600 包。每侧各评分 600 个 clean 和同包低城区。四种匹配对照为直通、R17、实增益和 DURA 或 LoRa 适配 R69。低城区每半对每项净增至少 3 包，clean 最多净少 3 包。完整历史 Full/Main 已曝光，本轮属于独立评分的开发筛查。
 
 `20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01` 使用 N607 GPU 7。真实权重无查询检查后顺序完成两侧源训练、固定末步、预测和独立评分。复用原盲观测和四路预测对照，任何不合法来源、非有限、输出冲突、数据不匹配或闭合失败立即停止受影响运行。两侧均通过才扩展正式七景。
+
+## 测试结果与配对
+
+LoRa 的 600 个盲包和 WiSig 的 7,200 个盲包均完成两个场景的冻结预测。与匹配对照的直通预测逐包一致。WiSig 盲池与前四轮盲池均无重叠。独立评分分别使用 `n210_1` 与 `14-7`，每场景计 600 包。两侧均未达到预登记门槛，保留本次负结果。 [双侧预测冻结状态](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/frozen/state.json)
+
+| 数据集和场景 | 直通 | R17 | 实增益 | DURA 或适配 R69 | 两阶段 MAP |
+|---|---:|---:|---:|---:|---:|
+| LoRa clean | 587 | 586 | 580 | 587 | 580 |
+| LoRa 低城区 | 301 | 160 | 362 | 298 | 358 |
+| WiSig clean | 512 | 511 | 501 | 517 | 511 |
+| WiSig 低城区 | 284 | 354 | 230 | 408 | 347 |
+
+| 场景和对照 | 改对 | 改错 | 净增包数 | 两半净增 | 95% 配对区间（包） |
+|---|---:|---:|---:|---:|---|
+| LoRa 低城区对实增益 | 31 | 35 | −4 | −7、+3 | −20 至 +12 |
+| LoRa clean 对直通 | 1 | 8 | −7 | −4、−3 | −13 至 −2 |
+| WiSig 低城区对 R17 | 67 | 74 | −7 | −2、−5 | −31.03 至 +16 |
+| WiSig 低城区对 DURA v1 | 56 | 117 | −61 | −31、−30 | −87 至 −36 |
+| WiSig clean 对 DURA v1 | 0 | 6 | −6 | −3、−3 | −11 至 −2 |
+
+LoRa 的候选与实增益在 clean 上分类一致，仍较同包直通和 R69 适配少 7 包。低城区较实增益下降 0.67 个百分点，其中标签索引 8 少 7/62 包，索引 1 少 5/53 包。WiSig 的低城区较 DURA v1 下降 10.17 个百分点，标签索引 3 少 42/93 包，三个日期分别少 25、27、9 包。与源选锚点 R17 比较时，WiSig 增加了 67 次正确改判，同时带来 74 次错误改判。两轮共享先验在该面板未改善净正确率。 [LoRa 完整配对和分组](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/score/lora/scores.json) · [WiSig 完整配对和分组](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/score/wisig/scores.json)
+
+## 训练与计算成本
+
+两侧固定第 1,200 步，各新增 298,619 个可训练参数。LoRa 和 WiSig 的源 U 含 4,800 和 7,200 个互异物理包，其中 4,411 和 6,953 个达到 clean 伪标签阈值。WiSig 的 19,200 次受扰错例抽样来自 521 个物理包，LoRa 的 4,800 次来自 1,022 个包。WiSig 每个错例平均被抽到 36.85 次，源域重复抽样是本次解释边界之一。两侧权重、训练记录与位置文件已固定。 [LoRa 训练记录](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/source/lora/fit.json) · [WiSig 训练记录](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/source/wisig/fit.json) · [LoRa 权重](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/source/lora/gain.pt) · [WiSig 权重](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/source/wisig/gain.pt)
+
+| 数据集 | 含回放的训练 | 回放准备 | 训练峰值分配 | clean 批量每包 | 低城区批量每包 |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 550.23 s | 278.63 s | 3.05 GiB | 21.52 ms | 19.22 ms |
+| WiSig | 264.41 s | 58.94 s | 0.28 GiB | 2.17 ms | 2.10 ms |
+
+推理表为批量 16/128 的实际筛查平均，包含候选恢复及候选、直通两路默认头推理。单包部署时延待测。以本轮训练的阶段时间估算，两张独立 GPU 在耗时持平且可完整重叠时，双侧含回放的训练用时可由 814.64 秒降至约 550.23 秒。并行发布路径已接入，双卡墙钟待下一次登记运行实测。 [LoRa 预测计时](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/frozen/lora/frozen.json) · [WiSig 预测计时](E:/type10-7/local_artifacts/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/frozen/wisig/frozen.json) · [加速验证](SHARED_TRAIN_TEST_SPEED_20261130.md#两阶段-map-的后续发布路径)
