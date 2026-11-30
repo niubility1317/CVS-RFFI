@@ -42,12 +42,12 @@ def rotate(reference, complex_dot, cycles):
     return reference * torch.polar(torch.ones_like(phase), phase)
 
 
-def aligned_replays(reference, received):
+def aligned_replays(reference, received, *, max_shift=MAX_SHIFT):
     """Fit unit phase, a phase ramp, and a zero-padded shift plus phase ramp."""
     n = reference.shape[-1]
-    lags = signed_grid(MAX_SHIFT, reference.device)
+    lags = signed_grid(max_shift, reference.device)
     cycles = signed_grid(MAX_CYCLES, reference.device)
-    shifts = F.pad(reference, (MAX_SHIFT, MAX_SHIFT)).unfold(-1, n, 1)[:, MAX_SHIFT - lags, :]
+    shifts = F.pad(reference, (max_shift, max_shift)).unfold(-1, n, 1)[:, max_shift - lags, :]
     cross = torch.fft.fft(shifts.conj() * received[:, None, :], dim=-1)[..., cycles.remainder(n)]
     energy = shifts.abs().square().sum(-1).clamp_min(1.e-10)
     strength = cross.abs().square() / energy[..., None]
@@ -74,12 +74,12 @@ def waveforms(reference, received, window):
 
 
 @torch.no_grad()
-def measure(teacher, clean, received, labels, sure, batch):
+def measure(teacher, clean, received, labels, sure, batch, *, output_waveforms=waveforms, branches=BRANCHES):
     window = torch.hann_window(WINDOW, device=clean.device, dtype=clean.real.dtype).sqrt()
     predictions, raw_errors, clean_errors, shifts, cycles = [], [], [], [], []
     for ref, raw in zip(clean.split(batch), received.split(batch), strict=True):
-        outputs, lag, ramp = waveforms(ref, raw, window)
-        logits = teacher(torch.cat(outputs)).unflatten(0, (len(BRANCHES), len(raw)))
+        outputs, lag, ramp = output_waveforms(ref, raw, window)
+        logits = teacher(torch.cat(outputs)).unflatten(0, (len(branches), len(raw)))
         waves = torch.stack(outputs)
         power = ref.abs().square().mean(-1).clamp_min(1.e-8)
         ref_nmse = (waves - ref).abs().square().mean(-1) / power
@@ -96,14 +96,15 @@ def measure(teacher, clean, received, labels, sure, batch):
     clean_errors = np.concatenate(clean_errors, axis=1)
     include = np.ones(len(labels), dtype=bool)
     results = {}
-    for name, guess, raw_error, clean_error in zip(BRANCHES, decisions, raw_errors, clean_errors, strict=True):
+    for name, guess, raw_error, clean_error in zip(branches, decisions, raw_errors, clean_errors, strict=True):
         results[name] = dict(all=metrics.matched_counts(labels, decisions[0], guess, include),
                              high_confidence=metrics.matched_counts(labels, decisions[0], guess, sure),
                              median_nmse_to_received=float(np.median(raw_error)),
                              median_nmse_to_clean=float(np.median(clean_error)))
     return dict(rows=results, nonzero_shift=int(np.count_nonzero(shifts)),
                 nonzero_ramp=int(np.count_nonzero(cycles)),
-                median_abs_shift=float(np.median(np.abs(shifts))), median_abs_cycles=float(np.median(np.abs(cycles))))
+                median_abs_shift=float(np.median(np.abs(shifts))), median_abs_cycles=float(np.median(np.abs(cycles))),
+                shift_counts={str(k): shifts.count(k) for k in sorted(set(shifts))})
 
 
 def improved(views):
