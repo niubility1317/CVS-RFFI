@@ -113,6 +113,7 @@ def main():
     candidates.add_argument('--action-gain', action='store_true')
     candidates.add_argument('--two-stage-prior', action='store_true')
     candidates.add_argument('--warm-prior-gain', action='store_true')
+    candidates.add_argument('--warm-prior-gain-retry', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -128,9 +129,9 @@ def main():
     if args.two_stage_prior:
         from experiments.pamf_lora_main.shared_two_stage_gain_prior import PANEL
         panel = PANEL
-    if args.warm_prior_gain:
-        from experiments.pamf_lora_main.shared_warm_prior_gain import PANEL
-        panel = PANEL
+    if args.warm_prior_gain or args.warm_prior_gain_retry:
+        from experiments.pamf_lora_main.shared_warm_prior_gain import PANEL, RETRY_PANEL
+        panel = RETRY_PANEL if args.warm_prior_gain_retry else PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
     result = score(ids, matrices, args.reference, panel)

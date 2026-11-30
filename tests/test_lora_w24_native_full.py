@@ -41,9 +41,10 @@ def test_full_view_compensates_delay_without_transmitting_extra_capture_samples(
     assert np.array_equal(output, source * 2)
 
 
-def test_fast_process_render_preserves_native_packets_and_order():
+def test_fast_process_render_preserves_native_packets_and_order(tmp_path, monkeypatch):
     from pathlib import Path
 
+    import experiments
     from experiments.pamf_lora_main.data import VIEWS
     from experiments.pamf_lora_main.w24_native_full_channel import render_fast
 
@@ -52,6 +53,12 @@ def test_fast_process_render_preserves_native_packets_and_order():
     tasks = [(packet, VIEWS[i % len(VIEWS)], 'n210_1', 1000+i,
               'target' if i % 2 == 0 else 'shared-source-full-17') for i, packet in enumerate(packets)]
     expected = np.stack([native_full_view(*task) for task in tasks])
+    # Source boot puts historical archives first in the parent's import path.
+    legacy = tmp_path/'experiments'
+    legacy.mkdir()
+    (legacy/'__init__.py').write_text('', encoding='utf-8')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(experiments, '__path__', [str(legacy), *experiments.__path__])
     actual = render_fast(iter(tasks), Path(__file__).resolve().parents[1]/'code')
     assert actual.dtype == np.complex64
     np.testing.assert_array_equal(actual, expected)

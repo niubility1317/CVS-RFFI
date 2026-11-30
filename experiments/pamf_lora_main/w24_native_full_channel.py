@@ -64,6 +64,17 @@ def _fast_view(task):
 
 def render_fast(tasks, code_root):
     """Run the same ordered native simulations in isolated CPU workers."""
-    with ProcessPoolExecutor(max_workers=4, mp_context=get_context('spawn'),
-                             initializer=_select_channel_code, initargs=(code_root,)) as pool:
-        return np.stack(list(pool.map(_fast_view, tasks, chunksize=16)))
+    import experiments
+
+    release = Path(code_root).resolve().parent
+    archived = {Path(folder).resolve().parent for folder in experiments.__path__} - {release}
+    paths = sys.path[:]
+    # Spawn must resolve the release before importing the candidate entry point.
+    # A regular historical experiments package shadows the release namespace.
+    sys.path[:] = [str(release), *(path for path in paths if Path(path).resolve() not in archived)]
+    try:
+        with ProcessPoolExecutor(max_workers=4, mp_context=get_context('spawn'),
+                                 initializer=_select_channel_code, initargs=(code_root,)) as pool:
+            return np.stack(list(pool.map(_fast_view, tasks, chunksize=16)))
+    finally:
+        sys.path[:] = paths

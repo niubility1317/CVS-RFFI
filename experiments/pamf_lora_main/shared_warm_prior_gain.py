@@ -2,10 +2,13 @@
 
 import argparse
 import copy
+from dataclasses import replace
+import json
 import math
 import os
 from pathlib import Path
-from time import monotonic
+import shutil
+from time import monotonic, sleep
 
 import numpy as np
 import torch
@@ -34,9 +37,11 @@ from experiments.pamf_uncertainty_restore.models import weighted_map
 
 SEED = 2026113131
 RUN = f'20261130-phase1-shared-warm-prior-gain-s{SEED}-r01'
+RETRY = f'20261130-phase1-shared-warm-prior-gain-s{SEED}-r02'
 MODULE = 'experiments.pamf_lora_main.shared_warm_prior_gain'
 PANEL = base.ScreenPanel(RUN, 'warm_prior_gain', SEED+2, 'n210_2', 1000,
     exclude_wisig_runs=(*previous.PANEL.exclude_wisig_runs, previous.RUN), wisig_rx='8-8', wisig_blind=7200)
+RETRY_PANEL = replace(PANEL, run_id=RETRY)
 POOL = {'lora': 3200, 'wisig': 15000}
 BATCH = {'lora': 4, 'wisig': 32}
 STEPS, CAP, HARD_MARGIN = 900, .25, .2
@@ -147,8 +152,8 @@ def load_paths(project, dataset):
     return WarmPriorGain(cores[1:]).to(DEVICE), prepare, physical
 
 
-def fixed_proof(dataset):
-    return dict(status='SOURCE_FROZEN', run_id=RUN, architecture='WarmPriorGain', dataset=dataset,
+def fixed_proof(dataset, run_id=RUN):
+    return dict(status='SOURCE_FROZEN', run_id=run_id, architecture='WarmPriorGain', dataset=dataset,
                 seed=SEED, simulation_seed=SEED+1, steps=STEPS, pool=POOL[dataset], batch=BATCH[dataset],
                 TX_reads=0, V_reads=0, target_reads=0, source='U_s', selection='fixed final update',
                 initialization='own source R17 prior 2 and 3, newly initialized positive spectral gain',
@@ -232,7 +237,7 @@ def fit(rt, dataset):
             print('WARM_PRIOR_TRAIN', dataset, step, float(loss.detach()), flush=True)
     torch.cuda.synchronize()
     names = ('challenging_impaired', 'stable_impaired', 'clean')
-    proof = dict(fixed_proof(dataset), params=sum(p.numel() for p in model.parameters()),
+    proof = dict(fixed_proof(dataset, rt['run_id']), params=sum(p.numel() for p in model.parameters()),
                  gain_parameters=sum(p.numel() for p in model.gain.parameters()),
                  source_scenes={s: int((scenes==s).sum()) for s in ('clean', *SCENES)},
                  pseudo_accepted=int(bank[-3].sum()), source_groups=dict(zip(names, map(len, groups), strict=True)),
@@ -247,11 +252,53 @@ def fit(rt, dataset):
     write(dest/'fit.json', proof)
 
 
+def reuse_wisig_fit(rt):
+    """Preserve the healthy source worker from the original LoRa-only failure."""
+    root = Path(rt['project'])/'runs'/RUN
+    print('WARM_PRIOR_WAIT_ORIGINAL_WISIG_FIT', flush=True)
+    deadline = monotonic()+1200
+    while monotonic() < deadline:
+        try:
+            state = read(root/'state.json')
+        except json.JSONDecodeError:
+            sleep(5)
+            continue
+        if state.get('status') != 'RUNNING':
+            break
+        sleep(5)
+    else:
+        raise TimeoutError('The original WiSig fit did not reach terminal state')
+    if (state.get('run_id') != RUN or state.get('status') != 'FAILED'
+            or state.get('error') != 'fit worker failed for lora' or state.get('target_truth_read') is not False):
+        raise ValueError('Expected an original LoRa-only fit failure with no target use')
+    original = root/'source'/'wisig'
+    proof = read(original/'fit.json')
+    if any(proof.get(key) != value for key, value in fixed_proof('wisig').items()):
+        raise ValueError('Expected identical fully trained original WiSig source settings')
+    payload = torch.load(original/'gain.pt', map_location='cpu', weights_only=True)
+    if payload['proof'] != proof:
+        raise ValueError('Original WiSig checkpoint does not match its source proof')
+    with (original/'u_positions.npy').open('rb') as stream:
+        positions = np.load(stream, allow_pickle=False)
+    if positions.shape != (POOL['wisig'],) or len(np.unique(positions)) != POOL['wisig']:
+        raise ValueError('Incomplete original WiSig source cohort')
+    dest = Path(rt['run_root'])/'source'/'wisig'
+    dest.mkdir(parents=True, exist_ok=False)
+    for name in ('gain.pt', 'u_positions.npy'):
+        with (original/name).open('rb') as incoming, (dest/name).open('xb') as outgoing:
+            shutil.copyfileobj(incoming, outgoing)
+    write(dest/'fit.json', proof)
+    print('WARM_PRIOR_REUSED_ORIGINAL_WISIG_FIT', flush=True)
+
+
 def predict(rt, dataset):
     project, root = Path(rt['project']), Path(rt['run_root'])
+    run_id = rt['run_id']
     proofs = {ds: read(root/'source'/ds/'fit.json') for ds in base.ROWS}
-    if any(any(proofs[ds].get(k)!=v for k,v in fixed_proof(ds).items()) for ds in base.ROWS):
-        raise ValueError('Both lawful independently trained priors must be frozen')
+    for ds, row in proofs.items():
+        expected_run = RUN if ds == 'wisig' else run_id
+        if any(row.get(key) != value for key, value in fixed_proof(ds, expected_run).items()):
+            raise ValueError('Both lawful independently trained priors must be frozen')
     proof = proofs[dataset]
     payload = torch.load(root/'source'/dataset/'gain.pt', map_location=DEVICE, weights_only=True)
     if payload['proof'] != proof:
@@ -266,24 +313,30 @@ def predict(rt, dataset):
         return model(*prepare(received))
 
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
-    base.predict_on_panel(rt, dataset, PANEL, restore, reader, packets[np.asarray(ids[:2])], proof['params'],
+    panel = RETRY_PANEL if run_id==RETRY else PANEL
+    base.predict_on_panel(rt, dataset, panel, restore, reader, packets[np.asarray(ids[:2])], proof['params'],
                           lora_code=lora_code)
 
 
 def worker(runtime, dataset, phase):
     rt = read(runtime)
-    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(rt['gpu_by_dataset'][dataset]):
+    if rt['run_id'] not in (RUN, RETRY) or os.environ.get('CUDA_VISIBLE_DEVICES') != str(rt['gpu_by_dataset'][dataset]):
         raise ValueError('Expected registered GPU and run')
     numerical_policy()
-    (fit if phase=='fit' else predict)(rt, dataset)
+    if rt['run_id'] == RETRY and phase == 'fit' and dataset == 'wisig':
+        reuse_wisig_fit(rt)
+    else:
+        (fit if phase=='fit' else predict)(rt, dataset)
 
 
 def dispatch(runtime):
-    learned.dispatch_pipeline(runtime, (RUN,), MODULE)
+    learned.dispatch_pipeline(runtime, (RUN, RETRY), MODULE)
 
 
-def publish(repo, output, context, ssh_config, gpu, wisig_gpu):
-    learned.publish_pipeline(repo, output, context, ssh_config, gpu, RUN, MODULE, PANEL.exclude_wisig_runs,
+def publish(repo, output, context, ssh_config, gpu, wisig_gpu, retry=False):
+    run_id = RETRY if retry else RUN
+    parents = (*PANEL.exclude_wisig_runs, RUN) if retry else PANEL.exclude_wisig_runs
+    learned.publish_pipeline(repo, output, context, ssh_config, gpu, run_id, MODULE, parents,
                              wisig_gpu=wisig_gpu, fast_lora=True)
 
 
@@ -300,6 +353,7 @@ def main():
         launch.add_argument('--'+option, type=Path, required=True)
     for option in ('gpu', 'wisig-gpu'):
         launch.add_argument('--'+option, type=int, required=True)
+    launch.add_argument('--retry', action='store_true')
     args = vars(parser.parse_args())
     {'dispatch': dispatch, 'worker': worker, 'publish': publish}[args.pop('command')](**args)
 
