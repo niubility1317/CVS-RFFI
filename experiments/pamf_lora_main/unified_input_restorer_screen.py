@@ -1,6 +1,7 @@
 """Screen one shared identity-anchored restorer with source-only training and fixed pairs."""
 
 import argparse
+from functools import partial
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -17,20 +18,33 @@ from experiments.pamf_lora_main.data import VIEWS
 from experiments.pamf_lora_main.dura_real_gain_fit import as_complex
 from experiments.pamf_lora_main.shared_practical_pairs_run import teacher_kl
 from experiments.pamf_lora_main.shared_practical_urban_run import complex_packet, source_teacher
-from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestorer
+from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestorer, bounded_physical_output
 
 
 MODULE = 'experiments.pamf_lora_main.unified_input_restorer_screen'
-RUN = '20261130-phase1-unified-input-restorer-source-s2026113151-r02'
+RUN = '20261130-phase1-unified-input-physical-identity-source-s2026113151-r01'
+BASELINE = '20261130-phase1-unified-input-restorer-source-s2026113151-r02'
+BASELINE_COMMIT = '6bd582ead51e281a3b91c40dec448091c6a5f2ab'
 SEED, STEPS, FIT_COUNT, SCREEN_COUNT = 2026113151, 400, 256, 128
 GPUS = {'lora': 3, 'wisig': 5}
+PHYSICAL_KL = (.5, .25)
+
+
+def prior_diagnostic_ids(ids):
+    return np.random.default_rng(probe.SAMPLE_SEED).choice(ids, probe.COUNT, replace=False)
 
 
 def partition(ids):
-    previous = np.random.default_rng(probe.SAMPLE_SEED).choice(ids, probe.COUNT, replace=False)
+    previous = prior_diagnostic_ids(ids)
     eligible = ids[~np.isin(ids, previous)]
     chosen = np.random.default_rng(SEED + 1).choice(eligible, FIT_COUNT + SCREEN_COUNT, replace=False)
     return chosen[:FIT_COUNT], chosen[FIT_COUNT:]
+
+
+def fresh_screen(ids, fit, previous_screen):
+    excluded = np.concatenate((prior_diagnostic_ids(ids), fit, previous_screen))
+    unused = ids[~np.isin(ids, excluded)]
+    return np.random.default_rng(SEED + 4).choice(unused, SCREEN_COUNT, replace=False)
 
 
 def packet_arrays(source, ids, dataset):
@@ -58,13 +72,39 @@ def acceptance(views):
     return (delta('practical_low_urban') >= 3 and delta('practical_high') >= 0 and delta('clean') >= -1)
 
 
+def load_screen_reference(project, dataset, device):
+    root = project / 'runs' / BASELINE / dataset
+    proof = read(root / 'fit.json')
+    required = dict(status='SOURCE_FROZEN', dataset=dataset, code_commit=BASELINE_COMMIT, seed=SEED,
+                    steps=STEPS, batch=training.BATCH[dataset], fit_source_u=FIT_COUNT,
+                    architecture=UnifiedInputRestorer.__name__, soft_clean_teacher=True, F_trained=False,
+                    source_tx_reads=0, source_v_reads=0, target_reads=0)
+    if any(proof.get(key) != expected for key, expected in required.items()):
+        raise ValueError('Expected the matched frozen source-only reference')
+    checkpoint = torch.load(root / 'model.pt', map_location=device, weights_only=True)
+    if checkpoint['proof'] != proof:
+        raise ValueError('Reference checkpoint and source proof disagree')
+    model = UnifiedInputRestorer().to(device).eval().requires_grad_(False)
+    model.load_state_dict(checkpoint['model'], strict=True)
+    return model
+
+
+def with_bounded_physical(model, values, *, return_branches):
+    if not return_branches:
+        return model(values)
+    fused, amplitude, physical = model(values, return_branches=True)
+    return fused, amplitude, bounded_physical_output(values, physical)
+
+
 def worker(runtime, dataset):
     rt = read(runtime)
     if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[dataset]):
         raise ValueError('Expected the registered source-only train and screen worker')
     job_started = time.monotonic()
     source, ids = training.source.source_data(rt, dataset)
-    fit_ids, screen_ids = partition(np.asarray(ids))
+    ids = np.asarray(ids)
+    fit_ids, previous_screen = partition(ids)
+    screen_ids = fresh_screen(ids, fit_ids, previous_screen)
     teacher = source_teacher(rt, dataset)
     train_packets = packet_arrays(source, fit_ids, dataset)
     clean, observed = fit_pool(train_packets, fit_ids, dataset)
@@ -85,10 +125,15 @@ def worker(runtime, dataset):
         power = ref.abs().square().mean(-1).clamp_min(1.e-8)
         optimizer.zero_grad(set_to_none=True)
         output, _, physics = model(values, return_branches=True)
-        preserved = model(ref)
-        output_logits, preserved_logits = teacher(torch.cat((output, preserved))).split(batch)
+        preserved, _, clean_physics = model(ref, return_branches=True)
+        physical_output = bounded_physical_output(values, physics)
+        physical_clean = bounded_physical_output(ref, clean_physics)
+        logits = teacher(torch.cat((output, preserved, physical_output, physical_clean))).split(batch)
+        output_logits, preserved_logits, physical_logits, physical_clean_logits = logits
         fit = teacher_kl(target, output_logits) + .5 * teacher_kl(target, preserved_logits)
-        loss = (fit + .1 * training.squared_error(output, ref, power)
+        physical_fit = (PHYSICAL_KL[0] * teacher_kl(target, physical_logits)
+                        + PHYSICAL_KL[1] * teacher_kl(target, physical_clean_logits))
+        loss = (fit + physical_fit + .1 * training.squared_error(output, ref, power)
                 + 1.5 * training.squared_error(preserved, ref, power)
                 + .05 * training.squared_error(physics, ref, power))
         if not bool(loss.isfinite()):
@@ -111,6 +156,7 @@ def worker(runtime, dataset):
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, architecture=UnifiedInputRestorer.__name__,
                  code_commit=rt['code_commit'], seed=SEED, steps=STEPS, batch=batch,
                  fit_source_u=FIT_COUNT, disjoint_screen_source_u=SCREEN_COUNT,
+                 bounded_physical_teacher_weights=list(PHYSICAL_KL),
                  soft_clean_teacher=True, F_trained=False, source_tx_reads=0, source_v_reads=0, target_reads=0,
                  parameters=sum(p.numel() for p in model.parameters()), peak_cuda_bytes=torch.cuda.max_memory_allocated(),
                  setup_seconds=started - job_started, training_seconds=time.monotonic() - started)
@@ -122,7 +168,12 @@ def worker(runtime, dataset):
     screen_started = time.monotonic()
     screen_packets = packet_arrays(source, screen_ids, dataset)
     screen_clean = unit_iq(screen_packets)
-    model_dict = {'input_anchored': model}
+    project = Path(rt['project'])
+    reference = load_screen_reference(project, dataset, clean.device)
+    model_dict = {
+        'input_anchored': partial(with_bounded_physical, model),
+        'reference': partial(with_bounded_physical, reference),
+    }
     with torch.no_grad():
         views = {'clean': probe.measure(model_dict, teacher, screen_clean, screen_clean, batch)}
         for view in probe.PRACTICAL:
@@ -131,6 +182,7 @@ def worker(runtime, dataset):
     result = dict(status='SOURCE_SCREENED', dataset=dataset, packets=SCREEN_COUNT, source_role='U_s',
                   training_commit=rt['code_commit'], source_tx_reads=0, source_v_reads=0, target_reads=0,
                   observable='agreement with the same clean frozen default head',
+                  reference_run_id=BASELINE, reference_commit=BASELINE_COMMIT, physical_diagnostic='bounded',
                   passes=acceptance(views), screen_seconds=time.monotonic() - screen_started, views=views)
     training.write_atomic(root / 'screen.json', result)
     print('UNIFIED_INPUT_SOURCE_SCREENED', dataset, result['passes'], flush=True)
@@ -172,7 +224,8 @@ def publish(repo, output, context, ssh_config):
     rt = {key: ctx[key] for key in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
     rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo),
-              release_root=str(project / 'releases' / (RUN + '-release')), run_root=str(project / 'runs' / RUN))
+              release_root=str(project / 'releases' / (RUN + '-release')), run_root=str(project / 'runs' / RUN),
+              external_releases=[str(project / 'runs' / BASELINE / data / 'model.pt') for data in GPUS])
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
 
 

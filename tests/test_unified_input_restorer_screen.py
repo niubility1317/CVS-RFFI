@@ -1,13 +1,14 @@
 import numpy as np
 
-from experiments.pamf_lora_main.unified_input_restorer_screen import acceptance, partition, probe
+from experiments.pamf_lora_main.unified_input_restorer_screen import acceptance, fresh_screen, partition, probe
 
 
 def test_source_partitions_are_disjoint_and_skip_the_previous_research_panel():
     ids = np.arange(1000)
     fit, screen = partition(ids)
     previous = np.random.default_rng(probe.SAMPLE_SEED).choice(ids, probe.COUNT, replace=False)
-    assert len(set(fit) | set(screen) | set(previous)) == 256 + 128 + 128
+    new_screen = fresh_screen(ids, fit, screen)
+    assert len(set(fit) | set(screen) | set(previous) | set(new_screen)) == 256 + 128 + 128 + 128
     assert np.array_equal(screen, partition(ids)[1])
 
 

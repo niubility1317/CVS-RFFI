@@ -2,7 +2,7 @@ import pytest
 import torch
 
 from experiments.pamf_lora_main.unified_input_restorer import (
-    GAIN_BOUND, PHYSICAL_BOUND, UnifiedInputRestorer,
+    GAIN_BOUND, PHYSICAL_BOUND, UnifiedInputRestorer, bounded_physical_output,
 )
 
 
@@ -40,3 +40,18 @@ def test_physics_learns_at_initial_identity_via_the_auxiliary_loss():
     loss.backward()
     for grad in (model.spectral_gain[-1].weight.grad, model.prior.out.weight.grad):
         assert grad is not None and torch.isfinite(grad).all() and grad.abs().amax() > 0
+
+
+def test_physical_teacher_input_caps_the_edit_and_retains_its_direction():
+    torch.manual_seed(32)
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    physics = (raw + 4 * torch.randn_like(raw)).requires_grad_()
+    reflected = bounded_physical_output(raw, physics)
+    residual = reflected - raw
+    cap = PHYSICAL_BOUND * raw.abs().square().mean(-1).sqrt()
+    torch.testing.assert_close(residual.abs().square().mean(-1).sqrt(), cap)
+    alignment = residual * (physics - raw).conj()
+    assert torch.all(alignment.real >= 0)
+    torch.testing.assert_close(alignment.imag, torch.zeros_like(alignment.imag), atol=2.e-6, rtol=0)
+    reflected.real.mean().backward()
+    assert torch.isfinite(physics.grad).all() and physics.grad.abs().amax() > 0

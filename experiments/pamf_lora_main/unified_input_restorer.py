@@ -13,6 +13,17 @@ GAIN_BOUND = .25
 PHYSICAL_BOUND = .35
 
 
+def limit_physical_edit(edit, power, cap):
+    return edit * (cap / power.clamp_min(cap**2).sqrt())
+
+
+def bounded_physical_output(received, physics):
+    edit = physics - received
+    power = edit.abs().square().mean(-1, keepdim=True)
+    cap = PHYSICAL_BOUND * received.abs().square().mean(-1, keepdim=True).clamp_min(1.e-12).sqrt()
+    return received + limit_physical_edit(edit, power, cap)
+
+
 class UnifiedInputRestorer(nn.Module):
     """Real frequency gain and complex physical innovation around an input skip."""
 
@@ -61,7 +72,7 @@ class UnifiedInputRestorer(nn.Module):
 
         edit = physical - observed
         edit_power = edit.abs().square().mean(-1, keepdim=True)
-        bounded_edit = edit * (PHYSICAL_BOUND / edit_power.clamp_min(PHYSICAL_BOUND**2).sqrt())
+        bounded_edit = limit_physical_edit(edit, edit_power, PHYSICAL_BOUND)
         residual_power = (observed - action(physical)).abs().square().mean(-1, keepdim=True)
         gate_features = torch.cat((logvar[:, None], edit_power.log1p(), residual_power.log1p()), dim=1)
         weight = self.physical_weight(gate_features).tanh()
