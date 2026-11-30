@@ -60,10 +60,10 @@ def setup(rt, *, evaluation=False):
     return source, indices, reference, reference, modified, None
 
 
-def source_batches(rt, source, allowed, extras, rng, generator, *, smoke):
+def source_batches(rt, source, allowed, extras, rng, generator, *, smoke, steps=STEPS):
     if rt['dataset'] == 'lora':
         native = extras[1]
-        for _ in range(1 if smoke else STEPS):
+        for _ in range(1 if smoke else steps):
             selected = rng.choice(allowed, 4, replace=False)
             clean, observed = native.source_pair(as_complex(source[selected]), generator)[:2]
             scale = packet_scale(observed)
@@ -81,7 +81,7 @@ def source_batches(rt, source, allowed, extras, rng, generator, *, smoke):
                                  1 if smoke else 80, replace=False) for rx, day in domains])
     flat = pools.reshape(-1)
     views = source_six_views(project, source, flat)
-    for step in range(1 if smoke else STEPS):
+    for step in range(1 if smoke else steps):
         pos = np.arange(len(domains))*pools.shape[1] + rng.integers(pools.shape[1], size=len(domains))
         yield as_complex(source[flat[pos]]), as_complex(views[step % len(views)][pos]), flat[pos]
 

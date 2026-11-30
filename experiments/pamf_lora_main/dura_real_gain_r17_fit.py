@@ -18,7 +18,7 @@ from experiments.pamf_lora_main.dura_real_gain_r17 import R17Gain
 SEED, STEPS, ROLE_BATCH = 2026112861, 4000, 4
 
 
-def boot(rt):
+def boot(rt, *, load_reader=True):
     from experiments.cric_dura_comparison.bootstrap import activate, numerical_policy
     numerical_policy()
     activate(rt)
@@ -33,9 +33,14 @@ def boot(rt):
     from experiments.pamf_lora_main import w24_joint_pamf as joint
     from experiments.pamf_lora_main import w24_native_training as native
     old = read(project / 'runs' / LORA_GAIN / 'frequency_inphase_native' / 'fit-inputs.json')
-    contract, reader, _, tracker = joint.boot(old, DEVICE)
+    if load_reader:
+        contract, reader, _, tracker = joint.boot(old, DEVICE)
+        reader = reader.eval().requires_grad_(False)
+    else:
+        contract = joint.source_contract(Path(old['source_root']))
+        reader = tracker = None
     r17 = native.dura_model(project / 'runs' / LORA_ACTION, contract, DEVICE).eval().requires_grad_(False)
-    return joint, native, old, contract, reader.eval().requires_grad_(False), tracker, prior, r17
+    return joint, native, old, contract, reader, tracker, prior, r17
 
 
 def fit(rt):

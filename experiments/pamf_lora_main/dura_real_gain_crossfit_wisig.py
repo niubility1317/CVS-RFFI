@@ -29,7 +29,7 @@ def source_paths(project):
             project/'releases'/WISIG_BACKBONE_RELEASE]
 
 
-def wisig_paths(rt):
+def wisig_paths(rt, *, load_reader=True):
     numerical_policy()
     activate({'frozen_sources': rt['frozen_sources']})
     project = Path(rt['project'])
@@ -49,7 +49,8 @@ def wisig_paths(rt):
     if read(gain_root / 'wisig_real_gain' / 'fit.json')['newly_read_F'] != 0:
         raise ValueError('Expected the F-free WiSig real-gain control')
     real_gain = load_gain(gain_root, 'wisig', real=True)
-    classifier = original.tri.reader_factory(read(archive / 'runtime.json')).eval().requires_grad_(False)
+    classifier = (original.tri.reader_factory(read(archive / 'runtime.json')).eval().requires_grad_(False)
+                  if load_reader else None)
 
     @torch.no_grad()
     def classify(wave):
@@ -65,4 +66,4 @@ def wisig_paths(rt):
         proposal = ((prior + real_gain(norm_received, prior)) * scale).flatten(-2)
         return complex_iq(anchor), proposal, action
 
-    return source, indices, classify, recover
+    return source, indices, classify if load_reader else None, recover

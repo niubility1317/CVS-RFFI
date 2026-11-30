@@ -65,10 +65,10 @@ def select_panel(rt):
                 count=COUNT[dataset], seed=SEEDS[dataset], historic_exposure=True, **chosen)
 
 
-def lora_paths(rt):
+def lora_paths(rt, *, load_reader=True):
     from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
 
-    joint, _, old, contract, reader, _, prior, r17 = boot(rt)
+    joint, _, old, contract, reader, _, prior, r17 = boot(rt, load_reader=load_reader)
     source = joint.source_role(Path(old['source_root']), contract, 'U_s')[0]
 
     def recover(y):
@@ -83,13 +83,13 @@ def lora_paths(rt):
         iq = np.asarray(z.resolve_conj().contiguous().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
         return np.asarray(joint.classify_aperture(reader, joint.received_aperture(iq, DEVICE)), dtype=np.int16)
 
-    return joint, source, np.arange(len(source)), classify, recover
+    return joint, source, np.arange(len(source)), classify if load_reader else None, recover
 
 
-def decisions(raw, reader, recover, block):
+def decisions(raw, reader, recover, block, transform=crossfit):
     observed = as_complex(raw)
     anchor, proposal, action = recover(observed)
-    candidate, dose = crossfit(anchor, observed, proposal, action, block=block)
+    candidate, dose = transform(anchor, observed, proposal, action, block=block)
     return reader(candidate), reader(anchor), np.asarray(dose.tolist(), dtype=np.float32).reshape(-1)
 
 
@@ -101,35 +101,35 @@ def store_view(output, view, signals, classify, batch):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict_views(rt, panel, *, transform=crossfit):
     numerical_policy()
     dataset = rt['dataset']
-    root, project = Path(rt['run_root']), Path(rt['project'])
-    panel = read(root/'panel.json')
+    project = Path(rt['project'])
+    receiver = panel['receiver']
     output = {}
     if dataset == 'lora':
         from experiments.pamf_lora_main.w24_native_full import channel_job
 
         joint, source, allowed, reader, recover = lora_paths(rt)
-        classify = partial(decisions, reader=reader, recover=recover, block=1024)
+        classify = partial(decisions, reader=reader, recover=recover, block=1024, transform=transform)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('LoRa source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS lora', flush=True)
         target = Path(rt['native_target_root'])
         joint.target_contract(target)
-        raw = joint.native(target, RX[dataset], 2000)
+        raw = joint.native(target, receiver, 2000)
         indices = np.asarray(panel['blind_order_indices'], dtype=np.int64)
         sys.path.insert(0, str(Path(rt['release_root']).resolve()))
         with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
             for view in VIEWS:
                 signals = raw[indices] if view == 'clean' else np.stack(list(pool.map(
-                    partial(channel_job, view, RX[dataset]), ((int(i), raw[i]) for i in indices), chunksize=16)))
+                    partial(channel_job, view, receiver), ((int(i), raw[i]) for i in indices), chunksize=16)))
                 store_view(output, view, signals, classify, 8)
     else:
         from experiments.pamf_lora_main.dura_real_gain_crossfit_wisig import wisig_paths
 
         source, allowed, reader, recover = wisig_paths(rt)
-        classify = partial(decisions, reader=reader, recover=recover, block=32)
+        classify = partial(decisions, reader=reader, recover=recover, block=32, transform=transform)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('WiSig source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS wisig', flush=True)
@@ -143,22 +143,35 @@ def predict(rt):
             if observations.shape != (168000, 2, 256):
                 raise ValueError('Invalid WiSig reference shape')
             store_view(output, view, observations[indices], classify, 64)
-    validate_output(output, dataset)
+    return output
+
+
+def predict(rt):
+    dataset = rt['dataset']
+    root = Path(rt['run_root'])
+    panel = read(root/'panel.json')
+    output = predict_views(rt, panel)
+    write_predictions(root, dataset, RX[dataset], COUNT[dataset], output)
+
+
+def write_predictions(root, dataset, receiver, count, output):
+    validate_output(output, dataset, count=count)
     with (root/'screen.npz').open('xb') as stream:
         np.savez(stream, **output)
     write(root/'screen-frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset,
-        receiver=RX[dataset], count=COUNT[dataset], views=list(VIEWS), target_truth_read=False, target_fitting=False))
+        receiver=receiver, count=count, views=list(VIEWS), target_truth_read=False, target_fitting=False))
 
 
-def validate_output(output, dataset):
+def validate_output(output, dataset, *, count=None):
+    count = COUNT[dataset] if count is None else count
     classes = 10 if dataset == 'lora' else 6
     for view in VIEWS:
         for name in (view, 'anchor_'+view):
             value = output[name]
-            if value.shape != (COUNT[dataset],) or value.dtype != np.int16 or ((value<0)|(value>=classes)).any():
+            if value.shape != (count,) or value.dtype != np.int16 or ((value<0)|(value>=classes)).any():
                 raise ValueError('Invalid classification predictions')
         dose = output['dose_'+view]
-        if dose.shape != (COUNT[dataset],) or not np.isfinite(dose).all() or ((dose<0)|(dose>1)).any():
+        if dose.shape != (count,) or not np.isfinite(dose).all() or ((dose<0)|(dose>1)).any():
             raise ValueError('Invalid candidate correction dose')
         if not np.array_equal(output[view][dose==0], output['anchor_'+view][dose==0]):
             raise ValueError('A rejected update must retain the anchor decision')
@@ -224,28 +237,29 @@ def publish(repo, output, context, ssh_config, dataset, retry=False):
     release(repo, output, rt, ssh_config, archive_extras=extras)
 
 
-def frozen(root, dataset):
+def frozen(root, dataset, *, receivers=RX, counts=COUNT, seeds=SEEDS):
     marker, panel = read(root/'screen-frozen.json'), read(root/'panel.json')
-    scope = dict(dataset=dataset, receiver=RX[dataset], count=COUNT[dataset])
+    scope = dict(dataset=dataset, receiver=receivers[dataset], count=counts[dataset])
     expected_marker = dict(**scope, status='PREDICTIONS_FROZEN', views=list(VIEWS), target_truth_read=False, target_fitting=False)
-    expected_panel = dict(**scope, status='FIXED_BEFORE_PREDICTION', seed=SEEDS[dataset], historic_exposure=True)
+    expected_panel = dict(**scope, status='FIXED_BEFORE_PREDICTION', seed=seeds[dataset], historic_exposure=True)
     for actual, expected in ((marker, expected_marker), (panel, expected_panel)):
         if any(actual.get(key) != value for key, value in expected.items()):
             raise ValueError('Expected pre-fixed panel and both views before accessing truth')
     with np.load(root/'screen.npz', allow_pickle=False) as archive:
         output = {key: archive[key].copy() for key in archive.files}
-    validate_output(output, dataset)
+    validate_output(output, dataset, count=counts[dataset])
     return panel, output
 
 
-def score(args):
+def score(args, *, receivers=RX, counts=COUNT, seeds=SEEDS):
     from experiments.pamf_lora_main.dura_real_gain_inherited_score import score_lora, score_wisig
 
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '' or args.output.exists():
         raise ValueError('Independent CPU-only scoring with an unused output required')
     dataset = args.dataset
-    panel, output = frozen(args.screen, dataset)
-    frozen(args.other_screen, 'wisig' if dataset == 'lora' else 'lora')
+    policy = dict(receivers=receivers, counts=counts, seeds=seeds)
+    panel, output = frozen(args.screen, dataset, **policy)
+    frozen(args.other_screen, 'wisig' if dataset == 'lora' else 'lora', **policy)
     candidate = {view: output[view] for view in VIEWS}
     anchor = {view: output['anchor_'+view] for view in VIEWS}
     compare = score_lora if dataset == 'lora' else score_wisig
