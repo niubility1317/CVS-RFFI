@@ -23,6 +23,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 RUNS = {'lora': '20261130-phase1-lora-crossfit-blocks-s2026115137-r01',
         'wisig': '20261130-phase1-wisig-crossfit-blocks-s2026115145-r01'}
+WISIG_RETRY = RUNS['wisig'].removesuffix('r01')+'r02'
 SEEDS = {'lora': 2026115137, 'wisig': 2026115145}
 RX = {'lora': 'rtl_6', 'wisig': '14-7'}
 COUNT = {'lora': 1000, 'wisig': 800}
@@ -166,7 +167,8 @@ def validate_output(output, dataset):
 def dispatch(runtime):
     rt = read(runtime)
     dataset = rt['dataset']
-    if rt['run_id'] != RUNS[dataset]:
+    retry = dataset == 'wisig' and rt['run_id'] == WISIG_RETRY
+    if rt['run_id'] != RUNS[dataset] and not retry:
         raise ValueError('Unexpected crossfit screen run')
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
@@ -176,7 +178,12 @@ def dispatch(runtime):
         gpu = GPU[dataset]
         if free[gpu] < MIN_FREE_MIB[dataset]:
             raise RuntimeError('Insufficient free memory on the registered GPU')
-        write(root/'panel.json', select_panel(rt))
+        panel = select_panel(rt)
+        if retry:
+            previous = Path(rt['project'])/'runs'/RUNS[dataset]
+            if read(previous/'state.json')['status'] != 'FAILED' or read(previous/'panel.json') != panel:
+                raise ValueError('Retry must preserve the original failed screen and exactly matching panel')
+        write(root/'panel.json', panel)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
         with (root/'predict.log').open('x', encoding='utf-8') as log:
             proc = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, 'predict', str(runtime)],
@@ -190,14 +197,16 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, dataset):
+def publish(repo, output, context, ssh_config, dataset, retry=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     config = read(context)
     rt = {key: config[key] for key in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
-    run = RUNS[dataset]
+    if retry and dataset != 'wisig':
+        raise ValueError('Only the WiSig dependency recovery is registered')
+    run = WISIG_RETRY if retry else RUNS[dataset]
     target = releases/'20261122-phase1-lora-full-aligned-data-r01-release/data/target'
     if dataset == 'lora':
         external = [runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release', target, runs/LORA_PREVIOUS_PANEL]
@@ -206,10 +215,13 @@ def publish(repo, output, context, ssh_config, dataset):
 
         external = list(source_paths(project))
         external.extend([runs/REFERENCE, runs/PREDICTION_RETRIES['wisig'], *(runs/x for x, _ in WISIG_PANELS)])
+        if retry:
+            external.append(runs/RUNS[dataset])
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
               release_root=str(releases/f'{run}-release'), run_root=str(runs/run),
               native_target_root=str(target), external_releases=list(map(str, external)))
-    release(repo, output, rt, ssh_config)
+    extras = ('tools/r17_activation_factorization.py',) if dataset == 'wisig' else ()
+    release(repo, output, rt, ssh_config, archive_extras=extras)
 
 
 def frozen(root, dataset):
@@ -259,6 +271,7 @@ if __name__ == '__main__':
         truth.add_argument('--'+name, type=Path)
     for command in (pub, truth):
         command.add_argument('--dataset', choices=tuple(RUNS), required=True)
+    pub.add_argument('--retry', action='store_true')
     args = parser.parse_args()
     if args.action == 'publish':
         fields = vars(args).copy()
