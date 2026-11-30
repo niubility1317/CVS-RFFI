@@ -19,3 +19,32 @@ LoRa 使用原登记覆盖完整且在前一个开发接收机之后的 `rtl_3`�
 ## N607 执行
 
 独立运行 `20261201-phase1-shared-spectral-precision-s2026120127-r01`。预检确认 GPU 7／3 均超过 8,192 MiB 空闲，分别处理 LoRa 和 WiSig。每卡一个本运行 worker，FP32，TF32 关闭。真实源权重和原生 IQ 无目标访问检查后并行训练，双侧末步固定后并行预测。LoRa 沿用已验证等值的加速信道。配置、CWD、命令、运行根、代码提交和阶段产物见正式登记。预期产物为两个 `fit.json`、各自源位置与精度权重、两套盲预测、两份独立评分和 B1 耗时。
+
+## 独立同包结果
+
+真实源权重、原生长度与锚点初值检查均通过。两边固定完成 400 步，冻结了 LoRa 600 条和 WiSig 7,200 条物理记录的两景盲预测。独立 CPU 评分对 WiSig 取登记接收机的前 600 条，每侧每景均为 600 包。
+
+| 数据集与场景 | 直通 | R17 | 实增益 | DURA v1 或 LoRa R69 适配 | 方向谱精度 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LoRa rtl_3 clean | 532 | 535 | 530 | 532 | 530 |
+| LoRa rtl_3 低城区 | 261 | 178 | 356 | 264 | 354 |
+| WiSig 8-8 clean | 530 | 528 | 530 | 531 | 528 |
+| WiSig 8-8 低城区 | 306 | 443 | 285 | 455 | 444 |
+
+| 数据集与场景 | 配对对照 | 改对 | 改错 | 净变化 | 两半净变化 | 95% 配对区间（包） |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| LoRa 低城区 | 实增益 | 1 | 3 | −2 | −1、−1 | [−6，2] |
+| LoRa clean | 实增益 | 0 | 0 | 0 | 0、0 | [0，0] |
+| LoRa clean | R17 | 7 | 12 | −5 | −3、−2 | [−14，4] |
+| WiSig 低城区 | R17 | 1 | 0 | +1 | +1、0 | [0，3] |
+| WiSig 低城区 | DURA v1 | 48 | 59 | −11 | −2、−9 | [−32，9] |
+| WiSig clean | DURA v1 | 0 | 3 | −3 | −2、−1 | [−7，0] |
+
+两侧均未达到固定晋级线。本运行保留为负结果，完整正式矩阵未启动。WiSig 低城区相对 R17 的改动只新增一个正确包。相对 DURA v1 的净损失中，TX 14-7 分组少 10 个正确包（100 包），表明总差距并未均匀分散。该诊断仅针对这次固定接收机和物理样本。
+
+| 数据集 | 新增参数 | 训练秒数 | 训练峰值 CUDA 分配（字节） | 接受源 clean 伪标签 | 教师前向样本次 | RTX 3090 B1 中位／P95（ms） |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| LoRa | 1,802 | 80.59 | 988,884,992 | 1,425 / 1,536 | 4,674 | 154.80 / 173.41 |
+| WiSig | 1,802 | 72.82 | 158,251,008 | 3,951 / 4,096 | 14,594 | 114.49 / 130.80 |
+
+B1 每侧预热 8 次、测量 20 次，包含恢复和冻结默认头。保留预测、源冻结权重、各组评分及执行回读。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261201-phase1-shared-spectral-precision-s2026120127-r01/score/lora/scores.json) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261201-phase1-shared-spectral-precision-s2026120127-r01/score/wisig/scores.json) · [预测冻结记录](E:/type10-7/local_artifacts/20261201-phase1-shared-spectral-precision-s2026120127-r01/frozen/state.json) · [LoRa 冻结权重](E:/type10-7/local_artifacts/20261201-phase1-shared-spectral-precision-s2026120127-r01/source/lora/gain.pt) · [WiSig 冻结权重](E:/type10-7/local_artifacts/20261201-phase1-shared-spectral-precision-s2026120127-r01/source/wisig/gain.pt)
