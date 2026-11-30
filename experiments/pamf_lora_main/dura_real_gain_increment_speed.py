@@ -24,6 +24,7 @@ from experiments.pamf_lora_main.dura_real_gain_paired_run import GPU
 
 
 RUN = '20261130-phase1-first-increment-throughput-s2026115567-r01'
+CHANNEL_RUN = '20261130-phase1-lora-full-channel-throughput-s2026115579-r01'
 
 
 def gradient_timing(objective, modules):
@@ -162,7 +163,7 @@ def prediction_paths(rt, checkpoint, gain):
 
 
 @torch.no_grad()
-def prediction(rt, parent, checkpoint, gain):
+def prediction(rt, parent, checkpoint, gain, *, channel=False):
     dataset=rt['dataset']
     joint,source,decide = prediction_paths(rt,checkpoint,gain)
     if not np.array_equal(decide(source,False),decide(source,True)):
@@ -172,19 +173,31 @@ def prediction(rt, parent, checkpoint, gain):
                                      counts=frozen.CARRY_COUNTS,seeds=frozen.CARRY_SEEDS)
     batch=cue.PREDICT_BATCH[dataset]
     names=('', 'anchor_') if dataset=='lora' else ('','anchor_','trained_map1_','original_map1_')
-    elapsed,wall={},{}
+    elapsed,wall,view_seconds={},{},{}
+    earlier={}
     for role, faster in (('old',False),('new',True)):
         tick=perf_counter()
-        views = (screen.lora_observations(rt,panel,joint,batch_size=batch) if dataset=='lora' else
+        views = (screen.lora_observations(rt,panel,joint,batch_size=batch,fast=channel and faster) if dataset=='lora' else
                  ((view,(raw[i:i+batch] for i in range(0,len(raw),batch)))
                   for view,raw in screen.wisig_observations(rt,panel)))
-        elapsed[role]={}
+        elapsed[role],view_seconds[role]={},{}
         for view,batches in views:
             infer,labels=0.,[]
+            rendered=[]
+            view_start=perf_counter()
             for raw in batches:
                 start=perf_counter()
-                labels.append(decide(raw,faster))
+                labels.append(decide(raw,faster or channel))
                 infer+=perf_counter()-start
+                if channel:
+                    rendered.append(raw)
+            view_seconds[role][view]=perf_counter()-view_start
+            if channel:
+                rendered=np.concatenate(rendered)
+                if not faster:
+                    earlier[view]=rendered
+                elif not np.array_equal(earlier[view].view(np.uint8),rendered.view(np.uint8)):
+                    raise ValueError(f'{view}: compiled channel changed the archived receive IQ')
             data=np.concatenate(labels,axis=1)
             reference=np.stack([archived[prefix+view] for prefix in names])
             if not np.array_equal(data,reference):
@@ -193,7 +206,9 @@ def prediction(rt, parent, checkpoint, gain):
             print('ARCHIVED_SCREEN_DECISIONS_EXACT',dataset,role,view,data.size,infer,flush=True)
         wall[role]=perf_counter()-tick
     return dict(inference_seconds=elapsed,end_to_end_seconds=wall, views=list(screen.VIEWS),
-                identical_predictions=len(names)*panel['count']*len(screen.VIEWS),receiver=panel['receiver'])
+                identical_predictions=len(names)*panel['count']*len(screen.VIEWS),receiver=panel['receiver'],
+                identical_rendered_IQ=panel['count']*len(screen.VIEWS) if channel else None,
+                view_seconds=view_seconds)
 
 
 def benchmark(rt,dataset):
@@ -207,10 +222,11 @@ def benchmark(rt,dataset):
         raise ValueError('Expected the archived source-only first-increment checkpoint')
     gain=ConditionedRealGain().to(DEVICE)
     gain.load_state_dict(checkpoint['gain'],strict=True)
-    train=lora_training(rt,checkpoint,gain) if dataset=='lora' else wisig_training(rt,checkpoint,gain)
+    channel=rt['run_id']==CHANNEL_RUN
+    train=None if channel else (lora_training(rt,checkpoint,gain) if dataset=='lora' else wisig_training(rt,checkpoint,gain))
     retired_peak=torch.cuda.max_memory_allocated()
     torch.cuda.reset_peak_memory_stats()
-    test=prediction(rt,parent,checkpoint,gain.eval().requires_grad_(False))
+    test=prediction(rt,parent,checkpoint,gain.eval().requires_grad_(False),channel=channel)
     write(Path(rt['run_root'])/(dataset+'.json'),dict(dataset=dataset,checkpoint=frozen.CARRY_RUNS[dataset],
           training=train,prediction=test,target_fitting=False,target_truth_reads=0,
           train_peak_cuda_bytes=retired_peak,test_peak_cuda_bytes=torch.cuda.max_memory_allocated()))
@@ -219,22 +235,23 @@ def benchmark(rt,dataset):
 
 def dispatch(runtime):
     rt=read(runtime)
-    if rt['run_id']!=RUN:
+    if rt['run_id'] not in (RUN,CHANNEL_RUN):
         raise ValueError('Unexpected immutable first-increment speed run')
     root=Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
         free=dict(x.replace(' ','').split(',') for x in subprocess.check_output(
             ['nvidia-smi','--query-gpu=index,memory.free','--format=csv,noheader,nounits'],text=True).splitlines())
-        if any(int(free[str(gpu)])<8192 for gpu in GPU.values()):
+        devices={'lora':GPU['lora']} if rt['run_id']==CHANNEL_RUN else GPU
+        if any(int(free[str(gpu)])<8192 for gpu in devices.values()):
             raise RuntimeError('Insufficient free GPU memory for the registered benchmark')
         workers={}
-        for dataset,gpu in GPU.items():
+        for dataset,gpu in devices.items():
             env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
             with (root/(dataset+'.log')).open('x',encoding='utf8') as log:
                 workers[dataset]=subprocess.Popen([sys.executable,'-u','-m',__spec__.name,'bench',str(runtime),dataset],
                     env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
-        write(root/'state.json',dict(status='BENCH',pids={d:p.pid for d,p in workers.items()},gpus=GPU))
+        write(root/'state.json',dict(status='BENCH',pids={d:p.pid for d,p in workers.items()},gpus=devices))
         codes={d:p.wait() for d,p in workers.items()}
         if any(codes.values()):
             raise RuntimeError(f'Exact throughput benchmark failed: {codes}')
@@ -244,7 +261,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo,output,context,ssh_config):
+def publish(repo,output,context,ssh_config,lora_channel=False):
     from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
     from experiments.pamf_lora_main.publish import release, release_commit
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
@@ -255,10 +272,12 @@ def publish(repo,output,context,ssh_config):
     runs,releases=project/'runs',project/'releases'
     full=releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     external=[full,runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
-              releases/f'{TRAIN_RUN}-release',*source_paths(project)[1:],runs/screen.REFERENCE]
-    external.extend(runs/name for name in frozen.CARRY_RUNS.values())
-    rt.update(run_id=RUN,runner=__spec__.name,code_commit=release_commit(repo),
-              release_root=str(releases/f'{RUN}-release'),run_root=str(runs/RUN),
+              releases/f'{TRAIN_RUN}-release',runs/frozen.CARRY_RUNS['lora']]
+    if not lora_channel:
+        external.extend((*source_paths(project)[1:],runs/screen.REFERENCE,runs/frozen.CARRY_RUNS['wisig']))
+    name=CHANNEL_RUN if lora_channel else RUN
+    rt.update(run_id=name,runner=__spec__.name,code_commit=release_commit(repo),
+              release_root=str(releases/f'{name}-release'),run_root=str(runs/name),
               native_target_root=str(full/'data/target'),external_releases=list(map(str,external)))
     release(repo,output,rt,ssh_config,archive_extras=('tools/r17_activation_factorization.py',))
 
@@ -273,9 +292,10 @@ if __name__=='__main__':
     pub=sub.add_parser('publish')
     for name in ('repo','output','context','ssh-config'):
         pub.add_argument('--'+name,type=Path,required=True)
+    pub.add_argument('--lora-channel',action='store_true')
     args=parser.parse_args()
     if args.action=='publish':
-        publish(args.repo,args.output,args.context,args.ssh_config)
+        publish(args.repo,args.output,args.context,args.ssh_config,lora_channel=args.lora_channel)
     elif args.action=='dispatch':
         dispatch(args.runtime)
     else:

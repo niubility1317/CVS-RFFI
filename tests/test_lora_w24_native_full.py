@@ -9,7 +9,7 @@ def test_full_view_compensates_delay_without_transmitting_extra_capture_samples(
     import sys
     from types import ModuleType, SimpleNamespace
 
-    import experiments.pamf_lora_main.w24_native_full as native
+    import experiments.pamf_lora_main.w24_native_full_channel as renderer
 
     fake_package = ModuleType('leo_practical')
     fake_module = ModuleType('leo_practical.channel')
@@ -35,8 +35,8 @@ def test_full_view_compensates_delay_without_transmitting_extra_capture_samples(
     fake_module.ChannelStream = MockStream
     fake_module.normalize_input = lambda packet: (packet, 1)
     fake_module.stable_seed = lambda *args: 1
-    monkeypatch.setattr(native, 'channel', lambda scene: SimpleNamespace(fractional_delay_half_length=delay))
-    monkeypatch.setattr(native, 'hardware', lambda scene, session: None)
+    monkeypatch.setattr(renderer, 'channel', lambda scene: SimpleNamespace(fractional_delay_half_length=delay))
+    monkeypatch.setattr(renderer, 'hardware', lambda scene, session: None)
     output = native_full_view(source, 'practical_high', 'rx', 0, 'source')
     assert np.array_equal(output, source * 2)
 

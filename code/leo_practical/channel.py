@@ -376,7 +376,7 @@ class ChannelStream:
         self.eq_noise_history = None
 
     def process(self, x, *, preceding_context=None, return_traces=False, quality_snr_db=None,
-                return_operator=False):
+                return_operator=False, advance_ar1=None):
         cfg = self.cfg
         if cfg.processing_route != "full":
             raise ValueError("use ResidualChannel or batch API for the residual route")
@@ -419,14 +419,22 @@ class ChannelStream:
         refresh_probability = -math.expm1(-dt/cfg.state_mix_time_s)
         draws = self.rngs["states"].random((n, 2))
         innovations = self.rngs["shadow"].normal(size=n)
-        state = np.empty(n, dtype=np.int64)
-        shadow = np.empty(n)
         cumulative = np.cumsum(self.probs)
-        for k in range(n):
-            state[k], shadow[k] = self.state, self.z
-            if draws[k, 0] < refresh_probability:
-                self.state = min(2, int(np.searchsorted(cumulative, draws[k, 1])))
-            self.z = rho*self.z + innovation*innovations[k]
+        if advance_ar1 is None:
+            state = np.empty(n, dtype=np.int64)
+            shadow = np.empty(n)
+            for k in range(n):
+                state[k], shadow[k] = self.state, self.z
+                if draws[k, 0] < refresh_probability:
+                    self.state = min(2, int(np.searchsorted(cumulative, draws[k, 1])))
+                self.z = rho*self.z + innovation*innovations[k]
+        else:
+            refresh = np.flatnonzero(draws[:, 0] < refresh_probability)
+            states = np.minimum(2, np.searchsorted(cumulative, draws[refresh, 1]))
+            state = np.repeat(np.r_[self.state, states], np.diff(np.r_[0, refresh+1, n]))
+            if len(states):
+                self.state = int(states[-1])
+            shadow, self.z = advance_ar1(self.z, rho, innovation, innovations)
         mu = np.asarray(cfg.los_mean_db)[state]
         sigma = np.asarray(cfg.los_std_db)[state]
         los = 10**((mu+sigma*shadow)/20)
@@ -472,10 +480,15 @@ class ChannelStream:
         tracking_rho = math.exp(-dt/cfg.phase_tracking_correlation_time_s)
         tracking_scale = math.sqrt(-math.expm1(-2*dt/cfg.phase_tracking_correlation_time_s))
         tracking_innovations = self.rngs["tracking"].normal(size=n)
-        tracking_residual = np.empty(n)
-        for k in range(n):
-            tracking_residual[k] = residual_scale*math.radians(cfg.phase_tracking_residual_std_deg)*self.tracking_z
-            self.tracking_z = tracking_rho*self.tracking_z + tracking_scale*tracking_innovations[k]
+        tracking_amplitude = residual_scale*math.radians(cfg.phase_tracking_residual_std_deg)
+        if advance_ar1 is None:
+            tracking_residual = np.empty(n)
+            for k in range(n):
+                tracking_residual[k] = tracking_amplitude*self.tracking_z
+                self.tracking_z = tracking_rho*self.tracking_z + tracking_scale*tracking_innovations[k]
+        else:
+            tracking, self.tracking_z = advance_ar1(self.tracking_z, tracking_rho, tracking_scale, tracking_innovations)
+            tracking_residual = tracking_amplitude*tracking
         rotation = np.exp(1j*(2*np.pi*self.f_total*t + phase))
         signal = iq_imbalance(signal*rotation, self.receiver)
         noise = iq_imbalance(noise*rotation, self.receiver)

@@ -102,8 +102,19 @@ def store_view(output, view, batches, classify, *, auxiliary=()):
     print('CROSSFIT_VIEW_PREDICTED', view, len(output[view]), flush=True)
 
 
-def lora_observations(rt, panel, joint, *, batch_size=None):
-    from experiments.pamf_lora_main.w24_native_full import channel_job
+def _select_channel_code(code_root):
+    sys.path.insert(0, str(code_root))
+    from leo_practical import channel
+
+    if Path(channel.__file__).resolve().parent != code_root.resolve()/'leo_practical':
+        raise RuntimeError('LoRa fast renderer did not import the current channel')
+
+
+def lora_observations(rt, panel, joint, *, batch_size=None, fast=False):
+    if fast:
+        from experiments.pamf_lora_main.w24_native_full_channel import channel_job
+    else:
+        from experiments.pamf_lora_main.w24_native_full import channel_job
 
     target = Path(rt['native_target_root'])
     joint.target_contract(target)
@@ -111,9 +122,11 @@ def lora_observations(rt, panel, joint, *, batch_size=None):
     raw = joint.native(target, receiver, 2000)
     indices = np.asarray(panel['blind_order_indices'], dtype=np.int64)
     sys.path.insert(0, str(Path(rt['release_root']).resolve()))
-    with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
+    options = (dict(initializer=_select_channel_code, initargs=(Path(rt['release_root'])/'code',)) if fast else {})
+    render = partial(channel_job, fast=True) if fast else channel_job
+    with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn'), **options) as pool:
         for view in VIEWS:
-            make_view = None if view == 'clean' else partial(channel_job, view, receiver)
+            make_view = None if view == 'clean' else partial(render, view, receiver)
             if batch_size is None:
                 signals = raw[indices] if make_view is None else np.stack(list(pool.map(
                     make_view, ((int(i), raw[i]) for i in indices), chunksize=16)))
