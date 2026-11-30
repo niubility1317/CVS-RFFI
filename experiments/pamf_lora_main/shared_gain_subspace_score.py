@@ -127,6 +127,7 @@ def main():
     candidates.add_argument('--paired-regret', action='store_true')
     candidates.add_argument('--spectral-precision', action='store_true')
     candidates.add_argument('--crossfit-action', action='store_true')
+    candidates.add_argument('--first-prior-realgain', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -156,6 +157,9 @@ def main():
         panel = PANEL
     if args.crossfit_action:
         from experiments.pamf_lora_main.shared_crossfit_action import PANEL
+        panel = PANEL
+    if args.first_prior_realgain:
+        from experiments.pamf_lora_main.shared_first_prior_realgain import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig

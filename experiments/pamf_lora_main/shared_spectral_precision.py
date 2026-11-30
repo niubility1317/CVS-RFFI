@@ -119,16 +119,17 @@ def encode(received, prepare):
     return anchor, scale, rhs, regularization, axis, features, isotropic, action
 
 
-def source_views(packets, ids, dataset):
+def source_views(packets, ids, dataset, *, count=None, seed=SEED+1):
+    count = POOL[dataset] if count is None else count
     if dataset == 'wisig':
         clean, received, scenes, positions = learned.source_views(
-            packets, ids, dataset, count=POOL[dataset], simulation_seed=SEED+1)
+            packets, ids, dataset, count=count, simulation_seed=seed)
         return clean, received, scenes=='clean', positions
 
     from experiments.pamf_lora_main.w24_native_dura import source_pair
 
-    positions = np.random.default_rng(SEED+1).choice(ids, POOL[dataset], replace=False)
-    generator = torch.Generator(device=DEVICE).manual_seed(SEED+1)
+    positions = np.random.default_rng(seed).choice(ids, count, replace=False)
+    generator = torch.Generator(device=DEVICE).manual_seed(seed)
     clean = np.empty((len(positions), NATIVE_LENGTH[dataset]), dtype=np.complex64)
     received = np.empty_like(clean)
     for start in range(0, len(positions), 32):
