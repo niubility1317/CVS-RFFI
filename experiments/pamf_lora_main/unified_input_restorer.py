@@ -44,7 +44,7 @@ class UnifiedInputRestorer(nn.Module):
             nn.init.zeros_(head.weight)
             nn.init.zeros_(head.bias)
 
-    def forward(self, received, *, return_branches=False):
+    def estimate_action(self, received):
         if (received.ndim != 2 or received.shape[0] == 0
                 or received.shape[-1] not in (256, 8192) or not received.is_complex()):
             raise ValueError('Expected a nonempty batch of complex 256- or 8192-sample packets')
@@ -52,6 +52,14 @@ class UnifiedInputRestorer(nn.Module):
         observed = received / scale
         original = pair(observed)
         action, variance = self.estimator(original, original)
+        return observed, original, scale, action, variance
+
+    def predict_observation(self, received, reference):
+        _, _, scale, action, _ = self.estimate_action(received)
+        return action(reference / scale) * scale
+
+    def forward(self, received, *, return_branches=False, measurement_reference=None):
+        observed, original, scale, action, variance = self.estimate_action(received)
         logvar = variance.log().clamp(-16, 4) / 8
         local_var = logvar[:, None, None].expand(-1, 1, observed.shape[-1])
 
@@ -82,6 +90,8 @@ class UnifiedInputRestorer(nn.Module):
         gate_features = torch.cat((logvar[:, None], edit_power.log1p(), residual_power.log1p()), dim=1)
         weight = self.physical_weight(gate_features).tanh()
         fused = received + scale * (amplitude_edit + weight * bounded_edit)
+        if measurement_reference is not None:
+            return fused, received + scale * amplitude_edit, physical * scale, action(measurement_reference / scale) * scale
         if return_branches:
             return fused, received + scale * amplitude_edit, physical * scale
         return fused

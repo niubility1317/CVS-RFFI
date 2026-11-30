@@ -25,7 +25,7 @@ from experiments.pamf_lora_main.unified_packet_selector import (
 
 MODULE = 'experiments.pamf_lora_main.unified_packet_selector_screen'
 RUN = '20261130-phase1-unified-input-segmented-selector-source-s2026113177-r01'
-BACKBONE = prior.RUN
+BACKBONE = '20261130-phase1-unified-input-projected-map-source-s2026113151-r01'
 BACKBONE_COMMIT = '8ca59f1489a4de191945a9328f2e2eee4c5cdb1b'
 REFERENCE = '20261130-phase1-unified-input-selector-source-s2026113162-r01'
 REFERENCE_COMMIT = '290c8bae554b7451bf531e005d21054237738786'

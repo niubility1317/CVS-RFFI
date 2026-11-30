@@ -76,3 +76,18 @@ def test_map_projection_limits_the_state_before_the_next_stage(monkeypatch):
     torch.testing.assert_close(observed_states[1], torch.full_like(observed_states[1], PHYSICAL_BOUND))
     rms = (physical - raw).abs().square().mean(-1).sqrt()
     assert torch.all(rms <= (PHYSICAL_BOUND + 1.e-6) * raw.abs().square().mean(-1).sqrt())
+
+
+def test_measurement_reference_does_not_change_the_iq_only_path():
+    torch.manual_seed(61)
+    model = UnifiedInputRestorer(project_map_steps=True)
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    observed = 1.3 * clean.roll(1, dims=-1)
+    output = model(observed, return_branches=True)
+    fitted = model(observed, measurement_reference=clean)
+    for plain, paired in zip(output, fitted[:3], strict=True):
+        torch.testing.assert_close(plain, paired, atol=0, rtol=0)
+    torch.testing.assert_close(fitted[3], model.predict_observation(observed, clean))
+    (fitted[3] - observed).abs().square().mean().backward()
+    gradient = model.estimator.global_head.weight.grad
+    assert torch.isfinite(gradient).all() and gradient.abs().amax() > 0

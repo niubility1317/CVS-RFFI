@@ -1,6 +1,8 @@
 import numpy as np
 
-from experiments.pamf_lora_main.unified_input_restorer_screen import SEED, acceptance, fresh_screen, partition, probe
+from experiments.pamf_lora_main.unified_input_restorer_screen import (
+    SEED, acceptance, fresh_screen, measurement_screen_ids, partition, probe,
+)
 
 
 def test_source_partitions_are_disjoint_and_skip_the_previous_research_panel():
@@ -22,3 +24,18 @@ def test_source_acceptance_requires_low_urban_gain_high_preservation_and_clean_p
     assert not acceptance({**passing, 'practical_low_urban': case(4, 2)})
     assert not acceptance({**passing, 'practical_high': case(lost=1)})
     assert not acceptance({**passing, 'clean': case(lost=2)})
+
+
+def test_measurement_panel_avoids_both_selector_runs():
+    ids = np.arange(3000)
+    fit, first = partition(ids)
+    diag = np.random.default_rng(probe.SAMPLE_SEED).choice(ids, probe.COUNT, replace=False)
+    second = fresh_screen(ids, fit, first)
+    third = fresh_screen(ids, fit, first, second, seed=SEED + 5)
+    prior = np.concatenate((diag, fit, first, second, third))
+    unused = ids[~np.isin(ids, prior)]
+    gate1 = np.random.default_rng(2026113163).choice(unused, 384, replace=False)
+    gate2 = np.random.default_rng(2026113178).choice(unused[~np.isin(unused, gate1)], 896, replace=False)
+    new = measurement_screen_ids(ids, fit, first)
+    combined = np.concatenate((prior, gate1, gate2, new))
+    assert len(set(combined)) == len(combined)

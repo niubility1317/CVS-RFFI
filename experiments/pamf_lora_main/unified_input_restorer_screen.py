@@ -22,12 +22,13 @@ from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestor
 
 
 MODULE = 'experiments.pamf_lora_main.unified_input_restorer_screen'
-RUN = '20261130-phase1-unified-input-projected-map-source-s2026113151-r01'
-BASELINE = '20261130-phase1-unified-input-physical-identity-source-s2026113151-r01'
-BASELINE_COMMIT = '149f0adb0c3fb72c406bf2af090870cfd732f2b5'
+RUN = '20261130-phase1-unified-input-measurement-source-s2026113151-r01'
+BASELINE = '20261130-phase1-unified-input-projected-map-source-s2026113151-r01'
+BASELINE_COMMIT = '8ca59f1489a4de191945a9328f2e2eee4c5cdb1b'
 SEED, STEPS, FIT_COUNT, SCREEN_COUNT = 2026113151, 400, 256, 128
 GPUS = {'lora': 3, 'wisig': 5}
 PHYSICAL_KL = (.5, .25)
+MEASUREMENT_WEIGHT = (.5, .25)
 
 
 def prior_diagnostic_ids(ids):
@@ -45,6 +46,17 @@ def fresh_screen(ids, fit, previous_screen, *additional, seed=SEED + 4):
     excluded = np.concatenate((prior_diagnostic_ids(ids), fit, previous_screen, *additional))
     unused = ids[~np.isin(ids, excluded)]
     return np.random.default_rng(seed).choice(unused, SCREEN_COUNT, replace=False)
+
+
+def measurement_screen_ids(ids, fit, first):
+    second = fresh_screen(ids, fit, first)
+    third = fresh_screen(ids, fit, first, second, seed=SEED + 5)
+    earlier = np.concatenate((prior_diagnostic_ids(ids), fit, first, second, third))
+    remaining = ids[~np.isin(ids, earlier)]
+    first_selector = np.random.default_rng(2026113163).choice(remaining, 384, replace=False)
+    remaining = remaining[~np.isin(remaining, first_selector)]
+    second_selector = np.random.default_rng(2026113178).choice(remaining, 896, replace=False)
+    return fresh_screen(ids, fit, first, second, third, first_selector, second_selector, seed=SEED + 6)
 
 
 def packet_arrays(source, ids, dataset):
@@ -78,14 +90,14 @@ def load_screen_reference(project, dataset, device):
     required = dict(status='SOURCE_FROZEN', dataset=dataset, code_commit=BASELINE_COMMIT, seed=SEED,
                     steps=STEPS, batch=training.BATCH[dataset], fit_source_u=FIT_COUNT,
                     architecture=UnifiedInputRestorer.__name__, soft_clean_teacher=True, F_trained=False,
-                    bounded_physical_teacher_weights=list(PHYSICAL_KL),
+                    bounded_physical_teacher_weights=list(PHYSICAL_KL), project_map_steps=True,
                     source_tx_reads=0, source_v_reads=0, target_reads=0)
     if any(proof.get(key) != expected for key, expected in required.items()):
         raise ValueError('Expected the matched frozen source-only reference')
     checkpoint = torch.load(root / 'model.pt', map_location=device, weights_only=True)
     if checkpoint['proof'] != proof:
         raise ValueError('Reference checkpoint and source proof disagree')
-    model = UnifiedInputRestorer().to(device).eval().requires_grad_(False)
+    model = UnifiedInputRestorer(project_map_steps=True).to(device).eval().requires_grad_(False)
     model.load_state_dict(checkpoint['model'], strict=True)
     return model
 
@@ -97,6 +109,23 @@ def with_bounded_physical(model, values, *, return_branches):
     return fused, amplitude, bounded_physical_output(values, physical)
 
 
+def measurement_fit(predicted, observed):
+    power = observed.abs().square().mean(-1).clamp_min(1.e-8)
+    return (predicted - observed).abs().square().mean(-1) / power
+
+
+@torch.no_grad()
+def measurement_screen(models, clean, observed, batch):
+    stats = {}
+    for name, model in models.items():
+        errors = torch.cat([measurement_fit(model.predict_observation(values, ref), values)
+                            for ref, values in zip(clean.split(batch), observed.split(batch), strict=True)])
+        if not bool(errors.isfinite().all()):
+            raise FloatingPointError('Nonfinite held-out source measurement fit')
+        stats[name] = float(torch.quantile(errors, .5))
+    return stats
+
+
 def worker(runtime, dataset):
     rt = read(runtime)
     if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[dataset]):
@@ -105,8 +134,7 @@ def worker(runtime, dataset):
     source, ids = training.source.source_data(rt, dataset)
     ids = np.asarray(ids)
     fit_ids, previous_screen = partition(ids)
-    physical_screen = fresh_screen(ids, fit_ids, previous_screen)
-    screen_ids = fresh_screen(ids, fit_ids, previous_screen, physical_screen, seed=SEED + 5)
+    screen_ids = measurement_screen_ids(ids, fit_ids, previous_screen)
     teacher = source_teacher(rt, dataset)
     train_packets = packet_arrays(source, fit_ids, dataset)
     clean, observed = fit_pool(train_packets, fit_ids, dataset)
@@ -126,8 +154,8 @@ def worker(runtime, dataset):
         ref, values, target = clean[ix], observed[ix], clean_logits[ix]
         power = ref.abs().square().mean(-1).clamp_min(1.e-8)
         optimizer.zero_grad(set_to_none=True)
-        output, _, physics = model(values, return_branches=True)
-        preserved, _, clean_physics = model(ref, return_branches=True)
+        output, _, physics, predicted_measurement = model(values, measurement_reference=ref)
+        preserved, _, clean_physics, predicted_clean = model(ref, measurement_reference=ref)
         physical_output = bounded_physical_output(values, physics)
         physical_clean = bounded_physical_output(ref, clean_physics)
         logits = teacher(torch.cat((output, preserved, physical_output, physical_clean))).split(batch)
@@ -135,18 +163,22 @@ def worker(runtime, dataset):
         fit = teacher_kl(target, output_logits) + .5 * teacher_kl(target, preserved_logits)
         physical_fit = (PHYSICAL_KL[0] * teacher_kl(target, physical_logits)
                         + PHYSICAL_KL[1] * teacher_kl(target, physical_clean_logits))
-        loss = (fit + physical_fit + .1 * training.squared_error(output, ref, power)
+        measurement_loss = (MEASUREMENT_WEIGHT[0] * measurement_fit(predicted_measurement, values).mean()
+                            + MEASUREMENT_WEIGHT[1] * measurement_fit(predicted_clean, ref).mean())
+        loss = (fit + physical_fit + measurement_loss + .1 * training.squared_error(output, ref, power)
                 + 1.5 * training.squared_error(preserved, ref, power)
                 + .05 * training.squared_error(physics, ref, power))
         if not bool(loss.isfinite()):
             raise FloatingPointError('Source-only loss is nonfinite')
         loss.backward()
-        norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
         if step == 1:
             gain_grad = model.spectral_gain[-1].weight.grad
             physical_grad = model.prior.out.weight.grad
-            if not (bool(norm > 0) and bool(gain_grad.abs().amax() > 0) and bool(physical_grad.abs().amax() > 0)):
-                raise FloatingPointError('Both recovery routes require an actual source gradient')
+            action_grad = model.estimator.global_head.weight.grad
+            if not all(gradient is not None and bool(gradient.abs().amax() > 0)
+                       for gradient in (gain_grad, physical_grad, action_grad)):
+                raise FloatingPointError('Both recovery routes and the action estimator require a source gradient')
             print('UNIFIED_INPUT_REAL_SOURCE_SMOKE', dataset, 'PASS', flush=True)
         optimizer.step()
         schedule.step()
@@ -159,7 +191,7 @@ def worker(runtime, dataset):
                  code_commit=rt['code_commit'], seed=SEED, steps=STEPS, batch=batch,
                  fit_source_u=FIT_COUNT, disjoint_screen_source_u=SCREEN_COUNT,
                  bounded_physical_teacher_weights=list(PHYSICAL_KL),
-                 project_map_steps=True,
+                 project_map_steps=True, measurement_fit_weights=list(MEASUREMENT_WEIGHT),
                  soft_clean_teacher=True, F_trained=False, source_tx_reads=0, source_v_reads=0, target_reads=0,
                  parameters=sum(p.numel() for p in model.parameters()), peak_cuda_bytes=torch.cuda.max_memory_allocated(),
                  setup_seconds=started - job_started, training_seconds=time.monotonic() - started)
@@ -173,20 +205,23 @@ def worker(runtime, dataset):
     screen_clean = unit_iq(screen_packets)
     project = Path(rt['project'])
     reference = load_screen_reference(project, dataset, clean.device)
+    paired_models = {'input_anchored': model, 'reference': reference}
     model_dict = {
         'input_anchored': partial(with_bounded_physical, model),
         'reference': partial(with_bounded_physical, reference),
     }
     with torch.no_grad():
         views = {'clean': probe.measure(model_dict, teacher, screen_clean, screen_clean, batch)}
+        measurement = {'clean': measurement_screen(paired_models, screen_clean, screen_clean, batch)}
         for view in probe.PRACTICAL:
             screen_input = as_complex(probe.practical_observations(screen_packets, screen_ids, dataset, view))
             views[view] = probe.measure(model_dict, teacher, screen_clean, screen_input, batch)
+            measurement[view] = measurement_screen(paired_models, screen_clean, screen_input, batch)
     result = dict(status='SOURCE_SCREENED', dataset=dataset, packets=SCREEN_COUNT, source_role='U_s',
                   training_commit=rt['code_commit'], source_tx_reads=0, source_v_reads=0, target_reads=0,
                   observable='agreement with the same clean frozen default head',
                   reference_run_id=BASELINE, reference_commit=BASELINE_COMMIT, physical_diagnostic='bounded',
-                  project_map_steps=True,
+                  project_map_steps=True, measurement_nmse=measurement,
                   passes=acceptance(views), screen_seconds=time.monotonic() - screen_started, views=views)
     training.write_atomic(root / 'screen.json', result)
     print('UNIFIED_INPUT_SOURCE_SCREENED', dataset, result['passes'], flush=True)
