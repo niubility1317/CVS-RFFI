@@ -216,3 +216,7 @@ LoRa Full 与 WiSig Main 的同构正式权重均完成七景和独立评分。L
 ## 物理参照的修正幅度和相位
 
 用同契约的 LoRa 原生实增益与目标前已固定的 WiSig R17，在两侧各 192 个新源 U 物理包做匹配拆分。Low urban 完整输出分别相对直通净增 28／55 包。相同方向按 3% RMS 限幅后只净增 8／2 包，WiSig 的 30% 限幅净减 11 包。LoRa、WiSig 的完整修正中位 RMS 约为实收的 44%／141%。进一步验证共用的整体时间和复相位校正、显著残差修正和保护读出，再决定共有物理骨架。[诊断报告](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-expert-mechanism-source-s2026120141-r01/report.md)
+
+## 共用同步与剩余波形校正的源参照
+
+两侧各 2,560 个固定合法源 U 包已缓存完整物理参照和统一的时间／相位因子。Low urban 的 LoRa 仅同步为 0 包，完整原生实增益为 +71 包，中位时延为 0。WiSig 仅同步 +46 包，完整源选 R17 +126 包，中位时延为 +24 点。拟建立同一网络，先根据实收 IQ 估计同步动作，再恢复仍存在的波形失真，两个数据集共享训练规则并分别拟合权重。缓存回读等于写出，新进程复算分数逐值一致。[物理参照缓存及同步分解](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-physical-source-cache-s2026120141-r01/report.md)
