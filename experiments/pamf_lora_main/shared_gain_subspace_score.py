@@ -24,7 +24,8 @@ def frozen_pair(root, panel=prediction.PANEL):
     if any(state.get(k) != v for k, v in expected.items()):
         raise ValueError('Both blind matrices must freeze before independent scoring')
     result = {}
-    for dataset, (count, _, batch) in prediction.ROWS.items():
+    for dataset in prediction.ROWS:
+        count, _, batch = prediction.row_shape(dataset, panel)
         folder = root/dataset
         mark = read(folder/'frozen.json')
         expected = dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count, batch=batch,
@@ -41,7 +42,7 @@ def frozen_pair(root, panel=prediction.PANEL):
         if dataset == 'lora' and not np.array_equal(ids, np.arange(panel.lora_start, panel.lora_start+count)):
             raise ValueError('Unregistered LoRa physical positions')
         for values in views.values():
-            prediction.validate_predictions(values, dataset)
+            prediction.validate_predictions(values, dataset, panel)
         result[dataset] = ids, views, mark
     return result
 
@@ -71,7 +72,7 @@ def summarize(dataset, receiver, matrices, label, day, panel=prediction.PANEL):
     urban = views['practical_low_urban']['pairs']
     clean = views['clean']['pairs']
     gates = {model: min(urban[model]['half_nets']) >= HALF_MARGIN and clean[model]['net'] >= -CLEAN_ALLOWANCE
-             for model in modes[:-1]}
+             for model in modes[:4]}
     return dict(status='ANALYZED', run_id=panel.run_id, truth_last=True, dataset=dataset, receiver=receiver,
                 count=count, views=views, promotion=dict(controls=gates, passed=all(gates.values()),
                 half_margin=HALF_MARGIN, clean_allowance=CLEAN_ALLOWANCE), bootstrap_draws=len(draws),
@@ -92,7 +93,7 @@ def score_lora(ids, matrices, dataset_root, panel=prediction.PANEL):
 def score_wisig(ids, matrices, project, panel=prediction.PANEL):
     config = project/'runs'/prediction.WISIG_F/'configs'/f'score__{prediction.WISIG_ROW}.json'
     truth = read(Path(read(config)['tests']['cross_rx']['truth']))
-    receiver = prediction.WISIG_RX
+    receiver = panel.wisig_rx
     selected = [i for i, key in enumerate(ids) if str(truth[str(key)]['receiver']) == receiver]
     if len(selected) < prediction.COUNT:
         raise ValueError('Preregistered blind WiSig pool has insufficient receiver coverage')
@@ -106,16 +107,18 @@ def score_wisig(ids, matrices, project, panel=prediction.PANEL):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dataset', choices=tuple(prediction.ROWS))
-    parser.add_argument('--learned', action='store_true')
+    candidates = parser.add_mutually_exclusive_group()
+    candidates.add_argument('--learned', action='store_true')
+    candidates.add_argument('--phase-preserving', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists() or os.environ.get('CUDA_VISIBLE_DEVICES') not in ('', '-1'):
         parser.error('Expected independent CPU scoring and an unused output root')
     panel = prediction.PANEL
-    if args.learned:
-        from experiments.pamf_lora_main.shared_learned_physical_gain import PANEL
-        panel = PANEL
+    if args.learned or args.phase_preserving:
+        from experiments.pamf_lora_main import shared_learned_physical_gain as learned
+        panel = learned.PHASE_PANEL if args.phase_preserving else learned.PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
     result = score(ids, matrices, args.reference, panel)

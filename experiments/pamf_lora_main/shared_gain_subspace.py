@@ -53,7 +53,11 @@ class ScreenPanel:
     seed: int
     lora_rx: str
     lora_start: int
-    exclude_wisig_run: str | None = None
+    exclude_wisig_runs: tuple[str, ...] = ()
+    held_wisig_panels: tuple[str, ...] = ()
+    wisig_rx: str = WISIG_RX
+    wisig_blind: int = WISIG_BLIND
+    comparisons: tuple[str, ...] = ()
 
 
 PANEL = ScreenPanel(RUN, 'subspace_gain', SEED, LORA_RX, LORA_START)
@@ -61,7 +65,12 @@ PANEL = ScreenPanel(RUN, 'subspace_gain', SEED, LORA_RX, LORA_START)
 
 def modes(dataset, panel=PANEL):
     dura = 'lora_r69_adapt' if dataset == 'lora' else 'dura_v1'
-    return ('direct', 'r17', 'real_gain', dura, panel.method)
+    return ('direct', 'r17', 'real_gain', dura, *panel.comparisons, panel.method)
+
+
+def row_shape(dataset, panel=PANEL):
+    _, classes, batch = ROWS[dataset]
+    return COUNT if dataset == 'lora' else panel.wisig_blind, classes, batch
 
 
 def gain_delta(observed, anchor, alternative, action, variance):
@@ -166,11 +175,11 @@ def load_restorer(project, dataset):
     return restore
 
 
-def select_wisig(all_ids, excluded, seed=SEED):
+def select_wisig(all_ids, excluded, seed=SEED, count=WISIG_BLIND):
     allowed = np.flatnonzero(~np.isin(all_ids, list(excluded)))
     # Exclude the earlier 1,024-position timing check as well as development IDs.
     allowed = allowed[allowed >= 1024]
-    return np.random.default_rng(seed).choice(allowed, WISIG_BLIND, replace=False)
+    return np.random.default_rng(seed).choice(allowed, count, replace=False)
 
 
 def observations(project, dataset, panel=PANEL):
@@ -205,14 +214,19 @@ def observations(project, dataset, panel=PANEL):
         raise ValueError('WiSig observation and control orders differ')
     exposure = read(project/'local_artifacts'/EXPOSURE)
     excluded = set(exposure['wisig_cross_rx_ids'])
-    if panel.exclude_wisig_run is not None:
-        old = runs/panel.exclude_wisig_run
+    for run_id in panel.exclude_wisig_runs:
+        old = runs/run_id
         marker = read(old/'state.json')
         if marker.get('status') != COMPLETE or marker.get('target_truth_read') is not False:
             raise ValueError('Expected the fixed earlier pilot ID list')
         with np.load(old/'wisig'/'predictions.npz', allow_pickle=False) as prior:
             excluded.update(prior['ids'].tolist())
-    selection = select_wisig(ids, excluded, panel.seed)
+    for run_id in panel.held_wisig_panels:
+        receiver_panel = read(runs/run_id/'panel.json')
+        if receiver_panel['receiver'] != panel.wisig_rx or len(receiver_panel['physical_ids']) != receiver_panel['count']:
+            raise ValueError('Expected a registered receiver-only panel for ID exclusion')
+        excluded.update(receiver_panel['physical_ids'])
+    selection = select_wisig(ids, excluded, panel.seed, panel.wisig_blind)
     rows = selection if offsets is None else offsets[selection]
 
     def observe(view):
@@ -225,9 +239,9 @@ def observations(project, dataset, panel=PANEL):
     return ids[selection], selection, folder, observe
 
 
-def validate_predictions(values, dataset):
-    count, classes, _ = ROWS[dataset]
-    if (values.shape != (len(modes(dataset)), count) or values.dtype != np.int16 or
+def validate_predictions(values, dataset, panel=PANEL):
+    count, classes, _ = row_shape(dataset, panel)
+    if (values.shape != (len(modes(dataset, panel)), count) or values.dtype != np.int16 or
             values.min() < 0 or values.max() >= classes):
         raise ValueError('Invalid class predictions or control coverage')
 
@@ -248,18 +262,23 @@ def worker(runtime, dataset):
 @torch.no_grad()
 def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0):
     project, root = Path(rt['project']), Path(rt['run_root'])
-    count, classes, batch = ROWS[dataset]
+    count, classes, batch = row_shape(dataset, panel)
+    output_count = 1+len(panel.comparisons)
 
     def decide(readout):
         received = as_complex(readout)
         final = restore(received)
-        logits = torch.stack((teacher(received), teacher(final)))
-        if logits.shape != (2, len(received), classes) or not (torch.isfinite(final).all() & torch.isfinite(logits).all()):
+        outputs = (final,) if isinstance(final, torch.Tensor) else final
+        if len(outputs) != output_count or any(w.shape != received.shape or not w.is_complex() for w in outputs):
+            raise ValueError('Expected a native waveform for every declared readout')
+        logits = torch.stack([teacher(observed) for observed in (received, *outputs)])
+        if (logits.shape != (1+output_count, len(received), classes) or
+                not (torch.isfinite(torch.stack(outputs)).all() & torch.isfinite(logits).all())):
             raise ValueError('Expected finite native waveform and frozen default-head output')
         return np.asarray(logits.argmax(-1).cpu().tolist(), dtype=np.int16)
 
     smoke = decide(source_smoke)
-    if smoke.shape != (2, 2):
+    if smoke.shape != (1+output_count, 2):
         raise ValueError('Real-checkpoint source-only smoke did not close')
     print('SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
 
@@ -270,14 +289,16 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
         if len(inputs) != count:
             raise ValueError('Incomplete observed packet coverage')
         started = perf_counter()
-        raw, candidate = np.concatenate([decide(inputs[i:i+batch]) for i in range(0, count, batch)], axis=1)
+        predictions = np.concatenate([decide(inputs[i:i+batch]) for i in range(0, count, batch)], axis=1)
         costs[view] = (perf_counter()-started)/count
         frozen = np.load(control_folder/(view+'.npy'), allow_pickle=False)[:, selection]
-        validate_predictions(frozen, dataset)
+        if frozen.shape != (5, count) or frozen.dtype != np.int16 or frozen.min() < 0 or frozen.max() >= classes:
+            raise ValueError('Invalid frozen same-packet controls')
+        raw = predictions[0]
         if not np.array_equal(raw, frozen[0]):
             raise ValueError(f'{dataset}/{view}: raw default head differed on {int((raw != frozen[0]).sum())} packets')
-        arrays[view] = np.concatenate((frozen[:4], candidate[None]), axis=0)
-        validate_predictions(arrays[view], dataset)
+        arrays[view] = np.concatenate((frozen[:4], predictions[1:]), axis=0)
+        validate_predictions(arrays[view], dataset, panel)
         print('SUBSPACE_SCREEN_PREDICTED', dataset, view, count, flush=True)
 
     out = root/dataset

@@ -26,8 +26,17 @@ from experiments.pamf_restoration.data import SCENES
 
 SEED = 2026113083
 RUN = f'20261130-phase1-shared-learned-physical-gain-s{SEED}-r02'
+PHASE_RUN = f'20261130-phase1-shared-phase-preserving-gain-s{SEED}-r01'
 MODULE = 'experiments.pamf_lora_main.shared_learned_physical_gain'
-PANEL = base.ScreenPanel(RUN, 'learned_physical_gain', SEED, 'b200_mini_2', 1000, base.RUN)
+PANEL = base.ScreenPanel(RUN, 'learned_physical_gain', SEED, 'b200_mini_2', 1000, (base.RUN,))
+PHASE_PANEL = base.ScreenPanel(
+    PHASE_RUN, 'phase_preserving_gain', 2026113091, 'b210_2', 1000,
+    exclude_wisig_runs=(base.RUN, RUN),
+    held_wisig_panels=('20261130-phase1-wisig-dual-view-real-gain-s2026115479-r01',
+                       '20261130-phase1-wisig-matched-map-diagnosis-s2026115503-r01',
+                       '20261130-phase1-wisig-first-stage-gain-s2026115529-r01',
+                       '20261130-phase1-wisig-first-increment-s2026115553-r01'),
+    wisig_rx='14-7', wisig_blind=7200, comparisons=('learned_physical_gain',))
 POOL = {'lora': 2400, 'wisig': 3600}
 BATCH = {'lora': 12, 'wisig': 48}
 STEPS = 700
@@ -82,9 +91,30 @@ class BandGain(nn.Module):
     def forward(self, anchor, axes, features):
         gain = MAX_GAIN*self.gain(features).tanh()
         spectrum = (axes*gain[:, :, None, :, None]).sum(1).flatten(-2)
-        edit = torch.fft.ifft(spectrum, norm='ortho').flatten(-2)
-        apply = (base.MAX_RELATIVE_CHANGE*packet_scale(anchor)/packet_scale(edit)).clamp_max(1)
-        return anchor + apply*edit
+        return apply_spectral_edit(anchor, spectrum)
+
+
+def apply_spectral_edit(anchor, spectrum):
+    edit = torch.fft.ifft(spectrum, norm='ortho').flatten(-2)
+    apply = (base.MAX_RELATIVE_CHANGE*packet_scale(anchor)/packet_scale(edit)).clamp_max(1)
+    return anchor + apply*edit
+
+
+class PhasePreservingBandGain(BandGain):
+    """Apply the learned update as a bounded positive multiplier of the anchor spectrum."""
+
+    def forward(self, anchor, axes, features):
+        width = axes.shape[-2]*axes.shape[-1]
+        original = torch.fft.fft(anchor.unflatten(-1, (-1, width)), norm='ortho')
+        gain = MAX_GAIN*self.gain(features).tanh()
+        proposed = (axes*gain[:, :, None, :, None]).sum(1).flatten(-2)
+        ratio = (proposed*original.conj()).real/original.abs().square().clamp_min(1e-10)
+        edit = original*ratio.clamp(-MAX_GAIN, MAX_GAIN)
+        return apply_spectral_edit(anchor, edit)
+
+
+MODELS = {RUN: BandGain, PHASE_RUN: PhasePreservingBandGain}
+PANELS = {RUN: PANEL, PHASE_RUN: PHASE_PANEL}
 
 
 def source_scene(i):
@@ -152,8 +182,8 @@ def objective(model, reader, anchor, axes, features, clean, label, accepted, anc
             +.2*waveform.mean()+4*masked_mean(edit_energy, clean_view)+.1*edit_energy.mean())
 
 
-def fixed_proof(dataset):
-    return dict(status='SOURCE_FROZEN', run_id=RUN, dataset=dataset, architecture='BandGain', seed=SEED,
+def fixed_proof(dataset, run_id=RUN):
+    return dict(status='SOURCE_FROZEN', run_id=run_id, dataset=dataset, architecture=MODELS[run_id].__name__, seed=SEED,
                 steps=STEPS, pool=POOL[dataset], batch=BATCH[dataset], target_reads=0, V_reads=0, TX_reads=0,
                 initialization='zero final real gain; exact frozen lawful anchor', source='U_s',
                 teacher='W24 E104 default head' if dataset == 'lora' else 'Tri-SIG-TIME SSL F0 default head',
@@ -162,11 +192,12 @@ def fixed_proof(dataset):
 
 def fit(rt, dataset):
     project, root = Path(rt['project']), Path(rt['run_root'])
+    run_id = rt['run_id']
     torch.manual_seed(SEED)
     source_iq, source_ids = source.source_data(rt, dataset)
     reader = source_teacher(rt, dataset)
     prepare = base.load_physics(project, dataset)
-    model = BandGain().to(DEVICE)
+    model = MODELS[run_id]().to(DEVICE)
     start = monotonic()
     smoke = as_complex(source_iq[np.asarray(source_ids[:2])])
     anchor, axes, features = encode(smoke, prepare)
@@ -211,7 +242,7 @@ def fit(rt, dataset):
             print('LEARNED_GAIN_TRAIN', dataset, step, float(loss.detach()), flush=True)
     torch.cuda.synchronize()
     _, _, _, _, _, eligible, baseline_margin, _ = replay
-    proof = dict(fixed_proof(dataset), params=sum(p.numel() for p in model.parameters()),
+    proof = dict(fixed_proof(dataset, run_id), params=sum(p.numel() for p in model.parameters()),
                  simulation='independent Full post-sync/noeq source practical simulation', source_scenes={
                      k: int((scenes == k).sum()) for k in ('clean', *SCENES)},
                  pseudo_accepted=int(eligible.sum()), source_repair_eligible=int((eligible & (baseline_margin <= 0)).sum()),
@@ -226,30 +257,43 @@ def fit(rt, dataset):
         np.save(file, indices, allow_pickle=False)
 
 
-def predict(rt, dataset):
-    project, root = Path(rt['project']), Path(rt['run_root'])
+def load_trained(root, run_id, dataset):
     proofs = {key: read(root/'source'/key/'fit.json') for key in base.ROWS}
-    if any(any(proofs[key].get(k) != v for k, v in fixed_proof(key).items()) for key in base.ROWS):
+    if any(any(proofs[key].get(k) != v for k, v in fixed_proof(key, run_id).items()) for key in base.ROWS):
         raise ValueError('Both fixed source checkpoints are required before prediction')
     proof = proofs[dataset]
     payload = torch.load(root/'source'/dataset/'gain.pt', map_location=DEVICE, weights_only=True)
     if payload['proof'] != proof:
         raise ValueError('Wrong source gain checkpoint')
-    model = BandGain().to(DEVICE).eval().requires_grad_(False)
+    model = MODELS[run_id]().to(DEVICE).eval().requires_grad_(False)
     model.load_state_dict(payload['weights'], strict=True)
+    return model, proof
+
+
+def predict(rt, dataset):
+    project, root = Path(rt['project']), Path(rt['run_root'])
+    run_id = rt['run_id']
+    model, proof = load_trained(root, run_id, dataset)
     packets, ids = source.source_data(rt, dataset)
     reader = source_teacher(rt, dataset)
     prepare = base.load_physics(project, dataset)
 
-    def restore(received):
-        return model(*encode(received, prepare))
+    if run_id == PHASE_RUN:
+        comparison, _ = load_trained(project/'runs'/RUN, RUN, dataset)
 
-    base.predict_on_panel(rt, dataset, PANEL, restore, reader, packets[np.asarray(ids[:2])], proof['params'])
+        def restore(received):
+            inputs = encode(received, prepare)
+            return comparison(*inputs), model(*inputs)
+    else:
+        def restore(received):
+            return model(*encode(received, prepare))
+
+    base.predict_on_panel(rt, dataset, PANELS[run_id], restore, reader, packets[np.asarray(ids[:2])], proof['params'])
 
 
 def worker(runtime, dataset, phase):
     rt = read(runtime)
-    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(rt['gpu']):
+    if rt['run_id'] not in PANELS or os.environ.get('CUDA_VISIBLE_DEVICES') != str(rt['gpu']):
         raise ValueError('Expected the registered learned gain experiment worker')
     numerical_policy()
     (fit if phase == 'fit' else predict)(rt, dataset)
@@ -259,10 +303,11 @@ def dispatch(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     gpu = rt['gpu']
-    if rt['run_id'] != RUN or root != project/'runs'/RUN or gpu not in free_gpus():
+    run_id = rt['run_id']
+    if run_id not in PANELS or root != project/'runs'/run_id or gpu not in free_gpus():
         raise ValueError('Expected the registered unused output and available GPU')
     root.mkdir(exist_ok=False)
-    state = dict(run_id=RUN, gpu=gpu, target_truth_read=False)
+    state = dict(run_id=run_id, gpu=gpu, target_truth_read=False)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
     try:
         for phase in ('fit', 'predict'):
@@ -279,7 +324,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, gpu):
+def publish(repo, output, context, ssh_config, gpu, phase_preserving=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     ctx = read(context)
@@ -288,8 +333,11 @@ def publish(repo, output, context, ssh_config, gpu):
     runs, releases = project/'runs', project/'releases'
     parents = (base.LORA_GAIN, base.LORA_ACTION, base.WISIG_PARENT, base.WISIG_CACHE, base.WISIG_PACKET,
                base.REAL_GAIN_RUN, base.CONTROL, base.TARGET_WISIG, base.RUN)
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), gpu=gpu,
-              release_root=str(releases/f'{RUN}-release'), run_root=str(runs/RUN),
+    run_id = PHASE_RUN if phase_preserving else RUN
+    if phase_preserving:
+        parents += (RUN, *PHASE_PANEL.held_wisig_panels)
+    rt.update(run_id=run_id, runner=MODULE, code_commit=release_commit(repo), gpu=gpu,
+              release_root=str(releases/f'{run_id}-release'), run_root=str(runs/run_id),
               external_releases=[str(runs/name) for name in parents] + [str(releases/source.REFERENCE),
                   str(releases/base.TARGET_LORA), str(project/'local_artifacts'/base.EXPOSURE)])
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
@@ -307,6 +355,7 @@ def main():
     for field in ('repo', 'output', 'context', 'ssh-config'):
         launch.add_argument('--'+field, type=Path, required=True)
     launch.add_argument('--gpu', type=int, required=True)
+    launch.add_argument('--phase-preserving', action='store_true')
     args = vars(parser.parse_args())
     {'dispatch': dispatch, 'worker': worker, 'publish': publish}[args.pop('command')](**args)
 

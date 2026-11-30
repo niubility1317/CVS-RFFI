@@ -57,3 +57,24 @@ def test_learned_real_gains_start_at_anchor_and_respect_edit_bound(length):
         edit = edited-anchor
         assert (packet_scale(edit) <= method.MAX_RELATIVE_CHANGE*packet_scale(anchor)+1e-6).all()
         assert edit.unflatten(-1, (-1, min(length, 1024))).mean(-1).abs().max() < 1e-6
+
+
+@pytest.mark.parametrize('length', [256, 8192])
+def test_phase_preserving_gain_remains_positive_radial_for_strong_updates(length):
+    torch.manual_seed(7)
+    signal = torch.randn(2, length, dtype=torch.complex64)
+    anchor = signal.roll(1, dims=-1)
+    inputs = learned.encode(signal, lambda y: (anchor, y, 3j*y, IdentityAction(), torch.ones(2), None))
+    model = learned.PhasePreservingBandGain()
+    assert torch.equal(model(*inputs), anchor)
+    with torch.no_grad():
+        model.gain[-1].bias.copy_(torch.tensor([8., -8.]))
+        restored = model(*inputs)
+    width = min(length, 1024)
+    a, b = (torch.fft.fft(w.unflatten(-1, (-1, width)), norm='ortho') for w in (anchor, restored))
+    support = a.abs() > .02
+    ratio = (b[support] * a[support].conj()) / a[support].abs().square()
+    assert ratio.imag.abs().max() < 2e-5
+    assert .49999 <= ratio.real.min() and ratio.real.max() <= 1.50001
+    torch.testing.assert_close(a[..., 0], b[..., 0], atol=2e-6, rtol=0)
+    assert not torch.equal(restored, anchor)
