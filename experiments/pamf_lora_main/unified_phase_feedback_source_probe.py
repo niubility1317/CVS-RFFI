@@ -34,10 +34,10 @@ def matched_counts(reference, direct, candidate, keep):
                 recovered=int((~raw & restored).sum()), lost=int((raw & ~restored).sum()))
 
 
-def measure(models, teacher, clean, observed, batch):
+def measure(models, teacher, clean, observed, batch, *, branches=BRANCHES):
     reference, confidence = [], []
     readouts = {'raw': []}
-    readouts.update({variant + '/' + branch: [] for variant in models for branch in BRANCHES})
+    readouts.update({variant + '/' + branch: [] for variant in models for branch in branches})
     errors = {key: [] for key in readouts}
 
     for offset in range(0, len(observed), batch):
@@ -60,7 +60,7 @@ def measure(models, teacher, clean, observed, batch):
 
         record('raw', values)
         for variant, model in models.items():
-            for branch, wave in zip(BRANCHES, model(values, return_branches=True), strict=True):
+            for branch, wave in zip(branches, model(values, return_branches=True), strict=True):
                 record(variant + '/' + branch, wave)
 
     expected = np.concatenate(reference)
