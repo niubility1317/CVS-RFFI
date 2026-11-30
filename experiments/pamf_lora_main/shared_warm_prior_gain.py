@@ -105,7 +105,7 @@ class WarmPriorGain(nn.Module):
         return anchor+bound*correction
 
 
-def load_paths(project, dataset):
+def load_backbone(project, dataset):
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main import w24_native_training as native
@@ -149,6 +149,11 @@ def load_paths(project, dataset):
         anchor = real_wave if dataset == 'lora' else original
         return anchor, observed, scale, coarse, warm, original, real_wave/scale, variance, action
 
+    return cores, prepare, physical
+
+
+def load_paths(project, dataset):
+    cores, prepare, physical = load_backbone(project, dataset)
     return WarmPriorGain(cores[1:]).to(DEVICE), prepare, physical
 
 
