@@ -86,12 +86,56 @@ def source_six_views(project, source, indices, *, namespace='wisig-multiview-sou
     return list(_source_observation_groups(project,source,groups,namespace))
 
 
-def source_routed_view(project,source,indices,routes,*,namespace):
+def _render_source_chunk(archive_code, scene, namespace, records, sample_ids, sessions):
+    if archive_code not in sys.path:
+        sys.path.insert(0, archive_code)
+    from leo_practical.channel import Config
+    from leo_practical.batch import apply_leo_practical_channel_batch
+
+    config = Config(fs_hz=25e6, fc_hz=2450e6, scenario=scene, processing_route='residual',
+                    mode='post_sync', equalization_enabled=False, reference_snr_db=30., boundary='reflect')
+    observed, _, _ = apply_leo_practical_channel_batch(
+        records, config, seed=2026101901, sample_ids=sample_ids, session_ids=sessions,
+        realization_namespace=f'{namespace}/{scene}', receiver_seed=2026101902,
+        normalize_input_rms=False, return_meta=False)
+    return observed
+
+
+def _parallel_routed_source(project, source, indices, groups, namespace, archive_code):
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    meta = project/'runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/train'
+    physical, rx, day = (np.load(meta/(name+'.npy'), mmap_mode='r', allow_pickle=False)
+                         for name in ('physical_ids', 'rx', 'day'))
+    if any(len(field) != len(source) for field in (physical, rx, day)):
+        raise ValueError('Source metadata differs from source U order')
+    observed = np.empty((len(indices), *source.shape[1:]), dtype=np.float32)
+    with ProcessPoolExecutor(max_workers=4, mp_context=get_context('spawn')) as pool:
+        pending = []
+        for scene, selected in groups:
+            for start in range(0, len(selected), 96):
+                positions = selected[start:start+96]
+                rows = indices[positions]
+                future = pool.submit(_render_source_chunk, archive_code, scene, namespace, source[rows],
+                                     physical[rows].tolist(), [f'rx{rx[i]}:day{day[i]}:eq1' for i in rows])
+                pending.append((positions, future))
+        for positions, future in pending:
+            chunk = future.result()
+            if chunk.shape != (len(positions), *source.shape[1:]) or not np.isfinite(chunk).all():
+                raise ValueError('Invalid source-only residual observations')
+            observed[positions] = chunk
+    return observed
+
+
+def source_routed_view(project,source,indices,routes,*,namespace,archive_code=None):
     """Generate exactly the assigned same-contract residual view of each source row."""
     if routes.shape != indices.shape or ((routes<0)|(routes>=len(SOURCE_SCENES))).any():
         raise ValueError('One valid scenario assignment per source row required')
     positions = [np.flatnonzero(routes==i) for i in range(len(SOURCE_SCENES))]
     groups = [(scene,p) for scene,p in zip(SOURCE_SCENES,positions,strict=True) if len(p)]
+    if archive_code is not None:
+        return _parallel_routed_source(project, source, indices, groups, namespace, str(archive_code))
     observations = np.empty((len(indices),*source.shape[1:]),dtype=np.float32)
     views = _source_observation_groups(project,source,((s,indices[p]) for s,p in groups),namespace)
     for (_, selected), view in zip(groups,views,strict=True):

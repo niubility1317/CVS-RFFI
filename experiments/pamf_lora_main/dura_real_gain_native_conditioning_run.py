@@ -272,7 +272,9 @@ def predict(rt):
             learned.load_state_dict(checkpoint['student'],strict=True)
 
             def build(wave):
-                return increment.wisig_features(student,learned,wave,anchor=original(wave))
+                state=increment.wisig_context(student,wave)
+                anchor=increment.wisig_original_from_context(student,wave,state)
+                return increment.wisig_features(state,learned,anchor=anchor)
         elif dual or first_map:
             student = physical.r17.eval().requires_grad_(False)
             if first_map:
@@ -297,6 +299,9 @@ def predict(rt):
         received = as_complex(raw)
         anchor,recovered,mapped1 = recover(received)
         ratio = ((recovered-anchor).abs().norm(dim=-1)/anchor.abs().norm(dim=-1).clamp_min(1e-8)).tanh()
+        if carry and dataset=='lora':
+            candidate,base=increment.lora_prediction_arms(reader,recovered,anchor)
+            return candidate,base,np.asarray(ratio.tolist(),dtype=np.float32)
         result = (reader(recovered),reader(anchor),np.asarray(ratio.tolist(),dtype=np.float32))
         if carry and dataset=='wisig':
             new_first,original_first=mapped1

@@ -123,10 +123,18 @@ def lora_fit_paths(rt, rng, *, smoke, unique_per_rx=None, strong_seed=None, view
     prior.model.eval().requires_grad_(False)
     physical.eval().requires_grad_(True)
 
-    def batch(step):
-        rows = [int(pool[step-1]) for pool in groups] if broad else [rng.choice(pool) for pool in groups]
+    def batch(step, *, clean_only=False):
+        if clean_only:
+            if not broad:
+                raise ValueError('Clean batching requires the fixed source schedule')
+            schedule = np.asarray(step)-1
+            rows = np.stack([pool[schedule] for pool in groups],axis=-1).reshape(-1)
+        else:
+            rows = [int(pool[step-1]) for pool in groups] if broad else [rng.choice(pool) for pool in groups]
         raw = as_complex(packets[rows])
         clean = raw / capture_scale(raw)
+        if clean_only:
+            return clean
         prepared = clean.unflatten(-1,(8,1024))
         return (clean,*(generic(prepared,aug).flatten(1) for _ in range(views)))
 
@@ -170,12 +178,14 @@ def wisig_source_positions(rt,source,allowed,rng,*,count):
     return indices,len(pools)
 
 
-def wisig_routed_source(rt,source,allowed,rng,*,count,namespace):
+def wisig_routed_source(rt,source,allowed,rng,*,count,namespace,parallel=False):
     from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
 
     indices,groups = wisig_source_positions(rt,source,allowed,rng,count=count)
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
-    observed = source_routed_view(Path(rt['project']),source,indices,routes,namespace=namespace)
+    archive_code = Path(rt['frozen_sources']['G'])/'code' if parallel else None
+    observed = source_routed_view(Path(rt['project']),source,indices,routes,namespace=namespace,
+                                  archive_code=archive_code)
     return as_complex(source[indices]),as_complex(observed),groups
 
 
