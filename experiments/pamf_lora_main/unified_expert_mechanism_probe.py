@@ -110,22 +110,27 @@ def score(expert, teacher, views, batch):
 
 
 @torch.no_grad()
+def load_expert(runtime, dataset, source, ids):
+    project = Path(runtime['project'])
+    if dataset == 'lora':
+        expert_source, contract, expert = lora_prior(project)
+        if len(expert_source) != len(source) or contract['counts']['U_s'] != len(ids):
+            raise ValueError('LoRa source role mismatch')
+        return expert
+    _, expert_ids, tagged = wisig_models(project, runtime['frozen_sources'])
+    if not np.array_equal(np.asarray(expert_ids), np.asarray(ids)):
+        raise ValueError('WiSig source role mismatch')
+    return lambda y: tagged(y)[0]
+
+
+@torch.no_grad()
 def worker(runtime, dataset):
     rt = read(runtime)
     if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[dataset]):
         raise ValueError('Expected the registered expert-probe worker')
     started = time.monotonic()
     source, ids, spawn = joint.window_screen.source_with_spawn_path(rt, dataset)
-    project = Path(rt['project'])
-    if dataset == 'lora':
-        expert_source, contract, expert = lora_prior(project)
-        if len(expert_source) != len(source) or contract['counts']['U_s'] != len(ids):
-            raise ValueError('LoRa source role mismatch')
-    else:
-        _, expert_ids, tagged = wisig_models(project, rt['frozen_sources'])
-        if not np.array_equal(np.asarray(expert_ids), np.asarray(ids)):
-            raise ValueError('WiSig source role mismatch')
-        expert = lambda y: tagged(y)[0]
+    expert = load_expert(rt, dataset, source, ids)
     teacher = joint.source_teacher(rt, dataset)
     ids = partition(np.asarray(ids))
     packets = joint.source_io.packet_arrays(source, ids, dataset)
