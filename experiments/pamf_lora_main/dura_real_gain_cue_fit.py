@@ -100,7 +100,7 @@ def select_panel(rt):
                 seed=seed,historic_exposure=True,**rows)
 
 
-def lora_fit_paths(rt, rng, *, smoke, unique_per_rx=None, strong_seed=None):
+def lora_fit_paths(rt, rng, *, smoke, unique_per_rx=None, strong_seed=None, views=1):
     from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
     from experiments.pamf_lora_main.dura_real_gain_paired_lora import aperture_frontend
     from experiments.pamf_lora_main.w24_native_dura import capture_scale
@@ -127,8 +127,8 @@ def lora_fit_paths(rt, rng, *, smoke, unique_per_rx=None, strong_seed=None):
         rows = [int(pool[step-1]) for pool in groups] if broad else [rng.choice(pool) for pool in groups]
         raw = as_complex(packets[rows])
         clean = raw / capture_scale(raw)
-        observed = generic(clean.unflatten(-1,(8,1024)),aug).flatten(1)
-        return clean,observed
+        prepared = clean.unflatten(-1,(8,1024))
+        return (clean,*(generic(prepared,aug).flatten(1) for _ in range(views)))
 
     def aperture(wave):
         return joint.normalize_aperture(tracker.aperture(wave))[0]
@@ -156,8 +156,7 @@ def wisig_fit_paths(rt, rng, *, smoke):
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
 
 
-def wisig_routed_source(rt,source,allowed,rng,*,count,namespace):
-    from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
+def wisig_source_positions(rt,source,allowed,rng,*,count):
     from experiments.pamf_lora_main.dura_real_gain_fit import WISIG_CACHE
 
     project = Path(rt['project'])
@@ -168,9 +167,16 @@ def wisig_routed_source(rt,source,allowed,rng,*,count,namespace):
         raise ValueError('Expected source receiver/day order')
     pools = [allowed[(rx[allowed]==r)&(day[allowed]==d)] for r in (1,3,4,6,8) for d in (1,2,3)]
     indices = np.concatenate([rng.choice(p,count,replace=False) for p in pools])
+    return indices,len(pools)
+
+
+def wisig_routed_source(rt,source,allowed,rng,*,count,namespace):
+    from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
+
+    indices,groups = wisig_source_positions(rt,source,allowed,rng,count=count)
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
-    observed = source_routed_view(project,source,indices,routes,namespace=namespace)
-    return as_complex(source[indices]),as_complex(observed),len(pools)
+    observed = source_routed_view(Path(rt['project']),source,indices,routes,namespace=namespace)
+    return as_complex(source[indices]),as_complex(observed),groups
 
 
 def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain=BROAD_WISIG_PER_DOMAIN,

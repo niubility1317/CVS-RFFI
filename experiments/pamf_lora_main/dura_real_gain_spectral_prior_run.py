@@ -27,7 +27,7 @@ WISIG_PREVIOUS = (*cue.BROAD_WISIG_EXPOSURES,cue.BROAD_RUNS['wisig'])
 NAMESPACE = 'wisig-spectral-anchor-prior-2450-source-v1'
 
 
-def select_panel(rt, *, receivers=RX, seeds=SEEDS, counts=COUNTS, lora_previous=LORA_PREVIOUS,
+def select_panel(rt, *, receivers=RX, seeds=SEEDS, counts=COUNTS, lora_previous=LORA_PREVIOUS,lora_exposed=300,
                  wisig_previous=WISIG_PREVIOUS, wisig_exposed=7200):
     dataset = rt['dataset']
     runs = Path(rt['project'])/'runs'
@@ -36,8 +36,8 @@ def select_panel(rt, *, receivers=RX, seeds=SEEDS, counts=COUNTS, lora_previous=
     if dataset=='lora':
         panel = read(runs/lora_previous/'panel.json')
         exposed = np.unique(panel['blind_order_indices'])
-        if panel['receiver']!=receiver or len(exposed)!=300 or not ((0<=exposed)&(exposed<2000)).all():
-            raise ValueError('Expected the earlier 300-packet LoRa panel')
+        if panel['receiver']!=receiver or len(exposed)!=lora_exposed or not ((0<=exposed)&(exposed<2000)).all():
+            raise ValueError('Expected the earlier LoRa development panel')
         chosen = rng.choice(np.setdiff1d(np.arange(2000),exposed),count,replace=False)
         selection = dict(blind_order_indices=chosen.tolist(),excluded_panels=[lora_previous])
     else:

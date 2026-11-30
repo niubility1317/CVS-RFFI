@@ -14,6 +14,7 @@ from experiments.cric_dura_comparison.bootstrap import numerical_policy
 from experiments.cric_dura_comparison.io import read, write
 from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_cue_fit as cue
+from experiments.pamf_lora_main import dura_real_gain_dual_views as dual_view
 from experiments.pamf_lora_main import dura_real_gain_native_conditioning as method
 from experiments.pamf_lora_main import dura_real_gain_paired_run as stages
 from experiments.pamf_lora_main import dura_real_gain_spectral_prior_run as prior
@@ -35,11 +36,20 @@ WISIG_PREVIOUS = (*prior.WISIG_PREVIOUS,prior.RUNS['wisig'])
 PANEL = partial(prior.select_panel,receivers=RX,seeds=SEEDS,counts=COUNTS,lora_previous=LORA_PREVIOUS,
                 wisig_previous=WISIG_PREVIOUS,wisig_exposed=8400)
 WISIG_NAMESPACE = 'wisig-native-conditioned-gain-2450-source-v1'
+DUAL_RUNS = {'lora':'20261130-phase1-lora-dual-view-real-gain-s2026115467-r01',
+             'wisig':'20261130-phase1-wisig-dual-view-real-gain-s2026115479-r01'}
+DUAL_SEEDS = {'lora':2026115467,'wisig':2026115479}
+DUAL_RX = {'lora':'rtl_4','wisig':'14-7'}
+DUAL_LORA_PREVIOUS = '20261128-phase1-lora-balanced-restore-replicate-s2026114377-r01'
+DUAL_WISIG_PREVIOUS = (*WISIG_PREVIOUS,RUNS['wisig'])
+DUAL_PANEL = partial(prior.select_panel,receivers=DUAL_RX,seeds=DUAL_SEEDS,counts=COUNTS,
+                     lora_previous=DUAL_LORA_PREVIOUS,lora_exposed=600,wisig_previous=DUAL_WISIG_PREVIOUS,
+                     wisig_exposed=9600)
 
 
-def proof_fields(dataset):
+def proof_fields(dataset, *, dual=False):
     lora = dataset=='lora'
-    return dict(status='SOURCE_FROZEN',dataset=dataset,seed=SEEDS[dataset],steps=STEPS[dataset],
+    result = dict(status='SOURCE_FROZEN',dataset=dataset,seed=SEEDS[dataset],steps=STEPS[dataset],
         source_U_count=6000 if lora else 12000,domains=5 if lora else 15,target_reads=0,
         training_TX_reads=0,source_V_reads=0,pseudo_labels=0,physical_exact_action_reads=0,
         training_F_reads=int(lora),training_F_forwards=2*STEPS[dataset] if lora else 0,
@@ -47,20 +57,14 @@ def proof_fields(dataset):
         frozen_lora_anchor=int(lora),random_wisig_student=not lora,
         teacher_R17_source_packets=0 if lora else 12000,
         method='native_conditioned_real_gain',max_edit=method.MAX_EDIT)
-
-
-def optimize(step, dataset, loss, optimizer, params, modules):
-    if not bool(loss.isfinite()):
-        raise FloatingPointError('Nonfinite source conditioned-gain loss')
-    optimizer.zero_grad(set_to_none=True)
-    loss.backward()
-    for module in modules:
-        if not any(p.grad is not None and bool((p.grad!=0).any()) for p in module.parameters()):
-            raise ValueError('Expected nonzero actual source update through each new component')
-    norm = torch.nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True)
-    optimizer.step()
-    if step<=2 or step%80==0:
-        print('PAIRED_SOURCE_STEP',dataset,step,float(loss.detach()),float(norm),flush=True)
+    if dual:
+        result.update(seed=DUAL_SEEDS[dataset],steps=dual_view.STEPS,source_U_count=6000 if lora else 9000,
+                      source_observations_per_packet=2,source_visits_per_packet=1 if lora else 2,
+                      random_wisig_student=False,trainable_original_r17_priors=not lora,
+                      teacher_R17_source_packets=0 if lora else 9000,
+                      teacher_R17_source_waveforms=0 if lora else 27000,
+                      method='dual_view_conditioned_real_gain')
+    return result
 
 
 def fit_lora(rt, gain, rng, *, smoke):
@@ -87,7 +91,7 @@ def fit_lora(rt, gain, rng, *, smoke):
         visible = torch.complex(fused_ap[:,:,0],fused_ap[:,:,1]).flatten(1)
         reference = torch.complex(clean_ap[:,:,0],clean_ap[:,:,1]).flatten(1)
         loss = 2*feature+.25*packet_error(visible,reference).mean()+4*packet_error(preserved,clean_anchor).mean()
-        optimize(step,'lora',loss,optimizer,params,(gain,) if step==1 else ())
+        dual_view.update(step,'lora',loss,optimizer,params,(gain,) if step==1 else ())
     if any(p.grad is not None for p in teacher.parameters()):
         raise ValueError('LoRa E104 must stay frozen')
     return None,count,domains,started,sum(p.numel() for p in physical.parameters())+sum(p.numel() for p in legacy.parameters())
@@ -139,24 +143,28 @@ def fit_wisig(rt, gain, rng, *, smoke):
         # Random compact R02 starts as the identity. Its first update
         # introduces the measured residual needed to learn a directional gain.
         checked = {1:(student.frozen.coarse,student.frozen.estimator,student.prior),2:(gain,)}.get(step,())
-        optimize(step,'wisig',loss,optimizer,params,checked)
+        dual_view.update(step,'wisig',loss,optimizer,params,checked)
     return student,count,domains,started,0
 
 
 def fit(rt, *, smoke):
     numerical_policy()
     dataset = rt['dataset']
-    seed = SEEDS[dataset]
+    dual = rt['run_id']==DUAL_RUNS[dataset]
+    seed = (DUAL_SEEDS if dual else SEEDS)[dataset]
     torch.manual_seed(seed)
     gain = method.ConditionedRealGain().to(DEVICE)
     start = monotonic()
-    trainer = fit_lora if dataset=='lora' else fit_wisig
+    if dual:
+        trainer = partial(dual_view.fit_lora,seed=seed) if dataset=='lora' else dual_view.fit_wisig
+    else:
+        trainer = fit_lora if dataset=='lora' else fit_wisig
     student,count,domains,training_start,frozen_params = trainer(rt,gain,np.random.default_rng(seed),smoke=smoke)
     if smoke:
         print('SOURCE_NO_QUERY_SMOKE_PASS',dataset,flush=True)
         return
     torch.cuda.synchronize()
-    proof = proof_fields(dataset)
+    proof = proof_fields(dataset,dual=dual)
     if (count,domains)!=(proof['source_U_count'],proof['domains']):
         raise ValueError('Actual source count differs from fixed schedule')
     gain_params = sum(p.numel() for p in gain.parameters())
@@ -182,9 +190,10 @@ def original_r17_views(predictions):
 def predict(rt):
     numerical_policy()
     dataset,root = rt['dataset'],Path(rt['run_root'])
+    dual = rt['run_id']==DUAL_RUNS[dataset]
     checkpoint = torch.load(root/'model.pt',map_location=DEVICE,weights_only=True)
     recorded = read(root/'fit.json')
-    if checkpoint['proof']!=recorded or any(recorded.get(k)!=v for k,v in proof_fields(dataset).items()):
+    if checkpoint['proof']!=recorded or any(recorded.get(k)!=v for k,v in proof_fields(dataset,dual=dual).items()):
         raise ValueError('Expected the registered frozen native conditioned gain')
     gain = method.ConditionedRealGain().to(DEVICE).eval().requires_grad_(False)
     gain.load_state_dict(checkpoint['gain'],strict=True)
@@ -203,10 +212,15 @@ def predict(rt):
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
 
-        source,allowed,original,_,reader = wisig_paths(rt,load_reader=True,uncompressed_anchor=True)
-        student = StageDistilled().to(DEVICE).eval().requires_grad_(False)
-        student.load_state_dict(checkpoint['student'],strict=True)
-        build = lambda wave: method.wisig_features(student,wave)[0]
+        source,allowed,original,physical,reader = wisig_paths(rt,load_reader=True,uncompressed_anchor=True)
+        if dual:
+            student = physical.r17.eval().requires_grad_(False)
+            student.prior.load_state_dict(checkpoint['student'],strict=True)
+            build = partial(dual_view.wisig_features,student)
+        else:
+            student = StageDistilled().to(DEVICE).eval().requires_grad_(False)
+            student.load_state_dict(checkpoint['student'],strict=True)
+            build = lambda wave: method.wisig_features(student,wave)[0]
         observations = ((v,(rows[i:i+batch] for i in range(0,len(rows),batch)))
                         for v,rows in screen.wisig_observations(rt,panel))
 
@@ -231,7 +245,7 @@ def predict(rt):
         screen.store_view(output,view,batches,classify,auxiliary=extra)
     if dataset=='wisig':
         original_r17_views(output)
-    screen.write_predictions(root,dataset,RX[dataset],COUNTS[dataset],output)
+    screen.write_predictions(root,dataset,(DUAL_RX if dual else RX)[dataset],COUNTS[dataset],output)
 
 
 def score(args):
@@ -240,7 +254,8 @@ def score(args):
     if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or args.output.exists():
         raise ValueError('Independent CPU truth-last scoring requires an unused output')
     dataset = args.dataset
-    policy = dict(receivers=RX,counts=COUNTS,seeds=SEEDS)
+    policy = dict(receivers=DUAL_RX if args.dual_views else RX,counts=COUNTS,
+                  seeds=DUAL_SEEDS if args.dual_views else SEEDS)
     panel,predictions = screen.frozen(args.screen,dataset,**policy)
     _,other_predictions = screen.frozen(args.other_screen,'wisig' if dataset=='lora' else 'lora',**policy)
     original = original_r17_views(other_predictions if dataset=='lora' else predictions)
@@ -265,7 +280,7 @@ def score(args):
     print('NATIVE_CONDITIONED_TRUTH_LAST_SCORED',dataset,args.output,flush=True)
 
 
-def publish(repo, output, context, ssh_config, dataset):
+def publish(repo, output, context, ssh_config, dataset, dual_views=False):
     from experiments.pamf_lora_main.publish import release, release_commit
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
 
@@ -275,15 +290,17 @@ def publish(repo, output, context, ssh_config, dataset):
     runs,releases = project/'runs',project/'releases'
     full = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     if dataset=='lora':
+        previous = DUAL_LORA_PREVIOUS if dual_views else LORA_PREVIOUS
         external = [full,runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
-                    releases/f'{TRAIN_RUN}-release',runs/LORA_PREVIOUS/'panel.json']
+                    releases/f'{TRAIN_RUN}-release',runs/previous/'panel.json']
         extras = ()
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
 
-        external = source_paths(project)[1:] + [runs/screen.REFERENCE,*(runs/p/'panel.json' for p in WISIG_PREVIOUS)]
+        previous = DUAL_WISIG_PREVIOUS if dual_views else WISIG_PREVIOUS
+        external = source_paths(project)[1:] + [runs/screen.REFERENCE,*(runs/p/'panel.json' for p in previous)]
         extras = ('tools/r17_activation_factorization.py',)
-    name = RUNS[dataset]
+    name = (DUAL_RUNS if dual_views else RUNS)[dataset]
     rt.update(dataset=dataset,run_id=name,runner=__spec__.name,code_commit=release_commit(repo),
               native_target_root=str(full/'data/target'),release_root=str(releases/f'{name}-release'),
               run_root=str(runs/name),external_releases=list(map(str,external)))
@@ -302,6 +319,7 @@ if __name__=='__main__':
         truth.add_argument('--'+key,type=Path,required=key in ('screen','other-screen','output'))
     for command in (pub,truth):
         command.add_argument('--dataset',choices=tuple(RUNS),required=True)
+        command.add_argument('--dual-views',action='store_true')
     args = parser.parse_args()
     if args.action=='publish':
         fields = vars(args).copy()
@@ -311,10 +329,12 @@ if __name__=='__main__':
         score(args)
     else:
         rt = read(args.runtime)
-        if rt['run_id']!=RUNS[rt['dataset']]:
+        dataset = rt['dataset']
+        if rt['run_id'] not in (RUNS[dataset],DUAL_RUNS[dataset]):
             raise ValueError('Unexpected native conditioned-gain run')
         if args.action=='dispatch':
-            stages.run_stages(args.runtime,rt,__spec__.name,PANEL)
+            panel = DUAL_PANEL if rt['run_id']==DUAL_RUNS[dataset] else PANEL
+            stages.run_stages(args.runtime,rt,__spec__.name,panel)
         elif args.action=='predict':
             predict(rt)
         else:
