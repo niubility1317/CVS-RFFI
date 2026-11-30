@@ -17,9 +17,9 @@ HALF_MARGIN = 3
 CLEAN_ALLOWANCE = 3
 
 
-def frozen_pair(root):
+def frozen_pair(root, panel=prediction.PANEL):
     state = read(root/'state.json')
-    expected = dict(run_id=prediction.RUN, status=prediction.COMPLETE, datasets=list(prediction.ROWS),
+    expected = dict(run_id=panel.run_id, status=prediction.COMPLETE, datasets=list(prediction.ROWS),
                     target_truth_read=False, views=list(prediction.VIEWS))
     if any(state.get(k) != v for k, v in expected.items()):
         raise ValueError('Both blind matrices must freeze before independent scoring')
@@ -28,7 +28,7 @@ def frozen_pair(root):
         folder = root/dataset
         mark = read(folder/'frozen.json')
         expected = dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count, batch=batch,
-                        modes=list(prediction.modes(dataset)), views=list(prediction.VIEWS),
+                        modes=list(prediction.modes(dataset, panel)), views=list(prediction.VIEWS),
                         controls_from=prediction.CONTROL, target_truth_read=False)
         if any(mark.get(k) != v for k, v in expected.items()):
             raise ValueError('Mismatched fixed prediction handles')
@@ -38,7 +38,7 @@ def frozen_pair(root):
             ids, views = archive['ids'], {view: archive[view] for view in prediction.VIEWS}
         if ids.shape != (count,) or len(set(ids.tolist())) != count:
             raise ValueError('Incomplete or repeated physical IDs')
-        if dataset == 'lora' and not np.array_equal(ids, np.arange(prediction.LORA_START, prediction.LORA_START+count)):
+        if dataset == 'lora' and not np.array_equal(ids, np.arange(panel.lora_start, panel.lora_start+count)):
             raise ValueError('Unregistered LoRa physical positions')
         for values in views.values():
             prediction.validate_predictions(values, dataset)
@@ -46,14 +46,14 @@ def frozen_pair(root):
     return result
 
 
-def summarize(dataset, receiver, matrices, label, day):
+def summarize(dataset, receiver, matrices, label, day, panel=prediction.PANEL):
     count = prediction.COUNT
     if label.shape != (count,) or day.shape != label.shape:
         raise ValueError('Expected exactly one registered receiver and score count')
-    rng = np.random.default_rng(prediction.SEED+1)
+    rng = np.random.default_rng(panel.seed+1)
     halves = np.array_split(rng.permutation(count), 2)
     draws = rng.integers(0, count, (2000, count))
-    modes = prediction.modes(dataset)
+    modes = prediction.modes(dataset, panel)
     views = {}
     for view, pred in matrices.items():
         hits = dict(zip(modes, pred == label, strict=True))
@@ -72,24 +72,24 @@ def summarize(dataset, receiver, matrices, label, day):
     clean = views['clean']['pairs']
     gates = {model: min(urban[model]['half_nets']) >= HALF_MARGIN and clean[model]['net'] >= -CLEAN_ALLOWANCE
              for model in modes[:-1]}
-    return dict(status='ANALYZED', run_id=prediction.RUN, truth_last=True, dataset=dataset, receiver=receiver,
+    return dict(status='ANALYZED', run_id=panel.run_id, truth_last=True, dataset=dataset, receiver=receiver,
                 count=count, views=views, promotion=dict(controls=gates, passed=all(gates.values()),
                 half_margin=HALF_MARGIN, clean_allowance=CLEAN_ALLOWANCE), bootstrap_draws=len(draws),
-                bootstrap_seed=prediction.SEED+1, historical_formal_exposure=True)
+                bootstrap_seed=panel.seed+1, historical_formal_exposure=True)
 
 
-def score_lora(ids, matrices, dataset_root):
+def score_lora(ids, matrices, dataset_root, panel=prediction.PANEL):
     from experiments.pamf_lora_main.data import TARGET, label_ids, packet_indices, recording
 
-    receiver = prediction.LORA_RX
+    receiver = panel.lora_rx
     with tempfile.TemporaryDirectory(prefix='subspace_lora_truth_') as work:
         with zipfile.ZipFile(dataset_root/'multiple_receiver_test.zip') as archive:
             with recording(archive, f'{receiver}_test.h5', Path(work)) as capture:
                 label = label_ids(capture, 2000)[packet_indices(2000, TARGET.index(receiver))][ids]
-    return summarize('lora', receiver, matrices, label, np.full(len(ids), 'unavailable'))
+    return summarize('lora', receiver, matrices, label, np.full(len(ids), 'unavailable'), panel)
 
 
-def score_wisig(ids, matrices, project):
+def score_wisig(ids, matrices, project, panel=prediction.PANEL):
     config = project/'runs'/prediction.WISIG_F/'configs'/f'score__{prediction.WISIG_ROW}.json'
     truth = read(Path(read(config)['tests']['cross_rx']['truth']))
     receiver = prediction.WISIG_RX
@@ -100,20 +100,25 @@ def score_wisig(ids, matrices, project):
     rows = [truth[str(ids[index])] for index in selected]
     label = np.asarray([row['label'] for row in rows], dtype=np.int64)
     day = np.asarray([str(row['day']) for row in rows])
-    return summarize('wisig', receiver, {view: pred[:, selected] for view, pred in matrices.items()}, label, day)
+    return summarize('wisig', receiver, {view: pred[:, selected] for view, pred in matrices.items()}, label, day, panel)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dataset', choices=tuple(prediction.ROWS))
+    parser.add_argument('--learned', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists() or os.environ.get('CUDA_VISIBLE_DEVICES') not in ('', '-1'):
         parser.error('Expected independent CPU scoring and an unused output root')
-    ids, matrices, mark = frozen_pair(args.root)[args.dataset]
+    panel = prediction.PANEL
+    if args.learned:
+        from experiments.pamf_lora_main.shared_learned_physical_gain import PANEL
+        panel = PANEL
+    ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
-    result = score(ids, matrices, args.reference)
+    result = score(ids, matrices, args.reference, panel)
     result.update(prediction_cost=mark, data_scope='one registered receiver, never used for model fitting')
     args.output.mkdir(parents=True, exist_ok=False)
     write(args.output/'scores.json', result)

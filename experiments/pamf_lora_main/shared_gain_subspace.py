@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from functools import partial
 import os
 from pathlib import Path, PurePosixPath
@@ -45,9 +46,22 @@ BANDS, CG_STEPS, MAX_RELATIVE_CHANGE = 16, 3, .125
 COMPLETE = 'ALL_SCREEN_PREDICTIONS_FROZEN'
 
 
-def modes(dataset):
+@dataclass(frozen=True)
+class ScreenPanel:
+    run_id: str
+    method: str
+    seed: int
+    lora_rx: str
+    lora_start: int
+    exclude_wisig_run: str | None = None
+
+
+PANEL = ScreenPanel(RUN, 'subspace_gain', SEED, LORA_RX, LORA_START)
+
+
+def modes(dataset, panel=PANEL):
     dura = 'lora_r69_adapt' if dataset == 'lora' else 'dura_v1'
-    return ('direct', 'r17', 'real_gain', dura, 'subspace_gain')
+    return ('direct', 'r17', 'real_gain', dura, panel.method)
 
 
 def gain_delta(observed, anchor, alternative, action, variance):
@@ -100,7 +114,7 @@ def gain_delta(observed, anchor, alternative, action, variance):
     return change*torch.minimum(line, cap)
 
 
-def load_restorer(project, dataset):
+def load_physics(project, dataset):
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main import w24_native_training as native
@@ -110,14 +124,14 @@ def load_restorer(project, dataset):
         contract = joint.source_contract(Path(fit['source_root']))
         physical = native.dura_model(project/'runs'/LORA_ACTION, contract, DEVICE).eval().requires_grad_(False)
 
-        def restore(received):
+        def prepare(received):
             anchor = gain(received)
             scale = packet_scale(received)
             observed = received/scale
             incoming = pair(observed)
             coarse, action, variance = physical.estimate(incoming)
             other = complex_iq(physical.unroll(incoming, coarse, action, variance))
-            return anchor + scale*gain_delta(observed, anchor/scale, other, action, variance)
+            return anchor, observed, other, action, variance, scale
     else:
         archive = project/'releases'/'20261125-phase1-wisig-native-fir-source-m4-r01-release'
         activate_wisig_archive(archive)
@@ -131,24 +145,35 @@ def load_restorer(project, dataset):
         prior = wisig_real_prior(project)
         gain = load_gain(project/'runs'/REAL_GAIN_RUN, dataset, real=True)
 
-        def restore(received):
+        def prepare(received):
             restored, variance, action, _ = physical.training_outputs(pair(received))
             anchor = complex_iq(restored)
             scale = packet_scale(received)
             incoming, estimate, group_scale = prior(received/scale)
             other = ((estimate + gain(incoming, estimate))*group_scale).flatten(-2)*scale
-            return anchor + gain_delta(received, anchor, other, action, variance)
+            return anchor, received, other, action, variance, None
+    return prepare
+
+
+def load_restorer(project, dataset):
+    prepare = load_physics(project, dataset)
+
+    def restore(received):
+        anchor, observed, other, action, variance, scale = prepare(received)
+        if scale is None:
+            return anchor + gain_delta(observed, anchor, other, action, variance)
+        return anchor + scale*gain_delta(observed, anchor/scale, other, action, variance)
     return restore
 
 
-def select_wisig(all_ids, excluded):
+def select_wisig(all_ids, excluded, seed=SEED):
     allowed = np.flatnonzero(~np.isin(all_ids, list(excluded)))
     # Exclude the earlier 1,024-position timing check as well as development IDs.
     allowed = allowed[allowed >= 1024]
-    return np.random.default_rng(SEED).choice(allowed, WISIG_BLIND, replace=False)
+    return np.random.default_rng(seed).choice(allowed, WISIG_BLIND, replace=False)
 
 
-def observations(project, dataset):
+def observations(project, dataset, panel=PANEL):
     runs = project/'runs'
     controls = runs/CONTROL
     state = read(controls/'state.json')
@@ -159,15 +184,16 @@ def observations(project, dataset):
 
         target = project/'releases'/TARGET_LORA/'data'/'target'
         joint.target_contract(target)
-        selection = np.arange(LORA_START, LORA_START+COUNT)
-        raw = joint.native(target, LORA_RX, 2000)[LORA_START:LORA_START+COUNT]
-        folder = controls/'lora'/LORA_RX
+        rx, start = panel.lora_rx, panel.lora_start
+        selection = np.arange(start, start+COUNT)
+        raw = joint.native(target, rx, 2000)[start:start+COUNT]
+        folder = controls/'lora'/rx
 
         def observe(view):
             if view == 'clean':
                 return raw
             with ThreadPoolExecutor(max_workers=4) as pool:
-                return np.stack(list(pool.map(partial(joint.channel_job, view, LORA_RX), enumerate(raw, start=LORA_START))))
+                return np.stack(list(pool.map(partial(joint.channel_job, view, rx), enumerate(raw, start=start))))
 
         return selection, selection, folder, observe
 
@@ -178,7 +204,15 @@ def observations(project, dataset):
             np.load(folder/'ids.npy', allow_pickle=False), ids)):
         raise ValueError('WiSig observation and control orders differ')
     exposure = read(project/'local_artifacts'/EXPOSURE)
-    selection = select_wisig(ids, set(exposure['wisig_cross_rx_ids']))
+    excluded = set(exposure['wisig_cross_rx_ids'])
+    if panel.exclude_wisig_run is not None:
+        old = runs/panel.exclude_wisig_run
+        marker = read(old/'state.json')
+        if marker.get('status') != COMPLETE or marker.get('target_truth_read') is not False:
+            raise ValueError('Expected the fixed earlier pilot ID list')
+        with np.load(old/'wisig'/'predictions.npz', allow_pickle=False) as prior:
+            excluded.update(prior['ids'].tolist())
+    selection = select_wisig(ids, excluded, panel.seed)
     rows = selection if offsets is None else offsets[selection]
 
     def observe(view):
@@ -208,6 +242,12 @@ def worker(runtime, dataset):
     input_source, source_indices = source.source_data(rt, dataset)
     teacher = source_teacher(rt, dataset)
     restore = load_restorer(project, dataset)
+    predict_on_panel(rt, dataset, PANEL, restore, teacher, input_source[np.asarray(source_indices[:2])])
+
+
+@torch.no_grad()
+def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0):
+    project, root = Path(rt['project']), Path(rt['run_root'])
     count, classes, batch = ROWS[dataset]
 
     def decide(readout):
@@ -218,12 +258,12 @@ def worker(runtime, dataset):
             raise ValueError('Expected finite native waveform and frozen default-head output')
         return np.asarray(logits.argmax(-1).cpu().tolist(), dtype=np.int16)
 
-    smoke = decide(input_source[np.asarray(source_indices[:2])])
+    smoke = decide(source_smoke)
     if smoke.shape != (2, 2):
         raise ValueError('Real-checkpoint source-only smoke did not close')
     print('SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
 
-    ids, selection, control_folder, observe = observations(project, dataset)
+    ids, selection, control_folder, observe = observations(project, dataset, panel)
     arrays, costs = {}, {}
     for view in VIEWS:
         inputs = observe(view)
@@ -245,8 +285,8 @@ def worker(runtime, dataset):
     with (out/'predictions.npz').open('xb') as file:
         np.savez(file, ids=ids, **arrays)
     write(out/'frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count,
-          modes=list(modes(dataset)), views=list(VIEWS), controls_from=CONTROL, target_truth_read=False,
-          trainable_parameters=0, batch=batch, seconds_per_packet=costs,
+          modes=list(modes(dataset, panel)), views=list(VIEWS), controls_from=CONTROL, target_truth_read=False,
+          trainable_parameters=parameters, batch=batch, seconds_per_packet=costs,
           peak_cuda_bytes=torch.cuda.max_memory_allocated()))
 
 

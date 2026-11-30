@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from experiments.pamf_lora_main import shared_gain_subspace as method
+from experiments.pamf_lora_main import shared_learned_physical_gain as learned
 from experiments.pamf_lora_main.dura_real_gain_screen import packet_scale
 
 
@@ -38,3 +39,21 @@ def test_exact_anchor_has_no_change_and_blind_selection_excludes_old_ids():
     selected = method.select_wisig(ids, exposed)
     assert len(set(selected)) == method.WISIG_BLIND and selected.min() >= 1024
     assert not (set(ids[selected]) & exposed)
+
+
+@pytest.mark.parametrize('length', [256, 8192])
+def test_learned_real_gains_start_at_anchor_and_respect_edit_bound(length):
+    signal = torch.randn(2, length, dtype=torch.complex64)
+    anchor = signal.roll(1, dims=-1)
+    encode = learned.encode(signal, lambda y: (anchor, y, y+anchor, IdentityAction(), torch.ones(2), None))
+    model = learned.BandGain()
+    original = model(*encode)
+    assert torch.equal(original, anchor)
+    original.abs().square().mean().backward()
+    assert model.gain[-1].weight.grad.abs().max() > 0
+    with torch.no_grad():
+        model.gain[-1].bias.fill_(8.)
+        edited = model(*encode)
+        edit = edited-anchor
+        assert (packet_scale(edit) <= method.MAX_RELATIVE_CHANGE*packet_scale(anchor)+1e-6).all()
+        assert edit.unflatten(-1, (-1, min(length, 1024))).mean(-1).abs().max() < 1e-6
