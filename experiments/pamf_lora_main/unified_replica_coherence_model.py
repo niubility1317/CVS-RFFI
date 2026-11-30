@@ -59,6 +59,17 @@ def nearby_replicas(iq):
     return (replica - iq) * trust, trust, period
 
 
+def receive_phase(raw):
+    """A unit-magnitude coordinate from aligned repetitions of current IQ."""
+    normalized = raw / raw.abs().square().mean(-1, keepdim=True).clamp_min(1.e-12).sqrt()
+    aligned, valid, quality, _ = aligned_repetitions(normalized)
+    coverage = valid.sum(dim=1)
+    consensus = (normalized + aligned.sum(dim=1)) / (1 + coverage)
+    unit = consensus / consensus.abs().clamp_min(1.e-6)
+    reliable = (quality >= .15) & (coverage >= 2) & (consensus.abs() >= .1)
+    return torch.where(reliable, unit, 1.), reliable.float().mean(dim=1)
+
+
 class UnifiedReplicaCoherenceRestorer(nn.Module):
     """Fuse receive-only repetition edits with the same clock backbone at either length."""
 

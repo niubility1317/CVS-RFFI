@@ -39,9 +39,9 @@ def check_selection(project):
         raise ValueError('Formal method does not match the fixed two-dataset source ranking')
 
 
-def source_rows(ids):
-    fit, previous = selection.used_rows(ids)
-    excluded = np.concatenate((previous, fit, selection.partition(ids)))
+def source_rows(ids, *, history=None):
+    fit, previous = selection.used_rows(ids) if history is None else history
+    excluded = np.concatenate((previous, fit, selection.partition(ids, used=previous)))
     available = ids[~np.isin(ids, excluded)]
     extra = np.random.default_rng(SEED + 1).choice(available, EXTRA, replace=False)
     return fit, extra

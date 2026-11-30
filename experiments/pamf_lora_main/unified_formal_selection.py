@@ -34,8 +34,9 @@ def used_rows(ids):
     return fit, np.concatenate((previous, *panels))
 
 
-def partition(ids):
-    _, used = used_rows(ids)
+def partition(ids, *, used=None):
+    if used is None:
+        _, used = used_rows(ids)
     available = ids[~np.isin(ids, used)]
     return np.random.default_rng(SEED).choice(available, PACKETS, replace=False)
 

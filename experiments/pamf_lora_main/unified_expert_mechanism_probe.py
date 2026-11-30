@@ -12,7 +12,7 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main import unified_best_formal_train as formal_train
 from experiments.pamf_lora_main.dura_real_gain_fit import LORA_GAIN, WISIG_PARENT, lora_prior, wisig_models
-from experiments.pamf_lora_main.unified_replica_coherence_model import aligned_repetitions
+from experiments.pamf_lora_main.unified_replica_coherence_model import receive_phase
 from experiments.pamf_lora_main.unified_teacher_gradient_probe import rms
 from experiments.pamf_lora_main.unified_window_restorer import WINDOW, overlap_spectrum, window_spectrum
 
@@ -27,23 +27,12 @@ READOUTS = ('raw', 'expert', 'rms_matched', 'cap_03', 'cap_30', 'magnitude', 'ph
             'raw_real_band', 'repeat_real_band')
 
 
-def partition(ids):
-    fit, earlier = selection.used_rows(ids)
-    _, extra = formal_train.source_rows(ids)
-    used = np.concatenate((fit, extra, earlier, selection.partition(ids)))
+def partition(ids, *, history=None):
+    fit, earlier = selection.used_rows(ids) if history is None else history
+    _, extra = formal_train.source_rows(ids, history=(fit, earlier))
+    used = np.concatenate((fit, extra, earlier, selection.partition(ids, used=earlier)))
     unseen = ids[~np.isin(ids, used)]
     return np.random.default_rng(SEED).choice(unseen, COUNT, replace=False)
-
-
-def receive_phase(raw):
-    """A unit-magnitude coordinate from aligned repetitions of current IQ."""
-    normalized = raw / rms(raw)
-    aligned, valid, quality, _ = aligned_repetitions(normalized)
-    coverage = valid.sum(dim=1)
-    consensus = (normalized + aligned.sum(dim=1)) / (1 + coverage)
-    unit = consensus / consensus.abs().clamp_min(1.e-6)
-    reliable = (quality >= .15) & (coverage >= 2) & (consensus.abs() >= .1)
-    return torch.where(reliable, unit, 1.), reliable.float().mean(dim=1)
 
 
 def positive_band_edit(observed, reference):
