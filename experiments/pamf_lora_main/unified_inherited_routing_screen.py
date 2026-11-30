@@ -18,11 +18,29 @@ from experiments.pamf_restoration.models import complex_iq, pair
 MODULE = 'experiments.pamf_lora_main.unified_inherited_routing_screen'
 RUN = '20261201-phase1-unified-inherited-routing-source-s2026120181-r01'
 SEED = 2026120182
+SEVEN_RUN = '20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01'
+SEVEN_SEED = 2026120192
 PARENT_COMMIT = '80c0c87dd90fe8cd7e5e8da592b452763a933fc1'
 GPUS, BATCH, joint = parent.GPUS, parent.BATCH, parent.joint
 MODES = ('winner', 'raw_protection')
 READOUTS = ('raw', 'local', 'posterior', 'continuous', *MODES)
 CONTROLS = {'lora': 'local', 'wisig': 'posterior'}
+
+
+def source_run(runtime):
+    run = runtime['run_id']
+    if run not in (RUN, SEVEN_RUN):
+        raise ValueError('Expected a registered routing source panel')
+    return run
+
+
+def seven_views(packets, ids, side, spawn):
+    scenes = joint.window_screen.VIEWS[1:]
+    parts = (slice(None, len(ids) // 2), slice(len(ids) // 2, None))
+    jobs = [(packets[part], ids[part], scene) for scene in scenes for part in parts]
+    arrays = joint.window_screen.simulate_batches(jobs, side, spawn)
+    return {scene: joint.as_complex(np.concatenate(arrays[2*i:2*i+2]))
+            for i, scene in enumerate(scenes)}
 
 
 def load_model(project, side, device):
@@ -91,13 +109,18 @@ def source_decision(result):
 @torch.no_grad()
 def worker(runtime, side):
     rt = read(runtime)
-    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
+    run = source_run(rt)
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
         raise ValueError('Expected the registered native routing worker')
     started = time.monotonic()
     source, ids, spawn = joint.window_screen.source_with_spawn_path(rt, side)
     previous = parent.prior
-    _, held = previous.stages.previous.partition(np.asarray(ids), followup_seed=SEED,
-                                                excluded_screens=(previous.SEED + 1, parent.SEED + 1))
+    excluded = (previous.SEED + 1, parent.SEED + 1)
+    seed = SEED
+    if run == SEVEN_RUN:
+        excluded = (*excluded, SEED)
+        seed = SEVEN_SEED
+    _, held = previous.stages.previous.partition(np.asarray(ids), followup_seed=seed, excluded_screens=excluded)
     teacher = joint.source_teacher(rt, side)
     model = load_model(Path(rt['project']), side, torch.device('cuda'))
     packets = joint.source_io.packet_arrays(source, held, side)
@@ -115,22 +138,26 @@ def worker(runtime, side):
     if not bool(teacher(sample).isfinite().all()):
         raise FloatingPointError('Invalid source classifier smoke')
     print('UNIFIED_INHERITED_ROUTING_REAL_SOURCE_SMOKE', side, 'PASS', flush=True)
-    views = {'clean': clean, **joint.projection.screening_views(packets, held, side, spawn)}
+    renderer = seven_views if run == SEVEN_RUN else joint.projection.screening_views
+    views = {'clean': clean, **renderer(packets, held, side, spawn)}
     prepared = time.monotonic()
     result = score(model, teacher, views, side)
     summary = dict(status='SOURCE_SCREENED', dataset=side, code_commit=rt['code_commit'],
                    parent=parent.RUN, parent_commit=PARENT_COMMIT, source_role='U_s',
                    packets=len(held), source_tx_reads=0, source_v_reads=0, target_reads=0,
-                   optimizer_steps=0, preparation_seconds=prepared-started,
+                   optimizer_steps=0, sample_seed=seed, preparation_seconds=prepared-started,
                    scoring_seconds=time.monotonic()-prepared, views=result)
     joint.training.write_atomic(Path(rt['run_root']) / side / 'screen.json', summary)
     print('UNIFIED_INHERITED_ROUTING_SOURCE_SCREENED', side, flush=True)
 
 
 def dispatch(runtime):
-    root = joint.window_screen.run_workers(runtime, run=RUN, module=MODULE, gpus=GPUS)
+    run = source_run(read(runtime))
+    root = joint.window_screen.run_workers(runtime, run=run, module=MODULE, gpus=GPUS)
     results = {side: read(root / side / 'screen.json') for side in GPUS}
-    if any(result['status'] != 'SOURCE_SCREENED' for result in results.values()):
+    expected = joint.window_screen.VIEWS if run == SEVEN_RUN else ('clean', 'practical_high', 'practical_low_urban')
+    if any(result['status'] != 'SOURCE_SCREENED' or set(result['views']) != set(expected)
+           for result in results.values()):
         raise ValueError('Incomplete native routing validation')
     joint.training.write_atomic(root / 'state.json', source_decision(results))
 
@@ -146,7 +173,8 @@ if __name__ == '__main__':
     pub = commands.add_parser('publish')
     for name in ('repo', 'output', 'context', 'ssh-config'):
         pub.add_argument('--' + name, type=Path, required=True)
+    pub.add_argument('--seven', action='store_true')
     opts = vars(parser.parse_args())
     action = opts.pop('action')
-    publish = partial(joint.window_screen.publish, run=RUN, module=MODULE)
+    publish = partial(joint.window_screen.publish, run=SEVEN_RUN if opts.pop('seven', False) else RUN, module=MODULE)
     {'dispatch': dispatch, 'worker': worker, 'publish': publish}[action](**opts)

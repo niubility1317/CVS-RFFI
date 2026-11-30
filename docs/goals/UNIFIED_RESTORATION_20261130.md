@@ -236,3 +236,9 @@ LoRa 恢复器输入和输出均为原生实增益的 `complex64 [B,8192]`。WiS
 同一个 `UnifiedPacketAnchor` 将主频谱与共轭镜像形成的提案，与接收 IQ 在原坐标及重复相位坐标中共同编码。两侧按等比例分成 8 段并交流上下文，各自保留 LoRa `complex64 [B,8192]` 和 WiSig `float32 [B,2,256]` 的输出。各 2,560 个合法源 U 训练包，先拟合各自经核验的粗恢复波形 800 步，再用同一规则做 240 步冻结识别器指导。两侧同构，各有 232,056 参数。
 
 独立于已用面板的各 256 源 U 物理包中，相对直通的 Clean／High／Low urban 净差 LoRa 为 −4／+2／+6，WiSig 为 0／−7／0。同一面板的固定粗恢复在 Low urban 仍有 +27／+43 包。WiSig 的相对改动 RMS 中位数已经达到原接收的 130.89%，当前限制表现为正确与错误修正相抵。该计算图及前向通过两侧原生接口验证，两侧均未过晋级线。训练、权重、源域逐景和实测耗时已归档。[共用粗恢复源域报告](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-packet-anchor-source-s2026120161-r01/report.md)
+
+## 同构恢复器的权重迁移与硬选路
+
+两侧将同契约合法冻结 Packet U-Net 实增益和 R17 三阶段后验迁入同一个 `UnifiedInheritedFusion`。首批源波形 LoRa 两条均与原读出逐值相同，WiSig 实增益最大差约 2.67e-7，R17 逐值相同。两侧按同一规则拟合 2,291 个门控参数 760 步。连续融合在两侧 High 净减 4／18 包。同权重的逐包最大权重选路净增 2／2 包，Low urban 净增 32／66 包，Clean 全部保持。[迁移和训练](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02/report.md)
+
+在另取的各 256 个独立源 U 包预登记复验最大权重和 90% 直通保护两种硬选路。两者均通过每侧的净纠错与 Clean 保持线，按较弱侧优先选中 `raw_protection`。该版相对直通的 Clean／High／Low urban 为 LoRa 0／+3／+39 包，WiSig 0／+2／+58 包。固定实增益及 WiSig R17 的同包 Low urban 为 +39／+59。LoRa 低城区走实增益，WiSig 低城区有 72 个包走实增益、184 个包走 R17。模型仍以两侧同一计算图和规则只读当前原生 IQ，输出为选中的完整波形。保持冻结源权重和明确的正式强对照，继续七景验证。[独立源域选路复验](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-routing-source-s2026120181-r01/report.md)
