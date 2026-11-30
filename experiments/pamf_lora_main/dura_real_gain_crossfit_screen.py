@@ -116,11 +116,23 @@ def lora_observations(rt, panel, joint):
             yield view, signals
 
 
+def wisig_observations(rt, panel):
+    ref = Path(rt['project'])/'runs'/REFERENCE
+    ids = np.load(ref/'physical_ids.npy', allow_pickle=False)
+    indices = np.asarray(panel['reference_indices'], dtype=np.int64)
+    if ids[indices].tolist() != panel['physical_ids']:
+        raise ValueError('Frozen WiSig panel ordering differs')
+    for view in VIEWS:
+        observations = np.load(ref/(view+'.npy'), mmap_mode='r', allow_pickle=False)
+        if observations.shape != (168000, 2, 256):
+            raise ValueError('Invalid WiSig reference shape')
+        yield view, observations[indices]
+
+
 @torch.no_grad()
 def predict_views(rt, panel, *, transform=crossfit, paths=None):
     numerical_policy()
     dataset = rt['dataset']
-    project = Path(rt['project'])
     output = {}
     if dataset == 'lora':
         joint, source, allowed, reader, recover = lora_paths(rt) if paths is None else paths
@@ -138,16 +150,8 @@ def predict_views(rt, panel, *, transform=crossfit, paths=None):
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('WiSig source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS wisig', flush=True)
-        ref = project/'runs'/REFERENCE
-        ids = np.load(ref/'physical_ids.npy', allow_pickle=False)
-        indices = np.asarray(panel['reference_indices'], dtype=np.int64)
-        if ids[indices].tolist() != panel['physical_ids']:
-            raise ValueError('Frozen WiSig panel ordering differs')
-        for view in VIEWS:
-            observations = np.load(ref/(view+'.npy'), mmap_mode='r', allow_pickle=False)
-            if observations.shape != (168000, 2, 256):
-                raise ValueError('Invalid WiSig reference shape')
-            store_view(output, view, observations[indices], classify, 64)
+        for view, signals in wisig_observations(rt, panel):
+            store_view(output, view, signals, classify, 64)
     return output
 
 
