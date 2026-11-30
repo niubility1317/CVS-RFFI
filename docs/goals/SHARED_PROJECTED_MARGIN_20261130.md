@@ -15,3 +15,14 @@
 固定低城区和 clean，同包面板沿用 LoRa b200_2 200 包及 WiSig 2,000 包盲池中 1-1 的 259 包。选择依据为已有匹配对照、两侧收发覆盖及可复用的合法观察链。历史全矩阵和此次开发面板均已曝光。对照含输入、R17、各自实增益及 LoRa 适配 DURA／WiSig DURA v1。低城区对每个对照的两半分别至少净增 LoRa 1 包、WiSig 2 包。clean 至多净少 2 包。全部预测闭合后才独立读真值，按现有配对区间和分组报告。两侧均通过才扩展。
 
 训练与筛查根分别为 `20261130-phase1-shared-projected-margin-train-s2026113031-r01` 和 `20261130-phase1-shared-projected-margin-pilot-s2026113031-r01`。训练使用 N607 GPU 5、7，筛查 GPU 7。每卡至少 8192 MiB 空闲且保留其他 owner 任务。入口为 `python -m experiments.pamf_lora_main.shared_projected_margin publish`，依次使用 `--stage train --gpus 5 7`、`--stage pilot --gpus 7`。执行代码 commit、CWD、环境、命令和独立根见登记。真实权重源无查询首步失败、权限、契约、非有限、输出冲突或盲预测不能闭合时停止受影响 run，保留产物。训练每侧保存 checkpoint 和统计，预测保存盲矩阵和冻结状态，独立评分写报告及配对数据。
+
+## 独立筛查结果
+
+两侧固定步数训练、四个预测单元关闭并完成独立评分。新模块分别为 2,715 个参数，LoRa、WiSig 训练循环为 652.81 秒、392.23 秒，峰值 CUDA 分配 424,049,152、461,557,248 字节。合格锚点判错受扰视图为 3,407 和 16,454 次，通过双条件的源波形修正分别为 3,322 和 16,309 次。训练规模为 4,376 和 16,113 个不同源 U 物理包，采样伪类共接受 8,840 和 37,042 个受扰视图。
+
+| 数据集 | 低城区锚点 | 低城区候选 | 相对锚点改对／改错 | 两半净值 | 候选 clean |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 118/200 | 117/200 | 0/1 | −1、0 | 200/200 |
+| WiSig | 182/259 | 178/259 | 1/5 | −1、−3 | 225/259 |
+
+低城区相对锚点的 95% 配对区间分别为净变化 −3 至 0 包、−9 至 +0.025 包。WiSig clean 相对 R17 净少 1 包，相对 DURA v1 净少 2 包。符合源双条件的目标多数存在，但目标筛查的实际新增正确包稀少。两侧均未达到低城区晋级要求，筛查结束。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-projected-margin-pilot-s2026113031-r01/score/lora/report.md) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-projected-margin-pilot-s2026113031-r01/score/wisig/report.md)
