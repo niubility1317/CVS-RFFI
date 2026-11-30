@@ -9,7 +9,7 @@ def test_full_view_compensates_delay_without_transmitting_extra_capture_samples(
     import sys
     from types import ModuleType, SimpleNamespace
 
-    import experiments.pamf_lora_main.w24_native_full as native
+    import experiments.pamf_lora_main.w24_native_full_channel as native
 
     fake_package = ModuleType('leo_practical')
     fake_module = ModuleType('leo_practical.channel')
@@ -39,6 +39,22 @@ def test_full_view_compensates_delay_without_transmitting_extra_capture_samples(
     monkeypatch.setattr(native, 'hardware', lambda scene, session: None)
     output = native_full_view(source, 'practical_high', 'rx', 0, 'source')
     assert np.array_equal(output, source * 2)
+
+
+def test_fast_process_render_preserves_native_packets_and_order():
+    from pathlib import Path
+
+    from experiments.pamf_lora_main.data import VIEWS
+    from experiments.pamf_lora_main.w24_native_full_channel import render_fast
+
+    rng = np.random.default_rng(17)
+    packets = (rng.normal(size=(18, PACKET_LEN)) + 1j*rng.normal(size=(18, PACKET_LEN))).astype(np.complex64)
+    tasks = [(packet, VIEWS[i % len(VIEWS)], 'n210_1', 1000+i,
+              'target' if i % 2 == 0 else 'shared-source-full-17') for i, packet in enumerate(packets)]
+    expected = np.stack([native_full_view(*task) for task in tasks])
+    actual = render_fast(iter(tasks), Path(__file__).resolve().parents[1]/'code')
+    assert actual.dtype == np.complex64
+    np.testing.assert_array_equal(actual, expected)
 
 
 def test_projected_dura_edit_preserves_w24_edges_and_unobserved_chirps():

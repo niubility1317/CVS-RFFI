@@ -126,7 +126,7 @@ def source_scene(i):
     return SCENES[(i//10*4+rendering-6) % 5]
 
 
-def source_views(packets, ids, dataset, *, count=None, simulation_seed=SEED):
+def source_views(packets, ids, dataset, *, count=None, simulation_seed=SEED, lora_code=None):
     """Use the registered Full simulator family with independent source identities."""
     from leo_practical.channel import Config, normalize_input
 
@@ -136,14 +136,16 @@ def source_views(packets, ids, dataset, *, count=None, simulation_seed=SEED):
     clean = np.stack([normalize_input(complex_packet(packets[int(index)], length))[0] for index in positions])
     scenes = np.asarray([source_scene(i) for i in range(len(positions))])
     if dataset == 'lora':
-        from experiments.pamf_lora_main.w24_native_full import native_full_view
+        from experiments.pamf_lora_main.w24_native_full_channel import native_full_view, render_fast
 
-        def lo_view(i):
-            return native_full_view(clean[i], str(scenes[i]), f'synthetic-source-{int(i)%5}',
-                                    int(positions[i]), f'shared-source-full-{simulation_seed}')
-
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            observed = np.stack(list(pool.map(lo_view, range(len(positions)))))
+        tasks = ((packet, str(scene), f'synthetic-source-{i%5}', int(position),
+                  f'shared-source-full-{simulation_seed}')
+                 for i, (packet, scene, position) in enumerate(zip(clean, scenes, positions, strict=True)))
+        if lora_code is None:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                observed = np.stack(list(pool.map(lambda task: native_full_view(*task), tasks)))
+        else:
+            observed = render_fast(tasks, lora_code)
     else:
         from leo_practical.batch import apply_leo_practical_channel_batch
 
@@ -311,25 +313,48 @@ def dispatch_pipeline(runtime, run_ids, module):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     gpu = rt['gpu']
+    gpus = rt.get('gpu_by_dataset', dict.fromkeys(base.ROWS, gpu))
     run_id = rt['run_id']
-    if run_id not in run_ids or root != project/'runs'/run_id or gpu not in free_gpus():
+    if (run_id not in run_ids or root != project/'runs'/run_id or set(gpus) != set(base.ROWS)
+            or not set(gpus.values()).issubset(free_gpus())):
         raise ValueError('Expected the registered unused output and available GPU')
+    parallel = len(set(gpus.values())) == len(gpus)
+    groups = (tuple(base.ROWS),) if parallel else tuple((dataset,) for dataset in base.ROWS)
     root.mkdir(exist_ok=False)
     state = dict(run_id=run_id, gpu=gpu, target_truth_read=False)
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
+    if parallel:
+        state['gpu_by_dataset'] = gpus
     try:
         for phase in ('fit', 'predict'):
-            for dataset in base.ROWS:
-                with (root/f'{phase}-{dataset}.log').open('x', encoding='utf-8') as log:
-                    cmd = [rt['python'], '-u', '-m', module, 'worker', str(runtime), dataset, phase]
-                    proc = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
-                    write(root/'state.json', dict(state, status='RUNNING', dataset=dataset, phase=phase, worker=proc.pid), exclusive=False)
-                    if proc.wait():
-                        raise RuntimeError(f'{dataset} {phase} worker failed')
+            for group in groups:
+                _run_workers(runtime, rt['python'], module, root, state, gpus, phase, group)
         write(root/'state.json', dict(state, status=base.COMPLETE, datasets=list(base.ROWS), views=list(base.VIEWS)), exclusive=False)
     except Exception as error:
         write(root/'state.json', dict(state, status='FAILED', error=str(error)), exclusive=False)
         raise
+
+
+def _run_workers(runtime, python, module, root, state, gpus, phase, group):
+    workers = {}
+    try:
+        for dataset in group:
+            gpu = gpus[dataset]
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
+                       OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
+            with (root/f'{phase}-{dataset}.log').open('x', encoding='utf-8') as log:
+                cmd = [python, '-u', '-m', module, 'worker', str(runtime), dataset, phase]
+                workers[dataset] = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=log,
+                                                    stderr=subprocess.STDOUT)
+            marker = dict(state, status='RUNNING', phase=phase)
+            if len(group) == 1:
+                marker.update(dataset=dataset, worker=workers[dataset].pid)
+            else:
+                marker['workers'] = {name: dict(pid=proc.pid, gpu=gpus[name]) for name, proc in workers.items()}
+            write(root/'state.json', marker, exclusive=False)
+    finally:
+        failed = [name for name, process in workers.items() if process.wait()]
+    if failed:
+        raise RuntimeError(f'{phase} worker failed for {", ".join(failed)}')
 
 
 def publish(repo, output, context, ssh_config, gpu, phase_preserving=False):
@@ -338,7 +363,8 @@ def publish(repo, output, context, ssh_config, gpu, phase_preserving=False):
     publish_pipeline(repo, output, context, ssh_config, gpu, run_id, MODULE, extra)
 
 
-def publish_pipeline(repo, output, context, ssh_config, gpu, run_id, module, extra_parents):
+def publish_pipeline(repo, output, context, ssh_config, gpu, run_id, module, extra_parents,
+                     *, wisig_gpu=None, fast_lora=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     ctx = read(context)
@@ -351,6 +377,10 @@ def publish_pipeline(repo, output, context, ssh_config, gpu, run_id, module, ext
               release_root=str(releases/f'{run_id}-release'), run_root=str(runs/run_id),
               external_releases=[str(runs/name) for name in parents] + [str(releases/source.REFERENCE),
                   str(releases/base.TARGET_LORA), str(project/'local_artifacts'/base.EXPOSURE)])
+    if wisig_gpu is not None:
+        rt['gpu_by_dataset'] = dict(lora=gpu, wisig=wisig_gpu)
+    if fast_lora:
+        rt['fast_lora'] = True
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
 
 

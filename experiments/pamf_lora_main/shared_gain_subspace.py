@@ -182,7 +182,7 @@ def select_wisig(all_ids, excluded, seed=SEED, count=WISIG_BLIND):
     return np.random.default_rng(seed).choice(allowed, count, replace=False)
 
 
-def observations(project, dataset, panel=PANEL):
+def observations(project, dataset, panel=PANEL, *, lora_code=None):
     runs = project/'runs'
     controls = runs/CONTROL
     state = read(controls/'state.json')
@@ -201,6 +201,11 @@ def observations(project, dataset, panel=PANEL):
         def observe(view):
             if view == 'clean':
                 return raw
+            if lora_code is not None:
+                from experiments.pamf_lora_main.w24_native_full_channel import render_fast
+
+                tasks = ((packet, view, rx, i, 'target') for i, packet in enumerate(raw, start=start))
+                return render_fast(tasks, lora_code)
             with ThreadPoolExecutor(max_workers=4) as pool:
                 return np.stack(list(pool.map(partial(joint.channel_job, view, rx), enumerate(raw, start=start))))
 
@@ -260,7 +265,7 @@ def worker(runtime, dataset):
 
 
 @torch.no_grad()
-def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0):
+def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0, *, lora_code=None):
     project, root = Path(rt['project']), Path(rt['run_root'])
     count, classes, batch = row_shape(dataset, panel)
     output_count = 1+len(panel.comparisons)
@@ -282,7 +287,7 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
         raise ValueError('Real-checkpoint source-only smoke did not close')
     print('SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
 
-    ids, selection, control_folder, observe = observations(project, dataset, panel)
+    ids, selection, control_folder, observe = observations(project, dataset, panel, lora_code=lora_code)
     arrays, costs = {}, {}
     for view in VIEWS:
         inputs = observe(view)

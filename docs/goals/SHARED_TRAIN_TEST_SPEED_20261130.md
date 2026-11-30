@@ -27,3 +27,9 @@ LoRa 使用 `b200_2` 的物理位置 1200–1327，每景 128 包。WiSig 使用
 每景 2 次预热和 3 次配对，四个单元均为 3/3 次更快。LoRa 低城区同批观测生成另耗时 5.420 秒，按观测生成与推理两部分合计由约 10.00 秒降至 6.81 秒，下降 31.86%。独立计时的 CPU/GPU 预取试验反而增加 4.61% 的中位耗时，正式入口继续逐景生成。下一新运行可在登记的运行配置中设 `distillation_batched_datasets` 为 `["lora"]`、`prediction_batches` 为 `{"lora": 16, "wisig": 128}`。源测速与固定测试包结果适用于这对已验证的 Innovation 权重与默认头，其他候选和完整七景仍须各自固定并验证。 [LoRa 目标包计时](E:/type10-7/local_artifacts/20261130-phase1-shared-fixed-batch-check-s2026113019-r01/lora.json) · [WiSig 目标包计时](E:/type10-7/local_artifacts/20261130-phase1-shared-fixed-batch-check-s2026113019-r01/wisig.json)
 
 完整矩阵可继续复用已固定匹配对照，并沿用已验证的 LoRa 接收机分片。Extended 的正式预测采用分片后提前 81 分 19 秒，105 个 LoRa 预测单元与原串行版逐字节一致。模型识别性能仍由新候选按预登记预测和独立评分确定。 [接收机分片的正式结果](SHARED_TWO_FRESH_RETRAINS_20261130.md#复用-gpu-2-加速-extended-正式预测)
+
+## 两阶段 MAP 的后续发布路径
+
+新增两个可在发布时固定的选项。`--fast-lora` 在独立 CPU 进程中生成有序的源 U 模拟和盲测观测。它复用原 Full 信道的种子、物理位置、状态和噪声路径，只用编译递推处理原先逐点更新的两处一阶状态。`--wisig-gpu` 为 WiSig 指定另一张有容量的显卡，两侧分别并行完成训练、再并行预测。全部预测固定后才接真值。当前已在 GPU 7 启动的两阶段 MAP 运行使用其原发布配置。
+
+同一台本机使用 600 个原生输入的合成夹具交替比较三次，LoRa 信道生成中位耗时从 9.950 秒降到 9.195 秒，下降 7.58%。三次的 clean、受扰 IQ、场景和物理位置均逐项一致。源域和盲测命名空间另有覆盖所有七景的进程版逐点等值检查。N607 上另一冻结候选的 259 个合法源包，端到端预测含信道生成从 10.141 秒降到 7.418 秒，下降 26.85%，259 包 IQ 和分类决策全部一致。本轮两阶段 MAP 双卡墙钟为后续实测项。 [本机三次测速](E:/type10-7/local_artifacts/shared-exact-replay-speed-20261130/result.json) · [N607 独立源包实测](E:/type10-7/local_artifacts/20261130-phase1-fusion-pipeline-speed-s2026115401-r02/readback/lora.json)

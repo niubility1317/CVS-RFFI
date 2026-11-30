@@ -100,9 +100,9 @@ def fixed_proof(dataset):
                 selection='fixed final update', pseudo_threshold=learned.PSEUDO_MIN)
 
 
-def build_replay(packets, ids, dataset, prepare, reader):
+def build_replay(packets, ids, dataset, prepare, reader, *, lora_code=None):
     clean, observed, scenes, positions = learned.source_views(packets, ids, dataset, count=POOL[dataset],
-                                                             simulation_seed=SEED+1)
+                                                             simulation_seed=SEED+1, lora_code=lora_code)
     print('TWO_STAGE_SOURCE_VIEWS_READY', dataset, len(positions), flush=True)
     cache_batch = base.ROWS[dataset][2]
     replay = None
@@ -150,7 +150,8 @@ def fit(rt, dataset):
         if not torch.isfinite(reader(smoke[0])).all():
             raise FloatingPointError('Nonfinite real-checkpoint source logits')
     print('TWO_STAGE_REAL_SOURCE_SMOKE', dataset, 'PASS', flush=True)
-    replay, groups, positions, scenes = build_replay(packets, ids, dataset, prepare, reader)
+    lora_code = Path(rt['release_root'])/'code' if dataset == 'lora' and rt.get('fast_lora') else None
+    replay, groups, positions, scenes = build_replay(packets, ids, dataset, prepare, reader, lora_code=lora_code)
     replay_seconds = monotonic()-started
     print('TWO_STAGE_REPLAY_READY', dataset, [len(group) for group in groups], flush=True)
     generator = torch.Generator(device=DEVICE).manual_seed(SEED+3)
@@ -210,12 +211,15 @@ def predict(rt, dataset):
     def restore(received):
         return model(*encode(received, prepare))[1]
 
-    base.predict_on_panel(rt, dataset, PANEL, restore, reader, packets[np.asarray(ids[:2])], proof['params'])
+    lora_code = Path(rt['release_root'])/'code' if dataset == 'lora' and rt.get('fast_lora') else None
+    base.predict_on_panel(rt, dataset, PANEL, restore, reader, packets[np.asarray(ids[:2])], proof['params'],
+                          lora_code=lora_code)
 
 
 def worker(runtime, dataset, phase):
     rt = read(runtime)
-    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(rt['gpu']):
+    gpu = rt['gpu_by_dataset'][dataset] if 'gpu_by_dataset' in rt else rt['gpu']
+    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(gpu):
         raise ValueError('Expected registered two-stage gain prior worker')
     numerical_policy()
     (fit if phase=='fit' else predict)(rt, dataset)
@@ -225,9 +229,10 @@ def dispatch(runtime):
     learned.dispatch_pipeline(runtime, (RUN,), MODULE)
 
 
-def publish(repo, output, context, ssh_config, gpu):
+def publish(repo, output, context, ssh_config, gpu, wisig_gpu=None, fast_lora=False):
     parents = (learned.RUN, learned.PHASE_RUN, action_gain.RUN, *PANEL.held_wisig_panels)
-    learned.publish_pipeline(repo, output, context, ssh_config, gpu, RUN, MODULE, parents)
+    learned.publish_pipeline(repo, output, context, ssh_config, gpu, RUN, MODULE, parents,
+                             wisig_gpu=wisig_gpu, fast_lora=fast_lora)
 
 
 def main():
@@ -242,6 +247,8 @@ def main():
     for field in ('repo','output','context','ssh-config'):
         launch.add_argument('--'+field, type=Path, required=True)
     launch.add_argument('--gpu', type=int, required=True)
+    launch.add_argument('--wisig-gpu', type=int)
+    launch.add_argument('--fast-lora', action='store_true')
     args = vars(parser.parse_args())
     {'dispatch': dispatch, 'worker': worker, 'publish': publish}[args.pop('command')](**args)
 
