@@ -32,3 +32,13 @@ N607 FP32、TF32 off，extended 使用 GPU 1/2，innovation 使用 GPU 3/6；每
 innovation 双侧源训练已固定末步。原正式 run `20261130-phase1-shared-innovation-fresh-formal-s2026113019-r01` 等待预登记 GPU 3/6：GPU 3 被其他健康任务占用，空闲显存持续低于 8192 MiB，而 GPU 6、7 当前均达到门槛。按用户要求及时启动，保留尚未开始预测的原 run，在独立根 `20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02` 使用 GPU 6/7 重发同一冻结权重、样本、信道、对照和七景矩阵。启动前核实旧 dispatcher 仍为 WAIT_REGISTERED_GPUS 且未读真值，精确停止本 run 的等待进程；不停止其他 owner。新 run 沿用首步真实 checkpoint 源 U no-query smoke、每卡一个本 run worker、8192 MiB 门槛及原技术失败停止规则。
 
 由于 innovation 预测根改变，将旧的两套 `scorebarrier ... r02` 等待器保留为未评分历史，替换为两套 `scorebarrier ... r03`，以及对应的独立本地 LoRa 评分和报告等待器。r03 同时等待 innovation 正式 r02 和 extended 正式 r01 的全部双侧预测固定后才接真值；旧等待器停止前再次核实真值未读取。重发 commit、命令、环境、PID、GPU、日志及评分根记录在各 run 登记和发布产物中。目标历史曝光及结果解释范围不变。
+
+## 两套候选的直接同包比较
+
+`20261130-phase1-shared-fresh-headtohead-s2026113019-r01` 复用两套正式冻结预测和四份独立评分。上述两套 r03 的 LoRa 与 WiSig 评分均完成后，分别在本地与 N607 的原独立评分侧追加 CPU 配对分析。LoRa 沿用固定接收机和包顺序，WiSig 按两个 split 核对物理 ID 的顺序。比较方向固定为 Extended 减 Innovation。两套各景整数正确数与原独立评分对账后，报告全量和排除本任务开发包的子集、逐场景改对／改错／净值、95% 接收机分层包配对区间，以及逐 RX／TX／可用日期的差异。身份、覆盖、对照行、物理顺序或正确数出现不一致时停止受影响分析并保留证据。入口为 `experiments.pamf_lora_main.shared_fresh_pair_compare`，每数据集写入独立 `scores.json` 与 `report.md`。本次配对沿用已有历史曝光背景和已固定权重。
+
+## 信道作用与噪声方差诊断
+
+已完成的从头训练版本在低城区损失最大。训练约束形如恢复输出波形与冻结教师的识别结果，信道作用和噪声方差的估计可以与多次求解先验共同变化。为区分估计误差和较大恢复改动带来的伤害，`20261130-phase1-shared-source-action-diagnostic-s2026113091-r01` 固定使用已冻结的较早 Innovation R17（模型种子 2026112979）。每个数据集抽取其合法源 U 的 128 个包，抽样与通用模拟种子固定为 2026113091、2026113092，使用 clean 和模拟低信噪比（至多 0 dB）。
+
+固定四路读出为各数据集合规波形教师、原学生、仅诊断推理时代入本次通用模拟已知作用和方差的同一冻结学生，以及波形教师加 25% 的学生相对波形教师残差。冻结识别器及默认头以 clean 置信度 0.95 生成伪标签。报告覆盖、相对波形教师的伪标签改对／改错和分类间隔。仅做源 U 无梯度诊断，U 的真实 TX、源 V、目标和既有 practical 精确分量保持隔离。正式训练、推理和评分继续原登记，诊断只用于解释可能的机制。入口为 `experiments.pamf_lora_main.shared_source_action_diagnostic`，独立 N607 输出根、单卡依次处理两侧，数据或合同错误、非有限输出和执行失败按登记停止并保存已有证据。
