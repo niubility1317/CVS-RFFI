@@ -192,12 +192,15 @@ def bind(rt,checkpoint):
     return joint,source,allowed,reader,original,recover
 
 
-def mechanism_readouts(values,dataset):
+MECHANISM_READOUTS=(('first_map','first_map_'),('no_coarse_gain','no_coarse_gain_'))
+
+
+def mechanism_readouts(values,dataset,*,extra=MECHANISM_READOUTS,counts=COUNTS):
     classes=10 if dataset=='lora' else 6
     extras={}
-    for label,prefix in (('original_anchor','anchor_'),('first_map','first_map_'),('no_coarse_gain','no_coarse_gain_')):
+    for label,prefix in (('original_anchor','anchor_'),*extra):
         extras[label]={v:values[prefix+v] for v in screen.VIEWS}
-        if any(x.shape!=(COUNTS[dataset],) or x.dtype!=np.int16 or ((x<0)|(x>=classes)).any()
+        if any(x.shape!=(counts[dataset],) or x.dtype!=np.int16 or ((x<0)|(x>=classes)).any()
                for x in extras[label].values()):
             raise ValueError('Incomplete registered blinded mechanism readouts')
     return extras
@@ -252,18 +255,19 @@ def predict(rt):
     screen.write_predictions(root,dataset,RECEIVERS[dataset],COUNTS[dataset],output)
 
 
-def score(args):
+def score(args,*,policy=None,extra=MECHANISM_READOUTS):
     from experiments.pamf_lora_main.dura_real_gain_inherited_score import finish,paired,score_lora,score_wisig
 
     if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or args.output.exists():
         raise ValueError('Independent CPU-only scoring with an unused output is required')
     dataset=args.dataset
-    policy=dict(receivers=RECEIVERS,counts=COUNTS,seeds=SEEDS)
+    if policy is None:
+        policy=dict(receivers=RECEIVERS,counts=COUNTS,seeds=SEEDS)
     panel,values=screen.frozen(args.screen,dataset,**policy)
     other='wisig' if dataset=='lora' else 'lora'
     _,other_values=screen.frozen(args.other_screen,other,**policy)
-    mechanism_readouts(other_values,other)
-    extras=mechanism_readouts(values,dataset)
+    mechanism_readouts(other_values,other,extra=extra,counts=policy['counts'])
+    extras=mechanism_readouts(values,dataset,extra=extra,counts=policy['counts'])
     candidate={view:values[view] for view in screen.VIEWS}
 
     def summarize(label,all_predictions,truth,*,receiver,seed):
@@ -281,7 +285,7 @@ def score(args):
     result=score_one(args,panel,candidate,additional=extras,summarize=summarize)
     result['mean_relative_dose_tanh']={view:float(values['dose_'+view].mean()) for view in screen.VIEWS}
     write(args.output,result)
-    print('R07_INPUT_TRUTH_LAST_SCORED',dataset,args.output,flush=True)
+    print('FUSION_SCREEN_TRUTH_LAST_SCORED',dataset,args.output,flush=True)
 
 
 def publish(repo,output,context,ssh_config,dataset):

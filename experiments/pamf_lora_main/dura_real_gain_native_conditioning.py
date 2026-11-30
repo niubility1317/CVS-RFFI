@@ -40,7 +40,7 @@ class ConditionedRealGain(nn.Module):
 
 
 @torch.no_grad()
-def lora_coordinates(legacy, raw):
+def lora_coordinates(legacy, raw, *, return_edit=False):
     packets = raw.unflatten(-1,(8,1024))
     framed,rotation,coherence,*_ = legacy.tracker.track(torch.stack((packets.real,packets.imag),dim=2))
     rms = framed.abs().square().mean(-1,keepdim=True).clamp_min(1e-8).sqrt()
@@ -50,8 +50,10 @@ def lora_coordinates(legacy, raw):
     coordinate = rotation*rms
     coarse = raw+.5*((corrected-observed)*rotation*rms).flatten(1)
     state = observed+.5*(corrected-observed)
-    edit = (legacy.core.innovation(observed,state)*rotation*rms).flatten(1)
-    return coarse+edit,observed-state,coordinate
+    native_edit = legacy.core.innovation(observed,state)
+    edit = (native_edit*rotation*rms).flatten(1)
+    result = (coarse+edit,observed-state,coordinate)
+    return (*result,native_edit) if return_edit else result
 
 
 @torch.no_grad()
