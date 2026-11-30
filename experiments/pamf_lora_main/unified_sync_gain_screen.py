@@ -46,14 +46,17 @@ def partition(ids):
     return fit, chosen
 
 
-def paired_calibration(clean, received):
-    _, delay, cycles = alignment.aligned_replays(clean, received, max_shift=MAX_SHIFT)
+def paired_phase(clean, received, delay, cycles):
     reference = advance(clean, -delay)
     unramped = undo_ramp(received, cycles, received.real.new_zeros(len(received)))
     cross = (unramped * reference.conj()).sum(-1)
     power = unramped.abs().square().sum(-1) * reference.abs().square().sum(-1)
-    phase_vector = torch.view_as_real(cross / power.clamp_min(1.e-8).sqrt())
-    return delay, cycles, phase_vector
+    return torch.view_as_real(cross / power.clamp_min(1.e-8).sqrt())
+
+
+def paired_calibration(clean, received):
+    _, delay, cycles = alignment.aligned_replays(clean, received, max_shift=MAX_SHIFT)
+    return delay, cycles, paired_phase(clean, received, delay, cycles)
 
 
 @torch.no_grad()
