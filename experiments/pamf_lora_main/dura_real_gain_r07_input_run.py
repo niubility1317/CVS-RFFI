@@ -157,7 +157,7 @@ def fit(rt,*,smoke):
     write(folder/'fit.json',proof)
 
 
-def bind(rt,checkpoint):
+def inference_parts(rt,checkpoint):
     dataset=rt['dataset']
     lora=dataset=='lora'
     gain=method.CoarseRealGain(anchored=lora).to(DEVICE).eval().requires_grad_(False)
@@ -180,6 +180,11 @@ def bind(rt,checkpoint):
         model=physical.r17.eval().requires_grad_(False)
         sensor,priors=model.frozen,model.prior
         joint=legacy=None
+    return joint,source,allowed,reader,original,sensor,priors,gain,legacy
+
+
+def bind(rt,checkpoint):
+    joint,source,allowed,reader,original,sensor,priors,gain,legacy=inference_parts(rt,checkpoint)
     priors[0].load_state_dict(checkpoint['first'],strict=True)
     sensor.estimator.core.out.load_state_dict(checkpoint['point'],strict=True)
     sensor.estimator.global_head.load_state_dict(checkpoint['global_action'],strict=True)

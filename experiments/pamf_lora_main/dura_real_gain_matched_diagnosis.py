@@ -193,7 +193,7 @@ def predict(rt):
     write(root/'screen-frozen.json',marker(dataset,panel))
 
 
-def dispatch(runtime, rt):
+def dispatch(runtime, rt, *, runner=None):
     root=Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     gpu=GPUS[rt['dataset']]
@@ -204,7 +204,7 @@ def dispatch(runtime, rt):
             raise RuntimeError('Insufficient GPU capacity for matched diagnostics')
         env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
         with (root/'predict.log').open('x',encoding='utf8') as log:
-            worker=subprocess.Popen([sys.executable,'-u','-m',__spec__.name,'predict',str(runtime)],
+            worker=subprocess.Popen([sys.executable,'-u','-m',runner or __spec__.name,'predict',str(runtime)],
                                     env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             write(root/'state.json',dict(status='PREDICT',pid=worker.pid,gpu=gpu))
             if worker.wait():
