@@ -124,6 +124,7 @@ def main():
     candidates.add_argument('--warm-prior-gain', action='store_true')
     candidates.add_argument('--warm-prior-gain-retry', action='store_true')
     candidates.add_argument('--posterior-risk', action='store_true')
+    candidates.add_argument('--paired-regret', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -144,6 +145,9 @@ def main():
         panel = RETRY_PANEL if args.warm_prior_gain_retry else PANEL
     if args.posterior_risk:
         from experiments.pamf_lora_main.shared_posterior_risk import PANEL
+        panel = PANEL
+    if args.paired_regret:
+        from experiments.pamf_lora_main.shared_paired_regret import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
