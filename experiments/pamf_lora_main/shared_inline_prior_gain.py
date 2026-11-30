@@ -188,11 +188,11 @@ def fit(rt, dataset):
     write(folder/'fit.json',proof)
 
 
-def predict(rt,dataset):
+def predict_on_panel(rt, dataset, panel, expected_proof):
     root = Path(rt['run_root'])
     for other in base.ROWS:
         candidate = read(root/'source'/other/'fit.json')
-        if any(candidate.get(k)!=v for k,v in fixed_proof(other).items()):
+        if any(candidate.get(k)!=v for k,v in expected_proof(other).items()):
             raise ValueError('Expected both fixed inline gain checkpoints')
     folder = root/'source'/dataset
     proof = read(folder/'fit.json')
@@ -210,7 +210,11 @@ def predict(rt,dataset):
     sample = packets[np.asarray(ids[:2])]
     measure(reader,lambda iq:(model(tail,*encode(iq,prepare)),),sample,folder/'b1.json')
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
-    base.predict_on_panel(rt,dataset,PANEL,restore,reader,sample,proof['params'],lora_code=lora_code)
+    base.predict_on_panel(rt,dataset,panel,restore,reader,sample,proof['params'],lora_code=lora_code)
+
+
+def predict(rt,dataset):
+    predict_on_panel(rt,dataset,PANEL,fixed_proof)
 
 
 def worker(runtime,dataset,phase):
