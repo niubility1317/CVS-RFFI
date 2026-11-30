@@ -49,7 +49,7 @@ def wisig_teacher_target(source_r17, observed):
     return source_r17(observed)[0].detach()
 
 
-def source_six_views(project, source, indices):
+def source_six_views(project, source, indices, *, namespace='wisig-multiview-source'):
     from concurrent.futures import ThreadPoolExecutor
     from leo_practical.channel import Config
     from leo_practical.batch import apply_leo_practical_channel_batch
@@ -70,7 +70,7 @@ def source_six_views(project, source, indices):
             received, _, _ = apply_leo_practical_channel_batch(
                 np.asarray(source[index])[None], cfg, seed=2026101901,
                 sample_ids=[str(ids[index])], session_ids=[f'rx{rx[index]}:day{day[index]}:eq1'],
-                realization_namespace=f'wisig-multiview-source/{scene}',
+                realization_namespace=f'{namespace}/{scene}',
                 receiver_seed=2026101902, normalize_input_rms=False, return_meta=True)
             return received[0]
 

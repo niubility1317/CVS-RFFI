@@ -101,7 +101,7 @@ def store_view(output, view, signals, classify, batch):
 
 
 @torch.no_grad()
-def predict_views(rt, panel, *, transform=crossfit):
+def predict_views(rt, panel, *, transform=crossfit, paths=None):
     numerical_policy()
     dataset = rt['dataset']
     project = Path(rt['project'])
@@ -110,7 +110,7 @@ def predict_views(rt, panel, *, transform=crossfit):
     if dataset == 'lora':
         from experiments.pamf_lora_main.w24_native_full import channel_job
 
-        joint, source, allowed, reader, recover = lora_paths(rt)
+        joint, source, allowed, reader, recover = lora_paths(rt) if paths is None else paths
         classify = partial(decisions, reader=reader, recover=recover, block=1024, transform=transform)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('LoRa source no-query smoke failed')
@@ -128,7 +128,7 @@ def predict_views(rt, panel, *, transform=crossfit):
     else:
         from experiments.pamf_lora_main.dura_real_gain_crossfit_wisig import wisig_paths
 
-        source, allowed, reader, recover = wisig_paths(rt)
+        source, allowed, reader, recover = wisig_paths(rt) if paths is None else paths
         classify = partial(decisions, reader=reader, recover=recover, block=32, transform=transform)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('WiSig source no-query smoke failed')
