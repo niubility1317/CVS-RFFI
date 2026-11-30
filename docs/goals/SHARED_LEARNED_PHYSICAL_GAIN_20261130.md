@@ -15,3 +15,32 @@ LoRa、WiSig 分别从合法源 U 固定抽取 2,400、3,600 个物理包。每�
 独立运行使用 N607 GPU 7，顺序执行两侧训练和预测。训练只读源 U，两侧固定权重并通过真实权重无查询检查后才接入目标观察。预测批量分别为 16、128，沿用已验证的同包对照核对。源或数据合同不符、非有限损失或输出、可用资源不足、输出碰撞、两侧盲预测无法闭合或固定评分覆盖不足时停止该运行。双侧固定权重、来源与成本、完整盲预测、独立配对评分为预期产物，路径和命令见实验登记。只有两数据集都通过筛查才启动正式七景。
 
 首个不可覆盖运行 `20261130-phase1-shared-learned-physical-gain-s2026113083-r01` 在 LoRa 构建源回放缓存时遇到 NumPy 布尔数组转换错误，训练更新及目标读取均为零。修复后使用独立 `r02`，通过 Python 布尔列表和显式 `torch.bool` 构建同一掩码，原种子、数据、训练预算和评价矩阵保持。保留原失败产物。
+
+## 固定训练、盲预测和独立评分
+
+`r02` 两侧均从新增增益层的零输出初始化完成固定 700 步。LoRa 与 WiSig 实际源 U 各覆盖 2,400 和 3,600 个不同物理包，clean 教师达到伪标签门槛的有 2,194 和 3,463 包。相应的原锚点伪类错误、可参与改对损失的源包有 494 与 245 个。完整训练、训练回放耗时和峰值分配见下表。 [LoRa 固定权重与训练记录](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/source/lora/fit.json) · [WiSig 固定权重与训练记录](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/source/wisig/fit.json)
+
+| 数据集 | 新增参数 | 回放准备 | 含回放训练总耗时 | 峰值 CUDA 分配 | 低城区批量预测每包 |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 3,274 | 130.06 s | 212.90 s | 1,294,579,200 字节 | 17.21 ms |
+| WiSig | 3,274 | 27.99 s | 74.44 s | 132,007,424 字节 | 1.78 ms |
+
+预测计时含候选恢复以及候选和直通默认头读出。实际权重为 [LoRa gain.pt](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/source/lora/gain.pt) 和 [WiSig gain.pt](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/source/wisig/gain.pt)。
+
+两侧固定权重通过真实无查询检查，盲预测全冻结后才独立评分。两次 WiSig 盲池没有共同物理 ID，LoRa 两轮接收机不同。本轮的 600 包同口径对照完整。 [双侧预测冻结状态](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/frozen/state.json)
+
+| 数据集和场景 | 直通 | R17 | 实增益 | DURA 或适配 R69 | 学习实增益 |
+|---|---:|---:|---:|---:|---:|
+| LoRa clean | 599 | 598 | 598 | 599 | 598 |
+| LoRa 低城区 | 273 | 163 | 363 | 278 | 358 |
+| WiSig clean | 493 | 491 | 484 | 492 | 490 |
+| WiSig 低城区 | 310 | 425 | 281 | 420 | 428 |
+
+| 低城区对照 | 改对 | 改错 | 净增包数 | 两半净增 | 95% 配对区间（包） |
+|---|---:|---:|---:|---:|---:|
+| LoRa 实增益 | 3 | 8 | −5 | −2、−3 | −12 至 +1 |
+| LoRa 适配 R69 | 121 | 41 | +80 | +58、+22 | +56 至 +104 |
+| WiSig R17 | 13 | 10 | +3 | +2、+1 | −6 至 +12 |
+| WiSig DURA v1 | 45 | 37 | +8 | +7、+1 | −10 至 +27 |
+
+LoRa 低城区相对实增益低 0.83 个百分点，其中发射机标签索引 0 净少 3/66 包。WiSig 相对 R17 高 0.50 个百分点，三个日期的净变化为 +1、−1、+3 包。两侧 clean 均通过保护检查。LoRa 的实增益对照及 WiSig 的 R17、DURA v1 对照未通过低城区两个半区均至少净增 3 包的门槛，此候选未扩展正式七景。上一版使用不同目标样本，跨轮净值差异无法归因于源域训练。 [LoRa 配对和发射机评分](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/score/lora/scores.json) · [WiSig 配对、发射机和日期评分](E:/type10-7/local_artifacts/20261130-phase1-shared-learned-physical-gain-s2026113083-r02/score/wisig/scores.json)
