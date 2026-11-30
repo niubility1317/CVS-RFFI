@@ -16,8 +16,8 @@ from experiments.cric_dura_comparison.io import read, tensor, write
 from experiments.pamf_lora_main.data import CLASSES, SOURCE, TARGET, VIEWS, WINDOW_START
 from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 from experiments.pamf_lora_main.full_packet_data import LIMIT
-from experiments.pamf_lora_main.packet_data import CHIRPS
-from experiments.pamf_lora_main.packet_physics import chirp_samples
+from experiments.pamf_lora_main.packet_data import CHIRPS, PACKET_LEN
+from experiments.pamf_lora_main.packet_physics import CONTEXT, channel, chirp_samples, hardware
 from experiments.pamf_lora_main.w24_native_full_channel import channel_job, native_full_view
 
 
