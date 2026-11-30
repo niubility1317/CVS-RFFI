@@ -100,20 +100,20 @@ def select_panel(rt):
                 seed=seed,historic_exposure=True,**rows)
 
 
-def lora_fit_paths(rt, rng, *, smoke):
+def lora_fit_paths(rt, rng, *, smoke, unique_per_rx=None, strong_seed=None):
     from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
     from experiments.pamf_lora_main.dura_real_gain_paired_lora import aperture_frontend
     from experiments.pamf_lora_main.w24_native_dura import capture_scale
 
     joint, _, source_rt, contract, _, _, prior, physical = boot(rt,load_reader=False)
     packets, rx, _, _ = joint.source_role(Path(source_rt['source_root']),contract,'U_s')
-    broad = broad_source(rt)
-    count = 1 if smoke else (BROAD_STEPS if broad else LORA_PER_RX)
+    broad = broad_source(rt) or unique_per_rx is not None
+    count = 1 if smoke else (unique_per_rx or (BROAD_STEPS if broad else LORA_PER_RX))
     groups = [rng.choice(np.flatnonzero(rx==r),count,replace=False) for r in joint.SOURCE]
     reader = joint.load_classifier(source_rt,contract,DEVICE).eval().requires_grad_(False)
     tracker, generic = aperture_frontend(rt)
-    precision = spectral_likelihood(rt)
-    seed = experiment_maps(rt)[1]['lora']
+    precision = spectral_likelihood(rt) or strong_seed is not None
+    seed = experiment_maps(rt)[1]['lora'] if strong_seed is None else strong_seed
     aug = torch.Generator(device=DEVICE).manual_seed(seed+7)
     if precision:
         from experiments.pamf_lora_main.w24_strong_source import PassbandMatchedNoise, StrongSourceMix
@@ -156,7 +156,8 @@ def wisig_fit_paths(rt, rng, *, smoke):
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
 
 
-def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke):
+def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain=BROAD_WISIG_PER_DOMAIN,
+                        steps=BROAD_STEPS,namespace='wisig-broad-likelihood-2450-source-v1'):
     from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
     from experiments.pamf_lora_main.dura_real_gain_fit import WISIG_CACHE
 
@@ -167,13 +168,13 @@ def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke):
     if rx.shape!=day.shape or rx.shape!=(len(source),):
         raise ValueError('Expected source receiver/day order')
     pools = [allowed[(rx[allowed]==r)&(day[allowed]==d)] for r in (1,3,4,6,8) for d in (1,2,3)]
-    count = 1 if smoke else BROAD_WISIG_PER_DOMAIN
+    count = 1 if smoke else per_domain
     indices = np.concatenate([rng.choice(p,count,replace=False) for p in pools])
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
-    observed = source_routed_view(project,source,indices,routes,namespace='wisig-broad-likelihood-2450-source-v1')
+    observed = source_routed_view(project,source,indices,routes,namespace=namespace)
     clean,received = as_complex(source[indices]),as_complex(observed)
     frozen_base = source_anchor_cache(anchor, clean)
-    visits = 1 if smoke else BROAD_STEPS//count
+    visits = 1 if smoke else steps//count
     order = np.stack([np.concatenate([rng.permutation(count) for _ in range(visits)])+count*i
                       for i in range(len(pools))],axis=1)
 
