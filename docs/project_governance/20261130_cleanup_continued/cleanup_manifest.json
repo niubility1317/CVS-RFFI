@@ -1,0 +1,467 @@
+{
+  "schema": "project-file-cleanup-v1",
+  "date": "2026-11-30",
+  "scope": "Selected local E:/type10-7 artifacts and historical outputs; no remote action",
+  "status": "VERIFIED",
+  "counts": {
+    "removed_files": 11879,
+    "removed_empty_directories": 5357,
+    "logical_bytes": 7867262211,
+    "retained_reparse_links": 91,
+    "duplicate_mappings": 5926
+  },
+  "categories": [
+    {
+      "file": "events.jsonl",
+      "items": 5953,
+      "verified": 5953,
+      "absent": 5953,
+      "kept": 0,
+      "expected_kept": 0,
+      "bytes": 501288476,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_weights_events.jsonl",
+      "items": 22,
+      "verified": 22,
+      "absent": 22,
+      "kept": 22,
+      "expected_kept": 22,
+      "bytes": 482592094,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_predictions_events.jsonl",
+      "items": 22,
+      "verified": 22,
+      "absent": 22,
+      "kept": 22,
+      "expected_kept": 22,
+      "bytes": 3869716455,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_outputs_events.jsonl",
+      "items": 5,
+      "verified": 5,
+      "absent": 5,
+      "kept": 5,
+      "expected_kept": 5,
+      "bytes": 331228522,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_matrix_outputs_events.jsonl",
+      "items": 66,
+      "verified": 66,
+      "absent": 66,
+      "kept": 66,
+      "expected_kept": 66,
+      "bytes": 241222762,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_staging_events.jsonl",
+      "items": 2941,
+      "verified": 2941,
+      "absent": 2941,
+      "kept": 2941,
+      "expected_kept": 2941,
+      "bytes": 1428991891,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_r10_events.jsonl",
+      "items": 2851,
+      "verified": 2851,
+      "absent": 2851,
+      "kept": 2851,
+      "expected_kept": 2851,
+      "bytes": 934934561,
+      "failed": 0
+    },
+    {
+      "file": "duplicate_misc_events.jsonl",
+      "items": 19,
+      "verified": 19,
+      "absent": 19,
+      "kept": 19,
+      "expected_kept": 19,
+      "bytes": 77287450,
+      "failed": 0
+    }
+  ],
+  "test_cases": [
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1791019091069384200",
+      "files": 121,
+      "logical_bytes": 50993340,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\crossfit_training_analysiscurrent",
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\test_complete_registered_populcurrent",
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\test_failure_preserves_downloacurrent",
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\test_full_population_collectedcurrent",
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\test_invalid_scope_or_existingcurrent",
+        ".codex_tmp\\pytest_native_temp_1791019091069384200\\test_running_support_never_crecurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1791019099561696100.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1791019099561696100.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1791019099561696100.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1791019099561696100.stderr",
+      "test_arguments": [
+        "tests/test_d92_native_full_crossfit_ridge_training_analysis.py",
+        "tests/test_collect_d92_native_full_crossfit_support_logs.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1791015285073164100",
+      "files": 29,
+      "logical_bytes": 45643119,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1791015285073164100\\crossfit_training_analysiscurrent",
+        ".codex_tmp\\pytest_native_temp_1791015285073164100\\test_complete_registered_populcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1791015292617677400.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1791015292617677400.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1791015292617677400.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1791015292617677400.stderr",
+      "test_arguments": [
+        "tests/test_d92_native_crossfit_ridge_training_analysis.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1791003328119492100",
+      "files": 29,
+      "logical_bytes": 45600351,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1791003328119492100\\crossfit_training_analysiscurrent",
+        ".codex_tmp\\pytest_native_temp_1791003328119492100\\test_complete_registered_populcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1791003334952347600.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1791003334952347600.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1791003334952347600.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1791003334952347600.stderr",
+      "test_arguments": [
+        "tests/test_d92_native_crossfit_ridge_training_analysis.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1791003384302455400",
+      "files": 29,
+      "logical_bytes": 45599703,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1791003384302455400\\crossfit_training_analysiscurrent",
+        ".codex_tmp\\pytest_native_temp_1791003384302455400\\test_complete_registered_populcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1791003391395280600.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1791003391395280600.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1791003391395280600.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1791003391395280600.stderr",
+      "test_arguments": [
+        "tests/test_d92_native_crossfit_ridge_training_analysis.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790847432827757200",
+      "files": 2031,
+      "logical_bytes": 112391930,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_actual_archives_singletoncurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_all_preflight_first_failecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_any_stream_failure_precedcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_baseline_requires_explicicurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_command_actual_commit_andcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_complete_literal_matrix_tcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_complete_physical_streamscurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_complete_report_percent_pcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_exclusive_output_is_presecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_exit_or_launch_json_is_nocurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_explicit_legacy_baseline_current",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_git_binding_requires_indecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_git_parent_and_actual_runcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_independent_reread_detectcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_late_row_failure_never_sccurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_legacy_baseline_identity_current",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_lineage_source_matrix_andcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_native_A_oracle_and_querycurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_native_A_tie_and_canonicacurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_only_opaque_ids_member_iscurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_partial_C_failure_keeps_acurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_precise_whitelist_no_naticurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_preflight_model_mismatch_current",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_preflight_reads_bindings_current",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_production_core_K3_B_to_Ccurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_readiness_cannot_claim_micurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reconcile_is_read_only_mecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_binding_and_configcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_changed_contract_bcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_changed_contract_lcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_changed_contract_mcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_changed_contract_ocurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_changed_contract_scurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_reject_tampered_fixed_outcurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_remote_program_safe_membecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_report_refuses_incompletecurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_truth_role_binding_is_checurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_unknown_remote_landing_iscurrent",
+        ".codex_tmp\\pytest_native_temp_1790847432827757200\\test_zero_exit_without_marker_current"
+      ],
+      "evidence": "docs\\D92_MARGIN_JOINT_QUERY_VALIDATION_20261001.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790847454381497000.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790847454381497000.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790847454381497000.stderr",
+      "test_arguments": [
+        "tests/test_evaluate_d92_margin_joint_benchmark.py",
+        "tests/test_score_d92_margin_joint_benchmark.py",
+        "tests/test_report_d92_margin_joint_benchmark.py",
+        "tests/test_run_d92_margin_joint_benchmark.py",
+        "tests/test_publish_d92_margin_joint_benchmark.py"
+      ],
+      "mode": "margin99"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790919156626793800",
+      "files": 5,
+      "logical_bytes": 85741696,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790919156626793800\\test_full_2400_closure_twice_bcurrent"
+      ],
+      "evidence": "docs\\evidence\\d92_fisher_query_validation_20261002\\query_score_corrected_fixture.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790919167337815800.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790919167337815800.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790919167337815800.stderr",
+      "test_arguments": [
+        "tests/test_d92_fisher_subspace_joint_benchmark_score.py"
+      ],
+      "mode": "fisher1"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790967509092793600",
+      "files": 323,
+      "logical_bytes": 41979134,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_compact_archive_excludes_current",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_failure_does_not_publish_current",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_no_truth_access_from_incocurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_partial_or_unpaired_outpucurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_preflight_is_metadata_onlcurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_query_truth_metadata_rejecurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_real_candidate_all_five_scurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_real_candidate_producer_ncurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_real_producer_is_acceptedcurrent",
+        ".codex_tmp\\pytest_native_temp_1790967509092793600\\test_technical_failure_preservcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1790967518556499300.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790967518556499300.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790967518556499300.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790967518556499300.stderr",
+      "test_arguments": [
+        "tests/test_d92_adaptive_fisher_numerics.py::test_original_rank5_and_d20_preserve_values_except_bounded_gram_roundoff",
+        "tests/test_d92_adaptive_fisher_joint_local_ridge.py",
+        "tests/test_d92_adaptive_fisher_support.py",
+        "tests/test_d92_adaptive_fisher_benchmark_entry.py",
+        "tests/test_d92_adaptive_fisher_benchmark_score.py"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790963923415813500",
+      "files": 280,
+      "logical_bytes": 24401279,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_no_truth_access_from_incocurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_partial_or_unpaired_outpucurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_preflight_is_metadata_onlcurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_query_truth_metadata_rejecurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_real_candidate_all_five_scurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_real_producer_is_acceptedcurrent",
+        ".codex_tmp\\pytest_native_temp_1790963923415813500\\test_technical_failure_preservcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1790963936353221800.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790963936353221800.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790963936353221800.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790963936353221800.stderr",
+      "test_arguments": [
+        "tests/test_d92_adaptive_fisher_benchmark_entry.py",
+        "tests/test_d92_adaptive_fisher_benchmark_score.py",
+        "tests/test_d92_adaptive_fisher_publication.py"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790987321369891200",
+      "files": 1731,
+      "logical_bytes": 24774386,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\native_score_populationcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_algorithm_change_rejectedcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_complete_160_parent_populcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_corrupt_last_row_is_rejeccurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_evaluate_smoke_precedes_tcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_failure_preserves_artifaccurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_full_paired_row_closes_afcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_k1_explicitly_unavailablecurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_row_marker_matches_real_pcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_selection_preserves_old_pcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_selection_rejects_missingcurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_serial_four_row_closure_acurrent",
+        ".codex_tmp\\pytest_native_temp_1790987321369891200\\test_technical_failure_preservcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1790987343667303500.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790987343667303500.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790987343667303500.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790987343667303500.stderr",
+      "test_arguments": [
+        "tests/test_run_d92_native_tail_support.py",
+        "tests/test_evaluate_d92_native_support_tail.py",
+        "tests/test_score_d92_native_support_tail.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    },
+    {
+      "directory": ".codex_tmp\\pytest_native_temp_1790985738986943800",
+      "files": 1375,
+      "logical_bytes": 24163538,
+      "links_skipped": [
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\native_score_populationcurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_algorithm_change_rejectedcurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_complete_160_parent_populcurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_corrupt_last_row_is_rejeccurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_failure_preserves_artifaccurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_full_paired_row_closes_afcurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_k1_explicitly_unavailablecurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_selection_preserves_old_pcurrent",
+        ".codex_tmp\\pytest_native_temp_1790985738986943800\\test_selection_rejects_missingcurrent"
+      ],
+      "evidence": ".codex_tmp\\pytest_native_activation_1790985758522259300.environment.json",
+      "environment": ".codex_tmp\\pytest_native_activation_1790985758522259300.environment.json",
+      "stdout": ".codex_tmp\\pytest_native_activation_1790985758522259300.stdout",
+      "stderr": ".codex_tmp\\pytest_native_activation_1790985758522259300.stderr",
+      "test_arguments": [
+        "tests/test_score_d92_native_support_tail.py",
+        "tests/test_evaluate_d92_native_support_tail.py",
+        "--show-capture=no"
+      ],
+      "mode": "exit0"
+    }
+  ],
+  "retained_distinct_r10_files": [
+    {
+      "path": "local_artifacts\\final_delivery_20261023\\r10_stage\\delivery.json",
+      "reason": "contents differ"
+    },
+    {
+      "path": "local_artifacts\\final_delivery_20261023\\r10_stage\\README.md",
+      "reason": "contents differ"
+    }
+  ],
+  "deleted_paths": "deleted_paths.jsonl.gz",
+  "restore_map": "restore_map.csv.gz",
+  "matrix_restore_map": "matrix_restore_map.csv",
+  "audit_directory": "E:/type10-7/local_artifacts/project_file_management/20261130_cleanup_continued_r01",
+  "independent_readback": {
+    "categories": [
+      {
+        "file": "events.jsonl",
+        "items": 5953,
+        "verified": 5953,
+        "absent": 5953,
+        "kept": 0,
+        "expected_kept": 0,
+        "bytes": 501288476,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_weights_events.jsonl",
+        "items": 22,
+        "verified": 22,
+        "absent": 22,
+        "kept": 22,
+        "expected_kept": 22,
+        "bytes": 482592094,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_predictions_events.jsonl",
+        "items": 22,
+        "verified": 22,
+        "absent": 22,
+        "kept": 22,
+        "expected_kept": 22,
+        "bytes": 3869716455,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_outputs_events.jsonl",
+        "items": 5,
+        "verified": 5,
+        "absent": 5,
+        "kept": 5,
+        "expected_kept": 5,
+        "bytes": 331228522,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_matrix_outputs_events.jsonl",
+        "items": 66,
+        "verified": 66,
+        "absent": 66,
+        "kept": 66,
+        "expected_kept": 66,
+        "bytes": 241222762,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_staging_events.jsonl",
+        "items": 2941,
+        "verified": 2941,
+        "absent": 2941,
+        "kept": 2941,
+        "expected_kept": 2941,
+        "bytes": 1428991891,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_r10_events.jsonl",
+        "items": 2851,
+        "verified": 2851,
+        "absent": 2851,
+        "kept": 2851,
+        "expected_kept": 2851,
+        "bytes": 934934561,
+        "failed": 0
+      },
+      {
+        "file": "duplicate_misc_events.jsonl",
+        "items": 19,
+        "verified": 19,
+        "absent": 19,
+        "kept": 19,
+        "expected_kept": 19,
+        "bytes": 77287450,
+        "failed": 0
+      }
+    ],
+    "files": 11879,
+    "bytes": 7867262211,
+    "directories": 5357,
+    "directories_absent": 5357,
+    "links": 91,
+    "links_preserved": 91,
+    "evidence_sets_present": 10,
+    "r10_unique_files_present": [
+      true,
+      true
+    ]
+  }
+}
