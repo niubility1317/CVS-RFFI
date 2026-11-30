@@ -98,7 +98,8 @@ def summarize(predictions, labels, groups, exposure):
                 group_review='Review all receiver, transmitter, day and scene differences before final acceptance.')
 
 
-def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-formal-s2026114665-r01'):
+def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-formal-s2026114665-r01',
+                *, exclude_panels=(), expected_excluded=None):
     runs = Path(project) / 'runs'
     candidate = runs/candidate_run
     base = runs/'20261128-phase1-wisig-dura-formal-control-s2026114425-r01'
@@ -122,6 +123,16 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
         predictions['real_gain'].append(load_vector(real/f'{view}.prediction.npy', n, 6))
         predictions['candidate'].append(load_vector(candidate/f'{view}.prediction.npy', n, 6))
     predictions = {key: np.stack(value) for key, value in predictions.items()}
+    if exclude_panels:
+        panel_ids = set()
+        for name in exclude_panels:
+            panel = read(runs/name/'panel.json')
+            if panel['status'] != 'FIXED_BEFORE_PREDICTION' or len(set(panel['physical_ids'])) != panel['count']:
+                raise ValueError(f'Invalid registered screen panel: {name}')
+            panel_ids.update(panel['physical_ids'])
+        keep = ~np.isin(ids, tuple(panel_ids))
+        if expected_excluded != len(panel_ids) or int((~keep).sum()) != len(panel_ids):
+            raise ValueError('Registered screen exclusion does not match the formal physical population')
     # Target truth is opened only after all formal arrays above have passed.
     truth = read(runs/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')
     rows = [truth[str(x)] for x in ids]
@@ -130,6 +141,11 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
     result = summarize(predictions, labels, groups,
                        'Historical full benchmark, receivers, and prior goal development panels exposed.')
     result['dataset'] = 'WiSig'; result['dura_identity'] = 'fixed WiSig DURA v1 Graph/RR'
+    if exclude_panels:
+        result['development_panels_excluded'] = dict(count=len(panel_ids), panels=list(exclude_panels),
+            **summarize({k:v[:,keep] for k,v in predictions.items()}, labels[keep],
+                        {k:v[keep] for k,v in groups.items()},
+                        'Registered local screen IDs excluded. Historical benchmark exposure remains.'))
     write(Path(output), result)
 
 
