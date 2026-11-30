@@ -49,7 +49,7 @@ def wisig_teacher_target(source_r17, observed):
     return source_r17(observed)[0].detach()
 
 
-def source_six_views(project, source, indices, *, namespace='wisig-multiview-source'):
+def _source_observation_groups(project, source, groups, namespace):
     from concurrent.futures import ThreadPoolExecutor
     from leo_practical.channel import Config
     from leo_practical.batch import apply_leo_practical_channel_batch
@@ -60,27 +60,43 @@ def source_six_views(project, source, indices, *, namespace='wisig-multiview-sou
     day = np.load(reference/'day.npy', mmap_mode='r', allow_pickle=False)
     if any(len(x) != len(source) for x in (ids, rx, day)):
         raise ValueError('Source metadata differs from source U order')
-    views = []
-    for scene in SOURCE_SCENES:
-        cfg = Config(fs_hz=25e6, fc_hz=2450e6, scenario=scene,
-                     processing_route='residual', mode='post_sync', equalization_enabled=False,
-                     reference_snr_db=30., boundary='reflect')
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for scene, indices in groups:
+            cfg = Config(fs_hz=25e6, fc_hz=2450e6, scenario=scene,
+                         processing_route='residual', mode='post_sync', equalization_enabled=False,
+                         reference_snr_db=30., boundary='reflect')
 
-        def generate(index):
-            received, _, _ = apply_leo_practical_channel_batch(
-                np.asarray(source[index])[None], cfg, seed=2026101901,
-                sample_ids=[str(ids[index])], session_ids=[f'rx{rx[index]}:day{day[index]}:eq1'],
-                realization_namespace=f'{namespace}/{scene}',
-                receiver_seed=2026101902, normalize_input_rms=False, return_meta=True)
-            return received[0]
+            def generate(index):
+                received, _, _ = apply_leo_practical_channel_batch(
+                    np.asarray(source[index])[None], cfg, seed=2026101901,
+                    sample_ids=[str(ids[index])], session_ids=[f'rx{rx[index]}:day{day[index]}:eq1'],
+                    realization_namespace=f'{namespace}/{scene}',
+                    receiver_seed=2026101902, normalize_input_rms=False, return_meta=True)
+                return received[0]
 
-        with ThreadPoolExecutor(max_workers=4) as pool:
             view = np.stack(list(pool.map(generate, map(int, indices))))
-        if view.shape != (len(indices), *source.shape[1:]) or not np.isfinite(view).all():
-            raise ValueError('Invalid source-only residual observations')
-        views.append(view)
-        print('WISIG_SOURCE_VIEW', scene, len(indices), flush=True)
-    return views
+            if view.shape != (len(indices), *source.shape[1:]) or not np.isfinite(view).all():
+                raise ValueError('Invalid source-only residual observations')
+            print('WISIG_SOURCE_VIEW', scene, len(indices), flush=True)
+            yield view
+
+
+def source_six_views(project, source, indices, *, namespace='wisig-multiview-source'):
+    groups = ((scene,indices) for scene in SOURCE_SCENES)
+    return list(_source_observation_groups(project,source,groups,namespace))
+
+
+def source_routed_view(project,source,indices,routes,*,namespace):
+    """Generate exactly the assigned same-contract residual view of each source row."""
+    if routes.shape != indices.shape or ((routes<0)|(routes>=len(SOURCE_SCENES))).any():
+        raise ValueError('One valid scenario assignment per source row required')
+    positions = [np.flatnonzero(routes==i) for i in range(len(SOURCE_SCENES))]
+    groups = [(scene,p) for scene,p in zip(SOURCE_SCENES,positions,strict=True) if len(p)]
+    observations = np.empty((len(indices),*source.shape[1:]),dtype=np.float32)
+    views = _source_observation_groups(project,source,((s,indices[p]) for s,p in groups),namespace)
+    for (_, selected), view in zip(groups,views,strict=True):
+        observations[selected] = view
+    return observations
 
 
 def optimizer_for(model):

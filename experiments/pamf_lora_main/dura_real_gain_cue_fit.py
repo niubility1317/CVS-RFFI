@@ -34,41 +34,63 @@ PRECISION_RX = {'lora':'n210_3','wisig':'14-7'}
 PRECISION_SEEDS = {'lora':2026115361,'wisig':2026115369}
 PRECISION_LORA_PREVIOUS = '20261128-phase1-lora-class-balanced-replicate-s2026114161-r01'
 PRECISION_WISIG_EXPOSURES = (*WISIG_EXPOSURES,RUNS['wisig'])
+BROAD_RUNS = {'lora':'20261130-phase1-lora-broad-likelihood-s2026115385-r01',
+              'wisig':'20261130-phase1-wisig-broad-likelihood-s2026115393-r01'}
+BROAD_RX = {'lora':'rtl_5','wisig':'14-7'}
+BROAD_SEEDS = {'lora':2026115385,'wisig':2026115393}
+BROAD_STEPS, BROAD_WISIG_PER_DOMAIN = 2400, 800
+BROAD_LORA_PREVIOUS = '20261128-phase1-lora-broad-balanced-target-s2026114393-r01'
+BROAD_WISIG_EXPOSURES = (*PRECISION_WISIG_EXPOSURES,PRECISION_RUNS['wisig'])
+
+
+def broad_source(rt):
+    return rt.get('run_id')==BROAD_RUNS[rt['dataset']]
 
 
 def spectral_likelihood(rt):
-    return rt.get('run_id')==PRECISION_RUNS[rt['dataset']]
+    return rt.get('run_id')==PRECISION_RUNS[rt['dataset']] or broad_source(rt)
+
+
+def experiment_maps(rt):
+    if broad_source(rt):
+        return BROAD_RX,BROAD_SEEDS
+    if spectral_likelihood(rt):
+        return PRECISION_RX,PRECISION_SEEDS
+    return RX,SEEDS
 
 
 def select_panel(rt):
     dataset = rt['dataset']
     precision = spectral_likelihood(rt)
-    receiver = (PRECISION_RX if precision else RX)[dataset]
+    broad = broad_source(rt)
+    receivers,seeds = experiment_maps(rt)
+    receiver = receivers[dataset]
     count = COUNTS[dataset]
-    seed = (PRECISION_SEEDS if precision else SEEDS)[dataset]
+    seed = seeds[dataset]
     rng = np.random.default_rng(seed)
     if dataset == 'lora':
         pool = np.arange(2000)
         if precision:
-            p = read(Path(rt['project'])/'runs'/PRECISION_LORA_PREVIOUS/'panel.json')
+            prior = BROAD_LORA_PREVIOUS if broad else PRECISION_LORA_PREVIOUS
+            p = read(Path(rt['project'])/'runs'/prior/'panel.json')
             old = frozenset(p['blind_order_indices'])
             if p['receiver']!=receiver or len(old)!=300 or not old<=set(pool):
-                raise ValueError('Expected the earlier 300-packet N210-3 panel')
+                raise ValueError('Expected the earlier 300-packet receiver panel')
             pool = pool[~np.isin(pool,tuple(old))]
         rows = dict(blind_order_indices=rng.choice(pool,count,replace=False).tolist())
         if precision:
-            rows['excluded_panels'] = [PRECISION_LORA_PREVIOUS]
+            rows['excluded_panels'] = [prior]
     else:
         from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
 
         runs = Path(rt['project'])/'runs'
         ids = np.load(runs/screen.REFERENCE/'physical_ids.npy',allow_pickle=False)
         eligible = receiver_indices(ids,2)
-        prior_panels = PRECISION_WISIG_EXPOSURES if precision else WISIG_EXPOSURES
+        prior_panels = BROAD_WISIG_EXPOSURES if broad else (PRECISION_WISIG_EXPOSURES if precision else WISIG_EXPOSURES)
         panels = [read(runs/name/'panel.json') for name in prior_panels]
         exposed = {key for panel in panels for key in panel['physical_ids']}
         remaining = eligible[~np.isin(ids[eligible],tuple(exposed))]
-        expected = 4800 if precision else 3600
+        expected = 6000 if broad else (4800 if precision else 3600)
         if any(p['receiver']!=receiver for p in panels) or len(exposed)!=expected or len(remaining)!=24000-expected:
             raise ValueError('Expected the fixed RX14-7 exposure complement')
         selected = rng.choice(remaining,count,replace=False)
@@ -85,12 +107,13 @@ def lora_fit_paths(rt, rng, *, smoke):
 
     joint, _, source_rt, contract, _, _, prior, physical = boot(rt,load_reader=False)
     packets, rx, _, _ = joint.source_role(Path(source_rt['source_root']),contract,'U_s')
-    count = 1 if smoke else LORA_PER_RX
+    broad = broad_source(rt)
+    count = 1 if smoke else (BROAD_STEPS if broad else LORA_PER_RX)
     groups = [rng.choice(np.flatnonzero(rx==r),count,replace=False) for r in joint.SOURCE]
     reader = joint.load_classifier(source_rt,contract,DEVICE).eval().requires_grad_(False)
     tracker, generic = aperture_frontend(rt)
     precision = spectral_likelihood(rt)
-    seed = (PRECISION_SEEDS if precision else SEEDS)['lora']
+    seed = experiment_maps(rt)[1]['lora']
     aug = torch.Generator(device=DEVICE).manual_seed(seed+7)
     if precision:
         from experiments.pamf_lora_main.w24_strong_source import PassbandMatchedNoise, StrongSourceMix
@@ -101,7 +124,7 @@ def lora_fit_paths(rt, rng, *, smoke):
     physical.eval().requires_grad_(True)
 
     def batch(step):
-        rows = [rng.choice(pool) for pool in groups]
+        rows = [int(pool[step-1]) for pool in groups] if broad else [rng.choice(pool) for pool in groups]
         raw = as_complex(packets[rows])
         clean = raw / capture_scale(raw)
         observed = generic(clean.unflatten(-1,(8,1024)),aug).flatten(1)
@@ -119,7 +142,9 @@ def wisig_fit_paths(rt, rng, *, smoke):
     source, allowed, anchor, physical, reader = wisig_paths(rt,uncompressed_anchor=True,train_coarse=True)
     if reader is not None:
         raise ValueError('WiSig fit uses source IQ alone')
-    seed = (PRECISION_SEEDS if spectral_likelihood(rt) else SEEDS)['wisig']
+    seed = experiment_maps(rt)[1]['wisig']
+    if broad_source(rt):
+        return wisig_broad_batches(rt,source,allowed,anchor,physical,rng,smoke=smoke)
     clean, views, groups = paired.source_views(rt,source,allowed,seed,smoke=smoke,
                                              wisig_per_domain=WISIG_PER_GROUP)
     pools = [np.flatnonzero(groups==k) for k in np.unique(groups)]
@@ -129,6 +154,33 @@ def wisig_fit_paths(rt, rng, *, smoke):
         return as_complex(clean[rows]),as_complex(views[(step-1)%len(views)][rows])
 
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
+
+
+def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke):
+    from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
+    from experiments.pamf_lora_main.dura_real_gain_fit import WISIG_CACHE
+
+    project = Path(rt['project'])
+    meta = project/'runs'/WISIG_CACHE/'cache/train'
+    rx = np.load(meta/'rx.npy',mmap_mode='r',allow_pickle=False)
+    day = np.load(meta/'day.npy',mmap_mode='r',allow_pickle=False)
+    if rx.shape!=day.shape or rx.shape!=(len(source),):
+        raise ValueError('Expected source receiver/day order')
+    pools = [allowed[(rx[allowed]==r)&(day[allowed]==d)] for r in (1,3,4,6,8) for d in (1,2,3)]
+    count = 1 if smoke else BROAD_WISIG_PER_DOMAIN
+    indices = np.concatenate([rng.choice(p,count,replace=False) for p in pools])
+    routes = np.arange(len(indices)) % len(SOURCE_SCENES)
+    observed = source_routed_view(project,source,indices,routes,namespace='wisig-broad-likelihood-2450-source-v1')
+    clean,received = as_complex(source[indices]),as_complex(observed)
+    visits = 1 if smoke else BROAD_STEPS//count
+    order = np.stack([np.concatenate([rng.permutation(count) for _ in range(visits)])+count*i
+                      for i in range(len(pools))],axis=1)
+
+    def batch(step):
+        rows = torch.tensor(order[step-1].tolist(),device=DEVICE,dtype=torch.long)
+        return clean.index_select(0,rows),received.index_select(0,rows)
+
+    return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(indices),len(pools)
 
 
 def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_prop, clean_anchor, aperture, reader,
@@ -222,7 +274,9 @@ def fit(rt, *, smoke=False):
     numerical_policy()
     dataset = rt['dataset']
     precision = spectral_likelihood(rt)
-    seed = (PRECISION_SEEDS if precision else SEEDS)[dataset]
+    broad = broad_source(rt)
+    steps = BROAD_STEPS if broad else STEPS
+    seed = experiment_maps(rt)[1][dataset]
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     start = monotonic()
@@ -237,7 +291,7 @@ def fit(rt, *, smoke=False):
                                   dict(params=gain.parameters(),lr=2e-4)],weight_decay=1e-4)
     preparation = monotonic()-start
     gain_step = 1 if dataset=='lora' or precision else 2
-    for step in range(1,(gain_step if smoke else STEPS)+1):
+    for step in range(1,(gain_step if smoke else steps)+1):
         clean,observed = batch(step)
         if smoke and step==1 and dataset=='lora':
             with torch.no_grad():
@@ -268,9 +322,9 @@ def fit(rt, *, smoke=False):
     torch.cuda.synchronize()
     params = sum(p.numel() for p in gain.parameters())
     root = Path(rt['run_root'])
-    proof = dict(status='SOURCE_FROZEN',dataset=dataset,seed=seed,steps=STEPS,source_U_count=count,domains=domains,
+    proof = dict(status='SOURCE_FROZEN',dataset=dataset,seed=seed,steps=steps,source_U_count=count,domains=domains,
         target_reads=0,training_F_reads=int(reader is not None),training_TX_reads=0,source_V_reads=0,pseudo_labels=0,
-        training_F_forwards=2*STEPS if reader is not None else 0,
+        training_F_forwards=2*steps if reader is not None else 0,
         practical_reads=0 if dataset=='lora' else None,physical_exact_action_reads=0,
         guidance='frozen_E104_source_features' if reader is not None else 'none',
         LoRa_generic_pairs=dataset=='lora',packet_rms_limit=(likelihood.LIMIT if dataset=='lora' else None) if precision else PACKET_LIMIT,
@@ -282,6 +336,9 @@ def fit(rt, *, smoke=False):
         proof.update(gain_model='observation_spectral_likelihood',
                      strong_generic_source=dataset=='lora',
                      direct_posterior=dataset=='wisig')
+    if broad:
+        proof.update(broad_source=True,unique_source_packets_consumed=count,source_observations_per_packet=1,
+                     source_visits_per_packet=1 if dataset=='lora' else BROAD_STEPS//BROAD_WISIG_PER_DOMAIN)
     with (root/'model.pt').open('xb') as store:
         torch.save(dict(proof=proof,physical=physical.state_dict(),gain=gain.state_dict()),store)
     write(root/'fit.json',proof)
@@ -291,16 +348,22 @@ def fit(rt, *, smoke=False):
 def predict(rt):
     dataset,root = rt['dataset'],Path(rt['run_root'])
     precision = spectral_likelihood(rt)
+    broad = broad_source(rt)
+    steps = BROAD_STEPS if broad else STEPS
+    receivers,seeds = experiment_maps(rt)
     checkpoint = torch.load(root/'model.pt',map_location=DEVICE,weights_only=True)
     proof = read(root/'fit.json')
-    expected = dict(status='SOURCE_FROZEN',dataset=dataset,steps=STEPS,seed=(PRECISION_SEEDS if precision else SEEDS)[dataset],
+    expected = dict(status='SOURCE_FROZEN',dataset=dataset,steps=steps,seed=seeds[dataset],
         target_reads=0,training_F_reads=int(dataset=='lora'),training_TX_reads=0,source_V_reads=0,pseudo_labels=0,
-        training_F_forwards=2*STEPS if dataset=='lora' else 0,
+        training_F_forwards=2*steps if dataset=='lora' else 0,
         physical_exact_action_reads=0,LoRa_generic_pairs=dataset=='lora',
         packet_rms_limit=(likelihood.LIMIT if dataset=='lora' else None) if precision else PACKET_LIMIT)
     if precision:
         expected.update(gain_model='observation_spectral_likelihood',strong_generic_source=dataset=='lora',
                         direct_posterior=dataset=='wisig')
+    if broad:
+        expected.update(broad_source=True,unique_source_packets_consumed=12000,source_observations_per_packet=1,
+                        source_visits_per_packet=1 if dataset=='lora' else BROAD_STEPS//BROAD_WISIG_PER_DOMAIN)
     if dataset=='lora':
         expected['practical_reads']=0
     if checkpoint['proof']!=proof or any(proof.get(k)!=v for k,v in expected.items()):
@@ -334,10 +397,10 @@ def predict(rt):
 
     paths = (joint,source,allowed,reader,recover) if dataset=='lora' else (source,allowed,reader,recover)
     output = screen.predict_views(rt,read(root/'panel.json'),transform=transform,paths=paths,batch_size=PREDICT_BATCH[dataset])
-    screen.write_predictions(root,dataset,(PRECISION_RX if precision else RX)[dataset],COUNTS[dataset],output)
+    screen.write_predictions(root,dataset,receivers[dataset],COUNTS[dataset],output)
 
 
-def publish(repo,output,context,ssh_config,dataset,spectral_likelihood=False):
+def publish(repo,output,context,ssh_config,dataset,spectral_likelihood=False,broad_source=False):
     from experiments.pamf_lora_main.publish import release,release_commit
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
 
@@ -345,17 +408,19 @@ def publish(repo,output,context,ssh_config,dataset,spectral_likelihood=False):
     rt={k:data[k] for k in ('project','python','frozen_sources')}
     project=PurePosixPath(rt['project'])
     runs,releases=project/'runs',project/'releases'
-    run=(PRECISION_RUNS if spectral_likelihood else RUNS)[dataset]
+    run=(BROAD_RUNS if broad_source else (PRECISION_RUNS if spectral_likelihood else RUNS))[dataset]
     full=releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     if dataset=='lora':
         external = [full,runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',releases/f'{TRAIN_RUN}-release']
-        if spectral_likelihood:
+        if broad_source:
+            external.append(runs/BROAD_LORA_PREVIOUS)
+        elif spectral_likelihood:
             external.append(runs/PRECISION_LORA_PREVIOUS)
         extras=()
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
 
-        panels = PRECISION_WISIG_EXPOSURES if spectral_likelihood else WISIG_EXPOSURES
+        panels = BROAD_WISIG_EXPOSURES if broad_source else (PRECISION_WISIG_EXPOSURES if spectral_likelihood else WISIG_EXPOSURES)
         external=source_paths(project)[1:] + [runs/screen.REFERENCE,*(runs/p for p in panels)]
         extras=('tools/r17_activation_factorization.py',)
     rt.update(dataset=dataset,run_id=run,runner=__spec__.name,code_commit=release_commit(repo),
@@ -376,18 +441,21 @@ if __name__=='__main__':
         truth.add_argument('--'+k,type=Path,required=k in ('screen','other-screen','output'))
     for command in (pub,truth):
         command.add_argument('--dataset',choices=tuple(RUNS),required=True)
-        command.add_argument('--spectral-likelihood',action='store_true')
+        variants = command.add_mutually_exclusive_group()
+        variants.add_argument('--spectral-likelihood',action='store_true')
+        variants.add_argument('--broad-source',action='store_true')
     args=parser.parse_args()
     if args.action=='publish':
         fields=vars(args).copy()
         del fields['action']
         publish(**fields)
     elif args.action=='score':
-        screen.score(args,receivers=PRECISION_RX if args.spectral_likelihood else RX,counts=COUNTS,
-                     seeds=PRECISION_SEEDS if args.spectral_likelihood else SEEDS)
+        receivers,seeds = experiment_maps(dict(dataset=args.dataset,
+            run_id=(BROAD_RUNS if args.broad_source else (PRECISION_RUNS if args.spectral_likelihood else RUNS))[args.dataset]))
+        screen.score(args,receivers=receivers,counts=COUNTS,seeds=seeds)
     else:
         rt=read(args.runtime)
-        if rt['run_id'] not in (RUNS[rt['dataset']],PRECISION_RUNS[rt['dataset']]):
+        if rt['run_id'] not in (RUNS[rt['dataset']],PRECISION_RUNS[rt['dataset']],BROAD_RUNS[rt['dataset']]):
             raise ValueError('Unexpected cue fit run')
         if args.action=='dispatch':
             paired.run_stages(args.runtime,rt,__spec__.name,select_panel)
