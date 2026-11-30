@@ -37,21 +37,23 @@ def paired(candidate,baseline,labels,seed):
                 passes=bool(net>=10 and min(halves)>=3))
 
 
-def finish(dataset,predictions,labels):
-    pairs={name:paired(predictions['candidate'][VIEWS[1]],predictions[name][VIEWS[1]],labels,SELECTION_SEEDS[dataset])
-           for name in ('direct','dura','real_gain')}
+def finish(dataset,predictions,labels,*,receiver=None,seed=None):
+    seed = SELECTION_SEEDS[dataset] if seed is None else seed
+    comparisons = [name for name in predictions if name != 'candidate']
+    pairs={name:paired(predictions['candidate'][VIEWS[1]],predictions[name][VIEWS[1]],labels,seed)
+           for name in comparisons}
     clean={name:int(((predictions['candidate']['clean']==labels).astype(np.int8)-
                      (predictions[name]['clean']==labels).astype(np.int8)).sum())
-           for name in ('direct','dura','real_gain')}
+           for name in comparisons}
     promote=all(pairs[name]['passes'] and clean[name]>=-3 for name in ('dura','real_gain'))
     accuracy={name:{v:float(100*(values[v]==labels).mean()) for v in VIEWS} for name,values in predictions.items()}
-    return dict(status='TARGET_SCREEN_SCORED',dataset=dataset,receiver=RX[dataset],count=COUNT,
+    return dict(status='TARGET_SCREEN_SCORED',dataset=dataset,receiver=receiver or RX[dataset],count=COUNT,
         truth_last=True,views=list(VIEWS),accuracy_percent=accuracy,low_urban_pairs=pairs,clean_net=clean,
         promote=promote,criterion='against dura and real_gain: each half >=3 and full net >=10; clean net >=-3',
         formal_acceptance_complete=False,historic_exposure=True)
 
 
-def score_lora(args,panel,candidate):
+def score_lora(args,panel,candidate,*,unit=None):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     base=Path(args.control_root);hist=Path(args.historical_root)
     validate_frozen(base,None,'adapted_r69')
@@ -74,14 +76,16 @@ def score_lora(args,panel,candidate):
             predictions['direct'][v]=matrix[0,modes.index('direct'),indices]
             predictions['real_gain'][v]=matrix[0,modes.index('frequency_inphase_native'),indices]
             predictions['dura'][v]=load_vector(base/'predictions'/f'{RX["lora"]}__{v}__adapted_r69.npy',2000,10)[indices]
+    if unit is not None:
+        predictions['unit_preconditioner'] = unit
     # Target truth is opened only after all candidate/control arrays above validate.
     with zipfile.ZipFile(Path(args.dataset_root)/'multiple_receiver_test.zip') as archive:
         with recording(archive,f'{RX["lora"]}_test.h5',Path(args.output).parent) as capture:
             labels=label_ids(capture,2000)[packet_indices(2000,TARGET.index(RX['lora']))][indices]
-    return finish('lora',predictions,labels)
+    return finish('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
-def score_wisig(args,panel,candidate):
+def score_wisig(args,panel,candidate,*,unit=None):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     runs=Path(args.project)/'runs'
     ref=runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
@@ -100,10 +104,12 @@ def score_wisig(args,panel,candidate):
         if x.shape!=(2,168000) or x.dtype!=np.int16:raise ValueError('Invalid DURA control')
         predictions['direct'][v]=x[0,indices];predictions['dura'][v]=x[1,indices]
         predictions['real_gain'][v]=load_vector(real/(v+'.prediction.npy'),168000,6)[indices]
+    if unit is not None:
+        predictions['unit_preconditioner'] = unit
     # Target truth is opened only after all candidate/control arrays above validate.
     truth=read(runs/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')
     labels=np.asarray([truth[str(x)]['label'] for x in all_ids[indices]],dtype=np.int16)
-    return finish('wisig',predictions,labels)
+    return finish('wisig',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
 def main(args):
