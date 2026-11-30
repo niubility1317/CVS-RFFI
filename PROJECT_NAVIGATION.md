@@ -40,3 +40,5 @@
 2026-11-30 根目录及测试缓存清理见[本次清理记录](docs/project_governance/20261130_cleanup/REPORT.md)。
 
 2026-11-30 历史模型与输出去重及旧路径恢复映射见[后续清理记录](docs/project_governance/20261130_cleanup_continued/REPORT.md)。
+
+2026-11-30 旧实验数据与权重深度清理见[深度清理记录](docs/project_governance/20261130_cleanup_deep/REPORT.md)。

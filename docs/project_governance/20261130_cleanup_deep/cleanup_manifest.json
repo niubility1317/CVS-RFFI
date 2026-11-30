@@ -1,0 +1,166 @@
+{
+  "schema": "project-file-cleanup-v1",
+  "date": "2026-11-30",
+  "scope": "Selected local historical experiment data, model staging copies, archives and orphan registry temporary files",
+  "status": "VERIFIED",
+  "counts": {
+    "removed_files": 859,
+    "removed_empty_directories": 2,
+    "logical_bytes": 5847926864,
+    "retained_copy_mappings": 857,
+    "registry_backup_bytes": 4309427
+  },
+  "categories": [
+    {
+      "event_file": "duplicate_events.jsonl",
+      "files": 21,
+      "verified": 21,
+      "absent": 21,
+      "retained": 21,
+      "expected_retained": 21,
+      "bytes": 1891751770,
+      "failed": 0
+    },
+    {
+      "event_file": "registry_temp_events.jsonl",
+      "files": 2,
+      "verified": 2,
+      "absent": 2,
+      "retained": 0,
+      "expected_retained": 0,
+      "bytes": 87632313,
+      "failed": 0
+    },
+    {
+      "event_file": "runtime_events.jsonl",
+      "files": 833,
+      "verified": 833,
+      "absent": 833,
+      "retained": 833,
+      "expected_retained": 833,
+      "bytes": 3842796433,
+      "failed": 0
+    },
+    {
+      "event_file": "smoke_weight_events.jsonl",
+      "files": 3,
+      "verified": 3,
+      "absent": 3,
+      "retained": 3,
+      "expected_retained": 3,
+      "bytes": 25746348,
+      "failed": 0
+    }
+  ],
+  "runtime_runs": {
+    "d18_formal_k10_new5_rx20_1_seed713101_20260717_085303": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "d4a_single_observation_smoke_20260717_010128": {
+      "files": 9,
+      "bytes": 41518809,
+      "failed": 0
+    },
+    "d62_comprehensive_125_20260720": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "d81_ground_nuisance_cauchy_center_seed713102_20260720": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "dssc_r1f_local_smoke_20260723_132329": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "dssc_r1f_local_smoke_20260723_135329": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "dssc_r1f_local_smoke_20260723_140134": {
+      "files": 2,
+      "bytes": 9226402,
+      "failed": 0
+    },
+    "dssc_zdom_jg_qknn_r4_bcrr_full125_r1f_849fa342_20260723_141937": {
+      "files": 250,
+      "bytes": 1153300250,
+      "failed": 0
+    },
+    "dssc_zdom_jg_qknn_r4_bcrr_full125_r1f_techfix3_releasefix1_3bc31826_20260723_172109": {
+      "files": 56,
+      "bytes": 258339256,
+      "failed": 0
+    },
+    "ground_prototype_da_research_20260720": {
+      "files": 6,
+      "bytes": 27679206,
+      "failed": 0
+    },
+    "qknnv42_stage2bc_extreme_light_route_20260716": {
+      "files": 500,
+      "bytes": 2306600500,
+      "failed": 0
+    }
+  },
+  "registry_recovery_archive": "E:/type10-7/local_artifacts/project_file_management/20261130_cleanup_deep_r01/registry_temp_recovery.zip",
+  "restore_map": "restore_map.csv",
+  "deleted_paths": "deleted_paths.jsonl.gz",
+  "audit_directory": "E:/type10-7/local_artifacts/project_file_management/20261130_cleanup_deep_r01",
+  "independent_readback": {
+    "categories": [
+      {
+        "event_file": "duplicate_events.jsonl",
+        "files": 21,
+        "verified": 21,
+        "absent": 21,
+        "retained": 21,
+        "expected_retained": 21,
+        "bytes": 1891751770,
+        "failed": 0
+      },
+      {
+        "event_file": "registry_temp_events.jsonl",
+        "files": 2,
+        "verified": 2,
+        "absent": 2,
+        "retained": 0,
+        "expected_retained": 0,
+        "bytes": 87632313,
+        "failed": 0
+      },
+      {
+        "event_file": "runtime_events.jsonl",
+        "files": 833,
+        "verified": 833,
+        "absent": 833,
+        "retained": 833,
+        "expected_retained": 833,
+        "bytes": 3842796433,
+        "failed": 0
+      },
+      {
+        "event_file": "smoke_weight_events.jsonl",
+        "files": 3,
+        "verified": 3,
+        "absent": 3,
+        "retained": 3,
+        "expected_retained": 3,
+        "bytes": 25746348,
+        "failed": 0
+      }
+    ],
+    "files": 859,
+    "logical_bytes": 5847926864,
+    "directories_removed": 2,
+    "recovery_archive_valid": true,
+    "recovery_archive_bytes": 4309427,
+    "catalog_exists": true
+  }
+}

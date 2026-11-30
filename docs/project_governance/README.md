@@ -71,3 +71,7 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 ## 2026-11-30 历史模型与输出继续清理
 
 旧权重、预测、交付暂存副本及恢复映射见[后续清理报告](20261130_cleanup_continued/REPORT.md)。
+
+## 2026-11-30 旧实验数据与权重深度清理
+
+旧特征权重、数据缓存、归档和登记临时文件的清理与恢复见[深度清理报告](20261130_cleanup_deep/REPORT.md)。
