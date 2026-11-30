@@ -1,5 +1,6 @@
 """Frozen R38 and trainable R17 recovery in native WiSig IQ coordinates."""
 
+from copy import deepcopy
 from importlib import import_module
 from pathlib import Path
 
@@ -41,7 +42,7 @@ class WiSigPhysical(nn.Module):
         self.r17.frozen.estimator.requires_grad_(True)
         self.r17.prior.requires_grad_(True)
 
-    def forward(self, observed):
+    def solve(self, observed):
         if observed.ndim != 2 or observed.shape[-1] != 256 or not observed.is_complex():
             raise ValueError('WiSig expects one complex 256-sample window per packet')
         received = pair(observed)
@@ -58,10 +59,13 @@ class WiSigPhysical(nn.Module):
             inputs = torch.cat((received, base, current, innovation, logvar), dim=1)
             prior = complex_iq(base + SCALE * prior_core(inputs))
             current = pair(weighted_map(action, observed, prior, variance, steps=2, initial=initial))
-        return complex_iq(current)
+        return complex_iq(current), action
+
+    def forward(self, observed):
+        return self.solve(observed)[0]
 
 
-def wisig_paths(rt, *, load_reader=False):
+def wisig_paths(rt, *, load_reader=False, uncompressed_anchor=False):
     numerical_policy()
     activate({'frozen_sources': rt['frozen_sources']})
     project = Path(rt['project'])
@@ -70,21 +74,24 @@ def wisig_paths(rt, *, load_reader=False):
     original = import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
     source, allowed, _ = original.core.source_iq(cache)
 
-    r38, proof = load_r38(anchor_path, DEVICE)
-    if (proof['arm'], proof['epoch'], proof['updates']) != (WISIG_R38_ARM, 20, 4940):
-        raise ValueError('Expected fixed source R38 dense_three_quarter E20/4940')
-    r38.requires_grad_(False).eval()
+    if not uncompressed_anchor:
+        anchor_model, proof = load_r38(anchor_path, DEVICE)
+        if (proof['arm'], proof['epoch'], proof['updates']) != (WISIG_R38_ARM, 20, 4940):
+            raise ValueError('Expected fixed source R38 dense_three_quarter E20/4940')
     r17, proof = load_r17(physical_path, DEVICE)
     if (proof['candidate'], proof['epoch'], proof['updates'], len(r17.prior)) != (
             'unroll_unshared', 20, 4940, 3):
         raise ValueError('Expected source-selected R17 unroll_unshared E20/4940')
+    if uncompressed_anchor:
+        anchor_model = deepcopy(r17)
+    anchor_model.requires_grad_(False).eval()
     physical = WiSigPhysical(r17)
     reader = (original.tri.reader_factory(read(archive / 'runtime.json')).eval().requires_grad_(False)
               if load_reader else None)
 
     @torch.no_grad()
     def anchor(received):
-        return complex_iq(r38(pair(received)))
+        return complex_iq(anchor_model(pair(received)))
 
     @torch.no_grad()
     def classify(wave):

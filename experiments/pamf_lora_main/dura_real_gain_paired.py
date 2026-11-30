@@ -70,3 +70,9 @@ def local_shape_objective(clean, fused, physical, ground_fused, ground_physical,
     hold = (hold / ground_anchor.abs().square().sum(-1).clamp_min(1e-8)).mean()
     return (local_shape_loss(fused, clean) + .6*local_shape_loss(physical, clean) +
             2.*hold + .4*local_shape_loss(ground_physical, clean))
+
+
+def channel_reprojection_loss(projected, measured):
+    """Robust, normalized error when the estimated channel acts on source IQ."""
+    power = measured.abs().square().mean(-1, keepdim=True).clamp_min(1e-8)
+    return ((projected - measured).abs().square() / power).log1p().mean()

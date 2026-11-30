@@ -16,7 +16,9 @@ from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_inherited_screen as inherited
 from experiments.pamf_lora_main import dura_real_gain_split_action_run as previous
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, WISIG_CACHE, as_complex
-from experiments.pamf_lora_main.dura_real_gain_paired import PhysicalResidualGain, local_shape_objective, paired_objective
+from experiments.pamf_lora_main.dura_real_gain_paired import (
+    PhysicalResidualGain, channel_reprojection_loss, local_shape_objective, paired_objective,
+)
 
 RUNS = {'lora': '20261130-phase1-lora-paired-physical-s2026115169-r01',
         'wisig': '20261130-phase1-wisig-paired-physical-s2026115177-r01'}
@@ -37,13 +39,24 @@ APERTURE_RUN = '20261130-phase1-lora-w24-aperture-s2026115201-r02'
 APERTURE_PANEL = '20261128-phase1-lora-clean-listwise-replicate-s2026114105-r01'
 APERTURE_RX, APERTURE_COUNT, APERTURE_SEED = 'n210_2', 1000, 2026115201
 APERTURE_OBJECTIVE = 'w24_aperture_shape'
+CHANNEL_RUNS = {'lora':'20261130-phase1-lora-paired-channel-s2026115281-r01',
+                'wisig':'20261130-phase1-wisig-paired-channel-s2026115289-r01'}
+CHANNEL_RX = {'lora':'rtl_8','wisig':'14-7'}
+CHANNEL_COUNTS = dict.fromkeys(CHANNEL_RUNS,1200)
+CHANNEL_SEEDS = {'lora':2026115281,'wisig':2026115289}
+CHANNEL_PRIOR_PANELS = (*(name for name,_ in screen.WISIG_PANELS), previous.WISIG_RESERVE)
+REPROJECTION_WEIGHT = .25
+
+
+def uses_channel_reprojection(rt):
+    return rt.get('run_id') == CHANNEL_RUNS[rt['dataset']]
 
 
 def uses_local_shape(rt):
     dataset = rt['dataset']
     if dataset == 'lora' and rt['run_id'] == APERTURE_RUN:
         return True
-    if rt['run_id'] == SHAPE_RUNS[dataset]:
+    if rt['run_id'] == SHAPE_RUNS[dataset] or uses_channel_reprojection(rt):
         return True
     if rt['run_id'] != RUNS[dataset]:
         raise ValueError('Unexpected paired physical recovery run')
@@ -53,6 +66,8 @@ def uses_local_shape(rt):
 def screen_spec(rt):
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
+    if uses_channel_reprojection(rt):
+        return CHANNEL_RX[dataset], CHANNEL_COUNTS[dataset], CHANNEL_SEEDS[dataset]
     if rt['run_id'] == APERTURE_RUN:
         return APERTURE_RX, APERTURE_COUNT, APERTURE_SEED
     if shape:
@@ -65,6 +80,25 @@ def select_panel(rt):
     runs = Path(rt['project'])/'runs'
     shape = uses_local_shape(rt)
     receiver, count, seed = screen_spec(rt)
+    if uses_channel_reprojection(rt):
+        rng = np.random.default_rng(seed)
+        if dataset=='lora':
+            rows = dict(blind_order_indices=rng.choice(2000,count,replace=False).tolist())
+        else:
+            from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
+
+            ids = np.load(runs/screen.REFERENCE/'physical_ids.npy',allow_pickle=False)
+            eligible = receiver_indices(ids,2)
+            old = [read(runs/name/'panel.json') for name in CHANNEL_PRIOR_PANELS]
+            seen = {key for row in old for key in row['physical_ids']}
+            remaining = eligible[~np.isin(ids[eligible],tuple(seen))]
+            if any(row['receiver'] != receiver for row in old) or len(seen) != 2400 or len(remaining) != 21600:
+                raise ValueError('Expected the previously exposed RX14-7 panel and its physical complement')
+            selected = rng.choice(remaining,count,replace=False)
+            rows = dict(physical_ids=ids[selected].tolist(),reference_indices=selected.tolist(),
+                        excluded_panels=list(CHANNEL_PRIOR_PANELS))
+        return dict(status='FIXED_BEFORE_PREDICTION',dataset=dataset,receiver=receiver,count=count,
+                    seed=seed,historic_exposure=True,**rows)
     if dataset == 'lora':
         if shape:
             prior_panel = APERTURE_PANEL if rt['run_id'] == APERTURE_RUN else OLD_PLUTO_PANEL
@@ -122,7 +156,8 @@ def models(rt, *, load_reader=False):
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
 
-        source, allowed, anchor, physical, reader = wisig_paths(rt, load_reader=load_reader)
+        source, allowed, anchor, physical, reader = wisig_paths(rt, load_reader=load_reader,
+                                                                uncompressed_anchor=uses_channel_reprojection(rt))
         joint = None
     if (reader is None) == load_reader:
         raise ValueError('Reader may be loaded only for evaluation')
@@ -151,27 +186,57 @@ def source_views(rt, source, allowed, seed, *, smoke):
     return source[ids], views, np.repeat(np.arange(len(domains)), count)
 
 
+def physical_and_channel_projection(physical, raw, clean, dataset):
+    if dataset == 'wisig':
+        proposal, action = physical.solve(raw)
+        return proposal, action(clean)
+
+    from experiments.pamf_lora_main.w24_native_dura import capture_scale
+    from experiments.pamf_restoration.models import complex_iq, pair
+
+    scale = capture_scale(raw)
+    observed = pair(raw / scale)
+    coarse, action, variance = physical.estimate(observed)
+    proposal = physical.unroll(observed,coarse,action,variance)
+    return complex_iq(proposal) * scale, action(clean / scale) * scale
+
+
 def train_step(gain, physical, anchor, clean, received, *, verify=False, batch_physical=False,
-               objective=paired_objective):
+               objective=paired_objective, channel_dataset=None):
     ground_anchor, distorted_anchor = anchor(clean), anchor(received)
+
+    def physical_pass(raw, reference):
+        if channel_dataset is None:
+            return physical(raw), None
+        return physical_and_channel_projection(physical,raw,reference,channel_dataset)
+
     if batch_physical:
-        proposals = physical(torch.cat((clean, received), dim=0))
+        reference = torch.cat((clean,clean),dim=0) if channel_dataset else None
+        proposals, projected = physical_pass(torch.cat((clean,received),dim=0),reference)
         ground_proposal, distorted_proposal = proposals.split((len(clean), len(received)), dim=0)
+        if projected is not None:
+            ground_map, distorted_map = projected.split((len(clean), len(received)), dim=0)
     else:
-        ground_proposal, distorted_proposal = physical(clean), physical(received)
+        ground_proposal, ground_map = physical_pass(clean,clean)
+        distorted_proposal, distorted_map = physical_pass(received,clean)
     ground, _ = gain(ground_anchor, clean, ground_proposal)
     recovered, _ = gain(distorted_anchor, received, distorted_proposal)
     if verify:
         torch.testing.assert_close(ground, ground_anchor, rtol=0, atol=0)
         torch.testing.assert_close(recovered, distorted_anchor, rtol=0, atol=0)
-    return objective(clean, recovered, distorted_proposal, ground, ground_proposal, ground_anchor)
+    loss = objective(clean, recovered, distorted_proposal, ground, ground_proposal, ground_anchor)
+    if channel_dataset is not None:
+        loss = loss + REPROJECTION_WEIGHT * (channel_reprojection_loss(distorted_map,received) +
+                                              .5 * channel_reprojection_loss(ground_map,clean))
+    return loss
 
 
 def fit(rt, *, smoke=False):
     numerical_policy()
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
-    aperture = rt['run_id'] == APERTURE_RUN
+    channel = uses_channel_reprojection(rt)
+    aperture = dataset=='lora' and (rt['run_id'] == APERTURE_RUN or channel)
     seed = (SHAPE_SEEDS if shape else SEEDS)[dataset]
     steps = SHAPE_STEPS if shape else STEPS
     objective = local_shape_objective if shape else paired_objective
@@ -196,11 +261,12 @@ def fit(rt, *, smoke=False):
     rng = np.random.default_rng(seed+1)
     prepare_time = monotonic()-start
     batch_physical = dataset == 'lora'
-    for step in range(1, 2 if smoke else steps+1):
+    gain_gradient_step = 2 if channel and dataset=='wisig' else 1
+    for step in range(1, (gain_gradient_step if smoke else steps)+1):
         rows = np.asarray([rng.choice(pool) for pool in pools], dtype=np.int64)
         target = as_complex(clean[rows])
         received = as_complex(views[(step-1)%len(views)][rows])
-        if aperture and smoke:
+        if aperture and smoke and step==1:
             with torch.no_grad():
                 samples = torch.cat((target, received), dim=0)
                 raw = np.asarray(samples.cpu().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
@@ -208,8 +274,16 @@ def fit(rt, *, smoke=False):
                 expected = torch.complex(expected[:, :, 0], expected[:, :, 1]).flatten(1)
                 torch.testing.assert_close(project(samples), expected, rtol=1e-5, atol=2e-6)
                 print('W24_APERTURE_SOURCE_PARITY_PASS', expected.shape, flush=True)
+        if channel and smoke and step==1:
+            with torch.no_grad():
+                proposal, projected = physical_and_channel_projection(physical,received,target,dataset)
+                torch.testing.assert_close(proposal,physical(received),rtol=1e-6,atol=1e-7)
+                if dataset=='wisig':
+                    torch.testing.assert_close(proposal,anchor(received),rtol=0,atol=0)
+                if projected.shape != received.shape or not bool(projected.isfinite().all()):
+                    raise ValueError('Expected finite matched source channel projection')
         loss = train_step(gain, physical, anchor, target, received, verify=step==1, batch_physical=batch_physical,
-                          objective=objective)
+                          objective=objective, channel_dataset=dataset if channel else None)
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite paired recovery loss')
         optimizer.zero_grad(set_to_none=True)
@@ -219,9 +293,11 @@ def fit(rt, *, smoke=False):
                 raise ValueError('Frozen coarse stage acquired gradients')
             estimator = [p for name,p in physical.named_parameters() if 'estimator' in name]
             priors = [p for name,p in physical.named_parameters() if 'prior' in name]
-            for group in (estimator, priors, gain.parameters()):
+            for group in (estimator, priors):
                 if not any(p.grad is not None and bool((p.grad!=0).any()) for p in group):
-                    raise ValueError('Expected estimator, prior, and real-gain gradients from paired source IQ')
+                    raise ValueError('Expected estimator and prior gradients from paired source IQ')
+        if step==gain_gradient_step and not any(p.grad is not None and bool((p.grad!=0).any()) for p in gain.parameters()):
+            raise ValueError('Expected real-gain gradients from paired source IQ')
         norm = torch.nn.utils.clip_grad_norm_([*params, *gain.parameters()], 1., error_if_nonfinite=True)
         optimizer.step()
         if step==1 or step%80==0:
@@ -241,6 +317,9 @@ def fit(rt, *, smoke=False):
     if shape:
         proof.update(objective=APERTURE_OBJECTIVE if aperture else local_shape_objective.__name__,
                      source_selection_seed=source_seed, packet_rms_limit=SHAPE_LIMIT)
+    if channel:
+        proof.update(channel_reprojection_weight=REPROJECTION_WEIGHT,
+                     anchor_identity='uncompressed_R17' if dataset=='wisig' else 'native_real_gain')
     with (root/'model.pt').open('xb') as stream:
         torch.save(dict(physical=physical.state_dict(), gain=gain.state_dict(), proof=proof), stream)
     write(root/'fit.json', proof)
@@ -249,7 +328,8 @@ def fit(rt, *, smoke=False):
 def fitted_checkpoint(rt):
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
-    aperture = rt['run_id'] == APERTURE_RUN
+    channel = uses_channel_reprojection(rt)
+    aperture = dataset=='lora' and (rt['run_id'] == APERTURE_RUN or channel)
     root = Path(rt['run_root'])
     proof = read(root/'fit.json')
     cp = torch.load(root/'model.pt', weights_only=True, map_location=DEVICE)
@@ -260,6 +340,9 @@ def fitted_checkpoint(rt):
         expected.update(objective=APERTURE_OBJECTIVE if aperture else local_shape_objective.__name__,
                         source_selection_seed=SEEDS[dataset],
                         packet_rms_limit=SHAPE_LIMIT)
+    if channel:
+        expected.update(channel_reprojection_weight=REPROJECTION_WEIGHT,
+                        anchor_identity='uncompressed_R17' if dataset=='wisig' else 'native_real_gain')
     if cp['proof'] != proof or any(proof.get(k)!=v for k,v in expected.items()):
         raise ValueError('Expected final source-only frozen checkpoint')
     return cp
@@ -321,7 +404,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, dataset, local_shape=False, w24_aperture=False):
+def publish(repo, output, context, ssh_config, dataset, local_shape=False, w24_aperture=False, paired_channel=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     data = read(context)
@@ -329,25 +412,30 @@ def publish(repo, output, context, ssh_config, dataset, local_shape=False, w24_a
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
     run = APERTURE_RUN if w24_aperture else (SHAPE_RUNS if local_shape else RUNS)[dataset]
+    if paired_channel:
+        run = CHANNEL_RUNS[dataset]
     full_release = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     if dataset == 'lora':
         panels = [OLD_PLUTO_PANEL] if local_shape else [previous.LORA_PREVIOUS_PANEL, previous.RUNS['lora']]
-        if w24_aperture:
+        if w24_aperture or paired_channel:
             from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
 
-            panels = [APERTURE_PANEL]
+            panels = [APERTURE_PANEL] if w24_aperture else []
         external = [full_release, runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release',
                     *(runs/name for name in panels)]
-        if w24_aperture:
+        if w24_aperture or paired_channel:
             external.append(releases/f'{TRAIN_RUN}-release')
         extras = ()
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
 
-        external = source_paths(project) + [runs/screen.REFERENCE, runs/inherited.RUNS['wisig'],
-                                            *(runs/p for p in inherited.WISIG_PANELS)]
-        if local_shape:
-            external.append(runs/RUNS['wisig'])
+        if paired_channel:
+            external = source_paths(project)[1:] + [runs/screen.REFERENCE, *(runs/p for p in CHANNEL_PRIOR_PANELS)]
+        else:
+            external = source_paths(project) + [runs/screen.REFERENCE, runs/inherited.RUNS['wisig'],
+                                                *(runs/p for p in inherited.WISIG_PANELS)]
+            if local_shape:
+                external.append(runs/RUNS['wisig'])
         extras = ('tools/r17_activation_factorization.py',)
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
               release_root=str(releases/f'{run}-release'), run_root=str(runs/run),
@@ -373,6 +461,7 @@ if __name__ == '__main__':
         variants = command.add_mutually_exclusive_group()
         variants.add_argument('--local-shape', action='store_true')
         variants.add_argument('--w24-aperture', action='store_true')
+        variants.add_argument('--paired-channel', action='store_true')
     args = parser.parse_args()
     if getattr(args, 'w24_aperture', False) and args.dataset != 'lora':
         parser.error('--w24-aperture requires LoRa')
@@ -381,7 +470,9 @@ if __name__ == '__main__':
         del fields['action']
         publish(**fields)
     elif args.action == 'score':
-        if args.w24_aperture:
+        if args.paired_channel:
+            screen.score(args,receivers=CHANNEL_RX,counts=CHANNEL_COUNTS,seeds=CHANNEL_SEEDS)
+        elif args.w24_aperture:
             screen.score(args, receivers={'lora': APERTURE_RX}, counts={'lora': APERTURE_COUNT},
                          seeds={'lora': APERTURE_SEED}, require_other=False)
         elif args.local_shape:
