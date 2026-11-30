@@ -16,7 +16,7 @@ from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_inherited_screen as inherited
 from experiments.pamf_lora_main import dura_real_gain_split_action_run as previous
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, WISIG_CACHE, as_complex
-from experiments.pamf_lora_main.dura_real_gain_paired import PhysicalResidualGain, paired_objective
+from experiments.pamf_lora_main.dura_real_gain_paired import PhysicalResidualGain, local_shape_objective, paired_objective
 
 RUNS = {'lora': '20261130-phase1-lora-paired-physical-s2026115169-r01',
         'wisig': '20261130-phase1-wisig-paired-physical-s2026115177-r01'}
@@ -25,12 +25,42 @@ RX = {'lora': 'b210_2', 'wisig': '1-1'}
 COUNT = {'lora': 700, 'wisig': 1000}
 GPU = {'lora': 5, 'wisig': 3}
 STEPS = 2400
+SHAPE_RUNS = {'lora': '20261130-phase1-lora-local-shape-s2026115185-r01',
+              'wisig': '20261130-phase1-wisig-local-shape-s2026115193-r01'}
+SHAPE_SEEDS = {'lora': 2026115185, 'wisig': 2026115193}
+SHAPE_RX = {'lora': 'pluto_2', 'wisig': '1-1'}
+SHAPE_COUNTS = {'lora': 1000, 'wisig': 700}
+SHAPE_STEPS = 1200
+SHAPE_LIMIT = .125
+OLD_PLUTO_PANEL = '20261128-phase1-lora-balanced-guided-replicate-s2026113857-r01'
+
+
+def uses_local_shape(rt):
+    dataset = rt['dataset']
+    if rt['run_id'] == SHAPE_RUNS[dataset]:
+        return True
+    if rt['run_id'] != RUNS[dataset]:
+        raise ValueError('Unexpected paired physical recovery run')
+    return False
 
 
 def select_panel(rt):
     dataset = rt['dataset']
     runs = Path(rt['project'])/'runs'
+    shape = uses_local_shape(rt)
+    receiver = (SHAPE_RX if shape else RX)[dataset]
+    count = (SHAPE_COUNTS if shape else COUNT)[dataset]
+    seed = (SHAPE_SEEDS if shape else SEEDS)[dataset]
     if dataset == 'lora':
+        if shape:
+            old = read(runs/OLD_PLUTO_PANEL/'panel.json')
+            before = set(old['blind_order_indices'])
+            full = set(range(2000))
+            if old['receiver'] != receiver or len(before) != 300 or not before <= full:
+                raise ValueError('Expected the registered 300-packet Pluto panel')
+            indices = np.random.default_rng(seed).choice(sorted(full-before), count, replace=False).tolist()
+            return dict(status='FIXED_BEFORE_PREDICTION', dataset=dataset, receiver=receiver, count=count, seed=seed,
+                        historic_exposure=True, blind_order_indices=indices, excluded_panels=[OLD_PLUTO_PANEL])
         excluded_names = (previous.LORA_PREVIOUS_PANEL, previous.RUNS['lora'])
         old, latest = [read(runs/x/'panel.json') for x in excluded_names]
         before, after = set(old['blind_order_indices']), set(latest['blind_order_indices'])
@@ -51,12 +81,22 @@ def select_panel(rt):
             pool.update(panel['physical_ids'])
         if old['receiver'] != RX[dataset] or len(used) != 1000 or len(pool) != 2700 or not used <= pool:
             raise ValueError('Expected the registered 1-1 panel and its complement')
-        ids = np.random.default_rng(SEEDS[dataset]).choice(sorted(pool-used), COUNT[dataset], replace=False).tolist()
+        if shape:
+            latest = read(runs/RUNS['wisig']/'panel.json')
+            seen = set(latest['physical_ids'])
+            if latest['receiver'] != receiver or len(seen) != 1000 or not seen <= pool-used:
+                raise ValueError('Expected the prior disjoint 1-1 paired panel')
+            used.update(seen)
+            if len(pool-used) != count:
+                raise ValueError('Expected exactly 700 remaining 1-1 packet IDs')
+        ids = np.random.default_rng(seed).choice(sorted(pool-used), count, replace=False).tolist()
         ordered = np.load(runs/screen.REFERENCE/'physical_ids.npy', allow_pickle=False)
         lookup = {str(value): i for i, value in enumerate(ordered)}
         rows = dict(physical_ids=ids, reference_indices=[lookup[value] for value in ids], excluded_panel=inherited.RUNS['wisig'])
-    return dict(status='FIXED_BEFORE_PREDICTION', dataset=dataset, receiver=RX[dataset],
-                count=COUNT[dataset], seed=SEEDS[dataset], historic_exposure=True, **rows)
+        if shape:
+            rows['excluded_panels'] = [inherited.RUNS['wisig'], RUNS['wisig']]
+    return dict(status='FIXED_BEFORE_PREDICTION', dataset=dataset, receiver=receiver,
+                count=count, seed=seed, historic_exposure=True, **rows)
 
 
 def models(rt, *, load_reader=False):
@@ -96,7 +136,8 @@ def source_views(rt, source, allowed, seed, *, smoke):
     return source[ids], views, np.repeat(np.arange(len(domains)), count)
 
 
-def train_step(gain, physical, anchor, clean, received, *, verify=False, batch_physical=False):
+def train_step(gain, physical, anchor, clean, received, *, verify=False, batch_physical=False,
+               objective=paired_objective):
     ground_anchor, distorted_anchor = anchor(clean), anchor(received)
     if batch_physical:
         proposals = physical(torch.cat((clean, received), dim=0))
@@ -108,30 +149,35 @@ def train_step(gain, physical, anchor, clean, received, *, verify=False, batch_p
     if verify:
         torch.testing.assert_close(ground, ground_anchor, rtol=0, atol=0)
         torch.testing.assert_close(recovered, distorted_anchor, rtol=0, atol=0)
-    return paired_objective(clean, recovered, distorted_proposal, ground, ground_proposal, ground_anchor)
+    return objective(clean, recovered, distorted_proposal, ground, ground_proposal, ground_anchor)
 
 
 def fit(rt, *, smoke=False):
     numerical_policy()
     dataset = rt['dataset']
-    seed = SEEDS[dataset]
+    shape = uses_local_shape(rt)
+    seed = (SHAPE_SEEDS if shape else SEEDS)[dataset]
+    steps = SHAPE_STEPS if shape else STEPS
+    objective = local_shape_objective if shape else paired_objective
     torch.manual_seed(seed)
     _, source, allowed, anchor, physical, _ = models(rt)
-    gain = PhysicalResidualGain().to(DEVICE)
+    gain = PhysicalResidualGain(relative_limit=SHAPE_LIMIT if shape else None).to(DEVICE)
     params = [p for p in physical.parameters() if p.requires_grad]
     groups = [{'params': params, 'lr': 2e-5}, {'params': gain.parameters(), 'lr': 2e-4}]
     optimizer = torch.optim.AdamW(groups, weight_decay=1e-4)
     start = monotonic()
-    clean, views, domains = source_views(rt, source, allowed, seed, smoke=smoke)
+    source_seed = SEEDS[dataset]
+    clean, views, domains = source_views(rt, source, allowed, source_seed, smoke=smoke)
     pools = [np.flatnonzero(domains==g) for g in np.unique(domains)]
     rng = np.random.default_rng(seed+1)
     prepare_time = monotonic()-start
     batch_physical = dataset == 'lora'
-    for step in range(1, 2 if smoke else STEPS+1):
+    for step in range(1, 2 if smoke else steps+1):
         rows = np.asarray([rng.choice(pool) for pool in pools], dtype=np.int64)
         target = as_complex(clean[rows])
         received = as_complex(views[(step-1)%len(views)][rows])
-        loss = train_step(gain, physical, anchor, target, received, verify=step==1, batch_physical=batch_physical)
+        loss = train_step(gain, physical, anchor, target, received, verify=step==1, batch_physical=batch_physical,
+                          objective=objective)
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite paired recovery loss')
         optimizer.zero_grad(set_to_none=True)
@@ -153,13 +199,15 @@ def fit(rt, *, smoke=False):
         return
     torch.cuda.synchronize()
     root = Path(rt['run_root'])
-    proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=seed, steps=STEPS, source_U_count=len(clean), domains=len(pools),
+    proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=seed, steps=steps, source_U_count=len(clean), domains=len(pools),
                  target_reads=0, training_F_reads=0, training_TX_reads=0, source_V_reads=0, pseudo_labels=0,
                  batched_physical_pairs=batch_physical,
                  training_param_count=sum(p.numel() for p in params)+sum(p.numel() for p in gain.parameters()),
                  gain_param_count=sum(p.numel() for p in gain.parameters()),
                  physical_param_count=sum(p.numel() for p in physical.parameters()),
                  seconds=monotonic()-start, preparation_seconds=prepare_time, peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    if shape:
+        proof.update(objective=objective.__name__, source_selection_seed=source_seed, packet_rms_limit=SHAPE_LIMIT)
     with (root/'model.pt').open('xb') as stream:
         torch.save(dict(physical=physical.state_dict(), gain=gain.state_dict(), proof=proof), stream)
     write(root/'fit.json', proof)
@@ -168,15 +216,20 @@ def fit(rt, *, smoke=False):
 @torch.no_grad()
 def predict(rt):
     dataset = rt['dataset']
+    shape = uses_local_shape(rt)
     root = Path(rt['run_root'])
     proof = read(root/'fit.json')
     cp = torch.load(root/'model.pt', weights_only=True, map_location=DEVICE)
-    expected = dict(status='SOURCE_FROZEN', dataset=dataset, steps=STEPS, seed=SEEDS[dataset], target_reads=0,
+    expected = dict(status='SOURCE_FROZEN', dataset=dataset, steps=SHAPE_STEPS if shape else STEPS,
+                    seed=(SHAPE_SEEDS if shape else SEEDS)[dataset], target_reads=0,
                     training_F_reads=0, training_TX_reads=0, source_V_reads=0)
+    if shape:
+        expected.update(objective=local_shape_objective.__name__, source_selection_seed=SEEDS[dataset],
+                        packet_rms_limit=SHAPE_LIMIT)
     if cp['proof'] != proof or any(proof.get(k)!=v for k,v in expected.items()):
         raise ValueError('Expected final source-only frozen checkpoint')
     joint, source, allowed, anchor, physical, reader = models(rt, load_reader=True)
-    gain = PhysicalResidualGain().to(DEVICE).eval().requires_grad_(False)
+    gain = PhysicalResidualGain(relative_limit=SHAPE_LIMIT if shape else None).to(DEVICE).eval().requires_grad_(False)
     physical.eval().requires_grad_(False)
     gain.load_state_dict(cp['gain'], strict=True)
     physical.load_state_dict(cp['physical'], strict=True)
@@ -189,14 +242,15 @@ def predict(rt):
 
     paths = (joint, source, allowed, reader, recover) if dataset=='lora' else (source, allowed, reader, recover)
     values = screen.predict_views(rt, read(root/'panel.json'), transform=transform, paths=paths)
-    screen.write_predictions(root, dataset, RX[dataset], COUNT[dataset], values)
+    receiver = (SHAPE_RX if shape else RX)[dataset]
+    count = (SHAPE_COUNTS if shape else COUNT)[dataset]
+    screen.write_predictions(root, dataset, receiver, count, values)
 
 
 def dispatch(runtime):
     rt = read(runtime)
     dataset = rt['dataset']
-    if rt['run_id'] != RUNS[dataset]:
-        raise ValueError('Unexpected paired physical recovery run')
+    uses_local_shape(rt)
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
@@ -220,24 +274,27 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, dataset):
+def publish(repo, output, context, ssh_config, dataset, local_shape=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     data = read(context)
     rt = {k:data[k] for k in ('project','python','frozen_sources')}
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
-    run = RUNS[dataset]
+    run = (SHAPE_RUNS if local_shape else RUNS)[dataset]
     full_release = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     if dataset == 'lora':
+        panels = [OLD_PLUTO_PANEL] if local_shape else [previous.LORA_PREVIOUS_PANEL, previous.RUNS['lora']]
         external = [full_release, runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release',
-                    runs/previous.LORA_PREVIOUS_PANEL, runs/previous.RUNS['lora']]
+                    *(runs/name for name in panels)]
         extras = ()
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
 
         external = source_paths(project) + [runs/screen.REFERENCE, runs/inherited.RUNS['wisig'],
                                             *(runs/p for p in inherited.WISIG_PANELS)]
+        if local_shape:
+            external.append(runs/RUNS['wisig'])
         extras = ('tools/r17_activation_factorization.py',)
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
               release_root=str(releases/f'{run}-release'), run_root=str(runs/run),
@@ -259,13 +316,17 @@ if __name__ == '__main__':
         truth.add_argument('--'+name, type=Path)
     for command in (pub,truth):
         command.add_argument('--dataset', choices=tuple(RUNS), required=True)
+        command.add_argument('--local-shape', action='store_true')
     args = parser.parse_args()
     if args.action == 'publish':
         fields = vars(args).copy()
         del fields['action']
         publish(**fields)
     elif args.action == 'score':
-        screen.score(args, receivers=RX, counts=COUNT, seeds=SEEDS)
+        if args.local_shape:
+            screen.score(args, receivers=SHAPE_RX, counts=SHAPE_COUNTS, seeds=SHAPE_SEEDS)
+        else:
+            screen.score(args, receivers=RX, counts=COUNT, seeds=SEEDS)
     elif args.action == 'dispatch':
         dispatch(args.runtime)
     elif args.action == 'predict':
