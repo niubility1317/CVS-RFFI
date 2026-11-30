@@ -15,3 +15,36 @@
 LoRa 选已登记序列中的下一接收机 `n210_3`，位置 1000–1599。WiSig 延续有完整七景覆盖的 `8-8`，在 Main cross_rx 中固定 7,200 个盲包，排除已登记开发、测速和本线程六个筛查盲池。双侧预测冻结后，独立评分各取固定接收机前 600 包。主比较为直通、R17、实增益、DURA 或 LoRa R69 适配。另固定融合分支本身的波形读出作诊断，同包覆盖于评分侧计算。低城区两个固定半区对每项对照均需净增至少 3 包，clean 至多净少 3 包。两个数据集均达到门槛才扩展。本轮为已曝光历史 Full/Main 上的开发筛查。
 
 独立运行 `20261130-phase1-shared-posterior-risk-s2026113143-r01`，N607 GPU 7/3 并行，FP32／TF32 关闭，LoRa 使用已核对等值的加速渲染。真实源 checkpoint 检查通过后直接训练。数据或来源不符、非有限、输出碰撞、身份及盲包覆盖错误时停止受影响运行并保留产物。命令、commit、CWD 和训练／预测／评分独立产物见实验登记。
+
+## 目标包独立评分
+
+两侧真实权重无查询检查和固定 650 步训练均完成。LoRa 600 个盲包和 WiSig 7,200 个盲包的两景预测全部固定，和归档的直通类别逐包一致。复核 WiSig 新盲池与本线程前六轮盲池无重叠。独立进程对 `n210_3` 和 `8-8` 各评分 600 包。下表为正确数。 [双侧冻结状态](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/frozen/state.json)
+
+| 数据集和场景 | 直通 | R17 | 实增益 | DURA 或适配 R69 | 物理融合分支 | 最终选路 |
+|---|---:|---:|---:|---:|---:|---:|
+| LoRa clean | 598 | 598 | 599 | 598 | 598 | 599 |
+| LoRa 低城区 | 285 | 172 | 363 | 287 | 346 | 321 |
+| WiSig clean | 546 | 546 | 542 | 549 | 546 | 546 |
+| WiSig 低城区 | 317 | 441 | 288 | 467 | 442 | 444 |
+
+| 场景和比较 | 改对 | 改错 | 净增包数 | 两半净增 | 95% 配对区间（包） |
+|---|---:|---:|---:|---|---|
+| LoRa 低城区对实增益 | 40 | 82 | −42 | −25、−17 | −64 至 −22 |
+| LoRa 低城区对物理融合分支 | 49 | 74 | −25 | −19、−6 | −47 至 −5 |
+| LoRa clean 对实增益 | 0 | 0 | 0 | 0、0 | 0 至 0 |
+| WiSig 低城区对 R17 | 26 | 23 | +3 | +2、+1 | −10 至 +17 |
+| WiSig 低城区对 DURA v1 | 34 | 57 | −23 | −7、−16 | −41 至 −4 |
+| WiSig clean 对 DURA v1 | 1 | 4 | −3 | −2、−1 | −7 至 +1 |
+
+低城区的归档直通、R17 与实增益分支正确集合并集为 LoRa 431 包和 WiSig 508 包。实增益物理解增加了其他三路全错的 17 和 7 个正确包，四路并集因此为 448 和 515 包。相对合法锚点，四路潜在可修复错包分别为 85 和 74，最终实际改对 40 和 26 包。这些覆盖数是冻结后按真值做的诊断。实际选择规则在 LoRa 的损失较多发射机为标签索引 7 和 9，各净少 9 包。WiSig 相对 DURA 低城区在 2021-03-15、2021-03-23 分别净少 11 和 14 包，标签索引 0 净少 10/97 包。两侧均未过晋级门槛，本版未扩展七景。 [LoRa 完整配对和分组](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/score/lora/scores.json) · [WiSig 完整配对和分组](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/score/wisig/scores.json)
+
+## 实测成本
+
+每个数据集新增 2,017 个选路参数。达到置信度门槛的源物理包为 LoRa 2,211/2,400、WiSig 11,553/12,000。可修复的受扰错包池仅有 195、314 个不同源物理包，各被抽样 15,600 次。该分层训练扩大了每步见到的错包比例，重复抽取次数是本轮证据的限制。 [LoRa 训练与权重](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/source/lora/fit.json) · [LoRa checkpoint](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/source/lora/gain.pt) · [WiSig 训练与权重](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/source/wisig/fit.json) · [WiSig checkpoint](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/source/wisig/gain.pt)
+
+| 数据集 | 含回放训练 | 回放准备 | 训练 CUDA 峰值分配 | clean 批量每包 | 低城区批量每包 |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 151.16 s | 145.91 s | 264.19 MiB | 45.46 ms | 38.90 ms |
+| WiSig | 109.84 s | 104.42 s | 111.18 MiB | 2.94 ms | 2.79 ms |
+
+N607 两侧训练进程与 GPU 7/3 分配已验证。两份 fit 日志与两份预测日志各自同秒创建。从训练子进程启动到双侧冻结用时 247 秒，其中双侧并行预测 83 秒。表中批量每包时间涵盖四路选路、探针及直通、融合和最终输出三个评分读出，批量为 16／128。 [并行墙钟证据](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/readback/pipeline-wall.json) · [LoRa 预测计时](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/frozen/lora/frozen.json) · [WiSig 预测计时](E:/type10-7/local_artifacts/20261130-phase1-shared-posterior-risk-s2026113143-r01/frozen/wisig/frozen.json)
