@@ -60,14 +60,17 @@ class IQSynchronizer(nn.Module):
         with torch.no_grad():
             self.phase.bias[0] = 1.
 
-    def forward(self, received):
+    def encode(self, received):
         scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1.e-12).sqrt()
         normalized = received / scale
         features = [normalized.real, normalized.imag, normalized.abs().log1p()]
         for lag in (4, 16):
             correlation = F.pad(coherence(normalized[:, lag:], normalized[:, :-lag]), (lag, 0))
             features.extend((correlation.real, correlation.imag))
-        hidden = self.encoder(torch.stack(features, dim=1))
+        return self.encoder(torch.stack(features, dim=1))
+
+    def forward(self, received):
+        hidden = self.encode(received)
         return self.timing(hidden), self.ramp(hidden), self.phase(hidden)
 
     @staticmethod
