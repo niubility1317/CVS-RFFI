@@ -25,6 +25,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 RUNS = {'lora': '20261130-phase1-lora-solver-pcg-s2026115113-r01',
         'wisig': '20261130-phase1-wisig-solver-pcg-s2026115121-r01'}
+PREDICTION_RETRIES = {dataset: run.removesuffix('r01')+'r02' for dataset, run in RUNS.items()}
 SEEDS = {'lora': 2026115113, 'wisig': 2026115121}
 GPUS = {'lora': 5, 'wisig': 3}
 MIN_FREE_MIB = {'lora': 8192, 'wisig': 4096}
@@ -174,14 +175,15 @@ def predict(rt):
     root = Path(rt['run_root'])
     project = Path(rt['project'])
     panel = read(root/'panel.json')
-    cp = torch.load(root/'model.pt', weights_only=True, map_location=DEVICE)
-    proof = read(root/'fit.json')
+    source_fit = Path(rt.get('source_fit_root', root))
+    cp = torch.load(source_fit/'model.pt', weights_only=True, map_location=DEVICE)
+    proof = read(source_fit/'fit.json')
     if cp['proof'] != proof or (proof['status'], proof['dataset'], proof['seed'], proof['steps'],
                                 proof['target_reads']) != ('SOURCE_FROZEN', dataset, SEEDS[dataset], STEPS, 0):
         raise ValueError('Expected frozen registered source preconditioner')
     model = SpectralPreconditioner().to(DEVICE).eval().requires_grad_(False)
     model.load_state_dict(cp['model'], strict=True)
-    _, _, _, reference, modified, extras = setup(rt, evaluation=True)
+    source, source_indices, _, reference, modified, extras = setup(rt, evaluation=True)
     output = {}
     if dataset == 'lora':
         from experiments.pamf_lora_main.w24_native_full import channel_job
@@ -192,9 +194,12 @@ def predict(rt):
             y = as_complex(raw)
             scale = packet_scale(y)
             z = recover(y/scale)*scale
-            iq = z.resolve_conj().contiguous().cpu().numpy()
+            iq = np.asarray(z.resolve_conj().contiguous().view(torch.float32).tolist(), dtype=np.float32)
+            iq = iq.view(np.complex64)
             return np.asarray(joint.classify_aperture(reader, joint.received_aperture(iq, DEVICE)), dtype=np.int16)
 
+        if decisions(partial(modified, model), source[source_indices[:2]]).shape != (2,):
+            raise ValueError('Frozen LoRa checkpoint default-head source smoke failed')
         target = Path(rt['native_target_root'])
         joint.target_contract(target)
         raw = joint.native(target, RX['lora'], 2000)
@@ -211,8 +216,10 @@ def predict(rt):
             '20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')).eval().requires_grad_(False)
 
         def decisions(recover, raw):
-            return original.classify(reader, recover(as_complex(raw))).argmax(1).cpu().numpy().astype(np.int16)
+            return np.asarray(original.classify(reader, recover(as_complex(raw))).argmax(1).tolist(), dtype=np.int16)
 
+        if decisions(partial(modified, model), source[source_indices[:2]]).shape != (2,):
+            raise ValueError('Frozen WiSig checkpoint default-head source smoke failed')
         ref = project/'runs'/REFERENCE
         indices = np.asarray(panel['reference_indices'], dtype=np.int64)
         ids = np.load(ref/'physical_ids.npy', allow_pickle=False)
@@ -241,7 +248,8 @@ def add_predictions(output, view, signals, batch, decisions, reference, candidat
 def dispatch(runtime):
     rt = read(runtime)
     dataset = rt['dataset']
-    if rt['run_id'] != RUNS[dataset]:
+    retry = rt['run_id'] == PREDICTION_RETRIES[dataset]
+    if not retry and rt['run_id'] != RUNS[dataset]:
         raise ValueError('Unexpected PCG run')
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
@@ -252,9 +260,17 @@ def dispatch(runtime):
         if free[gpu] < MIN_FREE_MIB[dataset]:
             raise RuntimeError('Insufficient memory for registered GPU')
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
-        for action in ('smoke', 'fit', 'predict'):
+        if retry:
+            source_fit = Path(rt['project'])/'runs'/RUNS[dataset]
+            if Path(rt['source_fit_root']) != source_fit or read(source_fit/'state.json')['status'] != 'FAILED':
+                raise ValueError('Retry requires the original stopped run and its frozen fit')
+        for action in ('predict',) if retry else ('smoke', 'fit', 'predict'):
             if action == 'predict':
-                write(root/'panel.json', select_panel(rt))
+                panel = read(source_fit/'panel.json') if retry else select_panel(rt)
+                if (panel['status'], panel['receiver'], panel['seed'], panel['count']) != (
+                        'FIXED_BEFORE_PREDICTION', RX[dataset], SEEDS[dataset]+2, COUNT):
+                    raise ValueError('Expected the original fixed target panel')
+                write(root/'panel.json', panel)
             with (root/(action+'.log')).open('x', encoding='utf-8') as log:
                 proc = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, action, str(runtime)],
                                         env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
@@ -267,14 +283,14 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, dataset):
+def publish(repo, output, context, ssh_config, dataset, prediction_only=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     source = read(context)
     rt = {k: source[k] for k in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
-    run = RUNS[dataset]
+    run = PREDICTION_RETRIES[dataset] if prediction_only else RUNS[dataset]
     target = releases/'20261122-phase1-lora-full-aligned-data-r01-release/data/target'
     if dataset == 'lora':
         external = [runs/PRIOR_SCREENS[dataset], runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release', target]
@@ -285,6 +301,9 @@ def publish(repo, output, context, ssh_config, dataset):
     rt.update(dataset=dataset, run_id=run, runner=__spec__.name, code_commit=release_commit(repo),
               release_root=str(releases/f'{run}-release'), run_root=str(runs/run),
               native_target_root=str(target), external_releases=list(map(str, external)))
+    if prediction_only:
+        rt['source_fit_root'] = str(runs/RUNS[dataset])
+        rt['external_releases'].append(rt['source_fit_root'])
     release(repo, output, rt, ssh_config)
 
 
@@ -297,6 +316,7 @@ if __name__ == '__main__':
     for name in ('repo', 'output', 'context', 'ssh-config'):
         pub.add_argument('--'+name, type=Path, required=True)
     pub.add_argument('--dataset', choices=tuple(RUNS), required=True)
+    pub.add_argument('--prediction-only', action='store_true')
     args = vars(parser.parse_args())
     action = args.pop('action')
     if action == 'publish':
