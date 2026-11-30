@@ -8,6 +8,23 @@ import torch
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
 
 
+def aperture_transform(rt, joint):
+    """Use the archived differentiable W24 input operator without loading a reader."""
+    from experiments.pamf_lora_main.dura_real_gain_fit import activate_wisig_archive
+    from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
+
+    activate_wisig_archive(Path(rt['project'])/'releases'/f'{TRAIN_RUN}-release')
+    from experiments.pamf_lora_main.dura_w24_model import WideTracker
+
+    tracker = WideTracker().to(DEVICE).eval().requires_grad_(False)
+
+    def project(wave):
+        iq, _ = joint.normalize_aperture(tracker.aperture(wave))
+        return torch.complex(iq[:, :, 0], iq[:, :, 1]).flatten(1)
+
+    return project
+
+
 def lora_paths(rt, *, load_reader=False):
     """Load the registered source-U, frozen real-gain anchor, and native R17.
 

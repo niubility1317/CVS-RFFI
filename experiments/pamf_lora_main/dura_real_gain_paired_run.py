@@ -33,10 +33,16 @@ SHAPE_COUNTS = {'lora': 1000, 'wisig': 700}
 SHAPE_STEPS = 1200
 SHAPE_LIMIT = .125
 OLD_PLUTO_PANEL = '20261128-phase1-lora-balanced-guided-replicate-s2026113857-r01'
+APERTURE_RUN = '20261130-phase1-lora-w24-aperture-s2026115201-r01'
+APERTURE_PANEL = '20261128-phase1-lora-clean-listwise-replicate-s2026114105-r01'
+APERTURE_RX, APERTURE_COUNT, APERTURE_SEED = 'n210_2', 1000, 2026115201
+APERTURE_OBJECTIVE = 'w24_aperture_shape'
 
 
 def uses_local_shape(rt):
     dataset = rt['dataset']
+    if dataset == 'lora' and rt['run_id'] == APERTURE_RUN:
+        return True
     if rt['run_id'] == SHAPE_RUNS[dataset]:
         return True
     if rt['run_id'] != RUNS[dataset]:
@@ -44,23 +50,32 @@ def uses_local_shape(rt):
     return False
 
 
+def screen_spec(rt):
+    dataset = rt['dataset']
+    shape = uses_local_shape(rt)
+    if rt['run_id'] == APERTURE_RUN:
+        return APERTURE_RX, APERTURE_COUNT, APERTURE_SEED
+    if shape:
+        return SHAPE_RX[dataset], SHAPE_COUNTS[dataset], SHAPE_SEEDS[dataset]
+    return RX[dataset], COUNT[dataset], SEEDS[dataset]
+
+
 def select_panel(rt):
     dataset = rt['dataset']
     runs = Path(rt['project'])/'runs'
     shape = uses_local_shape(rt)
-    receiver = (SHAPE_RX if shape else RX)[dataset]
-    count = (SHAPE_COUNTS if shape else COUNT)[dataset]
-    seed = (SHAPE_SEEDS if shape else SEEDS)[dataset]
+    receiver, count, seed = screen_spec(rt)
     if dataset == 'lora':
         if shape:
-            old = read(runs/OLD_PLUTO_PANEL/'panel.json')
+            prior_panel = APERTURE_PANEL if rt['run_id'] == APERTURE_RUN else OLD_PLUTO_PANEL
+            old = read(runs/prior_panel/'panel.json')
             before = set(old['blind_order_indices'])
             full = set(range(2000))
             if old['receiver'] != receiver or len(before) != 300 or not before <= full:
-                raise ValueError('Expected the registered 300-packet Pluto panel')
+                raise ValueError('Expected the registered 300-packet LoRa panel')
             indices = np.random.default_rng(seed).choice(sorted(full-before), count, replace=False).tolist()
             return dict(status='FIXED_BEFORE_PREDICTION', dataset=dataset, receiver=receiver, count=count, seed=seed,
-                        historic_exposure=True, blind_order_indices=indices, excluded_panels=[OLD_PLUTO_PANEL])
+                        historic_exposure=True, blind_order_indices=indices, excluded_panels=[prior_panel])
         excluded_names = (previous.LORA_PREVIOUS_PANEL, previous.RUNS['lora'])
         old, latest = [read(runs/x/'panel.json') for x in excluded_names]
         before, after = set(old['blind_order_indices']), set(latest['blind_order_indices'])
@@ -156,12 +171,21 @@ def fit(rt, *, smoke=False):
     numerical_policy()
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
+    aperture = rt['run_id'] == APERTURE_RUN
     seed = (SHAPE_SEEDS if shape else SEEDS)[dataset]
     steps = SHAPE_STEPS if shape else STEPS
     objective = local_shape_objective if shape else paired_objective
     torch.manual_seed(seed)
-    _, source, allowed, anchor, physical, _ = models(rt)
+    joint, source, allowed, anchor, physical, _ = models(rt)
     gain = PhysicalResidualGain(relative_limit=SHAPE_LIMIT if shape else None).to(DEVICE)
+    if aperture:
+        from experiments.pamf_lora_main.dura_real_gain_paired_lora import aperture_transform
+
+        project = aperture_transform(rt, joint)
+
+        def objective(*waves):
+            return local_shape_objective(*(project(wave) for wave in waves))
+
     params = [p for p in physical.parameters() if p.requires_grad]
     groups = [{'params': params, 'lr': 2e-5}, {'params': gain.parameters(), 'lr': 2e-4}]
     optimizer = torch.optim.AdamW(groups, weight_decay=1e-4)
@@ -176,6 +200,14 @@ def fit(rt, *, smoke=False):
         rows = np.asarray([rng.choice(pool) for pool in pools], dtype=np.int64)
         target = as_complex(clean[rows])
         received = as_complex(views[(step-1)%len(views)][rows])
+        if aperture and smoke:
+            with torch.no_grad():
+                samples = torch.cat((target, received), dim=0)
+                raw = np.asarray(samples.cpu().view(torch.float32)).view(np.complex64)
+                expected = joint.received_aperture(raw, DEVICE)
+                expected = torch.complex(expected[:, :, 0], expected[:, :, 1]).flatten(1)
+                torch.testing.assert_close(project(samples), expected, rtol=1e-5, atol=2e-6)
+                print('W24_APERTURE_SOURCE_PARITY_PASS', expected.shape, flush=True)
         loss = train_step(gain, physical, anchor, target, received, verify=step==1, batch_physical=batch_physical,
                           objective=objective)
         if not bool(loss.isfinite()):
@@ -207,7 +239,8 @@ def fit(rt, *, smoke=False):
                  physical_param_count=sum(p.numel() for p in physical.parameters()),
                  seconds=monotonic()-start, preparation_seconds=prepare_time, peak_cuda_bytes=torch.cuda.max_memory_allocated())
     if shape:
-        proof.update(objective=objective.__name__, source_selection_seed=source_seed, packet_rms_limit=SHAPE_LIMIT)
+        proof.update(objective=APERTURE_OBJECTIVE if aperture else local_shape_objective.__name__,
+                     source_selection_seed=source_seed, packet_rms_limit=SHAPE_LIMIT)
     with (root/'model.pt').open('xb') as stream:
         torch.save(dict(physical=physical.state_dict(), gain=gain.state_dict(), proof=proof), stream)
     write(root/'fit.json', proof)
@@ -217,6 +250,7 @@ def fit(rt, *, smoke=False):
 def predict(rt):
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
+    aperture = rt['run_id'] == APERTURE_RUN
     root = Path(rt['run_root'])
     proof = read(root/'fit.json')
     cp = torch.load(root/'model.pt', weights_only=True, map_location=DEVICE)
@@ -224,7 +258,8 @@ def predict(rt):
                     seed=(SHAPE_SEEDS if shape else SEEDS)[dataset], target_reads=0,
                     training_F_reads=0, training_TX_reads=0, source_V_reads=0)
     if shape:
-        expected.update(objective=local_shape_objective.__name__, source_selection_seed=SEEDS[dataset],
+        expected.update(objective=APERTURE_OBJECTIVE if aperture else local_shape_objective.__name__,
+                        source_selection_seed=SEEDS[dataset],
                         packet_rms_limit=SHAPE_LIMIT)
     if cp['proof'] != proof or any(proof.get(k)!=v for k,v in expected.items()):
         raise ValueError('Expected final source-only frozen checkpoint')
@@ -242,8 +277,7 @@ def predict(rt):
 
     paths = (joint, source, allowed, reader, recover) if dataset=='lora' else (source, allowed, reader, recover)
     values = screen.predict_views(rt, read(root/'panel.json'), transform=transform, paths=paths)
-    receiver = (SHAPE_RX if shape else RX)[dataset]
-    count = (SHAPE_COUNTS if shape else COUNT)[dataset]
+    receiver, count, _ = screen_spec(rt)
     screen.write_predictions(root, dataset, receiver, count, values)
 
 
@@ -274,19 +308,25 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo, output, context, ssh_config, dataset, local_shape=False):
+def publish(repo, output, context, ssh_config, dataset, local_shape=False, w24_aperture=False):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     data = read(context)
     rt = {k:data[k] for k in ('project','python','frozen_sources')}
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
-    run = (SHAPE_RUNS if local_shape else RUNS)[dataset]
+    run = APERTURE_RUN if w24_aperture else (SHAPE_RUNS if local_shape else RUNS)[dataset]
     full_release = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     if dataset == 'lora':
         panels = [OLD_PLUTO_PANEL] if local_shape else [previous.LORA_PREVIOUS_PANEL, previous.RUNS['lora']]
+        if w24_aperture:
+            from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
+
+            panels = [APERTURE_PANEL]
         external = [full_release, runs/LORA_ACTION, runs/LORA_GAIN, releases/f'{LORA_GAIN}-release',
                     *(runs/name for name in panels)]
+        if w24_aperture:
+            external.append(releases/f'{TRAIN_RUN}-release')
         extras = ()
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
@@ -310,20 +350,28 @@ if __name__ == '__main__':
     pub, truth = sub.add_parser('publish'), sub.add_parser('score')
     for name in ('repo','output','context','ssh-config'):
         pub.add_argument('--'+name, type=Path, required=True)
-    for name in ('screen','other-screen','output'):
+    for name in ('screen','output'):
         truth.add_argument('--'+name, type=Path, required=True)
+    truth.add_argument('--other-screen', type=Path)
     for name in ('control-root','historical-root','dataset-root','project'):
         truth.add_argument('--'+name, type=Path)
     for command in (pub,truth):
         command.add_argument('--dataset', choices=tuple(RUNS), required=True)
-        command.add_argument('--local-shape', action='store_true')
+        variants = command.add_mutually_exclusive_group()
+        variants.add_argument('--local-shape', action='store_true')
+        variants.add_argument('--w24-aperture', action='store_true')
     args = parser.parse_args()
+    if getattr(args, 'w24_aperture', False) and args.dataset != 'lora':
+        parser.error('--w24-aperture requires LoRa')
     if args.action == 'publish':
         fields = vars(args).copy()
         del fields['action']
         publish(**fields)
     elif args.action == 'score':
-        if args.local_shape:
+        if args.w24_aperture:
+            screen.score(args, receivers={'lora': APERTURE_RX}, counts={'lora': APERTURE_COUNT},
+                         seeds={'lora': APERTURE_SEED}, require_other=False)
+        elif args.local_shape:
             screen.score(args, receivers=SHAPE_RX, counts=SHAPE_COUNTS, seeds=SHAPE_SEEDS)
         else:
             screen.score(args, receivers=RX, counts=COUNT, seeds=SEEDS)

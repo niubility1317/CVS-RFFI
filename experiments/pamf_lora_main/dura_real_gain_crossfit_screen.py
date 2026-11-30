@@ -251,7 +251,7 @@ def frozen(root, dataset, *, receivers=RX, counts=COUNT, seeds=SEEDS):
     return panel, output
 
 
-def score(args, *, receivers=RX, counts=COUNT, seeds=SEEDS):
+def score(args, *, receivers=RX, counts=COUNT, seeds=SEEDS, require_other=True):
     from experiments.pamf_lora_main.dura_real_gain_inherited_score import score_lora, score_wisig
 
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '' or args.output.exists():
@@ -259,7 +259,10 @@ def score(args, *, receivers=RX, counts=COUNT, seeds=SEEDS):
     dataset = args.dataset
     policy = dict(receivers=receivers, counts=counts, seeds=seeds)
     panel, output = frozen(args.screen, dataset, **policy)
-    frozen(args.other_screen, 'wisig' if dataset == 'lora' else 'lora', **policy)
+    if require_other:
+        if args.other_screen is None:
+            raise ValueError('Both registered datasets must freeze before scoring')
+        frozen(args.other_screen, 'wisig' if dataset == 'lora' else 'lora', **policy)
     candidate = {view: output[view] for view in VIEWS}
     anchor = {view: output['anchor_'+view] for view in VIEWS}
     compare = score_lora if dataset == 'lora' else score_wisig
