@@ -1,5 +1,6 @@
 """Independent CPU-only truth-last scoring of fixed inherited-fusion screens."""
 import argparse
+import math
 import os
 from pathlib import Path
 import zipfile
@@ -26,18 +27,20 @@ def frozen(root,dataset):
 
 
 def paired(candidate,baseline,labels,seed):
+    count=len(labels)
     delta=(candidate==labels).astype(np.int8)-(baseline==labels).astype(np.int8)
-    permutation=np.random.default_rng(seed+3).permutation(COUNT)
+    permutation=np.random.default_rng(seed+3).permutation(count)
     halves=[int(delta[x].sum()) for x in np.array_split(permutation,2)]
-    draws=np.random.default_rng(seed+8).integers(0,COUNT,size=(2000,COUNT))
+    draws=np.random.default_rng(seed+8).integers(0,count,size=(2000,count))
     interval=np.quantile(delta[draws].sum(1),(.025,.975))
     net=int(delta.sum())
     return dict(repaired=int((delta>0).sum()),harmed=int((delta<0).sum()),net=net,half_nets=halves,
-                difference_pp=100*net/COUNT,ci95_difference_pp=(100*interval/COUNT).tolist(),
-                passes=bool(net>=10 and min(halves)>=3))
+                difference_pp=100*net/count,ci95_difference_pp=(100*interval/count).tolist(),
+                passes=bool(net>=math.ceil(.01*count) and min(halves)>=math.ceil(.003*count)))
 
 
 def finish(dataset,predictions,labels,*,receiver=None,seed=None):
+    count=len(labels)
     seed = SELECTION_SEEDS[dataset] if seed is None else seed
     comparisons = [name for name in predictions if name != 'candidate']
     pairs={name:paired(predictions['candidate'][VIEWS[1]],predictions[name][VIEWS[1]],labels,seed)
@@ -45,47 +48,51 @@ def finish(dataset,predictions,labels,*,receiver=None,seed=None):
     clean={name:int(((predictions['candidate']['clean']==labels).astype(np.int8)-
                      (predictions[name]['clean']==labels).astype(np.int8)).sum())
            for name in comparisons}
-    promote=all(pairs[name]['passes'] and clean[name]>=-3 for name in ('dura','real_gain'))
+    min_clean=-math.floor(.003*count)
+    promote=all(pairs[name]['passes'] and clean[name]>=min_clean for name in ('dura','real_gain'))
     accuracy={name:{v:float(100*(values[v]==labels).mean()) for v in VIEWS} for name,values in predictions.items()}
-    return dict(status='TARGET_SCREEN_SCORED',dataset=dataset,receiver=receiver or RX[dataset],count=COUNT,
+    return dict(status='TARGET_SCREEN_SCORED',dataset=dataset,receiver=receiver or RX[dataset],count=count,
         truth_last=True,views=list(VIEWS),accuracy_percent=accuracy,low_urban_pairs=pairs,clean_net=clean,
-        promote=promote,criterion='against dura and real_gain: each half >=3 and full net >=10; clean net >=-3',
+        promote=promote,criterion=f'against dura and real_gain: each half >={math.ceil(.003*count)} and full net >={math.ceil(.01*count)}; clean net >={min_clean}',
         formal_acceptance_complete=False,historic_exposure=True)
 
 
-def score_lora(args,panel,candidate,*,unit=None):
+def score_lora(args,panel,candidate,*,unit=None,additional=None):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     base=Path(args.control_root);hist=Path(args.historical_root)
     validate_frozen(base,None,'adapted_r69')
     indices=np.asarray(panel['blind_order_indices'],dtype=np.int64)
-    if len(indices)!=COUNT or len(np.unique(indices))!=COUNT or ((indices<0)|(indices>=2000)).any():
+    count, receiver = panel['count'], panel['receiver']
+    if len(indices)!=count or len(np.unique(indices))!=count or ((indices<0)|(indices>=2000)).any():
         raise ValueError('Invalid preselected LoRa rows')
     found=[]
     for part in sorted(hist.glob('full_native-*')):
         meta=read(part/'complete.json')
-        if RX['lora'] in meta['receivers']:
+        if receiver in meta['receivers']:
             if meta['status']!='PREDICTIONS_FROZEN' or meta['target_truth_read'] or meta['per_receiver']!=2000:
                 raise ValueError('Historical control not frozen')
             found.append((part,meta['modes']))
     if len(found)!=1:raise ValueError('Expected one matching historical receiver')
     part,modes=found[0]; predictions={'candidate':candidate,'direct':{},'dura':{},'real_gain':{}}
-    with np.load(part/(RX['lora']+'.npz'),allow_pickle=False) as old:
+    with np.load(part/(receiver+'.npz'),allow_pickle=False) as old:
         for v in VIEWS:
             matrix=old[v]
             if matrix.shape!=(1,len(modes),2000) or matrix.dtype!=np.int16:raise ValueError('Invalid historical LoRa controls')
             predictions['direct'][v]=matrix[0,modes.index('direct'),indices]
             predictions['real_gain'][v]=matrix[0,modes.index('frequency_inphase_native'),indices]
-            predictions['dura'][v]=load_vector(base/'predictions'/f'{RX["lora"]}__{v}__adapted_r69.npy',2000,10)[indices]
+            predictions['dura'][v]=load_vector(base/'predictions'/f'{receiver}__{v}__adapted_r69.npy',2000,10)[indices]
     if unit is not None:
         predictions['unit_preconditioner'] = unit
+    if additional:
+        predictions.update(additional)
     # Target truth is opened only after all candidate/control arrays above validate.
     with zipfile.ZipFile(Path(args.dataset_root)/'multiple_receiver_test.zip') as archive:
-        with recording(archive,f'{RX["lora"]}_test.h5',Path(args.output).parent) as capture:
-            labels=label_ids(capture,2000)[packet_indices(2000,TARGET.index(RX['lora']))][indices]
+        with recording(archive,f'{receiver}_test.h5',Path(args.output).parent) as capture:
+            labels=label_ids(capture,2000)[packet_indices(2000,TARGET.index(receiver))][indices]
     return finish('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
-def score_wisig(args,panel,candidate,*,unit=None):
+def score_wisig(args,panel,candidate,*,unit=None,additional=None):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     runs=Path(args.project)/'runs'
     ref=runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
@@ -96,7 +103,7 @@ def score_wisig(args,panel,candidate,*,unit=None):
     if any(not np.array_equal(all_ids,np.load(p/'physical_ids.npy',allow_pickle=False)) for p in (base,real)):
         raise ValueError('Control physical IDs differ')
     indices=np.asarray(panel['reference_indices'],dtype=np.int64)
-    if len(indices)!=COUNT or len(np.unique(indices))!=COUNT or all_ids[indices].tolist()!=panel['physical_ids']:
+    if len(indices)!=panel['count'] or len(np.unique(indices))!=panel['count'] or all_ids[indices].tolist()!=panel['physical_ids']:
         raise ValueError('Invalid preselected WiSig rows')
     predictions={'candidate':candidate,'direct':{},'dura':{},'real_gain':{}}
     for v in VIEWS:
@@ -106,6 +113,8 @@ def score_wisig(args,panel,candidate,*,unit=None):
         predictions['real_gain'][v]=load_vector(real/(v+'.prediction.npy'),168000,6)[indices]
     if unit is not None:
         predictions['unit_preconditioner'] = unit
+    if additional:
+        predictions.update(additional)
     # Target truth is opened only after all candidate/control arrays above validate.
     truth=read(runs/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')
     labels=np.asarray([truth[str(x)]['label'] for x in all_ids[indices]],dtype=np.int16)
