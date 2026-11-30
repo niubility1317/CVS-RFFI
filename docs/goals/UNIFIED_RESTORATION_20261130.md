@@ -208,3 +208,7 @@ N607 双侧缓存已生成，完整回读与原张量逐位一致。新进程中
 共用逐频点幅相模型在两侧用同一原生结构和 13,243 个参数。独立 Low urban 使用同包 clean 参照可纠正 LoRa 126／131、WiSig 48／98 个错包，实际源筛查净差为 −1／0 包。借助一次性缓存修正，LoRa／WiSig 的 600 步优化用时 13.10／10.98 秒。[源域机制](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-complex-direction-source-s2026120111-r01/report.md)
 
 按用户要求，六个共用候选在同包七景上复评，选中逐频点幅相。两套权重均以每侧合法源 U 5,120 包从零训练并在 1,200 步冻结，目标按 LoRa Full 30,000 包、WiSig Main 168,000 包的 clean 与六种 practical 走完预测和独立评分。[选型](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-formal-selection-s2026120121-r01/report.md)。[正式训练](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-best-train-s2026120131-r01/report.md)。
+
+## 逐频点幅相的正式七景结果
+
+LoRa Full 与 WiSig Main 的同构正式权重均完成七景和独立评分。LoRa 六景均值 74.2972%，匹配实增益 82.2967%，相差 −7.9994 个百分点。WiSig 六景均值 70.9674%，匹配 DURA v1.0 为 79.3768%，相差 −8.4094 个百分点。相对直通仅变化 +0.0122／−0.0194 个百分点。两个数据集的六景均值、低城市环境及 clean 均低于各自的匹配强对照。[正式报告](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-best-score-s2026120131-r01/report.md)
