@@ -62,18 +62,24 @@ class UnifiedPhaseFeedback(nn.Module):
         ), dim=1).log1p()
         return 1 + 0.25 * self.gain(features).squeeze(1).tanh()
 
-    def forward(self, received, *, return_branches=False):
+    def forward(self, received, *, return_branches=False, physical_warmup=False):
         observed, scale = self._normalized_packet(received)
         incoming = pair(observed)
         coarse = self.coarse(incoming)
         anchor = complex_iq(coarse)
         action, variance = self.estimator(incoming, coarse)
         logvar = (variance.log().clamp(-16, 4) / 8)[:, None, None].expand(-1, 1, received.shape[-1])
-        observed_fft = torch.fft.fft(observed, norm="ortho")
-        anchor_fft = torch.fft.fft(anchor, norm="ortho")
-
+        if not physical_warmup:
+            observed_fft = torch.fft.fft(observed, norm="ortho")
+            anchor_fft = torch.fft.fft(anchor, norm="ortho")
+        zero_feedback = torch.zeros_like(anchor)
         first = self._physical_step(self.priors[0], action, variance, logvar,
-                                    observed, incoming, coarse, anchor, torch.zeros_like(anchor))
+                                    observed, incoming, coarse, anchor, zero_feedback)
+        if physical_warmup:
+            # The frozen gain is initialized to one throughout this stage.
+            second = self._physical_step(self.priors[1], action, variance, logvar,
+                                         observed, incoming, coarse, first, zero_feedback)
+            return second * scale
         first_gain = self._spectral_gain(observed_fft, anchor_fft, first)
         # a1 - a0 in the frequency domain gives exact zero for the initial unit gain.
         delta = torch.fft.ifft((first_gain - 1) * anchor_fft, norm="ortho")

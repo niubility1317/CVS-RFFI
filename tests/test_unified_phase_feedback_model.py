@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from experiments.pamf_lora_main.unified_phase_feedback_model import UnifiedPhaseFeedback
+from experiments.pamf_lora_main.unified_phase_feedback_train import set_stage
 
 
 @pytest.mark.parametrize("length", [256, 8192])
@@ -52,6 +53,25 @@ def test_feedback_changes_second_solve_at_identical_weights_and_learns():
         gradients = [p.grad for p in branch.parameters() if p.grad is not None]
         assert gradients and all(gradient.isfinite().all() for gradient in gradients)
         assert any(gradient.abs().max().item() > 0 for gradient in gradients)
+
+
+@pytest.mark.parametrize('length,feedback', [(256, False), (8192, True)])
+def test_physical_warmup_preserves_unroll_output_and_gradients(length, feedback):
+    torch.manual_seed(31)
+    model = UnifiedPhaseFeedback(feedback=feedback)
+    set_stage(model, 'physical')
+    received = torch.randn(1, length, dtype=torch.complex64)
+    clean = received.roll(1, dims=-1)
+    params = tuple(parameter for parameter in model.parameters() if parameter.requires_grad)
+
+    reference = model(received, return_branches=True)[2]
+    reference_grads = torch.autograd.grad((reference - clean).abs().square().mean(), params)
+    accelerated = model(received, physical_warmup=True)
+    accelerated_grads = torch.autograd.grad((accelerated - clean).abs().square().mean(), params)
+
+    torch.testing.assert_close(accelerated, reference, atol=0, rtol=0)
+    for before, after in zip(reference_grads, accelerated_grads, strict=True):
+        torch.testing.assert_close(after, before, atol=0, rtol=0)
 
 
 def test_incompatible_packets_are_rejected():

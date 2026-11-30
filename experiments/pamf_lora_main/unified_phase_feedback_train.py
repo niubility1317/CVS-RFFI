@@ -92,8 +92,8 @@ def training_loss(model, stage, expert, clean, observed):
     if stage == 'anchor':
         output, preserved = model.anchor_only(observed), model.anchor_only(clean)
     elif stage == 'physical':
-        output = model(observed, return_branches=True)[2]
-        preserved = model(clean, return_branches=True)[2]
+        output = model(observed, physical_warmup=True)
+        preserved = model(clean, physical_warmup=True)
     elif stage == 'joint':
         output, anchor, physical = model(observed, return_branches=True)
         preserved, clean_anchor, clean_physical = model(clean, return_branches=True)

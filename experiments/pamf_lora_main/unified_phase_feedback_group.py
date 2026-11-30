@@ -29,6 +29,8 @@ def runtimes(rt):
         for variant in training.VARIANTS:
             child = job(training.run_id(variant, phase), training.MODULE, phase=phase,
                         variant=variant, gpus=GPUS[variant], cpu_workers=4)
+            if phase == 'formal' and 'lora_practical_cache' in rt:
+                child['lora_practical_cache'] = rt['lora_practical_cache']
             if phase == 'score':
                 child.update(exposure_file=rt['exposure_file'], scorer_module=training.MODULE)
             training.validate_runtime(child)
@@ -93,7 +95,7 @@ def dispatch(runtime):
         raise RuntimeError(f'One or more grouped controllers failed: {failures}')
 
 
-def publish(repo, output, context, ssh_config):
+def publish(repo, output, context, ssh_config, lora_practical_cache=None):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     source = read(context)
@@ -105,6 +107,12 @@ def publish(repo, output, context, ssh_config):
             runs / training.WISIG_PARENT, releases / training.source.REFERENCE, runs / training.prediction.BASELINE,
             releases / '20261122-phase1-lora-full-aligned-data-r01-release' / 'data' / 'target',
             runs / '20261123-phase1-wisig-r69-paired-main-m6-r01', exposure]
+    if lora_practical_cache is not None:
+        cache = PurePosixPath(lora_practical_cache)
+        if not cache.is_absolute():
+            raise ValueError('Expected an absolute N607 path for the prepared LoRa observations')
+        rt['lora_practical_cache'] = str(cache)
+        deps.append(cache / 'complete.json')
     rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo),
               release_root=str(releases / (RUN + '-release')), run_root=str(runs / RUN),
               exposure_file=str(exposure), external_releases=list(map(str, deps)))
@@ -118,6 +126,7 @@ def main():
     command = commands.add_parser('publish')
     for field in ('repo', 'output', 'context', 'ssh-config'):
         command.add_argument('--' + field, type=Path, required=True)
+    command.add_argument('--lora-practical-cache')
     args = vars(parser.parse_args())
     action = args.pop('action')
     {'dispatch': dispatch, 'publish': publish}[action](**args)

@@ -15,6 +15,7 @@ import torch
 from experiments.cric_dura_comparison.io import read, tensor, write
 from experiments.pamf_lora_main.data import CLASSES, SOURCE, TARGET, VIEWS, WINDOW_START
 from experiments.pamf_lora_main.full_packet_data import LIMIT
+from experiments.pamf_lora_main.lora_native_channel import channel_job, native_full_view
 from experiments.pamf_lora_main.packet_data import CHIRPS, PACKET_LEN
 from experiments.pamf_lora_main.packet_physics import CONTEXT, channel, chirp_samples, hardware
 
@@ -29,30 +30,6 @@ DATA_RUN = '20261122-phase1-lora-full-aligned-data-r01'
 BATCH = 64
 STRIDE = 1024
 EDGE = 24
-
-
-def native_full_view(packet, scene, receiver, physical_index, namespace):
-    """Process every recorded sample, with zeros only beyond the capture."""
-    from leo_practical.channel import ChannelStream, normalize_input, stable_seed
-
-    if scene == 'clean':
-        return packet
-    if scene not in VIEWS or packet.shape != (PACKET_LEN,):
-        raise ValueError('Expected a registered Full scene and one native LoRa packet')
-    normalized, _ = normalize_input(packet)
-    cfg = channel(scene)
-    delay = cfg.fractional_delay_half_length
-    seed = stable_seed(2026112207, namespace, scene, receiver, str(physical_index))
-    stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{receiver}'))
-    received, meta = stream.process(np.pad(normalized, (0, delay)),
-                                    preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype))
-    if (meta['boundary'] != 'provided_context' or meta['channel_equalization_applied']
-            or meta['numerical_filter_latency_samples'] != delay):
-        raise ValueError('Full practical alignment or receive-side settings differ')
-    packet = received[delay:delay + PACKET_LEN]
-    if packet.shape != (PACKET_LEN,) or not np.isfinite(packet).all():
-        raise ValueError('Incomplete native Full practical observation')
-    return packet.astype(np.complex64, copy=False)
 
 
 def project_delta(packet, delta, scale=1.):
@@ -168,11 +145,6 @@ def smoke(rt, models, device):
     write(Path(rt['run_root']) / 'smoke.json', dict(
         status='PASS', W24_commit=W24_COMMIT, source_packets=4, target_reads=0, target_truth_reads=0,
         aperture=[8, 2, 432], processing_route='full_native'))
-
-
-def channel_job(scene, receiver, item):
-    index, packet = item
-    return native_full_view(packet, scene, receiver, index, 'target')
 
 
 def receipt(modes=MODES, *, classifier_run=None, seed=SEED):

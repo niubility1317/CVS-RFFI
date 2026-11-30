@@ -80,12 +80,31 @@ def worker(runtime, dataset):
             raise ValueError('Threaded source channel differs from the registered serial channel')
         target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
         joint.target_contract(target)
+        cache = Path(rt['lora_practical_cache']) if 'lora_practical_cache' in rt else None
+        if cache is not None:
+            from experiments.pamf_lora_main import lora_practical_cache
+            from experiments.pamf_lora_main.lora_native_channel import channel_job as cache_channel_job
+            from leo_practical import channel
+
+            simulator = Path(rt['frozen_sources']['G']) / 'code'
+            lora_practical_cache.check(cache, target, simulator)
+            if Path(channel.__file__).resolve().parent.parent != simulator.resolve():
+                raise ValueError('Cached observations require the same registered practical channel')
+            cached_route = np.stack([cache_channel_job('practical_low_urban', 'b200_1', item)
+                                     for item in enumerate(sample)])
+            if not np.array_equal(serial, cached_route):
+                raise ValueError('The cache renderer differs from the registered channel')
         for receiver in TARGET:
             folder = destination/receiver
             folder.mkdir()
             raw = joint.native(target, receiver, formal.LORA_N)
             for view in formal.VIEWS:
-                obs = raw if view == 'clean' else threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
+                if view == 'clean':
+                    obs = raw
+                elif cache is not None:
+                    obs = lora_practical_cache.load_view(cache, receiver, view)
+                else:
+                    obs = threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
                 values = np.concatenate([decide(obs[i:i+4]) for i in range(0, formal.LORA_N, 4)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
