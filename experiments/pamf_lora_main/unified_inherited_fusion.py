@@ -14,6 +14,9 @@ from experiments.pamf_restoration.models import complex_iq, pair, zero_output
 from experiments.pamf_uncertainty_restore.models import weighted_map
 
 
+RAW_PRESERVATION_PROBABILITY = .90
+
+
 def rms(value):
     return value.abs().square().mean(-1, keepdim=True).clamp_min(1.e-12).sqrt()
 
@@ -102,6 +105,18 @@ class Branches(NamedTuple):
     features: torch.Tensor
 
 
+def route_iq(raw, local, posterior, weights, mode):
+    if mode == 'winner':
+        choice = weights.argmax(1)
+    elif mode == 'raw_protection':
+        best_restoration = 1 + weights[:, 1:].argmax(1)
+        choice = torch.where(weights[:, 0] >= RAW_PRESERVATION_PROBABILITY, 0, best_restoration)
+    else:
+        raise ValueError('Expected a registered native routing mode')
+    candidates = torch.stack((raw, local, posterior), dim=1)
+    return candidates[torch.arange(len(raw), device=raw.device), choice], choice
+
+
 class WaveformGate(nn.Module):
     def __init__(self):
         super().__init__()
@@ -143,7 +158,7 @@ class UnifiedInheritedFusion(nn.Module):
         physical = weights[:, 2, None] * (branches.posterior - branches.raw)
         return branches.raw + local + physical, weights
 
-    def forward(self, received, *, return_parts=False):
+    def forward(self, received, *, return_parts=False, routing=None):
         paired = received.ndim == 3
         if paired:
             if received.shape[1:] != (2, 256) or received.dtype != torch.float32:
@@ -154,6 +169,8 @@ class UnifiedInheritedFusion(nn.Module):
             raise ValueError('Expected the registered native complex64 sample grid')
         branches = self.branches(received)
         restored, weights = self.fuse(branches)
+        if routing is not None:
+            restored, _ = route_iq(branches.raw, branches.local, branches.posterior, weights, routing)
         outputs = (restored, branches.local, branches.posterior)
         if paired:
             outputs = tuple(pair(value) for value in outputs)
