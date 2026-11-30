@@ -94,9 +94,10 @@ def decisions(raw, reader, recover, block, transform=crossfit):
     return reader(candidate), reader(anchor), np.asarray(dose.tolist(), dtype=np.float32).reshape(-1)
 
 
-def store_view(output, view, batches, classify):
+def store_view(output, view, batches, classify, *, auxiliary=()):
     result = [classify(signals) for signals in batches]
-    for key, parts in zip((view, 'anchor_'+view, 'dose_'+view), zip(*result, strict=True), strict=True):
+    keys = (view,'anchor_'+view,'dose_'+view,*(prefix+view for prefix in auxiliary))
+    for key, parts in zip(keys, zip(*result, strict=True), strict=True):
         output[key] = np.concatenate(parts)
     print('CROSSFIT_VIEW_PREDICTED', view, len(output[view]), flush=True)
 

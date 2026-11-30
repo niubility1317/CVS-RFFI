@@ -27,31 +27,33 @@ WISIG_PREVIOUS = (*cue.BROAD_WISIG_EXPOSURES,cue.BROAD_RUNS['wisig'])
 NAMESPACE = 'wisig-spectral-anchor-prior-2450-source-v1'
 
 
-def select_panel(rt):
+def select_panel(rt, *, receivers=RX, seeds=SEEDS, counts=COUNTS, lora_previous=LORA_PREVIOUS,
+                 wisig_previous=WISIG_PREVIOUS, wisig_exposed=7200):
     dataset = rt['dataset']
     runs = Path(rt['project'])/'runs'
-    receiver,seed,count = RX[dataset],SEEDS[dataset],COUNTS[dataset]
+    receiver,seed,count = receivers[dataset],seeds[dataset],counts[dataset]
     rng = np.random.default_rng(seed)
     if dataset=='lora':
-        panel = read(runs/LORA_PREVIOUS/'panel.json')
+        panel = read(runs/lora_previous/'panel.json')
         exposed = np.unique(panel['blind_order_indices'])
         if panel['receiver']!=receiver or len(exposed)!=300 or not ((0<=exposed)&(exposed<2000)).all():
-            raise ValueError('Expected the earlier 300-packet RTL-2 panel')
+            raise ValueError('Expected the earlier 300-packet LoRa panel')
         chosen = rng.choice(np.setdiff1d(np.arange(2000),exposed),count,replace=False)
-        selection = dict(blind_order_indices=chosen.tolist(),excluded_panels=[LORA_PREVIOUS])
+        selection = dict(blind_order_indices=chosen.tolist(),excluded_panels=[lora_previous])
     else:
         from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
 
         ids = np.load(runs/screen.REFERENCE/'physical_ids.npy',allow_pickle=False)
         eligible = receiver_indices(ids,2)
-        panels = [read(runs/run/'panel.json') for run in WISIG_PREVIOUS]
+        panels = [read(runs/run/'panel.json') for run in wisig_previous]
         exposed = {key for panel in panels for key in panel['physical_ids']}
         remaining = eligible[~np.isin(ids[eligible],tuple(exposed))]
-        if any(panel['receiver']!=receiver for panel in panels) or len(exposed)!=7200 or len(remaining)!=16800:
+        if (any(panel['receiver']!=receiver for panel in panels) or len(exposed)!=wisig_exposed
+                or len(remaining)!=24000-wisig_exposed):
             raise ValueError('Expected the existing disjoint RX14-7 panels')
         chosen = rng.choice(remaining,count,replace=False)
         selection = dict(physical_ids=ids[chosen].tolist(),reference_indices=chosen.tolist(),
-                         excluded_panels=list(WISIG_PREVIOUS))
+                         excluded_panels=list(wisig_previous))
     return dict(status='FIXED_BEFORE_PREDICTION',dataset=dataset,receiver=receiver,count=count,
                 seed=seed,historic_exposure=True,**selection)
 

@@ -156,8 +156,7 @@ def wisig_fit_paths(rt, rng, *, smoke):
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
 
 
-def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain=BROAD_WISIG_PER_DOMAIN,
-                        steps=BROAD_STEPS,namespace='wisig-broad-likelihood-2450-source-v1'):
+def wisig_routed_source(rt,source,allowed,rng,*,count,namespace):
     from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
     from experiments.pamf_lora_main.dura_real_gain_fit import WISIG_CACHE
 
@@ -168,15 +167,20 @@ def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain
     if rx.shape!=day.shape or rx.shape!=(len(source),):
         raise ValueError('Expected source receiver/day order')
     pools = [allowed[(rx[allowed]==r)&(day[allowed]==d)] for r in (1,3,4,6,8) for d in (1,2,3)]
-    count = 1 if smoke else per_domain
     indices = np.concatenate([rng.choice(p,count,replace=False) for p in pools])
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
     observed = source_routed_view(project,source,indices,routes,namespace=namespace)
-    clean,received = as_complex(source[indices]),as_complex(observed)
+    return as_complex(source[indices]),as_complex(observed),len(pools)
+
+
+def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain=BROAD_WISIG_PER_DOMAIN,
+                        steps=BROAD_STEPS,namespace='wisig-broad-likelihood-2450-source-v1'):
+    count = 1 if smoke else per_domain
+    clean,received,groups = wisig_routed_source(rt,source,allowed,rng,count=count,namespace=namespace)
     frozen_base = source_anchor_cache(anchor, clean)
     visits = 1 if smoke else steps//count
     order = np.stack([np.concatenate([rng.permutation(count) for _ in range(visits)])+count*i
-                      for i in range(len(pools))],axis=1)
+                      for i in range(groups)],axis=1)
 
     def batch(step, *, with_anchor=False):
         rows = torch.tensor(order[step-1].tolist(),device=DEVICE,dtype=torch.long)
@@ -186,7 +190,7 @@ def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke,per_domain
             return clean_batch,received_batch,base
         return clean_batch,received_batch
 
-    return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(indices),len(pools)
+    return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),groups
 
 
 def source_anchor_cache(anchor, source):
