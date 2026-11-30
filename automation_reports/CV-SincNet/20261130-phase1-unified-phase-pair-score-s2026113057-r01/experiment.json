@@ -1,0 +1,185 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-phase-pair-score-s2026113057-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "统一恢复两臂独立直接配对评分",
+  "description": "仅在末端融合及阶段反馈均完成两数据集七景冻结预测后，对同物理包评分。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-phase-terminal-formal-s2026113057-r01",
+    "20261130-phase1-unified-phase-feedback-formal-s2026113057-r01"
+  ],
+  "code": {
+    "commit": "ee42aa9ca40a183e7783b8f78e98d61cc0042c2b",
+    "checkout": "<WORKTREE>",
+    "environment": "N607 independent WiSig CPU, Windows independent LoRa CPU",
+    "cwd": "<N607_PROJECT>/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, identical UnifiedPhaseFeedback",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "target": "Aligned frozen predictions for both arms",
+      "truth": "Each dataset side only after both formal matrices freeze"
+    },
+    "physical_ids_ref": "LoRa Full 15x2000; WiSig Main 126000 cross_rx and 42000 cross_both; canonical observation",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "independent_truth_last",
+    "claim_scope": "Developmental, same-row comparison of two already frozen candidates"
+  },
+  "checkpoint": {
+    "initialization": "Scoring reads frozen predictions only",
+    "sources": [
+      {
+        "ref": "20261130-phase1-unified-phase-terminal-formal-s2026113057-r01",
+        "role": "frozen candidate and matching controls"
+      },
+      {
+        "ref": "20261130-phase1-unified-phase-feedback-formal-s2026113057-r01",
+        "role": "frozen candidate and matching controls"
+      }
+    ],
+    "selection_rule": "No model or checkpoint selection"
+  },
+  "execution": {
+    "host": "N607 and local Windows",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "CPU-only on both truth sides; CUDA_VISIBLE_DEVICES empty",
+    "remote_run_root": "<N607_PROJECT>/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r01",
+    "remote_log_root": "<N607_PROJECT>/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r01",
+    "local_artifact_root": "<LOCAL_PROJECT>\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01",
+    "launch_command": "<LOCAL_PROJECT>\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch publish --repo <WORKTREE> --output <LOCAL_PROJECT>\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\release --context <LOCAL_PROJECT>\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config <LOCAL_PROJECT>\\tools\\n607_ssh_config",
+    "stop_rule": "Upstream prediction failure, incomplete or inconsistent frozen inputs, output collision, or invalid score. Preserve artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "wisig/scores.json",
+    "local/state.json",
+    "local/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "feedback minus terminal in percentage points",
+      "paired repaired/harmed and 95% interval",
+      "seven-view, six-practical mean and RX/TX/available-day groups"
+    ],
+    "dimensions": [
+      "dataset",
+      "variant",
+      "physical IDs",
+      "view",
+      "RX",
+      "TX",
+      "available day"
+    ],
+    "prediction_ref": "20261130-phase1-unified-phase-terminal-formal-s2026113057-r01; 20261130-phase1-unified-phase-feedback-formal-s2026113057-r01",
+    "scorer_ref": "experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "UnifiedPhaseFeedback feedback minus terminal",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_pair_dispatch.py",
+      "resolved_config_ref": "<N607_PROJECT>/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "same_physical_packet": true,
+        "both_arms_frozen": true
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "One CPU truth-last same-packet score with receiver-stratified bootstrap",
+      "output_root": "<LOCAL_PROJECT>\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\local\\lora",
+      "log_path": "<LOCAL_PROJECT>\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\local\\lora-score.log",
+      "command": "<LOCAL_PROJECT>\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch watch-local --ssh-config <LOCAL_PROJECT>\\tools\\n607_ssh_config --local-root <LOCAL_PROJECT>\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\local --dataset \"<LORA_FULL_DATASET>\" --exposure-file <LOCAL_PROJECT>\\local_artifacts\\shared_formal_exposure.json --project <N607_PROJECT>",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "UnifiedPhaseFeedback feedback minus terminal",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_pair_dispatch.py",
+      "resolved_config_ref": "<N607_PROJECT>/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "same_physical_packet": true,
+        "both_arms_frozen": true
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "One CPU truth-last same-packet score with receiver-stratified bootstrap",
+      "output_root": "<N607_PROJECT>/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r01/wisig",
+      "log_path": "<N607_PROJECT>/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r01/wisig-score.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch dispatch <N607_PROJECT>/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release/runtime.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "此评分补充各臂相对于强对照的已登记评分。",
+    "历史数据曝光记录沿用两臂预登记，排除开发包的子集只作敏感性分析。",
+    "LoRa 官方真值留在本机，WiSig 真值留在 N607。LoRa 评分从本地结果根的 code 子目录启动，使用同一提交归档。"
+  ],
+  "registered_at": "2026-11-30T03:52:00+00:00"
+}
