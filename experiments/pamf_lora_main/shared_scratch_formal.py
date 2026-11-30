@@ -49,12 +49,14 @@ def load_candidate(project, dataset):
 
 
 @torch.no_grad()
-def worker(runtime, dataset):
+def worker(runtime, dataset, *, part=None, render_lora=None, batch_size=None, profile=None):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     source, ids = source_run.source_data(rt, dataset)
     teacher = source_teacher(rt, dataset)
     model = load_candidate(project, dataset)
+    original_batch = 4 if dataset == 'lora' else 32
+    batch_size = original_batch if batch_size is None else batch_size
 
     def decide(batch):
         signal = as_complex(batch)
@@ -66,9 +68,17 @@ def worker(runtime, dataset):
 
     if decide(source[np.asarray(ids[:2])]).shape != (2,):
         raise ValueError('Source-U no-query checkpoint smoke failed')
+    if batch_size != original_batch:
+        sample_batch = source[np.asarray(ids[:batch_size])]
+        previous = np.concatenate([decide(sample_batch[i:i+original_batch])
+                                   for i in range(0, len(sample_batch), original_batch)])
+        if not np.array_equal(decide(sample_batch), previous):
+            raise ValueError('New prediction batch changes the frozen source decisions')
     print('SCRATCH_FORMAL_NO_QUERY_SMOKE', dataset, 'PASS', flush=True)
+    if profile is not None:
+        profile(as_complex(source[np.asarray(ids[:1])]), model, teacher)
     destination = root/'candidate'/dataset
-    destination.mkdir(parents=True, exist_ok=False)
+    destination.mkdir(parents=True, exist_ok=part is not None)
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main.w24_native_full import TARGET
@@ -78,6 +88,8 @@ def worker(runtime, dataset):
         threaded = threaded_views(joint.channel_job, 'practical_low_urban', 'b200_1', sample, rt['cpu_workers'])
         if not np.array_equal(serial, threaded):
             raise ValueError('Threaded source channel differs from the registered serial channel')
+        if render_lora is not None and not np.array_equal(serial, render_lora('practical_low_urban', 'b200_1', sample)):
+            raise ValueError('Process renderer differs on the registered source channel')
         target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
         joint.target_contract(target)
         cache = Path(rt['lora_practical_cache']) if 'lora_practical_cache' in rt else None
@@ -94,7 +106,10 @@ def worker(runtime, dataset):
                                      for item in enumerate(sample)])
             if not np.array_equal(serial, cached_route):
                 raise ValueError('The cache renderer differs from the registered channel')
-        for receiver in TARGET:
+        receivers = TARGET if part is None else part[1]
+        if not receivers or len(set(receivers)) != len(receivers) or not set(receivers) <= set(TARGET):
+            raise ValueError('Invalid formal LoRa receiver shard')
+        for receiver in receivers:
             folder = destination/receiver
             folder.mkdir()
             raw = joint.native(target, receiver, formal.LORA_N)
@@ -103,16 +118,22 @@ def worker(runtime, dataset):
                     obs = raw
                 elif cache is not None:
                     obs = lora_practical_cache.load_view(cache, receiver, view)
+                elif render_lora is not None:
+                    obs = render_lora(view, receiver, raw)
                 else:
                     obs = threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
-                values = np.concatenate([decide(obs[i:i+4]) for i in range(0, formal.LORA_N, 4)])
+                values = np.concatenate([decide(obs[i:i+batch_size]) for i in range(0, formal.LORA_N, batch_size)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
     else:
         cfg = read(project/'runs'/'20261027-phase1-pamf-repl-shuffled-views-m16-r02'/'configs'/
                    'predict__main_split-repl-shuffled_time-3view-s2026092701.json')
         parent = project/'runs'/'20261123-phase1-wisig-r69-paired-main-m6-r01'/'full_views'
-        for split, count in formal.SPLITS.items():
+        splits = tuple(formal.SPLITS) if part is None else part[1]
+        if not splits or len(set(splits)) != len(splits) or not set(splits) <= set(formal.SPLITS):
+            raise ValueError('Invalid formal WiSig split shard')
+        for split in splits:
+            count = formal.SPLITS[split]
             folder = destination/split
             folder.mkdir()
             manifest, physical_ids, positions = handle(parent/split, cfg['classes'])
@@ -125,11 +146,14 @@ def worker(runtime, dataset):
                 obs = np.load(path, mmap_mode='r', allow_pickle=False)
                 if obs.shape[1:] != (2, 256) or obs.dtype != np.float32:
                     raise ValueError('Wrong WiSig observation representation')
-                values = np.concatenate([decide(obs[select[i:i+32]]) for i in range(0, count, 32)])
+                values = np.concatenate([decide(obs[select[i:i+batch_size]]) for i in range(0, count, batch_size)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, split, view, len(values), flush=True)
-    write(destination/'complete.json', dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
-                                           candidate=source_run.RUN, truth_read=False))
+    receipt = dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
+                   candidate=source_run.RUN, truth_read=False)
+    if part is not None:
+        receipt['members'] = list(part[1])
+    write(destination/('complete.json' if part is None else part[0]+'.json'), receipt)
 
 
 def assemble(root, project):
