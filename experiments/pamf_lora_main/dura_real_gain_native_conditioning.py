@@ -40,9 +40,7 @@ class ConditionedRealGain(nn.Module):
 
 
 @torch.no_grad()
-def lora_features(legacy, physical, raw):
-    from experiments.pamf_lora_main.w24_native_dura import capture_scale
-
+def lora_coordinates(legacy, raw):
     packets = raw.unflatten(-1,(8,1024))
     framed,rotation,coherence,*_ = legacy.tracker.track(torch.stack((packets.real,packets.imag),dim=2))
     rms = framed.abs().square().mean(-1,keepdim=True).clamp_min(1e-8).sqrt()
@@ -53,14 +51,20 @@ def lora_features(legacy, physical, raw):
     coarse = raw+.5*((corrected-observed)*rotation*rms).flatten(1)
     state = observed+.5*(corrected-observed)
     edit = (legacy.core.innovation(observed,state)*rotation*rms).flatten(1)
-    anchor = coarse+edit
+    return coarse+edit,observed-state,coordinate
 
+
+@torch.no_grad()
+def lora_features(legacy, physical, raw):
+    from experiments.pamf_lora_main.w24_native_dura import capture_scale
+
+    anchor,residual,coordinate = lora_coordinates(legacy,raw)
     scale = capture_scale(raw)
     received = pair(raw/scale)
     r02,action,variance = physical.estimate(received)
     r17 = complex_iq(physical.unroll(received,r02,action,variance))*scale
     innovation = action.adjoint(raw/scale-action(anchor/scale))*scale
-    return (anchor,observed-state,innovation.unflatten(-1,(8,1024))/coordinate,
+    return (anchor,residual,innovation.unflatten(-1,(8,1024))/coordinate,
             (r17-anchor).unflatten(-1,(8,1024))/coordinate,coordinate)
 
 
