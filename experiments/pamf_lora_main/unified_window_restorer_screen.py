@@ -25,9 +25,9 @@ from experiments.pamf_lora_main.unified_window_restorer import UnifiedWindowRest
 
 
 MODULE = 'experiments.pamf_lora_main.unified_window_restorer_screen'
-RUN = '20261130-phase1-unified-window-restorer-source-s2026113191-r01'
+RUN = '20261130-phase1-unified-window-restorer-source-s2026113191-r02'
 SEED, STEPS, FIT_COUNT, SCREEN_COUNT = 2026113191, 800, 1536, 128
-GPUS = {'lora': 3, 'wisig': 5}
+GPUS = {'lora': 3}
 BATCH = {'lora': 4, 'wisig': 32}
 BRANCHES = ('fused', 'amplitude', 'phase')
 
@@ -47,16 +47,23 @@ def partition(ids):
     return chosen[:FIT_COUNT], chosen[FIT_COUNT:]
 
 
-def fit_observations(packets, ids, dataset):
+def fit_observations(packets, ids, dataset, *, spawn_imports=None):
     practical = VIEWS[1:]
     parts = [slice(i, None, len(practical)) for i in range(len(practical))]
     observed = np.empty_like(packets)
     if dataset == 'lora':
-        with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
-            futures = [pool.submit(probe.practical_observations, packets[part], ids[part], dataset, scene)
-                       for part, scene in zip(parts, practical, strict=True)]
-            for part, future in zip(parts, futures, strict=True):
-                observed[part] = future.result()
+        parent_imports = sys.path.copy()
+        try:
+            # Spawn must import this release's runner before resolving the frozen simulator.
+            if spawn_imports is not None:
+                sys.path[:] = spawn_imports
+            with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
+                futures = [pool.submit(probe.practical_observations, packets[part], ids[part], dataset, scene)
+                           for part, scene in zip(parts, practical, strict=True)]
+                for part, future in zip(parts, futures, strict=True):
+                    observed[part] = future.result()
+        finally:
+            sys.path[:] = parent_imports
     else:
         for part, scene in zip(parts, practical, strict=True):
             observed[part] = probe.practical_observations(packets[part], ids[part], dataset, scene)
@@ -86,10 +93,14 @@ def worker(runtime, dataset):
     job_started = time.monotonic()
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    spawn_imports = sys.path.copy()
     source, ids = training.source.source_data(rt, dataset)
+    if dataset == 'lora':
+        from leo_practical import channel
+        spawn_imports.insert(0, str(Path(channel.__file__).resolve().parents[1]))
     fit_ids, screen_ids = partition(np.asarray(ids))
     packets = prior.packet_arrays(source, fit_ids, dataset)
-    simulated = fit_observations(packets, fit_ids, dataset)
+    simulated = fit_observations(packets, fit_ids, dataset, spawn_imports=spawn_imports)
     batch = BATCH[dataset]
     teacher = source_teacher(rt, dataset)
     clean, observed = prior.unit_iq(packets), as_complex(simulated)
