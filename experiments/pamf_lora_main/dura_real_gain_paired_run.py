@@ -26,7 +26,7 @@ COUNT = {'lora': 700, 'wisig': 1000}
 GPU = {'lora': 5, 'wisig': 3}
 STEPS = 2400
 SHAPE_RUNS = {'lora': '20261130-phase1-lora-local-shape-s2026115185-r01',
-              'wisig': '20261130-phase1-wisig-local-shape-s2026115193-r01'}
+              'wisig': '20261130-phase1-wisig-local-shape-s2026115193-r02'}
 SHAPE_SEEDS = {'lora': 2026115185, 'wisig': 2026115193}
 SHAPE_RX = {'lora': 'pluto_2', 'wisig': '1-1'}
 SHAPE_COUNTS = {'lora': 1000, 'wisig': 700}
@@ -74,9 +74,9 @@ def select_panel(rt):
         used = set(old['physical_ids'])
         pool = set()
         expected = (600,300,300,300,300,300,300,300)
-        for name, count in zip(inherited.WISIG_PANELS, expected, strict=True):
+        for name, historical_count in zip(inherited.WISIG_PANELS, expected, strict=True):
             panel = read(runs/name/'panel.json')
-            if panel['receiver'] != RX[dataset] or len(set(panel['physical_ids'])) != count:
+            if panel['receiver'] != RX[dataset] or len(set(panel['physical_ids'])) != historical_count:
                 raise ValueError('Unexpected historical receiver-only WiSig IDs')
             pool.update(panel['physical_ids'])
         if old['receiver'] != RX[dataset] or len(used) != 1000 or len(pool) != 2700 or not used <= pool:
