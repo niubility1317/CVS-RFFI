@@ -11,7 +11,7 @@
 
 上一版 LoRa 全部预测与原先已固定的其他预登记预测完成后，使用本地 CPU truth-last 评分及 `experiments.pamf_lora_main.shared_distilled_lora_report` 生成 LoRa 单侧报告，包含同包对照、配对区间和 RX/TX 分组；明确标为单数据集证据，不作双数据集达标声明。WiSig 旧结果不用于该报告的验收判断。
 
-## 待启动的合法源教师替代
+## 合法源教师替代
 
 原 R17 `20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/unroll_unshared/native_map_prior/final.pt` 按目标访问前固定的源 V 规则选择 `unroll_unshared` 和固定末步 E20/4940，随后才执行目标确认；原报告明确 no-after-test-selection。R17 继承 R07，R07 为固定末步并继承从零训练、源 V 选定的 R02 `tf_unet_mixed`，三者的原 7/63/30 源角色和物理 ID 契约相同。本任务 WiSig 缓存来自原 R02 cache：`source_iq` 从 56700 个 U 中排除 4096 个源校准包，剩余 52604 个包仍属同一原 U 角色；不读取 U TX、源 V 或目标。[R17 实验](E:/type10-7/automation_reports/CV-SincNet/20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/experiment.json)、[R07 实验](E:/type10-7/automation_reports/CV-SincNet/20261019-phase1-restoration-learned-action-source-s2026092701-r07/experiment.json)、[R02 实验](E:/type10-7/automation_reports/CV-SincNet/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/experiment.json)可追溯。
 
@@ -26,3 +26,22 @@
 每一结构各建独立正式预测、评分及时延 run：`20261130-phase1-shared-{extended|innovation}-r17-formal-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-formal-score-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-latency-s2026112979-r02`。预测在原 LoRa 行与替代 WiSig 行的固定末步权重均就绪后启动，真实源 U no-query smoke 后使用 GPU 3/7（各至少 8192 MiB 空闲）和原登记输入；LoRa 原组合 run 因停止其 WiSig 行而记为 FAILED 时，只有 LoRa 自身 `fit.json` 已冻结才能继续。沿用同包已固定直通、R17、实增益以及 DURA v1／LoRa 适配 R69 对照；DURA v1 只参与固定对照推理，不用作新训练教师。全部预测固定后独立 CPU truth-last，LoRa 本地、WiSig N607；按原始历史曝光标注。
 
 时延 run 在两侧权重固定后，以源 U 先核对 batch 1／2 结果一致，再于 GPU 0 或 5 的一张卡测量 10 次预热和 100 次同步单包恢复加默认头，记录平均、中位、P95、设备和共享负载。训练、测试、评分和时延使用独立 run/output root；任一 provenance／契约错误、模型身份不符、权重 smoke 失败、输出冲突、非法真值访问或无法形成合法预测时只停止受影响 run，保留已有产物。可用数据预先 `VALIDATED_ONCE`，不另行重复校验或根据目标结果选权／重跑。
+
+## 旧种子正式结果
+
+种子 2026112979 的 Extended R17 和 Innovation R17 均已完成双数据集从头重训、双侧七景预测冻结及独立评分。LoRa 每景 30,000 包，WiSig 每景 168,000 包。此处沿用历史目标曝光范围。
+
+| 数据集 | 版本 | 六景等权 | 低城区 | Clean |
+|---|---|---:|---:|---:|
+| LoRa | 实增益对照 | 82.2967% | 62.1167% | 95.5467% |
+| LoRa | Innovation R17 | 74.4567% | 49.0033% | 94.6767% |
+| LoRa | Extended R17 | 70.6944% | 49.0767% | 94.6733% |
+| WiSig | DURA v1 对照 | 79.3768% | 68.8089% | 86.6155% |
+| WiSig | Innovation R17 | 70.3912% | 49.4780% | 86.1411% |
+| WiSig | Extended R17 | 57.9674% | 43.0125% | 84.4042% |
+
+Extended R17 相对三项匹配强对照均未达到。六景等权的 LoRa 同包改对 8,531 次、改错 29,415 次，净少 20,884 次包-场景识别，差 −11.6022 个百分点，95% 配对区间为 −11.8562 至 −11.3411。WiSig 改对 46,804 次、改错 262,611 次，净少 215,807 次，差 −21.4094 个百分点，95% 配对区间为 −21.5721 至 −21.2588。两侧低城区分别净少 3,912 和 43,338 包。
+
+逐场景对匹配强对照的最大分组退化，LoRa 为 `b200_2` 接收机在高郊区 −20.35 个百分点和 TX34 在高郊区 −55.40 个百分点。WiSig 为 `8-8` 接收机在低城区 −35.43 个百分点、TX `14-7` 在高郊区 −51.14 个百分点，以及日期 `2021-03-08` 在低城区 −28.33 个百分点。LoRa 数据缺逐包日期。版本之间同时改变了实增益作用位置、步数和 LoRa batch，本结果比较两套方案的整体表现。
+
+Extended R17 每侧 4,666,163 个恢复参数，训练耗时 LoRa 33,076.29 秒、WiSig 31,268.19 秒，峰值 CUDA 分配分别 4,244,732,416 字节和 645,571,072 字节。单包恢复加默认头实测均值分别 128.880 ms 和 119.163 ms。逐景、对照、配对区间和分组见完整报告。 [Extended R17](E:/type10-7/local_artifacts/20261130-phase1-shared-extended-r17-formal-score-s2026112979-r02/analysis/report.md) · [Innovation R17](E:/type10-7/local_artifacts/20261130-phase1-shared-innovation-r17-formal-score-s2026112979-r02/analysis/report.md)
