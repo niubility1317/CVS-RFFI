@@ -25,7 +25,7 @@ from experiments.pamf_restoration.data import SCENES
 
 
 SEED = 2026113083
-RUN = f'20261130-phase1-shared-learned-physical-gain-s{SEED}-r01'
+RUN = f'20261130-phase1-shared-learned-physical-gain-s{SEED}-r02'
 MODULE = 'experiments.pamf_lora_main.shared_learned_physical_gain'
 PANEL = base.ScreenPanel(RUN, 'learned_physical_gain', SEED, 'b200_mini_2', 1000, base.RUN)
 POOL = {'lora': 2400, 'wisig': 3600}
@@ -185,7 +185,7 @@ def fit(rt, dataset):
             anchor, axes, features = encode(as_complex(observed[sl]), prepare)
             clean_logits = reader(reference)
             score, label = clean_logits.softmax(-1).max(-1)
-            keep = torch.tensor(scenes[sl] == 'clean', device=DEVICE)
+            keep = torch.tensor((scenes[sl] == 'clean').tolist(), dtype=torch.bool, device=DEVICE)
             memory.append((anchor, axes, features, reference, label, score >= PSEUDO_MIN,
                            margin(reader(anchor), label), keep))
         replay = tuple(torch.cat(values) for values in zip(*memory, strict=True))
