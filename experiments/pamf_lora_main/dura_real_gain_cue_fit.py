@@ -178,11 +178,13 @@ def wisig_source_positions(rt,source,allowed,rng,*,count):
     return indices,len(pools)
 
 
-def wisig_routed_source(rt,source,allowed,rng,*,count,namespace,parallel=False):
+def wisig_routed_source(rt,source,allowed,rng,*,count,namespace,parallel=None):
     from experiments.pamf_lora_main.dura_real_gain_multiview_source import SOURCE_SCENES,source_routed_view
 
     indices,groups = wisig_source_positions(rt,source,allowed,rng,count=count)
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
+    if parallel is None:
+        parallel = count >= 96
     archive_code = Path(rt['frozen_sources']['G'])/'code' if parallel else None
     observed = source_routed_view(Path(rt['project']),source,indices,routes,namespace=namespace,
                                   archive_code=archive_code)

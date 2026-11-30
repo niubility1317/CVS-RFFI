@@ -110,7 +110,7 @@ def _select_channel_code(code_root):
         raise RuntimeError('LoRa fast renderer did not import the current channel')
 
 
-def lora_observations(rt, panel, joint, *, batch_size=None, fast=False):
+def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
     if fast:
         from experiments.pamf_lora_main.w24_native_full_channel import channel_job
     else:
