@@ -2,7 +2,6 @@
 
 import argparse
 from functools import partial
-import math
 import os
 from pathlib import Path
 import time
@@ -18,13 +17,13 @@ from experiments.pamf_lora_main import unified_window_identity_screen as earlier
 from experiments.pamf_lora_main import unified_window_projection_probe as projection
 from experiments.pamf_lora_main import unified_window_restorer_screen as window_screen
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
+from experiments.pamf_lora_main.unified_sync_gain_model import MAX_SHIFT, advance, undo_ramp
 
 
 MODULE = 'experiments.pamf_lora_main.unified_receive_sync_probe'
 RUN = '20261130-phase1-unified-receive-sync-source-s2026113231-r01'
 SEED = 2026113231
 GPUS = {'lora': 3, 'wisig': 5}
-MAX_SHIFT = 32
 BRANCHES = ('raw', 'advance_4', 'advance_24', 'paired_timing',
             'paired_ramp', 'paired_timing_ramp', 'paired_timing_ramp_phase')
 
@@ -37,19 +36,9 @@ def partition(ids):
     return np.random.default_rng(SEED).choice(selected, projection.COUNT, replace=False)
 
 
-def advance(iq, offsets, *, keep=None):
-    """Advance a packet on its native grid. The caller supplies boundary samples."""
-    n = iq.shape[-1]
-    positions = torch.arange(n, device=iq.device) + offsets[:, None]
-    moved = iq.gather(-1, positions.clamp(0, n - 1))
-    return torch.where((positions >= 0) & (positions < n), moved, 0 if keep is None else keep)
-
-
 def receive_variants(reference, received, _window=None):
     _, delay, cycles = alignment.aligned_replays(reference, received, max_shift=MAX_SHIFT)
-    phase = -2 * math.pi * cycles[:, None] * torch.arange(received.shape[-1], device=received.device,
-                                                         dtype=received.real.dtype) / received.shape[-1]
-    deramped = received * torch.polar(torch.ones_like(phase), phase)
+    deramped = undo_ramp(received, cycles, received.real.new_zeros(len(received)))
     delayed_reference = advance(reference, -delay)
     phase_dot = (deramped * delayed_reference.conj()).sum(-1)
     intercept = torch.polar(torch.ones_like(phase_dot.real), -phase_dot.angle())
