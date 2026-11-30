@@ -246,8 +246,7 @@ def fit(rt, *, smoke=False):
     write(root/'fit.json', proof)
 
 
-@torch.no_grad()
-def predict(rt):
+def fitted_checkpoint(rt):
     dataset = rt['dataset']
     shape = uses_local_shape(rt)
     aperture = rt['run_id'] == APERTURE_RUN
@@ -263,11 +262,25 @@ def predict(rt):
                         packet_rms_limit=SHAPE_LIMIT)
     if cp['proof'] != proof or any(proof.get(k)!=v for k,v in expected.items()):
         raise ValueError('Expected final source-only frozen checkpoint')
-    joint, source, allowed, anchor, physical, reader = models(rt, load_reader=True)
-    gain = PhysicalResidualGain(relative_limit=SHAPE_LIMIT if shape else None).to(DEVICE).eval().requires_grad_(False)
+    return cp
+
+
+def load_fitted_branch(checkpoint, physical):
+    limit = checkpoint['proof'].get('packet_rms_limit')
+    gain = PhysicalResidualGain(relative_limit=limit).to(DEVICE).eval().requires_grad_(False)
     physical.eval().requires_grad_(False)
-    gain.load_state_dict(cp['gain'], strict=True)
-    physical.load_state_dict(cp['physical'], strict=True)
+    gain.load_state_dict(checkpoint['gain'], strict=True)
+    physical.load_state_dict(checkpoint['physical'], strict=True)
+    return gain, physical
+
+
+@torch.no_grad()
+def predict(rt):
+    dataset = rt['dataset']
+    root = Path(rt['run_root'])
+    checkpoint = fitted_checkpoint(rt)
+    joint, source, allowed, anchor, physical, reader = models(rt, load_reader=True)
+    gain, physical = load_fitted_branch(checkpoint, physical)
 
     def recover(received):
         return anchor(received), physical(received), None

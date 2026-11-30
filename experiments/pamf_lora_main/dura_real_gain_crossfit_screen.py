@@ -100,31 +100,36 @@ def store_view(output, view, signals, classify, batch):
     print('CROSSFIT_VIEW_PREDICTED', view, len(output[view]), flush=True)
 
 
+def lora_observations(rt, panel, joint):
+    from experiments.pamf_lora_main.w24_native_full import channel_job
+
+    target = Path(rt['native_target_root'])
+    joint.target_contract(target)
+    receiver = panel['receiver']
+    raw = joint.native(target, receiver, 2000)
+    indices = np.asarray(panel['blind_order_indices'], dtype=np.int64)
+    sys.path.insert(0, str(Path(rt['release_root']).resolve()))
+    with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
+        for view in VIEWS:
+            signals = raw[indices] if view == 'clean' else np.stack(list(pool.map(
+                partial(channel_job, view, receiver), ((int(i), raw[i]) for i in indices), chunksize=16)))
+            yield view, signals
+
+
 @torch.no_grad()
 def predict_views(rt, panel, *, transform=crossfit, paths=None):
     numerical_policy()
     dataset = rt['dataset']
     project = Path(rt['project'])
-    receiver = panel['receiver']
     output = {}
     if dataset == 'lora':
-        from experiments.pamf_lora_main.w24_native_full import channel_job
-
         joint, source, allowed, reader, recover = lora_paths(rt) if paths is None else paths
         classify = partial(decisions, reader=reader, recover=recover, block=1024, transform=transform)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('LoRa source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS lora', flush=True)
-        target = Path(rt['native_target_root'])
-        joint.target_contract(target)
-        raw = joint.native(target, receiver, 2000)
-        indices = np.asarray(panel['blind_order_indices'], dtype=np.int64)
-        sys.path.insert(0, str(Path(rt['release_root']).resolve()))
-        with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
-            for view in VIEWS:
-                signals = raw[indices] if view == 'clean' else np.stack(list(pool.map(
-                    partial(channel_job, view, receiver), ((int(i), raw[i]) for i in indices), chunksize=16)))
-                store_view(output, view, signals, classify, 8)
+        for view, signals in lora_observations(rt, panel, joint):
+            store_view(output, view, signals, classify, 8)
     else:
         from experiments.pamf_lora_main.dura_real_gain_crossfit_wisig import wisig_paths
 

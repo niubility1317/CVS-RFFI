@@ -57,7 +57,7 @@ def finish(dataset,predictions,labels,*,receiver=None,seed=None):
         formal_acceptance_complete=False,historic_exposure=True)
 
 
-def score_lora(args,panel,candidate,*,unit=None,additional=None):
+def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     base=Path(args.control_root);hist=Path(args.historical_root)
     validate_frozen(base,None,'adapted_r69')
@@ -89,7 +89,7 @@ def score_lora(args,panel,candidate,*,unit=None,additional=None):
     with zipfile.ZipFile(Path(args.dataset_root)/'multiple_receiver_test.zip') as archive:
         with recording(archive,f'{receiver}_test.h5',Path(args.output).parent) as capture:
             labels=label_ids(capture,2000)[packet_indices(2000,TARGET.index(receiver))][indices]
-    return finish('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
+    return summarize('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
 def score_wisig(args,panel,candidate,*,unit=None,additional=None):
