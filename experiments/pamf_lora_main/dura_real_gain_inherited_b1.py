@@ -19,14 +19,22 @@ from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main.dura_real_gain_scratch_b1 import unique_parameters
 from experiments.pamf_restoration.models import complex_iq, pair
 
-RUN='20261130-phase1-wisig-inherited-b1-s2026115105-r01'
+RUN='20261130-phase1-wisig-inherited-b1-s2026115105-r02'
+
+
+def load_benchmark_sources(project, frozen_sources, baseline_loader, source_loader):
+    """Bind the archived DURA runtime before the source runtime imports its copy."""
+    baseline=baseline_loader(project)
+    source,indices,teacher=source_loader(project,frozen_sources)
+    return baseline,source,indices,teacher
 
 
 @torch.no_grad()
 def bench(rt):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     numerical_policy();project=Path(rt['project'])
-    source,indices,_=wisig_models(project,rt['frozen_sources'])
+    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
+    baseline,source,indices,_=load_benchmark_sources(project,rt['frozen_sources'],load_dura,wisig_models)
     from experiments.pamf_unrolled_restore.runtime import load_checkpoint
     from experiments.pamf_lora_main.dura_real_gain_inherited import WiSigInheritedFusion
     anchor,proof=load_checkpoint(project/'runs'/WISIG_PARENT/'unroll_unshared/native_map_prior/final.pt',DEVICE)
@@ -36,8 +44,6 @@ def bench(rt):
     original=importlib.import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
     config=read(project/'releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json')
     reader=original.tri.reader_factory(config).eval().requires_grad_(False)
-    from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
-    baseline=load_dura(project)
     raw=as_complex(source[indices[:1]])
     def execute(name,with_reader):
         wave=model(raw) if name=='candidate' else complex_iq(baseline(pair(raw))[0].clone())
