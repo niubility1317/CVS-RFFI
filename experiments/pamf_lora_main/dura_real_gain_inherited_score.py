@@ -92,7 +92,7 @@ def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish
     return summarize('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
-def score_wisig(args,panel,candidate,*,unit=None,additional=None):
+def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finish):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     runs=Path(args.project)/'runs'
     ref=runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
@@ -118,7 +118,7 @@ def score_wisig(args,panel,candidate,*,unit=None,additional=None):
     # Target truth is opened only after all candidate/control arrays above validate.
     truth=read(runs/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')
     labels=np.asarray([truth[str(x)]['label'] for x in all_ids[indices]],dtype=np.int16)
-    return finish('wisig',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
+    return summarize('wisig',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
 def main(args):
