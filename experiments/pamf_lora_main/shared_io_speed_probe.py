@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.io import read, write
+from experiments.cric_dura_comparison.evaluation import handle
 from experiments.pamf_lora_main import shared_distilled_train as training
 from experiments.pamf_lora_main import shared_practical_urban_run as teacher_path
 from experiments.pamf_lora_main import shared_retrain_pair as fresh
@@ -26,9 +27,12 @@ from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 
 RUN = '20261130-phase1-shared-io-speed-s2026113019-r01'
 BATCH_RUN = '20261130-phase1-shared-batch-speed-s2026113019-r01'
+TARGET_RUN = '20261130-phase1-shared-fixed-batch-check-s2026113019-r01'
 MODULE = 'experiments.pamf_lora_main.shared_io_speed_probe'
 VARIANT, CPU_WORKERS, GPU = 'innovation', 4, 7
 DATASETS = ('lora', 'wisig')
+PROBES = {'io': RUN, 'batch': BATCH_RUN, 'target-batch': TARGET_RUN}
+TARGET_BATCHES = {'lora': 16, 'wisig': 128}
 
 
 def legacy_bridge(signal):
@@ -74,9 +78,12 @@ def paired_times(reference, optimized, repeats):
 
 def worker(runtime, dataset):
     rt = read(runtime)
-    if rt['run_id'] not in (RUN, BATCH_RUN) or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPU):
+    if rt['run_id'] not in PROBES.values() or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPU):
         raise ValueError('Expected the registered source speed worker and GPU')
     project, root = Path(rt['project']), Path(rt['run_root'])
+    if rt['run_id'] == TARGET_RUN:
+        fixed_target_batch(rt, dataset, project, root)
+        return
     with fresh.train_scope(VARIANT):
         source, ids, expert, reader = training.setup_training(rt, dataset)
     with fresh.formal_scope(VARIANT):
@@ -222,26 +229,105 @@ def measure_batches(dataset, source, ids, model, expert, reader, clean, observed
                 prediction_default_batch=default, prediction_packets=len(samples), predictions=predictions)
 
 
+@torch.no_grad()
+def fixed_target_batch(rt, dataset, project, root):
+    """Compare two frozen batch sizes using the same observations and archived classes."""
+    packets, ids = training.base.source_data(rt, dataset)
+    reader = teacher_path.source_teacher(rt, dataset)
+    with fresh.formal_scope(VARIANT):
+        model = formal.load_candidate(project, dataset)
+    smoke = formal.frozen_classes(packets[np.asarray(ids[:2])], model, reader)
+    if smoke.shape != (2,) or smoke.min() < 0 or smoke.max() >= (10 if dataset == 'lora' else 6):
+        raise ValueError('A real no-query checkpoint smoke failed')
+    print('FIXED_BATCH_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
+
+    runs = project/'runs'
+    archived = runs/fresh.run_id(VARIANT, 'formal')
+    if read(archived/'state.json').get('status') != 'ALL_FORMAL_PREDICTIONS_FROZEN':
+        raise ValueError('Expected the finished archive from this same frozen candidate')
+    views = ('clean', 'practical_low_urban')
+    if dataset == 'lora':
+        from experiments.pamf_lora_main import w24_joint_pamf as joint
+
+        rx, start, count = 'b200_2', 1200, 128
+        target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
+        joint.target_contract(target)
+        archive_folder = archived/'lora'/rx
+        selection = slice(start, start+count)
+        raw = joint.native(target, rx, formal.formal.LORA_N)[selection]
+
+        def observe(view):
+            if view == 'clean':
+                return raw
+            with ThreadPoolExecutor(max_workers=CPU_WORKERS) as pool:
+                return np.stack(list(pool.map(partial(joint.channel_job, view, rx), enumerate(raw, start=start))))
+    else:
+        count = 1024
+        selection = slice(0, count)
+        cfg = read(runs/'20261027-phase1-pamf-repl-shuffled-views-m16-r02'/'configs'/
+                   'predict__main_split-repl-shuffled_time-3view-s2026092701.json')
+        handle_root = runs/'20261123-phase1-wisig-r69-paired-main-m6-r01'/'full_views'/'cross_rx'
+        manifest, ids, positions = handle(handle_root, cfg['classes'])
+        archive_folder = archived/'wisig'/'cross_rx'
+        stored_ids = np.load(archive_folder/'ids.npy', allow_pickle=False)
+        if manifest['channel'] != 'full/post_sync/noeq' or not np.array_equal(stored_ids, ids):
+            raise ValueError('WiSig physical order or channel differs from the archived row')
+        observation_selection = selection if positions is None else positions[selection]
+
+        def observe(view):
+            path = (Path(manifest['clean_ref']) if view == 'clean' else
+                    Path(manifest['observations_root'])/(view+'.npy'))
+            return np.load(path, mmap_mode='r', allow_pickle=False)[observation_selection]
+
+    default = formal.prediction_batch({}, dataset)
+    faster = formal.prediction_batch(rt, dataset)
+    if faster != TARGET_BATCHES[dataset]:
+        raise ValueError('Expected the preregistered batch from the source speed comparison')
+    results = {}
+    for view in views:
+        prep_started = perf_counter()
+        observed = observe(view)
+        observation_ms = 1000*(perf_counter()-prep_started)
+        stored = np.load(archive_folder/(view+'.npy'), allow_pickle=False)
+        expected = stored[-1, selection]
+        if expected.shape != (count,) or expected.dtype != np.int16 or len(observed) != count:
+            raise ValueError('Wrong frozen comparison shape')
+
+        def predict(batch):
+            return np.concatenate([formal.frozen_classes(observed[i:i+batch], model, reader)
+                                   for i in range(0, count, batch)])
+
+        before, after = predict(default), predict(faster)
+        results[view] = dict(observation_ms=observation_ms, archived_reference_changes=int((before != expected).sum()),
+                             archived_faster_changes=int((after != expected).sum()), same_run_changes=int((before != after).sum()),
+                             time=paired_times(lambda: predict(default), lambda: predict(faster), 3))
+        print('FIXED_BATCH_TARGET_PREDICTED', dataset, view, count, flush=True)
+    write(root/f'{dataset}.json', dict(status='MEASURED', dataset=dataset, gpu=torch.cuda.get_device_name(),
+          packets=count, archived_formal=archived.name, prediction_default_batch=default,
+          prediction_faster_batch=faster, truth_read=False, views=results))
+
+
 def dispatch(runtime):
     rt = read(runtime)
     root = Path(rt['run_root'])
     run_id = rt['run_id']
-    if run_id not in (RUN, BATCH_RUN) or root != Path(rt['project'])/'runs'/run_id or GPU not in free_gpus():
+    if run_id not in PROBES.values() or root != Path(rt['project'])/'runs'/run_id or GPU not in free_gpus():
         raise ValueError('Expected this diagnostic run and a GPU with sufficient memory')
     root.mkdir(exist_ok=False)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(GPU), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
+    evidence = {'truth_read': False} if run_id == TARGET_RUN else {'target_reads': 0}
     try:
         for dataset in DATASETS:
             with (root/f'{dataset}.log').open('x', encoding='utf-8') as log:
                 job = subprocess.Popen([rt['python'], '-u', '-m', MODULE, 'worker', str(runtime), dataset],
                     env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
                 write(root/'state.json', dict(status='RUNNING', dataset=dataset, worker=job.pid,
-                                             gpu=GPU, target_reads=0), exclusive=False)
+                                             gpu=GPU, **evidence), exclusive=False)
                 if job.wait():
                     raise RuntimeError(f'Source speed replay failed for {dataset}')
-        write(root/'state.json', dict(status='MEASURED', datasets=list(DATASETS), target_reads=0), exclusive=False)
+        write(root/'state.json', dict(status='MEASURED', datasets=list(DATASETS), **evidence), exclusive=False)
     except Exception as error:
-        write(root/'state.json', dict(status='FAILED', error=str(error), target_reads=0), exclusive=False)
+        write(root/'state.json', dict(status='FAILED', error=str(error), **evidence), exclusive=False)
         raise
 
 
@@ -252,12 +338,17 @@ def publish(repo, output, context, ssh_config, probe):
     rt = {key: ctx[key] for key in ('project', 'python', 'frozen_sources')}
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
-    run_id = RUN if probe == 'io' else BATCH_RUN
+    run_id = PROBES[probe]
     rt.update(run_id=run_id, runner=MODULE, code_commit=release_commit(repo),
               release_root=str(releases/f'{run_id}-release'), run_root=str(runs/run_id),
               external_releases=[str(runs/fresh.run_id(VARIANT, 'train')), str(runs/training.base.LORA_GAIN),
                                  str(runs/LORA_ACTION), str(runs/training.base.WISIG_CACHE),
                                  str(runs/WISIG_PARENT), str(releases/training.base.REFERENCE)])
+    if run_id == TARGET_RUN:
+        rt['prediction_batches'] = TARGET_BATCHES
+        rt['external_releases'] += [str(runs/fresh.run_id(VARIANT, 'formal')),
+                                   str(releases/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'),
+                                   str(runs/'20261123-phase1-wisig-r69-paired-main-m6-r01'/'full_views'/'cross_rx')]
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
 
 
@@ -269,7 +360,7 @@ def main():
     task.add_argument('runtime', type=Path)
     task.add_argument('dataset', choices=DATASETS)
     task = actions.add_parser('publish')
-    task.add_argument('--probe', choices=('io', 'batch'), default='io')
+    task.add_argument('--probe', choices=tuple(PROBES), default='io')
     for field in ('repo', 'output', 'context', 'ssh-config'):
         task.add_argument('--'+field, type=Path, required=True)
     args = vars(parser.parse_args())

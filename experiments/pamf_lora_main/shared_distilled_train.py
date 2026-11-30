@@ -105,6 +105,7 @@ def objective(model, expert, teacher, clean, observed, *, batch_pair=False):
 
 def worker(runtime, dataset):
     rt = read(runtime)
+    batch_pair = dataset in rt.get('distillation_batched_datasets', ())
     source, ids, expert, teacher = setup_training(rt, dataset)
     torch.manual_seed(SEED)
     torch.cuda.manual_seed_all(SEED)
@@ -119,7 +120,7 @@ def worker(runtime, dataset):
     for step in range(1, STEPS + 1):
         raw = as_complex(source[rng.choice(ids, base.BATCH[dataset], replace=False)])
         clean, observed, _, _ = source_pair(raw, generator)
-        loss, pseudo_count, kept = objective(model, expert, teacher, clean, observed)
+        loss, pseudo_count, kept = objective(model, expert, teacher, clean, observed, batch_pair=batch_pair)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
@@ -137,6 +138,7 @@ def worker(runtime, dataset):
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=SEED, steps=STEPS,
                  batch=base.BATCH[dataset], source_u_count=len(ids), source_u_exposures=STEPS*base.BATCH[dataset],
                  architecture=model.__class__.__name__, pseudo_accepted=int(accepted), margin_accepted=int(retained),
+                 paired_training_forward=batch_pair,
                  pseudo_confidence=.95, teacher='LoRa W24 E104' if dataset == 'lora' else 'WiSig Tri-SIG-TIME SSL F0 default head',
                  restoration_teacher=restoration_teacher_name(dataset),
                  initialization='random_restorer_no_restoration_checkpoint', TX_reads=0, V_reads=0, target_reads=0,

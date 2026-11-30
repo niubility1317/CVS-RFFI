@@ -35,6 +35,23 @@ def combine_controls(control, candidate, count, classes):
     return merged
 
 
+def prediction_batch(runtime, dataset):
+    default = {'lora': LORA_BATCH, 'wisig': WISIG_BATCH}[dataset]
+    size = runtime.get('prediction_batches', {}).get(dataset, default)
+    if type(size) is not int or size < 1:
+        raise ValueError('Expected a positive registered prediction batch size')
+    return size
+
+
+def frozen_classes(batch, model, teacher):
+    signal = as_complex(batch)
+    prediction = teacher(model(signal)).argmax(1)
+    result = np.asarray(prediction.cpu().tolist(), dtype=np.int16)
+    if result.shape != (len(signal),):
+        raise ValueError('Expected one frozen default-head prediction per packet')
+    return result
+
+
 def load_candidate(project, dataset):
     folder = project/'runs'/source_run.RUN/dataset
     proof = read(folder/'fit.json')
@@ -58,14 +75,10 @@ def worker(runtime, dataset, *, receivers=None):
     source, ids = source_run.source_data(rt, dataset)
     teacher = source_teacher(rt, dataset)
     model = load_candidate(project, dataset)
+    batch_size = prediction_batch(rt, dataset)
 
     def decide(batch):
-        signal = as_complex(batch)
-        prediction = teacher(model(signal)).argmax(1)
-        result = np.asarray(prediction.cpu().tolist(), dtype=np.int16)
-        if result.shape != (len(signal),):
-            raise ValueError('Expected one frozen default-head prediction per packet')
-        return result
+        return frozen_classes(batch, model, teacher)
 
     if decide(source[np.asarray(ids[:2])]).shape != (2,):
         raise ValueError('Source-U no-query checkpoint smoke failed')
@@ -92,7 +105,7 @@ def worker(runtime, dataset, *, receivers=None):
             raw = joint.native(target, receiver, formal.LORA_N)
             for view in formal.VIEWS:
                 obs = raw if view == 'clean' else threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
-                values = np.concatenate([decide(obs[i:i+LORA_BATCH]) for i in range(0, formal.LORA_N, LORA_BATCH)])
+                values = np.concatenate([decide(obs[i:i+batch_size]) for i in range(0, formal.LORA_N, batch_size)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
     else:
@@ -112,7 +125,7 @@ def worker(runtime, dataset, *, receivers=None):
                 obs = np.load(path, mmap_mode='r', allow_pickle=False)
                 if obs.shape[1:] != (2, 256) or obs.dtype != np.float32:
                     raise ValueError('Wrong WiSig observation representation')
-                values = np.concatenate([decide(obs[select[i:i+WISIG_BATCH]]) for i in range(0, count, WISIG_BATCH)])
+                values = np.concatenate([decide(obs[select[i:i+batch_size]]) for i in range(0, count, batch_size)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, split, view, len(values), flush=True)
     marker = dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
