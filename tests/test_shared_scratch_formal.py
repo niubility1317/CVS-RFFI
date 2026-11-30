@@ -3,7 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pytest
 
-from experiments.pamf_lora_main.shared_scratch_formal import LORA_BATCH, combine_controls, lora_batches
+from experiments.pamf_lora_main.shared_io_speed_probe import lora_batches
+from experiments.pamf_lora_main.shared_scratch_formal import LORA_BATCH, combine_controls
 from experiments.pamf_lora_main import shared_scratch_formal_score as score_module
 
 

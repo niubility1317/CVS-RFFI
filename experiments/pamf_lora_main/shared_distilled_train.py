@@ -78,15 +78,20 @@ def setup_training(rt, dataset):
     return source, ids, expert, teacher
 
 
-def objective(model, expert, teacher, clean, observed):
+def forward_pair(module, first, second, batch_pair):
+    if batch_pair:
+        return module(torch.cat((first, second), dim=0)).chunk(2, dim=0)
+    return module(first), module(second)
+
+
+def objective(model, expert, teacher, clean, observed, *, batch_pair=False):
     with torch.no_grad():
         reference = expert(observed).detach()
-        clean_logits = teacher(clean).detach()
-        expert_logits = teacher(reference).detach()
+        clean_logits, expert_logits = forward_pair(teacher, clean, reference, batch_pair)
         confidence, label = clean_logits.softmax(-1).max(-1)
         mask = confidence >= .95
-    output, preserved = model(observed), model(clean)
-    logits, preserved_logits = teacher(output), teacher(preserved)
+    output, preserved = forward_pair(model, observed, clean, batch_pair)
+    logits, preserved_logits = forward_pair(teacher, output, preserved, batch_pair)
     accepted = mask.sum()
     pseudo = (F.cross_entropy(logits, label, reduction='none') * mask).sum() / accepted.clamp_min(1)
     margin, kept = margin_retention(clean_logits, expert_logits, logits)

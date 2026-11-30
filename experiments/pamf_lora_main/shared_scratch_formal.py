@@ -1,10 +1,6 @@
 """Freeze scratch-candidate predictions and combine exact same-packet controls."""
 
 import argparse
-from collections import deque
-from concurrent.futures import ThreadPoolExecutor
-from functools import partial
-from itertools import islice
 from pathlib import Path, PurePosixPath
 import os
 import subprocess
@@ -26,7 +22,7 @@ from experiments.pamf_lora_main.shared_scratch_model import ScratchDuraRealGain
 
 RUN = '20261129-phase1-shared-scratch-formal-s2026112963-r01'
 BASELINE = '20261129-phase1-shared-jointfailure-formal-s2026112957-r03'
-LORA_BATCH, LORA_PREFETCH = 4, 4
+LORA_BATCH, WISIG_BATCH = 4, 32
 
 
 def combine_controls(control, candidate, count, classes):
@@ -37,27 +33,6 @@ def combine_controls(control, candidate, count, classes):
     merged = np.concatenate((control[:4], candidate[None]), axis=0)
     formal.validate_matrix({'view': merged}, ('view',), count=count, classes=classes)
     return merged
-
-
-def lora_batches(channel, view, receiver, raw, pool):
-    """Generate a bounded number of future batches while the current batch predicts."""
-    offsets = iter(range(0, len(raw), LORA_BATCH))
-    if view == 'clean':
-        yield from (raw[start:start+LORA_BATCH] for start in offsets)
-        return
-
-    simulate = partial(channel, view, receiver)
-
-    def submit(start):
-        return pool.map(simulate, enumerate(raw[start:start+LORA_BATCH], start=start))
-
-    pending = deque(submit(start) for start in islice(offsets, LORA_PREFETCH))
-    while pending:
-        batch = pending.popleft()
-        start = next(offsets, None)
-        if start is not None:
-            pending.append(submit(start))
-        yield np.stack(list(batch))
 
 
 def load_candidate(project, dataset):
@@ -111,16 +86,15 @@ def worker(runtime, dataset, *, receivers=None):
             raise ValueError('Threaded source channel differs from the registered serial channel')
         target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
         joint.target_contract(target)
-        with ThreadPoolExecutor(max_workers=rt['cpu_workers']) as pool:
-            for receiver in selected:
-                folder = destination/receiver
-                folder.mkdir()
-                raw = joint.native(target, receiver, formal.LORA_N)
-                for view in formal.VIEWS:
-                    batches = lora_batches(joint.channel_job, view, receiver, raw, pool)
-                    values = np.concatenate([decide(batch) for batch in batches])
-                    formal.save_array(folder/(view+'.npy'), values)
-                    print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
+        for receiver in selected:
+            folder = destination/receiver
+            folder.mkdir()
+            raw = joint.native(target, receiver, formal.LORA_N)
+            for view in formal.VIEWS:
+                obs = raw if view == 'clean' else threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
+                values = np.concatenate([decide(obs[i:i+LORA_BATCH]) for i in range(0, formal.LORA_N, LORA_BATCH)])
+                formal.save_array(folder/(view+'.npy'), values)
+                print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
     else:
         cfg = read(project/'runs'/'20261027-phase1-pamf-repl-shuffled-views-m16-r02'/'configs'/
                    'predict__main_split-repl-shuffled_time-3view-s2026092701.json')
@@ -138,7 +112,7 @@ def worker(runtime, dataset, *, receivers=None):
                 obs = np.load(path, mmap_mode='r', allow_pickle=False)
                 if obs.shape[1:] != (2, 256) or obs.dtype != np.float32:
                     raise ValueError('Wrong WiSig observation representation')
-                values = np.concatenate([decide(obs[select[i:i+32]]) for i in range(0, count, 32)])
+                values = np.concatenate([decide(obs[select[i:i+WISIG_BATCH]]) for i in range(0, count, WISIG_BATCH)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, split, view, len(values), flush=True)
     marker = dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
