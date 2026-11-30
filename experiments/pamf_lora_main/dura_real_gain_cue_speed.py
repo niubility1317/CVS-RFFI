@@ -25,6 +25,7 @@ from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batc
 RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r02'
 REUSE_RUN = '20261130-phase1-lora-cg-reuse-speed-s2026115345-r01'
 PIPELINE_RUN = '20261130-phase1-fusion-pipeline-speed-s2026115401-r01'
+PIPELINE_LORA_RETRY = PIPELINE_RUN.removesuffix('r01')+'r02'
 GPU = {'lora':7,'wisig':1}
 PIPELINE_GPU = {'lora':7,'wisig':2}
 REUSE_GPU = 6
@@ -168,6 +169,7 @@ def lora_pipeline(rt, checkpoint):
         proposal,fraction = cue.likelihood.posterior(physical,gain,received,'lora')
         return reader(cue.likelihood.precision_output(anchor(received),proposal,fraction)[0])
 
+    sys.path.insert(0,str(Path(rt['release_root']).resolve()))
     with ProcessPoolExecutor(max_workers=4,mp_context=multiprocessing.get_context('spawn')) as pool:
         def serial_views():
             return np.stack(list(pool.map(renderer,((int(i),source[i]) for i in order),chunksize=16)))
@@ -263,7 +265,7 @@ def wisig_candidate_only(rt,checkpoint):
 def benchmark(rt,dataset):
     numerical_policy()
     project,root=Path(rt['project']),Path(rt['run_root'])
-    pipeline = rt['run_id']==PIPELINE_RUN
+    pipeline = rt['run_id'] in (PIPELINE_RUN,PIPELINE_LORA_RETRY)
     parent = (cue.PRECISION_RUNS if pipeline else cue.RUNS)[dataset]
     checkpoint=torch.load(project/'runs'/parent/'model.pt',weights_only=True,map_location=DEVICE)
     proof=checkpoint['proof']
@@ -291,9 +293,10 @@ def benchmark(rt,dataset):
 
 def dispatch(runtime):
     rt=read(runtime)
-    if rt['run_id'] not in (RUN,REUSE_RUN,PIPELINE_RUN):
+    if rt['run_id'] not in (RUN,REUSE_RUN,PIPELINE_RUN,PIPELINE_LORA_RETRY):
         raise ValueError('Unexpected performance benchmark run')
-    devices = PIPELINE_GPU if rt['run_id']==PIPELINE_RUN else ({'lora':REUSE_GPU} if rt['run_id']==REUSE_RUN else GPU)
+    devices = {RUN:GPU,REUSE_RUN:{'lora':REUSE_GPU},PIPELINE_RUN:PIPELINE_GPU,
+               PIPELINE_LORA_RETRY:{'lora':PIPELINE_GPU['lora']}}[rt['run_id']]
     root=Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
@@ -317,7 +320,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo,output,context,ssh_config,reuse_solver=False,pipeline=False):
+def publish(repo,output,context,ssh_config,reuse_solver=False,pipeline=None):
     from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
     from experiments.pamf_lora_main.publish import release,release_commit
@@ -329,9 +332,9 @@ def publish(repo,output,context,ssh_config,reuse_solver=False,pipeline=False):
     parents = cue.PRECISION_RUNS if pipeline else cue.RUNS
     external=[runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
               releases/f'{TRAIN_RUN}-release',runs/parents['lora']/'model.pt']
-    if not reuse_solver:
+    if not reuse_solver and pipeline!='lora':
         external.extend([*source_paths(p)[1:],runs/parents['wisig']/'model.pt'])
-    run = PIPELINE_RUN if pipeline else (REUSE_RUN if reuse_solver else RUN)
+    run = PIPELINE_LORA_RETRY if pipeline=='lora' else (PIPELINE_RUN if pipeline else (REUSE_RUN if reuse_solver else RUN))
     rt.update(run_id=run,runner=__spec__.name,code_commit=release_commit(repo),
         release_root=str(releases/f'{run}-release'),run_root=str(runs/run),
         external_releases=list(map(str,external)))
@@ -350,7 +353,7 @@ if __name__=='__main__':
         pub.add_argument('--'+k,type=Path,required=True)
     mode = pub.add_mutually_exclusive_group()
     mode.add_argument('--reuse-solver',action='store_true')
-    mode.add_argument('--pipeline',action='store_true')
+    mode.add_argument('--pipeline',nargs='?',const='both',choices=('both','lora'))
     args=parser.parse_args()
     if args.action=='publish':
         fields=vars(args).copy()
