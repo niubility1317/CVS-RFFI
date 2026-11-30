@@ -164,7 +164,7 @@ def models(rt, *, load_reader=False):
     return joint, source, allowed, anchor, physical, reader
 
 
-def source_views(rt, source, allowed, seed, *, smoke):
+def source_views(rt, source, allowed, seed, *, smoke, wisig_per_domain=80):
     if rt['dataset'] == 'lora':
         from experiments.pamf_lora_main.dura_real_gain_paired_full_source import lora_source_views
 
@@ -180,7 +180,7 @@ def source_views(rt, source, allowed, seed, *, smoke):
         raise ValueError('WiSig source receiver/date metadata differs')
     rng = np.random.default_rng(seed)
     domains = [(a,b) for a in (1,3,4,6,8) for b in (1,2,3)]
-    count = 1 if smoke else 80
+    count = 1 if smoke else wisig_per_domain
     ids = np.concatenate([rng.choice(allowed[(rx[allowed]==a)&(day[allowed]==b)], count, replace=False) for a,b in domains])
     views = source_six_views(project, source, ids, namespace='wisig-paired-clean-source-v1')
     return source[ids], views, np.repeat(np.arange(len(domains)), count)
@@ -379,8 +379,12 @@ def predict(rt):
 
 def dispatch(runtime):
     rt = read(runtime)
-    dataset = rt['dataset']
     uses_local_shape(rt)
+    run_stages(runtime,rt,__spec__.name,select_panel)
+
+
+def run_stages(runtime,rt,runner,select):
+    dataset = rt['dataset']
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
@@ -389,11 +393,11 @@ def dispatch(runtime):
         gpu = GPU[dataset]
         if free[gpu] < 8192:
             raise RuntimeError('Insufficient GPU memory for paired training')
-        write(root/'panel.json', select_panel(rt))
+        write(root/'panel.json', select(rt))
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
         for stage in ('smoke','fit','predict'):
             with (root/(stage+'.log')).open('x', encoding='utf8') as log:
-                worker = subprocess.Popen([sys.executable,'-u','-m',__spec__.name,stage,str(runtime)],
+                worker = subprocess.Popen([sys.executable,'-u','-m',runner,stage,str(runtime)],
                     env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
                 write(root/'state.json', dict(status=stage.upper(), pid=worker.pid, gpu=gpu), exclusive=False)
                 if worker.wait():

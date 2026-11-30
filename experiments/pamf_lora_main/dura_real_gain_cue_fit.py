@@ -1,0 +1,274 @@
+"""Fit phase-resolved real gains to legal paired source identity cues."""
+
+import argparse
+from functools import partial
+from pathlib import Path, PurePosixPath
+from time import monotonic
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from experiments.cric_dura_comparison.bootstrap import numerical_policy
+from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
+from experiments.pamf_lora_main import dura_real_gain_paired_run as paired
+from experiments.pamf_lora_main.dura_real_gain_cue import PACKET_LIMIT, PhaseResolvedRealGain, local_nonlinear_features
+from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, as_complex
+from experiments.pamf_lora_main.dura_real_gain_paired import local_shape_objective
+
+
+RUNS = {'lora':'20261130-phase1-lora-cue-gain-s2026115313-r01',
+        'wisig':'20261130-phase1-wisig-cue-gain-s2026115321-r01'}
+RX = {'lora':'rtl_9','wisig':'14-7'}
+COUNTS = dict.fromkeys(RUNS,1200)
+SEEDS = {'lora':2026115313,'wisig':2026115321}
+STEPS = 1200
+LORA_PER_RX, WISIG_PER_GROUP = 400, 160
+WISIG_EXPOSURES = (*paired.CHANNEL_PRIOR_PANELS, paired.CHANNEL_RUNS['wisig'])
+
+
+def select_panel(rt):
+    dataset = rt['dataset']
+    receiver, count, seed = RX[dataset], COUNTS[dataset], SEEDS[dataset]
+    rng = np.random.default_rng(seed)
+    if dataset == 'lora':
+        rows = dict(blind_order_indices=rng.choice(2000,count,replace=False).tolist())
+    else:
+        from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
+
+        runs = Path(rt['project'])/'runs'
+        ids = np.load(runs/screen.REFERENCE/'physical_ids.npy',allow_pickle=False)
+        eligible = receiver_indices(ids,2)
+        panels = [read(runs/name/'panel.json') for name in WISIG_EXPOSURES]
+        exposed = {key for panel in panels for key in panel['physical_ids']}
+        remaining = eligible[~np.isin(ids[eligible],tuple(exposed))]
+        if any(p['receiver']!=receiver for p in panels) or len(exposed)!=3600 or len(remaining)!=20400:
+            raise ValueError('Expected the fixed RX14-7 exposure complement')
+        selected = rng.choice(remaining,count,replace=False)
+        rows = dict(physical_ids=ids[selected].tolist(),reference_indices=selected.tolist(),
+                    excluded_panels=list(WISIG_EXPOSURES))
+    return dict(status='FIXED_BEFORE_PREDICTION',dataset=dataset,receiver=receiver,count=count,
+                seed=seed,historic_exposure=True,**rows)
+
+
+def lora_fit_paths(rt, rng, *, smoke):
+    from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
+    from experiments.pamf_lora_main.dura_real_gain_paired_lora import aperture_frontend
+    from experiments.pamf_lora_main.w24_native_dura import capture_scale
+
+    joint, _, source_rt, contract, _, _, prior, physical = boot(rt,load_reader=False)
+    packets, rx, _, _ = joint.source_role(Path(source_rt['source_root']),contract,'U_s')
+    count = 1 if smoke else LORA_PER_RX
+    groups = [rng.choice(np.flatnonzero(rx==r),count,replace=False) for r in joint.SOURCE]
+    reader = joint.load_classifier(source_rt,contract,DEVICE).eval().requires_grad_(False)
+    tracker, generic = aperture_frontend(rt)
+    aug = torch.Generator(device=DEVICE).manual_seed(SEEDS['lora']+7)
+    prior.model.eval().requires_grad_(False)
+    physical.eval().requires_grad_(True)
+
+    def batch(step):
+        rows = [rng.choice(pool) for pool in groups]
+        raw = as_complex(packets[rows])
+        clean = raw / capture_scale(raw)
+        observed = generic(clean.unflatten(-1,(8,1024)),aug).flatten(1)
+        return clean,observed
+
+    def aperture(wave):
+        return joint.normalize_aperture(tracker.aperture(wave))[0]
+
+    return physical,prior.model,physical.coarse,batch,aperture,reader,joint,count*len(groups),len(groups)
+
+
+def wisig_fit_paths(rt, rng, *, smoke):
+    from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
+
+    source, allowed, anchor, physical, reader = wisig_paths(rt,uncompressed_anchor=True,train_coarse=True)
+    if reader is not None:
+        raise ValueError('WiSig fit uses source IQ alone')
+    clean, views, groups = paired.source_views(rt,source,allowed,SEEDS['wisig'],smoke=smoke,
+                                             wisig_per_domain=WISIG_PER_GROUP)
+    pools = [np.flatnonzero(groups==k) for k in np.unique(groups)]
+
+    def batch(step):
+        rows = [rng.choice(pool) for pool in pools]
+        return as_complex(clean[rows]),as_complex(views[(step-1)%len(views)][rows])
+
+    return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
+
+
+def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_prop, clean_anchor, aperture, reader):
+    waves = (clean,recovered,proposal,observed_anchor,clean_out,clean_prop,clean_anchor)
+    feature_loss = clean.real.new_zeros(())
+    if aperture is not None:
+        inputs = tuple(aperture(w) for w in waves)
+        with torch.no_grad():
+            clean_feature = reader(inputs[0])[1]
+        restored_feature = reader(inputs[1])[1]
+        feature_loss = 1. - F.cosine_similarity(restored_feature,clean_feature,dim=-1,eps=1e-6).mean()
+        waves = tuple(torch.complex(x[:,:,0],x[:,:,1]).flatten(1) for x in inputs)
+    clean,recovered,proposal,observed_anchor,clean_out,clean_prop,clean_anchor = waves
+    true_cue = local_nonlinear_features(clean)
+    fused_risk = (local_nonlinear_features(recovered)-true_cue).square().mean((1,2))
+    anchor_risk = (local_nonlinear_features(observed_anchor)-true_cue).square().mean((1,2))
+    physical_risk = (local_nonlinear_features(proposal)-true_cue).square().mean()
+    structure = local_shape_objective(clean,recovered,proposal,clean_out,clean_prop,clean_anchor)
+    return .5*structure + fused_risk.mean() + .5*(fused_risk-anchor_risk).relu().mean() + .5*physical_risk + 2.*feature_loss
+
+
+def fit(rt, *, smoke=False):
+    numerical_policy()
+    dataset = rt['dataset']
+    seed = SEEDS[dataset]
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    start = monotonic()
+    bind = lora_fit_paths if dataset=='lora' else wisig_fit_paths
+    physical,anchor,coarse,batch,aperture,reader,joint,count,domains = bind(rt,rng,smoke=smoke)
+    gain = PhaseResolvedRealGain().to(DEVICE)
+    coarse_params = list(coarse.parameters())
+    coarse_ids = {id(value) for value in coarse_params}
+    remain = [p for p in physical.parameters() if p.requires_grad and id(p) not in coarse_ids]
+    optimizer = torch.optim.AdamW([dict(params=coarse_params,lr=2e-6),
+                                  dict(params=remain,lr=2e-5),
+                                  dict(params=gain.parameters(),lr=2e-4)],weight_decay=1e-4)
+    preparation = monotonic()-start
+    gain_step = 1 if dataset=='lora' else 2
+    for step in range(1,(gain_step if smoke else STEPS)+1):
+        clean,observed = batch(step)
+        with torch.no_grad():
+            base,clean_base = anchor(observed),anchor(clean)
+            if smoke and step==1 and dataset=='lora':
+                raw = np.asarray(observed.cpu().view(torch.float32).tolist(),dtype=np.float32).view(np.complex64)
+                torch.testing.assert_close(aperture(observed),joint.received_aperture(raw,DEVICE),rtol=1e-5,atol=2e-6)
+        if dataset=='lora':
+            proposal, clean_prop = physical(torch.cat((observed,clean))).chunk(2)
+        else:
+            proposal, clean_prop = physical(observed),physical(clean)
+        recovered,_ = gain(base,observed,proposal)
+        clean_out,_ = gain(clean_base,clean,clean_prop)
+        if step==1:
+            torch.testing.assert_close(recovered,base,rtol=0,atol=0)
+        loss = cue_objective(clean,recovered,proposal,base,clean_out,clean_prop,clean_base,aperture,reader)
+        optimizer.zero_grad(set_to_none=True)
+        if not bool(loss.isfinite()):
+            raise FloatingPointError('Nonfinite source cue objective')
+        loss.backward()
+        if step==1 and not all(any(p.grad is not None and bool((p.grad!=0).any()) for p in group)
+            for group in (coarse_params,[p for k,p in physical.named_parameters() if 'estimator' in k],
+                          [p for k,p in physical.named_parameters() if 'prior' in k])):
+            raise ValueError('Expected nonzero source gradients for R02, R07 and R17')
+        if step==gain_step and not any(p.grad is not None and bool((p.grad!=0).any()) for p in gain.parameters()):
+            raise ValueError('Expected nonzero gradients for the phase-resolved gains')
+        norm = torch.nn.utils.clip_grad_norm_([*coarse_params,*remain,*gain.parameters()],1.,error_if_nonfinite=True)
+        optimizer.step()
+        if step<=2 or step%80==0:
+            print('PAIRED_SOURCE_STEP',dataset,step,float(loss.detach()),float(norm),flush=True)
+    if smoke:
+        print('SOURCE_NO_QUERY_SMOKE_PASS',dataset,flush=True)
+        return
+    torch.cuda.synchronize()
+    params = sum(p.numel() for p in gain.parameters())
+    root = Path(rt['run_root'])
+    proof = dict(status='SOURCE_FROZEN',dataset=dataset,seed=seed,steps=STEPS,source_U_count=count,domains=domains,
+        target_reads=0,training_F_reads=int(reader is not None),training_TX_reads=0,source_V_reads=0,pseudo_labels=0,
+        training_F_forwards=2*STEPS if reader is not None else 0,
+        practical_reads=0 if dataset=='lora' else None,physical_exact_action_reads=0,
+        guidance='frozen_E104_source_features' if reader is not None else 'none',
+        LoRa_generic_pairs=dataset=='lora',packet_rms_limit=PACKET_LIMIT,gain_param_count=params,
+        physical_param_count=sum(p.numel() for p in physical.parameters()),
+        training_param_count=sum(p.numel() for p in (*coarse_params,*remain))+params,
+        preparation_seconds=preparation,seconds=monotonic()-start,peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    with (root/'model.pt').open('xb') as store:
+        torch.save(dict(proof=proof,physical=physical.state_dict(),gain=gain.state_dict()),store)
+    write(root/'fit.json',proof)
+
+
+@torch.no_grad()
+def predict(rt):
+    dataset,root = rt['dataset'],Path(rt['run_root'])
+    checkpoint = torch.load(root/'model.pt',map_location=DEVICE,weights_only=True)
+    proof = read(root/'fit.json')
+    expected = dict(status='SOURCE_FROZEN',dataset=dataset,steps=STEPS,seed=SEEDS[dataset],
+        target_reads=0,training_F_reads=int(dataset=='lora'),training_TX_reads=0,source_V_reads=0,pseudo_labels=0,
+        training_F_forwards=2*STEPS if dataset=='lora' else 0,
+        physical_exact_action_reads=0,LoRa_generic_pairs=dataset=='lora',packet_rms_limit=PACKET_LIMIT)
+    if dataset=='lora':
+        expected['practical_reads']=0
+    if checkpoint['proof']!=proof or any(proof.get(k)!=v for k,v in expected.items()):
+        raise ValueError('Expected the fixed allowable cue model and source proof')
+    if dataset=='lora':
+        joint,source,allowed,anchor,physical,reader = paired.models(rt,load_reader=True)
+    else:
+        from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
+
+        source,allowed,anchor,physical,reader = wisig_paths(rt,load_reader=True,uncompressed_anchor=True)
+    physical.load_state_dict(checkpoint['physical'],strict=True)
+    physical.eval().requires_grad_(False)
+    gain = PhaseResolvedRealGain().to(DEVICE).requires_grad_(False).eval()
+    gain.load_state_dict(checkpoint['gain'],strict=True)
+
+    def recover(received):
+        return anchor(received),physical(received),None
+
+    def transform(base,received,proposal,action,*,block):
+        return gain(base,received,proposal)
+
+    paths = (joint,source,allowed,reader,recover) if dataset=='lora' else (source,allowed,reader,recover)
+    output = screen.predict_views(rt,read(root/'panel.json'),transform=transform,paths=paths)
+    screen.write_predictions(root,dataset,RX[dataset],COUNTS[dataset],output)
+
+
+def publish(repo,output,context,ssh_config,dataset):
+    from experiments.pamf_lora_main.publish import release,release_commit
+    from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
+
+    data=read(context)
+    rt={k:data[k] for k in ('project','python','frozen_sources')}
+    project=PurePosixPath(rt['project'])
+    runs,releases=project/'runs',project/'releases'
+    run=RUNS[dataset]
+    full=releases/'20261122-phase1-lora-full-aligned-data-r01-release'
+    if dataset=='lora':
+        external = [full,runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',releases/f'{TRAIN_RUN}-release']
+        extras=()
+    else:
+        from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
+
+        external=source_paths(project)[1:] + [runs/screen.REFERENCE,*(runs/p for p in WISIG_EXPOSURES)]
+        extras=('tools/r17_activation_factorization.py',)
+    rt.update(dataset=dataset,run_id=run,runner=__spec__.name,code_commit=release_commit(repo),
+        release_root=str(releases/f'{run}-release'),run_root=str(runs/run),
+        native_target_root=str(full/'data/target'),external_releases=list(map(str,external)))
+    release(repo,output,rt,ssh_config,archive_extras=extras)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest='action',required=True)
+    for stage in ('dispatch','smoke','fit','predict'):
+        sub.add_parser(stage).add_argument('runtime',type=Path)
+    pub,truth=sub.add_parser('publish'),sub.add_parser('score')
+    for k in ('repo','output','context','ssh-config'):
+        pub.add_argument('--'+k,type=Path,required=True)
+    for k in ('screen','other-screen','output','control-root','historical-root','dataset-root','project'):
+        truth.add_argument('--'+k,type=Path,required=k in ('screen','other-screen','output'))
+    for command in (pub,truth):
+        command.add_argument('--dataset',choices=tuple(RUNS),required=True)
+    args=parser.parse_args()
+    if args.action=='publish':
+        fields=vars(args).copy()
+        del fields['action']
+        publish(**fields)
+    elif args.action=='score':
+        screen.score(args,receivers=RX,counts=COUNTS,seeds=SEEDS)
+    else:
+        rt=read(args.runtime)
+        if rt['run_id']!=RUNS[rt['dataset']]:
+            raise ValueError('Unexpected cue fit run')
+        if args.action=='dispatch':
+            paired.run_stages(args.runtime,rt,__spec__.name,select_panel)
+        elif args.action=='predict':
+            predict(rt)
+        else:
+            fit(rt,smoke=args.action=='smoke')

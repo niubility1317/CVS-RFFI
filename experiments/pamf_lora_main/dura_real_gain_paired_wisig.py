@@ -36,9 +36,11 @@ def source_paths(project):
 class WiSigPhysical(nn.Module):
     """R17 with the original coarse output and gradients through action and priors."""
 
-    def __init__(self, model):
+    def __init__(self, model, *, train_coarse=False):
         super().__init__()
         self.r17 = model.requires_grad_(False).eval()
+        self.train_coarse = train_coarse
+        self.r17.frozen.coarse.requires_grad_(train_coarse)
         self.r17.frozen.estimator.requires_grad_(True)
         self.r17.prior.requires_grad_(True)
 
@@ -48,7 +50,11 @@ class WiSigPhysical(nn.Module):
         received = pair(observed)
         # ActionRestorer.estimate detaches just the coarse network. Original R17
         # also disabled the estimator gradient via an outer no_grad context.
-        base, action, native = self.r17.frozen.estimate(received)
+        if self.train_coarse:
+            base = self.r17.frozen.coarse(received)
+            action, native = self.r17.frozen.estimator(received,base)
+        else:
+            base, action, native = self.r17.frozen.estimate(received)
         variance = native[:, None].expand(-1, 256)
         logvar = native.log().clamp(-16, 4)[:, None, None].expand(-1, 1, 256) / 8
         current = base
@@ -65,7 +71,7 @@ class WiSigPhysical(nn.Module):
         return self.solve(observed)[0]
 
 
-def wisig_paths(rt, *, load_reader=False, uncompressed_anchor=False):
+def wisig_paths(rt, *, load_reader=False, uncompressed_anchor=False, train_coarse=False):
     numerical_policy()
     activate({'frozen_sources': rt['frozen_sources']})
     project = Path(rt['project'])
@@ -85,7 +91,7 @@ def wisig_paths(rt, *, load_reader=False, uncompressed_anchor=False):
     if uncompressed_anchor:
         anchor_model = deepcopy(r17)
     anchor_model.requires_grad_(False).eval()
-    physical = WiSigPhysical(r17)
+    physical = WiSigPhysical(r17,train_coarse=train_coarse)
     reader = (original.tri.reader_factory(read(archive / 'runtime.json')).eval().requires_grad_(False)
               if load_reader else None)
 

@@ -11,8 +11,8 @@ import torch
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
 
 
-def aperture_transform(rt, joint):
-    """Use the archived differentiable W24 input operator without loading a reader."""
+def aperture_frontend(rt):
+    """Load the same deterministic W24 input operator and lawful generic simulator."""
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
 
     archive = Path(rt['project'])/'releases'/f'{TRAIN_RUN}-release'/'experiments'
@@ -26,6 +26,12 @@ def aperture_transform(rt, joint):
     finally:
         paths.pop(0)
     tracker = tracker_module.WideTracker().to(DEVICE).eval().requires_grad_(False)
+    return tracker, tracker_module.condition_waveforms
+
+
+def aperture_transform(rt, joint):
+    """Use the archived differentiable W24 input operator without loading a reader."""
+    tracker, _ = aperture_frontend(rt)
 
     def project(wave):
         iq, _ = joint.normalize_aperture(tracker.aperture(wave))
