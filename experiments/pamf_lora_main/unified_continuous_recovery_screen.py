@@ -35,16 +35,21 @@ GPUS = {'lora': 3, 'wisig': 5}
 READOUTS = ('raw', 'spectral_full', 'half', 'full', 'learned')
 
 
-def partition(ids):
+def fit_and_used(ids):
     fit, policy, prior_screen = routed.partition(ids)
     _, window_panel = window_screen.partition(ids)
     _, identity_panel = identity.partition(ids)
     _, sync_panel = sync_trial.partition(ids)
     used = np.concatenate((window_screen.earlier_panels(ids), fit, policy, prior_screen, window_panel,
                            identity_panel, projection.partition(ids), sync_probe.partition(ids), sync_panel))
+    return np.concatenate((fit, policy)), used
+
+
+def partition(ids):
+    fit, used = fit_and_used(ids)
     free = ids[~np.isin(ids, used)]
     screen = np.random.default_rng(SEED + 1).choice(free, projection.COUNT, replace=False)
-    return np.concatenate((fit, policy)), screen
+    return fit, screen
 
 
 @torch.no_grad()

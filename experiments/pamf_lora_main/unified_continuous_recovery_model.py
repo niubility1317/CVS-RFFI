@@ -94,11 +94,14 @@ class UnifiedContinuousRestorer(nn.Module):
         return RecoveryBasis(received, spectrum, scale, response, delay, cycles, phase,
                              profile, torch.cat((hidden, estimates), dim=1))
 
-    def before_shift(self, basis, local, global_strength):
+    def adjust_spectrum(self, basis, local):
         local = F.interpolate(local, size=basis.spectrum.shape[-2], mode='linear', align_corners=False).transpose(1, 2)
         magnitude = 1 + local * (basis.response.abs() - 1)
         response = torch.polar(magnitude, local * basis.response.angle())
-        spectral = self.spectral.synthesize(basis.received, basis.spectrum, basis.scale, response)
+        return self.spectral.synthesize(basis.received, basis.spectrum, basis.scale, response)
+
+    def before_shift(self, basis, local, global_strength):
+        spectral = self.adjust_spectrum(basis, local)
         timing, phase = global_strength.unbind(1)
         corrected = undo_ramp(spectral, timing * basis.cycles, phase * basis.phase)
         return corrected, timing * basis.delay
