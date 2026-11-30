@@ -110,6 +110,7 @@ def main():
     candidates = parser.add_mutually_exclusive_group()
     candidates.add_argument('--learned', action='store_true')
     candidates.add_argument('--phase-preserving', action='store_true')
+    candidates.add_argument('--action-gain', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -119,6 +120,9 @@ def main():
     if args.learned or args.phase_preserving:
         from experiments.pamf_lora_main import shared_learned_physical_gain as learned
         panel = learned.PHASE_PANEL if args.phase_preserving else learned.PANEL
+    if args.action_gain:
+        from experiments.pamf_lora_main.shared_observation_action_gain import PANEL
+        panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
     result = score(ids, matrices, args.reference, panel)

@@ -165,6 +165,10 @@ def source_views(packets, ids, dataset):
 
 def objective(model, reader, anchor, axes, features, clean, label, accepted, anchor_margin, clean_view):
     estimate = model(anchor, axes, features)
+    return fidelity_loss(reader, estimate, anchor, clean, label, accepted, anchor_margin, clean_view)
+
+
+def fidelity_loss(reader, estimate, anchor, clean, label, accepted, anchor_margin, clean_view):
     candidate_margin = margin(reader(estimate), label)
     protected = accepted & (anchor_margin > 0)
     repair = accepted & ~protected
@@ -300,11 +304,15 @@ def worker(runtime, dataset, phase):
 
 
 def dispatch(runtime):
+    dispatch_pipeline(runtime, PANELS, MODULE)
+
+
+def dispatch_pipeline(runtime, run_ids, module):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     gpu = rt['gpu']
     run_id = rt['run_id']
-    if run_id not in PANELS or root != project/'runs'/run_id or gpu not in free_gpus():
+    if run_id not in run_ids or root != project/'runs'/run_id or gpu not in free_gpus():
         raise ValueError('Expected the registered unused output and available GPU')
     root.mkdir(exist_ok=False)
     state = dict(run_id=run_id, gpu=gpu, target_truth_read=False)
@@ -313,7 +321,7 @@ def dispatch(runtime):
         for phase in ('fit', 'predict'):
             for dataset in base.ROWS:
                 with (root/f'{phase}-{dataset}.log').open('x', encoding='utf-8') as log:
-                    cmd = [rt['python'], '-u', '-m', MODULE, 'worker', str(runtime), dataset, phase]
+                    cmd = [rt['python'], '-u', '-m', module, 'worker', str(runtime), dataset, phase]
                     proc = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
                     write(root/'state.json', dict(state, status='RUNNING', dataset=dataset, phase=phase, worker=proc.pid), exclusive=False)
                     if proc.wait():
@@ -325,6 +333,12 @@ def dispatch(runtime):
 
 
 def publish(repo, output, context, ssh_config, gpu, phase_preserving=False):
+    run_id = PHASE_RUN if phase_preserving else RUN
+    extra = (RUN, *PHASE_PANEL.held_wisig_panels) if phase_preserving else ()
+    publish_pipeline(repo, output, context, ssh_config, gpu, run_id, MODULE, extra)
+
+
+def publish_pipeline(repo, output, context, ssh_config, gpu, run_id, module, extra_parents):
     from experiments.pamf_lora_main.publish import release, release_commit
 
     ctx = read(context)
@@ -332,11 +346,8 @@ def publish(repo, output, context, ssh_config, gpu, phase_preserving=False):
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
     parents = (base.LORA_GAIN, base.LORA_ACTION, base.WISIG_PARENT, base.WISIG_CACHE, base.WISIG_PACKET,
-               base.REAL_GAIN_RUN, base.CONTROL, base.TARGET_WISIG, base.RUN)
-    run_id = PHASE_RUN if phase_preserving else RUN
-    if phase_preserving:
-        parents += (RUN, *PHASE_PANEL.held_wisig_panels)
-    rt.update(run_id=run_id, runner=MODULE, code_commit=release_commit(repo), gpu=gpu,
+               base.REAL_GAIN_RUN, base.CONTROL, base.TARGET_WISIG, base.RUN, *extra_parents)
+    rt.update(run_id=run_id, runner=module, code_commit=release_commit(repo), gpu=gpu,
               release_root=str(releases/f'{run_id}-release'), run_root=str(runs/run_id),
               external_releases=[str(runs/name) for name in parents] + [str(releases/source.REFERENCE),
                   str(releases/base.TARGET_LORA), str(project/'local_artifacts'/base.EXPOSURE)])
