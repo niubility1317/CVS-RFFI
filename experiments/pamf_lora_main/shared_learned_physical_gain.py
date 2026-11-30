@@ -126,12 +126,12 @@ def source_scene(i):
     return SCENES[(i//10*4+rendering-6) % 5]
 
 
-def source_views(packets, ids, dataset):
+def source_views(packets, ids, dataset, *, count=None, simulation_seed=SEED):
     """Use the registered Full simulator family with independent source identities."""
     from leo_practical.channel import Config, normalize_input
 
-    rng = np.random.default_rng(SEED)
-    positions = rng.choice(ids, POOL[dataset], replace=False)
+    rng = np.random.default_rng(simulation_seed)
+    positions = rng.choice(ids, POOL[dataset] if count is None else count, replace=False)
     length = 8192 if dataset == 'lora' else 256
     clean = np.stack([normalize_input(complex_packet(packets[int(index)], length))[0] for index in positions])
     scenes = np.asarray([source_scene(i) for i in range(len(positions))])
@@ -140,7 +140,7 @@ def source_views(packets, ids, dataset):
 
         def lo_view(i):
             return native_full_view(clean[i], str(scenes[i]), f'synthetic-source-{int(i)%5}',
-                                    int(positions[i]), f'shared-source-full-{SEED}')
+                                    int(positions[i]), f'shared-source-full-{simulation_seed}')
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             observed = np.stack(list(pool.map(lo_view, range(len(positions)))))
@@ -154,9 +154,9 @@ def source_views(packets, ids, dataset):
             cfg = Config(fs_hz=25e6, fc_hz=2462e6, scenario=scene, processing_route='full',
                          mode='post_sync', equalization_enabled=False, reference_snr_db=30., boundary='reflect')
             changed, _, _ = apply_leo_practical_channel_batch(
-                values, cfg, seed=SEED, sample_ids=[f'source-u-{n}' for n in positions[ix]],
-                session_ids=[f'synthetic-source-{i%5}' for i in ix], receiver_seed=SEED+2,
-                realization_namespace=f'shared-source-full-{SEED}', normalize_input_rms=False, return_meta=False)
+                values, cfg, seed=simulation_seed, sample_ids=[f'source-u-{n}' for n in positions[ix]],
+                session_ids=[f'synthetic-source-{i%5}' for i in ix], receiver_seed=simulation_seed+2,
+                realization_namespace=f'shared-source-full-{simulation_seed}', normalize_input_rms=False, return_meta=False)
             observed[ix] = changed[:, 0]+1j*changed[:, 1]
     if clean.dtype != np.complex64:
         clean = clean.astype(np.complex64)

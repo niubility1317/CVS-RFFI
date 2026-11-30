@@ -111,6 +111,7 @@ def main():
     candidates.add_argument('--learned', action='store_true')
     candidates.add_argument('--phase-preserving', action='store_true')
     candidates.add_argument('--action-gain', action='store_true')
+    candidates.add_argument('--two-stage-prior', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -122,6 +123,9 @@ def main():
         panel = learned.PHASE_PANEL if args.phase_preserving else learned.PANEL
     if args.action_gain:
         from experiments.pamf_lora_main.shared_observation_action_gain import PANEL
+        panel = PANEL
+    if args.two_stage_prior:
+        from experiments.pamf_lora_main.shared_two_stage_gain_prior import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
