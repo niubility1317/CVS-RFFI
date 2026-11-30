@@ -171,7 +171,7 @@ def worker(runtime, dataset):
     print('UNIFIED_WINDOW_SOURCE_SCREENED', dataset, result['passes'], flush=True)
 
 
-def dispatch(runtime, *, run=RUN, module=MODULE, gpus=GPUS):
+def run_workers(runtime, *, run, module, gpus):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     if rt['run_id'] != run or root != project / 'runs' / run:
@@ -195,10 +195,15 @@ def dispatch(runtime, *, run=RUN, module=MODULE, gpus=GPUS):
     if any(exit_codes.values()):
         training.write_atomic(state, dict(status='FAILED', exit_codes=exit_codes))
         raise RuntimeError('At least one short-time source worker failed')
+    return root
+
+
+def dispatch(runtime, *, run=RUN, module=MODULE, gpus=GPUS):
+    root = run_workers(runtime, run=run, module=module, gpus=gpus)
     results = [read(root / name / 'screen.json') for name in gpus]
     if any(row['status'] != 'SOURCE_SCREENED' for row in results):
         raise ValueError('Short-time source screens are incomplete')
-    training.write_atomic(state, dict(status='COMPLETE', source_screen_pass=all(row['passes'] for row in results)))
+    training.write_atomic(root / 'state.json', dict(status='COMPLETE', source_screen_pass=all(row['passes'] for row in results)))
 
 
 def publish(repo, output, context, ssh_config, *, run=RUN, module=MODULE):
