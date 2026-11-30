@@ -96,9 +96,13 @@ def source_views(rt, source, allowed, seed, *, smoke):
     return source[ids], views, np.repeat(np.arange(len(domains)), count)
 
 
-def train_step(gain, physical, anchor, clean, received, *, verify=False):
+def train_step(gain, physical, anchor, clean, received, *, verify=False, batch_physical=False):
     ground_anchor, distorted_anchor = anchor(clean), anchor(received)
-    ground_proposal, distorted_proposal = physical(clean), physical(received)
+    if batch_physical:
+        proposals = physical(torch.cat((clean, received), dim=0))
+        ground_proposal, distorted_proposal = proposals.split((len(clean), len(received)), dim=0)
+    else:
+        ground_proposal, distorted_proposal = physical(clean), physical(received)
     ground, _ = gain(ground_anchor, clean, ground_proposal)
     recovered, _ = gain(distorted_anchor, received, distorted_proposal)
     if verify:
@@ -122,11 +126,12 @@ def fit(rt, *, smoke=False):
     pools = [np.flatnonzero(domains==g) for g in np.unique(domains)]
     rng = np.random.default_rng(seed+1)
     prepare_time = monotonic()-start
+    batch_physical = dataset == 'lora'
     for step in range(1, 2 if smoke else STEPS+1):
         rows = np.asarray([rng.choice(pool) for pool in pools], dtype=np.int64)
         target = as_complex(clean[rows])
         received = as_complex(views[(step-1)%len(views)][rows])
-        loss = train_step(gain, physical, anchor, target, received, verify=step==1)
+        loss = train_step(gain, physical, anchor, target, received, verify=step==1, batch_physical=batch_physical)
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite paired recovery loss')
         optimizer.zero_grad(set_to_none=True)
@@ -150,6 +155,7 @@ def fit(rt, *, smoke=False):
     root = Path(rt['run_root'])
     proof = dict(status='SOURCE_FROZEN', dataset=dataset, seed=seed, steps=STEPS, source_U_count=len(clean), domains=len(pools),
                  target_reads=0, training_F_reads=0, training_TX_reads=0, source_V_reads=0, pseudo_labels=0,
+                 batched_physical_pairs=batch_physical,
                  training_param_count=sum(p.numel() for p in params)+sum(p.numel() for p in gain.parameters()),
                  gain_param_count=sum(p.numel() for p in gain.parameters()),
                  physical_param_count=sum(p.numel() for p in physical.parameters()),
