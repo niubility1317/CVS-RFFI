@@ -46,8 +46,8 @@ def measure(models, teacher, clean, observed, batch):
         if not bool(ref_logits.isfinite().all()):
             raise FloatingPointError('Nonfinite clean reference logits')
         probability, decision = ref_logits.softmax(1).max(1)
-        reference.append(decision.cpu().numpy())
-        confidence.append(probability.cpu().numpy())
+        reference.append(np.asarray(decision.tolist(), dtype=np.int64))
+        confidence.append(np.asarray(probability.tolist(), dtype=np.float32))
         power = ref.abs().square().mean(-1).clamp_min(1.e-8)
 
         def record(name, wave):
@@ -55,8 +55,8 @@ def measure(models, teacher, clean, observed, batch):
             error = (wave - ref).abs().square().mean(-1) / power
             if logits.shape != ref_logits.shape or not bool(logits.isfinite().all()) or not bool(error.isfinite().all()):
                 raise FloatingPointError('Invalid source waveform or classifier output')
-            readouts[name].append(logits.argmax(1).cpu().numpy())
-            errors[name].append(error.cpu().numpy())
+            readouts[name].append(np.asarray(logits.argmax(1).tolist(), dtype=np.int64))
+            errors[name].append(np.asarray(error.tolist(), dtype=np.float32))
 
         record('raw', values)
         for variant, model in models.items():

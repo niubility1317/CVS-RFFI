@@ -10,7 +10,7 @@ import time
 import numpy as np
 import torch
 
-from experiments.cric_dura_comparison.io import read
+from experiments.cric_dura_comparison.io import read, tensor
 from experiments.pamf_lora_main import unified_phase_feedback_source_probe as probe
 from experiments.pamf_lora_main import unified_phase_feedback_train as training
 from experiments.pamf_lora_main.data import VIEWS
@@ -21,7 +21,7 @@ from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestor
 
 
 MODULE = 'experiments.pamf_lora_main.unified_input_restorer_screen'
-RUN = '20261130-phase1-unified-input-restorer-source-s2026113151-r01'
+RUN = '20261130-phase1-unified-input-restorer-source-s2026113151-r02'
 SEED, STEPS, FIT_COUNT, SCREEN_COUNT = 2026113151, 400, 256, 128
 GPUS = {'lora': 3, 'wisig': 5}
 
@@ -79,7 +79,8 @@ def worker(runtime, dataset):
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3.e-5)
     started = time.monotonic()
     for step in range(1, STEPS + 1):
-        ix = torch.as_tensor(rng.choice(FIT_COUNT, batch, replace=False), device=clean.device)
+        indices = rng.choice(FIT_COUNT, batch, replace=False).astype(np.int64, copy=False)
+        ix = tensor(indices, clean.device)
         ref, values, target = clean[ix], observed[ix], clean_logits[ix]
         power = ref.abs().square().mean(-1).clamp_min(1.e-8)
         optimizer.zero_grad(set_to_none=True)
