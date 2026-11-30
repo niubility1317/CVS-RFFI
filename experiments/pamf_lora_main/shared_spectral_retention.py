@@ -130,7 +130,8 @@ def margin(logits, label):
     return logits.gather(1, label[:, None]).squeeze(1) - logits.masked_fill(selected, -torch.inf).amax(1)
 
 
-def objective(model, branches, teacher, clean, first, second, *, identity_check=False):
+def objective(model, branches, teacher, clean, first, second, *, identity_check=False,
+              clean_references=None, waveform_teacher=None):
     batch = len(clean)
     received = torch.cat((first, second, clean))
     with torch.no_grad():
@@ -156,7 +157,13 @@ def objective(model, branches, teacher, clean, first, second, *, identity_check=
     clean_energy = ((outcome[-batch:] - anchor[-batch:]) / packet_scale(anchor[-batch:])).abs().square().mean()
     clean_keep = teacher_kl(anchor_logits[-batch:], logits[-batch:]) + clean_energy
     coverage = torch.stack((eligible.sum(), retained.sum(), repairable.sum()))
-    return 2 * retention + repair + clean_keep, coverage
+    loss = 2 * retention + repair + clean_keep
+    if waveform_teacher is not None:
+        guidance, accepted = waveform_teacher(teacher, torch.cat(clean_references), anchor[:2*batch],
+                                               outcome[:2*batch], labels, repairable, base_margin)
+        loss = loss + guidance
+        coverage = torch.cat((coverage, accepted.reshape(1)))
+    return loss, coverage
 
 
 def fixed_proof(dataset):
@@ -183,7 +190,7 @@ def fit(runtime, dataset):
     model = SpectralRetention().to(DEVICE).train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3e-5)
-    counts = torch.zeros(3, dtype=torch.int64, device=DEVICE)
+    counts = None
     seen = set()
     start = monotonic()
     for step in range(1, STEPS + 1):
@@ -191,9 +198,10 @@ def fit(runtime, dataset):
         seen.update(sample.tolist())
         raw = as_complex(packets[sample])
         clean = raw / packet_scale(raw)
-        first, second = (source_pair(raw, generator)[1] for _ in range(2))
+        (ref_first, first, *_), (ref_second, second, *_) = (source_pair(raw, generator) for _ in range(2))
         optimizer.zero_grad(set_to_none=True)
-        loss, coverage = objective(model, branches, teacher, clean, first, second, identity_check=step == 1)
+        loss, coverage = objective(model, branches, teacher, clean, first, second, identity_check=step == 1,
+                                   clean_references=(ref_first, ref_second))
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
         if not torch.isfinite(loss) or (step == 1 and not bool(norm > 0)):
@@ -202,16 +210,18 @@ def fit(runtime, dataset):
             print('SPECTRAL_RETENTION_REAL_SOURCE_SMOKE', dataset, 'PASS', flush=True)
         optimizer.step()
         schedule.step()
-        counts += coverage
+        counts = coverage if counts is None else counts + coverage
         if step == 1 or step % 50 == 0:
             print('SPECTRAL_RETENTION_TRAIN', dataset, step, float(loss.detach()), *counts.tolist(), flush=True)
     torch.cuda.synchronize()
-    pseudo_views, retained_views, repair_views = counts.tolist()
+    pseudo_views, retained_views, repair_views, *guidance_counts = counts.tolist()
     proof = dict(fixed_proof(dataset), source_u_pool=len(ids), source_u_unique=len(seen),
                  source_u_exposures=STEPS*BATCH[dataset], pseudo_views=pseudo_views,
                  retained_reference_views=retained_views, repair_reference_views=repair_views,
                  parameters=sum(p.numel() for p in model.parameters()), seconds=monotonic()-start,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    if guidance_counts:
+        proof['accepted_waveform_teacher_views'] = guidance_counts[0]
     folder = Path(rt['run_root'])/dataset
     with (folder/'model.pt').open('xb') as stream:
         torch.save(dict(model=model.state_dict(), proof=proof), stream)
