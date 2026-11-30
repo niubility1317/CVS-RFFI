@@ -15,6 +15,8 @@
 
 固定每数据集原登记物理样本和观察链：LoRa 15 RX、30000 包；WiSig 168000 包（cross_rx 126000、cross_both 42000）。各自冻结默认识别器和原分类头，完整 clean、high、mid、low_suburban、high_urban、mid_urban、low_urban；复用同包固定直通、R17、实增益及 DURA 对照。所有候选与匹配对照预测固定后才由独立 truth-side 评分，报告逐景、六景等权、低城区、clean、同包改对／改错、配对区间、RX/TX/day 和训练及推理成本；缺项和负结果保留。已有历史目标曝光，结果解释不作未曝光确认集。
 
+测试登记核查覆盖现用 LoRa W24 E104 和 WiSig F0 默认头。LoRa 全部 30,000 个 Full 物理包均已有原默认头历史评分。WiSig 的 `cross_rx`、`cross_both` 也均已有同合同历史评分。登记中未发现同时满足同默认头、同观察条件、物理包互斥、未曝光及具备匹配对照的预留集。排除本任务开发包的读数仍保留历史曝光背景。 [LoRa 历史评分](../analysis/LORA_W24_OUTER_OBJECTIVE_FORMAL_20261126.md) · [WiSig F0 历史评分](../PAMF_METHOD_DEFINITION_20261027.md)
+
 ## 执行和停止
 
 入口 `python -m experiments.pamf_lora_main.shared_retrain_pair publish`，每个 variant 分别发布 `train`、`formal`、`score`，使用本仓库实际提交、`E:/type10-7/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json` 和 `E:/type10-7/tools/n607_ssh_config`。各独立 run/release 根命名 `20261130-phase1-shared-{variant}-fresh-{train|formal|score}-s2026113019-r01`；LoRa 本地独立评分使用单独目录及 watcher。实际 commit、命令、N607 路径、PID 和日志由发布产物与实验登记记录。
@@ -53,3 +55,11 @@ N607 两侧读出已完成。LoRa 的 31 个低信噪比源模拟包中有 30 �
 | WiSig 低信噪比（20 包） | 4 | 8 | 2 | 4 |
 
 代入模拟器已知作用和方差后，已冻结学生的两侧低信噪比读数均下降。这组小样本结果削弱了单独替换估计器即可改善的假设，估计器与先验的共同适配仍待验证。固定 25% 残差在 LoRa 将相对教师的改错从 12 包降至 6 包，改对从 5 包降至 3 包，仍净少 3 包。在 WiSig，原学生相对教师改对 5 包、改错 1 包，固定残差两项均为 0。后续方法需同时验证保留实际有益的恢复和保护教师已正确识别的包。 [LoRa 源诊断](E:/type10-7/local_artifacts/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01/evidence/lora.json) · [WiSig 源诊断](E:/type10-7/local_artifacts/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01/evidence/wisig.json)
+
+## 展开阶段互补性开发测试
+
+`20261130-phase1-shared-trajectory-pilot-s2026112979-r01` 固定较早已从头训练且正式评分的 Innovation R17。共同网络一次前向提供直通、粗恢复、三次 MAP 展开和最终相位对齐实增益及松弛求解的实际 IQ。两数据集均使用原冻结识别器及默认头。诊断检查不同阶段能否修复不同物理包，并统计较强匹配对照正确而所有内部阶段均误判的包。
+
+仅复用难包联合恢复小筛查已曝光的 clean、低城区和四条已冻结对照。LoRa 为 `b200_2` 固定盲位置 200 至 399 的 200 包，按绝对位置沿用信道种子。WiSig 复用固定 2,000 包 `cross_rx` 盲池，独立评分侧连接真值后核对接收机 `1-1` 的 259 包。预测侧不读取真值，双侧矩阵及 ID 均固定后才分别由本地和 N607 CPU 独立评分。该诊断无新增目标物理包，无权重更新、门槛拟合或输出选择训练。
+
+报告每个阶段相对匹配对照和最终输出的改对、改错、净变化及物理包配对区间。任一阶段能判对的包数作为事后上限。固定参照为 LoRa 实增益、WiSig R17，事后上限的预登记可行性检查为 clean 净损失至多 2 包，低城区两个固定半区的净增加分别至少为 LoRa 各 1 包、WiSig 各 2 包。该上限衡量冻结结构留下的空间。实际模型的收益仍需固定推理规则并在相应目标矩阵验证。数据或权重身份、盲顺序、对照、双侧冻结状态不符和执行失败按技术停止规则处理。 [原开发测试登记](SHARED_DURA_REALGAIN_RESEARCH_20261128.md)

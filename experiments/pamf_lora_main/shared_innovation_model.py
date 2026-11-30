@@ -51,13 +51,16 @@ class SharedInnovationDura(ScratchRelaxedDuraRealGain):
         super().__init__()
         self.gain = RealInnovation()
 
-    def forward(self, received):
+    def forward(self, received, *, return_trajectory=False):
+        """Optionally return the ordered native-scale waveforms of this forward pass."""
         if received.ndim != 2 or received.shape[-1] not in (256, 8192) or not received.is_complex():
             raise ValueError('Expected a complex 256- or 8192-sample packet')
         scale = received.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
         observed = received/scale
         incoming = pair(observed)
         coarse = self.coarse(incoming)
+        if return_trajectory:
+            trajectory = {'raw': received, 'coarse': scale*complex_iq(coarse)}
         action, variance = self.estimator(incoming, coarse)
         current = coarse
         n = received.shape[-1]
@@ -68,6 +71,8 @@ class SharedInnovationDura(ScratchRelaxedDuraRealGain):
             proposal = coarse + SCALE*prior(torch.cat((incoming, coarse, current, innovation, logvar), 1))
             current = pair(weighted_map(action, observed, complex_iq(proposal), variance[:, None].expand_as(observed.real),
                                         steps=2, initial=complex_iq(current)))
+            if return_trajectory:
+                trajectory[f'map{len(trajectory)-1}'] = scale*complex_iq(current)
         estimate = complex_iq(current)
         phase = action.main/action.main.abs().clamp_min(1e-6)
         update = self.gain(observed*phase.conj(), estimate*phase.conj())
@@ -77,4 +82,8 @@ class SharedInnovationDura(ScratchRelaxedDuraRealGain):
         residual = (observed-action(prior)).abs().square().mean(-1)/power
         correction = (mapped-prior).abs().square().mean(-1)/power
         features = torch.stack((residual, correction, variance/power), -1).clamp_min(0).log1p()
-        return scale*(prior + self.relax(features).sigmoid()*(mapped-prior))
+        output = scale*(prior + self.relax(features).sigmoid()*(mapped-prior))
+        if return_trajectory:
+            trajectory['final'] = output
+            return trajectory
+        return output
