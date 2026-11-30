@@ -74,7 +74,7 @@ def activate_wisig_archive(reference):
             package.__path__.insert(0, path)
 
 
-def wisig_models(project, frozen_sources):
+def wisig_reference(project, frozen_sources):
     from experiments.cric_dura_comparison.bootstrap import activate
     activate({'frozen_sources': frozen_sources})
     reference = project / 'releases' / '20261125-phase1-wisig-native-fir-source-m4-r01-release'
@@ -88,6 +88,11 @@ def wisig_models(project, frozen_sources):
     if (evidence['candidate'], evidence['epoch'], evidence['updates']) != ('unroll_unshared', 20, 4940):
         raise ValueError('Expected the source-selected original R17 final checkpoint')
     model.eval().requires_grad_(False)
+    return source, indices, model
+
+
+def wisig_models(project, frozen_sources):
+    source, indices, model = wisig_reference(project, frozen_sources)
 
     def base(y):
         p, _, action, _ = model.training_outputs(pair(y))
