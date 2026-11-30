@@ -27,8 +27,9 @@ def bounded_physical_output(received, physics):
 class UnifiedInputRestorer(nn.Module):
     """Real frequency gain and complex physical innovation around an input skip."""
 
-    def __init__(self):
+    def __init__(self, *, project_map_steps=False):
         super().__init__()
+        self.project_map_steps = project_map_steps
         self.estimator = PacketActionEstimator()
         self.prior = Core(incoming=7)
         self.spectral_gain = nn.Sequential(
@@ -61,6 +62,10 @@ class UnifiedInputRestorer(nn.Module):
             prior_update = self.prior(torch.cat((original, pair(physical), residual, local_var), dim=1))
             prior = observed + SCALE * complex_iq(prior_update)
             physical = weighted_map(action, observed, prior, variance, steps=2, initial=physical)
+            if self.project_map_steps:
+                map_edit = physical - observed
+                map_power = map_edit.abs().square().mean(-1, keepdim=True)
+                physical = observed + limit_physical_edit(map_edit, map_power, PHYSICAL_BOUND)
 
         original_fft = torch.fft.fft(observed, norm='ortho')
         physical_fft = torch.fft.fft(physical, norm='ortho')

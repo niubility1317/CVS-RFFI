@@ -22,9 +22,9 @@ from experiments.pamf_lora_main.unified_input_restorer import UnifiedInputRestor
 
 
 MODULE = 'experiments.pamf_lora_main.unified_input_restorer_screen'
-RUN = '20261130-phase1-unified-input-physical-identity-source-s2026113151-r01'
-BASELINE = '20261130-phase1-unified-input-restorer-source-s2026113151-r02'
-BASELINE_COMMIT = '6bd582ead51e281a3b91c40dec448091c6a5f2ab'
+RUN = '20261130-phase1-unified-input-projected-map-source-s2026113151-r01'
+BASELINE = '20261130-phase1-unified-input-physical-identity-source-s2026113151-r01'
+BASELINE_COMMIT = '149f0adb0c3fb72c406bf2af090870cfd732f2b5'
 SEED, STEPS, FIT_COUNT, SCREEN_COUNT = 2026113151, 400, 256, 128
 GPUS = {'lora': 3, 'wisig': 5}
 PHYSICAL_KL = (.5, .25)
@@ -41,10 +41,10 @@ def partition(ids):
     return chosen[:FIT_COUNT], chosen[FIT_COUNT:]
 
 
-def fresh_screen(ids, fit, previous_screen):
-    excluded = np.concatenate((prior_diagnostic_ids(ids), fit, previous_screen))
+def fresh_screen(ids, fit, previous_screen, *additional, seed=SEED + 4):
+    excluded = np.concatenate((prior_diagnostic_ids(ids), fit, previous_screen, *additional))
     unused = ids[~np.isin(ids, excluded)]
-    return np.random.default_rng(SEED + 4).choice(unused, SCREEN_COUNT, replace=False)
+    return np.random.default_rng(seed).choice(unused, SCREEN_COUNT, replace=False)
 
 
 def packet_arrays(source, ids, dataset):
@@ -78,6 +78,7 @@ def load_screen_reference(project, dataset, device):
     required = dict(status='SOURCE_FROZEN', dataset=dataset, code_commit=BASELINE_COMMIT, seed=SEED,
                     steps=STEPS, batch=training.BATCH[dataset], fit_source_u=FIT_COUNT,
                     architecture=UnifiedInputRestorer.__name__, soft_clean_teacher=True, F_trained=False,
+                    bounded_physical_teacher_weights=list(PHYSICAL_KL),
                     source_tx_reads=0, source_v_reads=0, target_reads=0)
     if any(proof.get(key) != expected for key, expected in required.items()):
         raise ValueError('Expected the matched frozen source-only reference')
@@ -104,7 +105,8 @@ def worker(runtime, dataset):
     source, ids = training.source.source_data(rt, dataset)
     ids = np.asarray(ids)
     fit_ids, previous_screen = partition(ids)
-    screen_ids = fresh_screen(ids, fit_ids, previous_screen)
+    physical_screen = fresh_screen(ids, fit_ids, previous_screen)
+    screen_ids = fresh_screen(ids, fit_ids, previous_screen, physical_screen, seed=SEED + 5)
     teacher = source_teacher(rt, dataset)
     train_packets = packet_arrays(source, fit_ids, dataset)
     clean, observed = fit_pool(train_packets, fit_ids, dataset)
@@ -113,7 +115,7 @@ def worker(runtime, dataset):
     with torch.no_grad():
         clean_logits = torch.cat([teacher(part) for part in clean.split(batch)])
     torch.manual_seed(SEED)
-    model = UnifiedInputRestorer().to(clean.device).train()
+    model = UnifiedInputRestorer(project_map_steps=True).to(clean.device).train()
     rng = np.random.default_rng(SEED + 2)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3.e-4, weight_decay=1.e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=3.e-5)
@@ -157,6 +159,7 @@ def worker(runtime, dataset):
                  code_commit=rt['code_commit'], seed=SEED, steps=STEPS, batch=batch,
                  fit_source_u=FIT_COUNT, disjoint_screen_source_u=SCREEN_COUNT,
                  bounded_physical_teacher_weights=list(PHYSICAL_KL),
+                 project_map_steps=True,
                  soft_clean_teacher=True, F_trained=False, source_tx_reads=0, source_v_reads=0, target_reads=0,
                  parameters=sum(p.numel() for p in model.parameters()), peak_cuda_bytes=torch.cuda.max_memory_allocated(),
                  setup_seconds=started - job_started, training_seconds=time.monotonic() - started)
@@ -183,6 +186,7 @@ def worker(runtime, dataset):
                   training_commit=rt['code_commit'], source_tx_reads=0, source_v_reads=0, target_reads=0,
                   observable='agreement with the same clean frozen default head',
                   reference_run_id=BASELINE, reference_commit=BASELINE_COMMIT, physical_diagnostic='bounded',
+                  project_map_steps=True,
                   passes=acceptance(views), screen_seconds=time.monotonic() - screen_started, views=views)
     training.write_atomic(root / 'screen.json', result)
     print('UNIFIED_INPUT_SOURCE_SCREENED', dataset, result['passes'], flush=True)

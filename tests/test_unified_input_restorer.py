@@ -1,5 +1,6 @@
 import pytest
 import torch
+from experiments.pamf_lora_main import unified_input_restorer as restorer
 
 from experiments.pamf_lora_main.unified_input_restorer import (
     GAIN_BOUND, PHYSICAL_BOUND, UnifiedInputRestorer, bounded_physical_output,
@@ -55,3 +56,23 @@ def test_physical_teacher_input_caps_the_edit_and_retains_its_direction():
     torch.testing.assert_close(alignment.imag, torch.zeros_like(alignment.imag), atol=2.e-6, rtol=0)
     reflected.real.mean().backward()
     assert torch.isfinite(physics.grad).all() and physics.grad.abs().amax() > 0
+
+
+def test_map_projection_limits_the_state_before_the_next_stage(monkeypatch):
+    observed_states = []
+
+    def overshoot(action, observed, prior, variance, *, steps, initial):
+        assert steps == 2
+        observed_states.append((initial - observed).abs().square().mean(-1).sqrt())
+        return observed + 4. * initial
+
+    monkeypatch.setattr(restorer, 'weighted_map', overshoot)
+    model = UnifiedInputRestorer(project_map_steps=True)
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    with torch.no_grad():
+        _, _, physical = model(raw, return_branches=True)
+    assert len(observed_states) == 2
+    torch.testing.assert_close(observed_states[0], torch.zeros_like(observed_states[0]))
+    torch.testing.assert_close(observed_states[1], torch.full_like(observed_states[1], PHYSICAL_BOUND))
+    rms = (physical - raw).abs().square().mean(-1).sqrt()
+    assert torch.all(rms <= (PHYSICAL_BOUND + 1.e-6) * raw.abs().square().mean(-1).sqrt())
