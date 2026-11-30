@@ -84,6 +84,16 @@ def output_report(output, result):
             lines.append(f'| {name} | {data["correct"][mode]} | {pair["repaired"]} | {pair["harmed"]} | '
                          f'{pair["net"]:+d} [{lo:+.2f}, {hi:+.2f}] |')
         lines.append('')
+    if 'final_screen' in result:
+        final_screen = result['final_screen']
+        lines += ['## 最终输出晋级检查', '',
+                  '| 匹配对照 | Clean 净值（包） | 低城区两半净值（包） | 通过 |',
+                  '|---|---:|---:|---|']
+        for control, check in final_screen['controls'].items():
+            first, second = check['low_urban_half_nets']
+            passed = '是' if check['pass'] else '否'
+            lines.append(f'| {control} | {check["clean_net"]:+d} | {first:+d}、{second:+d} | {passed} |')
+        lines.append('')
     lines += ['其他匹配对照、逐发射机和日期数据见 [scores.json](scores.json)。']
     with (output/'report.md').open('x', encoding='utf-8') as file:
         file.write('\n'.join(lines)+'\n')

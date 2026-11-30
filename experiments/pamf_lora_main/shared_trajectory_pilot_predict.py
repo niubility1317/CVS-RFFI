@@ -27,6 +27,7 @@ EXIT_MODES = ('coarse', 'map1', 'map2', 'map3', 'final')
 ROWS = {'lora': (panel.LORA_N, 10, 4), 'wisig': (panel.WISIG_N, 6, 32)}
 _VARIANT = r17.VARIANTS['innovation']
 CANDIDATE_RUNS = {'lora': _VARIANT['candidate'].RUN, 'wisig': _VARIANT['wisig']}
+CANDIDATE_SEED = _VARIANT['candidate'].SEED
 
 
 def modes_for(dataset):
@@ -40,7 +41,7 @@ def marker(dataset):
     return dict(status='PREDICTIONS_FROZEN', dataset=dataset, views=list(VIEWS),
                 modes=list(modes_for(dataset)), count=count, truth_read=False, target_fit=False,
                 receiver=panel.LORA_RX if dataset == 'lora' else panel.WISIG_RX,
-                controls_from=archived.RUN, candidate=CANDIDATE_RUNS[dataset], seed=_VARIANT['candidate'].SEED)
+                controls_from=archived.RUN, candidate=CANDIDATE_RUNS[dataset], seed=CANDIDATE_SEED)
 
 
 def validate_matrix(matrix, rows, count, classes):
@@ -107,6 +108,11 @@ def decide(batch, model, teacher, classes, *, require_final_parity=False):
     return np.asarray([value.argmax(1).cpu().tolist() for value in logits], dtype=np.int16)
 
 
+def load_candidate(project, dataset):
+    with r17.scope('innovation'):
+        return r17.load_candidate(project, dataset)
+
+
 def lora_panel(project):
     from experiments.pamf_lora_main import w24_joint_pamf as joint
 
@@ -153,8 +159,7 @@ def worker(runtime, dataset):
     numerical_policy()
     source, ids = source_run.source_data(rt, dataset)
     teacher = source_teacher(rt, dataset)
-    with r17.scope('innovation'):
-        model = r17.load_candidate(project, dataset)
+    model = load_candidate(project, dataset)
     count, classes, batch_size = ROWS[dataset]
     smoke = decide(source[np.asarray(ids[:2])], model, teacher, classes, require_final_parity=True)
     validate_matrix(smoke, 1+len(EXIT_MODES), 2, classes)
