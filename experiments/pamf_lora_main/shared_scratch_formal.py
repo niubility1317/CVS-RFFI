@@ -1,7 +1,6 @@
 """Freeze scratch-candidate predictions and combine exact same-packet controls."""
 
 import argparse
-from itertools import islice
 from pathlib import Path, PurePosixPath
 import os
 import subprocess
@@ -16,14 +15,13 @@ from experiments.cric_dura_comparison.evaluation import handle
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, as_complex
 from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main import shared_jointfailure_formal as formal
-from experiments.pamf_lora_main.shared_jointfailure_formal_retry import threaded_view_stream, threaded_views
+from experiments.pamf_lora_main.shared_jointfailure_formal_retry import threaded_views
 from experiments.pamf_lora_main.shared_practical_urban_run import complex_packet, source_teacher
 from experiments.pamf_lora_main import shared_scratch_train as source_run
 from experiments.pamf_lora_main.shared_scratch_model import ScratchDuraRealGain
 
 RUN = '20261129-phase1-shared-scratch-formal-s2026112963-r01'
 BASELINE = '20261129-phase1-shared-jointfailure-formal-s2026112957-r03'
-LORA_BATCH = 4
 
 
 def combine_controls(control, candidate, count, classes):
@@ -48,16 +46,6 @@ def load_candidate(project, dataset):
     model = ScratchDuraRealGain().to(DEVICE).eval().requires_grad_(False)
     model.load_state_dict(checkpoint['model'], strict=True)
     return model
-
-
-def predict_lora_view(raw, *, view, receiver, channel, workers, decide):
-    starts = range(0, len(raw), LORA_BATCH)
-    if view == 'clean':
-        return np.concatenate([decide(raw[start:start + LORA_BATCH]) for start in starts])
-
-    with threaded_view_stream(channel, view, receiver, raw, workers) as observations:
-        batches = (np.stack(list(islice(observations, LORA_BATCH))) for _ in starts)
-        return np.concatenate([decide(batch) for batch in batches])
 
 
 @torch.no_grad()
@@ -90,10 +78,6 @@ def worker(runtime, dataset):
         threaded = threaded_views(joint.channel_job, 'practical_low_urban', 'b200_1', sample, rt['cpu_workers'])
         if not np.array_equal(serial, threaded):
             raise ValueError('Threaded source channel differs from the registered serial channel')
-        streamed = predict_lora_view(sample, view='practical_low_urban', receiver='b200_1',
-                                    channel=joint.channel_job, workers=rt['cpu_workers'], decide=decide)
-        if not np.array_equal(decide(serial), streamed):
-            raise ValueError('Streaming source prediction differs from the registered batch path')
         target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
         joint.target_contract(target)
         for receiver in TARGET:
@@ -101,8 +85,8 @@ def worker(runtime, dataset):
             folder.mkdir()
             raw = joint.native(target, receiver, formal.LORA_N)
             for view in formal.VIEWS:
-                values = predict_lora_view(raw, view=view, receiver=receiver, channel=joint.channel_job,
-                                           workers=rt['cpu_workers'], decide=decide)
+                obs = raw if view == 'clean' else threaded_views(joint.channel_job, view, receiver, raw, rt['cpu_workers'])
+                values = np.concatenate([decide(obs[i:i+4]) for i in range(0, formal.LORA_N, 4)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, receiver, view, len(values), flush=True)
     else:

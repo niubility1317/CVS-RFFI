@@ -1,7 +1,6 @@
 """Resume failed LoRa formal prediction without disturbing live WiSig worker."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from functools import partial
 import os
 from pathlib import Path, PurePosixPath
@@ -24,16 +23,9 @@ PREVIOUS = core.RUN
 WISIG_PID = 1005129
 
 
-@contextmanager
-def threaded_view_stream(channel, view, receiver, raw, workers):
-    """Yield observations in physical packet order while the workers continue rendering."""
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        yield pool.map(partial(channel, view, receiver), enumerate(raw))
-
-
 def threaded_views(channel, view, receiver, raw, workers):
-    with threaded_view_stream(channel, view, receiver, raw, workers) as observations:
-        return np.stack(list(observations))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return np.stack(list(pool.map(partial(channel, view, receiver), enumerate(raw))))
 
 
 def validate_reusable_clean(path, log):
