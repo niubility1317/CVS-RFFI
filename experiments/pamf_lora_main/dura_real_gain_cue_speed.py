@@ -1,0 +1,192 @@
+"""Measure packed training and faster prediction on the same legal source IQ."""
+
+import argparse
+import os
+from pathlib import Path, PurePosixPath
+import subprocess
+import sys
+from time import perf_counter
+
+import numpy as np
+import torch
+
+from experiments.cric_dura_comparison.bootstrap import numerical_policy
+from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main import dura_real_gain_cue_fit as cue
+from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, as_complex
+from experiments.pamf_lora_main.dura_real_gain_cue import PhaseResolvedRealGain
+
+
+RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r01'
+GPU = {'lora':7,'wisig':1}
+INFERENCE_ROWS = 256
+REPEATS = 8
+
+
+def compare(action):
+    elapsed,peak = {'old':[],'new':[]}, {'old':0,'new':0}
+    for trial in range(REPEATS+2):
+        for name in (('old','new') if trial%2==0 else ('new','old')):
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+            start = perf_counter()
+            action(name=='new')
+            torch.cuda.synchronize()
+            if trial>=2:
+                elapsed[name].append(1000.*(perf_counter()-start))
+                peak[name] = max(peak[name],torch.cuda.max_memory_allocated())
+    mid = {k:float(np.median(v)) for k,v in elapsed.items()}
+    return dict(median_ms=mid,p95_ms={k:float(np.quantile(v,.95)) for k,v in elapsed.items()},
+                peak_allocated_bytes=peak,speedup=mid['old']/mid['new'])
+
+
+def training(rt, dataset, checkpoint):
+    rng = np.random.default_rng(cue.SEEDS[dataset]+13)
+    bind = cue.lora_fit_paths if dataset=='lora' else cue.wisig_fit_paths
+    physical,anchor,_,batch,aperture,reader,_,_,_ = bind(dict(rt,dataset=dataset),rng,smoke=True)
+    physical.load_state_dict(checkpoint['physical'],strict=True)
+    gain = PhaseResolvedRealGain().to(DEVICE)
+    gain.load_state_dict(checkpoint['gain'],strict=True)
+    clean,observed = batch(6)
+
+    def update(packed):
+        physical.zero_grad(set_to_none=True)
+        gain.zero_grad(set_to_none=True)
+        loss = cue.source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,packed=packed)
+        loss.backward()
+        return loss.detach()
+
+    a = update(False)
+    parameters = [p for p in (*physical.parameters(),*gain.parameters()) if p.requires_grad]
+    old = [(p,p.grad.detach().clone()) for p in parameters if p.grad is not None]
+    b = update(True)
+    torch.testing.assert_close(a,b,rtol=2e-3,atol=1e-6)
+    if any(p.grad is None for p,_ in old) or sum(p.grad is not None for p in parameters)!=len(old):
+        raise ValueError('Packed training changed the gradient support')
+    difference = sum((p.grad.detach()-g).square().sum() for p,g in old)
+    magnitude = sum(g.square().sum() for _,g in old)
+    relative = float((difference / magnitude.clamp_min(1e-20)).sqrt())
+    if relative>2e-3 or (reader is not None and any(p.grad is not None for p in reader.parameters())):
+        raise ValueError(f'Packed training gradient parity failed with relative error {relative}')
+    del old
+    return dict(**compare(update),relative_gradient_l2=relative,loss=[float(a),float(b)],pairs=len(clean))
+
+
+@torch.no_grad()
+def prediction(rt,dataset,checkpoint):
+    project = Path(rt['project'])
+    if dataset=='lora':
+        from experiments.pamf_lora_main.dura_real_gain_paired_lora import lora_classifier
+        from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
+
+        joint,_,old,contract,f,tracker,prior,physical = boot(rt)
+        source = joint.source_role(Path(old['source_root']),contract,'U_s')[0]
+        allowed = np.arange(len(source))
+        anchor=prior.model
+        classify = (lora_classifier(joint,f),lora_classifier(joint,f,tracker))
+        old_batch=8
+    else:
+        from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
+
+        source,allowed,anchor,physical,reader = wisig_paths(rt,load_reader=True,uncompressed_anchor=True)
+        classify = (reader,reader)
+        old_batch=64
+    physical.load_state_dict(checkpoint['physical'],strict=True)
+    physical.eval().requires_grad_(False)
+    model=PhaseResolvedRealGain().to(DEVICE).eval().requires_grad_(False)
+    model.load_state_dict(checkpoint['gain'],strict=True)
+    rng=np.random.default_rng(cue.SEEDS[dataset]+17)
+    records=as_complex(source[rng.choice(allowed,INFERENCE_ROWS,replace=False)])
+    generator=torch.Generator(device=DEVICE).manual_seed(cue.SEEDS[dataset]+19)
+    noise=torch.randn(records[1::2].shape,device=DEVICE,dtype=records.dtype,generator=generator)
+    records[1::2] += .25*records[1::2].abs().square().mean(-1,keepdim=True).sqrt()*noise
+
+    def run(faster):
+        batch=cue.PREDICT_BATCH[dataset] if faster else old_batch
+        reader=classify[int(faster)]
+        return np.concatenate([reader(model(anchor(iq),iq,physical(iq))[0]) for iq in records.split(batch)])
+
+    if not np.array_equal(run(False),run(True)):
+        raise ValueError('Packed inference must preserve all source no-query classifications')
+    return dict(**compare(run),identical_predictions=INFERENCE_ROWS,
+                old_batch=old_batch,new_batch=cue.PREDICT_BATCH[dataset])
+
+
+def benchmark(rt,dataset):
+    numerical_policy()
+    project,root=Path(rt['project']),Path(rt['run_root'])
+    checkpoint=torch.load(project/'runs'/cue.RUNS[dataset]/'model.pt',weights_only=True,map_location=DEVICE)
+    proof=checkpoint['proof']
+    if (proof['status'],proof['dataset'],proof['steps'],proof['target_reads'])!=('SOURCE_FROZEN',dataset,cue.STEPS,0):
+        raise ValueError('Expected actual frozen source cue checkpoint')
+    train=training(rt,dataset,checkpoint)
+    print('TRAINING_SPEED',dataset,train,flush=True)
+    test=prediction(rt,dataset,checkpoint)
+    print('PREDICTION_SPEED',dataset,test,flush=True)
+    write(root/(dataset+'.json'),dict(dataset=dataset,gpu=GPU[dataset],source_only=True,target_reads=0,
+          weights=cue.RUNS[dataset],trials=REPEATS,training=train,prediction=test))
+
+
+def dispatch(runtime):
+    rt=read(runtime)
+    if rt['run_id']!=RUN:
+        raise ValueError('Unexpected performance benchmark run')
+    root=Path(rt['run_root'])
+    root.mkdir(exist_ok=False)
+    try:
+        free=dict(x.replace(' ','').split(',') for x in subprocess.check_output(
+            ['nvidia-smi','--query-gpu=index,memory.free','--format=csv,noheader,nounits'],text=True).splitlines())
+        if any(int(free[str(gpu)])<8192 for gpu in GPU.values()):
+            raise RuntimeError('Insufficient memory for registered speed benchmark')
+        workers={}
+        for name,gpu in GPU.items():
+            env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
+            with (root/(name+'.log')).open('x',encoding='utf8') as log:
+                workers[name]=subprocess.Popen([sys.executable,'-u','-m',__spec__.name,'bench',str(runtime),name],
+                    env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+        write(root/'state.json',dict(status='BENCH',pids={d:w.pid for d,w in workers.items()},gpus=GPU))
+        codes={k:w.wait() for k,w in workers.items()}
+        if any(codes.values()):
+            raise RuntimeError(f'Source performance worker failed: {codes}')
+        write(root/'state.json',dict(status='BENCHMARKED'),exclusive=False)
+    except Exception as error:
+        write(root/'state.json',dict(status='FAILED',error=str(error)),exclusive=False)
+        raise
+
+
+def publish(repo,output,context,ssh_config):
+    from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
+    from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
+    from experiments.pamf_lora_main.publish import release,release_commit
+
+    data=read(context)
+    rt={k:data[k] for k in ('project','python','frozen_sources')}
+    p=PurePosixPath(rt['project'])
+    runs,releases=p/'runs',p/'releases'
+    external=source_paths(p)[1:]+[runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
+                                 releases/f'{TRAIN_RUN}-release',*(runs/r/'model.pt' for r in cue.RUNS.values())]
+    rt.update(run_id=RUN,runner=__spec__.name,code_commit=release_commit(repo),
+        release_root=str(releases/f'{RUN}-release'),run_root=str(runs/RUN),
+        external_releases=list(map(str,external)))
+    release(repo,output,rt,ssh_config,archive_extras=('tools/r17_activation_factorization.py',))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest='action',required=True)
+    sub.add_parser('dispatch').add_argument('runtime',type=Path)
+    bench=sub.add_parser('bench')
+    bench.add_argument('runtime',type=Path)
+    bench.add_argument('dataset',choices=tuple(GPU))
+    pub=sub.add_parser('publish')
+    for k in ('repo','output','context','ssh-config'):
+        pub.add_argument('--'+k,type=Path,required=True)
+    args=parser.parse_args()
+    if args.action=='publish':
+        fields=vars(args).copy()
+        del fields['action']
+        publish(**fields)
+    elif args.action=='dispatch':
+        dispatch(args.runtime)
+    else:
+        benchmark(read(args.runtime),args.dataset)

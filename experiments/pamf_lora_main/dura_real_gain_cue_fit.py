@@ -26,6 +26,7 @@ SEEDS = {'lora':2026115313,'wisig':2026115321}
 STEPS = 1200
 LORA_PER_RX, WISIG_PER_GROUP = 400, 160
 WISIG_EXPOSURES = (*paired.CHANNEL_PRIOR_PANELS, paired.CHANNEL_RUNS['wisig'])
+PREDICT_BATCH = {'lora':16, 'wisig':256}
 
 
 def select_panel(rt):
@@ -97,11 +98,12 @@ def wisig_fit_paths(rt, rng, *, smoke):
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(clean),len(pools)
 
 
-def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_prop, clean_anchor, aperture, reader):
+def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_prop, clean_anchor, aperture, reader,
+                  *, pack_aperture=True):
     waves = (clean,recovered,proposal,observed_anchor,clean_out,clean_prop,clean_anchor)
     feature_loss = clean.real.new_zeros(())
     if aperture is not None:
-        inputs = tuple(aperture(w) for w in waves)
+        inputs = aperture(torch.cat(waves)).chunk(len(waves)) if pack_aperture else tuple(aperture(w) for w in waves)
         with torch.no_grad():
             clean_feature = reader(inputs[0])[1]
         restored_feature = reader(inputs[1])[1]
@@ -114,6 +116,25 @@ def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_
     physical_risk = (local_nonlinear_features(proposal)-true_cue).square().mean()
     structure = local_shape_objective(clean,recovered,proposal,clean_out,clean_prop,clean_anchor)
     return .5*structure + fused_risk.mean() + .5*(fused_risk-anchor_risk).relu().mean() + .5*physical_risk + 2.*feature_loss
+
+
+def source_loss(gain, physical, anchor, clean, observed, aperture, reader, *, dataset, packed=True, verify=False):
+    both = torch.cat((observed,clean)) if packed or dataset=='lora' else None
+    with torch.no_grad():
+        if packed:
+            base,clean_base = anchor(both).chunk(2)
+        else:
+            base,clean_base = anchor(observed),anchor(clean)
+    if both is None:
+        proposal,clean_prop = physical(observed),physical(clean)
+    else:
+        proposal,clean_prop = physical(both).chunk(2)
+    recovered,_ = gain(base,observed,proposal)
+    clean_out,_ = gain(clean_base,clean,clean_prop)
+    if verify:
+        torch.testing.assert_close(recovered,base,rtol=0,atol=0)
+    return cue_objective(clean,recovered,proposal,base,clean_out,clean_prop,clean_base,aperture,reader,
+                         pack_aperture=packed)
 
 
 def fit(rt, *, smoke=False):
@@ -136,20 +157,11 @@ def fit(rt, *, smoke=False):
     gain_step = 1 if dataset=='lora' else 2
     for step in range(1,(gain_step if smoke else STEPS)+1):
         clean,observed = batch(step)
-        with torch.no_grad():
-            base,clean_base = anchor(observed),anchor(clean)
-            if smoke and step==1 and dataset=='lora':
+        if smoke and step==1 and dataset=='lora':
+            with torch.no_grad():
                 raw = np.asarray(observed.cpu().view(torch.float32).tolist(),dtype=np.float32).view(np.complex64)
                 torch.testing.assert_close(aperture(observed),joint.received_aperture(raw,DEVICE),rtol=1e-5,atol=2e-6)
-        if dataset=='lora':
-            proposal, clean_prop = physical(torch.cat((observed,clean))).chunk(2)
-        else:
-            proposal, clean_prop = physical(observed),physical(clean)
-        recovered,_ = gain(base,observed,proposal)
-        clean_out,_ = gain(clean_base,clean,clean_prop)
-        if step==1:
-            torch.testing.assert_close(recovered,base,rtol=0,atol=0)
-        loss = cue_objective(clean,recovered,proposal,base,clean_out,clean_prop,clean_base,aperture,reader)
+        loss = source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,verify=step==1)
         optimizer.zero_grad(set_to_none=True)
         if not bool(loss.isfinite()):
             raise FloatingPointError('Nonfinite source cue objective')
@@ -176,6 +188,7 @@ def fit(rt, *, smoke=False):
         practical_reads=0 if dataset=='lora' else None,physical_exact_action_reads=0,
         guidance='frozen_E104_source_features' if reader is not None else 'none',
         LoRa_generic_pairs=dataset=='lora',packet_rms_limit=PACKET_LIMIT,gain_param_count=params,
+        packed_train_forward=True,
         physical_param_count=sum(p.numel() for p in physical.parameters()),
         training_param_count=sum(p.numel() for p in (*coarse_params,*remain))+params,
         preparation_seconds=preparation,seconds=monotonic()-start,peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -198,7 +211,9 @@ def predict(rt):
     if checkpoint['proof']!=proof or any(proof.get(k)!=v for k,v in expected.items()):
         raise ValueError('Expected the fixed allowable cue model and source proof')
     if dataset=='lora':
-        joint,source,allowed,anchor,physical,reader = paired.models(rt,load_reader=True)
+        from experiments.pamf_lora_main.dura_real_gain_paired_lora import lora_paths
+
+        joint,_,source,allowed,anchor,physical,reader = lora_paths(rt,load_reader=True,tensor_frontend=True)
     else:
         from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
 
@@ -215,7 +230,7 @@ def predict(rt):
         return gain(base,received,proposal)
 
     paths = (joint,source,allowed,reader,recover) if dataset=='lora' else (source,allowed,reader,recover)
-    output = screen.predict_views(rt,read(root/'panel.json'),transform=transform,paths=paths)
+    output = screen.predict_views(rt,read(root/'panel.json'),transform=transform,paths=paths,batch_size=PREDICT_BATCH[dataset])
     screen.write_predictions(root,dataset,RX[dataset],COUNTS[dataset],output)
 
 

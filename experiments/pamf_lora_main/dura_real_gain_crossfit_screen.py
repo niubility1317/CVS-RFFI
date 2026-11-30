@@ -130,7 +130,7 @@ def wisig_observations(rt, panel):
 
 
 @torch.no_grad()
-def predict_views(rt, panel, *, transform=crossfit, paths=None):
+def predict_views(rt, panel, *, transform=crossfit, paths=None, batch_size=None):
     numerical_policy()
     dataset = rt['dataset']
     output = {}
@@ -141,7 +141,7 @@ def predict_views(rt, panel, *, transform=crossfit, paths=None):
             raise ValueError('LoRa source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS lora', flush=True)
         for view, signals in lora_observations(rt, panel, joint):
-            store_view(output, view, signals, classify, 8)
+            store_view(output, view, signals, classify, 8 if batch_size is None else batch_size)
     else:
         from experiments.pamf_lora_main.dura_real_gain_crossfit_wisig import wisig_paths
 
@@ -151,7 +151,7 @@ def predict_views(rt, panel, *, transform=crossfit, paths=None):
             raise ValueError('WiSig source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS wisig', flush=True)
         for view, signals in wisig_observations(rt, panel):
-            store_view(output, view, signals, classify, 64)
+            store_view(output, view, signals, classify, 64 if batch_size is None else batch_size)
     return output
 
 

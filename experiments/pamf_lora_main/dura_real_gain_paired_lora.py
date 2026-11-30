@@ -40,7 +40,21 @@ def aperture_transform(rt, joint):
     return project
 
 
-def lora_paths(rt, *, load_reader=False):
+def lora_classifier(joint, reader, tracker=None):
+    @torch.no_grad()
+    def classify(wave):
+        if tracker is None:
+            iq = np.asarray(wave.resolve_conj().contiguous().view(torch.float32).tolist(),
+                            dtype=np.float32).view(np.complex64)
+            aperture = joint.received_aperture(iq, DEVICE)
+        else:
+            aperture, _ = joint.normalize_aperture(tracker.aperture(wave))
+        return np.asarray(joint.classify_aperture(reader, aperture), dtype=np.int16)
+
+    return classify
+
+
+def lora_paths(rt, *, load_reader=False, tensor_frontend=False):
     """Load the registered source-U, frozen real-gain anchor, and native R17.
 
     The physical module takes complete complex 8192-point packets and keeps
@@ -50,7 +64,7 @@ def lora_paths(rt, *, load_reader=False):
     """
     from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
 
-    joint, native, old, contract, reader, _, prior, physical = boot(rt, load_reader=load_reader)
+    joint, native, old, contract, reader, tracker, prior, physical = boot(rt, load_reader=load_reader)
     source = joint.source_role(Path(old['source_root']), contract, 'U_s')[0]
     prior.model.eval().requires_grad_(False)
     physical.eval().requires_grad_(False)
@@ -61,13 +75,5 @@ def lora_paths(rt, *, load_reader=False):
     def anchor(received):
         return prior.model(received)
 
-    classifier = None
-    if load_reader:
-        @torch.no_grad()
-        def classifier(wave):
-            iq = np.asarray(wave.resolve_conj().contiguous().view(torch.float32).tolist(),
-                            dtype=np.float32).view(np.complex64)
-            aperture = joint.received_aperture(iq, DEVICE)
-            return np.asarray(joint.classify_aperture(reader, aperture), dtype=np.int16)
-
+    classifier = lora_classifier(joint,reader,tracker if tensor_frontend else None) if load_reader else None
     return joint, native, source, np.arange(len(source)), anchor, physical, classifier
