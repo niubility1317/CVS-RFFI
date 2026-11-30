@@ -17,3 +17,30 @@ LoRa 使用原生实增益锚点与同合同 R02、R07、R17。WiSig 使用目�
 LoRa 使用原盲顺序的下一台有完整对照接收机 `rtl_4`，固定 1000–1599。WiSig 使用有匹配覆盖的 `8-8`，用种子 2026120145 在 cross_rx 的合格物理 ID 中盲抽 7,200 条，排除测速、既有开发和本线程已登记的九个盲池。预测同时冻结 clean 和 `practical_low_urban`。独立 CPU 评分 LoRa 固定 600 包，WiSig 固定取该接收机前 600 包。实际最终恢复输出为候选，首轮增量单列诊断。复用匹配直通、R17、实增益和 LoRa R69 适配／WiSig DURA v1。每侧在低城区两个固定半区对每项匹配对照分别净增至少 3 包，clean 至多净少 3 包，两侧通过后进入完整七景。历史 Full/Main 已曝光，本轮为开发筛查。
 
 `20261201-phase1-shared-crossfit-action-s2026120143-r01`。N607 GPU 5／3 预检各有至少 8,192 MiB 空闲，分别执行 LoRa／WiSig，每卡一个本运行 worker。FP32、TF32 关闭。真实源 IQ 验证原长度、锚点、作用和伴随，随后固定末步及两份预测。两侧预测固定后再独立接真值。来源或契约异常、输出碰撞、数值无效、匹配对照漂移或无法闭合预测时停止受影响运行并保留已有产物。完整命令、工作目录、运行根、code commit、资源及产物见实验登记。
+
+## 独立同包结果
+
+两侧原生长度、真实源权重及锚点初始输出检查通过。各完成 300 步，冻结 LoRa 600 条和 WiSig 7,200 条记录的 clean、低城区预测。独立评分按登记接收机各取 600 包。下表为正确包数。
+
+| 数据集与场景 | 直通 | R17 | 实增益 | DURA v1 或 LoRa R69 适配 | 首轮增量 | 最终候选 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LoRa rtl_4 clean | 527 | 523 | 538 | 527 | 539 | 539 |
+| LoRa rtl_4 低城区 | 287 | 165 | 372 | 289 | 371 | 370 |
+| WiSig 8-8 clean | 549 | 547 | 542 | 551 | 547 | 547 |
+| WiSig 8-8 低城区 | 333 | 443 | 267 | 470 | 442 | 443 |
+
+| 数据集与场景 | 最强匹配对照 | 改对 | 改错 | 净变化 | 两半净变化 | 95% 配对区间（包） |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| LoRa clean | 实增益 | 1 | 0 | +1 | +1、0 | [0，3] |
+| LoRa 低城区 | 实增益 | 2 | 4 | −2 | −3、+1 | [−7，3] |
+| WiSig clean | DURA v1 | 2 | 6 | −4 | −3、−1 | [−10，1] |
+| WiSig 低城区 | DURA v1 | 43 | 70 | −27 | −15、−12 | [−48，−6] |
+
+两数据集均未达到晋级条件，完整七景保留待有收益的候选。WiSig 的 7,200 个盲预测中，相对原 R17，首轮增量和末轮分别只改变 11 和 12 个低城区类别决定。Clean 类别逐包一致。在登记的 600 包上，首轮少 1 个正确包，末轮追回该包，和原 R17 的逐包正误一致。WiSig 相对 DURA v1 的低城区差距主要集中在 TX 14-7，108 包中净少 26 个正确包。LoRa 低城区最终候选相对原生实增益改变 7 个类别决定，判定翻转累计为改对 2 包、改错 4 包。历史部件交换提供了另一份已曝光面板上的对照线索。WiSig 只换首先验能在低城区净增 12 包并保持 clean，LoRa 混入原 DURA 波形已经显示净损失。 [WiSig 部件交换报告](E:/type10-7/automation_reports/CV-SincNet/20261130-phase1-wisig-r07-swap-diagnosis-s2026115629-r01/report.md) · [LoRa 部件交换报告](E:/type10-7/automation_reports/CV-SincNet/20261130-phase1-lora-r07-swap-diagnosis-s2026115617-r01/report.md)
+
+| 数据集 | 新增参数 | 训练秒数 | 训练峰值 CUDA 分配（字节） | 接受源伪标签 | 教师前向样本次 | RTX 3090 B1 中位／P95（ms） |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| LoRa | 1,641 | 106.73 | 2,354,008,064 | 1,425 / 1,536 | 4,276 | 201.06 / 205.47 |
+| WiSig | 1,641 | 100.32 | 291,271,168 | 3,951 / 4,096 | 12,996 | 211.63 / 273.78 |
+
+B1 含恢复及实际默认头。每侧合法源 U 两包，预热 8 次、同步测量 20 次。保留全部预测、权重和逐组独立评分。 [LoRa 同包评分](E:/type10-7/local_artifacts/20261201-phase1-shared-crossfit-action-s2026120143-r01/score/lora/scores.json) · [WiSig 同包评分](E:/type10-7/local_artifacts/20261201-phase1-shared-crossfit-action-s2026120143-r01/score/wisig/scores.json) · [预测冻结](E:/type10-7/local_artifacts/20261201-phase1-shared-crossfit-action-s2026120143-r01/frozen/state.json) · [LoRa 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-crossfit-action-s2026120143-r01/source/lora/gain.pt) · [WiSig 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-crossfit-action-s2026120143-r01/source/wisig/gain.pt)
