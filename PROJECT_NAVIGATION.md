@@ -42,3 +42,5 @@
 2026-11-30 历史模型与输出去重及旧路径恢复映射见[后续清理记录](docs/project_governance/20261130_cleanup_continued/REPORT.md)。
 
 2026-11-30 旧实验数据与权重深度清理见[深度清理记录](docs/project_governance/20261130_cleanup_deep/REPORT.md)。
+
+2026-11-30 旧探索发布包无损压缩与重复权重清理见[本轮清理记录](docs/project_governance/20261130_cleanup_deep_r02/REPORT.md)。

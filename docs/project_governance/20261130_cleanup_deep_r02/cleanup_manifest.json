@@ -1,0 +1,26 @@
+{
+  "schema": "project-file-cleanup-v1",
+  "date": "2026-11-30",
+  "root": "E:/type10-7",
+  "scope": "completed historical exploration release archives and byte-identical staged artifacts",
+  "original_files_removed": 72,
+  "archives_compressed": 51,
+  "archive_original_bytes": 52990310400,
+  "archive_retained_compressed_bytes": 7477328816,
+  "duplicate_files_removed": 21,
+  "duplicate_removed_bytes": 236844951,
+  "duplicate_kinds": {
+    "duplicate_baseline_snapshot_weight": 5,
+    "duplicate_a1_revision_weight": 11,
+    "duplicate_evidence_prediction": 1,
+    "duplicate_staging_score_input": 2,
+    "duplicate_supplement_score_input": 1,
+    "duplicate_extracted_source_archive": 1
+  },
+  "net_saved_bytes": 45749826535,
+  "independent_verification": "all 51 retained compressed archives decompressed and matched original SHA-256; all 21 retained duplicate files matched original SHA-256; original paths absent",
+  "restore_map": "restore_map.csv",
+  "archive_codec": "Zstandard",
+  "free_bytes_after": 375902879744,
+  "preserved": "current fixed model and weights, selected formal/reference archives, uncertain or active-owner material, old recovery anchors, unique research data and evidence"
+}
