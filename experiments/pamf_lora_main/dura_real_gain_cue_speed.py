@@ -19,7 +19,9 @@ from experiments.pamf_lora_main.dura_real_gain_cue import PhaseResolvedRealGain
 
 
 RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r02'
+REUSE_RUN = '20261130-phase1-lora-cg-reuse-speed-s2026115345-r01'
 GPU = {'lora':7,'wisig':1}
+REUSE_GPU = 6
 INFERENCE_ROWS = 256
 REPEATS = 8
 
@@ -41,7 +43,7 @@ def compare(action):
                 peak_allocated_bytes=peak,speedup=mid['old']/mid['new'])
 
 
-def training(rt, dataset, checkpoint):
+def training(rt, dataset, checkpoint, *, reuse=False):
     rng = np.random.default_rng(cue.SEEDS[dataset]+13)
     bind = cue.lora_fit_paths if dataset=='lora' else cue.wisig_fit_paths
     physical,anchor,_,batch,aperture,reader,_,_,_ = bind(dict(rt,dataset=dataset),rng,smoke=True)
@@ -53,7 +55,8 @@ def training(rt, dataset, checkpoint):
     def update(packed):
         physical.zero_grad(set_to_none=True)
         gain.zero_grad(set_to_none=True)
-        loss = cue.source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,packed=packed)
+        loss = cue.source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,packed=packed,
+                               reuse_solver=reuse and packed)
         loss.backward()
         return loss.detach()
 
@@ -74,7 +77,7 @@ def training(rt, dataset, checkpoint):
 
 
 @torch.no_grad()
-def prediction(rt,dataset,checkpoint):
+def prediction(rt,dataset,checkpoint, *, reuse=False):
     if dataset=='lora':
         from experiments.pamf_lora_main.dura_real_gain_paired_lora import lora_classifier
         from experiments.pamf_lora_main.dura_real_gain_r17_fit import boot
@@ -110,13 +113,17 @@ def prediction(rt,dataset,checkpoint):
     def recover(iq):
         return anchor(iq),physical(iq),None
 
+    def recover_reused(iq):
+        return anchor(iq),cue.lora_reused_solve(physical,iq),None
+
     def gain(base,received,proposal,action,*,block):
         return model(base,received,proposal)
 
     def run(faster):
         batch=cue.PREDICT_BATCH[dataset] if faster else old_batch
         reader=classify[int(faster)]
-        parts = [screen.decisions(raw[i:i+batch],reader,recover,1024 if dataset=='lora' else 32,transform=gain)
+        restore = recover_reused if faster and reuse else recover
+        parts = [screen.decisions(raw[i:i+batch],reader,restore,1024 if dataset=='lora' else 32,transform=gain)
                  for i in range(0,len(raw),batch)]
         return tuple(np.concatenate(x) for x in zip(*parts,strict=True))
 
@@ -138,32 +145,35 @@ def benchmark(rt,dataset):
     proof=checkpoint['proof']
     if (proof['status'],proof['dataset'],proof['steps'],proof['target_reads'])!=('SOURCE_FROZEN',dataset,cue.STEPS,0):
         raise ValueError('Expected actual frozen source cue checkpoint')
-    train=training(rt,dataset,checkpoint)
+    reuse = rt['run_id']==REUSE_RUN
+    train=training(rt,dataset,checkpoint,reuse=reuse)
     print('TRAINING_SPEED',dataset,train,flush=True)
-    test=prediction(rt,dataset,checkpoint)
+    test=prediction(rt,dataset,checkpoint,reuse=reuse)
     print('PREDICTION_SPEED',dataset,test,flush=True)
-    write(root/(dataset+'.json'),dict(dataset=dataset,gpu=GPU[dataset],source_only=True,target_reads=0,
+    write(root/(dataset+'.json'),dict(dataset=dataset,gpu=REUSE_GPU if reuse else GPU[dataset],source_only=True,target_reads=0,
+          reused_cg_innovation=reuse,
           weights=cue.RUNS[dataset],trials=REPEATS,training=train,prediction=test))
 
 
 def dispatch(runtime):
     rt=read(runtime)
-    if rt['run_id']!=RUN:
+    if rt['run_id'] not in (RUN,REUSE_RUN):
         raise ValueError('Unexpected performance benchmark run')
+    devices = {'lora':REUSE_GPU} if rt['run_id']==REUSE_RUN else GPU
     root=Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
         free=dict(x.replace(' ','').split(',') for x in subprocess.check_output(
             ['nvidia-smi','--query-gpu=index,memory.free','--format=csv,noheader,nounits'],text=True).splitlines())
-        if any(int(free[str(gpu)])<8192 for gpu in GPU.values()):
+        if any(int(free[str(gpu)])<8192 for gpu in devices.values()):
             raise RuntimeError('Insufficient memory for registered speed benchmark')
         workers={}
-        for name,gpu in GPU.items():
+        for name,gpu in devices.items():
             env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(gpu),OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1')
             with (root/(name+'.log')).open('x',encoding='utf8') as log:
                 workers[name]=subprocess.Popen([sys.executable,'-u','-m',__spec__.name,'bench',str(runtime),name],
                     env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
-        write(root/'state.json',dict(status='BENCH',pids={d:w.pid for d,w in workers.items()},gpus=GPU))
+        write(root/'state.json',dict(status='BENCH',pids={d:w.pid for d,w in workers.items()},gpus=devices))
         codes={k:w.wait() for k,w in workers.items()}
         if any(codes.values()):
             raise RuntimeError(f'Source performance worker failed: {codes}')
@@ -173,7 +183,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo,output,context,ssh_config):
+def publish(repo,output,context,ssh_config,reuse_solver=False):
     from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
     from experiments.pamf_lora_main.publish import release,release_commit
@@ -182,10 +192,13 @@ def publish(repo,output,context,ssh_config):
     rt={k:data[k] for k in ('project','python','frozen_sources')}
     p=PurePosixPath(rt['project'])
     runs,releases=p/'runs',p/'releases'
-    external=source_paths(p)[1:]+[runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
-                                 releases/f'{TRAIN_RUN}-release',*(runs/r/'model.pt' for r in cue.RUNS.values())]
-    rt.update(run_id=RUN,runner=__spec__.name,code_commit=release_commit(repo),
-        release_root=str(releases/f'{RUN}-release'),run_root=str(runs/RUN),
+    external=[runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
+              releases/f'{TRAIN_RUN}-release',runs/cue.RUNS['lora']/'model.pt']
+    if not reuse_solver:
+        external.extend([*source_paths(p)[1:],runs/cue.RUNS['wisig']/'model.pt'])
+    run = REUSE_RUN if reuse_solver else RUN
+    rt.update(run_id=run,runner=__spec__.name,code_commit=release_commit(repo),
+        release_root=str(releases/f'{run}-release'),run_root=str(runs/run),
         external_releases=list(map(str,external)))
     release(repo,output,rt,ssh_config,archive_extras=('tools/r17_activation_factorization.py',))
 
@@ -200,6 +213,7 @@ if __name__=='__main__':
     pub=sub.add_parser('publish')
     for k in ('repo','output','context','ssh-config'):
         pub.add_argument('--'+k,type=Path,required=True)
+    pub.add_argument('--reuse-solver',action='store_true')
     args=parser.parse_args()
     if args.action=='publish':
         fields=vars(args).copy()

@@ -118,7 +118,36 @@ def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_
     return .5*structure + fused_risk.mean() + .5*(fused_risk-anchor_risk).relu().mean() + .5*physical_risk + 2.*feature_loss
 
 
-def source_loss(gain, physical, anchor, clean, observed, aperture, reader, *, dataset, packed=True, verify=False):
+def lora_reused_solve(physical, raw):
+    """Reuse the R17 prior's unweighted innovation in its two CG updates."""
+    from experiments.pamf_action_restore.models import SCALE
+    from experiments.pamf_lora_main.w24_native_dura import capture_scale
+    from experiments.pamf_r65_inference.program import reused_map
+    from experiments.pamf_restoration.models import complex_iq, pair
+
+    scale = capture_scale(raw)
+    received = pair(raw/scale)
+    observed = complex_iq(received)
+    coarse,action,variance = physical.estimate(received)
+    if not bool(torch.isfinite(variance).all() & (variance>0).all()):
+        raise ValueError('Positive finite R17 variance required')
+    logvar = (variance.log().clamp(-16,4)/8)[:,None,None].expand(-1,1,raw.shape[-1])
+    current = coarse
+    for core in physical.priors:
+        initial = complex_iq(current)
+        raw_innovation = action.adjoint(observed-action(initial))
+        innovation = pair(raw_innovation)
+        innovation = innovation/(innovation.square().mean((1,2),keepdim=True)+1e-6).sqrt()
+        prior = coarse + SCALE * core(torch.cat((received,coarse,current,innovation,logvar),dim=1))
+        current = pair(reused_map(action,complex_iq(prior),initial,variance[:,None],raw_innovation))
+    wave = complex_iq(current)*scale
+    if not bool(torch.isfinite(wave).all()):
+        raise FloatingPointError('Nonfinite R17 reused solve')
+    return wave
+
+
+def source_loss(gain, physical, anchor, clean, observed, aperture, reader, *, dataset, packed=True, verify=False,
+                reuse_solver=False):
     both = torch.cat((observed,clean)) if packed or dataset=='lora' else None
     with torch.no_grad():
         if packed:
@@ -128,7 +157,8 @@ def source_loss(gain, physical, anchor, clean, observed, aperture, reader, *, da
     if both is None:
         proposal,clean_prop = physical(observed),physical(clean)
     else:
-        proposal,clean_prop = physical(both).chunk(2)
+        proposals = lora_reused_solve(physical,both) if reuse_solver and dataset=='lora' else physical(both)
+        proposal,clean_prop = proposals.chunk(2)
     recovered,_ = gain(base,observed,proposal)
     clean_out,_ = gain(clean_base,clean,clean_prop)
     if verify:
