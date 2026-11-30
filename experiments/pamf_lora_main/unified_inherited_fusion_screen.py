@@ -12,7 +12,6 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main import unified_packet_anchor_screen as prior
-from experiments.pamf_lora_main import w24_native_training as native
 from experiments.pamf_lora_main.dura_real_gain_fit import (
     LORA_ACTION, LORA_GAIN, WISIG_PACKET, WISIG_PARENT, load_wisig_packet, lora_prior, wisig_packet_prior,
     wisig_reference,
@@ -24,7 +23,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 
 MODULE = 'experiments.pamf_lora_main.unified_inherited_fusion_screen'
-RUN = '20261201-phase1-unified-inherited-fusion-source-s2026120171-r01'
+RUN = '20261201-phase1-unified-inherited-fusion-source-s2026120171-r02'
 SEED = 2026120171
 STEPS = (600, 160)
 GPUS, BATCH, joint, cache = prior.GPUS, prior.BATCH, prior.joint, prior.cache
@@ -36,6 +35,8 @@ def initialize(model, runtime, side, source, ids, sample):
     project = Path(runtime['project'])
     if side == 'lora':
         original_source, contract, local = lora_prior(project)
+        from experiments.pamf_lora_main import w24_native_training as native
+
         if len(original_source) != len(source) or contract['counts']['U_s'] != len(ids):
             raise ValueError('Expected the registered LoRa physical source for both paths')
         packet_state = {k: v for k, v in local.core.state_dict().items() if not k.startswith('innovation.')}
@@ -65,6 +66,7 @@ def initialize(model, runtime, side, source, ids, sample):
         observed, estimate, segment_scale = wisig_packet_prior(local, sample / scale)
         target_local = ((estimate + gain(observed, estimate)) * segment_scale).flatten(-2) * scale
         target_physical = complex_iq(physical(pair(sample)))
+        model.physical.variance_from_minimum.fill_(True)
         coarse, estimator, priors = physical.frozen.coarse, physical.frozen.estimator, physical.prior
         references = [WISIG_PACKET, REAL_GAIN_RUN, WISIG_PARENT]
     model.packet.anchor.load_state_dict(packet_state, strict=True)
@@ -76,7 +78,10 @@ def initialize(model, runtime, side, source, ids, sample):
     _, left, right, _ = checked_forward(model, sample, side)
     differences = {}
     for key, actual, expected in (('local', left, target_local), ('posterior', right, target_physical)):
-        torch.testing.assert_close(actual, expected, rtol=2.e-5, atol=3.e-6)
+        try:
+            torch.testing.assert_close(actual, expected, rtol=2.e-5, atol=3.e-6)
+        except AssertionError as error:
+            raise ValueError(f'{side} {key} no-query reference parity failed') from error
         differences[key] = float((actual - expected).abs().amax())
     return dict(references=references, max_iq_difference=differences)
 

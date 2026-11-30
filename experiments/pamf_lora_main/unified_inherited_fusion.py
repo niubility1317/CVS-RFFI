@@ -76,13 +76,14 @@ class NativePosteriorPath(nn.Module):
         self.estimator = PacketActionEstimator()
         self.priors = nn.ModuleList(Core(incoming=9) for _ in range(3))
         self.register_buffer('scale_exponent', torch.zeros(()))
+        self.register_buffer('variance_from_minimum', torch.tensor(False))
 
     def forward(self, raw):
         scale = rms(raw).pow(self.scale_exponent)
         observed = raw / scale
         received = pair(observed)
         coarse = self.coarse(received)
-        action, sigma = self.estimator(received, coarse)
+        action, sigma = self.estimator(received, coarse, variance_from_minimum=self.variance_from_minimum)
         variance = sigma[:, None].expand_as(observed.real)
         logvar = variance.log().clamp(-16, 4)[:, None] / 8
         current = complex_iq(coarse)
