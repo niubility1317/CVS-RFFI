@@ -22,7 +22,7 @@ from experiments.pamf_lora_main.unified_window_restorer import (
 
 
 MODULE = 'experiments.pamf_lora_main.unified_window_projection_probe'
-RUN = '20261130-phase1-unified-window-projection-source-s2026113203-r01'
+RUN = '20261130-phase1-unified-window-projection-source-s2026113203-r02'
 SAMPLE_SEED, COUNT = 2026113203, 256
 GPUS = {'lora': 3, 'wisig': 5}
 BAND = 8
@@ -75,7 +75,8 @@ def decision_reference(teacher, clean, batch):
     if not bool(logits.isfinite().all()):
         raise FloatingPointError('Nonfinite paired clean logits')
     confidence, labels = logits.softmax(1).max(1)
-    return labels.cpu().numpy(), (confidence >= probe.CONFIDENCE).cpu().numpy()
+    return (np.asarray(labels.tolist(), dtype=np.int64),
+            np.asarray((confidence >= probe.CONFIDENCE).tolist(), dtype=bool))
 
 
 @torch.no_grad()
@@ -90,8 +91,8 @@ def measure(teacher, clean, values, labels, sure, batch):
         normalized = torch.stack([(wave - ref).abs().square().mean(-1) / power for wave in waveforms])
         if not bool(logits.isfinite().all()) or not bool(normalized.isfinite().all()):
             raise FloatingPointError('Nonfinite projected source waveform or classifier output')
-        decisions.append(logits.argmax(2).cpu().numpy())
-        errors.append(normalized.cpu().numpy())
+        decisions.append(np.asarray(logits.argmax(2).tolist(), dtype=np.int64))
+        errors.append(np.asarray(normalized.tolist(), dtype=np.float32))
     decisions = np.concatenate(decisions, axis=1)
     errors = np.concatenate(errors, axis=1)
     include = np.ones(len(labels), dtype=bool)
