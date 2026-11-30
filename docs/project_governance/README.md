@@ -63,3 +63,7 @@ python -X utf8 tools/project_files.py scan --database local_artifacts/project_fi
 ## 2026 年 4 至 9 月历史资料核查
 
 旧临时文件和重复产物的核查、清理及恢复方法见[专项清理记录](20261027_cleanup_apr_sep/REPORT.md)。
+
+## 2026-11-30 本机根目录及缓存清理
+
+旧实验操作脚本恢复包、可再生缓存处理及逐项记录见[本次报告](20261130_cleanup/REPORT.md)。

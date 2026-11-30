@@ -36,3 +36,5 @@
 同日较早历史资料核查及纠正性恢复见[历史资料清理记录](docs/project_governance/20261027_cleanup_historical/REPORT.md)。
 
 2026 年 4 至 9 月历史资料专项核查与清理见[专项清理记录](docs/project_governance/20261027_cleanup_apr_sep/REPORT.md)。
+
+2026-11-30 根目录及测试缓存清理见[本次清理记录](docs/project_governance/20261130_cleanup/REPORT.md)。

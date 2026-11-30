@@ -1,0 +1,1708 @@
+{
+  "schema": "project-file-cleanup-v1",
+  "date": "2026-11-30",
+  "scope": "E:/type10-7 local, selected root legacy helper scripts, empty pytest directories and source-backed test bytecode",
+  "counts": {
+    "removed_files": 236,
+    "removed_empty_directories": 35,
+    "removed_logical_bytes": 1920091,
+    "recovery_archive_bytes": 89187
+  },
+  "reference_scan": {
+    "files_read": 15964,
+    "links_or_files_over_2MiB_skipped": 19,
+    "errors": 0,
+    "scope": "root text files; docs/tools/tests/configs/experiment_registry; top-level report.md, analysis.md, experiment.json and events.jsonl in each CV-SincNet report directory; maximum 2 MiB per file; no reparse traversal"
+  },
+  "recovery_archive": "local_artifacts/project_file_management/20261130_cleanup_r01/legacy_root_helpers_recovery.zip",
+  "detail_directory": "local_artifacts/project_file_management/20261130_cleanup_r01/",
+  "status": "VERIFIED",
+  "items": [
+    {
+      "path": ".codex_tmp\\pytest_temp_1790779437342792800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790779483416249800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790783375607571800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789231553526500",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789391102747300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789667162694600",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789744470099200",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789872111418300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790789884359160000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790790035880958900",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790790113888692000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790792324020621100",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790793613679476500",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790796300230642300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790801064636957300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790802069765762000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790802314582588000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790802976981097600",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790805043431290000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790806890744714200",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790808279582390900",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790810614345819000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790812085649629800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790815628239061100",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790816429983039000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790816989112391500",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790817448546169700",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790818783770387600",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790825301901822600",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790831744882674000",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790833402062684800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790834172835940300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790838340384928200",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790840398844026800",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": ".codex_tmp\\pytest_temp_1790840416361382300",
+      "kind": "empty_pytest_directory",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_balanced_tangent_training.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7016,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_bounded_tangent.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7295,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_branch_features.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5674,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_clean_tangent.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7665,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_coarse_hint.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13810,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_context_oracle.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7046,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_enhancement_pair_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3038,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_enhancement_probability_audit.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3344,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_enhancement_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7917,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_exact_reference.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7525,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_exact_reference_training.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9317,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_extended_reference.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6342,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_fresh_views.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10228,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_gradient_components.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7043,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_iq_enhancement.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8450,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_joint_branches.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3720,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_known_action_reference.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3376,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_mid_signature.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 16998,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_module_gradient.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5501,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_native_iq_hint.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10469,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_noise_stability.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4526,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_nonlinear_profile.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2601,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_phase_prior.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7722,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_prior_aux_free.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9121,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_quarter_orbit.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5779,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_r17_native_cache.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5662,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_r17_teacher_paths.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4502,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_repeat_views.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9909,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_signature_guidance.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7308,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_signature_iq.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12959,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_signature_training.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7357,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_soft_reference_tangent.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7295,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_soft_reference_training.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5079,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_soft_rx_reference.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6005,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_soft_rx_reference_head.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2468,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_source_frequency_oracle.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4137,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_strong_phase.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10196,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_tangent_balance.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7470,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_tangent_training.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6113,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_dura_wide_coarse.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11257,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_contextual_inverse.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3607,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_acquisition_style.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5635,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_analytic_rf.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8115,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_canonical_gradient.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5032,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_channel_reassign.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5906,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_direct_checkpoint.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 1293,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_direct_objective.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5959,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_evaluation_construction.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2628,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_fast_interp.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2583,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_fast_lr.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2950,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_f_guided_checkpoint.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5318,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_gradient_geometry.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 1817,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_head_features.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8449,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_head_guided.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5868,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_identity_init.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6102,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_linear2x.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2052,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_long_budget.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6047,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_no_variance.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3787,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_numpy_values.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4490,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_phase_anchor.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6142,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_phase_oracle.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6341,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_phase_pair.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12143,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_phase_sensitivity.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5129,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_posterior_guidance.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7883,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_prior_refine.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4771,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_proposed_feature_loss.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5134,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_resource_capacity.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7441,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_rf_geometry.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9366,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_rx_canonical.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8683,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_rx_geometry.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7600,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_source_diagnostics.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6102,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_spectral_mix.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11237,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_spectral_style.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3234,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_stage_compare.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 1813,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_stage_fidelity.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 1940,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_strong_action.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4011,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_dura_task_geometry.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 970,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_branch_rules.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12141,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_data.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9963,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_data.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9854,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_development_alignment.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 30280,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_development_clean.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 16287,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_baseline_risk.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6562,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_baseline_risk.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6441,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_baseline_risk_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9257,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_baseline_risk_run.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9136,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_diverse_export.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19054,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_domain_oe_readout.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 16893,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_budget_export.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6875,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_budget_export.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6754,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_budget_launch.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13139,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_budget_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12842,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_budget_scoring.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7480,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_eval.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19412,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_eval.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19299,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_launch.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11951,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_launch.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11838,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_readout_export.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5502,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_readout_launch.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8364,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_readout_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6006,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_readout_scoring.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 21327,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_embedding_scoring.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 29718,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_fold.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9454,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_embedding_train.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 33666,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_embedding_train.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 33545,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_export.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 20375,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_readout.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 21552,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12429,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_open_scoring.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 20352,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_practical_encoder_readout.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 17085,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_practical_readout.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 20660,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_risk_calibration.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10250,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_source_risk_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7294,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_class_risk_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14440,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_class_risk_run.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14319,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_class_risk_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13235,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_common_seeded_risk_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12171,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_consensus_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19342,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_consensus_run.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19221,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_consensus_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11907,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_development_pool.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 17429,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_joint_ova_eval.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12270,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_joint_ova_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11420,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_joint_ova_train.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 20513,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_local_support_core.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7867,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_local_support_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14627,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_neighborhood_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13105,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_neighborhood_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14430,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_nuisance_core.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9878,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_nuisance_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10587,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_nuisance_score.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10466,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_nuisance_source.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 15914,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_nuisance_source.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 15793,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_oe_risk_budget.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 17771,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_oe_risk_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13482,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_ova_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13528,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_ova_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 15686,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_paired_run.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14183,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_paired_run.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 14062,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_paired_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11949,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_relative_source.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 22951,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_eval.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12405,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_loss.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5149,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_loss.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5028,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_score.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 9591,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_train.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 18145,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_star_representation_train.cpython-310.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 18024,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_stream_launch.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 18114,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_stream_scoring.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 20158,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_target_orthogonal_alignment.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 15758,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_pamf_phase3_unlabeled_registration_source.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 19762,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_action_factor_probe.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2596,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_coordinate_map_detail.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13325,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_detail.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 12640,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_detail_latency.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6739,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_detail_sourceV.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2572,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_feature.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 7637,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_guidance_source.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5132,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_inverse.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3026,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_model.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5282,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_covariance_parameter_source.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 2924,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_diffusion_source_fixes.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 13008,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_diffusion_source_path.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6170,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_factorized_action_loss.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6563,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_factorized_source_cost.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 6600,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_frozen_measurement_consistency.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4225,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_margin_uncertainty.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3784,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_modulation_covariance.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 11186,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_phase_mixture_prior.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4810,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_phase_only_eval.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4778,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_phase_ramp_posterior.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 3384,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_power_anchor.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8070,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_residual_diffusion.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10875,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_rollout_bridge.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10394,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_soft_power.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 10180,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_source_coordinate_probe.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5135,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_source_receiver_geometry.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4607,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_state_bridge.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 8828,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_structured_noise_posterior.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 5403,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tests\\__pycache__\\test_restoration_waveform_mixture_prior.cpython-310-pytest-9.0.3.pyc",
+      "kind": "regenerable_pytest_bytecode",
+      "bytes": 4498,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "0))",
+      "kind": "empty_stray_file",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "0for(x)in(T)))",
+      "kind": "empty_stray_file",
+      "bytes": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "path": "tmp_audit_mechanisms_20260910.py",
+      "bytes": 3436,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_audit_mechanisms_20260910.py"
+    },
+    {
+      "path": "tmp_audit_r3_cross_rx_20260909.py",
+      "bytes": 1782,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_audit_r3_cross_rx_20260909.py"
+    },
+    {
+      "path": "tmp_build_mechanism_report_20260910.py",
+      "bytes": 24106,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_build_mechanism_report_20260910.py"
+    },
+    {
+      "path": "tmp_build_results_1803.py",
+      "bytes": 10553,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_build_results_1803.py"
+    },
+    {
+      "path": "tmp_build_results_2043.py",
+      "bytes": 12127,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_build_results_2043.py"
+    },
+    {
+      "path": "tmp_ecrs_checkpoint_summary_20260908.py",
+      "bytes": 2207,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_checkpoint_summary_20260908.py"
+    },
+    {
+      "path": "tmp_ecrs_download_logs_20260908.py",
+      "bytes": 1435,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_download_logs_20260908.py"
+    },
+    {
+      "path": "tmp_ecrs_eta_20260908.py",
+      "bytes": 1017,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_eta_20260908.py"
+    },
+    {
+      "path": "tmp_ecrs_inventory_20260908.py",
+      "bytes": 2159,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_inventory_20260908.py"
+    },
+    {
+      "path": "tmp_ecrs_live_test_readback.py",
+      "bytes": 2348,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_live_test_readback.py"
+    },
+    {
+      "path": "tmp_ecrs_matrix_publish_20260907.py",
+      "bytes": 2964,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_matrix_publish_20260907.py"
+    },
+    {
+      "path": "tmp_ecrs_report_details.py",
+      "bytes": 1598,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_report_details.py"
+    },
+    {
+      "path": "tmp_ecrs_stop_inventory.py",
+      "bytes": 2094,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_ecrs_stop_inventory.py"
+    },
+    {
+      "path": "tmp_eta_live_20260909_1528.py",
+      "bytes": 2698,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_eta_live_20260909_1528.py"
+    },
+    {
+      "path": "tmp_fedcvs_a5_recheck.sh",
+      "bytes": 1351,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_a5_recheck.sh"
+    },
+    {
+      "path": "tmp_fedcvs_a5_relaunch.sh",
+      "bytes": 2246,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_a5_relaunch.sh"
+    },
+    {
+      "path": "tmp_fedcvs_a5_stage1_wait.sh",
+      "bytes": 742,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_a5_stage1_wait.sh"
+    },
+    {
+      "path": "tmp_fedcvs_a5_stage1_wait2.sh",
+      "bytes": 742,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_a5_stage1_wait2.sh"
+    },
+    {
+      "path": "tmp_fedcvs_vmb_health_check.sh",
+      "bytes": 748,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_vmb_health_check.sh"
+    },
+    {
+      "path": "tmp_fedcvs_vmb_stage_check.sh",
+      "bytes": 3352,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_vmb_stage_check.sh"
+    },
+    {
+      "path": "tmp_fedcvs_vmb_stage_check2.sh",
+      "bytes": 3527,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_fedcvs_vmb_stage_check2.sh"
+    },
+    {
+      "path": "tmp_finalize_ecrs_delivery.py",
+      "bytes": 2862,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_finalize_ecrs_delivery.py"
+    },
+    {
+      "path": "tmp_finalize_ecrs_start_20260908.py",
+      "bytes": 2963,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_finalize_ecrs_start_20260908.py"
+    },
+    {
+      "path": "tmp_finalize_r3_budget_delivery.py",
+      "bytes": 3287,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_finalize_r3_budget_delivery.py"
+    },
+    {
+      "path": "tmp_finish_ecrs_v2_launch_20260908.py",
+      "bytes": 3378,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_finish_ecrs_v2_launch_20260908.py"
+    },
+    {
+      "path": "tmp_inspect_results_1803.py",
+      "bytes": 1219,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_inspect_results_1803.py"
+    },
+    {
+      "path": "tmp_land_ecrs_20260908.py",
+      "bytes": 1079,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_land_ecrs_20260908.py"
+    },
+    {
+      "path": "tmp_land_ecrs_target_20260908.py",
+      "bytes": 1093,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_land_ecrs_target_20260908.py"
+    },
+    {
+      "path": "tmp_land_ecrs_v2_20260908.py",
+      "bytes": 1094,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_land_ecrs_v2_20260908.py"
+    },
+    {
+      "path": "tmp_land_ecrs_v2_r2_20260908.py",
+      "bytes": 1094,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_land_ecrs_v2_r2_20260908.py"
+    },
+    {
+      "path": "tmp_prepare_r3_budget_delivery.py",
+      "bytes": 3976,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_prepare_r3_budget_delivery.py"
+    },
+    {
+      "path": "tmp_prepare_stop_all_ecrs.py",
+      "bytes": 1781,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_prepare_stop_all_ecrs.py"
+    },
+    {
+      "path": "tmp_publish_r3_budget_20260909.py",
+      "bytes": 2415,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_publish_r3_budget_20260909.py"
+    },
+    {
+      "path": "tmp_publish_r3_cross_rx_20260909.py",
+      "bytes": 2380,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_publish_r3_cross_rx_20260909.py"
+    },
+    {
+      "path": "tmp_r3_epoch_design_20260909.py",
+      "bytes": 7907,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_r3_epoch_design_20260909.py"
+    },
+    {
+      "path": "tmp_refresh_results_1803.py",
+      "bytes": 233,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_refresh_results_1803.py"
+    },
+    {
+      "path": "tmp_refresh_results_2043.py",
+      "bytes": 327,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_refresh_results_2043.py"
+    },
+    {
+      "path": "tmp_remaining_20260910.py",
+      "bytes": 768,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_remaining_20260910.py"
+    },
+    {
+      "path": "tmp_report_1448.py",
+      "bytes": 4471,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_report_1448.py"
+    },
+    {
+      "path": "tmp_report_remaining_20260910.py",
+      "bytes": 5562,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_report_remaining_20260910.py"
+    },
+    {
+      "path": "tmp_result_eta_20260909.py",
+      "bytes": 2271,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_result_eta_20260909.py"
+    },
+    {
+      "path": "tmp_result_harvest_20260909.py",
+      "bytes": 2072,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_result_harvest_20260909.py"
+    },
+    {
+      "path": "tmp_result_report_20260909.py",
+      "bytes": 4889,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_result_report_20260909.py"
+    },
+    {
+      "path": "tmp_result_verify_20260909.py",
+      "bytes": 1379,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_result_verify_20260909.py"
+    },
+    {
+      "path": "tmp_start_ecrs_target_20260908.py",
+      "bytes": 1303,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_start_ecrs_target_20260908.py"
+    },
+    {
+      "path": "tmp_update_1448.py",
+      "bytes": 621,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_update_1448.py"
+    },
+    {
+      "path": "tmp_verify_1448.py",
+      "bytes": 1431,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_1448.py"
+    },
+    {
+      "path": "tmp_verify_all_ecrs_stopped.py",
+      "bytes": 2901,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_all_ecrs_stopped.py"
+    },
+    {
+      "path": "tmp_verify_ecrs_20260908.py",
+      "bytes": 2656,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_ecrs_20260908.py"
+    },
+    {
+      "path": "tmp_verify_ecrs_stop.py",
+      "bytes": 2513,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_ecrs_stop.py"
+    },
+    {
+      "path": "tmp_verify_ecrs_v2_20260908.py",
+      "bytes": 2765,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_ecrs_v2_20260908.py"
+    },
+    {
+      "path": "tmp_verify_remaining_20260910.py",
+      "bytes": 1397,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_remaining_20260910.py"
+    },
+    {
+      "path": "tmp_verify_results_1803.py",
+      "bytes": 1803,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_results_1803.py"
+    },
+    {
+      "path": "tmp_verify_results_2043.py",
+      "bytes": 2063,
+      "status": "VERIFIED",
+      "recovery_archive": "local_artifacts\\project_file_management\\20261130_cleanup_r01\\legacy_root_helpers_recovery.zip",
+      "member": "tmp_verify_results_2043.py"
+    }
+  ],
+  "preflight_skipped": [
+    {
+      "path": ".pytest_cache",
+      "reason": "[WinError 5] 拒绝访问。: 'E:\\\\type10-7\\\\.pytest_cache'"
+    }
+  ]
+}
