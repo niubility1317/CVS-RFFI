@@ -23,3 +23,35 @@ N607 GPU 7／3，两侧各一个本运行 worker，FP32／TF32 关闭，真实�
 正式预测 run 为 `20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01`。LoRa 按登记顺序分为 8 与 7 台接收机，WiSig 按 cross_rx 与 cross_both 各为一片。任一数据集末步固定即开始相应分片，最多四个独立 GPU worker，可用 GPU 顺序与实际分配在运行记录中确认。训练仍占用的本任务 GPU 跳过。LoRa 使用通过源包串行等值检查的长驻并行信道进程。只算候选，四个对照从原冻结的同包矩阵合并。每侧用已登记源 U 包验证批量 16／128 的默认头类别一致性，必要时用固定的原批量 4／32。每侧首次预测分片同时做合法源两包 B1 同步时延，预热 8 次、测量 20 次，含恢复及最终默认头。
 
 评分侧预先固定本任务最近 8 个面板及既有开发排除清单，合计 6,000 个 LoRa 物理位置与 68,368 个 WiSig cross_rx ID。独立评分同时输出完整登记数据和排除上述已曝光开发包的结果。两份预测完整状态闭合前，LoRa 本地和 WiSig N607 的两个 CPU 评分器均不读真值。所有动作为同一受检新结构和固定权重，评分结果不回流。 [预先固定的开发曝光清单](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01/exposure.json)
+
+## 正式结果
+
+**本轮已完成两套训练、七景预测和独立评分。LoRa 与 WiSig 的三项验收指标均低于各自最强同包对照，整体目标未达标。** LoRa 共 30,000 个物理包、105 个接收机×场景单元。WiSig 共 168,000 个物理包、14 个划分×场景单元。
+
+| 数据集 | 指标 | 本轮融合 | 最强匹配对照 | 差（百分点） | 改对 / 改错 / 净变化 | 配对 95% 区间（百分点） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| LoRa | 六景等权 | 79.8550% | 实增益 82.2967% | -2.4417 | 3,450 / 7,845 / -4,395 | [-2.5556, -2.3277] |
+| LoRa | 低城区 | 61.2833% | 实增益 62.1167% | -0.8333 | 609 / 859 / -250 | [-1.0735, -0.5700] |
+| LoRa | Clean | 95.5200% | 实增益 95.5467% | -0.0267 | 40 / 48 / -8 | [-0.0833, +0.0300] |
+| WiSig | 六景等权 | 78.2579% | DURA v1 79.3768% | -1.1188 | 47,460 / 58,738 / -11,278 | [-1.2005, -1.0450] |
+| WiSig | 低城区 | 68.1833% | DURA v1 68.8089% | -0.6256 | 14,521 / 15,572 / -1,051 | [-0.8107, -0.4256] |
+| WiSig | Clean | 85.9274% | DURA v1 86.6155% | -0.6881 | 735 / 1,891 / -1,156 | [-0.7452, -0.6304] |
+
+LoRa 对原生实增益，最大接收机退化为 b200_2 的 `practical_high`（2,000 包，−6.25 个百分点），最大 TX 退化为 TX35 的同场景（3,000 包，−11.77 个百分点）。WiSig 对 DURA v1，最大接收机退化为 RX 14-7 的 `practical_low_suburban`（24,000 包，−9.43 个百分点），最大 TX 退化为 TX 14-7 的同场景（28,000 包，−10.93 个百分点），最大日期退化为 2021-03-01 的 `practical_mid`（42,000 包，−1.92 个百分点）。
+
+排除预先登记的开发样本后，LoRa 24,000 包的六景均值、低城区和 clean 分别为 79.9271%、61.6750% 和 95.0792%。WiSig 99,632 包的对应结果为 77.3565%、67.6158% 和 84.8753%。两侧仍低于各自匹配对照。历史完整测试分数曾用于方法选择，本次结论属于预先固定矩阵上的开发性复现。
+
+与原困难包联合恢复的历史结果相比，LoRa 本轮六景均值低 2.2244 个百分点，WiSig 高 0.1179 个百分点。LoRa 同时更换了随机种子和源域扰动配方，正式测试无法分辨两项变化各自的影响。
+
+[完整正式报告](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/analysis/report.md) · [全对照七景](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/analysis/overall.csv) · [同包改对改错和置信区间](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/analysis/paired.csv) · [逐接收机、发射机及日期](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/analysis/groups.csv)
+
+## 原生 IQ 输入输出
+
+用本轮冻结权重和两侧合法源域 IQ 核查了接入识别器前的输出。LoRa 保持 `[B,8192]` complex64，符合原生实增益的输入输出长度。WiSig 在共同恢复核心中保持 `[B,256]` complex64，双通道表示为 `[B,2,256]` FP32，符合 DURA v1 的 IQ 布局。两侧实际恢复输出均为有限值。 [核查原始记录](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01/native-iq-io-readback.json)
+
+## 训练和运行成本
+
+- LoRa 和 WiSig 各 1,000 步。训练耗时分别为 32.08 和 22.57 分钟，峰值 CUDA 分配分别为 2,136,372,736 和 578,212,352 字节。
+- 恢复路径分别加载 9,669,419 和 9,661,483 个参数，新增融合模块均为 14,244 个参数。RTX 3090 上含恢复和冻结默认头的 B1 中位时延分别为 247.52 和 225.87 ms，P95 分别为 320.13 和 247.94 ms。每侧使用合法源两包，预热 8 次、测量 20 次。 [参数及时延证据](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/model-resource-readback.json)
+- 四片正式预测累计墙钟 88.31 分钟，从 WiSig 首片启动计时。LoRa 批量 16，WiSig 批量 128。完整预测固定后独立评分。 [预测冻结记录](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01/formal-freeze-readback.json) · [独立评分记录](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-score-s2026120113-r01/complete.json)
+- 本地冻结权重中的融合模块、先验、作用估计和实增益组件分别见两侧权重目录。 [LoRa 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01/frozen/lora) · [WiSig 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01/frozen/wisig)
