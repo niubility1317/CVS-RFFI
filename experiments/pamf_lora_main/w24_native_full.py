@@ -14,6 +14,7 @@ import torch
 
 from experiments.cric_dura_comparison.io import read, tensor, write
 from experiments.pamf_lora_main.data import CLASSES, SOURCE, TARGET, VIEWS, WINDOW_START
+from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 from experiments.pamf_lora_main.full_packet_data import LIMIT
 from experiments.pamf_lora_main.packet_data import CHIRPS, PACKET_LEN
 from experiments.pamf_lora_main.packet_physics import CONTEXT, channel, chirp_samples, hardware
@@ -192,19 +193,15 @@ def predict(rt, models, device, *, render=recover, modes=MODES, classifier_run=N
     output = Path(rt['run_root']) / 'predictions'
     output.mkdir()
     activity = {}
+    indices = np.arange(LIMIT)
     with ProcessPoolExecutor(max_workers=rt['cpu_workers']) as pool:
         for rx in TARGET:
             raw = native(target, rx, LIMIT)
             for scene in VIEWS:
-                if scene == 'clean':
-                    packets = raw
-                else:
-                    jobs = pool.map(partial(channel_job, scene, rx), enumerate(raw), chunksize=16)
-                    packets = np.stack(list(jobs))
+                make_view = None if scene == 'clean' else partial(channel_job, scene, rx)
                 predictions = {mode: [] for mode in modes}
                 active = dict.fromkeys(modes[1:], 0)
-                for i in range(0, LIMIT, BATCH):
-                    original = packets[i:i + BATCH]
+                for original in packet_batches(pool, raw, indices, BATCH, make_view):
                     waves = render(original, models[1:], device)
                     direct = classify(models[0], original, device)
                     predictions['direct'].append(direct)

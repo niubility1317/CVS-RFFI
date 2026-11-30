@@ -1,6 +1,9 @@
 """Measure packed training and faster prediction on the same legal source IQ."""
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+import multiprocessing
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -16,11 +19,14 @@ from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_cue_fit as cue
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, as_complex
 from experiments.pamf_lora_main.dura_real_gain_cue import PhaseResolvedRealGain
+from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 
 
 RUN = '20261130-phase1-cue-training-prediction-speed-s2026115337-r02'
 REUSE_RUN = '20261130-phase1-lora-cg-reuse-speed-s2026115345-r01'
+PIPELINE_RUN = '20261130-phase1-fusion-pipeline-speed-s2026115401-r01'
 GPU = {'lora':7,'wisig':1}
+PIPELINE_GPU = {'lora':7,'wisig':2}
 REUSE_GPU = 6
 INFERENCE_ROWS = 256
 REPEATS = 8
@@ -138,13 +144,141 @@ def prediction(rt,dataset,checkpoint, *, reuse=False):
                 old_batch=old_batch,new_batch=cue.PREDICT_BATCH[dataset])
 
 
+def likelihood_model(physical, checkpoint, dataset):
+    physical.load_state_dict(checkpoint['physical'],strict=True)
+    gain = cue.likelihood.SpectralPrecision(anchored=dataset=='lora').to(DEVICE)
+    gain.load_state_dict(checkpoint['gain'],strict=True)
+    return gain
+
+
+@torch.no_grad()
+def lora_pipeline(rt, checkpoint):
+    from experiments.pamf_lora_main.dura_real_gain_paired_lora import lora_paths
+    from experiments.pamf_lora_main.w24_native_full import native_full_view
+
+    _,_,source,allowed,anchor,physical,reader = lora_paths(rt,load_reader=True,tensor_frontend=True)
+    physical.eval().requires_grad_(False)
+    gain = likelihood_model(physical,checkpoint,'lora').eval().requires_grad_(False)
+    order = np.random.default_rng(2026115401).choice(allowed,INFERENCE_ROWS+3,replace=False)
+    renderer = partial(source_test_view,native_full_view)
+    batch = cue.PREDICT_BATCH['lora']
+
+    def decide(raw):
+        received = as_complex(raw)
+        proposal,fraction = cue.likelihood.posterior(physical,gain,received,'lora')
+        return reader(cue.likelihood.precision_output(anchor(received),proposal,fraction)[0])
+
+    with ProcessPoolExecutor(max_workers=4,mp_context=multiprocessing.get_context('spawn')) as pool:
+        def serial_views():
+            return np.stack(list(pool.map(renderer,((int(i),source[i]) for i in order),chunksize=16)))
+
+        def pipelined_views():
+            return packet_batches(pool,source,order,batch,renderer)
+
+        def run(stream):
+            if stream:
+                batches = pipelined_views()
+            else:
+                views = serial_views()
+                batches = (views[i:i+batch] for i in range(0,len(views),batch))
+            return np.concatenate([decide(raw) for raw in batches])
+
+        if not np.array_equal(serial_views(),np.concatenate(list(pipelined_views()))):
+            raise ValueError('Streaming must preserve every byte of the same rendered source observations')
+        if not np.array_equal(run(False),run(True)):
+            raise ValueError('Streaming must preserve every frozen source decision in the same order')
+        stats = compare(run)
+    return dict(**stats,prediction_rows=len(order),identical_IQ_rows=len(order),identical_decisions=len(order),
+                cpu_workers=4,gpu_batch=batch,includes_channel_generation=True)
+
+
+def source_test_view(native_full_view,item):
+    index,raw = item
+    return native_full_view(raw,'practical_low_urban','source-throughput',index,'source-throughput')
+
+
+def wisig_cached_fit(rt,checkpoint):
+    physical,anchor,_,batch,aperture,reader,_,_,_ = cue.wisig_fit_paths(
+        dict(rt,dataset='wisig',run_id=cue.PRECISION_RUNS['wisig']),np.random.default_rng(2026115401),smoke=True)
+    gain = likelihood_model(physical,checkpoint,'wisig')
+    clean,observed = batch(1)
+    cache = cue.source_anchor_cache(anchor,clean)
+    rows = torch.arange(len(clean),device=DEVICE)
+    cache(rows,clean,observed,populate=True)
+    reorder = torch.as_tensor([*range(1,len(clean)),0],device=DEVICE)
+    clean,observed = clean[reorder],observed[reorder]
+    eager = anchor(torch.cat((observed,clean))).chunk(2)
+    cached = cache(reorder,clean,observed,populate=False)
+    for a,b in zip(eager,cached,strict=True):
+        torch.testing.assert_close(a,b,rtol=1e-6,atol=1e-7)
+
+    def update(reuse, *, populate=False):
+        physical.zero_grad(set_to_none=True)
+        gain.zero_grad(set_to_none=True)
+        base = cache(reorder,clean,observed,populate=populate) if reuse else None
+        loss = cue.likelihood_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset='wisig',source_bases=base)
+        loss.backward()
+        return loss.detach()
+
+    old_loss = update(False)
+    parameters = [p for p in (*physical.parameters(),*gain.parameters()) if p.grad is not None]
+    eager_grad = [p.grad.detach().clone() for p in parameters]
+    cached_loss = update(True)
+    torch.testing.assert_close(old_loss,cached_loss,rtol=1e-6,atol=1e-7)
+    magnitude = sum(g.square().sum() for g in eager_grad)
+    delta = sum((p.grad-g).square().sum() for p,g in zip(parameters,eager_grad,strict=True))
+    relative = float((delta/magnitude.clamp_min(1e-20)).sqrt())
+    if relative>1e-5:
+        raise ValueError(f'Reusing unchanged source R17 estimates changed gradients: {relative}')
+    return dict(reused=compare(update),first_visit=compare(lambda reuse:update(reuse,populate=True)),
+                relative_gradient_l2=relative,loss=[float(old_loss),float(cached_loss)],pairs=len(clean))
+
+
+@torch.no_grad()
+def wisig_candidate_only(rt,checkpoint):
+    from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
+
+    source,allowed,anchor,physical,reader = wisig_paths(rt,load_reader=True,uncompressed_anchor=True)
+    gain = likelihood_model(physical,checkpoint,'wisig').eval().requires_grad_(False)
+    raw = as_complex(source[np.random.default_rng(2026115401).choice(allowed,INFERENCE_ROWS,replace=False)])
+    rng = torch.Generator(device=DEVICE).manual_seed(2026115403)
+    raw[1::2] += .25*raw[1::2].abs().square().mean(-1,keepdim=True).sqrt()*torch.randn(
+        raw[1::2].shape,device=DEVICE,dtype=raw.dtype,generator=rng)
+
+    def run(candidate_only):
+        if not candidate_only:
+            base = anchor(raw)
+        posterior,fraction = cue.likelihood.posterior(physical,gain,raw,'wisig')
+        if candidate_only:
+            return reader(posterior)
+        assert fraction is None
+        reader(base)
+        return reader(cue.likelihood.precision_output(base,posterior,fraction)[0])
+
+    if not np.array_equal(run(False),run(True)):
+        raise ValueError('Candidate-only inference must produce identical default-head predictions')
+    return dict(**compare(run),identical_decisions=len(raw),anchor_diagnostic_skipped=True)
+
+
 def benchmark(rt,dataset):
     numerical_policy()
     project,root=Path(rt['project']),Path(rt['run_root'])
-    checkpoint=torch.load(project/'runs'/cue.RUNS[dataset]/'model.pt',weights_only=True,map_location=DEVICE)
+    pipeline = rt['run_id']==PIPELINE_RUN
+    parent = (cue.PRECISION_RUNS if pipeline else cue.RUNS)[dataset]
+    checkpoint=torch.load(project/'runs'/parent/'model.pt',weights_only=True,map_location=DEVICE)
     proof=checkpoint['proof']
     if (proof['status'],proof['dataset'],proof['steps'],proof['target_reads'])!=('SOURCE_FROZEN',dataset,cue.STEPS,0):
         raise ValueError('Expected actual frozen source cue checkpoint')
+    if pipeline:
+        if proof.get('gain_model')!='observation_spectral_likelihood':
+            raise ValueError('Expected the frozen source spectral likelihood')
+        print('SOURCE_NO_QUERY_TIMING',dataset,parent,flush=True)
+        train = wisig_cached_fit(rt,checkpoint) if dataset=='wisig' else None
+        test = wisig_candidate_only(rt,checkpoint) if dataset=='wisig' else lora_pipeline(rt,checkpoint)
+        write(root/(dataset+'.json'),dict(dataset=dataset,gpu=PIPELINE_GPU[dataset],source_only=True,target_reads=0,
+              weights=parent,trials=REPEATS,training=train,prediction=test))
+        print('PIPELINE_BENCHMARKED',dataset,flush=True)
+        return
     reuse = rt['run_id']==REUSE_RUN
     train=training(rt,dataset,checkpoint,reuse=reuse)
     print('TRAINING_SPEED',dataset,train,flush=True)
@@ -157,9 +291,9 @@ def benchmark(rt,dataset):
 
 def dispatch(runtime):
     rt=read(runtime)
-    if rt['run_id'] not in (RUN,REUSE_RUN):
+    if rt['run_id'] not in (RUN,REUSE_RUN,PIPELINE_RUN):
         raise ValueError('Unexpected performance benchmark run')
-    devices = {'lora':REUSE_GPU} if rt['run_id']==REUSE_RUN else GPU
+    devices = PIPELINE_GPU if rt['run_id']==PIPELINE_RUN else ({'lora':REUSE_GPU} if rt['run_id']==REUSE_RUN else GPU)
     root=Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     try:
@@ -183,7 +317,7 @@ def dispatch(runtime):
         raise
 
 
-def publish(repo,output,context,ssh_config,reuse_solver=False):
+def publish(repo,output,context,ssh_config,reuse_solver=False,pipeline=False):
     from experiments.pamf_lora_main.dura_real_gain_paired_wisig import source_paths
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
     from experiments.pamf_lora_main.publish import release,release_commit
@@ -192,11 +326,12 @@ def publish(repo,output,context,ssh_config,reuse_solver=False):
     rt={k:data[k] for k in ('project','python','frozen_sources')}
     p=PurePosixPath(rt['project'])
     runs,releases=p/'runs',p/'releases'
+    parents = cue.PRECISION_RUNS if pipeline else cue.RUNS
     external=[runs/LORA_ACTION,runs/LORA_GAIN,releases/f'{LORA_GAIN}-release',
-              releases/f'{TRAIN_RUN}-release',runs/cue.RUNS['lora']/'model.pt']
+              releases/f'{TRAIN_RUN}-release',runs/parents['lora']/'model.pt']
     if not reuse_solver:
-        external.extend([*source_paths(p)[1:],runs/cue.RUNS['wisig']/'model.pt'])
-    run = REUSE_RUN if reuse_solver else RUN
+        external.extend([*source_paths(p)[1:],runs/parents['wisig']/'model.pt'])
+    run = PIPELINE_RUN if pipeline else (REUSE_RUN if reuse_solver else RUN)
     rt.update(run_id=run,runner=__spec__.name,code_commit=release_commit(repo),
         release_root=str(releases/f'{run}-release'),run_root=str(runs/run),
         external_releases=list(map(str,external)))
@@ -213,7 +348,9 @@ if __name__=='__main__':
     pub=sub.add_parser('publish')
     for k in ('repo','output','context','ssh-config'):
         pub.add_argument('--'+k,type=Path,required=True)
-    pub.add_argument('--reuse-solver',action='store_true')
+    mode = pub.add_mutually_exclusive_group()
+    mode.add_argument('--reuse-solver',action='store_true')
+    mode.add_argument('--pipeline',action='store_true')
     args=parser.parse_args()
     if args.action=='publish':
         fields=vars(args).copy()

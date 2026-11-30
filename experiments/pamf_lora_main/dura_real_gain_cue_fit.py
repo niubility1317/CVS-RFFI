@@ -172,15 +172,36 @@ def wisig_broad_batches(rt,source,allowed,anchor,physical,rng,*,smoke):
     routes = np.arange(len(indices)) % len(SOURCE_SCENES)
     observed = source_routed_view(project,source,indices,routes,namespace='wisig-broad-likelihood-2450-source-v1')
     clean,received = as_complex(source[indices]),as_complex(observed)
+    frozen_base = source_anchor_cache(anchor, clean)
     visits = 1 if smoke else BROAD_STEPS//count
     order = np.stack([np.concatenate([rng.permutation(count) for _ in range(visits)])+count*i
                       for i in range(len(pools))],axis=1)
 
-    def batch(step):
+    def batch(step, *, with_anchor=False):
         rows = torch.tensor(order[step-1].tolist(),device=DEVICE,dtype=torch.long)
-        return clean.index_select(0,rows),received.index_select(0,rows)
+        clean_batch,received_batch = clean.index_select(0,rows),received.index_select(0,rows)
+        if with_anchor:
+            base = frozen_base(rows,clean_batch,received_batch,populate=step<=count)
+            return clean_batch,received_batch,base
+        return clean_batch,received_batch
 
     return physical,anchor,physical.r17.frozen.coarse,batch,None,None,None,len(indices),len(pools)
+
+
+def source_anchor_cache(anchor, source):
+    """Remember the frozen R17 outputs for unchanged source pairs across visits."""
+    received_base,clean_base = torch.empty_like(source),torch.empty_like(source)
+
+    @torch.no_grad()
+    def lookup(rows, clean, received, *, populate):
+        if populate:
+            bases = anchor(torch.cat((received,clean))).chunk(2)
+            received_base.index_copy_(0,rows,bases[0])
+            clean_base.index_copy_(0,rows,bases[1])
+            return bases
+        return received_base.index_select(0,rows),clean_base.index_select(0,rows)
+
+    return lookup
 
 
 def cue_objective(clean, recovered, proposal, observed_anchor, clean_out, clean_prop, clean_anchor, aperture, reader,
@@ -252,10 +273,12 @@ def source_loss(gain, physical, anchor, clean, observed, aperture, reader, *, da
                          pack_aperture=packed)
 
 
-def likelihood_loss(gain,physical,anchor,clean,observed,aperture,reader,*,dataset,verify=False):
+def likelihood_loss(gain,physical,anchor,clean,observed,aperture,reader,*,dataset,verify=False,source_bases=None):
     both = torch.cat((observed,clean))
-    with torch.no_grad():
-        base,clean_base = anchor(both).chunk(2)
+    if source_bases is None:
+        with torch.no_grad():
+            source_bases = anchor(both).chunk(2)
+    base,clean_base = source_bases
     proposals,fractions = likelihood.posterior(physical,gain,both,dataset)
     proposal,clean_prop = proposals.chunk(2)
     observed_fraction,clean_fraction = (None,None) if fractions is None else fractions.chunk(2)
@@ -291,14 +314,20 @@ def fit(rt, *, smoke=False):
                                   dict(params=gain.parameters(),lr=2e-4)],weight_decay=1e-4)
     preparation = monotonic()-start
     gain_step = 1 if dataset=='lora' or precision else 2
+    cache_source_anchor = broad and dataset=='wisig'
     for step in range(1,(gain_step if smoke else steps)+1):
-        clean,observed = batch(step)
+        source_bases = None
+        if cache_source_anchor:
+            clean,observed,source_bases = batch(step,with_anchor=True)
+        else:
+            clean,observed = batch(step)
         if smoke and step==1 and dataset=='lora':
             with torch.no_grad():
                 raw = np.asarray(observed.cpu().view(torch.float32).tolist(),dtype=np.float32).view(np.complex64)
                 torch.testing.assert_close(aperture(observed),joint.received_aperture(raw,DEVICE),rtol=1e-5,atol=2e-6)
         if precision:
-            loss = likelihood_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,verify=step==1)
+            loss = likelihood_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,
+                                   verify=step==1,source_bases=source_bases)
         else:
             loss = source_loss(gain,physical,anchor,clean,observed,aperture,reader,dataset=dataset,verify=step==1,
                                reuse_solver=dataset=='lora')
@@ -339,6 +368,8 @@ def fit(rt, *, smoke=False):
     if broad:
         proof.update(broad_source=True,unique_source_packets_consumed=count,source_observations_per_packet=1,
                      source_visits_per_packet=1 if dataset=='lora' else BROAD_STEPS//BROAD_WISIG_PER_DOMAIN)
+        if cache_source_anchor:
+            proof['source_anchor_forward_batches'] = BROAD_WISIG_PER_DOMAIN
     with (root/'model.pt').open('xb') as store:
         torch.save(dict(proof=proof,physical=physical.state_dict(),gain=gain.state_dict()),store)
     write(root/'fit.json',proof)

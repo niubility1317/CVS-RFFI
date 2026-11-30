@@ -17,6 +17,7 @@ from experiments.cric_dura_comparison.io import read, write
 from experiments.pamf_lora_main.dura_real_gain_crossfit import crossfit
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION, LORA_GAIN, as_complex
 from experiments.pamf_lora_main.dura_real_gain_inherited_screen import REFERENCE
+from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 from experiments.pamf_lora_main.dura_real_gain_pcg_run import WISIG_PANELS, PREDICTION_RETRIES
 from experiments.pamf_lora_main.dura_real_gain_screen import packet_scale
 from experiments.pamf_restoration.models import complex_iq, pair
@@ -93,14 +94,14 @@ def decisions(raw, reader, recover, block, transform=crossfit):
     return reader(candidate), reader(anchor), np.asarray(dose.tolist(), dtype=np.float32).reshape(-1)
 
 
-def store_view(output, view, signals, classify, batch):
-    result = [classify(signals[i:i+batch]) for i in range(0, len(signals), batch)]
+def store_view(output, view, batches, classify):
+    result = [classify(signals) for signals in batches]
     for key, parts in zip((view, 'anchor_'+view, 'dose_'+view), zip(*result, strict=True), strict=True):
         output[key] = np.concatenate(parts)
     print('CROSSFIT_VIEW_PREDICTED', view, len(output[view]), flush=True)
 
 
-def lora_observations(rt, panel, joint):
+def lora_observations(rt, panel, joint, *, batch_size=None):
     from experiments.pamf_lora_main.w24_native_full import channel_job
 
     target = Path(rt['native_target_root'])
@@ -111,9 +112,13 @@ def lora_observations(rt, panel, joint):
     sys.path.insert(0, str(Path(rt['release_root']).resolve()))
     with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
         for view in VIEWS:
-            signals = raw[indices] if view == 'clean' else np.stack(list(pool.map(
-                partial(channel_job, view, receiver), ((int(i), raw[i]) for i in indices), chunksize=16)))
-            yield view, signals
+            make_view = None if view == 'clean' else partial(channel_job, view, receiver)
+            if batch_size is None:
+                signals = raw[indices] if make_view is None else np.stack(list(pool.map(
+                    make_view, ((int(i), raw[i]) for i in indices), chunksize=16)))
+                yield view, signals
+            else:
+                yield view, packet_batches(pool, raw, indices, batch_size, make_view)
 
 
 def wisig_observations(rt, panel):
@@ -140,8 +145,8 @@ def predict_views(rt, panel, *, transform=crossfit, paths=None, batch_size=None)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('LoRa source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS lora', flush=True)
-        for view, signals in lora_observations(rt, panel, joint):
-            store_view(output, view, signals, classify, 8 if batch_size is None else batch_size)
+        for view, batches in lora_observations(rt,panel,joint,batch_size=8 if batch_size is None else batch_size):
+            store_view(output,view,batches,classify)
     else:
         from experiments.pamf_lora_main.dura_real_gain_crossfit_wisig import wisig_paths
 
@@ -150,8 +155,9 @@ def predict_views(rt, panel, *, transform=crossfit, paths=None, batch_size=None)
         if classify(source[allowed[:2]])[0].shape != (2,):
             raise ValueError('WiSig source no-query smoke failed')
         print('SOURCE_NO_QUERY_SMOKE_PASS wisig', flush=True)
+        batch = 64 if batch_size is None else batch_size
         for view, signals in wisig_observations(rt, panel):
-            store_view(output, view, signals, classify, 64 if batch_size is None else batch_size)
+            store_view(output,view,(signals[i:i+batch] for i in range(0,len(signals),batch)),classify)
     return output
 
 

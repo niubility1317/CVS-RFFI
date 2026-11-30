@@ -18,6 +18,7 @@ from experiments.pamf_lora_main import dura_real_gain_lora_probe_action as base
 from experiments.pamf_lora_main.data import TARGET
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, LORA_ACTION
 from experiments.pamf_lora_main.dura_real_gain_fit import as_complex
+from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 from experiments.pamf_lora_main.dura_real_gain_packet2d import PacketR17Gain
 from experiments.pamf_lora_main.dura_real_gain_unroll import fused_anchor_unroll
 from experiments.pamf_lora_main.dura_real_gain_formal_resources import occupied
@@ -77,16 +78,14 @@ def predict(rt, shard, shards):
     joint.target_contract(target)
     output = root / 'predictions'
     times = {}
+    indices = np.arange(COUNT)
     with ProcessPoolExecutor(max_workers=4) as pool:
         for rx in TARGET[shard::shards]:
             raw = joint.native(target, rx, COUNT)
             for scene in VIEWS:
                 started = monotonic()
-                if scene == 'clean':
-                    packets = raw
-                else:
-                    packets = np.stack(list(pool.map(partial(channel_job, scene, rx), enumerate(raw), chunksize=16)))
-                values = np.concatenate([decisions(packets[i:i+BATCH]) for i in range(0, COUNT, BATCH)])
+                make_view = None if scene == 'clean' else partial(channel_job, scene, rx)
+                values = np.concatenate([decisions(waves) for waves in packet_batches(pool,raw,indices,BATCH,make_view)])
                 if values.shape != (COUNT,) or ((values < 0) | (values >= 10)).any():
                     raise ValueError('Invalid frozen default-head predictions')
                 np.save(output / f'{rx}__{scene}__fusion.npy', values, allow_pickle=False)
