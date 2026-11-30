@@ -1,6 +1,9 @@
 """Native LoRa source paths for paired-physical restoration experiments."""
 
+from importlib import import_module
 from pathlib import Path
+import sys
+from types import ModuleType
 
 import numpy as np
 import torch
@@ -10,13 +13,19 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
 
 def aperture_transform(rt, joint):
     """Use the archived differentiable W24 input operator without loading a reader."""
-    from experiments.pamf_lora_main.dura_real_gain_fit import activate_wisig_archive
     from experiments.pamf_lora_main.w24_wide_transfer import TRAIN_RUN
 
-    activate_wisig_archive(Path(rt['project'])/'releases'/f'{TRAIN_RUN}-release')
-    from experiments.pamf_lora_main.dura_w24_model import WideTracker
-
-    tracker = WideTracker().to(DEVICE).eval().requires_grad_(False)
+    archive = Path(rt['project'])/'releases'/f'{TRAIN_RUN}-release'/'experiments'
+    package = ModuleType('lora_aperture_archive')
+    package.__path__ = [str(archive/'pamf_lora_main')]
+    sys.modules[package.__name__] = package
+    paths = import_module('experiments').__path__
+    paths.insert(0, str(archive))
+    try:
+        tracker_module = import_module(f'{package.__name__}.dura_w24_model')
+    finally:
+        paths.pop(0)
+    tracker = tracker_module.WideTracker().to(DEVICE).eval().requires_grad_(False)
 
     def project(wave):
         iq, _ = joint.normalize_aperture(tracker.aperture(wave))

@@ -33,7 +33,7 @@ SHAPE_COUNTS = {'lora': 1000, 'wisig': 700}
 SHAPE_STEPS = 1200
 SHAPE_LIMIT = .125
 OLD_PLUTO_PANEL = '20261128-phase1-lora-balanced-guided-replicate-s2026113857-r01'
-APERTURE_RUN = '20261130-phase1-lora-w24-aperture-s2026115201-r01'
+APERTURE_RUN = '20261130-phase1-lora-w24-aperture-s2026115201-r02'
 APERTURE_PANEL = '20261128-phase1-lora-clean-listwise-replicate-s2026114105-r01'
 APERTURE_RX, APERTURE_COUNT, APERTURE_SEED = 'n210_2', 1000, 2026115201
 APERTURE_OBJECTIVE = 'w24_aperture_shape'
@@ -203,7 +203,7 @@ def fit(rt, *, smoke=False):
         if aperture and smoke:
             with torch.no_grad():
                 samples = torch.cat((target, received), dim=0)
-                raw = np.asarray(samples.cpu().view(torch.float32)).view(np.complex64)
+                raw = np.asarray(samples.cpu().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
                 expected = joint.received_aperture(raw, DEVICE)
                 expected = torch.complex(expected[:, :, 0], expected[:, :, 1]).flatten(1)
                 torch.testing.assert_close(project(samples), expected, rtol=1e-5, atol=2e-6)
