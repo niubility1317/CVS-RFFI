@@ -49,7 +49,9 @@ def load_candidate(project, dataset):
 
 
 @torch.no_grad()
-def worker(runtime, dataset):
+def worker(runtime, dataset, *, receivers=None):
+    if receivers is not None and dataset != 'lora':
+        raise ValueError('Receiver subsets apply only to LoRa')
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     source, ids = source_run.source_data(rt, dataset)
@@ -72,6 +74,9 @@ def worker(runtime, dataset):
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         from experiments.pamf_lora_main.w24_native_full import TARGET
+        selected = tuple(TARGET) if receivers is None else tuple(receivers)
+        if not selected or selected != tuple(rx for rx in TARGET if rx in selected):
+            raise ValueError('Expected a nonempty LoRa subset in registered receiver order')
         sample = np.stack([complex_packet(source[int(index)], 8192) for index in ids[:2]])
         serial = np.stack([joint.channel_job('practical_low_urban', 'b200_1', item)
                            for item in enumerate(sample)])
@@ -80,7 +85,7 @@ def worker(runtime, dataset):
             raise ValueError('Threaded source channel differs from the registered serial channel')
         target = project/'releases'/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target'
         joint.target_contract(target)
-        for receiver in TARGET:
+        for receiver in selected:
             folder = destination/receiver
             folder.mkdir()
             raw = joint.native(target, receiver, formal.LORA_N)
@@ -109,8 +114,11 @@ def worker(runtime, dataset):
                 values = np.concatenate([decide(obs[select[i:i+32]]) for i in range(0, count, 32)])
                 formal.save_array(folder/(view+'.npy'), values)
                 print('SCRATCH_FORMAL_PREDICTED', dataset, split, view, len(values), flush=True)
-    write(destination/'complete.json', dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
-                                           candidate=source_run.RUN, truth_read=False))
+    marker = dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
+                  candidate=source_run.RUN, truth_read=False)
+    if receivers is not None:
+        marker['receivers'] = list(selected)
+    write(destination/'complete.json', marker)
 
 
 def assemble(root, project):

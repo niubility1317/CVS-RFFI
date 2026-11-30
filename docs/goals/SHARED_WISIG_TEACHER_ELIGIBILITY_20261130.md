@@ -45,3 +45,18 @@ Extended R17 相对三项匹配强对照均未达到。六景等权的 LoRa 同�
 逐场景对匹配强对照的最大分组退化，LoRa 为 `b200_2` 接收机在高郊区 −20.35 个百分点和 TX34 在高郊区 −55.40 个百分点。WiSig 为 `8-8` 接收机在低城区 −35.43 个百分点、TX `14-7` 在高郊区 −51.14 个百分点，以及日期 `2021-03-08` 在低城区 −28.33 个百分点。LoRa 数据缺逐包日期。版本之间同时改变了实增益作用位置、步数和 LoRa batch，本结果比较两套方案的整体表现。
 
 Extended R17 每侧 4,666,163 个恢复参数，训练耗时 LoRa 33,076.29 秒、WiSig 31,268.19 秒，峰值 CUDA 分配分别 4,244,732,416 字节和 645,571,072 字节。单包恢复加默认头实测均值分别 128.880 ms 和 119.163 ms。逐景、对照、配对区间和分组见完整报告。 [Extended R17](E:/type10-7/local_artifacts/20261130-phase1-shared-extended-r17-formal-score-s2026112979-r02/analysis/report.md) · [Innovation R17](E:/type10-7/local_artifacts/20261130-phase1-shared-innovation-r17-formal-score-s2026112979-r02/analysis/report.md)
+
+## 低城区改对、改错与开发包敏感性
+
+按 LoRa 实增益与 WiSig DURA v1 的同包正误统计。改对率以对照原错包为分母，改错率以对照原对包为分母。在保持实测改对数的条件下，持平要求改错数至多等于改对数，表中换算为相应的对照原对包改错率上限。
+
+| 数据集 | 版本 | 原错包改对率 | 原对包改错率 | 持平所需改错率上限 | 净退化接收机 |
+|---|---|---:|---:|---:|---:|
+| LoRa | Innovation R17 | 20.21% | 33.44% | 12.33% | 15/15 |
+| LoRa | Extended R17 | 20.96% | 33.77% | 12.78% | 15/15 |
+| WiSig | Innovation R17 | 30.06% | 41.72% | 13.63% | 7/7 |
+| WiSig | Extended R17 | 25.85% | 49.21% | 11.72% | 7/7 |
+
+Extended R17 的 LoRa 低城区相对直通净增 408 包，但相对原生实增益仍净少 3,912 包。两个数据集的低城区差距覆盖全部接收机。WiSig 的 Extended 相对 Innovation 少改对 2,206 包、多改错 8,656 包，说明两类转移都需要改善。后续候选按原登记目标小筛查同时报告这些转移和净值。
+
+排除本任务已使用的 LoRa 1,200 包和 WiSig 13,968 包后，样本数分别为 28,800 和 154,032。两个版本、两个数据集的六景、低城区和 clean 相对强对照仍全部为负，排除前后的 95% 配对区间上界均低于零。绝对差距的最大变化为 0.6065 个百分点，出现在 Extended WiSig 六景。两版相对顺序仅在 LoRa clean 从相差 1 包变为持平。该子集检查反映指定开发包的影响，仍有历史目标曝光。 [Extended 配对明细](E:/type10-7/local_artifacts/20261130-phase1-shared-extended-r17-formal-score-s2026112979-r02/analysis/paired.csv) · [Innovation 配对明细](E:/type10-7/local_artifacts/20261130-phase1-shared-innovation-r17-formal-score-s2026112979-r02/analysis/paired.csv)
