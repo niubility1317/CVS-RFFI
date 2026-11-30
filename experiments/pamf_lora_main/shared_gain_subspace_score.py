@@ -1,0 +1,124 @@
+"""Score the preregistered receivers after both blind prediction rows are fixed."""
+
+import argparse
+import os
+from pathlib import Path
+import tempfile
+import zipfile
+
+import numpy as np
+
+from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main import shared_gain_subspace as prediction
+from experiments.pamf_lora_main.shared_trajectory_pilot_score import paired
+
+
+HALF_MARGIN = 3
+CLEAN_ALLOWANCE = 3
+
+
+def frozen_pair(root):
+    state = read(root/'state.json')
+    expected = dict(run_id=prediction.RUN, status=prediction.COMPLETE, datasets=list(prediction.ROWS),
+                    target_truth_read=False, views=list(prediction.VIEWS))
+    if any(state.get(k) != v for k, v in expected.items()):
+        raise ValueError('Both blind matrices must freeze before independent scoring')
+    result = {}
+    for dataset, (count, _, batch) in prediction.ROWS.items():
+        folder = root/dataset
+        mark = read(folder/'frozen.json')
+        expected = dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count, batch=batch,
+                        modes=list(prediction.modes(dataset)), views=list(prediction.VIEWS),
+                        controls_from=prediction.CONTROL, target_truth_read=False)
+        if any(mark.get(k) != v for k, v in expected.items()):
+            raise ValueError('Mismatched fixed prediction handles')
+        with np.load(folder/'predictions.npz', allow_pickle=False) as archive:
+            if set(archive.files) != {'ids', *prediction.VIEWS}:
+                raise ValueError('Incomplete frozen views')
+            ids, views = archive['ids'], {view: archive[view] for view in prediction.VIEWS}
+        if ids.shape != (count,) or len(set(ids.tolist())) != count:
+            raise ValueError('Incomplete or repeated physical IDs')
+        if dataset == 'lora' and not np.array_equal(ids, np.arange(prediction.LORA_START, prediction.LORA_START+count)):
+            raise ValueError('Unregistered LoRa physical positions')
+        for values in views.values():
+            prediction.validate_predictions(values, dataset)
+        result[dataset] = ids, views, mark
+    return result
+
+
+def summarize(dataset, receiver, matrices, label, day):
+    count = prediction.COUNT
+    if label.shape != (count,) or day.shape != label.shape:
+        raise ValueError('Expected exactly one registered receiver and score count')
+    rng = np.random.default_rng(prediction.SEED+1)
+    halves = np.array_split(rng.permutation(count), 2)
+    draws = rng.integers(0, count, (2000, count))
+    modes = prediction.modes(dataset)
+    views = {}
+    for view, pred in matrices.items():
+        hits = dict(zip(modes, pred == label, strict=True))
+        candidate = hits[modes[-1]]
+        groups = {}
+        for name, values in (('tx', label), ('day', day)):
+            groups[name] = {}
+            for group in np.unique(values):
+                mask = values == group
+                groups[name][str(group)] = dict(count=int(mask.sum()),
+                    correct={model: int(hit[mask].sum()) for model, hit in hits.items()},
+                    pair_nets={model: int(candidate[mask].sum()-hits[model][mask].sum()) for model in modes[:-1]})
+        views[view] = dict(correct={key: int(accuracy.sum()) for key, accuracy in hits.items()}, groups=groups,
+                           pairs={key: paired(candidate, hits[key], draws, halves) for key in modes[:-1]})
+    urban = views['practical_low_urban']['pairs']
+    clean = views['clean']['pairs']
+    gates = {model: min(urban[model]['half_nets']) >= HALF_MARGIN and clean[model]['net'] >= -CLEAN_ALLOWANCE
+             for model in modes[:-1]}
+    return dict(status='ANALYZED', run_id=prediction.RUN, truth_last=True, dataset=dataset, receiver=receiver,
+                count=count, views=views, promotion=dict(controls=gates, passed=all(gates.values()),
+                half_margin=HALF_MARGIN, clean_allowance=CLEAN_ALLOWANCE), bootstrap_draws=len(draws),
+                bootstrap_seed=prediction.SEED+1, historical_formal_exposure=True)
+
+
+def score_lora(ids, matrices, dataset_root):
+    from experiments.pamf_lora_main.data import TARGET, label_ids, packet_indices, recording
+
+    receiver = prediction.LORA_RX
+    with tempfile.TemporaryDirectory(prefix='subspace_lora_truth_') as work:
+        with zipfile.ZipFile(dataset_root/'multiple_receiver_test.zip') as archive:
+            with recording(archive, f'{receiver}_test.h5', Path(work)) as capture:
+                label = label_ids(capture, 2000)[packet_indices(2000, TARGET.index(receiver))][ids]
+    return summarize('lora', receiver, matrices, label, np.full(len(ids), 'unavailable'))
+
+
+def score_wisig(ids, matrices, project):
+    config = project/'runs'/prediction.WISIG_F/'configs'/f'score__{prediction.WISIG_ROW}.json'
+    truth = read(Path(read(config)['tests']['cross_rx']['truth']))
+    receiver = prediction.WISIG_RX
+    selected = [i for i, key in enumerate(ids) if str(truth[str(key)]['receiver']) == receiver]
+    if len(selected) < prediction.COUNT:
+        raise ValueError('Preregistered blind WiSig pool has insufficient receiver coverage')
+    selected = np.asarray(selected[:prediction.COUNT], dtype=np.int64)
+    rows = [truth[str(ids[index])] for index in selected]
+    label = np.asarray([row['label'] for row in rows], dtype=np.int64)
+    day = np.asarray([str(row['day']) for row in rows])
+    return summarize('wisig', receiver, {view: pred[:, selected] for view, pred in matrices.items()}, label, day)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('dataset', choices=tuple(prediction.ROWS))
+    for option in ('root', 'reference', 'output'):
+        parser.add_argument('--'+option, type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists() or os.environ.get('CUDA_VISIBLE_DEVICES') not in ('', '-1'):
+        parser.error('Expected independent CPU scoring and an unused output root')
+    ids, matrices, mark = frozen_pair(args.root)[args.dataset]
+    score = score_lora if args.dataset == 'lora' else score_wisig
+    result = score(ids, matrices, args.reference)
+    result.update(prediction_cost=mark, data_scope='one registered receiver, never used for model fitting')
+    args.output.mkdir(parents=True, exist_ok=False)
+    write(args.output/'scores.json', result)
+    print('SUBSPACE_INDEPENDENT_SCORE_COMPLETE', args.dataset, flush=True)
+
+
+if __name__ == '__main__':
+    main()
