@@ -17,3 +17,29 @@
 单种子、LoRa `rtl_2` 原盲序 1000–1599，按原登记接收机顺序延续。WiSig 延用有完整匹配覆盖的 `8-8`，从 Main cross_rx 以固定种子抽 7,200 个盲包，排除已登记开发、测速和本线程前七个固定盲池。独立评分取该接收机前 600 包。LoRa 与 WiSig 每景各 600 包，clean 与低城区同包。主对照是直通、R17、实增益及 DURA 或 LoRa 适配 R69。校准方法相对每项对照须在低城区两个固定半区均净增至少 3 包，clean 至多净少 3 包。两侧均过门槛才扩展。初始诊断和历史 Full/Main 均标记已曝光背景，当前两侧盲预测全固定后才由独立 CPU 接真值。
 
 `20261201-phase1-shared-paired-regret-s2026120101-r01` 在 N607 GPU 7/3 并行。FP32、TF32 关闭，LoRa 使用核对过等值的加速信道。源码、权重资格、数值、已有路径和盲预测完整性异常按预登记停止，仅影响本次运行。真实源 checkpoint 无目标访问检查后直接训练。固定权重后以两个源包循环测量实际恢复和最终分类的 B1 时延，预热 8 次、同步计时 20 次。完整命令、环境、CWD、数据路径和预期产物见实验登记。
+
+## 独立目标评分
+
+两侧各完成 500 步并固定末步。源校准无满足项，两侧门槛均为 1。LoRa 600 个盲包和 WiSig 7,200 个盲包的直通预测与匹配归档逐包一致，WiSig 新盲池与前七轮的盲池无重叠。全部预测固定后分别独立评分两个接收机，每景 600 包。下表为正确数。 [盲预测完成状态](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/frozen/state.json)
+
+| 数据集和场景 | 直通 | R17 | 实增益 | DURA 或适配 R69 | 物理融合分支 | 零门槛 | 校准候选 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| LoRa clean | 546 | 548 | 551 | 546 | 545 | 551 | 551 |
+| LoRa 低城区 | 281 | 166 | 370 | 274 | 348 | 369 | 370 |
+| WiSig clean | 543 | 539 | 541 | 544 | 539 | 539 | 539 |
+| WiSig 低城区 | 312 | 458 | 279 | 458 | 458 | 459 | 458 |
+
+校准输出在两侧和两个场景与各自锚点的类别逐包一致。LoRa 低城区和 clean 相对实增益均为改对 0、改错 0，95% 同包区间为 0 至 0。WiSig 低城区相对 DURA 改对与改错各 45 包，两个半区均持平，净包数的 95% 配对区间为 −19 至 +19。总体持平下，发射机标签索引 0 少 6/94 包，索引 3 多 11/108 包。WiSig clean 较 DURA 改对 0、改错 5，95% 配对区间 −10 至 −1，损失集中于标签索引 1（5/92 包）。其余逐分组见独立评分数据。 [LoRa 配对与分组](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/score/lora/scores.json) · [WiSig 配对与分组](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/score/wisig/scores.json)
+
+低城区零门槛诊断相对锚点在 LoRa 带来 1 次改错，在 WiSig 带来 1 次改对。分支并集仍有纠错空间，物理融合分支分别独自判对了原三条分支全错的 16 和 5 包。当前按自然频率拟合的校准器未能挑出这些纠错，放宽至零门槛的目标收益也有限。两个数据集均未达到阶段门槛，未扩展正式七景。
+
+## 训练与时延实测
+
+两侧新增参数均为 4,291。LoRa／WiSig 的有效训练包为 2,362／4,190，互斥的有效校准包为 1,197／4,349。训练分歧对中，改对／改错相对锚点的计数为 400／2,283 和 494／5,224。合法源缓存已验证划分互斥、形状及统计，并保存在 N607 同 run 的 `source/{dataset}/source_replay.npz`。 [LoRa 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/lora/gain.pt) · [WiSig 权重](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/wisig/gain.pt) · [源缓存与墙钟核验](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/readback/pipeline-and-source-cache.json)
+
+| 数据集 | 含回放训练 | 回放准备 | 训练 CUDA 峰值分配 | B1 中位数 | B1 P95 |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 335.57 s | 331.65 s | 265.21 MiB | 306.68 ms | 343.46 ms |
+| WiSig | 156.27 s | 152.63 s | 112.77 MiB | 213.38 ms | 237.19 ms |
+
+两侧预测产物从并行预测启动到冻结为 97 秒，从训练启动到预测冻结为 448 秒，之后独立评分。B1 用 RTX 3090、源 U 上两个包，在输入张量准备后同步计时，包含全套物理提案、探针、选路及最终分类。 [LoRa 训练及校准网格](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/lora/fit.json) · [WiSig 训练及校准网格](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/wisig/fit.json) · [LoRa B1](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/lora/b1.json) · [WiSig B1](E:/type10-7/local_artifacts/20261201-phase1-shared-paired-regret-s2026120101-r01/source/wisig/b1.json)
