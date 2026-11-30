@@ -28,7 +28,7 @@ experts = physical.experts
 READOUTS = ('raw', 'synchronized', 'coarse', 'restored', 'physical_expert')
 
 
-def partition(ids, *, followup_seed=None):
+def partition(ids, *, followup_seed=None, excluded_screens=()):
     selection = experts.selection
     history = selection.used_rows(ids)
     fit, previous = history
@@ -37,8 +37,10 @@ def partition(ids, *, followup_seed=None):
     used = np.concatenate((fit, previous, formal, *held))
     available = ids[~np.isin(ids, used)]
     screen = np.random.default_rng(SEED + 1).choice(available, 256, replace=False)
-    if followup_seed is not None:
-        screen = np.random.default_rng(followup_seed).choice(available[~np.isin(available, screen)], 256, replace=False)
+    additional = (*excluded_screens, followup_seed) if followup_seed is not None else ()
+    for seed in additional:
+        available = available[~np.isin(available, screen)]
+        screen = np.random.default_rng(seed).choice(available, 256, replace=False)
     return fit, screen
 
 

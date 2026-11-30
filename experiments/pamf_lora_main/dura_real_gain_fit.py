@@ -107,7 +107,7 @@ def as_complex(values):
     return complex_iq(tensor(np.ascontiguousarray(values), DEVICE))
 
 
-def wisig_real_prior(project):
+def load_wisig_packet(project):
     from experiments.pamf_lora_main.w24_packet_unet import PacketUNet
 
     folder = project / 'runs' / WISIG_PACKET / 'wisig'
@@ -118,18 +118,23 @@ def wisig_real_prior(project):
         raise ValueError('WiSig packet prior must be the registered source-only fit')
     model = PacketUNet(across_chirps=True, center=32).to(DEVICE).eval().requires_grad_(False)
     model.load_state_dict(torch.load(folder / 'packet_unet.pt', map_location=DEVICE, weights_only=True), strict=True)
+    return model
 
-    def prior(y):
-        groups = y.unflatten(-1, (8, 32))
-        scale = groups.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
-        normalized = groups / scale
-        quality = (normalized[..., 1:] * normalized[..., :-1].conj()).mean(-1, keepdim=True).abs().clamp_max(1.)
-        edges = torch.cat((groups[..., :24], groups[..., -24:]), dim=-1)
-        corrected = model(normalized, quality, scale, edges)[-1]
-        estimate = normalized + .5 * (corrected - normalized)
-        return normalized, estimate, scale
 
-    return prior
+def wisig_packet_prior(model, y):
+    groups = y.unflatten(-1, (8, 32))
+    scale = groups.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
+    normalized = groups / scale
+    quality = (normalized[..., 1:] * normalized[..., :-1].conj()).mean(-1, keepdim=True).abs().clamp_max(1.)
+    edges = torch.cat((groups[..., :24], groups[..., -24:]), dim=-1)
+    corrected = model(normalized, quality, scale, edges)[-1]
+    estimate = normalized + .5 * (corrected - normalized)
+    return normalized, estimate, scale
+
+
+def wisig_real_prior(project):
+    model = load_wisig_packet(project)
+    return lambda y: wisig_packet_prior(model, y)
 
 
 def fit(rt, dataset, folder):
