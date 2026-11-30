@@ -59,29 +59,39 @@ def objective(model, teacher, basis, clean_profile, clean_state, target, keep_ra
 
 
 @torch.no_grad()
-def readouts(model, previous_model, teacher, clean, received, batch):
-    labels, predictions, scores = [], [], []
-    for ref, raw in zip(clean.split(batch), received.split(batch), strict=True):
+def readout_decisions(model, previous_model, teacher, received, batch):
+    predictions, scores = [], []
+    for raw in received.split(batch):
         basis = model.basis(raw)
         old = previous_model.apply_strength(basis, *previous_model.strength(basis.profile, basis.sync_state))
         native, synchronized, probability = model.endpoints(basis, *model.strength(basis.profile, basis.sync_state))
-        use_joint = probability > JOINT_THRESHOLD
-        selected = torch.where(use_joint[:, None], synchronized, native)
-        packed = torch.stack((raw, old, native, synchronized, selected), dim=1)
-        expected, actual = metrics.route_logits(teacher, ref, packed)
-        if not bool(expected.isfinite().all() & actual.isfinite().all() & probability.isfinite().all()):
+        logits = teacher(torch.cat((raw, old, native, synchronized)))
+        if not bool(logits.isfinite().all() & probability.isfinite().all()):
             raise FloatingPointError('Nonfinite joint timing readout')
-        labels.append(expected.argmax(1))
-        predictions.append(actual.argmax(-1))
+        direct, previous, native_label, sync_label = logits.argmax(1).split(len(raw))
+        selected = torch.where(probability > JOINT_THRESHOLD, sync_label, native_label)
+        predictions.append(torch.stack((direct, previous, native_label, sync_label, selected), dim=1))
         scores.append(probability)
-    correct = torch.cat(predictions) == torch.cat(labels)[:, None]
+    return torch.cat(predictions), torch.cat(scores)
+
+
+def summarize_readouts(reference, predictions, probability):
+    correct = predictions == reference[:, None]
     raw = correct[:, 0]
-    probability = torch.cat(scores)
     return dict(candidates={name: metrics.counts(raw, values)
                             for name, values in zip(READOUTS, correct.unbind(1), strict=True)},
                 endpoint_oracle=metrics.counts(raw, correct[:, 2:4].any(1) | raw),
                 selected_joint=int((probability > JOINT_THRESHOLD).sum()),
                 joint_mean=float(probability.mean()), joint_max=float(probability.max()))
+
+
+def screen_readouts(model, previous_model, teacher, inputs, batch):
+    decisions = {name: readout_decisions(model, previous_model, teacher, values, batch)
+                 for name, values in inputs.items()}
+    # Rows align by source packet across every scene. Clean direct is the shared reference.
+    reference = decisions['clean'][0][:, 0]
+    return {name: summarize_readouts(reference, predictions, probability)
+            for name, (predictions, probability) in decisions.items()}
 
 
 def passes(views):
@@ -140,7 +150,7 @@ def worker(runtime, dataset):
     packets = source_io.packet_arrays(source, score, dataset)
     ref = source_io.unit_iq(packets)
     inputs = {'clean': ref, **projection.screening_views(packets, score, dataset, spawn_paths)}
-    views = {name: readouts(model, previous_model, teacher, ref, values, profile_batch) for name, values in inputs.items()}
+    views = screen_readouts(model, previous_model, teacher, inputs, profile_batch)
     result = dict(status='SOURCE_SCREENED', dataset=dataset, packets=len(score), code_commit=rt['code_commit'],
                   source_role='U_s', selection='complete joint timing or native clock', source_tx_reads=0,
                   source_v_reads=0, target_reads=0, passes=passes(views),
