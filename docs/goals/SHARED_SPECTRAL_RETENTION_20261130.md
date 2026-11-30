@@ -15,3 +15,14 @@ LoRa 固定权重来自 `20261128-phase1-lora-raw8192-frequency-quadrature-s2026
 沿用已曝光且匹配对照已完整固定的两景开发面板。LoRa 接收机 b200_2 的固定 200 包，WiSig 同一个 2,000 包盲池，独立评分侧选择接收机 1-1 的固定 259 包。选择依据为既有同包对应关系、合法盲推理路径和对照覆盖。常规七景历史测试及本面板已曝光，结果用于研发筛查。固定输出与同包直通、R17、实增益及 DURA 或 LoRa 适配 R69 配对。对每个匹配对照，clean 净损失最多 2 包，低城区两个固定半区各至少净增 LoRa 1 包或 WiSig 2 包。报告锚点、备选输出与融合输出的净纠错、分组及 2,000 次物理包自助抽样配对区间。两侧预测全部固定后才独立读真值，两侧均通过才登记下一阶段。
 
 训练 `20261130-phase1-shared-spectral-retention-train-s2026113031-r01` 使用 N607 GPU 5、7，每卡一个本 run worker，由原调度器按当时空闲显存分配两行并记录实际 GPU。筛查 `20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01` 使用训练结束后归还的 GPU 7。每卡需至少 8192 MiB 空闲，保留其他 owner 任务。实际 commit、发布命令、环境、CWD 和各自不可覆盖根在实验登记中固定。入口为 `python -m experiments.pamf_lora_main.shared_spectral_retention publish`，依次发布 `--stage train --gpus 5 7`、`--stage pilot --gpus 7`。期待产物为每侧 `model.pt`、`fit.json`、源 smoke 及两景日志、`predictions.npz`、`frozen.json` 和独立 `scores.json`。数据权限、合同、输出根、真实权重无查询检查、有限值或盲预测完整性失败时停止受影响 run，保留已有证据。
+
+## 已完成筛查
+
+两侧各训练 1,200 步，LoRa GPU 7 用时 537.02 秒，WiSig GPU 5 用时 303.02 秒。新训增益皆为 2,642 个参数，峰值 CUDA 已分配分别为 309,938,688、461,380,608 字节，包括训练时冻结分支及分类器。实际源 U 覆盖 4,376、16,113 个不同物理包，高置信受扰视图接受 8,840、37,042 次。两侧源权重冻结至两景预测闭合历时 123 秒，之后独立评分。
+
+| 数据集 | 低城区锚点 | 低城区候选 | 改对／改错 | 固定两半净值 | 候选 clean |
+|---|---:|---:|---:|---:|---:|
+| LoRa | 118/200 | 119/200 | 1/0 | 0、+1 | 200/200 |
+| WiSig | 182/259 | 182/259 | 0/0 | 0、0 | 226/259 |
+
+LoRa 相对实增益的低城区 95% 配对区间为净增 0 至 3.025 包，WiSig 相对 R17 的区间为 0 至 0 包。两侧 clean 与各自锚点判对结果一致。WiSig 相对 DURA 的 clean 净少 1 包，低城区两半净增 2、8 包，对 R17 仍持平。本版两侧均未达到预登记按半区对全部对照的晋级要求，筛查结束。 [LoRa 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/score/lora/report.md) · [WiSig 独立评分](E:/type10-7/local_artifacts/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/score/wisig/report.md)

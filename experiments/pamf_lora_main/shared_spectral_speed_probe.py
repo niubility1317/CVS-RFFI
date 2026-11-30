@@ -15,9 +15,10 @@ from experiments.pamf_lora_main import shared_spectral_retention as current
 from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 
 
-RUN = '20261130-phase1-shared-spectral-speed-s2026113031-r01'
+RUN = '20261130-phase1-shared-spectral-speed-s2026113031-r02'
 MODULE = 'experiments.pamf_lora_main.shared_spectral_speed_probe'
 REPETITIONS, WARMUP = 20, 3
+GRAD_RTOL, GRAD_ATOL = 1e-5, 2e-6
 
 
 def archived_module(project, stem):
@@ -87,12 +88,20 @@ def worker(runtime, dataset):
             torch.testing.assert_close(before, after, rtol=0, atol=0)
     ref_loss, ref_counts = step(old, reference)
     ref_gradient = [p.grad.detach().clone() for p in fitted.parameters()]
+    repeat_loss, repeat_counts = step(old, reference)
+    torch.testing.assert_close(ref_loss, repeat_loss, rtol=0, atol=0)
+    if ref_counts != repeat_counts:
+        raise ValueError('Reference path source coverage is not repeatable')
+    repeated_difference = max(float((before - parameter.grad).abs().max())
+                              for before, parameter in zip(ref_gradient, fitted.parameters(), strict=True))
     new_loss, new_counts = step(current, optimized)
     torch.testing.assert_close(ref_loss, new_loss, rtol=0, atol=0)
     if tuple(new_counts.tolist()) != ref_counts:
         raise ValueError('Changed source coverage during optimization')
     for before, parameter in zip(ref_gradient, fitted.parameters(), strict=True):
-        torch.testing.assert_close(before, parameter.grad, rtol=0, atol=0)
+        torch.testing.assert_close(before, parameter.grad, rtol=GRAD_RTOL, atol=GRAD_ATOL)
+    optimized_difference = max(float((before - parameter.grad).abs().max())
+                               for before, parameter in zip(ref_gradient, fitted.parameters(), strict=True))
 
     def restorer(branches):
         def restore(received, *, return_trajectory=False):
@@ -119,7 +128,9 @@ def worker(runtime, dataset):
     out = Path(rt['run_root'])
     write(out/f'{dataset}.json', dict(dataset=dataset, gpu=torch.cuda.get_device_name(), physical_gpu=rt['gpu'],
           train_batch=train_batch, prediction_batch=score_batch, repetitions=REPETITIONS, warmup=WARMUP,
-          exact_waveform_loss_gradient_counts_and_predictions=True, target_reads=0,
+          exact_waveform_loss_counts_and_predictions=True, target_reads=0,
+          fp32_gradient=dict(rtol=GRAD_RTOL, atol=GRAD_ATOL, repeated_reference_max_abs=repeated_difference,
+                             optimized_max_abs=optimized_difference),
           training_forward_backward_clip=training, prediction_default_head=prediction))
 
 
