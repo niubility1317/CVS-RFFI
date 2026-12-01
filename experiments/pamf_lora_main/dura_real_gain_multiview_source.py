@@ -49,7 +49,7 @@ def wisig_teacher_target(source_r17, observed):
     return source_r17(observed)[0].detach()
 
 
-def _source_observation_groups(project, source, groups, namespace):
+def _source_observation_groups(project, source, groups, namespace, *, normalize_rms=False):
     from concurrent.futures import ThreadPoolExecutor
     from leo_practical.channel import Config
     from leo_practical.batch import apply_leo_practical_channel_batch
@@ -67,11 +67,12 @@ def _source_observation_groups(project, source, groups, namespace):
                          reference_snr_db=30., boundary='reflect')
 
             def generate(index):
+                record=np.asarray(source[index],dtype=np.float64 if normalize_rms else None)
                 received, _, _ = apply_leo_practical_channel_batch(
-                    np.asarray(source[index])[None], cfg, seed=2026101901,
+                    record[None], cfg, seed=2026101901,
                     sample_ids=[str(ids[index])], session_ids=[f'rx{rx[index]}:day{day[index]}:eq1'],
                     realization_namespace=f'{namespace}/{scene}',
-                    receiver_seed=2026101902, normalize_input_rms=False, return_meta=True)
+                    receiver_seed=2026101902, normalize_input_rms=normalize_rms, return_meta=True)
                 return received[0]
 
             view = np.stack(list(pool.map(generate, map(int, indices))))
@@ -86,7 +87,7 @@ def source_six_views(project, source, indices, *, namespace='wisig-multiview-sou
     return list(_source_observation_groups(project,source,groups,namespace))
 
 
-def _render_source_chunk(archive_code, scene, namespace, records, sample_ids, sessions):
+def _render_source_chunk(archive_code, scene, namespace, records, sample_ids, sessions, normalize_rms):
     if archive_code not in sys.path:
         sys.path.insert(0, archive_code)
     from leo_practical.channel import Config
@@ -94,14 +95,16 @@ def _render_source_chunk(archive_code, scene, namespace, records, sample_ids, se
 
     config = Config(fs_hz=25e6, fc_hz=2450e6, scenario=scene, processing_route='residual',
                     mode='post_sync', equalization_enabled=False, reference_snr_db=30., boundary='reflect')
+    if normalize_rms:
+        records=np.asarray(records,dtype=np.float64)
     observed, _, _ = apply_leo_practical_channel_batch(
         records, config, seed=2026101901, sample_ids=sample_ids, session_ids=sessions,
         realization_namespace=f'{namespace}/{scene}', receiver_seed=2026101902,
-        normalize_input_rms=False, return_meta=False)
+        normalize_input_rms=normalize_rms, return_meta=False)
     return observed
 
 
-def _parallel_routed_source(project, source, indices, groups, namespace, archive_code):
+def _parallel_routed_source(project, source, indices, groups, namespace, archive_code, normalize_rms):
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
 
@@ -118,7 +121,7 @@ def _parallel_routed_source(project, source, indices, groups, namespace, archive
                 positions = selected[start:start+96]
                 rows = indices[positions]
                 future = pool.submit(_render_source_chunk, archive_code, scene, namespace, source[rows],
-                                     physical[rows].tolist(), [f'rx{rx[i]}:day{day[i]}:eq1' for i in rows])
+                                     physical[rows].tolist(), [f'rx{rx[i]}:day{day[i]}:eq1' for i in rows],normalize_rms)
                 pending.append((positions, future))
         for positions, future in pending:
             chunk = future.result()
@@ -128,16 +131,17 @@ def _parallel_routed_source(project, source, indices, groups, namespace, archive
     return observed
 
 
-def source_routed_view(project,source,indices,routes,*,namespace,archive_code=None):
+def source_routed_view(project,source,indices,routes,*,namespace,archive_code=None,normalize_rms=False):
     """Generate exactly the assigned same-contract residual view of each source row."""
     if routes.shape != indices.shape or ((routes<0)|(routes>=len(SOURCE_SCENES))).any():
         raise ValueError('One valid scenario assignment per source row required')
     positions = [np.flatnonzero(routes==i) for i in range(len(SOURCE_SCENES))]
     groups = [(scene,p) for scene,p in zip(SOURCE_SCENES,positions,strict=True) if len(p)]
     if archive_code is not None:
-        return _parallel_routed_source(project, source, indices, groups, namespace, str(archive_code))
+        return _parallel_routed_source(project, source, indices, groups, namespace, str(archive_code), normalize_rms)
     observations = np.empty((len(indices),*source.shape[1:]),dtype=np.float32)
-    views = _source_observation_groups(project,source,((s,indices[p]) for s,p in groups),namespace)
+    views = _source_observation_groups(project,source,((s,indices[p]) for s,p in groups),namespace,
+                                       normalize_rms=normalize_rms)
     for (_, selected), view in zip(groups,views,strict=True):
         observations[selected] = view
     return observations

@@ -27,7 +27,7 @@ class EvidenceGain(nn.Module):
         nn.init.zeros_(self.net[-1].weight)
         nn.init.zeros_(self.net[-1].bias)
 
-    def forward(self,residual,backprojection,*,direction=None):
+    def spectral_change(self,residual,backprojection):
         spectra=torch.fft.fft(torch.stack((residual,backprojection),dim=2),norm='ortho')
         measured,physical=spectra.unbind(2)
         power=spectra.abs().square()
@@ -39,6 +39,10 @@ class EvidenceGain(nn.Module):
         features=torch.cat((relative.log1p(),normalized.real.unsqueeze(2),normalized.imag.unsqueeze(2),
                             shared.log1p().unsqueeze(2)),dim=2)
         change=GAIN_RANGE*self.net(features.flatten(0,1))[:,0].reshape_as(measured.real).tanh()
+        return change,physical
+
+    def forward(self,residual,backprojection,*,direction=None):
+        change,physical=self.spectral_change(residual,backprojection)
         basis=physical if direction is None else torch.fft.fft(direction,norm='ortho')
         return torch.fft.ifft(change*basis,norm='ortho')
 
