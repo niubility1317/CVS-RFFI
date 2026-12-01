@@ -1,3 +1,6 @@
+from types import SimpleNamespace
+
+import numpy as np
 import pytest
 import torch
 
@@ -56,3 +59,25 @@ def test_unchanged_source_dose_outcomes_train_only_the_move_factor():
     method.guard_loss(logits, torch.zeros((5, 2), dtype=torch.long)).backward()
     assert (logits.grad[..., 0]>0).all()
     assert not logits.grad[..., 1].any()
+
+
+def test_source_replay_boolean_mask_does_not_require_torch_numpy_interop(monkeypatch):
+    monkeypatch.setattr(method, 'DEVICE', 'cpu')
+    monkeypatch.setattr(method, 'as_complex', lambda values: values)
+    original_as_tensor = torch.as_tensor
+
+    def without_numpy(values, **kwargs):
+        if isinstance(values, np.ndarray):
+            raise RuntimeError('NumPy bridge unavailable')
+        return original_as_tensor(values, **kwargs)
+
+    monkeypatch.setattr(torch, 'as_tensor', without_numpy)
+    raw = torch.ones((2, 256), dtype=torch.complex64)
+    scales = torch.ones((2, 1))
+    encoded = (raw, raw, scales, raw, raw, scales, raw, torch.zeros(2, 4, 16), None, lambda iq: iq)
+    corrective = SimpleNamespace(prepare=lambda iq: encoded, recover=lambda *encoded: raw)
+    reader = lambda iq: torch.tensor([[10., 0.], [10., 0.]])
+    _, delta, accepted, quiet = method.replay(
+        corrective, reader, raw, raw, np.array([True, False]), 'wisig')
+    assert quiet.dtype==torch.bool and quiet.tolist()==[True, False]
+    assert accepted.all() and not delta.any()

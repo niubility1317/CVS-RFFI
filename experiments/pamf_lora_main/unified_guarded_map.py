@@ -3,6 +3,7 @@
 import argparse
 import os
 from pathlib import Path
+from shutil import copyfileobj
 from time import monotonic
 
 import numpy as np
@@ -20,7 +21,8 @@ from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, as_complex
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = f'20261201-phase1-unified-guarded-map-s{wave.SEED}-r01'
+FAILED_RUN = f'20261201-phase1-unified-guarded-map-s{wave.SEED}-r01'
+RUN = f'20261201-phase1-unified-guarded-map-s{wave.SEED}-r02'
 MODULE = 'experiments.pamf_lora_main.unified_guarded_map'
 PANEL = base.ScreenPanel(RUN, 'unified_guarded_map', 2026120341, 'rtl_6', 200,
     exclude_wisig_runs=(wave.previous.RUN, wave.RUN), wisig_rx='8-8',
@@ -149,7 +151,8 @@ def calibrate(gain, delta, quiet):
 
 
 def wave_proof(dataset):
-    return dict(wave.fixed_proof(dataset), run_id=RUN, target_panel_seed=PANEL.seed)
+    wave_run = FAILED_RUN if dataset=='lora' else RUN
+    return dict(wave.fixed_proof(dataset), run_id=wave_run, target_panel_seed=PANEL.seed)
 
 
 def guard_proof(dataset):
@@ -157,6 +160,7 @@ def guard_proof(dataset):
                 fit_pool=POOL[dataset][0], calibration_pool=POOL[dataset][1], steps=STEPS, batch=BATCH,
                 simulation_seed=SIM_SEED, model_and_draw_seed=FIT_SEED, pseudo_threshold=PSEUDO_MIN,
                 doses=[0., *DOSES], thresholds=list(THRESHOLDS), source_role='U_s',
+                source_wave_run=wave_proof(dataset)['run_id'],
                 teacher='W24 E104' if dataset=='lora' else 'Tri-SIG-TIME SSL F0 default head',
                 source_tx_reads=0, source_v_reads=0, target_reads=0)
 
@@ -178,8 +182,33 @@ def load_corrective(rt, dataset, folder):
     return corrective.to(DEVICE).eval().requires_grad_(False), proof
 
 
+def reuse_completed_lora_wave(rt):
+    previous = Path(rt['project'])/'runs'/FAILED_RUN
+    wave.check_fields(read(previous/'state.json'), dict(run_id=FAILED_RUN, status='FAILED',
+        error='fit worker failed for lora', target_truth_read=False),
+        'Expected the original source-only fit failure before any target prediction')
+    source = previous/'source'/'lora'
+    if (any((previous/name).exists() for name in base.ROWS) or (source/'guard-fit.json').exists()
+            or 'Could not infer dtype of numpy.bool' not in
+            (previous/'fit-lora.log').read_text(encoding='utf-8', errors='replace')):
+        raise ValueError('Expected only a completed waveform and the recorded gate-replay interface failure')
+    _, proof = saved_state(source, 'gain', 'fit.json', wave_proof('lora'))
+    count = wave.dualview.inline.previous.POOL['lora']
+    positions = np.load(source/'source_positions.npy', allow_pickle=False)
+    if positions.shape!=(count,) or len(np.unique(positions))!=count:
+        raise ValueError('Incomplete frozen LoRa source waveform training positions')
+    destination = Path(rt['run_root'])/'source'/'lora'
+    destination.mkdir(parents=True, exist_ok=False)
+    for name in ('gain.pt', 'source_positions.npy'):
+        with (source/name).open('rb') as incoming, (destination/name).open('xb') as outgoing:
+            copyfileobj(incoming, outgoing)
+    write(destination/'fit.json', proof)
+    print('UNIFIED_GUARD_REUSED_COMPLETED_SOURCE_WAVE lora', proof['run_id'], flush=True)
+
+
 @torch.no_grad()
 def replay(corrective, reader, clean, received, quiet, dataset):
+    quiet = torch.tensor(quiet.tolist(), dtype=torch.bool, device=DEVICE)
     features, changes, confidence = [], [], []
     batch = base.ROWS[dataset][2]
     for start in range(0, len(clean), batch):
@@ -196,7 +225,7 @@ def replay(corrective, reader, clean, received, quiet, dataset):
     evidence, delta, probability = map(torch.cat, (features, changes, confidence))
     if not bool(torch.isfinite(evidence).all() and torch.isfinite(probability).all()):
         raise FloatingPointError('Nonfinite source wave or default-head dose evidence')
-    return evidence, delta, probability>=PSEUDO_MIN, torch.as_tensor(quiet, device=DEVICE)
+    return evidence, delta, probability>=PSEUDO_MIN, quiet
 
 
 def fit_guard(rt, dataset):
@@ -289,8 +318,11 @@ def worker(runtime, dataset, phase):
         raise ValueError('Expected the preregistered native dose-guard worker')
     numerical_policy()
     if phase=='fit':
-        wave.dualview.fit(rt, dataset, binder=wave.bind, encoder=wave.encode, proof_factory=wave_proof,
-                          pair_policy=wave.correctable.pair_policy)
+        if dataset=='lora':
+            reuse_completed_lora_wave(rt)
+        else:
+            wave.dualview.fit(rt, dataset, binder=wave.bind, encoder=wave.encode, proof_factory=wave_proof,
+                              pair_policy=wave.correctable.pair_policy)
         fit_guard(rt, dataset)
     else:
         predict(rt, dataset)
@@ -301,7 +333,7 @@ def dispatch(runtime):
 
 
 def publish(repo, output, context, ssh_config, gpu, wisig_gpu):
-    parents = (wave.PARENT, wave.ANCHOR, *PANEL.exclude_wisig_runs)
+    parents = (wave.PARENT, wave.ANCHOR, *PANEL.exclude_wisig_runs, FAILED_RUN)
     learned.publish_pipeline(repo, output, context, ssh_config, gpu, RUN, MODULE, parents,
                              wisig_gpu=wisig_gpu, fast_lora=True)
 
