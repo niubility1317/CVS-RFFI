@@ -23,7 +23,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 
 MODULE = 'experiments.pamf_lora_main.unified_stage_refinement_source'
-RUN = '20261201-phase1-unified-stage-refinement-source-s2026120301-r01'
+RUN = '20261201-phase1-unified-stage-refinement-source-s2026120301-r02'
 SEED = 2026120301
 GPUS = {'lora': 1, 'wisig': 5}
 BATCH = {'lora': 8, 'wisig': 32}
@@ -108,7 +108,8 @@ def predict_batches(graph, teacher, side, anchor, values):
         labels = logits.argmax(1).reshape(len(waveforms), len(raw))
         prediction = torch.stack((labels[0], labels.gather(0, old[None])[0],
                                   labels.gather(0, guarded[None])[0], *labels[3:], labels[anchor]))
-        result.append(prediction.to(torch.int16).cpu().numpy())
+        # Keep arrays owned by this NumPy runtime when using archived readers.
+        result.append(np.asarray(prediction.cpu().tolist(), dtype=np.int16))
     return np.concatenate(result, axis=1)
 
 
@@ -137,7 +138,7 @@ def worker(runtime, side):
         torch.testing.assert_close(optimized, pair(expected) if side == 'wisig' else expected,
                                    rtol=3.e-4, atol=2.e-5)
     torch.testing.assert_close(waveforms[-3], choices)
-    expected = teacher(original).argmax(1).cpu().numpy()
+    expected = np.asarray(teacher(original).argmax(1).cpu().tolist(), dtype=np.int16)
     if not np.array_equal(observe(smoke)[READOUTS.index('old_fusion')], expected):
         raise ValueError('Graph smoke changed legacy decisions')
     print('SOURCE_STAGE_REAL_CHECKPOINT_SMOKE', side, 'PASS', flush=True)
