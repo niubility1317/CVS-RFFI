@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from functools import partial
 from pathlib import Path,PurePosixPath
 from time import monotonic
 
@@ -87,30 +88,83 @@ def optimizer(groups):
     return adam,[p for g in adam.param_groups for p in g['params']]
 
 
-def fit_lora(rt,gain,rng,*,smoke):
+class SourceUpdate:
+    """Replay a static forward, backward and clip, then validate before AdamW."""
+
+    def __init__(self,dataset,risk,adam,params,*,graph):
+        self.dataset,self.risk,self.adam,self.params=dataset,risk,adam,params
+        self.enabled=graph
+        self.graph=None
+
+    def capture(self,inputs):
+        self.inputs=tuple(t.detach().clone() for t in inputs)
+        for _ in range(3):
+            self.adam.zero_grad(set_to_none=True)
+            loss,_=self.risk(*self.inputs)
+            loss.backward()
+        self.adam.zero_grad(set_to_none=True)
+        stream=torch.cuda.current_stream()
+        stream.synchronize()
+        self.graph=torch.cuda.CUDAGraph()
+        with torch.cuda.graph(self.graph,stream=stream):
+            self.loss,valid=self.risk(*self.inputs)
+            self.loss.backward()
+            self.norm=torch.nn.utils.clip_grad_norm_(self.params,1.)
+            self.valid=valid & torch.isfinite(self.loss) & torch.isfinite(self.norm)
+
+    def __call__(self,step,inputs,modules=()):
+        if step==1 or not self.enabled:
+            loss,valid=self.risk(*inputs)
+            if valid is not None and not bool(valid):
+                raise FloatingPointError('Nonfinite source channel estimate')
+            update(step,self.dataset,loss,self.adam,self.params,modules)
+            return
+        if self.graph is None:
+            self.capture(inputs)
+        for fixed,field in zip(self.inputs,inputs,strict=True):
+            fixed.copy_(field)
+        self.graph.replay()
+        if not bool(self.valid):
+            raise FloatingPointError('Nonfinite source loss, action or gradient')
+        self.adam.step()
+        if step<=2 or step%80==0:
+            print('PAIRED_SOURCE_STEP',self.dataset,step,float(self.loss.detach()),float(self.norm),flush=True)
+
+
+def lora_training_loss(legacy,sensor,gain,aperture,reader,both,clean_iq,clean_feature,clean_anchor,*,static):
+    wave,_,action=method.lora_outputs(legacy,sensor,gain,both,static=static)
+    restored,preserved=wave.chunk(2)
+    visible=aperture(restored)
+    actual_iq=torch.complex(visible[:,:,0],visible[:,:,1]).flatten(1)
+    feature=1.-F.cosine_similarity(reader(visible)[1],clean_feature,dim=-1,eps=1e-6).mean()
+    loss=2*feature+.30*packet_error(actual_iq,clean_iq).mean()+12*packet_error(preserved,clean_anchor).mean()
+    return loss,method.action_is_finite(action) if static else None
+
+
+def fit_lora(rt,gain,rng,*,smoke,graph=True):
     steps=STEPS['lora']
     sensor,legacy,_,batch,aperture,reader,_,count,domains=cue.lora_fit_paths(
         rt,rng,smoke=smoke,unique_per_rx=steps,strong_seed=SEEDS['lora'])
     sensor.eval().requires_grad_(False)
     refs=lora_references(batch,aperture,reader,legacy,1 if smoke else steps,domains)
     legacy.core.requires_grad_(True)
+    if graph:
+        # The archived Boolean bands are constant, nonpersistent buffers.
+        for layer in (legacy.core,legacy.core.innovation):
+            layer.noise_band=layer.noise_band.nonzero().flatten()
     adam,params=optimizer(((legacy.core,3e-6),(gain,2e-4)))
+    risk=partial(lora_training_loss,legacy,sensor,gain,aperture,reader,static=graph)
+    train_step=SourceUpdate('lora',risk,adam,params,graph=graph)
     started=monotonic()
     for step in range(1,3 if smoke else steps+1):
         i=1 if smoke else step
         clean,received=batch(i)
         both=torch.cat((received,clean))
-        wave=method.lora_restore(legacy,sensor,gain,both)
         if step==1:
             with torch.no_grad():
-                torch.testing.assert_close(wave,legacy(both),rtol=0.,atol=0.)
-        restored,clean_output=wave.chunk(2)
-        visible=aperture(restored)
-        clean_iq,clean_feature,clean_anchor=(field[i-1] for field in refs)
-        actual_iq=torch.complex(visible[:,:,0],visible[:,:,1]).flatten(1)
-        feature=1.-F.cosine_similarity(reader(visible)[1],clean_feature,dim=-1,eps=1e-6).mean()
-        loss=2*feature+.30*packet_error(actual_iq,clean_iq).mean()+12*packet_error(clean_output,clean_anchor).mean()
-        update(step,'lora',loss,adam,params,(legacy.core,gain) if step==1 else ())
+                torch.testing.assert_close(method.lora_restore(legacy,sensor,gain,both),legacy(both),
+                                           rtol=0.,atol=0.)
+        train_step(step,(both,*(field[i-1] for field in refs)),(legacy.core,gain) if step==1 else ())
     if any(p.grad is not None for p in reader.parameters()):
         raise ValueError('LoRa E104 must remain frozen')
     size=sum(p.numel() for m in (legacy,sensor.coarse,sensor.estimator,gain) for p in m.parameters())
@@ -132,7 +186,16 @@ def wisig_pairs(rt,sources,allowed,rng,count,*,smoke):
     return as_complex(sources[rows]),views,domains
 
 
-def fit_wisig(rt,gain,rng,*,smoke):
+def wisig_training_loss(model,gain,both,clean,clean_anchor,signature,*,static):
+    result=method.wisig_restore(model,gain,both,static=static)
+    recovered,preserved=result.waveform.chunk(2)
+    clean_risk=packet_error(preserved,clean_anchor).mean()
+    loss=(waveform_risk(recovered,clean,signature)+.35*waveform_risk(result.first[:len(clean)],clean,signature)
+          +8*clean_risk+method.source_action_loss(result,both,torch.cat((clean,clean))))
+    return loss,method.action_is_finite(result.action) if static else None
+
+
+def fit_wisig(rt,gain,rng,*,smoke,graph=True):
     from experiments.pamf_lora_main.dura_real_gain_paired_wisig import wisig_paths
 
     sources,allowed,old,physical,reader=wisig_paths(rt,uncompressed_anchor=True)
@@ -145,6 +208,8 @@ def fit_wisig(rt,gain,rng,*,smoke):
     model=physical.r17.eval().requires_grad_(True)
     groups=((model.frozen.coarse,1e-5),(model.frozen.estimator,2e-5),(model.prior,3e-5),(gain,2e-4))
     adam,params=optimizer(groups)
+    risk=partial(wisig_training_loss,model,gain,static=graph)
+    train_step=SourceUpdate('wisig',risk,adam,params,graph=graph)
     started=monotonic()
     step=0
     for observed in obs:
@@ -154,15 +219,13 @@ def fit_wisig(rt,gain,rng,*,smoke):
             rows=torch.tensor(index.reshape(-1).tolist(),device=DEVICE,dtype=torch.long)
             x,y=(w.index_select(0,rows) for w in (clean,observed))
             both=torch.cat((y,x))
-            result=method.wisig_restore(model,gain,both)
             if step==1:
-                torch.testing.assert_close(result.waveform,old(both),rtol=3e-4,atol=5e-6)
-            recovered,preserved=result.waveform.chunk(2)
-            shape=signatures.index_select(0,rows)
-            clean_risk=packet_error(preserved,clean_anchor.index_select(0,rows)).mean()
-            loss=(waveform_risk(recovered,x,shape)+.35*waveform_risk(result.first[:len(x)],x,shape)+8*clean_risk
-                  +method.source_action_loss(result,both,torch.cat((x,x))))
-            update(step,'wisig',loss,adam,params,(model.frozen.coarse,model.frozen.estimator,*model.prior,gain) if step==1 else ())
+                with torch.no_grad():
+                    tested=method.wisig_restore(model,gain,both,static=graph).waveform
+                    torch.testing.assert_close(tested,old(both),rtol=3e-4,atol=5e-6)
+            inputs=(both,x,clean_anchor.index_select(0,rows),signatures.index_select(0,rows))
+            modules=(model.frozen.coarse,model.frozen.estimator,*model.prior,gain) if step==1 else ()
+            train_step(step,inputs,modules)
     if step!=(2 if smoke else STEPS['wisig']):
         raise ValueError('Unexpected fixed WiSig source updates')
     size=sum(p.numel() for m in (model,gain) for p in m.parameters())
@@ -174,19 +237,22 @@ def fit(rt,*,smoke):
     dataset=rt['dataset']
     seed=SEEDS[dataset]
     start=monotonic()
-    torch.manual_seed(seed)
-    gain=EvidenceGain().to(DEVICE)
     train=fit_lora if dataset=='lora' else fit_wisig
-    model,count,domains,started,size,n_train=train(rt,gain,np.random.default_rng(seed),smoke=smoke)
+    # Both the initial autograd nodes and graph replay must use this stream.
+    with torch.cuda.stream(torch.cuda.Stream()):
+        torch.manual_seed(seed)
+        gain=EvidenceGain().to(DEVICE)
+        model,count,domains,started,size,n_train=train(rt,gain,np.random.default_rng(seed),smoke=smoke)
+    torch.cuda.synchronize()
     if smoke:
         print('REAL_SOURCE_NO_QUERY_SMOKE_PASS',dataset,flush=True)
         return
-    torch.cuda.synchronize()
     proof=expected(dataset)
     if (count,domains)!=(proof['source_U_count'],proof['source_U_domains']):
         raise ValueError('Fixed legal source coverage differs')
     proof.update(parameters=size,trained_parameters=n_train,seconds=monotonic()-start,
-                 preparation_seconds=started-start,peak_cuda_bytes=torch.cuda.max_memory_allocated())
+                 preparation_seconds=started-start,peak_cuda_bytes=torch.cuda.max_memory_allocated(),
+                 training_execution='fp32_graph_forward_backward_clip_adamw_eager')
     root=Path(rt['run_root'])
     with (root/'model.pt').open('xb') as out:
         torch.save(dict(proof=proof,gain=gain.state_dict(),model=model.state_dict()),out)

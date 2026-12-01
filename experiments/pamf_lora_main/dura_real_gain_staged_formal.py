@@ -78,7 +78,7 @@ def dispatch(runtime):
             gpus = [gpu for gpu in candidates if gpu in available]
             if gpus:
                 if dataset == 'wisig':
-                    gpus = gpus[:1]
+                    gpus = gpus[:base.WISIG_WORKERS]
                 break
             write(root/'state.json', dict(status='WAIT_GPU', candidates=list(candidates)), exclusive=False)
             time.sleep(30)
@@ -102,6 +102,8 @@ def dispatch(runtime):
                 raise ValueError('Missing or duplicate registered receiver')
             write(root/'predictions-frozen.json', dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET),
                   views=list(base.VIEWS), per_receiver=2000, mode='fusion', target_truth_read=False, shards=receipts))
+        elif len(gpus) > 1:
+            base.freeze_wisig_predictions(root, len(gpus))
         write(root/'state.json', dict(status='PREDICTIONS_FROZEN', gpus=gpus), exclusive=False)
     except Exception as error:
         write(root/'state.json', dict(status='FAILED', error=str(error)), exclusive=False)
@@ -151,7 +153,6 @@ if __name__ == '__main__':
         if rt['dataset'] == 'lora':
             base.predict_lora(rt, args['shard'], args['shards'], checkpoint_loader=load_staged_checkpoint,
                               channel_context=lora_channel_context())
-        elif (args['shard'], args['shards']) == (0, 1):
-            base.predict_wisig(rt, checkpoint_loader=load_staged_checkpoint)
         else:
-            raise ValueError('WiSig uses one formal worker')
+            base.predict_wisig(rt, checkpoint_loader=load_staged_checkpoint,
+                               shard=args['shard'], shards=args['shards'])

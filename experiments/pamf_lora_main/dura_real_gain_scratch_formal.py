@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 import importlib
+import multiprocessing
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -14,7 +15,9 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.io import read, write
+from experiments.pamf_lora_main.dura_real_gain_crossfit_screen import _select_channel_code
 from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, as_complex
+from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
 from experiments.pamf_lora_main.dura_real_gain_run import free_gpus
 from experiments.pamf_lora_main.dura_real_gain_screen import packet_scale
 from experiments.pamf_lora_main.dura_real_gain_scratch_train import RUNS as TRAIN
@@ -24,6 +27,7 @@ RUNS = {'lora': '20261129-phase1-lora-scratchformal-s2026114785-r01',
 SEEDS = {'lora': 2026114761, 'wisig': 2026114777}
 VIEWS = ('clean', 'practical_high', 'practical_mid', 'practical_low_suburban',
          'practical_high_urban', 'practical_mid_urban', 'practical_low_urban')
+WISIG_COUNT, WISIG_BATCH, WISIG_WORKERS = 168000, 128, 3
 
 
 def validate_training_proof(proof, dataset):
@@ -49,6 +53,18 @@ def prefer_release_imports(release_root):
     sys.path.insert(0, str(Path(release_root).resolve()))
 
 
+def lora_formal_batches(pool, raw, scene, rx):
+    from experiments.pamf_lora_main.w24_native_full_channel import channel_job
+
+    render = None if scene == 'clean' else partial(channel_job, scene, rx, fast=True)
+    return packet_batches(pool, raw, np.arange(len(raw)), 8, render)
+
+
+def lora_formal_reader(joint, reader, restored):
+    iq = np.from_dlpack(restored.resolve_conj().contiguous().cpu())
+    return np.asarray(joint.classify_aperture(reader, joint.received_aperture(iq, DEVICE)), dtype=np.int16)
+
+
 def load_checkpoint(project, dataset):
     root = Path(project) / 'runs' / TRAIN[dataset]
     checkpoint = torch.load(root / 'model.pt', map_location=DEVICE, weights_only=True)
@@ -63,7 +79,6 @@ def load_checkpoint(project, dataset):
 def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_context=None):
     from experiments.pamf_lora_main import dura_real_gain_lora_probe_action as base
     from experiments.pamf_lora_main.data import TARGET
-    from experiments.pamf_lora_main.w24_native_full import channel_job
     joint, native, old, contract, reader, _, teacher, old_r17 = base.boot(rt)
     del teacher, old_r17
     from experiments.pamf_lora_main.dura_real_gain_scratch import LoRaScratchFusion
@@ -75,26 +90,23 @@ def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_c
     root, source = Path(rt['run_root']), Path(old['source_root'])
 
     def decisions(raw):
-        restored = restore_lora(model, as_complex(raw))
-        iq = np.asarray(restored.contiguous().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
-        result = joint.classify_aperture(reader, joint.received_aperture(iq, DEVICE))
-        return np.asarray(result, dtype=np.int16)
+        return lora_formal_reader(joint, reader, restore_lora(model, as_complex(raw)))
 
     if decisions(joint.source_role(source, contract, 'U_s')[0][:2]).shape != (2,):
         raise ValueError('Real checkpoint source U no-query smoke failed')
     target = Path(rt['native_target_root'])
     joint.target_contract(target)
     times = {}
-    if channel_context is not None and channel_context.get_start_method() == 'spawn':
-        prefer_release_imports(rt['release_root'])
-    with ProcessPoolExecutor(max_workers=4, mp_context=channel_context) as pool:
+    release = Path(rt['release_root']).resolve()
+    prefer_release_imports(release)
+    context = channel_context or multiprocessing.get_context('spawn')
+    with ProcessPoolExecutor(max_workers=4, mp_context=context,
+                             initializer=_select_channel_code, initargs=(release/'code',)) as pool:
         for rx in TARGET[shard::shards]:
             raw = joint.native(target, rx, 2000)
             for scene in VIEWS:
                 started = monotonic()
-                packets = raw if scene == 'clean' else np.stack(list(
-                    pool.map(partial(channel_job, scene, rx), enumerate(raw), chunksize=16)))
-                values = np.concatenate([decisions(packets[i:i+8]) for i in range(0, 2000, 8)])
+                values = np.concatenate([decisions(batch) for batch in lora_formal_batches(pool, raw, scene, rx)])
                 if values.shape != (2000,) or ((values < 0) | (values >= 10)).any():
                     raise ValueError('Invalid fixed-head LoRa predictions')
                 np.save(root/'predictions'/f'{rx}__{scene}__fusion.npy', values, allow_pickle=False)
@@ -105,11 +117,44 @@ def predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint, channel_c
           mode='fusion', target_truth_read=False, seconds=times))
 
 
+def wisig_views(shard, shards):
+    if not 0 <= shard < shards <= WISIG_WORKERS:
+        raise ValueError('Invalid WiSig formal shard')
+    return VIEWS[shard::shards]
+
+
+def freeze_wisig_predictions(root, shards):
+    times = {}
+    for shard in range(shards):
+        times_by_view = read(root/f'shard-{shard}-frozen.json')
+        if tuple(times_by_view) != wisig_views(shard, shards):
+            raise ValueError(f'Incomplete or misordered WiSig prediction shard {shard}')
+        times.update(times_by_view)
+    write(root/'predictions-frozen.json', dict(status='PREDICTIONS_FROZEN', count=WISIG_COUNT,
+          views=list(VIEWS), modes=['fusion'], TX_truth_reads=0, target_fitting=False,
+          runtime_batch=WISIG_BATCH, seconds={v:times[v] for v in VIEWS}, workers=shards))
+
+
+def predict_wisig_view(path, received, decisions, view):
+    count = len(received)
+    output = np.lib.format.open_memmap(path, mode='w+', dtype=np.int16, shape=(count,))
+    for begin in range(0, count, WISIG_BATCH):
+        end = min(begin+WISIG_BATCH, count)
+        value = decisions(received[begin:end])
+        if value.shape != (end-begin,) or ((value < 0) | (value >= 6)).any():
+            raise ValueError('Invalid fixed-head WiSig predictions')
+        output[begin:end] = value
+        if end % 8192 == 0:
+            print('WISIG_SCRATCH_FORMAL_PROGRESS', view, end, flush=True)
+    output.flush()
+
+
 @torch.no_grad()
-def predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=True):
+def predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=True, *, shard=0, shards=1):
     from experiments.cric_dura_comparison.bootstrap import numerical_policy
     from experiments.pamf_lora_main.dura_real_gain_fit import wisig_models
     from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
+    views = wisig_views(shard, shards)
     numerical_policy()
     project, root = Path(rt['project']), Path(rt['run_root'])
     # Register the historical DURA runtime before importing the fresh model.
@@ -130,41 +175,34 @@ def predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=Tru
 
     def decisions(batch):
         wave = model(as_complex(batch))
-        return np.asarray(original.classify(reader, wave).argmax(1).cpu().tolist(), dtype=np.int16)
+        labels = original.classify(reader, wave).argmax(1).to(torch.int16).cpu()
+        return np.from_dlpack(labels)
 
     if decisions(source[ids[:2]]).shape != (2,):
         raise ValueError('Real checkpoint source U no-query smoke failed')
     reference = project/'runs/20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
     manifest = read(reference/'manifest.json')
     if (manifest['status'], manifest['count'], manifest['views'], manifest['original_IQ_bytes_reused']) != (
-            'FORMAL_REFERENCE_READY', 168000, list(VIEWS), True):
+            'FORMAL_REFERENCE_READY', WISIG_COUNT, list(VIEWS), True):
         raise ValueError('Original WiSig seven-view reference required')
     physical_ids = np.load(reference/'physical_ids.npy', allow_pickle=False)
-    if physical_ids.shape != (168000,) or len(np.unique(physical_ids)) != 168000:
+    if physical_ids.shape != (WISIG_COUNT,) or len(np.unique(physical_ids)) != WISIG_COUNT:
         raise ValueError('Expected unique registered physical IDs')
-    np.save(root/'physical_ids.npy', physical_ids, allow_pickle=False)
+    if shard == 0:
+        np.save(root/'physical_ids.npy', physical_ids, allow_pickle=False)
     times = {}
-    for view in VIEWS:
+    for view in views:
         received = np.load(reference/(view+'.npy'), mmap_mode='r', allow_pickle=False)
-        if received.shape != (168000, 2, 256):
+        if received.shape != (WISIG_COUNT, 2, 256):
             raise ValueError('Registered observation shape differs')
-        output = np.lib.format.open_memmap(root/f'{view}.prediction.npy', mode='w+', dtype=np.int16, shape=(168000,))
         started = monotonic()
-        for begin in range(0, 168000, 128):
-            end = min(begin+128, 168000)
-            value = decisions(received[begin:end])
-            if value.shape != (end-begin,) or ((value < 0) | (value >= 6)).any():
-                raise ValueError('Invalid fixed-head WiSig predictions')
-            output[begin:end] = value
-            if end % 8192 == 0:
-                print('WISIG_SCRATCH_FORMAL_PROGRESS', view, end, flush=True)
-        output.flush()
+        predict_wisig_view(root/f'{view}.prediction.npy', received, decisions, view)
         torch.cuda.synchronize()
         times[view] = monotonic()-started
-        print('WISIG_SCRATCH_FORMAL_VIEW', view, 168000, flush=True)
-    write(root/'predictions-frozen.json', dict(status='PREDICTIONS_FROZEN', count=168000,
-          views=list(VIEWS), modes=['fusion'], TX_truth_reads=0, target_fitting=False,
-          runtime_batch=128, seconds=times))
+        print('WISIG_SCRATCH_FORMAL_VIEW', view, WISIG_COUNT, flush=True)
+    write(root/f'shard-{shard}-frozen.json', times)
+    if shards == 1:
+        freeze_wisig_predictions(root, shards)
 
 
 def wait_for_source(rt, root):
@@ -195,7 +233,7 @@ def dispatch(runtime):
         wait_for_source(rt, root)
         available = set(free_gpus())
         # Disjoint sets avoid this task placing two workers on one GPU.
-        candidates = (1, 2, 4) if dataset == 'lora' else (6,)
+        candidates = (1, 2, 4) if dataset == 'lora' else (6, 0, 3)
         gpus = [gpu for gpu in candidates if gpu in available]
         if not gpus:
             raise RuntimeError('No registered GPU has enough free memory')
@@ -219,6 +257,8 @@ def dispatch(runtime):
                 raise ValueError('Missing or duplicate registered receiver')
             write(root/'predictions-frozen.json', dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET),
                   views=list(VIEWS), per_receiver=2000, mode='fusion', target_truth_read=False, shards=receipts))
+        elif len(gpus) > 1:
+            freeze_wisig_predictions(root, len(gpus))
         write(root/'state.json', dict(status='PREDICTIONS_FROZEN', gpus=gpus), exclusive=False)
     except Exception as error:
         write(root/'state.json', dict(status='FAILED', error=str(error)), exclusive=False)
@@ -267,7 +307,5 @@ if __name__ == '__main__':
         rt = read(args['runtime'])
         if rt['dataset'] == 'lora':
             predict_lora(rt, args['shard'], args['shards'])
-        elif (args['shard'], args['shards']) == (0, 1):
-            predict_wisig(rt)
         else:
-            raise ValueError('WiSig uses one formal worker')
+            predict_wisig(rt, shard=args['shard'], shards=args['shards'])

@@ -34,7 +34,7 @@ class NativeActionEstimator(nn.Module):
         impulse[0] = 1.
         self.register_buffer('initial_kernel',impulse)
 
-    def forward(self, received, coarse):
+    def forward(self, received, coarse, *, action_type=Action):
         if received.ndim != 3 or received.shape[1:] != (2, NATIVE_LENGTH) or received.shape != coarse.shape:
             raise ValueError('Expected sole received/coarse 2 x 8192 continuous IQ')
         features = self.core.encoder(torch.cat((received,coarse),1))
@@ -49,7 +49,7 @@ class NativeActionEstimator(nn.Module):
         main = 1 + torch.complex(point[:, 0],point[:, 1])
         image = torch.complex(point[:, 2],point[:, 3])
         log_variance = math.log(1e-8) * (1 - torch.sigmoid(global_value[:, -1] + .351))
-        return Action(kernel,main,image), log_variance.exp()
+        return action_type(kernel,main,image), log_variance.exp()
 
 
 class NativeDura(nn.Module):

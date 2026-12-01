@@ -71,12 +71,12 @@ def dispatch(runtime):
     root.mkdir(exist_ok=False)
     try:
         wait_for_source(rt, root)
-        candidates = (3, 1, 2, 4) if dataset == 'lora' else (7, 6, 0, 3, 5)
+        candidates = (3, 1, 2, 4) if dataset == 'lora' else (7, 6, 0, 5)
         while True:
             available = set(free_gpus())
             gpus = [gpu for gpu in candidates if gpu in available]
             if gpus:
-                gpus = gpus[:3] if dataset == 'lora' else gpus[:1]
+                gpus = gpus[:base.base.WISIG_WORKERS] if dataset == 'wisig' else gpus[:3]
                 break
             write(root/'state.json', dict(status='WAIT_GPU', candidates=list(candidates)), exclusive=False)
             time.sleep(30)
@@ -99,6 +99,8 @@ def dispatch(runtime):
                 raise ValueError('Missing or duplicate registered receiver')
             write(root/'predictions-frozen.json', dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET),
                   views=list(base.base.VIEWS), per_receiver=2000, mode='fusion', target_truth_read=False, shards=receipts))
+        elif len(gpus) > 1:
+            base.base.freeze_wisig_predictions(root, len(gpus))
         write(root/'state.json', dict(status='PREDICTIONS_FROZEN', gpus=gpus), exclusive=False)
     except Exception as error:
         write(root/'state.json', dict(status='FAILED', error=str(error)), exclusive=False)
@@ -129,8 +131,9 @@ def predict(rt, shard, shards):
         if rt['dataset'] == 'lora':
             base.base.predict_lora(rt, shard, shards, checkpoint_loader=load_checkpoint,
                                    channel_context=base.lora_channel_context())
-        elif rt['dataset'] == 'wisig' and (shard, shards) == (0, 1):
-            base.base.predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=False)
+        elif rt['dataset'] == 'wisig':
+            base.base.predict_wisig(rt, checkpoint_loader=load_checkpoint, load_legacy_runtime=False,
+                                   shard=shard, shards=shards)
         else:
             raise ValueError('Unexpected dataset or WiSig shard')
 

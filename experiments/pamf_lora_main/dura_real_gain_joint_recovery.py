@@ -9,23 +9,37 @@ from experiments.pamf_action_restore.models import SCALE
 from experiments.pamf_lora_main.dura_real_gain_first_stage import variance_feature
 from experiments.pamf_lora_main.dura_real_gain_native_conditioning import lora_coordinates
 from experiments.pamf_lora_main.dura_real_gain_precision import ObservationWeightedAction
-from experiments.pamf_lora_main.w24_native_dura import capture_scale
+from experiments.pamf_lora_main.w24_native_dura import NativeActionEstimator, capture_scale
+from experiments.pamf_r46_cuda_graph.program import StaticAction, estimate as static_wisig_action
 from experiments.pamf_r65_inference.program import reused_map
 from experiments.pamf_restoration.models import complex_iq,pair
+
+
+def lora_outputs(legacy,sensor,gain,wave,*,static=False):
+    anchor,residual,coordinate,edit=lora_coordinates(legacy,wave,return_edit=True)
+    with torch.no_grad():
+        scale=capture_scale(wave)
+        observed=wave/scale
+        received=pair(observed)
+        if static:
+            action,_=NativeActionEstimator.forward(sensor.estimator,received,sensor.coarse(received),
+                                                   action_type=StaticAction)
+        else:
+            _,action,_=sensor.estimate(received)
+        physical=action.adjoint(observed-action(anchor.detach()/scale))*scale
+        evidence=physical.unflatten(-1,(8,1024))/coordinate
+    delta=gain(residual,evidence,direction=edit)
+    return anchor+(delta*coordinate).flatten(1),anchor,action
 
 
 def lora_restore(legacy,sensor,gain,wave,*,use_gain=True):
     if not use_gain:
         return legacy(wave)
-    anchor,residual,coordinate,edit=lora_coordinates(legacy,wave,return_edit=True)
-    with torch.no_grad():
-        scale=capture_scale(wave)
-        observed=wave/scale
-        _,action,_=sensor.estimate(pair(observed))
-        physical=action.adjoint(observed-action(anchor.detach()/scale))*scale
-        evidence=physical.unflatten(-1,(8,1024))/coordinate
-    delta=gain(residual,evidence,direction=edit)
-    return anchor+(delta*coordinate).flatten(1)
+    return lora_outputs(legacy,sensor,gain,wave)[0]
+
+
+def action_is_finite(action):
+    return torch.stack([torch.isfinite(field).all() for field in (action.kernel,action.main,action.image)]).all()
 
 
 class WiSigResult(NamedTuple):
@@ -35,12 +49,15 @@ class WiSigResult(NamedTuple):
     variance: torch.Tensor
 
 
-def wisig_restore(model,gain,observed,*,use_gain=True):
+def wisig_restore(model,gain,observed,*,use_gain=True,static=False):
     """Use one learned positive spectral precision in all three MAP steps."""
     received=pair(observed)
     sensor=model.frozen
     coarse=sensor.coarse(received)
-    action,variance=sensor.estimator(received,coarse)
+    if static:
+        action,variance=static_wisig_action(sensor.estimator,received,coarse)
+    else:
+        action,variance=sensor.estimator(received,coarse)
     current=complex_iq(coarse)
     innovation=observed-action(current)
     if use_gain:
