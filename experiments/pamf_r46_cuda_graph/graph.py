@@ -38,8 +38,9 @@ class FrozenPipeline:
 
 class CapturedCall:
     @torch.no_grad()
-    def __init__(self, function, sample, warmup=3):
-        validate_iq(sample)
+    def __init__(self, function, sample, warmup=3, *, validator=validate_iq):
+        self.validate = validator
+        self.validate(sample)
         if sample.device.type != 'cuda' or type(warmup) is not int or warmup < 3:
             raise ValueError('CUDA sample and at least3 side-stream warmups required')
         self.device, self.shape = sample.device, tuple(sample.shape)
@@ -66,7 +67,7 @@ class CapturedCall:
 
     @torch.no_grad()
     def __call__(self, x):
-        validate_iq(x, self.device, self.shape)
+        self.validate(x, self.device, self.shape)
         self.input.copy_(x)
         self.graph.replay()
         # Captured outputs have fixed addresses and are overwritten by replay.
@@ -75,16 +76,17 @@ class CapturedCall:
 
 
 class GraphCache:
-    def __init__(self, function):
+    def __init__(self, function, *, validator=validate_iq):
         self.function = function
         self.calls = {}
+        self.validate = validator
 
     @torch.no_grad()
     def __call__(self, x):
-        validate_iq(x)
+        self.validate(x)
         key = (x.device, tuple(x.shape))
         if key not in self.calls:
-            self.calls[key] = CapturedCall(self.function, x)
+            self.calls[key] = CapturedCall(self.function, x, validator=self.validate)
         return self.calls[key](x)
 
     def setup(self):

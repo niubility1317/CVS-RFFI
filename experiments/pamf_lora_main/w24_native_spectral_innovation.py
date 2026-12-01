@@ -24,11 +24,14 @@ class SpectralInnovation(nn.Module):
         self.register_buffer('noise_band', bins >= 1/3, persistent=False)
         self.register_buffer('edit_band', bins > 0, persistent=False)
 
-    def forward(self, observed, coarse):
+    def forward(self, observed, coarse, *, static_band=False):
+        width = observed.shape[-1]
         noise_band, edit_band = self.noise_band, self.edit_band
-        if observed.shape[-1] != len(noise_band):
-            bins = torch.fft.fftfreq(observed.shape[-1], device=observed.device).abs()
+        if width != len(noise_band):
+            bins = torch.fft.fftfreq(width, device=observed.device).abs()
             noise_band, edit_band = bins >= 1/3, bins > 0
+        if static_band:
+            noise_band = slice((width + 2) // 3, 2 * width // 3 + 1)
         y = torch.fft.fft(observed, norm='ortho')
         x = torch.fft.fft(coarse, norm='ortho')
         innovation = y - x

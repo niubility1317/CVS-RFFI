@@ -27,7 +27,7 @@ class PacketActionEstimator(nn.Module):
         impulse[0] = 1.
         self.register_buffer('initial_kernel', impulse)
 
-    def forward(self, received, coarse, *, variance_from_minimum=None):
+    def forward(self, received, coarse, *, variance_from_minimum=None, action_factory=Action):
         if received.ndim != 3 or received.shape[1] != 2 or received.shape != coarse.shape:
             raise ValueError('Expected matching two-channel received and coarse packets')
         features = self.core.encoder(torch.cat((received, coarse), 1))
@@ -47,7 +47,7 @@ class PacketActionEstimator(nn.Module):
         if variance_from_minimum is not None:
             # Preserve the evaluation order used by the inherited numerical calibration.
             log_variance = torch.where(variance_from_minimum, lower + (-lower) * fraction, log_variance)
-        return Action(kernel, main, image), log_variance.exp()
+        return action_factory(kernel, main, image), log_variance.exp()
 
 
 class ScratchDuraRealGain(nn.Module):

@@ -83,7 +83,7 @@ class PacketUNet(nn.Module):
         real, imag = value.float().unflatten(0, shape).unbind(2)
         return torch.complex(real, imag)
 
-    def forward(self, y, quality, rms, edges, *, state=None, reliability=None):
+    def forward(self, y, quality, rms, edges, *, state=None, reliability=None, static_band=False):
         batch, chirps, width = y.shape
         prefix = (batch, chirps)
         frequency, noise_band = self.frequency, self.noise_band
@@ -91,6 +91,9 @@ class PacketUNet(nn.Module):
             bins = (torch.fft.fftfreq(width, device=y.device) * width).round()
             frequency, noise_band = bins / (width / 2), bins.abs() >= width / 3
         spectrum = torch.fft.fft(y, norm='ortho')
+        if static_band:
+            # Unshifted FFT bins with |k| >= width/3 form this single interval.
+            noise_band = slice((width + 2) // 3, 2 * width // 3 + 1)
         noise = (spectrum[..., noise_band].abs().square().median(-1, keepdim=True).values
                  / .69314718056).clamp(1e-5, 4.)
         sn = noise.log() / 5.

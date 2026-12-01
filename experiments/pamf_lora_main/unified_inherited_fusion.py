@@ -10,6 +10,8 @@ from experiments.pamf_action_restore.operators import Action
 from experiments.pamf_lora_main.shared_scratch_model import PacketActionEstimator
 from experiments.pamf_lora_main.w24_native_spectral_innovation import SpectralInnovation
 from experiments.pamf_lora_main.w24_packet_unet import PacketUNet
+from experiments.pamf_r46_cuda_graph.program import StaticAction
+from experiments.pamf_r65_inference.program import reused_map
 from experiments.pamf_reception_restore.models import ComplexTFUNet, Core
 from experiments.pamf_restoration.models import complex_iq, pair, zero_output
 from experiments.pamf_uncertainty_restore.models import weighted_map
@@ -50,8 +52,9 @@ class NativePacketPath(nn.Module):
         self.register_buffer('reference_phase', torch.ones(1024, dtype=torch.complex64))
         self.register_buffer('use_calibrated_frame', torch.tensor(False))
         self.register_buffer('scale_exponent', torch.zeros(()))
+        self.register_buffer('power_floors', torch.tensor([1.e-12, 1.e-8]), persistent=False)
 
-    def forward(self, raw):
+    def forward(self, raw, *, static_band=False):
         packet_scale = rms(raw).pow(self.scale_exponent)
         normalized = raw / packet_scale
         groups = normalized.unflatten(-1, (8, -1))
@@ -59,16 +62,16 @@ class NativePacketPath(nn.Module):
             rotation, tone_quality = phase_frame(groups, self.reference_phase[:groups.shape[-1]])
             rotation = torch.where(self.use_calibrated_frame, rotation, 1.)
             framed = groups * rotation.conj()
-            floor = torch.where(self.use_calibrated_frame, groups.real.new_tensor(1.e-8), 1.e-12)
+            floor = torch.where(self.use_calibrated_frame, self.power_floors[1], self.power_floors[0])
             scale = framed.abs().square().mean(-1, keepdim=True).clamp_min(floor).sqrt()
             measured = framed / scale
             coherence = (measured[..., 1:] * measured[..., :-1].conj()).mean(-1, keepdim=True).abs().clamp_max(1.)
             quality = torch.where(self.use_calibrated_frame, tone_quality, coherence)
             edges = torch.cat((groups[..., :24], groups[..., -24:]), dim=-1)
-        corrected = self.anchor(measured, quality, scale, edges)[-1]
+        corrected = self.anchor(measured, quality, scale, edges, static_band=static_band)[-1]
         difference = corrected - measured
         coarse = normalized + .5 * (difference * rotation * scale).flatten(-2)
-        update = self.gain(measured, measured + .5 * difference)
+        update = self.gain(measured, measured + .5 * difference, static_band=static_band)
         restored = coarse + (update * rotation * scale).flatten(-2)
         return restored * packet_scale, quality.squeeze(-1)
 
@@ -89,23 +92,39 @@ class NativePosteriorPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('variance_from_minimum', torch.tensor(False))
 
-    def forward(self, raw, *, return_measurement=False):
+    def solve(self, raw, *, reuse_innovation=False):
         scale = rms(raw).pow(self.scale_exponent)
         observed = raw / scale
         received = pair(observed)
         coarse = self.coarse(received)
-        action, sigma = self.estimator(received, coarse, variance_from_minimum=self.variance_from_minimum)
+        action, sigma = self.estimator(received, coarse, variance_from_minimum=self.variance_from_minimum,
+                                       action_factory=StaticAction if reuse_innovation else Action)
         variance = sigma[:, None].expand_as(observed.real)
         logvar = variance.log().clamp(-16, 4)[:, None] / 8
         current = complex_iq(coarse)
+        checks = []
+        if reuse_innovation:
+            checked = (raw, coarse, action.kernel, action.main, action.image, sigma)
+            checks.extend(torch.isfinite(value).all() for value in checked)
+            checks.append((sigma > 0).all())
         for prior in self.priors:
-            innovation = pair(action.adjoint(observed - action(current)))
+            residual = action.adjoint(observed - action(current))
+            innovation = pair(residual)
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1.e-6).sqrt()
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(current), innovation, logvar), 1))
-            current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
+            if reuse_innovation:
+                current = reused_map(action, complex_iq(proposal), current, sigma[:, None], residual)
+                checks.append(torch.isfinite(current).all())
+            else:
+                current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
+        valid = torch.stack(checks).all() if reuse_innovation else None
+        return scale * current, Measurement(observed, action, sigma, scale), valid
+
+    def forward(self, raw, *, return_measurement=False):
+        waveform, measurement, _ = self.solve(raw)
         if return_measurement:
-            return scale * current, sigma, Measurement(observed, action, sigma, scale)
-        return scale * current, sigma
+            return waveform, measurement.sigma, measurement
+        return waveform, measurement.sigma
 
 
 class Branches(NamedTuple):
@@ -149,10 +168,15 @@ class UnifiedInheritedFusion(nn.Module):
         self.gate = WaveformGate()
 
     def branches(self, received, *, return_measurement=False):
-        scale = rms(received)
-        raw = received / scale
         local, quality = self.packet(received)
         posterior, variance, *measurement = self.physical(received, return_measurement=return_measurement)
+        result = self.branch_features(received, local, quality, posterior, variance)
+        return (result, measurement[0]) if return_measurement else result
+
+    @staticmethod
+    def branch_features(received, local, quality, posterior, variance):
+        scale = rms(received)
+        raw = received / scale
         delta = (local - received) / scale
         innovation = (posterior - received) / scale
         correlation = tuple((raw[:, lag:] * raw[:, :-lag].conj()).mean(1).abs() for lag in (1, 4, 16))
@@ -160,8 +184,14 @@ class UnifiedInheritedFusion(nn.Module):
         phase_agreement = tuple((candidate * raw.conj()).mean(1).real for candidate in (delta, innovation))
         features = torch.stack((scale.squeeze(1).log(), variance.log(), quality.mean(1), quality.amin(1),
                                 *correlation, *rms_edits, *phase_agreement), dim=1)
-        result = Branches(received, local, posterior, features.clamp(-20, 20))
-        return (result, measurement[0]) if return_measurement else result
+        return Branches(received, local, posterior, features.clamp(-20, 20))
+
+    def accelerated_branches(self, received):
+        local, quality = self.packet(received, static_band=True)
+        posterior, measurement, valid = self.physical.solve(received, reuse_innovation=True)
+        branches = self.branch_features(received, local, quality, posterior, measurement.sigma)
+        valid = valid & torch.isfinite(local).all() & torch.isfinite(posterior).all() & torch.isfinite(branches.features).all()
+        return branches, valid
 
     def fuse(self, branches):
         weights = self.gate(branches.features)
