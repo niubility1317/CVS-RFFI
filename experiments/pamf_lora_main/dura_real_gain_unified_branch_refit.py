@@ -227,7 +227,7 @@ def fit(rt, *, smoke):
 
 
 @torch.no_grad()
-def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None):
+def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     checkpoint = torch.load(root/'model.pt', map_location=DEVICE, weights_only=True)
@@ -240,6 +240,8 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
 
     as_complex = original.joint.as_complex
     candidate = original.load_model(Path(rt['project']), dataset, DEVICE)
+    if adapt is not None:
+        candidate = adapt(candidate).to(DEVICE).eval()
     candidate.load_state_dict(checkpoint['model'], strict=True)
 
     def recover(signal):

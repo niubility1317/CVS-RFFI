@@ -97,11 +97,13 @@ def independent_views(rt, original, source, indices, cached):
     return cached,to_tensor(routed)
 
 
-def endpoints(model, teacher, left, right, clean):
+def endpoints(model, teacher, left, right, clean, *, branch_pair=None):
     received = torch.cat((left,right,clean))
-    local = model.packet(received)[0].unflatten(0,(3,len(clean)))
-    posterior = model.physical(received)[0].unflatten(0,(3,len(clean)))
-    waveforms = torch.stack((local,posterior),dim=1)
+    if branch_pair is None:
+        branches = model.packet(received)[0], model.physical(received)[0]
+    else:
+        branches = branch_pair(model, received)
+    waveforms = torch.stack(tuple(wave.unflatten(0,(3,len(clean))) for wave in branches),dim=1)
     return waveforms,teacher(waveforms.flatten(0,2)).unflatten(0,(3,2,len(clean)))
 
 
@@ -154,9 +156,15 @@ def expected(dataset):
                 target_reads=0,target_statistics_reads=0,routing='source_protected_branch')
 
 
-def fit(rt, *, smoke):
+def paired_training(model):
+    return model, ((model.packet.gain,6e-5),(model.physical.priors,2.5e-5))
+
+
+def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None):
     numerical_policy()
-    dataset, seed = rt['dataset'], SEEDS[rt['dataset']]
+    dataset = rt['dataset']
+    proof = fit_contract(dataset)
+    seed = proof['seed']
     batch = BATCH[dataset]
     started = monotonic()
     torch.manual_seed(seed)
@@ -178,13 +186,15 @@ def fit(rt, *, smoke):
     if left.shape != clean.shape or right.shape != clean.shape or torch.equal(left,right):
         raise ValueError('Expected independent native source observations')
     old_iq,old_logits,preferred = source_references(model,teacher,left,right,clean,clean_logits,probe)
-    trainables = (model.packet.gain,*model.physical.priors)
-    for part in trainables:
+    model, groups = training_setup(model)
+    gradient_parts = []
+    for part,_ in groups:
         part.requires_grad_(True)
-    adam = torch.optim.AdamW([dict(params=model.packet.gain.parameters(),lr=6e-5),
-                             dict(params=model.physical.priors.parameters(),lr=2.5e-5)],weight_decay=1e-4)
+        gradient_parts.extend(part if isinstance(part, torch.nn.ModuleList) else (part,))
+    adam = torch.optim.AdamW([dict(params=part.parameters(),lr=rate) for part,rate in groups],weight_decay=1e-4)
     params = [item for group in adam.param_groups for item in group['params']]
-    n = 1 if smoke else STEPS[dataset]
+    optimized = {id(p) for p in params}
+    n = 1 if smoke else proof['steps']
     rng = np.random.default_rng(seed)
     rows = np.concatenate([rng.permutation(len(clean)) for _ in range((n*batch+len(clean)-1)//len(clean))])
     indices = torch.tensor(rows[:n*batch],dtype=torch.long,device=base.DEVICE).reshape(n,batch)
@@ -192,28 +202,29 @@ def fit(rt, *, smoke):
     trained_at = monotonic()
     for step,row in enumerate(indices,1):
         adam.zero_grad(set_to_none=True)
-        restored,scores = endpoints(model,teacher,*(x.index_select(0,row) for x in (left,right,clean)))
+        restored,scores = endpoints(model,teacher,*(x.index_select(0,row) for x in (left,right,clean)),
+                                    branch_pair=branch_pair)
         loss=loss_on_views(restored,scores,clean_logits.index_select(0,row),
                            old_iq.index_select(1,row),old_logits.index_select(2,row))
         if not bool(torch.isfinite(loss)):
             raise FloatingPointError('Nonfinite paired source objective')
         loss.backward()
         if step==1 and any(not any(p.grad is not None and bool(p.grad.abs().any()) for p in part.parameters())
-                           for part in trainables):
-            raise ValueError('Expected source gradients through real gain and every prior')
+                           for part in gradient_parts):
+            raise ValueError('Expected source gradients through every trained component')
         grad=torch.nn.utils.clip_grad_norm_(params,1.,error_if_nonfinite=True)
         adam.step()
         if step==1 or step%50==0:
             print('PAIR_SOURCE_STEP',dataset,step,float(loss.detach()),float(grad),flush=True)
-    if any(p.grad is not None for net in (model.packet.anchor,model.physical.coarse,model.physical.estimator,model.gate)
-           for p in net.parameters()):
+    if any(p.grad is not None and id(p) not in optimized for p in model.parameters()):
         raise ValueError('Unexpected gradient through a frozen restoration component')
     torch.cuda.synchronize()
     if smoke:
         print('REAL_SOURCE_NO_QUERY_SMOKE_PASS',dataset,flush=True)
         return
-    proof=expected(dataset)
-    proof.update(protected_branch=('real_gain','posterior')[preferred],parameters=sum(p.numel() for p in model.parameters()),
+    branch_key = 'protected_branch' if proof['routing'] == 'source_protected_branch' else 'source_preferred_branch'
+    proof[branch_key] = ('real_gain','posterior')[preferred]
+    proof.update(parameters=sum(p.numel() for p in model.parameters()),
                 trained_parameters=sum(p.numel() for p in params),preparation_seconds=trained_at-started,
                 fit_seconds=monotonic()-trained_at,peak_cuda_bytes=torch.cuda.max_memory_allocated())
     root=Path(rt['run_root'])
