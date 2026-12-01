@@ -44,6 +44,16 @@ def phase_frame(groups, reference):
     return rotation * phase, quality
 
 
+class PacketCoarse(NamedTuple):
+    waveform: torch.Tensor
+    measured: torch.Tensor
+    prior: torch.Tensor
+    rotation: torch.Tensor
+    scale: torch.Tensor
+    packet_scale: torch.Tensor
+    quality: torch.Tensor
+
+
 class NativePacketPath(nn.Module):
     def __init__(self):
         super().__init__()
@@ -54,7 +64,7 @@ class NativePacketPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('power_floors', torch.tensor([1.e-12, 1.e-8]), persistent=False)
 
-    def forward(self, raw, *, static_band=False, return_coarse=False):
+    def prepare_coarse(self, raw, *, static_band=False):
         packet_scale = rms(raw).pow(self.scale_exponent)
         normalized = raw / packet_scale
         groups = normalized.unflatten(-1, (8, -1))
@@ -71,17 +81,39 @@ class NativePacketPath(nn.Module):
         corrected = self.anchor(measured, quality, scale, edges, static_band=static_band)[-1]
         difference = corrected - measured
         coarse = normalized + .5 * (difference * rotation * scale).flatten(-2)
-        update = self.gain(measured, measured + .5 * difference, static_band=static_band)
-        restored = coarse + (update * rotation * scale).flatten(-2)
+        return PacketCoarse(coarse, measured, measured + .5 * difference, rotation, scale, packet_scale,
+                            quality.squeeze(-1))
+
+    def finish_coarse(self, frame, *, static_band=False, adjustment=None):
+        coarse, prior = frame.waveform, frame.prior
+        if adjustment is not None:
+            normalized = adjustment / frame.packet_scale
+            coarse = coarse + normalized
+            prior = prior + normalized.reshape_as(prior) * frame.rotation.conj() / frame.scale
+        update = self.gain(frame.measured, prior, static_band=static_band)
+        restored = coarse + (update * frame.rotation * frame.scale).flatten(-2)
+        return restored * frame.packet_scale
+
+    def forward(self, raw, *, static_band=False, return_coarse=False):
+        frame = self.prepare_coarse(raw, static_band=static_band)
+        restored = self.finish_coarse(frame, static_band=static_band)
         if return_coarse:
-            return restored * packet_scale, quality.squeeze(-1), coarse * packet_scale
-        return restored * packet_scale, quality.squeeze(-1)
+            return restored, frame.quality, frame.waveform * frame.packet_scale
+        return restored, frame.quality
 
 
 class Measurement(NamedTuple):
     normalized: torch.Tensor
     action: Action
     sigma: torch.Tensor
+    scale: torch.Tensor
+
+
+class PosteriorCoarse(NamedTuple):
+    raw: torch.Tensor
+    observed: torch.Tensor
+    received: torch.Tensor
+    coarse: torch.Tensor
     scale: torch.Tensor
 
 
@@ -94,13 +126,18 @@ class NativePosteriorPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('variance_from_minimum', torch.tensor(False))
 
-    def solve(self, raw, *, reuse_innovation=False, return_coarse=False):
+    def prepare_coarse(self, raw):
         scale = rms(raw).pow(self.scale_exponent)
         observed = raw / scale
         received = pair(observed)
-        coarse = self.coarse(received)
+        return PosteriorCoarse(raw, observed, received, self.coarse(received), scale)
+
+    def solve_prepared(self, frame, *, reuse_innovation=False, return_coarse=False, adjustment=None):
+        raw, observed, received, coarse, scale = frame
         action, sigma = self.estimator(received, coarse, variance_from_minimum=self.variance_from_minimum,
                                        action_factory=StaticAction if reuse_innovation else Action)
+        if adjustment is not None:
+            coarse = coarse + pair(adjustment / scale)
         variance = sigma[:, None].expand_as(observed.real)
         logvar = variance.log().clamp(-16, 4)[:, None] / 8
         current = complex_iq(coarse)
@@ -124,6 +161,10 @@ class NativePosteriorPath(nn.Module):
         if return_coarse:
             return (*result, scale * complex_iq(coarse))
         return result
+
+    def solve(self, raw, *, reuse_innovation=False, return_coarse=False):
+        return self.solve_prepared(self.prepare_coarse(raw), reuse_innovation=reuse_innovation,
+                                   return_coarse=return_coarse)
 
     def forward(self, raw, *, return_measurement=False):
         waveform, measurement, _ = self.solve(raw)
