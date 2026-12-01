@@ -143,6 +143,7 @@ def main():
     candidates.add_argument('--unified-observation-precision', action='store_true')
     candidates.add_argument('--unified-action-refinement', action='store_true')
     candidates.add_argument('--unified-compound-views', action='store_true')
+    candidates.add_argument('--unified-classwise-distillation', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -208,6 +209,9 @@ def main():
         panel = PANEL
     if args.unified_compound_views:
         from experiments.pamf_lora_main.unified_compound_views import PANEL
+        panel = PANEL
+    if args.unified_classwise_distillation:
+        from experiments.pamf_lora_main.unified_classwise_distillation import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig

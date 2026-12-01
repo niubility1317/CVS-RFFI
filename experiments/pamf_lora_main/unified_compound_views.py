@@ -88,21 +88,21 @@ def fixed_proof(dataset):
 
 
 @torch.no_grad()
-def predict(rt, dataset):
+def predict(rt, dataset, *, panel=PANEL, proof_factory=fixed_proof):
     root, project = Path(rt['run_root']), Path(rt['project'])
     for other in base.ROWS:
-        wave.check_fields(read(root/'source'/other/'fit.json'), fixed_proof(other),
-                          'Expected both compound-source fits frozen before prediction')
+        wave.check_fields(read(root/'source'/other/'fit.json'), proof_factory(other),
+                          'Expected both new source fits frozen before prediction')
     folder = root/'source'/dataset
-    weights, proof = guarded.saved_state(folder, 'gain', 'fit.json', fixed_proof(dataset))
+    weights, proof = guarded.saved_state(folder, 'gain', 'fit.json', proof_factory(dataset))
     reference_folder = project/'runs'/wave.RUN/'source'/dataset
     reference_weights, _ = guarded.saved_state(reference_folder, 'gain', 'fit.json', wave.fixed_proof(dataset))
     if not np.array_equal(np.load(folder/'source_positions.npy', allow_pickle=False),
                           np.load(reference_folder/'source_positions.npy', allow_pickle=False)):
-        raise ValueError('Reference and compound fits must use identical source positions')
+        raise ValueError('Reference and candidate fits must use identical source positions')
     keys = tuple(key for key in weights if key.startswith('inherited.'))
     if not keys or any(not torch.equal(weights[key], reference_weights[key]) for key in keys):
-        raise ValueError('Reference and compound fits must use identical frozen native branches')
+        raise ValueError('Reference and candidate fits must use identical frozen native branches')
     packets, ids, reader, _, model, _ = wave.bind(rt, dataset)
     model.load_state_dict(weights, strict=True)
     model.eval().requires_grad_(False)
@@ -124,7 +124,7 @@ def predict(rt, dataset):
     sample = packets[np.asarray(ids[:2])]
     wave.measure(reader, lambda iq: restore(iq, diagnostic=False), sample, folder/'b1.json')
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
-    base.predict_on_panel(rt, dataset, PANEL, restore, reader, sample, proof['params'], lora_code=lora_code)
+    base.predict_on_panel(rt, dataset, panel, restore, reader, sample, proof['params'], lora_code=lora_code)
 
 
 def worker(runtime, dataset, phase):

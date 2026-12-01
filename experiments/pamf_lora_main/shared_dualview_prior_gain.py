@@ -60,31 +60,34 @@ def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, 
 
 
 def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode,
-           second_source_views=inline.native.source_views):
+           second_source_views=inline.native.source_views, include_clean_logits=False):
     count = inline.previous.POOL[dataset]
     clean, observed, quiet, ids_a = inline.native.source_views(
         packets, ids, dataset, count=count, seed=inline.SOURCE_SIM_SEED)
     bank_a = inline.encode_source_pairs(clean, observed, quiet, dataset, prepare, reader,
-                                        include_anchor_logits=True, encoder=encoder)
+                                        include_anchor_logits=True, include_clean_logits=include_clean_logits,
+                                        encoder=encoder)
     del clean, observed, quiet
     clean, observed, quiet, ids_b = second_source_views(
         packets, ids_a, dataset, count=count, seed=SECOND_SIM_SEED)
     order = matching_order(ids_a, ids_b)
-    bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset,
-                                        prepare, reader, include_anchor_logits=True, encoder=encoder)
+    bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset, prepare, reader,
+                                        include_anchor_logits=True, include_clean_logits=include_clean_logits,
+                                        encoder=encoder)
     return bank_a, bank_b, ids_a
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
         pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4,
-        second_source_views=inline.native.source_views):
+        second_source_views=inline.native.source_views, decision_objective=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
     shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, restore, encoder=encoder)
     print('DUALVIEW_NATIVE_SOURCE_SMOKE', dataset, 'PASS', 'input', shape, 'output', shape, flush=True)
     bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder,
-                                      second_source_views=second_source_views)
+                                      second_source_views=second_source_views,
+                                      include_clean_logits=decision_objective is not None)
     label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
     label_b, accepted_b, baseline_b, quiet_b = bank_b[-4:]
     pair_accepted = accepted_a & accepted_b & (label_a==label_b)
@@ -121,6 +124,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
         *terms, kernel, main, image, clean, anchors, label, accepted, baseline, quiet = (
             torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
+        if decision_objective is not None:
+            clean_teacher, *terms = terms
         action = Action(kernel, main, image)
         if source_forward is None:
             restored = restore(*terms, action)
@@ -139,6 +144,9 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         loss = risk+.5*consistency
         if source_forward is not None:
             loss = loss+source_loss
+        if decision_objective is not None:
+            decision_loss = decision_objective(logits, clean_teacher, anchors, label, accepted, baseline, quiet)
+            loss = loss+decision_loss
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         prior_norm = torch.nn.utils.clip_grad_norm_(model.prior.parameters(), 1., error_if_nonfinite=True)
@@ -152,6 +160,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                   float(consistency.detach()), float(prior_norm), float(gain_norm), flush=True)
             if source_forward is not None:
                 print('DUALVIEW_ADDITIONAL_SOURCE_LOSS', dataset, step, float(source_loss.detach()), flush=True)
+            if decision_objective is not None:
+                print('DUALVIEW_SOURCE_DECISION_LOSS', dataset, step, float(decision_loss.detach()), flush=True)
 
     torch.cuda.synchronize()
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
