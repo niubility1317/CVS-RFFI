@@ -38,6 +38,20 @@ PANEL = base.ScreenPanel(RUN, 'unified_corrective_map', PANEL_SEED, 'rtl_7', 200
     comparisons=('original_raw_protection', 'ungained_corrective_map'))
 
 
+def native_complex(received):
+    if received.ndim==3:
+        if received.shape[1:]!=(2, 256) or received.dtype!=torch.float32:
+            raise ValueError('Expected native FP32 WiSig I/Q [B,2,256]')
+        raw = complex_iq(received)
+    else:
+        if received.ndim!=2 or received.shape[-1]!=8192 or received.dtype!=torch.complex64:
+            raise ValueError('Expected native complex64 LoRa IQ [B,8192]')
+        raw = received
+    if not len(raw):
+        raise ValueError('Expected at least one native packet')
+    return raw
+
+
 class UnifiedCorrectiveMAP(nn.Module):
     """The same two recovery paths with a source-selected anchor and a learned MAP increment."""
 
@@ -83,16 +97,7 @@ class UnifiedCorrectiveMAP(nn.Module):
 
     def forward(self, received, *, include_diagnostic=False):
         paired = received.ndim==3
-        if paired:
-            if received.shape[1:]!=(2, 256) or received.dtype!=torch.float32:
-                raise ValueError('Expected native FP32 WiSig I/Q [B,2,256]')
-            raw = complex_iq(received)
-        else:
-            if received.ndim!=2 or received.shape[-1]!=8192 or received.dtype!=torch.complex64:
-                raise ValueError('Expected native complex64 LoRa IQ [B,8192]')
-            raw = received
-        if not len(raw):
-            raise ValueError('Expected at least one native packet')
+        raw = native_complex(received)
         if include_diagnostic:
             encoded, reference = self.prepare(raw, include_reference=True)
             values = (reference, *self.recover(*encoded, include_diagnostic=True))
