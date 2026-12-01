@@ -6,6 +6,7 @@ import torch
 from torch import nn
 
 from experiments.pamf_action_restore.models import SCALE
+from experiments.pamf_action_restore.operators import Action
 from experiments.pamf_lora_main.shared_scratch_model import PacketActionEstimator
 from experiments.pamf_lora_main.w24_native_spectral_innovation import SpectralInnovation
 from experiments.pamf_lora_main.w24_packet_unet import PacketUNet
@@ -72,6 +73,13 @@ class NativePacketPath(nn.Module):
         return restored * packet_scale, quality.squeeze(-1)
 
 
+class Measurement(NamedTuple):
+    normalized: torch.Tensor
+    action: Action
+    sigma: torch.Tensor
+    scale: torch.Tensor
+
+
 class NativePosteriorPath(nn.Module):
     def __init__(self):
         super().__init__()
@@ -81,7 +89,7 @@ class NativePosteriorPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('variance_from_minimum', torch.tensor(False))
 
-    def forward(self, raw):
+    def forward(self, raw, *, return_measurement=False):
         scale = rms(raw).pow(self.scale_exponent)
         observed = raw / scale
         received = pair(observed)
@@ -95,6 +103,8 @@ class NativePosteriorPath(nn.Module):
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1.e-6).sqrt()
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(current), innovation, logvar), 1))
             current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
+        if return_measurement:
+            return scale * current, sigma, Measurement(observed, action, sigma, scale)
         return scale * current, sigma
 
 
@@ -138,11 +148,11 @@ class UnifiedInheritedFusion(nn.Module):
         self.physical = NativePosteriorPath()
         self.gate = WaveformGate()
 
-    def branches(self, received):
+    def branches(self, received, *, return_measurement=False):
         scale = rms(received)
         raw = received / scale
         local, quality = self.packet(received)
-        posterior, variance = self.physical(received)
+        posterior, variance, *measurement = self.physical(received, return_measurement=return_measurement)
         delta = (local - received) / scale
         innovation = (posterior - received) / scale
         correlation = tuple((raw[:, lag:] * raw[:, :-lag].conj()).mean(1).abs() for lag in (1, 4, 16))
@@ -150,7 +160,8 @@ class UnifiedInheritedFusion(nn.Module):
         phase_agreement = tuple((candidate * raw.conj()).mean(1).real for candidate in (delta, innovation))
         features = torch.stack((scale.squeeze(1).log(), variance.log(), quality.mean(1), quality.amin(1),
                                 *correlation, *rms_edits, *phase_agreement), dim=1)
-        return Branches(received, local, posterior, features.clamp(-20, 20))
+        result = Branches(received, local, posterior, features.clamp(-20, 20))
+        return (result, measurement[0]) if return_measurement else result
 
     def fuse(self, branches):
         weights = self.gate(branches.features)
