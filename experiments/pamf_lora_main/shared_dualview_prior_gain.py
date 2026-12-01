@@ -49,12 +49,14 @@ def consistency_weights(margin_a, margin_b):
     return ((margin_a-margin_b).abs()/.75).clamp(max=1)*(strongest>.15)
 
 
-def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, margin_b):
+def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, margin_b, *, weights=None):
     stronger_b = margin_b>margin_a
     teacher = torch.where(stronger_b[:, None], anchor_b, anchor_a).detach()
     student = torch.where(stronger_b[:, None], candidate_a, candidate_b)
     divergence = F.kl_div(student.log_softmax(-1), teacher.softmax(-1), reduction='none').sum(-1)
-    return (divergence*consistency_weights(margin_a, margin_b).detach()).mean()
+    if weights is None:
+        weights = consistency_weights(margin_a, margin_b)
+    return (divergence*weights.detach()).mean()
 
 
 def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
@@ -72,7 +74,8 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
     return bank_a, bank_b, ids_a
 
 
-def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof):
+def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
+        pair_policy=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
@@ -95,11 +98,18 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     clean_positions = quiet_a.nonzero().flatten()
     quiet_draws = clean_positions[torch.randint(len(clean_positions), (draw_count,),
                                                device=DEVICE, generator=generator)]
+    pair_weights = consistency_weights(baseline_a, baseline_b)
+    pair_stats = {}
+    if pair_policy is not None:
+        pair_draws, pair_weights, pair_stats = pair_policy(
+            pair_draws, pair_groups, label_a, bank_a[-5], bank_b[-5], baseline_a, baseline_b)
     pairs = pair_draws.reshape(STEPS, pair_count)
     batches_a = torch.cat((pairs, single_draws.reshape(STEPS, pair_count),
                            quiet_draws.reshape(STEPS, pair_count)), dim=1)
     pair_sizes = [len(group) for group in pair_groups]
     print('DUALVIEW_SOURCE_PAIRS_BY_PSEUDO_CLASS', dataset, pair_sizes, flush=True)
+    if pair_stats:
+        print('DUALVIEW_SOURCE_PAIR_POLICY', dataset, pair_stats, flush=True)
 
     optimizer = torch.optim.AdamW(
         [{'params':model.prior.parameters(),'lr':1e-4},
@@ -113,7 +123,7 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         first = slice(0, pair_count)
         second = slice(-pair_count, None)
         consistency = paired_distillation(logits[first], logits[second], anchors[first], anchors[second],
-                                          baseline[first], baseline[second])
+                                          baseline[first], baseline[second], weights=pair_weights[rows_b])
         risk = balanced.paired_source_loss(logits, restored, terms[0], clean, label, accepted, baseline, quiet)
         loss = risk+.5*consistency
         optimizer.zero_grad(set_to_none=True)
@@ -131,7 +141,6 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     torch.cuda.synchronize()
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
     drawn_margins = torch.cat((baseline_a[pair_draws], baseline_b[pair_draws], baseline_a[single_draws]))
-    weights = consistency_weights(baseline_a[pair_draws], baseline_b[pair_draws])
     proof = proof_factory(dataset)
     proof.update(params=sum(p.numel() for p in model.parameters()),
                  gain_params=sum(p.numel() for p in model.gain.parameters()), seconds=monotonic()-started,
@@ -143,10 +152,10 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                  impaired_draws_by_pseudo_class=torch.bincount(drawn_labels, minlength=classes).tolist(),
                  impaired_anchor_error_draws_by_pseudo_class=torch.bincount(
                      drawn_labels[drawn_margins<=0], minlength=classes).tolist(),
-                 consistency_active_draws=int((weights>0).sum()),
+                 consistency_active_draws=int((pair_weights[pair_draws]>0).sum()),
                  paired_anchor_correct_disagreement_draws=int(
                      ((baseline_a[pair_draws]>0) != (baseline_b[pair_draws]>0)).sum()),
-                 teacher_forward_samples=4*len(positions)+batch*STEPS+2)
+                 teacher_forward_samples=4*len(positions)+batch*STEPS+2, **pair_stats)
     folder = Path(rt['run_root'])/'source'/dataset
     folder.mkdir(parents=True, exist_ok=False)
     with (folder/'source_positions.npy').open('xb') as handle:
