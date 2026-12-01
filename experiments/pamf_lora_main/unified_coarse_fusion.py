@@ -54,7 +54,7 @@ class UnifiedCoarseFusion(nn.Module):
         self.anchor = anchor
         self.correction = CoarseCorrection()
 
-    def restore(self, raw):
+    def restore(self, raw, *, include_reference=False):
         local = self.model.packet.prepare_coarse(raw, static_band=True)
         posterior = self.model.physical.prepare_coarse(raw)
         plain = local.waveform * local.packet_scale
@@ -63,11 +63,18 @@ class UnifiedCoarseFusion(nn.Module):
             delta = self.correction(raw, plain, unfolded)
             output = self.model.packet.finish_coarse(local, static_band=True, adjustment=delta)
             valid = torch.isfinite(output).all()
+            if include_reference:
+                reference = self.model.packet.finish_coarse(local, static_band=True)
+                valid = valid & torch.isfinite(reference).all()
         else:
             delta = self.correction(raw, unfolded, plain)
             output, _, valid = self.model.physical.solve_prepared(
                 posterior, reuse_innovation=True, adjustment=delta)
-        return output, delta, valid & torch.isfinite(delta).all()
+            if include_reference:
+                reference, _, reference_valid = self.model.physical.solve_prepared(posterior, reuse_innovation=True)
+                valid = valid & reference_valid
+        result = output, delta, valid & torch.isfinite(delta).all()
+        return (*result, reference) if include_reference else result
 
     def run_native(self, received):
         paired = received.ndim == 3
