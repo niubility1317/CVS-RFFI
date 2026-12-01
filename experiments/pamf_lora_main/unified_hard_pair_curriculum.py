@@ -34,7 +34,7 @@ def failure_sampler(failed):
 
 def recognition_loss(scores, fixed, label, confidence, low_urban):
     failed = fixed.argmax(-1) != label[None]
-    repeated = label.repeat(2)
+    repeated = label.expand_as(failed).reshape(-1)
     margin = smooth_margin(scores.flatten(0, 1), repeated).reshape_as(failed)
     fixed_margin = smooth_margin(fixed.flatten(0, 1), repeated).reshape_as(failed)
     weight = (.25 + .75 * confidence[None]) * (1. + .5 * low_urban)

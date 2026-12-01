@@ -155,11 +155,12 @@ def sample_v(ids, rx, days, count):
 
 
 @torch.no_grad()
-def predict_v(rt, project, side, model, heads, teacher):
+def predict_v(rt, project, side, model, heads, teacher, *, modes=MODES, cases=CASES, count=COUNT,
+              native_prediction=None):
     previous = parent.frozen(project/'runs'/parent.HARD_RUN, side, provenance.HARD_COMMIT)
     observations = provenance.source_observations(project, side, previous)
     ids, rx, days, _ = previous
-    rows = sample_v(ids, rx, days, COUNT[side])
+    rows = np.arange(len(ids)) if len(ids) == count[side] else sample_v(ids, rx, days, count[side])
     def load(view):
         native = provenance.native_tensor(validation.load_array(observations, view)[rows]).cuda()
         validate_native_iq(native)
@@ -168,10 +169,10 @@ def predict_v(rt, project, side, model, heads, teacher):
     def batch_prediction(native):
         raw = complex_iq(native) if side == 'wisig' else native
         return two_outputs(model, heads, raw)
-    graph = GraphCache(batch_prediction, validator=validate_native_iq)
+    graph = GraphCache(batch_prediction if native_prediction is None else native_prediction, validator=validate_native_iq)
     all_pred, all_errors = [], []
     started = time.monotonic()
-    for i, name in enumerate(CASES):
+    for i, name in enumerate(cases):
         values = load(name) if i < len(VIEWS) else stress.receive(
             clean, *stress.CHALLENGE[i-len(VIEWS)], SEED+500+i)
         outcomes, errors = [], []
@@ -198,7 +199,7 @@ def predict_v(rt, project, side, model, heads, teacher):
         np.savez(stream, ids=ids[rows], rx=rx[rows], days=days[rows], predictions=np.stack(all_pred),
                  waveform=np.stack(all_errors))
     write(folder/'predictions-frozen.json', dict(status='SOURCE_CHANNEL_STRUCTURE_PREDICTIONS_FROZEN',
-          dataset=side, count=len(rows), source_role='V', cases=list(CASES), modes=list(MODES),
+          dataset=side, count=len(rows), source_role='V', cases=list(cases), modes=list(modes),
           code_commit=rt['code_commit'], source_truth_reads=0, target_reads=0,
           source_prediction_seconds=time.monotonic()-started))
 
@@ -218,39 +219,39 @@ def worker(runtime, side):
     predict_v(rt, project, side, model, heads, teacher)
 
 
-def frozen(root, side, commit):
+def frozen(root, side, commit, *, modes=MODES, steps=STEPS, cases=CASES, count=COUNT):
     folder = root / side
     evidence = read(folder/'predictions-frozen.json')
-    expected = dict(status='SOURCE_CHANNEL_STRUCTURE_PREDICTIONS_FROZEN', dataset=side, count=COUNT[side],
-                    source_role='V', cases=list(CASES), modes=list(MODES), code_commit=commit,
+    expected = dict(status='SOURCE_CHANNEL_STRUCTURE_PREDICTIONS_FROZEN', dataset=side, count=count[side],
+                    source_role='V', cases=list(cases), modes=list(modes), code_commit=commit,
                     source_truth_reads=0, target_reads=0)
     fit_proof = read(folder/'fit.json')
-    if (any(evidence.get(k) != v for k,v in expected.items()) or fit_proof['steps'] != STEPS
+    if (any(evidence.get(k) != v for k,v in expected.items()) or fit_proof['steps'] != steps
             or fit_proof['code_commit'] != commit or fit_proof['source_v_reads'] or fit_proof['target_reads']):
         raise ValueError('Matched structure predictions and training are incomplete')
     with np.load(folder/'source-predictions.npz', allow_pickle=False) as data:
         ids, rx, days, prediction, err = (data[k] for k in ('ids','rx','days','predictions','waveform'))
-    if (not validation.valid_ids(ids, COUNT[side]) or rx.shape != ids.shape or days.shape != ids.shape
-            or prediction.shape != (len(CASES),len(MODES),len(ids)) or prediction.dtype.kind != 'i'
+    if (not validation.valid_ids(ids, count[side]) or rx.shape != ids.shape or days.shape != ids.shape
+            or prediction.shape != (len(cases),len(modes),len(ids)) or prediction.dtype.kind != 'i'
             or prediction.min() < 0 or prediction.max() >= validation.CLASSES_PER_SIDE[side]
             or err.shape != prediction.shape or not np.isfinite(err).all() or err.min() < 0. or err.max() > 1.):
         raise ValueError('Incomplete native challenge matrix')
     return ids, rx, days, prediction, err
 
 
-def report_cases(prediction, truth, errors):
+def report_cases(prediction, truth, errors, *, modes=MODES, cases=CASES):
     correct = prediction == truth[None,None,:]
     out = {}
-    for i, view in enumerate(CASES):
+    for i, view in enumerate(cases):
         hits = correct[i]
         paired = {}
-        for column, key in ((1,'full'),(2,'time_only')):
+        for column, key in enumerate(modes[1:-1], 1):
             repaired = int((hits[-1] & ~hits[column]).sum())
             harmed = int((~hits[-1] & hits[column]).sum())
             paired[key] = dict(repaired=repaired, harmed=harmed, net=repaired-harmed)
-        out[view] = dict(count=len(truth), correct=dict(zip(MODES,hits.sum(1).tolist(),strict=True)),
-            structured_paired=paired, waveform_mean=dict(zip(MODES,errors[i].mean(1).tolist(),strict=True)),
-            waveform_p95=dict(zip(MODES,np.quantile(errors[i],.95,axis=1).tolist(),strict=True)))
+        out[view] = dict(count=len(truth), correct=dict(zip(modes,hits.sum(1).tolist(),strict=True)),
+            structured_paired=paired, waveform_mean=dict(zip(modes,errors[i].mean(1).tolist(),strict=True)),
+            waveform_p95=dict(zip(modes,np.quantile(errors[i],.95,axis=1).tolist(),strict=True)))
     return out
 
 

@@ -43,6 +43,12 @@ class CoarseCorrection(nn.Module):
         return adjustment * (self.LIMIT * scale / rms(adjustment)).clamp_max(1.)
 
 
+def native_coarse_frames(model, raw):
+    local = model.packet.prepare_coarse(raw, static_band=True)
+    posterior = model.physical.prepare_coarse(raw)
+    return local, posterior, local.waveform * local.packet_scale, complex_iq(posterior.coarse) * posterior.scale
+
+
 class UnifiedCoarseFusion(nn.Module):
     """Combine both coarse paths and run the source-selected full restoration."""
 
@@ -55,11 +61,7 @@ class UnifiedCoarseFusion(nn.Module):
         self.correction = CoarseCorrection() if correction is None else correction
 
     def prepare(self, raw):
-        local = self.model.packet.prepare_coarse(raw, static_band=True)
-        posterior = self.model.physical.prepare_coarse(raw)
-        plain = local.waveform * local.packet_scale
-        unfolded = complex_iq(posterior.coarse) * posterior.scale
-        return local, posterior, plain, unfolded
+        return native_coarse_frames(self.model, raw)
 
     def restore_prepared(self, raw, frame, correction, *, include_reference=False):
         local, posterior, plain, unfolded = frame
