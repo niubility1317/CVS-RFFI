@@ -185,7 +185,8 @@ def prepare_pairs(rt, original, source, ids, model, teacher, *, batch, smoke, pr
 
 
 def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
-        objective=loss_on_views, check_initial=None, prepare_source=prepare_pairs, batch_sizes=BATCH):
+        objective=loss_on_views, check_initial=None, prepare_source=prepare_pairs, batch_sizes=BATCH,
+        teacher_factory=None, training_readout=None):
     numerical_policy()
     dataset = rt['dataset']
     proof = fit_contract(dataset)
@@ -193,7 +194,7 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
     batch = batch_sizes[dataset]
     started = monotonic()
     torch.manual_seed(seed)
-    original, source, ids, model, teacher = base.bind_source(rt)
+    original, source, ids, model, teacher = base.bind_source(rt,teacher_factory=teacher_factory)
     clean,left,right,clean_logits,probe,indices = prepare_source(
         rt,original,source,ids,model,teacher,batch=batch,smoke=smoke,proof=proof)
     if not smoke and len(clean) != proof['source_U']:
@@ -201,6 +202,12 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
     if left.shape != clean.shape or right.shape != clean.shape or torch.equal(left,right):
         raise ValueError('Expected independent native source observations')
     old_iq,old_logits,preferred = source_references(model,teacher,left,right,clean,clean_logits,probe)
+    readout = teacher
+    if training_readout is None:
+        def compare(waves,scores,labels,reference_iq,reference_scores,_):
+            return objective(waves,scores,labels,reference_iq,reference_scores)
+    else:
+        readout,compare = training_readout(teacher,clean,probe,proof,smoke=smoke)
     model, groups = training_setup(model)
     if smoke and check_initial is not None:
         check_initial(model, left)
@@ -223,10 +230,10 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
     trained_at = monotonic()
     for step,row in enumerate(indices,1):
         adam.zero_grad(set_to_none=True)
-        restored,scores = endpoints(model,teacher,*(x.index_select(0,row) for x in (left,right,clean)),
+        restored,scores = endpoints(model,readout,*(x.index_select(0,row) for x in (left,right,clean)),
                                     branch_pair=branch_pair)
-        loss=objective(restored,scores,clean_logits.index_select(0,row),
-                       old_iq.index_select(1,row),old_logits.index_select(2,row))
+        loss=compare(restored,scores,clean_logits.index_select(0,row),
+                     old_iq.index_select(1,row),old_logits.index_select(2,row),row)
         if not bool(torch.isfinite(loss)):
             raise FloatingPointError('Nonfinite paired source objective')
         loss.backward()

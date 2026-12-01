@@ -77,13 +77,14 @@ def upstream(rt):
     return original
 
 
-def bind_source(rt):
+def bind_source(rt, *, teacher_factory=None):
     # Import the archive's dependency tree before loading any current evaluation helpers.
     original = upstream(rt)
     dataset = rt['dataset']
     source, ids, _ = original.joint.window_screen.source_with_spawn_path(rt, dataset)
     model = original.load_model(Path(rt['project']), dataset, DEVICE)
-    teacher = original.joint.source_teacher(rt, dataset)
+    teacher = (original.joint.source_teacher(rt, dataset) if teacher_factory is None
+               else teacher_factory(rt, dataset, DEVICE))
     return original, source, ids, model, teacher
 
 
@@ -283,7 +284,8 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     screen.write_predictions(root, dataset, receivers[dataset], counts[dataset], result)
 
 
-def publish(repo, output, context, ssh_config, dataset, *, runner=None, runs_by_dataset=RUNS, panel_history=None):
+def publish(repo, output, context, ssh_config, dataset, *, runner=None, runs_by_dataset=RUNS,
+            panel_history=None, additional_sources=()):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main.publish import release, release_commit
 
@@ -294,7 +296,7 @@ def publish(repo, output, context, ssh_config, dataset, *, runner=None, runs_by_
     full = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
     scopes = (LORA_PANELS if dataset=='lora' else wisig_history()) if panel_history is None else panel_history
     external = [runs/PARENT/dataset, runs/CACHE/dataset, releases/f'{FORMAL_PARENT}-release',
-                *(runs/p/'panel.json' for p in scopes)]
+                *(runs/p/'panel.json' for p in scopes),*(runs/p for p in additional_sources)]
     external.append(full/'data/target' if dataset=='lora' else runs/screen.REFERENCE)
     name = runs_by_dataset[dataset]
     rt.update(dataset=dataset, run_id=name, runner=runner or __spec__.name, code_commit=release_commit(repo),
