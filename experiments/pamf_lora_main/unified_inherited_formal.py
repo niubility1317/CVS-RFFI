@@ -9,6 +9,7 @@ from torch import nn
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main import unified_best_formal as engine
 from experiments.pamf_lora_main import unified_inherited_routing_screen as source
+from experiments.pamf_lora_main.unified_native_engine import NativeRestorationEngine
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
@@ -41,24 +42,28 @@ def source_selection(project):
 class SelectedRestorer(nn.Module):
     """Adapt the existing scorer's complex tensors to the candidate's reference API."""
 
-    def __init__(self, model, side, mode):
+    def __init__(self, model, side, mode, *, execution='original'):
         super().__init__()
+        if execution not in ('original', 'reuse', 'graph'):
+            raise ValueError('Expected a supported unified restoration execution path')
         self.model = model
         self.paired = side == 'wisig'
         self.mode = mode
+        self.runtime = (None if execution == 'original'
+                        else NativeRestorationEngine(model, routing=mode, graph=execution == 'graph'))
 
     def forward(self, raw):
         presented = pair(raw) if self.paired else raw
-        restored = self.model(presented, routing=self.mode)
+        restored = self.model(presented, routing=self.mode) if self.runtime is None else self.runtime(presented)
         if restored.dtype != presented.dtype or restored.shape != presented.shape:
             raise ValueError('Formal restoration must preserve the reference native I/Q layout')
         return complex_iq(restored) if self.paired else restored
 
 
-def load_candidate(project, side):
+def load_candidate(project, side, *, execution='original'):
     mode = source_selection(project)
     model = source.load_model(project, side, engine.prediction.DEVICE)
-    return SelectedRestorer(model, side, mode).eval()
+    return SelectedRestorer(model, side, mode, execution=execution).eval()
 
 
 @contextmanager
