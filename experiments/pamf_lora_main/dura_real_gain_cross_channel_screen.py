@@ -23,8 +23,8 @@ from experiments.pamf_lora_main.dura_real_gain_unified_projected_output import P
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUNS = {'lora':'20261201-phase1-lora-cross-channel-s2026120401-r01',
-        'wisig':'20261201-phase1-wisig-cross-channel-s2026120409-r01'}
+RUNS = {'lora':'20261201-phase1-lora-cross-channel-s2026120401-r02',
+        'wisig':'20261201-phase1-wisig-cross-channel-s2026120409-r02'}
 SEEDS = {'lora':2026120401, 'wisig':2026120409}
 COUNTS = {'lora':160, 'wisig':200}
 RECEIVERS = {'lora':'rtl_4', 'wisig':'index-7'}
@@ -105,6 +105,8 @@ def render_panel(rt, chosen):
         np.save(f,np.zeros((len(VIEWS),len(clean),WIDTH[dataset]),dtype=np.complex64),allow_pickle=False)
     array = np.load(output,mmap_mode='r+',allow_pickle=False)
     array[0] = clean
+    # Spawn must import this runner before any checkpoint-provided experiment package.
+    sys.path.insert(0,str(Path(rt['release_root']).resolve()))
     with ProcessPoolExecutor(max_workers=4,mp_context=multiprocessing.get_context('spawn'),
                              initializer=_select_channel_code,initargs=(Path(rt['release_root'])/'code',)) as pool:
         for k,view in enumerate(VIEWS[1:],1):
