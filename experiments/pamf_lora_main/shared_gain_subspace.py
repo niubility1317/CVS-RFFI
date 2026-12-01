@@ -272,10 +272,14 @@ def worker(runtime, dataset):
 
 
 @torch.no_grad()
-def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0, *, lora_code=None):
+def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, parameters=0, *,
+                     lora_code=None, archived_comparisons=None):
     project, root = Path(rt['project']), Path(rt['run_root'])
     count, classes, batch = row_shape(dataset, panel)
-    output_count = 1+len(panel.comparisons)
+    archived_rows = {} if archived_comparisons is None else archived_comparisons[2]
+    if not set(archived_rows).issubset(panel.comparisons):
+        raise ValueError('Archived readouts must be preregistered comparison rows')
+    output_count = 1+len(panel.comparisons)-len(archived_rows)
 
     def decide(readout):
         received = as_complex(readout)
@@ -295,6 +299,8 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
     print('SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE', dataset, 'PASS', flush=True)
 
     ids, selection, control_folder, observe = observations(project, dataset, panel, lora_code=lora_code)
+    if archived_comparisons is not None and not np.array_equal(ids, archived_comparisons[1]):
+        raise ValueError('Candidate panel does not match the frozen archived observations')
     arrays, costs = {}, {}
     for view in VIEWS:
         inputs = observe(view)
@@ -309,7 +315,10 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
         raw = predictions[0]
         if not np.array_equal(raw, frozen[0]):
             raise ValueError(f'{dataset}/{view}: raw default head differed on {int((raw != frozen[0]).sum())} packets')
-        arrays[view] = np.concatenate((frozen[:4], predictions[1:]), axis=0)
+        current = iter(predictions[1:-1])
+        comparisons = tuple(archived_rows[mode][view] if mode in archived_rows else next(current)
+                            for mode in panel.comparisons)
+        arrays[view] = np.vstack((frozen[:4], *comparisons, predictions[-1]))
         validate_predictions(arrays[view], dataset, panel)
         print('SUBSPACE_SCREEN_PREDICTED', dataset, view, count, flush=True)
 
@@ -323,6 +332,8 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
                   peak_cuda_bytes=torch.cuda.max_memory_allocated())
     if dataset=='wisig':
         marker['wisig_split'] = panel.wisig_split
+    if archived_comparisons is not None:
+        marker['archived_comparisons'] = dict(run_id=archived_comparisons[0], modes=list(archived_rows))
     write(out/'frozen.json', marker)
 
 
