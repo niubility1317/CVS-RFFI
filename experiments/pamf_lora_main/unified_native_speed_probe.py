@@ -15,6 +15,8 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 
 RUN = '20261201-phase1-unified-native-speed-source-s2026120261-r01'
+LORA_REPLAY = '20261201-phase1-unified-native-speed-source-s2026120261-r02'
+FIRST_COMMIT = 'd7ae1f85bcc83d3b8187e3641d9c4e029c3857f4'
 MODULE = 'experiments.pamf_lora_main.unified_native_speed_probe'
 SEED, COUNT, WARMUP, TRIALS = 2026120262, 128, 6, 36
 IQ_MAX_TOLERANCE = 5.e-4
@@ -23,8 +25,9 @@ read, write = last.read, last.write
 MODES = ('original', 'reuse', 'graph')
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def verify_views(functions, teacher, inputs, side):
+    # The archived LoRa Sinc filter cache requires PyTorch version counters.
     result = {}
     for view in VIEWS:
         differences = {name: dict(max_iq=0., mismatched=0) for name in MODES[1:]}
@@ -67,7 +70,9 @@ def benchmark(functions, native):
 
 def worker(runtime, side):
     rt = read(runtime)
-    if rt['run_id'] != RUN or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
+    run = rt['run_id']
+    if (run not in (RUN, LORA_REPLAY) or (run == LORA_REPLAY and side != 'lora')
+            or os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side])):
         raise ValueError('Expected the registered restored native speed worker')
     start = time.monotonic()
     source, ids, spawn_paths = joint.window_screen.source_with_spawn_path(rt, side)
@@ -116,8 +121,23 @@ def worker(runtime, side):
 
 
 def dispatch(runtime):
-    root = joint.window_screen.run_workers(runtime, run=RUN, module=MODULE, gpus=GPUS)
-    results = {side: read(root / side / 'screen.json') for side in GPUS}
+    rt = read(runtime)
+    run = rt['run_id']
+    if run not in (RUN, LORA_REPLAY):
+        raise ValueError('Expected a registered native acceleration run')
+    gpus = {'lora': GPUS['lora']} if run == LORA_REPLAY else GPUS
+    results = {}
+    if run == LORA_REPLAY:
+        original = Path(rt['project']) / 'runs' / RUN
+        row = read(original / 'wisig' / 'screen.json')
+        expected = dict(status='SOURCE_SPEED_CHECKED', dataset='wisig', code_commit=FIRST_COMMIT,
+                        source_role='U_s', packets=COUNT, source_tx_reads=0, source_v_reads=0,
+                        target_reads=0, optimizer_steps=0, batch=BATCH['wisig'], warmup=WARMUP, trials=TRIALS)
+        if any(row.get(name) != value for name, value in expected.items()) or set(row['views']) != set(VIEWS):
+            raise ValueError('Expected the complete equivalent original WiSig acceleration proof')
+        results['wisig'] = row
+    root = joint.window_screen.run_workers(runtime, run=run, module=MODULE, gpus=gpus)
+    results.update({side: read(root / side / 'screen.json') for side in gpus})
     if any(row['status'] != 'SOURCE_SPEED_CHECKED' or set(row['views']) != set(VIEWS) for row in results.values()):
         raise ValueError('Incomplete source speed and parity rows')
     parity = {side: {mode: sum(view['comparisons'][mode]['mismatched'] for view in row['views'].values())
@@ -127,7 +147,8 @@ def dispatch(runtime):
     comparable = (all(change == 0 for metrics in parity.values() for change in metrics.values())
                   and all(error <= IQ_MAX_TOLERANCE for metrics in precision.values() for error in metrics.values()))
     joint.training.write_atomic(root / 'state.json', dict(status='COMPLETE', target_reads=0,
-        comparable=comparable, mismatched=parity, max_iq=precision, iq_limit=IQ_MAX_TOLERANCE))
+        comparable=comparable, mismatched=parity, max_iq=precision, iq_limit=IQ_MAX_TOLERANCE,
+        reused_wisig=RUN if run == LORA_REPLAY else None))
 
 
 if __name__ == '__main__':
