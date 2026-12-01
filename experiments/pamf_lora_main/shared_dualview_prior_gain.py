@@ -75,7 +75,7 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
-        pair_policy=None, pair_objective=None):
+        pair_policy=None, pair_objective=None, source_forward=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
@@ -118,7 +118,11 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
         *terms, kernel, main, image, clean, anchors, label, accepted, baseline, quiet = (
             torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
-        restored = restore(*terms, Action(kernel, main, image))
+        action = Action(kernel, main, image)
+        if source_forward is None:
+            restored = restore(*terms, action)
+        else:
+            restored, source_loss = source_forward(model, clean, *terms, action)
         logits = reader(restored)
         first = slice(0, pair_count)
         second = slice(-pair_count, None)
@@ -130,6 +134,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                                          baseline[first], baseline[second], pair_weights[rows_b])
         risk = balanced.paired_source_loss(logits, restored, terms[0], clean, label, accepted, baseline, quiet)
         loss = risk+.5*consistency
+        if source_forward is not None:
+            loss = loss+source_loss
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         prior_norm = torch.nn.utils.clip_grad_norm_(model.prior.parameters(), 1., error_if_nonfinite=True)
@@ -141,6 +147,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         if step==1 or step%100==0:
             print('DUALVIEW_PRIOR_GAIN_TRAIN', dataset, step, float(loss.detach()),
                   float(consistency.detach()), float(prior_norm), float(gain_norm), flush=True)
+            if source_forward is not None:
+                print('DUALVIEW_ADDITIONAL_SOURCE_LOSS', dataset, step, float(source_loss.detach()), flush=True)
 
     torch.cuda.synchronize()
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))

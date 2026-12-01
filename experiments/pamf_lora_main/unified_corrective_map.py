@@ -55,13 +55,13 @@ def native_complex(received):
 class UnifiedCorrectiveMAP(nn.Module):
     """The same two recovery paths with a source-selected anchor and a learned MAP increment."""
 
-    def __init__(self, inherited, anchor_index):
+    def __init__(self, inherited, anchor_index, *, update_factory=inline.InlinePriorGain):
         super().__init__()
         if anchor_index not in (1, 2):
             raise ValueError('Expected a source-selected native recovery branch')
         self.inherited = inherited.eval().requires_grad_(False)
         self.anchor_index = anchor_index
-        self.update = inline.InlinePriorGain(self.inherited.physical.priors[0])
+        self.update = update_factory(self.inherited.physical.priors[0])
 
     @property
     def prior(self):
