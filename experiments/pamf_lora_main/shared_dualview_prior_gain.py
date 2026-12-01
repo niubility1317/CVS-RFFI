@@ -146,7 +146,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
     drawn_margins = torch.cat((baseline_a[pair_draws], baseline_b[pair_draws], baseline_a[single_draws]))
     proof = proof_factory(dataset)
-    proof.update(params=sum(p.numel() for p in model.parameters()),
+    proof.update(params=sum(p.numel() for p in model.parameters() if p.requires_grad),
+                 restore_parameters=sum(p.numel() for p in model.parameters()),
                  gain_params=sum(p.numel() for p in model.gain.parameters()), seconds=monotonic()-started,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated(),
                  native_complex_source_input=list(shape), native_complex_source_output=list(shape),

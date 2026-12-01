@@ -138,6 +138,7 @@ def main():
     candidates.add_argument('--terminal-prior-gain', action='store_true')
     candidates.add_argument('--correctable-prior-gain', action='store_true')
     candidates.add_argument('--repair-margin-prior-gain', action='store_true')
+    candidates.add_argument('--unified-corrective-map', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -188,6 +189,9 @@ def main():
         panel = PANEL
     if args.repair_margin_prior_gain:
         from experiments.pamf_lora_main.shared_repair_margin_prior_gain import PANEL
+        panel = PANEL
+    if args.unified_corrective_map:
+        from experiments.pamf_lora_main.unified_corrective_map import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig
