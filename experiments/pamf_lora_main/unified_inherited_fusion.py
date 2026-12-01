@@ -54,7 +54,7 @@ class NativePacketPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('power_floors', torch.tensor([1.e-12, 1.e-8]), persistent=False)
 
-    def forward(self, raw, *, static_band=False):
+    def forward(self, raw, *, static_band=False, return_coarse=False):
         packet_scale = rms(raw).pow(self.scale_exponent)
         normalized = raw / packet_scale
         groups = normalized.unflatten(-1, (8, -1))
@@ -73,6 +73,8 @@ class NativePacketPath(nn.Module):
         coarse = normalized + .5 * (difference * rotation * scale).flatten(-2)
         update = self.gain(measured, measured + .5 * difference, static_band=static_band)
         restored = coarse + (update * rotation * scale).flatten(-2)
+        if return_coarse:
+            return restored * packet_scale, quality.squeeze(-1), coarse * packet_scale
         return restored * packet_scale, quality.squeeze(-1)
 
 
@@ -92,7 +94,7 @@ class NativePosteriorPath(nn.Module):
         self.register_buffer('scale_exponent', torch.zeros(()))
         self.register_buffer('variance_from_minimum', torch.tensor(False))
 
-    def solve(self, raw, *, reuse_innovation=False):
+    def solve(self, raw, *, reuse_innovation=False, return_coarse=False):
         scale = rms(raw).pow(self.scale_exponent)
         observed = raw / scale
         received = pair(observed)
@@ -118,7 +120,10 @@ class NativePosteriorPath(nn.Module):
             else:
                 current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
         valid = torch.stack(checks).all() if reuse_innovation else None
-        return scale * current, Measurement(observed, action, sigma, scale), valid
+        result = scale * current, Measurement(observed, action, sigma, scale), valid
+        if return_coarse:
+            return (*result, scale * complex_iq(coarse))
+        return result
 
     def forward(self, raw, *, return_measurement=False):
         waveform, measurement, _ = self.solve(raw)
