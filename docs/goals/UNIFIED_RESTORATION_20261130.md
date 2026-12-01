@@ -246,3 +246,7 @@ LoRa 恢复器输入和输出均为原生实增益的 `complex64 [B,8192]`。WiS
 ## 七景源域定型与正式测试
 
 在各 256 个新源 U 包上完成 Clean 和全部六景。按预登记规则选定同一 90% 直通保护选路。两侧 Clean 全部保持，六景相对直通净增 LoRa 111、WiSig 144 条同包一致判决。两侧 Low urban 均追平本轮固定源参照，WiSig 的六景合计仍较源选 R17 少 20 条。冻结第 760 步同构权重及选路。正式验证复用原 30,000／168,000 个物理包和正式匹配对照，N607 四个 LoRa 与两个 WiSig 预测分片均通过真实源烟测并开始输出，随后才独立连接真值。[七景源域选型](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01/report.md)。[正式预测登记](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01/experiment.json)。[独立评分登记](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/experiment.json)
+
+### 正式七景结果
+
+六个分片都已冻结，LoRa 和 WiSig 的两份独立 truth-last 评分已核验。LoRa 的六景等权均值为 82.2972%，较实增益多 1 条场景预测，低城区 62.1167% 持平，Clean 95.2200% 低 0.3267 个百分点。Clean 在两个接收机和两个发射机的退化超过 1 个百分点。WiSig 六景为 75.5850%，低城区 66.4232%，Clean 86.5387%，分别低于 DURA v1.0 3.7918、2.3857、0.0768 个百分点。WiSig 接收机 14-7 的六景退化为 18.6243 个百分点。双侧 Clean 与直通逐包正误持平，原生接口与同构实现通过验证，双侧整体性能仍未验收。冻结目标结果只存档为此次测试证据。[完整正式报告](E:/type10-7/automation_reports/CV-SincNet/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/report.md)
