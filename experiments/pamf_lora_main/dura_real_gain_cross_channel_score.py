@@ -53,7 +53,7 @@ def summarize(scores, labels, days, seed):
     if days is not None:
         groups['day'] = days
     slices = {k:{str(g):np.flatnonzero(values==g) for g in np.unique(values)} for k,values in groups.items()}
-    for ref in ('direct','dura','real_gain'):
+    for ref in (method for method in hit if method!='candidate'):
         delta = hit['candidate'].astype(np.int8)-hit[ref].astype(np.int8)
         quantities = {}
         for case,matrix in zip((*screen.VIEWS,'ten_family_mean'),(*delta[:,None,:],delta[1:]),strict=True):
@@ -73,7 +73,7 @@ def summarize(scores, labels, days, seed):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dataset',choices=tuple(screen.RUNS),required=True)
-    for name in ('screen','other-screen','output','project','dataset-root'):
+    for name in ('screen','other-screen','output','project','dataset-root','comparison-screen'):
         p.add_argument('--'+name,type=Path,required=name in ('screen','other-screen','output'))
     args = p.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or args.output.exists():
@@ -81,6 +81,11 @@ def main():
     d = args.dataset
     panel,scores = frozen(args.screen,d)
     frozen(args.other_screen,'wisig' if d=='lora' else 'lora')
+    if args.comparison_screen is not None:
+        previous,comparisons = frozen(args.comparison_screen,d)
+        if panel!=previous or any(not np.array_equal(scores[key],comparisons[key]) for key in ('dura','real_gain')):
+            raise ValueError('Expected the identical physical panel and recovered controls')
+        scores['previous_candidate'] = comparisons['candidate']
     count = panel['count']
     receiver = panel['receiver']
     days = None

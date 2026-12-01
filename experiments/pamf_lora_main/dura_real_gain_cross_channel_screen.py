@@ -192,19 +192,22 @@ def candidate_loader(rt):
 
 
 @torch.no_grad()
-def worker(rt, arm):
+def worker(rt, arm, *, load_candidate=candidate_loader, observations=None):
     numerical_policy()
     d,root = rt['dataset'],Path(rt['run_root'])
-    sample, predict, modes = candidate_loader(rt) if arm=='candidate' else control_loader(rt,arm)
+    sample, predict, modes = load_candidate(rt) if arm=='candidate' else control_loader(rt,arm)
     trial = np.asarray(predict(sample)).reshape(len(modes),-1)
     if trial.shape!=(len(modes),2) or not ((trial>=0)&(trial<CLASSES[d])).all():
         raise ValueError('Real frozen default head no-query smoke failed')
     print('CROSS_CHANNEL_REAL_SOURCE_SMOKE',d,arm,flush=True)
     chosen = read(root/'panel.json')
-    if arm=='candidate':
+    if arm=='candidate' and observations is None:
         render_panel(rt,chosen)
-    receipt = read(root/'received-frozen.json')
-    received = np.load(root/'received.npy',mmap_mode='r',allow_pickle=False)
+    observed_root = root if observations is None else Path(observations)
+    if observations is not None and read(observed_root/'panel.json')!=chosen:
+        raise ValueError('Reused received observations must have the identical frozen physical order')
+    receipt = read(observed_root/'received-frozen.json')
+    received = np.load(observed_root/'received.npy',mmap_mode='r',allow_pickle=False)
     if receipt['views']!=list(VIEWS) or receipt['dataset']!=d or received.shape!=(len(VIEWS),COUNTS[d],WIDTH[d]):
         raise ValueError('Expected complete immutable received observation matrix')
     predictions = np.empty((len(modes),len(VIEWS),COUNTS[d]),dtype=np.int16)

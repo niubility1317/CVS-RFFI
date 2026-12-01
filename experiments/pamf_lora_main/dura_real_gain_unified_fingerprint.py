@@ -92,7 +92,7 @@ def feature_error(actual, reference):
 
 
 @torch.no_grad()
-def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, proof):
+def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, proof, replacement_view=None):
     dataset = rt['dataset']
     folder = Path(rt['project'])/'runs'/source_run.RUNS[dataset]
     receipt = read(folder/'fit.json')
@@ -112,11 +112,15 @@ def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, pr
     if logits.shape!=(n,10 if dataset=='lora' else 6) or logits.dtype!=torch.float32:
         raise ValueError('Expected cached scores from the frozen registered source reader')
     if smoke:
-        idx = torch.tensor(list(range(0,n,per))[:batch],dtype=torch.long)
+        take = list(range(0,n,per))[:batch]
+        idx = torch.tensor(take,dtype=torch.long)
         clean,left,right,logits = (x.index_select(0,idx) for x in (clean,left,right,logits))
+        physical, split = physical[take],split[take]
         schedule = np.arange(batch).reshape(1,batch)
     else:
         schedule = balanced.balanced_schedule(group_count,per,proof['steps'],batch,np.random.default_rng(proof['seed']))
+    if replacement_view is not None:
+        right = replacement_view(rt,clean,physical,split,cache['source_groups'],proof,smoke=smoke)
     clean,left,right,logits = (x.to(base.DEVICE) for x in (clean,left,right,logits))
     probe = original.parent.cache.source_contract(rt,dataset)['readout_batch']
     count = min(probe,len(clean))
