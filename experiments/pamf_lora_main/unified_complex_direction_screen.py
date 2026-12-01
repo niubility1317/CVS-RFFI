@@ -43,7 +43,7 @@ def bounded_field(grad, limit):
 
 
 @torch.no_grad()
-def direction_targets(model, teacher, raw, pseudo):
+def direction_targets(model, teacher, raw, pseudo, *, exact_repairs_only=False):
     basis = model.analyse(raw)
     groups = (*basis.spectrum.shape[:-1], basis.spectrum.shape[-1] // BAND)
     with torch.enable_grad():
@@ -77,6 +77,8 @@ def direction_targets(model, teacher, raw, pseudo):
     dose_order = torch.arange(len(DOSES), device=raw.device).repeat_interleave(2)[:, None]
     smallest = torch.where(repaired, dose_order, len(DOSES)).amin(dim=0)
     eligible = torch.where(repaired.any(0), repaired & (dose_order == smallest), gain > .02) & needs_repair
+    if exact_repairs_only:
+        eligible = eligible & repaired
     selected = gain.masked_fill(~eligible, -torch.inf).argmax(0)
     enabled = eligible.any(0)
     number = torch.arange(len(raw), device=raw.device)
@@ -89,7 +91,7 @@ def direction_targets(model, teacher, raw, pseudo):
 
 
 @torch.no_grad()
-def build_targets(model, teacher, waveforms, raw_logits, clean_logits, batch):
+def build_targets(model, teacher, waveforms, raw_logits, clean_logits, batch, *, exact_repairs_only=False):
     pseudo = clean_logits.argmax(1)
     failing = torch.nonzero(raw_logits.argmax(1) != pseudo).flatten()
     radial, full = torch.zeros_like(waveforms), torch.zeros_like(waveforms)
@@ -99,7 +101,8 @@ def build_targets(model, teacher, waveforms, raw_logits, clean_logits, batch):
     for indices in failing.split(batch):
         if not len(indices):
             continue
-        small, complete, weight, stats = direction_targets(model, teacher, waveforms[indices], pseudo[indices])
+        small, complete, weight, stats = direction_targets(model, teacher, waveforms[indices], pseudo[indices],
+                                                           exact_repairs_only=exact_repairs_only)
         for name, count in stats.items():
             totals[name] += count
         radial[indices], full[indices], weights[indices] = small, complete, weight
