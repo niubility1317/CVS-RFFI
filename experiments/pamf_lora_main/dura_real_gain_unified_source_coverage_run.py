@@ -12,8 +12,8 @@ from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage as
 from experiments.pamf_lora_main.dura_real_gain_unified_projected_output import ProjectedOutput
 
 
-RUNS = {'lora':'20261201-phase1-lora-unified-source-coverage-s2026120361-r01',
-        'wisig':'20261201-phase1-wisig-unified-source-coverage-s2026120369-r01'}
+RUNS = {'lora':'20261201-phase1-lora-unified-source-coverage-s2026120361-r02',
+        'wisig':'20261201-phase1-wisig-unified-source-coverage-s2026120369-r02'}
 SEEDS = {'lora':2026120361, 'wisig':2026120369}
 RECEIVERS = {'lora':'rtl_3', 'wisig':'14-7'}
 COUNTS = {'lora':500, 'wisig':1200}

@@ -218,7 +218,7 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         indices = rows[:n*batch].reshape(n,batch)
     if indices.shape != (n,batch):
         raise ValueError('Source update schedule differs from its fixed budget')
-    indices = torch.as_tensor(indices,dtype=torch.long,device=base.DEVICE)
+    indices = torch.tensor(indices.tolist(),dtype=torch.long,device=base.DEVICE)
     torch.cuda.synchronize()
     trained_at = monotonic()
     for step,row in enumerate(indices,1):

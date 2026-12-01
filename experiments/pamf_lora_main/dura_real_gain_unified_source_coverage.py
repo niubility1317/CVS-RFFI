@@ -82,7 +82,8 @@ def lora_pairs(rt, packets, indices, domains, names, routes, cache_positions, ca
     size, width = packets.shape
     observed = np.empty((2,size,width),dtype=packets.dtype)
     from_cache = cache_positions >= 0
-    observed[0,from_cache] = cached[cache_positions[from_cache]].cpu().numpy()
+    select = torch.tensor(cache_positions[from_cache].tolist(),dtype=torch.long,device=cached.device)
+    observed[0,from_cache] = np.from_dlpack(cached.index_select(0,select).cpu())
     release = Path(rt['release_root'])
     jobs = []
     for visit in (0,1):
@@ -137,10 +138,14 @@ def prepare_source(rt, original, source, ids, model, teacher, *, batch, smoke, p
     source_io = original.joint.source_io
     packets = source_io.packet_arrays(source,indices,rt['dataset'])
     clean = source_io.unit_iq(packets)
-    clean[from_cache] = cached_clean[positions[from_cache]]
+    cached_target = torch.tensor(np.flatnonzero(from_cache).tolist(),dtype=torch.long,device=clean.device)
+    fresh_target = torch.tensor(np.flatnonzero(~from_cache).tolist(),dtype=torch.long,device=clean.device)
+    cached_source = torch.tensor(positions[from_cache].tolist(),dtype=torch.long,device=clean.device)
+    clean.index_copy_(0,cached_target,cached_clean.index_select(0,cached_source))
     logits = torch.empty((len(clean),cached_logits.shape[1]),dtype=torch.float32,device=clean.device)
-    logits[from_cache] = cached_logits[positions[from_cache]]
-    logits[~from_cache] = torch.cat([teacher(x) for x in clean[~from_cache].split(probe)])
+    logits.index_copy_(0,cached_target,cached_logits.index_select(0,cached_source))
+    fresh_logits = torch.cat([teacher(x) for x in clean.index_select(0,fresh_target).split(probe)])
+    logits.index_copy_(0,fresh_target,fresh_logits)
 
     sys.path.insert(0,str(Path(rt['release_root']).resolve()))
     if rt['dataset'] == 'lora':
