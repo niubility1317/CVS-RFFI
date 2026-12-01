@@ -17,3 +17,16 @@ LoRa 固定 `rtl_8` 原盲序 200 至 799，覆盖四个同包对照，和此前
 相对每个匹配对照，低城区两个固定 300 包半区各至少净增 3 包，clean 全 600 包最多净少 3 包。两侧通过才扩展为完整七景。真实合法源包检查原生输入输出、默认头及锚点初始化，不读目标。错误来源、契约、数值、冻结划分不符、覆盖不足、输出冲突或直通对照漂移立即停止受影响运行，保留权重和其他产物。
 
 `20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01` 在 N607 普通账号的 GPU 7 顺序运行，单卡一个本次 worker，启动显存阈值 8,192 MiB，FP32、TF32 关闭。不可覆盖运行根、代码提交、命令、CWD 及预期双侧权重、B1 时延、盲预测和独立评分见登记。
+
+## 独立目标结果
+
+双方确认原生长度后各训练到 1,200 步。LoRa 600 个包和 WiSig cross_both 的 5,200 个盲包的两景预测全部固定，直通与同包归档逐条一致。独立评分分别选固定接收机的 600 包。LoRa 原本挂载失效，随后用已恢复的同名原始 LoRa 归档备份对既有冻结预测补评分。未重训、改变目标包或重跑预测。 [两侧冻结](E:/type10-7/local_artifacts/20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01/frozen/state.json)
+
+| 数据集 | Clean 候选／最强对照 | 低城区候选／最强对照 | 低城区改对／改错 | 净变化与配对区间（包） |
+| --- | ---: | ---: | ---: | --- |
+| LoRa `rtl_8` | 584／584 | 389／392 | 11／14 | −3，−12 至 +7 |
+| WiSig `8-8` | 492／496 | 425／439 | 43／57 | −14，−33 至 +6 |
+
+两侧低城区均未通过晋级。WiSig clean 净少 4 包，超过原定 3 包容忍线。WiSig 打开新增实增益相对关闭时低城区改对 1 包、改错 8 包，净少 7 包（95% 配对区间 −13 至 −2 包）。LoRa 打开增益净增 1 包。两次配对配方的目标包与 WiSig 划分不同，直接比较两个训练配方的变化须另行做同包诊断。本次止于两景。 [LoRa 独立分组与配对](E:/type10-7/local_artifacts/20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01/score/lora/scores.json) · [WiSig 独立分组与配对](E:/type10-7/local_artifacts/20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01/score/wisig/scores.json)
+
+LoRa、WiSig 的训练耗时分别为 428.68 和 424.45 秒，峰值 CUDA 分配分别为 5,440,301,056 和 620,416,000 字节。训练权重、实际 B1 时延及伪标签计数一并保留。 [LoRa 固定权重与成本](E:/type10-7/local_artifacts/20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01/source/lora) · [WiSig 固定权重与成本](E:/type10-7/local_artifacts/20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01/source/wisig)
