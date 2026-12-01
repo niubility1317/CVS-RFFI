@@ -19,7 +19,7 @@ from experiments.pamf_lora_main.unified_native_iq_guard import (
 from experiments.pamf_restoration.models import pair
 
 
-RUN = '20261201-phase1-unified-native-iq-guard-source-s2026120331-r01'
+RUN = '20261201-phase1-unified-native-iq-guard-source-s2026120331-r02'
 MODULE = 'experiments.pamf_lora_main.unified_native_iq_guard_source'
 HARD_COMMIT = 'fae6d49d1746ec00c100d29ff262dc899d10ac87'
 CACHE_COMMIT = '4b923fdfeb801a41d11ad18d9bd98896d0be4669'
@@ -78,6 +78,18 @@ def source_observations(project, side, hard):
     return source
 
 
+def native_tensor(values):
+    if values.dtype == np.complex64:
+        dtype = torch.complex64
+    elif values.dtype == np.float32:
+        dtype = torch.float32
+    else:
+        raise ValueError('Expected native complex64 or float32 IQ from the source cache')
+    # Keep the exact native bytes across the archived NumPy/PyTorch boundary.
+    buffer = bytearray(values.tobytes(order='C'))
+    return torch.frombuffer(buffer, dtype=dtype).reshape(values.shape)
+
+
 @torch.no_grad()
 def predict(rt, project, root, side, hard):
     started = time.monotonic()
@@ -93,7 +105,7 @@ def predict(rt, project, root, side, hard):
     flags = []
     for view in VIEWS:
         values = parent.stage.validation.load_array(source, view)
-        features = torch.cat([descriptors(torch.from_numpy(values[i:i+64].copy()))
+        features = torch.cat([descriptors(native_tensor(values[i:i+64]))
                               for i in range(0, len(values), 64)])
         if len(features) != len(ids) or not bool(features.isfinite().all()):
             raise ValueError('Invalid native same-packet guard features')
@@ -175,7 +187,7 @@ def dispatch(runtime):
         results = {side: read(root / side / 'source-scores.json') for side in COUNT}
         if any(r['status'] != 'SOURCE_IQ_GUARD_SCORED' or not r['truth_last'] for r in results.values()):
             raise ValueError('Incomplete independent source protection scores')
-    except (OSError, ValueError, FloatingPointError, RuntimeError, subprocess.SubprocessError):
+    except (OSError, TypeError, ValueError, FloatingPointError, RuntimeError, subprocess.SubprocessError):
         atomic(root / 'state.json', dict(status='FAILED', target_reads=0, optimizer_steps=0))
         raise
     eligible = [rule for rule in RULES if all(row['modes'][rule]['qualifies'] for row in results.values())]
