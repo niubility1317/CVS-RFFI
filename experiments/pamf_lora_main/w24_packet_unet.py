@@ -31,11 +31,13 @@ class AttentionBlock(nn.Module):
 class PacketUNet(nn.Module):
     """Preserve each chirp's skip features while mixing coarse time and packet context."""
 
-    def __init__(self, *, across_chirps, with_state=False, center=CENTER, with_reliability=False):
+    def __init__(self, *, across_chirps, with_state=False, center=CENTER, with_reliability=False,
+                 native_width=False):
         super().__init__()
         self.center = center
         self.across_chirps = across_chirps
         self.with_state = with_state
+        self.native_width = native_width
         self.stem = block(14 if with_state else 12, WIDTH, 7)
         self.reliability_stem = None
         if with_reliability:
@@ -62,7 +64,11 @@ class PacketUNet(nn.Module):
 
     def mix(self, feature, batch, chirps):
         tokens = feature.transpose(-1, -2).unflatten(0, (batch, chirps))
-        tokens = tokens + self.temporal_position.to(tokens) + self.chirp_position.to(tokens)[None, :, None, :]
+        position = self.temporal_position
+        if self.native_width and tokens.shape[-2] != len(position):
+            index = torch.arange(tokens.shape[-2], device=feature.device) * len(position) // tokens.shape[-2]
+            position = position.index_select(0, index)
+        tokens = tokens + position.to(tokens) + self.chirp_position.to(tokens)[None, :, None, :]
         tokens = self.temporal(tokens.flatten(0, 1)).unflatten(0, (batch, chirps))
         if self.across_chirps:
             across = tokens.transpose(1, 2).contiguous()
@@ -78,10 +84,14 @@ class PacketUNet(nn.Module):
         return torch.complex(real, imag)
 
     def forward(self, y, quality, rms, edges, *, state=None, reliability=None):
-        batch, chirps, _ = y.shape
+        batch, chirps, width = y.shape
         prefix = (batch, chirps)
+        frequency, noise_band = self.frequency, self.noise_band
+        if self.native_width and width != self.center:
+            bins = (torch.fft.fftfreq(width, device=y.device) * width).round()
+            frequency, noise_band = bins / (width / 2), bins.abs() >= width / 3
         spectrum = torch.fft.fft(y, norm='ortho')
-        noise = (spectrum[..., self.noise_band].abs().square().median(-1, keepdim=True).values
+        noise = (spectrum[..., noise_band].abs().square().median(-1, keepdim=True).values
                  / .69314718056).clamp(1e-5, 4.)
         sn = noise.log() / 5.
         sides = edges.unflatten(-1, (2, 24))
@@ -90,7 +100,7 @@ class PacketUNet(nn.Module):
         step = torch.stack((step.real, step.imag), dim=-1).flatten(-2)
         side_power = (power / rms.square()).log().clamp(-16., 6.) / 5.
         dy = torch.diff(y, dim=-1, prepend=y[..., :1])
-        conditions = torch.cat((quality, sn, side_power, step), dim=-1).unsqueeze(-1).expand(-1, -1, -1, self.center)
+        conditions = torch.cat((quality, sn, side_power, step), dim=-1).unsqueeze(-1).expand(-1, -1, -1, width)
         inputs = torch.cat((torch.stack((y.real, y.imag, dy.real, dy.imag), dim=-2), conditions), dim=-2)
         if self.with_state:
             inputs = torch.cat((inputs,torch.stack((state.real,state.imag),dim=-2)),dim=-2)
@@ -105,14 +115,14 @@ class PacketUNet(nn.Module):
             skips.append(hidden)
             hidden = down(hidden)
         hidden = self.mix(hidden, batch, chirps)
-        spectral_context = self.context(hidden.mean(-1)).unsqueeze(-1).expand(-1, -1, self.center)
+        spectral_context = self.context(hidden.mean(-1)).unsqueeze(-1).expand(-1, -1, width)
         for up, skip in zip(self.up, reversed(skips), strict=True):
             hidden = F.interpolate(hidden, size=skip.shape[-1], mode='linear', align_corners=False)
             hidden = up(torch.cat((hidden, skip), dim=1))
         time = self.complex_edit(self.time_edit(hidden), prefix)
         spectral_inputs = torch.stack((spectrum.real, spectrum.imag, spectrum.abs().log1p(),
                                        (spectrum.abs().square() / noise).log1p(),
-                                       sn.expand_as(y.real), self.frequency.expand_as(y.real)), dim=-2)
+                                       sn.expand_as(y.real), frequency.expand_as(y.real)), dim=-2)
         frequency = self.spectral(torch.cat((spectral_inputs.flatten(0, 1), spectral_context), dim=1))
         frequency = torch.fft.ifft(self.complex_edit(frequency, prefix), norm='ortho')
         scale = (noise / (noise + .01)).sqrt()

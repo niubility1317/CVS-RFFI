@@ -25,11 +25,15 @@ class SpectralInnovation(nn.Module):
         self.register_buffer('edit_band', bins > 0, persistent=False)
 
     def forward(self, observed, coarse):
+        noise_band, edit_band = self.noise_band, self.edit_band
+        if observed.shape[-1] != len(noise_band):
+            bins = torch.fft.fftfreq(observed.shape[-1], device=observed.device).abs()
+            noise_band, edit_band = bins >= 1/3, bins > 0
         y = torch.fft.fft(observed, norm='ortho')
         x = torch.fft.fft(coarse, norm='ortho')
         innovation = y - x
         observed_power = y.abs().square()
-        outside = observed_power[..., self.noise_band].median(-1, keepdim=True).values
+        outside = observed_power[..., noise_band].median(-1, keepdim=True).values
         noise = (outside / .69314718).clamp_min(1e-5)
         local = observed_power / noise
         estimate = x.abs().square() / noise
@@ -47,5 +51,5 @@ class SpectralInnovation(nn.Module):
             gain = gain / (1. + gain.abs().square()).sqrt()
         else:
             gain = real.tanh()
-        update = .5 * gain * self.edit_band * innovation
+        update = .5 * gain * edit_band * innovation
         return torch.fft.ifft(update, norm='ortho')

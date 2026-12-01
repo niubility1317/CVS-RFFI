@@ -27,7 +27,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 SEED = dualview.SEED
 PANEL_SEED = 2026120321
-RUN = f'20261201-phase1-unified-corrective-map-s{SEED}-r01'
+RUN = f'20261201-phase1-unified-corrective-map-s{SEED}-r02'
 MODULE = 'experiments.pamf_lora_main.unified_corrective_map'
 PARENT = '20261201-phase1-unified-inherited-fusion-source-s2026120171-r02'
 PARENT_COMMIT = '80c0c87dd90fe8cd7e5e8da592b452763a933fc1'

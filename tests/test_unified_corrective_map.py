@@ -20,6 +20,15 @@ class ActionEstimator(nn.Module):
         return Action(kernel, main, main*.09j), torch.full((batch,), .2, dtype=received.dtype)
 
 
+@pytest.mark.parametrize(('length', 'dataset'), [(8192, 'lora'), (256, 'wisig')])
+def test_published_native_components_construct_and_execute_together(length, dataset):
+    parent = method.UnifiedInheritedFusion()
+    model = method.UnifiedCorrectiveMAP(parent, 1 if dataset=='lora' else 2)
+    raw = torch.randn(1, length, dtype=torch.complex64, generator=torch.Generator().manual_seed(49))
+    with torch.inference_mode():
+        method.parity_smoke(model, raw, dataset)
+
+
 @pytest.mark.parametrize(('length', 'anchor', 'dataset'), [(8192, 1, 'lora'), (256, 2, 'wisig')])
 def test_matching_native_interfaces_freeze_official_branches_and_learn_inside_map(length, anchor, dataset):
     parent = method.UnifiedInheritedFusion.__new__(method.UnifiedInheritedFusion)

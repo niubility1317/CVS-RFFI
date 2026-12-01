@@ -27,7 +27,7 @@ class PacketActionEstimator(nn.Module):
         impulse[0] = 1.
         self.register_buffer('initial_kernel', impulse)
 
-    def forward(self, received, coarse):
+    def forward(self, received, coarse, *, variance_from_minimum=None):
         if received.ndim != 3 or received.shape[1] != 2 or received.shape != coarse.shape:
             raise ValueError('Expected matching two-channel received and coarse packets')
         features = self.core.encoder(torch.cat((received, coarse), 1))
@@ -41,7 +41,12 @@ class PacketActionEstimator(nn.Module):
         point = self.core.out(value)
         main = 1 + torch.complex(point[:, 0], point[:, 1])
         image = torch.complex(point[:, 2], point[:, 3])
-        log_variance = math.log(1e-8) * (1 - torch.sigmoid(global_value[:, -1] + .351))
+        fraction = torch.sigmoid(global_value[:, -1] + .351)
+        lower = math.log(1e-8)
+        log_variance = lower * (1 - fraction)
+        if variance_from_minimum is not None:
+            # Preserve the evaluation order used by the inherited numerical calibration.
+            log_variance = torch.where(variance_from_minimum, lower + (-lower) * fraction, log_variance)
         return Action(kernel, main, image), log_variance.exp()
 
 
