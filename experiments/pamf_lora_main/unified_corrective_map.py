@@ -163,11 +163,12 @@ def parity_smoke(model, source_iq, dataset):
     print('UNIFIED_NATIVE_SOURCE_PARITY', dataset, tuple(native.shape), str(native.dtype), 'PASS', flush=True)
 
 
-def bind(rt, dataset):
+def bind(rt, dataset, *, update_factory=inline.InlinePriorGain):
     project = Path(rt['project'])
     packets, ids = source_data(rt, dataset)
     reader = source_teacher(rt, dataset)
-    model = UnifiedCorrectiveMAP(frozen_parent(project, dataset), source_anchor(project, dataset)).to(DEVICE)
+    model = UnifiedCorrectiveMAP(frozen_parent(project, dataset), source_anchor(project, dataset),
+                                 update_factory=update_factory).to(DEVICE)
     parity_smoke(model, as_complex(packets[np.asarray(ids[:2])]), dataset)
     return packets, ids, reader, model.prepare, model, model.recover
 
@@ -176,16 +177,16 @@ def encode(received, prepare):
     return prepare(received)
 
 
-def predict(rt, dataset):
+def predict(rt, dataset, *, panel=PANEL, binder=bind, proof_factory=fixed_proof):
     root = Path(rt['run_root'])
     for other in base.ROWS:
-        check_fields(read(root/'source'/other/'fit.json'), fixed_proof(other), 'Both new source weights must freeze')
+        check_fields(read(root/'source'/other/'fit.json'), proof_factory(other), 'Both new source weights must freeze')
     folder = root/'source'/dataset
     proof = read(folder/'fit.json')
     saved = torch.load(folder/'gain.pt', map_location=DEVICE, weights_only=True)
     if saved['proof']!=proof:
         raise ValueError('Candidate checkpoint does not match its fixed training record')
-    packets, ids, reader, _, model, _ = bind(rt, dataset)
+    packets, ids, reader, _, model, _ = binder(rt, dataset)
     model.load_state_dict(saved['weights'], strict=True)
     model.eval().requires_grad_(False)
     paired = dataset=='wisig'
@@ -200,7 +201,7 @@ def predict(rt, dataset):
     sample = packets[np.asarray(ids[:2])]
     measure(reader, lambda iq: restore(iq, diagnostic=False), sample, folder/'b1.json')
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
-    base.predict_on_panel(rt, dataset, PANEL, restore, reader, sample, proof['params'], lora_code=lora_code)
+    base.predict_on_panel(rt, dataset, panel, restore, reader, sample, proof['params'], lora_code=lora_code)
 
 
 def worker(runtime, dataset, phase):

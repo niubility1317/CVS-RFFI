@@ -75,7 +75,7 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
-        pair_policy=None, pair_objective=None, source_forward=None):
+        pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
@@ -112,7 +112,7 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         print('DUALVIEW_SOURCE_PAIR_POLICY', dataset, pair_stats, flush=True)
 
     optimizer = torch.optim.AdamW(
-        [{'params':model.prior.parameters(),'lr':1e-4},
+        [{'params':model.prior.parameters(),'lr':prior_lr},
          {'params':model.gain.parameters(),'lr':3e-4}], weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=1e-5)
     for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
