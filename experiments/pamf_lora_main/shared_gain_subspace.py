@@ -58,6 +58,11 @@ class ScreenPanel:
     wisig_rx: str = WISIG_RX
     wisig_blind: int = WISIG_BLIND
     comparisons: tuple[str, ...] = ()
+    wisig_split: str = 'cross_rx'
+
+    def __post_init__(self):
+        if self.wisig_split not in ('cross_rx', 'cross_both'):
+            raise ValueError('WiSig screen requires a registered Main test split')
 
 
 PANEL = ScreenPanel(RUN, 'subspace_gain', SEED, LORA_RX, LORA_START)
@@ -175,10 +180,10 @@ def load_restorer(project, dataset):
     return restore
 
 
-def select_wisig(all_ids, excluded, seed=SEED, count=WISIG_BLIND):
+def select_wisig(all_ids, excluded, seed=SEED, count=WISIG_BLIND, *, timing_prefix=1024):
     allowed = np.flatnonzero(~np.isin(all_ids, list(excluded)))
     # Exclude the earlier 1,024-position timing check as well as development IDs.
-    allowed = allowed[allowed >= 1024]
+    allowed = allowed[allowed >= timing_prefix]
     return np.random.default_rng(seed).choice(allowed, count, replace=False)
 
 
@@ -212,13 +217,14 @@ def observations(project, dataset, panel=PANEL, *, lora_code=None):
         return selection, selection, folder, observe
 
     cfg = read(runs/WISIG_F/'configs'/f'predict__{WISIG_ROW}.json')
-    manifest, ids, offsets = handle(runs/TARGET_WISIG/'full_views'/'cross_rx', cfg['classes'])
-    folder = controls/'wisig'/'cross_rx'
+    split = panel.wisig_split
+    manifest, ids, offsets = handle(runs/TARGET_WISIG/'full_views'/split, cfg['classes'])
+    folder = controls/'wisig'/split
     if (manifest['channel'] != 'full/post_sync/noeq' or not np.array_equal(
             np.load(folder/'ids.npy', allow_pickle=False), ids)):
         raise ValueError('WiSig observation and control orders differ')
     exposure = read(project/'local_artifacts'/EXPOSURE)
-    excluded = set(exposure['wisig_cross_rx_ids'])
+    excluded = set(exposure['wisig_cross_rx_ids'] if split=='cross_rx' else exposure.get('wisig_cross_both_ids', ()))
     for run_id in panel.exclude_wisig_runs:
         old = runs/run_id
         marker = read(old/'state.json')
@@ -231,7 +237,8 @@ def observations(project, dataset, panel=PANEL, *, lora_code=None):
         if receiver_panel['receiver'] != panel.wisig_rx or len(receiver_panel['physical_ids']) != receiver_panel['count']:
             raise ValueError('Expected a registered receiver-only panel for ID exclusion')
         excluded.update(receiver_panel['physical_ids'])
-    selection = select_wisig(ids, excluded, panel.seed, panel.wisig_blind)
+    selection = select_wisig(ids, excluded, panel.seed, panel.wisig_blind,
+                             timing_prefix=1024 if split=='cross_rx' else 0)
     rows = selection if offsets is None else offsets[selection]
 
     def observe(view):
@@ -310,10 +317,13 @@ def predict_on_panel(rt, dataset, panel, restore, teacher, source_smoke, paramet
     out.mkdir(exist_ok=False)
     with (out/'predictions.npz').open('xb') as file:
         np.savez(file, ids=ids, **arrays)
-    write(out/'frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count,
-          modes=list(modes(dataset, panel)), views=list(VIEWS), controls_from=CONTROL, target_truth_read=False,
-          trainable_parameters=parameters, batch=batch, seconds_per_packet=costs,
-          peak_cuda_bytes=torch.cuda.max_memory_allocated()))
+    marker = dict(status='PREDICTIONS_FROZEN', dataset=dataset, count=count,
+                  modes=list(modes(dataset, panel)), views=list(VIEWS), controls_from=CONTROL, target_truth_read=False,
+                  trainable_parameters=parameters, batch=batch, seconds_per_packet=costs,
+                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    if dataset=='wisig':
+        marker['wisig_split'] = panel.wisig_split
+    write(out/'frozen.json', marker)
 
 
 def dispatch(runtime):

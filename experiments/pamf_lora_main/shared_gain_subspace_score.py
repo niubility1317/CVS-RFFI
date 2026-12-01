@@ -33,6 +33,8 @@ def frozen_pair(root, panel=prediction.PANEL):
                         controls_from=prediction.CONTROL, target_truth_read=False)
         if any(mark.get(k) != v for k, v in expected.items()):
             raise ValueError('Mismatched fixed prediction handles')
+        if dataset=='wisig' and mark.get('wisig_split', 'cross_rx')!=panel.wisig_split:
+            raise ValueError('Frozen WiSig predictions do not match the preregistered test split')
         with np.load(folder/'predictions.npz', allow_pickle=False) as archive:
             if set(archive.files) != {'ids', *prediction.VIEWS}:
                 raise ValueError('Incomplete frozen views')
@@ -101,7 +103,7 @@ def score_lora(ids, matrices, dataset_root, panel=prediction.PANEL):
 
 def score_wisig(ids, matrices, project, panel=prediction.PANEL):
     config = project/'runs'/prediction.WISIG_F/'configs'/f'score__{prediction.WISIG_ROW}.json'
-    truth = read(Path(read(config)['tests']['cross_rx']['truth']))
+    truth = read(Path(read(config)['tests'][panel.wisig_split]['truth']))
     receiver = panel.wisig_rx
     selected = [i for i, key in enumerate(ids) if str(truth[str(key)]['receiver']) == receiver]
     if len(selected) < prediction.COUNT:
@@ -110,7 +112,9 @@ def score_wisig(ids, matrices, project, panel=prediction.PANEL):
     rows = [truth[str(ids[index])] for index in selected]
     label = np.asarray([row['label'] for row in rows], dtype=np.int64)
     day = np.asarray([str(row['day']) for row in rows])
-    return summarize('wisig', receiver, {view: pred[:, selected] for view, pred in matrices.items()}, label, day, panel)
+    result = summarize('wisig', receiver, {view: pred[:, selected] for view, pred in matrices.items()}, label, day, panel)
+    result['wisig_split'] = panel.wisig_split
+    return result
 
 
 def main():
@@ -133,6 +137,7 @@ def main():
     candidates.add_argument('--dualview-prior-gain', action='store_true')
     candidates.add_argument('--terminal-prior-gain', action='store_true')
     candidates.add_argument('--correctable-prior-gain', action='store_true')
+    candidates.add_argument('--repair-margin-prior-gain', action='store_true')
     for option in ('root', 'reference', 'output'):
         parser.add_argument('--'+option, type=Path, required=True)
     args = parser.parse_args()
@@ -180,6 +185,9 @@ def main():
         panel = PANEL
     if args.correctable_prior_gain:
         from experiments.pamf_lora_main.shared_correctable_prior_gain import PANEL
+        panel = PANEL
+    if args.repair_margin_prior_gain:
+        from experiments.pamf_lora_main.shared_repair_margin_prior_gain import PANEL
         panel = PANEL
     ids, matrices, mark = frozen_pair(args.root, panel)[args.dataset]
     score = score_lora if args.dataset == 'lora' else score_wisig

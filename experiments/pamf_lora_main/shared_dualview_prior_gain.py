@@ -75,7 +75,7 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
-        pair_policy=None):
+        pair_policy=None, pair_objective=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
@@ -122,8 +122,12 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         logits = reader(restored)
         first = slice(0, pair_count)
         second = slice(-pair_count, None)
-        consistency = paired_distillation(logits[first], logits[second], anchors[first], anchors[second],
-                                          baseline[first], baseline[second], weights=pair_weights[rows_b])
+        if pair_objective is None:
+            consistency = paired_distillation(logits[first], logits[second], anchors[first], anchors[second],
+                                              baseline[first], baseline[second], weights=pair_weights[rows_b])
+        else:
+            consistency = pair_objective(logits[first], logits[second], label[first],
+                                         baseline[first], baseline[second], pair_weights[rows_b])
         risk = balanced.paired_source_loss(logits, restored, terms[0], clean, label, accepted, baseline, quiet)
         loss = risk+.5*consistency
         optimizer.zero_grad(set_to_none=True)
