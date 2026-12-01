@@ -116,7 +116,8 @@ def score_wisig(root, project, exposure_file, output):
     require_all_frozen(root)
     formal.verify_complete(root, project)
     exposure = read(exposure_file)
-    excluded = set(exposure['wisig_cross_rx_ids'])
+    excluded = {'cross_rx': set(exposure['wisig_cross_rx_ids']),
+                'cross_both': set(exposure.get('wisig_cross_both_ids', ()))}
     cfg = read(project/'runs'/'20261027-phase1-pamf-repl-shuffled-views-m16-r02'/'configs'/
                'score__main_split-repl-shuffled_time-3view-s2026092701.json')
     matrices, labels, receivers, days, keep = [], [], [], [], []
@@ -127,7 +128,7 @@ def score_wisig(root, project, exposure_file, output):
         labels.append(np.asarray([row['label'] for row in rows], dtype=np.int64))
         receivers.append(np.asarray([str(row['receiver']) for row in rows]))
         days.append(np.asarray([str(row['day']) for row in rows]))
-        keep.append(formal.exposure_mask(ids, excluded) if split == 'cross_rx' else np.ones(count, bool))
+        keep.append(formal.exposure_mask(ids, excluded[split]))
         matrices.append(np.stack([np.load(root/'wisig'/split/(view+'.npy'), allow_pickle=False) for view in formal.VIEWS]))
     result = results('wisig', np.concatenate(matrices, axis=2), np.concatenate(labels), np.concatenate(receivers),
         np.concatenate(days), np.concatenate(keep), formal.modes_for('wisig'),

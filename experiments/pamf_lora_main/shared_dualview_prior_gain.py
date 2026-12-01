@@ -79,7 +79,7 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode,
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
         pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4,
-        second_source_views=inline.native.source_views, decision_objective=None):
+        second_source_views=inline.native.source_views, decision_objective=None, steps=STEPS, source_probe=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
@@ -88,6 +88,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder,
                                       second_source_views=second_source_views,
                                       include_clean_logits=decision_objective is not None)
+    check_source = (source_probe(rt,dataset,packets,ids,positions,reader,prepare,restore)
+                    if source_probe is not None else None)
     label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
     label_b, accepted_b, baseline_b, quiet_b = bank_b[-4:]
     pair_accepted = accepted_a & accepted_b & (label_a==label_b)
@@ -95,7 +97,7 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     _, classes, _ = base.ROWS[dataset]
     batch = inline.previous.BATCH[dataset]
     pair_count = batch//4
-    draw_count = STEPS*pair_count
+    draw_count = steps*pair_count
     generator = torch.Generator(device=DEVICE).manual_seed(SEED+3)
     pair_draws, pair_groups = balanced.balanced_draws(label_a, pair_accepted, pair_quiet,
                                                      classes, draw_count, generator)
@@ -109,9 +111,9 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     if pair_policy is not None:
         pair_draws, pair_weights, pair_stats = pair_policy(
             pair_draws, pair_groups, label_a, bank_a[-5], bank_b[-5], baseline_a, baseline_b)
-    pairs = pair_draws.reshape(STEPS, pair_count)
-    batches_a = torch.cat((pairs, single_draws.reshape(STEPS, pair_count),
-                           quiet_draws.reshape(STEPS, pair_count)), dim=1)
+    pairs = pair_draws.reshape(steps, pair_count)
+    batches_a = torch.cat((pairs, single_draws.reshape(steps, pair_count),
+                           quiet_draws.reshape(steps, pair_count)), dim=1)
     pair_sizes = [len(group) for group in pair_groups]
     print('DUALVIEW_SOURCE_PAIRS_BY_PSEUDO_CLASS', dataset, pair_sizes, flush=True)
     if pair_stats:
@@ -120,7 +122,7 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
     optimizer = torch.optim.AdamW(
         [{'params':model.prior.parameters(),'lr':prior_lr},
          {'params':model.gain.parameters(),'lr':3e-4}], weight_decay=1e-4)
-    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, STEPS, eta_min=1e-5)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps, eta_min=1e-5)
     for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
         *terms, kernel, main, image, clean, anchors, label, accepted, baseline, quiet = (
             torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
@@ -162,12 +164,14 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                 print('DUALVIEW_ADDITIONAL_SOURCE_LOSS', dataset, step, float(source_loss.detach()), flush=True)
             if decision_objective is not None:
                 print('DUALVIEW_SOURCE_DECISION_LOSS', dataset, step, float(decision_loss.detach()), flush=True)
+        if check_source is not None:
+            check_source(step)
 
     torch.cuda.synchronize()
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
     drawn_margins = torch.cat((baseline_a[pair_draws], baseline_b[pair_draws], baseline_a[single_draws]))
     proof = proof_factory(dataset)
-    proof.update(params=sum(p.numel() for p in model.parameters() if p.requires_grad),
+    proof.update(steps=steps, params=sum(p.numel() for p in model.parameters() if p.requires_grad),
                  restore_parameters=sum(p.numel() for p in model.parameters()),
                  gain_params=sum(p.numel() for p in model.gain.parameters()), seconds=monotonic()-started,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated(),
@@ -181,7 +185,7 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                  consistency_active_draws=int((pair_weights[pair_draws]>0).sum()),
                  paired_anchor_correct_disagreement_draws=int(
                      ((baseline_a[pair_draws]>0) != (baseline_b[pair_draws]>0)).sum()),
-                 teacher_forward_samples=4*len(positions)+batch*STEPS+2, **pair_stats)
+                 teacher_forward_samples=4*len(positions)+batch*steps+2, **pair_stats)
     folder = Path(rt['run_root'])/'source'/dataset
     folder.mkdir(parents=True, exist_ok=False)
     with (folder/'source_positions.npy').open('xb') as handle:

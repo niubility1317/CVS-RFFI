@@ -36,9 +36,9 @@ ORIGINAL_BATCH = {'lora': 4, 'wisig': 32}
 
 
 @contextmanager
-def candidate_key():
+def candidate_key(candidate=train.RUN):
     parent = original.PARENT
-    original.PARENT = train.RUN
+    original.PARENT = candidate
     try:
         yield
     finally:
@@ -140,7 +140,7 @@ def validated_batch(sample, decide, dataset):
     raise ValueError('Expected source-U batched output with the same actual default-head decisions')
 
 
-def lora_rows(rt, members, decide, batch, source_smoke):
+def lora_rows(rt, members, decide, batch, source_smoke, *, controls_run=BASELINE):
     from experiments.pamf_lora_main import w24_joint_pamf as joint
     from experiments.pamf_lora_main.shared_practical_urban_run import complex_packet
     from experiments.pamf_lora_main.w24_native_full_channel import fast_renderer
@@ -159,7 +159,7 @@ def lora_rows(rt, members, decide, batch, source_smoke):
             folder = root/'lora'/rx
             folder.mkdir()
             raw = joint.native(target,rx,original.LORA_N)
-            controls = project/'runs'/BASELINE/'lora'/rx
+            controls = project/'runs'/controls_run/'lora'/rx
             for view in original.VIEWS:
                 obs = raw if view=='clean' else render((z,view,rx,k,'target') for k,z in enumerate(raw))
                 values = np.concatenate([decide(obs[i:i+batch]) for i in range(0,len(obs),batch)])
@@ -168,7 +168,7 @@ def lora_rows(rt, members, decide, batch, source_smoke):
                 print('JOINT_RETRAIN_FORMAL_CELL lora', rx, view, len(values), flush=True)
 
 
-def wisig_rows(rt, members, decide, batch):
+def wisig_rows(rt, members, decide, batch, *, controls_run=BASELINE):
     project, root = Path(rt['project']), Path(rt['run_root'])
     row = 'predict__main_split-repl-shuffled_time-3view-s2026092701.json'
     config = read(project/'runs'/PREDICTOR/'configs'/row)
@@ -177,7 +177,7 @@ def wisig_rows(rt, members, decide, batch):
         folder = root/'wisig'/split
         folder.mkdir()
         count = original.SPLITS[split]
-        controls = project/'runs'/BASELINE/'wisig'/split
+        controls = project/'runs'/controls_run/'wisig'/split
         manifest, ids, positions = handle(project/'runs'/WISIG_DATA/'full_views'/split,config['classes'])
         if (len(ids)!=count or manifest['channel']!='full/post_sync/noeq'
                 or not np.array_equal(ids,np.load(controls/'ids.npy',allow_pickle=False))):
@@ -226,14 +226,14 @@ def worker(runtime, row):
                                             peak_cuda_bytes=torch.cuda.max_memory_allocated(),truth_read=False))
 
 
-def complete(root, project, receivers):
+def complete(root, project, receivers, *, candidate=train.RUN):
     write(root/'lora'/'complete.json',dict(status='PREDICTIONS_FROZEN',receivers=list(receivers),
         count_per_receiver=original.LORA_N,views=list(original.VIEWS),modes=list(original.modes_for('lora')),
-        truth_read=False,candidate=train.RUN,
+        truth_read=False,candidate=candidate,
         unavailable_exact_checkpoint_reference=['original fixed DURA v1 under LoRa contract']))
     write(root/'wisig'/'complete.json',dict(status='PREDICTIONS_FROZEN',splits=original.SPLITS,
-        views=list(original.VIEWS),modes=list(original.modes_for('wisig')),truth_read=False,candidate=train.RUN))
-    with candidate_key():
+        views=list(original.VIEWS),modes=list(original.modes_for('wisig')),truth_read=False,candidate=candidate))
+    with candidate_key(candidate):
         original.verify_complete(root,project)
 
 
