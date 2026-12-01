@@ -160,18 +160,10 @@ def paired_training(model):
     return model, ((model.packet.gain,6e-5),(model.physical.priors,2.5e-5))
 
 
-def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
-        objective=loss_on_views, check_initial=None):
-    numerical_policy()
+def load_source_cache(rt, original, ids, model, teacher, batch):
     dataset = rt['dataset']
-    proof = fit_contract(dataset)
-    seed = proof['seed']
-    batch = BATCH[dataset]
-    started = monotonic()
-    torch.manual_seed(seed)
-    original, source, ids, model, teacher = base.bind_source(rt)
     cache = original.parent.cache
-    selected,_ = cache.previous.fit_and_used(np.asarray(ids))
+    selected, used = cache.previous.fit_and_used(np.asarray(ids))
     if len(selected) != base.SOURCE_COUNT:
         raise ValueError('Unexpected paired source capacity')
     clean, cached, clean_logits, raw_logits = cache.load_fit(rt,dataset,selected,torch.device(base.DEVICE))
@@ -180,10 +172,32 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         tested = teacher(torch.cat((clean[:probe],cached[:probe])))
         torch.testing.assert_close(tested,torch.cat((clean_logits[:probe],raw_logits[:probe])),atol=1e-5,rtol=1e-5)
         base.native_parts(model,cached[:batch],dataset)
+    return selected, used, clean, cached, clean_logits, probe
+
+
+def prepare_pairs(rt, original, source, ids, model, teacher, *, batch, smoke, proof):
+    selected, _, clean, cached, clean_logits, probe = load_source_cache(rt,original,ids,model,teacher,batch)
     if smoke:
         selected = selected[:batch]
         clean,cached,clean_logits = (x[:batch] for x in (clean,cached,clean_logits))
     left,right = independent_views(rt,original,source,selected,cached)
+    return clean, left, right, clean_logits, probe, None
+
+
+def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
+        objective=loss_on_views, check_initial=None, prepare_source=prepare_pairs, batch_sizes=BATCH):
+    numerical_policy()
+    dataset = rt['dataset']
+    proof = fit_contract(dataset)
+    seed = proof['seed']
+    batch = batch_sizes[dataset]
+    started = monotonic()
+    torch.manual_seed(seed)
+    original, source, ids, model, teacher = base.bind_source(rt)
+    clean,left,right,clean_logits,probe,indices = prepare_source(
+        rt,original,source,ids,model,teacher,batch=batch,smoke=smoke,proof=proof)
+    if not smoke and len(clean) != proof['source_U']:
+        raise ValueError('Expected fixed source fitting capacity')
     if left.shape != clean.shape or right.shape != clean.shape or torch.equal(left,right):
         raise ValueError('Expected independent native source observations')
     old_iq,old_logits,preferred = source_references(model,teacher,left,right,clean,clean_logits,probe)
@@ -198,9 +212,13 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
     params = [item for group in adam.param_groups for item in group['params']]
     optimized = {id(p) for p in params}
     n = 1 if smoke else proof['steps']
-    rng = np.random.default_rng(seed)
-    rows = np.concatenate([rng.permutation(len(clean)) for _ in range((n*batch+len(clean)-1)//len(clean))])
-    indices = torch.tensor(rows[:n*batch],dtype=torch.long,device=base.DEVICE).reshape(n,batch)
+    if indices is None:
+        rng = np.random.default_rng(seed)
+        rows = np.concatenate([rng.permutation(len(clean)) for _ in range((n*batch+len(clean)-1)//len(clean))])
+        indices = rows[:n*batch].reshape(n,batch)
+    if indices.shape != (n,batch):
+        raise ValueError('Source update schedule differs from its fixed budget')
+    indices = torch.as_tensor(indices,dtype=torch.long,device=base.DEVICE)
     torch.cuda.synchronize()
     trained_at = monotonic()
     for step,row in enumerate(indices,1):
