@@ -6,7 +6,7 @@ from experiments.pamf_action_restore.operators import real_dot
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-def reused_map(action, prior, initial, variance, raw_innovation):
+def reused_map(action, prior, initial, variance, raw_innovation, *, precision_shift=None, measurement_innovation=None):
     # variance is Bx1: one real scalar per observation, never a time-varying
     # diagonal. It therefore commutes with the per-observation real-linear A*.
     if variance.shape != (len(prior),1) or variance.is_complex():
@@ -14,6 +14,11 @@ def reused_map(action, prior, initial, variance, raw_innovation):
     weight=variance.reciprocal()
     delta=initial-prior
     residual=weight*raw_innovation-delta/(SCALE**2)
+    if precision_shift is not None:
+        # Add the change in data precision in measurement coordinates, before the adjoint.
+        change = weight * precision_shift
+        residual = residual + action.adjoint(change * measurement_innovation)
+        weight = weight + change
     direction=residual
     squared=real_dot(residual,residual)
     for step in range(2):

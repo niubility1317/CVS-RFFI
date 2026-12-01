@@ -117,6 +117,16 @@ class PosteriorCoarse(NamedTuple):
     scale: torch.Tensor
 
 
+class PosteriorLastStep(NamedTuple):
+    current: torch.Tensor
+    proposal: torch.Tensor
+    predicted: torch.Tensor
+    residual: torch.Tensor
+    backprojected: torch.Tensor
+    measurement: Measurement
+    valid: torch.Tensor
+
+
 class NativePosteriorPath(nn.Module):
     def __init__(self):
         super().__init__()
@@ -132,10 +142,18 @@ class NativePosteriorPath(nn.Module):
         received = pair(observed)
         return PosteriorCoarse(raw, observed, received, self.coarse(received), scale)
 
-    def solve_prepared(self, frame, *, reuse_innovation=False, return_coarse=False, adjustment=None):
-        raw, observed, received, coarse, scale = frame
-        action, sigma = self.estimator(received, coarse, variance_from_minimum=self.variance_from_minimum,
+    def measure(self, frame, *, reuse_innovation=False):
+        action, sigma = self.estimator(frame.received, frame.coarse, variance_from_minimum=self.variance_from_minimum,
                                        action_factory=StaticAction if reuse_innovation else Action)
+        return Measurement(frame.observed, action, sigma, frame.scale)
+
+    def solve_prepared(self, frame, *, reuse_innovation=False, return_coarse=False, adjustment=None,
+                       return_last_step=False):
+        if return_last_step and not reuse_innovation:
+            raise ValueError('Last-step state requires the residual-reuse solver')
+        raw, observed, received, coarse, scale = frame
+        measurement = self.measure(frame, reuse_innovation=reuse_innovation)
+        action, sigma = measurement.action, measurement.sigma
         if adjustment is not None:
             coarse = coarse + pair(adjustment / scale)
         variance = sigma[:, None].expand_as(observed.real)
@@ -146,18 +164,23 @@ class NativePosteriorPath(nn.Module):
             checked = (raw, coarse, action.kernel, action.main, action.image, sigma)
             checks.extend(torch.isfinite(value).all() for value in checked)
             checks.append((sigma > 0).all())
-        for prior in self.priors:
-            residual = action.adjoint(observed - action(current))
+        for index, prior in enumerate(self.priors):
+            predicted = action(current)
+            difference = observed - predicted
+            residual = action.adjoint(difference)
             innovation = pair(residual)
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1.e-6).sqrt()
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(current), innovation, logvar), 1))
+            if return_last_step and index == len(self.priors) - 1:
+                return PosteriorLastStep(current, complex_iq(proposal), predicted, difference, residual,
+                                         measurement, torch.stack(checks).all())
             if reuse_innovation:
                 current = reused_map(action, complex_iq(proposal), current, sigma[:, None], residual)
                 checks.append(torch.isfinite(current).all())
             else:
                 current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
         valid = torch.stack(checks).all() if reuse_innovation else None
-        result = scale * current, Measurement(observed, action, sigma, scale), valid
+        result = scale * current, measurement, valid
         if return_coarse:
             return (*result, scale * complex_iq(coarse))
         return result
