@@ -12,6 +12,7 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.bootstrap import numerical_policy
+from experiments.pamf_lora_main import unified_hard_pair_curriculum as curriculum
 from experiments.pamf_lora_main import unified_native_deep_adaptation as pre
 from experiments.pamf_lora_main import unified_source_fit_cache as cache
 from experiments.pamf_lora_main import unified_stage_refinement_source as stage
@@ -24,7 +25,10 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 MODULE = 'experiments.pamf_lora_main.unified_coarse_fusion_source'
 RUN = '20261201-phase1-unified-coarse-fusion-source-s2026120311-r01'
+HARD_RUN = '20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01'
 SEED, STEPS = 2026120311, 480
+HARD_SEED = 2026120321
+COARSE_COMMIT = 'a3c7d8d0362e0770fc73f6c23c3a9509e3c42567'
 STAGE_COMMIT = '0c977dee949bef143dab067c7d518a20efb02828'
 GPUS, BATCH, COUNT, VIEWS = stage.GPUS, stage.BATCH, stage.COUNT, stage.VIEWS
 read, write = pre.read, pre.write
@@ -33,7 +37,8 @@ read, write = pre.read, pre.write
 def runtime_spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
-    if rt['run_id'] != RUN or root != project / 'runs' / RUN:
+    run = rt['run_id']
+    if run not in (RUN, HARD_RUN) or root != project / 'runs' / run:
         raise ValueError('Expected the immutable coarse-fusion source run')
     return rt, project, root
 
@@ -62,7 +67,9 @@ def fit(rt, side, source, source_ids, spawn, model, teacher):
     smoke(model, teacher, side, first, clean, clean_logits, received_logits)
     after_cache = time.monotonic()
     packets = pre.joint.source_io.packet_arrays(source, ids, side)
-    second = pre.partner_observations(packets, ids, side, spawn)
+    hard = rt['run_id'] == HARD_RUN
+    partner = curriculum.PARTNER if hard else pre.PRACTICAL_PARTNER
+    second = pre.partner_observations(packets, ids, side, spawn, practical_partner=partner)
     generated = time.monotonic()
     fixed, anchor, batch = model.model, model.anchor, BATCH[side]
     waveforms, fixed_logits = pre.reference_views(fixed, teacher, first, second, anchor, batch)
@@ -70,6 +77,16 @@ def fit(rt, side, source, source_ids, spawn, model, teacher):
     clean_panel = clean[::5].contiguous()
     with torch.no_grad():
         fixed_clean = torch.cat([pre.branch_waveform(fixed, raw, anchor) for raw in clean_panel.split(batch)])
+    sampler, emphasis = None, {}
+    if hard:
+        low = curriculum.low_urban_mask(len(ids), device)
+        failed = fixed_logits.argmax(-1) != clean_labels[None]
+        hard_rows = np.asarray(failed.any(0).cpu().tolist(), dtype=bool)
+        sampler = curriculum.failure_sampler(hard_rows)
+        confidence = clean_logits.softmax(1).amax(1)
+        emphasis = dict(hard_packets=int(hard_rows.sum()), failed_packet_views=int(failed.sum()),
+                        failed_low_urban=int((failed & low).sum()), low_urban_views=int(low.sum()))
+        print('SOURCE_HARD_PAIR_POOL', side, emphasis, flush=True)
     ready = time.monotonic()
 
     def loss(indices):
@@ -80,22 +97,30 @@ def fit(rt, side, source, source_ids, spawn, model, teacher):
             raise FloatingPointError('Nonfinite coarse fusion in source training')
         a, b, protected = output.chunk(3)
         scores = teacher(torch.cat((a, b))).unflatten(0, (2, len(indices)))
+        if hard:
+            recognition = curriculum.recognition_loss(
+                scores, fixed_logits[:, indices], clean_labels[indices], confidence[indices], low[:, indices])
+            stability = pre.drift(torch.stack((a, b)), waveforms[:, indices]).mean() / (.075 ** 2)
+            preservation = pre.drift(protected, fixed_clean[panel]).mean() / (.05 ** 2)
+            return recognition + .10 * stability + .50 * preservation
         return pre.fit_objective(scores, fixed_logits[:, indices], clean_labels[indices], torch.stack((a, b)),
                                  waveforms[:, indices], protected, fixed_clean[panel])
 
+    seed = HARD_SEED if hard else SEED
     pre.joint.optimizer.train_steps(model.correction, loss, device, size=len(ids), batch=batch,
-                                    steps=STEPS, seed=SEED, lr=.0003, label='native-coarse-correction', dataset=side)
+                                    steps=STEPS, seed=seed, lr=.0003, label='native-coarse-correction', dataset=side,
+                                    sample_indices=sampler)
     torch.cuda.synchronize()
     model.eval().requires_grad_(False)
     folder = Path(rt['run_root']) / side
     proof = dict(status='SOURCE_COARSE_FROZEN', dataset=side, code_commit=rt['code_commit'],
                  parent=stage.validation.route.parent.RUN, parent_code_commit=stage.validation.route.PARENT_COMMIT,
-                 source_fit_cache=cache.RUN, anchor=model.anchor, fit_packets=len(ids), steps=STEPS, seed=SEED,
+                 source_fit_cache=cache.RUN, anchor=model.anchor, fit_packets=len(ids), steps=STEPS, seed=seed,
                  source_role='U_s', source_tx_reads=0, source_v_reads=0, target_reads=0, reader_updated=False,
                  parameters=sum(p.numel() for p in model.correction.parameters()),
                  cache_and_smoke_seconds=after_cache-started, partner_seconds=generated-after_cache,
                  reference_seconds=ready-generated, training_seconds=time.monotonic()-ready,
-                 peak_cuda_bytes=torch.cuda.max_memory_allocated())
+                 peak_cuda_bytes=torch.cuda.max_memory_allocated(), **emphasis)
     with (folder / 'correction.pt').open('xb') as stream:
         torch.save(dict(proof=proof, correction=model.correction.state_dict()), stream)
     write(folder / 'fit.json', proof)
@@ -134,7 +159,16 @@ def predict(model, teacher, values, graph, side, reference):
 def predict_v(rt, project, side, model, teacher, spawn):
     folder = Path(rt['run_root']) / side
     previous_ids, previous_rx, previous_days, controls = previous_validation(project, side)
-    if side == 'lora':
+    reuse = side == 'lora' and rt['run_id'] == HARD_RUN
+    save = side == 'lora' and not reuse
+    if reuse:
+        previous = project / 'runs' / RUN
+        if not read(previous / side / 'predictions-frozen.json')['cached_native_observations']:
+            raise ValueError('Expected the frozen LoRa source IQ cache')
+        ids, rx, days, _ = frozen(previous, side, COARSE_COMMIT)
+        observations = previous / side / 'source-observations'
+        views = ((view, stage.validation.load_array(observations, view)) for view in VIEWS)
+    elif save:
         ids, rx, days, views = stage.lora_observations(project, spawn, lambda values: values)
         observations = folder / 'source-observations'
         observations.mkdir()
@@ -150,9 +184,10 @@ def predict_v(rt, project, side, model, teacher, spawn):
     started = time.monotonic()
     rows, seconds = [], {}
     for i, (view, values) in enumerate(views):
-        if view != VIEWS[i] or len(values) != len(ids):
-            raise ValueError('Incomplete source V observations')
-        if side == 'lora':
+        shape, dtype = ((len(ids), 8192), np.complex64) if side == 'lora' else ((len(ids), 2, 256), np.float32)
+        if view != VIEWS[i] or values.shape != shape or values.dtype != dtype:
+            raise ValueError('Incomplete or non-native source V observations')
+        if save:
             with (observations/f'{view}.npy').open('xb') as stream:
                 np.save(stream, values, allow_pickle=False)
         candidate = predict(model, teacher, values, graph, side, controls[i])
@@ -165,7 +200,7 @@ def predict_v(rt, project, side, model, teacher, spawn):
           dataset=side, source_role='V', code_commit=rt['code_commit'], base_predictions=stage.RUN,
           count=len(ids), views=list(VIEWS), source_truth_reads=0, target_reads=0,
           elapsed_seconds=time.monotonic()-started, cumulative_view_seconds=seconds,
-          cached_native_observations=side=='lora'))
+          cached_native_observations=save, reused_lora_observations=RUN if reuse else None))
 
 
 def worker(runtime, side):
@@ -218,7 +253,7 @@ def score(runtime, side):
 def dispatch(runtime):
     rt, _, root = runtime_spec(runtime)
     route = stage.validation.route
-    route.joint.window_screen.run_workers(runtime, run=RUN, module=MODULE, gpus=GPUS)
+    route.joint.window_screen.run_workers(runtime, run=rt['run_id'], module=MODULE, gpus=GPUS)
     atomic = route.joint.training.write_atomic
     try:
         for side in GPUS:

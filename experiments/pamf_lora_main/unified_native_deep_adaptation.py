@@ -74,11 +74,11 @@ class UnifiedAdaptedFusion(nn.Module):
         return pair(waveform) if paired else waveform
 
 
-def partner_observations(packets, ids, side, spawn):
-    # Every base-fit scene is paired with a different intensity and environment.
+def partner_observations(packets, ids, side, spawn, *, practical_partner=PRACTICAL_PARTNER):
+    # Each base-fit observation is paired with the configured second scene.
     practical = VIEWS[1:]
     slots = [np.arange(i, len(ids), len(practical)) for i in range(len(practical))]
-    chunks = [(rows, practical[other]) for indices, other in zip(slots, PRACTICAL_PARTNER, strict=True)
+    chunks = [(rows, practical[other]) for indices, other in zip(slots, practical_partner, strict=True)
               for rows in np.array_split(indices, 2)]
     jobs = [(packets[rows], ids[rows], scene) for rows, scene in chunks]
     result = np.empty_like(packets)

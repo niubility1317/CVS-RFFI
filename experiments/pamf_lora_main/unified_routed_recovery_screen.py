@@ -111,13 +111,15 @@ def passes(views):
     return net('practical_low_urban') >= 6 and net('practical_high') >= 0 and net('clean') >= -2
 
 
-def train_steps(module, loss_at, device, *, size, batch, steps, seed, lr, label, dataset, clip_modules=None):
+def train_steps(module, loss_at, device, *, size, batch, steps, seed, lr, label, dataset, clip_modules=None,
+                sample_indices=None):
     optimizer = torch.optim.AdamW(module.parameters(), lr=lr, weight_decay=1.e-4)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps, eta_min=.1 * lr)
     rng = np.random.default_rng(seed)
     clip_modules = (module,) if clip_modules is None else clip_modules
     for step in range(1, steps + 1):
-        i = tensor(rng.choice(size, batch, replace=False), device)
+        rows = rng.choice(size, batch, replace=False) if sample_indices is None else sample_indices(rng, batch)
+        i = tensor(rows, device)
         optimizer.zero_grad(set_to_none=True)
         loss = loss_at(i)
         if not bool(loss.isfinite()):
