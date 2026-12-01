@@ -137,16 +137,19 @@ def load_backbone(project, dataset):
     physical.eval().requires_grad_(False)
 
     @torch.no_grad()
-    def prepare(received):
+    def prepare(received, *, include_terminal_prior=False):
         scale = packet_scale(received) if dataset == 'lora' else torch.ones_like(received.real[:, :1])
         observed = received/scale
         coarse_iq, action, variance = (physical if dataset == 'lora' else physical.frozen).estimate(pair(observed))
         coarse = complex_iq(coarse_iq)
         warm = stage(cores[0], observed, coarse, coarse, variance, action)
         mid = stage(cores[1], observed, coarse, warm, variance, action)
-        original = stage(cores[2], observed, coarse, mid, variance, action)
+        final_prior = prior(cores[2], observed, coarse, mid, variance, action)
+        original = solve(observed, mid, final_prior, variance, action)
         real_wave = real(received)
         anchor = real_wave if dataset == 'lora' else original
+        if include_terminal_prior:
+            return anchor, observed, scale, coarse, mid, final_prior, original, real_wave/scale, variance, action
         return anchor, observed, scale, coarse, warm, original, real_wave/scale, variance, action
 
     return cores, prepare, physical

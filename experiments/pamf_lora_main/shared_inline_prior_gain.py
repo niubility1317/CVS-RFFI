@@ -4,6 +4,7 @@ import argparse
 import copy
 import math
 import os
+from functools import partial
 from pathlib import Path
 from time import monotonic
 
@@ -39,28 +40,37 @@ STEPS = 1200
 SOURCE_SIM_SEED = previous.SEED+1
 
 
+def spectral_gain_head():
+    head = nn.Sequential(
+        nn.Conv1d(5, 24, 3, padding=1, padding_mode='circular'), nn.SiLU(),
+        nn.Conv1d(24, 16, 3, padding=1, padding_mode='circular'), nn.SiLU(),
+        nn.Conv1d(16, 1, 1),
+    )
+    nn.init.zeros_(head[-1].weight)
+    nn.init.zeros_(head[-1].bias)
+    return head
+
+
+def gain_edit(head, features, innovation, observed):
+    evidence = band_power(innovation, packet_scale(observed).square())[:, None]
+    coefficient = head(torch.cat((features, evidence), 1)).tanh()
+    coefficient = F.interpolate(coefficient, size=innovation.shape[-1], mode='linear', align_corners=False)
+    edit = torch.expm1(math.log(1.5)*coefficient)*innovation
+    return torch.fft.ifft(edit, norm='ortho').flatten(-2)
+
+
 class InlinePriorGain(nn.Module):
     def __init__(self, reference_prior):
         super().__init__()
         self.prior = copy.deepcopy(reference_prior).requires_grad_(True)
-        self.gain = nn.Sequential(
-            nn.Conv1d(5, 24, 3, padding=1, padding_mode='circular'), nn.SiLU(),
-            nn.Conv1d(24, 16, 3, padding=1, padding_mode='circular'), nn.SiLU(),
-            nn.Conv1d(16, 1, 1),
-        )
-        nn.init.zeros_(self.gain[-1].weight)
-        nn.init.zeros_(self.gain[-1].bias)
+        self.gain = spectral_gain_head()
 
     def forward(self, frozen_tail, anchor, observed, scale, coarse, original, phase, real_reference,
                 features, variance, action, *, include_diagnostic=False):
         native_prior = r17.prior(self.prior, observed, coarse, coarse, variance, action)
         width = min(1024, observed.shape[-1])
         innovation = spectrum(native_prior-real_reference, width)
-        evidence = band_power(innovation, packet_scale(observed).square())[:, None]
-        coefficient = self.gain(torch.cat((features, evidence), 1)).tanh()
-        coefficient = F.interpolate(coefficient, size=width, mode='linear', align_corners=False)
-        edit = torch.expm1(math.log(1.5)*coefficient)*innovation
-        first_prior = native_prior+torch.fft.ifft(edit, norm='ortho').flatten(-2)
+        first_prior = native_prior+gain_edit(self.gain, features, innovation, observed)
 
         def finish(proposal):
             current = r17.solve(observed, coarse, proposal, variance, action)
@@ -74,9 +84,7 @@ class InlinePriorGain(nn.Module):
         return final
 
 
-@torch.no_grad()
-def encode(received, prepare):
-    anchor, observed, scale, coarse, _, original, real, variance, action = prepare(received)
+def anchor_features(anchor, observed, scale, coarse, original, real, variance):
     width = min(1024, observed.shape[-1])
     reference = anchor/scale
     phase = learned.phase_to(original, reference)
@@ -85,7 +93,14 @@ def encode(received, prepare):
     signals = (observed, reference, real_reference-original)
     known = tuple(band_power(spectrum(signal, width), packet_power) for signal in signals)
     noise = (variance.log().clamp(-16, 4)/8)[:, None].expand_as(known[0])
-    return anchor, observed, scale, coarse, original, phase, real_reference, torch.stack((*known, noise), 1), variance, action
+    return phase, real_reference, torch.stack((*known, noise), 1)
+
+
+@torch.no_grad()
+def encode(received, prepare):
+    anchor, observed, scale, coarse, _, original, real, variance, action = prepare(received)
+    phase, real_reference, features = anchor_features(anchor, observed, scale, coarse, original, real, variance)
+    return anchor, observed, scale, coarse, original, phase, real_reference, features, variance, action
 
 
 def fixed_proof(dataset):
@@ -105,13 +120,19 @@ def bind(rt, dataset):
     return packets, ids, reader, prepare, cores[1:], InlinePriorGain(cores[0]).to(DEVICE)
 
 
+def bind_restorer(rt, dataset):
+    packets, ids, reader, prepare, tail, model = bind(rt, dataset)
+    return packets, ids, reader, prepare, model, partial(model, tail)
+
+
 @torch.no_grad()
-def encode_source_pairs(clean, observed, clean_mask, dataset, prepare, reader, *, include_anchor_logits=False):
+def encode_source_pairs(clean, observed, clean_mask, dataset, prepare, reader, *, include_anchor_logits=False,
+                        encoder=encode):
     source_bank = None
     batch = base.ROWS[dataset][2]
     for start in range(0, len(clean), batch):
         subset = slice(start, start+batch)
-        *terms, action = encode(as_complex(observed[subset]), prepare)
+        *terms, action = encoder(as_complex(observed[subset]), prepare)
         reference = as_complex(clean[subset])
         confidence, label = reader(reference).softmax(-1).max(-1)
         clean_view = torch.tensor(clean_mask[subset].tolist(), dtype=torch.bool, device=DEVICE)
@@ -196,7 +217,7 @@ def fit(rt, dataset):
     write(folder/'fit.json',proof)
 
 
-def predict_on_panel(rt, dataset, panel, expected_proof):
+def predict_on_panel(rt, dataset, panel, expected_proof, *, binder=bind_restorer, encoder=encode):
     root = Path(rt['run_root'])
     for other in base.ROWS:
         candidate = read(root/'source'/other/'fit.json')
@@ -207,16 +228,16 @@ def predict_on_panel(rt, dataset, panel, expected_proof):
     saved = torch.load(folder/'gain.pt',map_location=DEVICE,weights_only=True)
     if saved['proof']!=proof:
         raise ValueError('Wrong frozen source inline prior')
-    packets,ids,reader,prepare,tail,model = bind(rt,dataset)
+    packets, ids, reader, prepare, model, apply = binder(rt, dataset)
     model.load_state_dict(saved['weights'],strict=True)
     model.eval().requires_grad_(False)
 
     @torch.no_grad()
     def restore(received):
-        return model(tail,*encode(received,prepare),include_diagnostic=True)
+        return apply(*encoder(received, prepare), include_diagnostic=True)
 
     sample = packets[np.asarray(ids[:2])]
-    measure(reader,lambda iq:(model(tail,*encode(iq,prepare)),),sample,folder/'b1.json')
+    measure(reader, lambda iq:(apply(*encoder(iq, prepare)),), sample, folder/'b1.json')
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
     base.predict_on_panel(rt,dataset,panel,restore,reader,sample,proof['params'],lora_code=lora_code)
 

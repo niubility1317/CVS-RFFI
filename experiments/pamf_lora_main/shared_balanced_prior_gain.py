@@ -65,13 +65,13 @@ def paired_source_loss(logits, output, anchor, clean, labels, accepted, baseline
 
 
 @torch.no_grad()
-def check_source_path(packets,ids,dataset,reader,prepare,tail,model):
+def check_source_path(packets,ids,dataset,reader,prepare,restore,*,encoder=inline.encode):
     sample = as_complex(packets[np.asarray(ids[:2])])
-    *terms, action = inline.encode(sample,prepare)
+    *terms, action = encoder(sample,prepare)
     cached = Action(action.kernel,action.main,action.image)
     torch.testing.assert_close(cached(terms[1]),action(terms[1]),atol=2e-6,rtol=2e-6)
     torch.testing.assert_close(cached.adjoint(terms[1]),action.adjoint(terms[1]),atol=2e-6,rtol=2e-6)
-    restored = model(tail,*terms,cached)
+    restored = restore(*terms,cached)
     torch.testing.assert_close(restored,terms[0],atol=2e-6,rtol=2e-6)
     native_shape = (2,inline.native.NATIVE_LENGTH[dataset])
     if sample.shape!=native_shape or restored.shape!=native_shape or not torch.isfinite(reader(restored)).all():
@@ -82,8 +82,8 @@ def check_source_path(packets,ids,dataset,reader,prepare,tail,model):
 def fit(rt,dataset):
     started = monotonic()
     torch.manual_seed(SEED)
-    packets,ids,reader,prepare,tail,model = inline.bind(rt,dataset)
-    check_source_path(packets,ids,dataset,reader,prepare,tail,model)
+    packets,ids,reader,prepare,model,restore = inline.bind_restorer(rt,dataset)
+    check_source_path(packets,ids,dataset,reader,prepare,restore)
     print('BALANCED_PRIOR_GAIN_SOURCE_SMOKE',dataset,'PASS',flush=True)
     bank, strata, positions = inline.replay(packets,ids,dataset,prepare,reader)
     label, accepted, baseline, clean_mask = bank[-4:]
@@ -106,7 +106,7 @@ def fit(rt,dataset):
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,STEPS,eta_min=1e-5)
     for step,chosen in enumerate(batches, start=1):
         *terms,kernel,main,image,clean,y,known,base_margin,quiet = (item[chosen] for item in bank)
-        restored = model(tail,*terms,Action(kernel,main,image))
+        restored = restore(*terms,Action(kernel,main,image))
         loss = paired_source_loss(reader(restored),restored,terms[0],clean,y,known,base_margin,quiet)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()

@@ -57,28 +57,28 @@ def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, 
     return (divergence*consistency_weights(margin_a, margin_b).detach()).mean()
 
 
-def replay(packets, ids, dataset, prepare, reader):
+def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
     count = inline.previous.POOL[dataset]
     clean, observed, quiet, ids_a = inline.native.source_views(
         packets, ids, dataset, count=count, seed=inline.SOURCE_SIM_SEED)
     bank_a = inline.encode_source_pairs(clean, observed, quiet, dataset, prepare, reader,
-                                        include_anchor_logits=True)
+                                        include_anchor_logits=True, encoder=encoder)
     del clean, observed, quiet
     clean, observed, quiet, ids_b = inline.native.source_views(
         packets, ids_a, dataset, count=count, seed=SECOND_SIM_SEED)
     order = matching_order(ids_a, ids_b)
     bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset,
-                                        prepare, reader, include_anchor_logits=True)
+                                        prepare, reader, include_anchor_logits=True, encoder=encoder)
     return bank_a, bank_b, ids_a
 
 
-def fit(rt, dataset):
+def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof):
     started = monotonic()
     torch.manual_seed(SEED)
-    packets, ids, reader, prepare, tail, model = inline.bind(rt, dataset)
-    shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, tail, model)
+    packets, ids, reader, prepare, model, restore = binder(rt, dataset)
+    shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, restore, encoder=encoder)
     print('DUALVIEW_NATIVE_SOURCE_SMOKE', dataset, 'PASS', 'input', shape, 'output', shape, flush=True)
-    bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader)
+    bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder)
     label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
     label_b, accepted_b, baseline_b, quiet_b = bank_b[-4:]
     pair_accepted = accepted_a & accepted_b & (label_a==label_b)
@@ -108,7 +108,7 @@ def fit(rt, dataset):
     for step, (rows_a, rows_b) in enumerate(zip(batches_a, pairs, strict=True), start=1):
         *terms, kernel, main, image, clean, anchors, label, accepted, baseline, quiet = (
             torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
-        restored = model(tail, *terms, Action(kernel, main, image))
+        restored = restore(*terms, Action(kernel, main, image))
         logits = reader(restored)
         first = slice(0, pair_count)
         second = slice(-pair_count, None)
@@ -132,7 +132,7 @@ def fit(rt, dataset):
     drawn_labels = torch.cat((label_a[pair_draws], label_b[pair_draws], label_a[single_draws]))
     drawn_margins = torch.cat((baseline_a[pair_draws], baseline_b[pair_draws], baseline_a[single_draws]))
     weights = consistency_weights(baseline_a[pair_draws], baseline_b[pair_draws])
-    proof = fixed_proof(dataset)
+    proof = proof_factory(dataset)
     proof.update(params=sum(p.numel() for p in model.parameters()),
                  gain_params=sum(p.numel() for p in model.gain.parameters()), seconds=monotonic()-started,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated(),
