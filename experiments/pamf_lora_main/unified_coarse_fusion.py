@@ -13,12 +13,12 @@ class CoarseCorrection(nn.Module):
 
     LIMIT = .12
 
-    def __init__(self):
+    def __init__(self, width=24):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Conv1d(8, 24, 9, padding=4), nn.SiLU(),
-            nn.Conv1d(24, 24, 9, padding=16, dilation=4), nn.SiLU(),
-            zero_output(nn.Conv1d(24, 4, 1)),
+            nn.Conv1d(8, width, 9, padding=4), nn.SiLU(),
+            nn.Conv1d(width, width, 9, padding=16, dilation=4), nn.SiLU(),
+            zero_output(nn.Conv1d(width, 4, 1)),
         )
 
     @staticmethod
@@ -46,28 +46,32 @@ class CoarseCorrection(nn.Module):
 class UnifiedCoarseFusion(nn.Module):
     """Combine both coarse paths and run the source-selected full restoration."""
 
-    def __init__(self, model, anchor):
+    def __init__(self, model, anchor, correction=None):
         super().__init__()
         if anchor not in (1, 2):
             raise ValueError('Expected a source-selected strong branch')
         self.model = model
         self.anchor = anchor
-        self.correction = CoarseCorrection()
+        self.correction = CoarseCorrection() if correction is None else correction
 
-    def restore(self, raw, *, include_reference=False):
+    def prepare(self, raw):
         local = self.model.packet.prepare_coarse(raw, static_band=True)
         posterior = self.model.physical.prepare_coarse(raw)
         plain = local.waveform * local.packet_scale
         unfolded = complex_iq(posterior.coarse) * posterior.scale
+        return local, posterior, plain, unfolded
+
+    def restore_prepared(self, raw, frame, correction, *, include_reference=False):
+        local, posterior, plain, unfolded = frame
         if self.anchor == 1:
-            delta = self.correction(raw, plain, unfolded)
+            delta = correction(raw, plain, unfolded)
             output = self.model.packet.finish_coarse(local, static_band=True, adjustment=delta)
             valid = torch.isfinite(output).all()
             if include_reference:
                 reference = self.model.packet.finish_coarse(local, static_band=True)
                 valid = valid & torch.isfinite(reference).all()
         else:
-            delta = self.correction(raw, unfolded, plain)
+            delta = correction(raw, unfolded, plain)
             output, _, valid = self.model.physical.solve_prepared(
                 posterior, reuse_innovation=True, adjustment=delta)
             if include_reference:
@@ -75,6 +79,9 @@ class UnifiedCoarseFusion(nn.Module):
                 valid = valid & reference_valid
         result = output, delta, valid & torch.isfinite(delta).all()
         return (*result, reference) if include_reference else result
+
+    def restore(self, raw, *, include_reference=False):
+        return self.restore_prepared(raw, self.prepare(raw), self.correction, include_reference=include_reference)
 
     def run_native(self, received):
         paired = received.ndim == 3
