@@ -160,7 +160,8 @@ def paired_training(model):
     return model, ((model.packet.gain,6e-5),(model.physical.priors,2.5e-5))
 
 
-def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None):
+def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
+        objective=loss_on_views, check_initial=None):
     numerical_policy()
     dataset = rt['dataset']
     proof = fit_contract(dataset)
@@ -187,6 +188,8 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         raise ValueError('Expected independent native source observations')
     old_iq,old_logits,preferred = source_references(model,teacher,left,right,clean,clean_logits,probe)
     model, groups = training_setup(model)
+    if smoke and check_initial is not None:
+        check_initial(model, left)
     gradient_parts = []
     for part,_ in groups:
         part.requires_grad_(True)
@@ -204,8 +207,8 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         adam.zero_grad(set_to_none=True)
         restored,scores = endpoints(model,teacher,*(x.index_select(0,row) for x in (left,right,clean)),
                                     branch_pair=branch_pair)
-        loss=loss_on_views(restored,scores,clean_logits.index_select(0,row),
-                           old_iq.index_select(1,row),old_logits.index_select(2,row))
+        loss=objective(restored,scores,clean_logits.index_select(0,row),
+                       old_iq.index_select(1,row),old_logits.index_select(2,row))
         if not bool(torch.isfinite(loss)):
             raise FloatingPointError('Nonfinite paired source objective')
         loss.backward()

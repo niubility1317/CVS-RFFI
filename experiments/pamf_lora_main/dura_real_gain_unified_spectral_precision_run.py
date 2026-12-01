@@ -32,20 +32,25 @@ def select_panel(rt):
         from experiments.pamf_lora_main import dura_real_gain_spectral_prior_run as panels
 
         return panels.select_panel(rt, **POLICY, wisig_previous=history('wisig'), wisig_exposed=20400)
+    return select_lora_panel(rt, receivers=RECEIVERS, counts=COUNTS, seeds=SEEDS,
+                             excluded=LORA_PREVIOUS)
+
+
+def select_lora_panel(rt, *, receivers, counts, seeds, excluded):
     root = Path(rt['project'])/'runs'
-    receiver, count, seed = RECEIVERS['lora'], COUNTS['lora'], SEEDS['lora']
+    receiver, count, seed = receivers['lora'], counts['lora'], seeds['lora']
     eligible = set(range(2000))
-    for name, expected_count in zip(LORA_PREVIOUS, (300, 1200), strict=True):
+    for name, expected_count in zip(excluded, (300, 1200), strict=True):
         panel = read(root/name/'panel.json')
         ids = set(panel['blind_order_indices'])
         if panel['receiver'] != receiver or len(ids) != expected_count or not ids <= eligible:
-            raise ValueError('Expected the disjoint registered RTL-2 exclusions')
+            raise ValueError('Expected the disjoint registered LoRa receiver exclusions')
         eligible.difference_update(ids)
     if len(eligible) != count:
-        raise ValueError('Unexpected RTL-2 complement capacity')
+        raise ValueError('Unexpected LoRa complement capacity')
     rows = np.random.default_rng(seed).permutation(sorted(eligible)).tolist()
     return dict(status='FIXED_BEFORE_PREDICTION', dataset='lora', receiver=receiver, count=count,
-                seed=seed, blind_order_indices=rows, historic_exposure=True, excluded_panels=list(LORA_PREVIOUS))
+                seed=seed, blind_order_indices=rows, historic_exposure=True, excluded_panels=list(excluded))
 
 
 def expected(dataset):

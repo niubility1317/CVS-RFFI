@@ -87,12 +87,12 @@ def bind_source(rt):
     return original, source, ids, model, teacher
 
 
-def native_parts(model, raw, dataset):
+def native_parts(model, raw, dataset, *, routing='raw_protection'):
     width = 8192 if dataset == 'lora' else 256
     if raw.ndim != 2 or raw.shape[1] != width or raw.dtype != torch.complex64 or not len(raw):
         raise ValueError('Expected registered native input')
     provided = pair(raw) if dataset == 'wisig' else raw
-    output, local, posterior, weights = model(provided, return_parts=True, routing='raw_protection')
+    output, local, posterior, weights = model(provided, return_parts=True, routing=routing)
     values = (output, local, posterior)
     if any(v.shape != provided.shape or v.dtype != provided.dtype for v in values):
         raise ValueError('Unified restoration modified its native I/Q interface')
@@ -227,7 +227,8 @@ def fit(rt, *, smoke):
 
 
 @torch.no_grad()
-def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None):
+def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None,
+            routing='raw_protection'):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     checkpoint = torch.load(root/'model.pt', map_location=DEVICE, weights_only=True)
@@ -245,7 +246,7 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     candidate.load_state_dict(checkpoint['model'], strict=True)
 
     def recover(signal):
-        result, local, posterior, weights = native_parts(candidate, signal, dataset)
+        result, local, posterior, weights = native_parts(candidate, signal, dataset, routing=routing)
         if choose is not None:
             result = choose(result, local, posterior, weights, proof)
         return result, local, posterior
