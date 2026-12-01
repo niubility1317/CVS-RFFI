@@ -227,12 +227,12 @@ def fit(rt, *, smoke):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     checkpoint = torch.load(root/'model.pt', map_location=DEVICE, weights_only=True)
     proof = read(root/'fit.json')
-    if checkpoint['proof'] != proof or any(proof.get(k) != v for k,v in expected(dataset).items()):
+    if checkpoint['proof'] != proof or any(proof.get(k) != v for k,v in fit_contract(dataset).items()):
         raise ValueError('Expected fixed legal source fit before prediction')
     original, source, ids, base, teacher = bind_source(rt)
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
@@ -241,6 +241,12 @@ def predict(rt):
     as_complex = original.joint.as_complex
     candidate = original.load_model(Path(rt['project']), dataset, DEVICE)
     candidate.load_state_dict(checkpoint['model'], strict=True)
+
+    def recover(signal):
+        result, local, posterior, weights = native_parts(candidate, signal, dataset)
+        if choose is not None:
+            result = choose(result, local, posterior, weights, proof)
+        return result, local, posterior
     def reader(wave):
         logits = teacher(wave)
         if not bool(logits.isfinite().all()):
@@ -249,7 +255,7 @@ def predict(rt):
 
     def classify(raw):
         signal = as_complex(raw)
-        result, local, posterior, _ = native_parts(candidate, signal, dataset)
+        result, local, posterior = recover(signal)
         old = native_parts(base, signal, dataset)[0]
         logits = reader(torch.cat((result, old, local, posterior))).reshape(4, len(signal))
         dose = ((result-old).norm(dim=-1)/old.norm(dim=-1).clamp_min(1e-8)).tanh()
@@ -258,7 +264,7 @@ def predict(rt):
     sample = original.joint.source_io.packet_arrays(source, ids[:2], dataset)
     if classify(sample)[0].shape != (2,):
         raise ValueError('Expected real source no-query default-head smoke')
-    panels.latency(root, dataset, sample[:1], lambda x: (None, native_parts(candidate, x, dataset)[0]), reader)
+    panels.latency(root, dataset, sample[:1], lambda x: (None, recover(x)[0]), reader)
     print('SOURCE_NO_QUERY_SMOKE_PASS', dataset, flush=True)
     panel = read(root/'panel.json')
     batch = PREDICT_BATCH[dataset]
@@ -271,10 +277,10 @@ def predict(rt):
     result = {}
     for view, batches in views:
         screen.store_view(result, view, batches, classify, auxiliary=('refit_local_', 'refit_posterior_'))
-    screen.write_predictions(root, dataset, RECEIVERS[dataset], COUNTS[dataset], result)
+    screen.write_predictions(root, dataset, receivers[dataset], counts[dataset], result)
 
 
-def publish(repo, output, context, ssh_config, dataset):
+def publish(repo, output, context, ssh_config, dataset, *, runner=None, runs_by_dataset=RUNS, panel_history=None):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main.publish import release, release_commit
 
@@ -283,12 +289,12 @@ def publish(repo, output, context, ssh_config, dataset):
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
     full = releases/'20261122-phase1-lora-full-aligned-data-r01-release'
-    scopes = LORA_PANELS if dataset=='lora' else wisig_history()
+    scopes = (LORA_PANELS if dataset=='lora' else wisig_history()) if panel_history is None else panel_history
     external = [runs/PARENT/dataset, runs/CACHE/dataset, releases/f'{FORMAL_PARENT}-release',
                 *(runs/p/'panel.json' for p in scopes)]
     external.append(full/'data/target' if dataset=='lora' else runs/screen.REFERENCE)
-    name = RUNS[dataset]
-    rt.update(dataset=dataset, run_id=name, runner=__spec__.name, code_commit=release_commit(repo),
+    name = runs_by_dataset[dataset]
+    rt.update(dataset=dataset, run_id=name, runner=runner or __spec__.name, code_commit=release_commit(repo),
               release_root=str(releases/f'{name}-release'), run_root=str(runs/name),
               native_target_root=str(full/'data/target'), external_releases=list(map(str,external)))
     release(repo, output, rt, ssh_config, archive_extras=('tools/r17_activation_factorization.py',))
