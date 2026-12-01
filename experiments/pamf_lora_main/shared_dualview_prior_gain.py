@@ -59,14 +59,15 @@ def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, 
     return (divergence*weights.detach()).mean()
 
 
-def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
+def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode,
+           second_source_views=inline.native.source_views):
     count = inline.previous.POOL[dataset]
     clean, observed, quiet, ids_a = inline.native.source_views(
         packets, ids, dataset, count=count, seed=inline.SOURCE_SIM_SEED)
     bank_a = inline.encode_source_pairs(clean, observed, quiet, dataset, prepare, reader,
                                         include_anchor_logits=True, encoder=encoder)
     del clean, observed, quiet
-    clean, observed, quiet, ids_b = inline.native.source_views(
+    clean, observed, quiet, ids_b = second_source_views(
         packets, ids_a, dataset, count=count, seed=SECOND_SIM_SEED)
     order = matching_order(ids_a, ids_b)
     bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset,
@@ -75,13 +76,15 @@ def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode):
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
-        pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4):
+        pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4,
+        second_source_views=inline.native.source_views):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
     shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, restore, encoder=encoder)
     print('DUALVIEW_NATIVE_SOURCE_SMOKE', dataset, 'PASS', 'input', shape, 'output', shape, flush=True)
-    bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder)
+    bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder,
+                                      second_source_views=second_source_views)
     label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
     label_b, accepted_b, baseline_b, quiet_b = bank_b[-4:]
     pair_accepted = accepted_a & accepted_b & (label_a==label_b)
