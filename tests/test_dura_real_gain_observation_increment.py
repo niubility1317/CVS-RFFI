@@ -270,3 +270,36 @@ def test_difficult_pair_training_penalizes_the_worse_registered_view():
     assert difficult_pair_loss(worse, target, correct[0]) > difficult_pair_loss(correct, target, correct[0])
     torch.testing.assert_close(difficult_pair_loss(worse, target, correct[0]),
                                difficult_pair_loss(worse[:, [1, 0, 2]], target, correct[0]))
+
+
+def test_waveform_only_pair_cache_does_not_read_classifier_logits(monkeypatch):
+    from experiments.pamf_lora_main import dura_real_gain_terminal_blend_run as pairs
+    from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage as coverage
+    from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage_run as coverage_run
+
+    proof = dict(source_U=3, source_per_session=3, source_sessions=1)
+    monkeypatch.setattr(coverage_run, 'expected', lambda dataset: proof)
+    monkeypatch.setattr(pairs, 'read', lambda path: proof)
+    example = torch.ones(3, 256, dtype=torch.complex64)
+    data = dict(physical_u_rows=torch.arange(3), source_group_rows=torch.zeros(3, dtype=torch.int64),
+                namespace=coverage.NAMESPACE, left=example, right=example, clean=example)
+    monkeypatch.setattr(pairs.torch, 'load', lambda path, **kwargs: data if kwargs['mmap'] else None)
+    views, logits, fit_rows, held = pairs.source_pairs(
+        dict(project='.'), 'wisig', np.arange(3), None, 'cpu', np.random.default_rng(7), per_group=3, reserve=1)
+    assert logits is None and all(view.shape == (3, 256) for view in views)
+    assert fit_rows.tolist() == [[0, 1]] and held.tolist() == [2]
+
+
+def test_waveform_trajectory_loss_penalizes_phase_and_keeps_two_gradients():
+    from experiments.pamf_lora_main.dura_real_gain_waveform_trajectory import waveform_trajectory_loss
+
+    rng = torch.Generator().manual_seed(11)
+    clean = torch.randn(2, 256, dtype=torch.complex64, generator=rng)
+    anchor = clean.unsqueeze(0).repeat(3, 1, 1)
+    guide = anchor[:2].unsqueeze(0).repeat(2, 1, 1, 1)
+    reference = anchor.unsqueeze(0).repeat(2, 1, 1, 1)
+    changed = (1j * reference).requires_grad_()
+    loss = waveform_trajectory_loss(changed, guide, clean, anchor)
+    assert loss > waveform_trajectory_loss(reference, guide, clean, anchor)
+    grad, = torch.autograd.grad(loss, changed)
+    assert grad.isfinite().all() and (grad.abs().sum(dim=(1, 2, 3)) > 0.).all()

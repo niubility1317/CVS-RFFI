@@ -64,7 +64,7 @@ def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE
     receipt = read(folder / 'fit.json')
     if any(receipt.get(k) != v for k, v in proof.items()):
         raise ValueError('Expected the registered legal source U pair cache')
-    cache = torch.load(folder / 'legal-source-pairs.pt', map_location='cpu', weights_only=True)
+    cache = torch.load(folder / 'legal-source-pairs.pt', map_location='cpu', weights_only=True, mmap=teacher is None)
     n, per, groups = (proof[key] for key in ('source_U', 'source_per_session', 'source_sessions'))
     physical = np.asarray(cache['physical_u_rows'], dtype=np.int64)
     if (physical.shape != (n,) or len(np.unique(physical)) != n or not np.isin(physical, allowed).all()
@@ -75,16 +75,18 @@ def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE
     width = 8192 if dataset == 'lora' else 256
     if any(a.shape != (n, width) or a.dtype != torch.complex64 for a in waves):
         raise ValueError('Expected reference-native clean and two paired practical source views')
-    logits = cache['clean_logits']
-    if logits.shape != (n, swap.CLASSES[dataset]) or logits.dtype != torch.float32:
-        raise ValueError('Expected cached soft scores from the registered frozen source default head')
     selected = np.stack([g * per + rng.choice(per, per_group, replace=False) for g in range(groups)])
     take = tensor(selected.reshape(-1))
     views = tuple(a.index_select(0, take).to(device) for a in waves)
-    clean_logits = logits.index_select(0, take).to(device)
-    probe = torch.arange(0, len(take), per_group, device=device)
-    with torch.no_grad():
-        torch.testing.assert_close(teacher(views[2][probe]), clean_logits[probe], atol=1e-5, rtol=1e-5)
+    clean_logits = None
+    if teacher is not None:
+        logits = cache['clean_logits']
+        if logits.shape != (n, swap.CLASSES[dataset]) or logits.dtype != torch.float32:
+            raise ValueError('Expected cached soft scores from the registered frozen source default head')
+        clean_logits = logits.index_select(0, take).to(device)
+        probe = torch.arange(0, len(take), per_group, device=device)
+        with torch.no_grad():
+            torch.testing.assert_close(teacher(views[2][probe]), clean_logits[probe], atol=1e-5, rtol=1e-5)
     fit_count = per_group - reserve
     group_offsets = np.arange(groups)[:, None] * per_group
     training = group_offsets + np.arange(fit_count)
