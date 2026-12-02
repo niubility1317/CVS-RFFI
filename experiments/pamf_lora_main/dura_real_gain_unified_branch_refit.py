@@ -229,8 +229,10 @@ def fit(rt, *, smoke):
 
 @torch.no_grad()
 def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None,
-            routing='raw_protection', diagnostic=None):
+            routing='raw_protection', diagnostic=None, screen_anchor=None):
     numerical_policy()
+    if screen_anchor not in (None, 'real_gain', 'posterior'):
+        raise ValueError('Expected a registered screen anchor')
     dataset, root = rt['dataset'], Path(rt['run_root'])
     checkpoint = torch.load(root/'model.pt', map_location=DEVICE, weights_only=True)
     proof = read(root/'fit.json')
@@ -260,9 +262,12 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     def classify(raw):
         signal = as_complex(raw)
         result, local, posterior = recover(signal)
+        if screen_anchor is None:
+            old = native_parts(base, signal, dataset)[0]
+        else:
+            old = local if screen_anchor == 'real_gain' else posterior
         if diagnostic is not None:
             posterior = diagnostic[1](candidate, signal)
-        old = native_parts(base, signal, dataset)[0]
         logits = reader(torch.cat((result, old, local, posterior))).reshape(4, len(signal))
         dose = ((result-old).norm(dim=-1)/old.norm(dim=-1).clamp_min(1e-8)).tanh()
         return logits[0], logits[1], np.from_dlpack(dose.cpu()), logits[2], logits[3]
