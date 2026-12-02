@@ -33,14 +33,19 @@ class SessionRisk:
         return relative
 
 
-def packet_excess(scores, clean_logits, old_scores):
+def excess_terms(scores, clean_logits, old_scores):
     risk = stage.base.risk
     teacher = clean_logits[None]
     perturbed = risk(teacher, scores[:2, 0]) - risk(teacher, old_scores[:2, 0])
     difficult = .5 * perturbed.mean(0) + .5 * perturbed.amax(0)
     target_clean = risk(clean_logits, scores[2, 0]) - risk(clean_logits, old_scores[2, 0])
     preserve = risk(old_scores[2, 0], scores[2, 0])
-    return difficult + CLEAN_WEIGHT * (target_clean + .5 * preserve)
+    return difficult, CLEAN_WEIGHT * (target_clean + .5 * preserve)
+
+
+def packet_excess(scores, clean_logits, old_scores):
+    difficult, keep = excess_terms(scores, clean_logits, old_scores)
+    return difficult + keep
 
 
 def training_readout(teacher, clean, probe, proof, *, smoke):
