@@ -29,7 +29,8 @@ class ObservedResidualRecovery(RelativeMapRecovery):
         super().__init__(source)
         self.measurement_gain = nn.ModuleList(measurement_type() for _ in self.priors)
 
-    def refine(self, context, action, *, real_gain=True, observation_term=True, profile=False, step_rule=None):
+    def refine(self, context, action, *, real_gain=True, observation_term=True, profile=False,
+               step_rule=None, direction_rule=None):
         observed, coarse, _, scale, variance = context[:5]
         anchor = context.solution
         current = anchor
@@ -50,6 +51,12 @@ class ObservedResidualRecovery(RelativeMapRecovery):
                 rhs = normalized_evidence(gain, action, observed, modeled, residual, power, evidence_limit)
             else:
                 rhs = torch.zeros_like(proposal)
+            factors = None
+            if direction_rule is not None:
+                factors = direction_rule(action, residual, temporal + rhs, spectral, variance, power, anchor_rms)
+                temporal_weight, spectral_weight = factors.split(1, dim=1)
+                proposal = temporal_weight * temporal + spectral_weight * spectral
+                rhs = temporal_weight * rhs
             update = solve_edit(action, proposal + rhs, power)
             multiplier = (None if step_rule is None else
                           step_rule(gain, action, observed, residual, update, variance, power, anchor_rms))
@@ -61,7 +68,11 @@ class ObservedResidualRecovery(RelativeMapRecovery):
                 prior_ratio = proposal.abs().square().mean(-1, keepdim=True).sqrt() / anchor_rms
                 row = (power, variance, rms(residual) / rms(observed), proposed / anchor_rms,
                        transmitted / anchor_rms, keep, prior_ratio, context.strength)
-                diagnostics.append(torch.cat(row if multiplier is None else (*row, multiplier), dim=1))
+                if multiplier is not None:
+                    row += (multiplier,)
+                if factors is not None:
+                    row += (factors,)
+                diagnostics.append(torch.cat(row, dim=1))
             if multiplier is not None:
                 update = update * multiplier
             displaced = (current - anchor) + context.strength * update
