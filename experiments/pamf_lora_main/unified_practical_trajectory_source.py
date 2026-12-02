@@ -10,6 +10,7 @@ import numpy as np
 import torch
 
 from experiments.pamf_lora_main import unified_refinement_tail_source as parent
+from experiments.pamf_lora_main.unified_final_receiver_keep import PROTECTION_WEIGHT, ReceiverLowUrbanKeep
 from experiments.pamf_lora_main.unified_final_residual_fusion import FinalFusionContext, RMS_LIMIT
 from experiments.pamf_lora_main.unified_hard_pair_curriculum import failure_sampler
 from experiments.pamf_lora_main.unified_practical_stage_tuning import repair_and_group_keep
@@ -96,8 +97,8 @@ def prepare_contexts(model, frames, teacher, batch):
 
 
 @torch.no_grad()
-def heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, batch):
-    counts = {name: dict(repaired=0, harmed=0) for name in ARMS}
+def heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, batch, arms):
+    counts = {name: dict(repaired=0, harmed=0) for name in arms}
     total = 0
     for rows in held.split(batch):
         context = base.select_context(contexts[:2], (rows, rows))
@@ -105,7 +106,7 @@ def heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, b
         trusted = confidence[rows].repeat(2) >= base.TRUST
         old = anchor_scores[:,rows].argmax(-1).flatten() == labels_now
         total += int(trusted.sum())
-        for name, output in zip(ARMS, model.head.readouts(context), strict=True):
+        for name, output in zip(arms, model.head.readouts(context), strict=True):
             hit = teacher(output).argmax(1) == labels_now
             counts[name]['repaired'] += int((hit & ~old & trusted).sum())
             counts[name]['harmed'] += int((~hit & old & trusted).sum())
@@ -115,7 +116,7 @@ def heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, b
     return dict(trusted_views=total, paired=counts)
 
 
-def fit(rt, side, frames, guide, model, teacher):
+def fit(rt, side, frames, guide, model, teacher, *, receivers=None, arms=ARMS):
     strong_scores, labels, confidence, _, low = guide
     source_smoke(side, model, frames[0], strong_scores[0], teacher)
     order = torch.tensor(np.random.default_rng(SEED).permutation(len(labels)).tolist(), device=labels.device)
@@ -133,6 +134,9 @@ def fit(rt, side, frames, guide, model, teacher):
     failures = ((strong_scores.argmax(-1) != labels) | (anchor_scores.argmax(-1) != labels))
     failures = failures & (confidence[None] >= base.TRUST)
     sample = failure_sampler(np.asarray(failures[:,train].any(0).cpu().tolist(), dtype=bool))
+    guard = None if receivers is None else ReceiverLowUrbanKeep(
+        receivers, train, labels, confidence, low, strong_scores, anchor_scores, seed=SEED+2, trust=base.TRUST,
+    )
     torch.cuda.synchronize()
     setup = time.monotonic() - start
 
@@ -142,13 +146,25 @@ def fit(rt, side, frames, guide, model, teacher):
         size = len(rows)
         context = base.select_context(contexts, (idx, idx, clean))
         main, clean_out = zip(*(x.split((2*size, size)) for x in model.head.readouts(context)), strict=True)
-        logits = teacher(torch.cat(main)).unflatten(0, (len(ARMS), 2, size))
+        if guard is None:
+            logits = teacher(torch.cat(main))
+        else:
+            guard_rows = guard.draw()
+            extra = model.head.readouts(guard.context(contexts, guard_rows))
+            logits, guard_logits = teacher(torch.cat((*main, *extra))).split(
+                (len(arms)*2*size, len(arms)*len(guard_rows)),
+            )
+        logits = logits.unflatten(0, (len(arms), 2, size))
         protected = torch.where(use_anchor[:,idx].reshape(-1,1), context.reference[:-size], context.staged[:-size])
         target_wave = protected.unflatten(0, (2, size))
         terms = [repair_and_group_keep(result, safety[:,idx], labels[idx], confidence[idx], low[:,idx],
                  wave.unflatten(0, (2,size)), target_wave, quiet, context.reference[-size:])
                  for result, wave, quiet in zip(logits, main, clean_out, strict=True)]
-        return torch.stack([repair + .85*keep for repair,keep in terms]).mean()
+        loss = torch.stack([repair + .85*keep for repair,keep in terms]).mean()
+        if guard is not None:
+            penalty = [guard.loss(x, guard_rows) for x in guard_logits.unflatten(0, (len(arms), len(guard_rows)))]
+            loss = loss + PROTECTION_WEIGHT * torch.stack(penalty).mean()
+        return loss
 
     start = time.monotonic()
     route.joint.optimizer.train_steps(model.head, objective, labels.device, size=len(train), batch=base.FIT_BATCH[side],
@@ -156,9 +172,12 @@ def fit(rt, side, frames, guide, model, teacher):
     torch.cuda.synchronize()
     train_seconds = time.monotonic() - start
     model.eval().requires_grad_(False)
-    audit = heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, stage.BATCH[side])
-    return dict(fit_packets=len(labels), train_packets=len(train), held_packets=len(held),
-                context_seconds=setup, optimization_seconds=train_seconds, holdout=audit)
+    audit = heldout(model, contexts, held, labels, confidence, anchor_scores, teacher, stage.BATCH[side], arms)
+    proof = dict(fit_packets=len(labels), train_packets=len(train), held_packets=len(held),
+                 context_seconds=setup, optimization_seconds=train_seconds, holdout=audit)
+    if guard is not None:
+        proof['receiver_protection'] = dict(weight=PROTECTION_WEIGHT, pools=guard.counts)
+    return proof
 
 
 def immutable_proof(side, code):

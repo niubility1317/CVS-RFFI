@@ -46,23 +46,41 @@ class TrajectoryHead(FinalResidualHead):
         evidence = torch.cat((power, block_mean(directions.abs().square()).log1p(), relative.real, relative.imag), dim=1)
         return FinalFusionContext(output, strong, scale, basis, evidence.clamp(-8., 8.))
 
-    def endpoint_context(self, context):
-        power, move, real, imag = context.features.split(4, dim=1)
+    def history_context(self, context, *, features, directions):
+        evidence, basis = context.features, context.basis
         mask = self.endpoint_mask
-        features = torch.cat((power, move * mask, real * mask, imag * mask), dim=1)
-        return context._replace(basis=context.basis * mask, features=features)
+        if not features:
+            power, move, real, imag = evidence.split(4, dim=1)
+            evidence = torch.cat((power, move * mask, real * mask, imag * mask), dim=1)
+        if not directions:
+            basis = basis * mask
+        return context._replace(basis=basis, features=evidence)
+
+    def output(self, context):
+        return self.render(context)[1]
 
     def readouts(self, context):
-        return self.render(self.endpoint_context(context))[1], self.render(context)[1]
+        endpoint = self.history_context(context, features=False, directions=False)
+        return self.output(endpoint), self.output(context)
+
+
+class TrajectoryEvidenceHead(TrajectoryHead):
+    """Use motion as evidence for a positive gain along the finished waveform."""
+
+    def output(self, context):
+        endpoint = self.history_context(context, features=True, directions=False)
+        return self.render(endpoint)[0]
 
 
 class NativeTrajectoryFusion(nn.Module):
     """Both formats run the same frozen physical trajectory and final complex correction."""
 
+    head_type = TrajectoryHead
+
     def __init__(self, screened):
         super().__init__()
         self.screened = screened.eval().requires_grad_(False)
-        self.head = TrajectoryHead()
+        self.head = self.head_type()
 
     def trace(self, received):
         physical = self.screened.model.physical
@@ -91,7 +109,13 @@ class NativeTrajectoryFusion(nn.Module):
         strong = torch.where(posterior, trace.final, local)
         other = torch.where(posterior, local, trace.final)
         context, valid = self.context(received, strong, other, trace)
-        restored = self.head.render(context)[1]
+        restored = self.head.output(context)
         if not bool(valid & restored.isfinite().all()):
             raise FloatingPointError('Invalid native trajectory restoration')
         return pair(restored) if paired else restored
+
+
+class NativeTrajectoryEvidenceGain(NativeTrajectoryFusion):
+    """Use the same native branches with a phase-preserving evidence head."""
+
+    head_type = TrajectoryEvidenceHead
