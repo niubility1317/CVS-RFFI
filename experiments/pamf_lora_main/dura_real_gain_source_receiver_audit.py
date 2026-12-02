@@ -15,7 +15,7 @@ from experiments.cric_dura_comparison.io import read, write
 
 RUNS = {
     'lora': '20261202-phase1-lora-practical-flow-source-rx-audit-s2026121101-r01',
-    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r03',
+    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r04',
 }
 SEEDS = {'lora': 2026121101, 'wisig': 2026121109}
 VIEWS = ('clean', 'practical_low_urban', 'practical_low_suburban')
@@ -99,7 +99,7 @@ def bind(rt):
         # Bind only the frozen deployment package before resolving the candidate's source code.
         deployment = Path(rt['frozen_sources']['G'])/'experiments'
         package = import_module('experiments')
-        package.__path__.insert(0, str(deployment))
+        package.__path__ = [str(deployment), *package.__path__]
         for name in ('engine', 'runtime'):
             module = import_module(f'experiments.pamf_stage2_inference.{name}')
             if not Path(module.__file__).resolve().is_relative_to(deployment.resolve()):
