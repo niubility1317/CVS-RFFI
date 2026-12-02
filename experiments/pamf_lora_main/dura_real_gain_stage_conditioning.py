@@ -66,6 +66,9 @@ class StageConditionedRecovery(nn.Module):
     def observation_action(self, observed, coarse, local, action, sigma, trust):
         return action
 
+    def terminal_proposal(self, proposal, prior_input, prior_delta, context, adjoint, trust):
+        return proposal
+
     def recover(self, raw, *, trace=False):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
@@ -84,8 +87,11 @@ class StageConditionedRecovery(nn.Module):
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
             context, relaxation = self.condition(current, native_local, adjoint, noise[:, 0, 0],
                                                  index / (len(physical.priors) - 1), trust)
-            proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(context), innovation, noise), dim=1))
-            proposal = complex_iq(proposal) + (context - current)
+            prior_input = torch.cat((received, coarse, pair(context), innovation, noise), dim=1)
+            prior_delta = prior(prior_input)
+            proposal = complex_iq(coarse + SCALE * prior_delta) + (context - current)
+            if index == len(physical.priors) - 1:
+                proposal = self.terminal_proposal(proposal, prior_input, prior_delta, context, adjoint, trust)
             if proposals is not None:
                 proposals.append(proposal)
             solved = weighted_map(action, observed, proposal, variance, steps=2, initial=context)

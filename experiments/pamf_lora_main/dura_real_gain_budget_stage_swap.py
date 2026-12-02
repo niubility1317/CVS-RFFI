@@ -175,17 +175,21 @@ def carry_lora(source, destination):
             copyfileobj(src, dst)
 
 
-def dispatch(rt, runtime):
+def dispatch(rt, runtime, *, verify=None, reuse_lora=True):
     root = Path(rt['run_root'])
+    run_id, runner = rt['run_id'], rt['runner']
+    verify = frozen if verify is None else verify
     root.mkdir(exist_ok=False)
     for dataset in DATASETS:
         (root / dataset).mkdir()
-    pending, active, assigned, finished = ['wisig'], {}, {}, []
+    pending = ['wisig'] if reuse_lora else list(DATASETS)
+    active, assigned, finished = {}, {}, []
     state_path = root / 'state.json'
     failure = {}
     try:
-        carry_lora(Path(rt['project']) / 'runs' / LORA_ARCHIVE / 'lora', root / 'lora')
-        finished.append('lora')
+        if reuse_lora:
+            carry_lora(Path(rt['project']) / 'runs' / LORA_ARCHIVE / 'lora', root / 'lora')
+            finished.append('lora')
         while pending or active:
             for dataset, child in list(active.items()):
                 code = child.poll()
@@ -195,7 +199,7 @@ def dispatch(rt, runtime):
                 if code:
                     failure[dataset] = code
                 else:
-                    frozen(root / dataset, dataset)
+                    verify(root / dataset, dataset)
                     finished.append(dataset)
             if failure and not active:
                 raise RuntimeError(f'Pilot runtime failure {failure}; retained all partial evidence')
@@ -205,7 +209,7 @@ def dispatch(rt, runtime):
                 contexts = budget.training_contexts(inventory, contexts, rt.get('verified_evaluation_contexts', {}))
                 devices = budget.eligible_devices(inventory, contexts, {assigned[d] for d in active})
                 for dataset, gpu in zip(list(pending), devices):
-                    cmd = (sys.executable, '-u', '-m', MODULE, 'worker', str(runtime), dataset, str(gpu))
+                    cmd = (sys.executable, '-u', '-m', runner, 'worker', str(runtime), dataset, str(gpu))
                     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
                     with (root / f'{dataset}.log').open('x', encoding='utf-8') as log:
                         active[dataset] = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=log,
@@ -213,14 +217,14 @@ def dispatch(rt, runtime):
                     pending.remove(dataset)
                     assigned[dataset] = gpu
             if pending or active:
-                budget.record_state(state_path, dict(run_id=RUN, status='RUNNING' if active else 'WAIT_ELIGIBLE_GPU',
+                budget.record_state(state_path, dict(run_id=run_id, status='RUNNING' if active else 'WAIT_ELIGIBLE_GPU',
                     pending=pending, complete=finished, assigned=assigned, failures=failure,
                     workers={d: dict(pid=p.pid, gpu=assigned[d]) for d, p in active.items()}))
                 sleep(15)
-        budget.record_state(state_path, dict(run_id=RUN, status='PREDICTIONS_FROZEN', assigned=assigned,
+        budget.record_state(state_path, dict(run_id=run_id, status='PREDICTIONS_FROZEN', assigned=assigned,
                                              complete=finished, workers={}, target_truth_read=False))
     except Exception as error:
-        budget.record_state(state_path, dict(run_id=RUN, status='FAILED', error=str(error), failures=failure,
+        budget.record_state(state_path, dict(run_id=run_id, status='FAILED', error=str(error), failures=failure,
                                              complete=finished, assigned=assigned))
         raise
 
@@ -244,7 +248,7 @@ def frozen(root, dataset):
     return fixed, {name: {v: output[f'{v}__{name}'] for v in VIEWS} for name in BLOCKS}
 
 
-def archived(root, dataset, fixed, training_run):
+def archived(root, dataset, fixed, training_run, *, views=VIEWS):
     full_count = 30000 if dataset == 'lora' else 168000
     proof = budget.formal.validate_frozen(root, full_count, 'fusion')
     if proof.get('source_run') != training_run:
@@ -256,12 +260,12 @@ def archived(root, dataset, fixed, training_run):
         rows = fixed['blind_order_indices']
         receiver = fixed['receiver']
         return {v: budget.formal.load_vector(root / 'predictions' / f'{receiver}__{v}__fusion.npy', 2000, width)[rows]
-                for v in VIEWS}
+                for v in views}
     ids = np.load(root / 'physical_ids.npy', allow_pickle=False)
     rows = fixed['reference_indices']
     if ids.shape != (full_count,) or ids[rows].tolist() != fixed['physical_ids']:
         raise ValueError('Original WiSig physical order differs')
-    return {v: budget.formal.load_vector(root / f'{v}.prediction.npy', full_count, width)[rows] for v in VIEWS}
+    return {v: budget.formal.load_vector(root / f'{v}.prediction.npy', full_count, width)[rows] for v in views}
 
 
 def summarize(dataset, predictions, labels, *, receiver, seed):

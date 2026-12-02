@@ -61,8 +61,10 @@ def test_attribution_counts_incremental_errors_from_full_long_budget():
 
 
 def test_worker_entrypoint_does_not_preload_the_frozen_parent_dependency():
+    from experiments.pamf_lora_main import dura_real_gain_terminal_blend_run as blend
+
     subprocess.run((sys.executable, '-c',
-        "import importlib,sys; importlib.import_module('"+swap.MODULE+"'); "
+        "import importlib,sys; importlib.import_module('"+blend.MODULE+"'); "
         "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
 
 

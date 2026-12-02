@@ -6,6 +6,7 @@ from torch import nn
 
 from experiments.pamf_lora_main.dura_real_gain_stage_conditioning import ANCHOR_EDIT_LIMIT, StageConditionedRecovery
 from experiments.pamf_lora_main.dura_real_gain_stage_trust import FEATURES, TrustedStageRecovery
+from experiments.pamf_lora_main.dura_real_gain_terminal_blend import TerminalPriorBlend
 from experiments.pamf_lora_main.dura_real_gain_unified_paired_prior import endpoints
 from experiments.pamf_restoration.models import pair
 
@@ -61,6 +62,28 @@ def test_stage_conditioner_rejects_wrong_native_grid(received):
     model = StageConditionedRecovery(FrozenParent(), 'posterior')
     with pytest.raises(ValueError, match='native'):
         model(received)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_terminal_blend_preserves_exact_zero_edit_and_only_its_gate_learns(anchor, width):
+    torch.manual_seed(15)
+    short = TrustedStageRecovery(FrozenParent(), anchor)
+    with torch.no_grad():
+        short.conditioner[-1].bias[3] = 3.
+    prior_state = short.original.physical.priors[-1].state_dict()
+    matching = {f'original.physical.priors.2.{key}': value for key, value in prior_state.items()}
+    different = {key: value + .2 for key, value in matching.items()}
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    with torch.no_grad():
+        torch.testing.assert_close(TerminalPriorBlend(short, matching)(native), short(native), atol=0, rtol=0)
+    model = TerminalPriorBlend(short, different)
+    output = model(native)
+    assert output.shape == native.shape and output.dtype == native.dtype
+    assert output.isfinite().all() and not torch.equal(output, short(native))
+    output.abs().square().mean().backward()
+    assert model.blend[-1].bias.grad.abs().item() > 0
+    assert all(p.grad is None and not p.requires_grad for name, p in model.named_parameters() if not name.startswith('blend.'))
 
 
 def test_trust_calibration_reserves_rows_within_each_source_group(monkeypatch):

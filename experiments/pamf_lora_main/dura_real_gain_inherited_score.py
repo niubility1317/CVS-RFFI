@@ -100,7 +100,7 @@ def verified_receiver_rows(rows, expected):
     return dict(receiver=expected, count=len(rows), dates=dict(Counter(row['day'] for row in rows)))
 
 
-def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finish,verify_receiver=False):
+def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finish,verify_receiver=False,views=VIEWS):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     runs=Path(args.project)/'runs'
     ref=runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
@@ -114,7 +114,7 @@ def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finis
     if len(indices)!=panel['count'] or len(np.unique(indices))!=panel['count'] or all_ids[indices].tolist()!=panel['physical_ids']:
         raise ValueError('Invalid preselected WiSig rows')
     predictions={'candidate':candidate,'direct':{},'dura':{},'real_gain':{}}
-    for v in VIEWS:
+    for v in views:
         x=np.load(base/(v+'.prediction.npy'),allow_pickle=False)
         if x.shape!=(2,168000) or x.dtype!=np.int16:raise ValueError('Invalid DURA control')
         predictions['direct'][v]=x[0,indices];predictions['dura'][v]=x[1,indices]
