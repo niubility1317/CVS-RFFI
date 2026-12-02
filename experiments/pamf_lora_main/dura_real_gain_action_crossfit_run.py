@@ -17,7 +17,7 @@ from experiments.pamf_lora_main.dura_real_gain_action_crossfit import (
 
 
 base, source = details.base, details.source
-RUNS = {'lora': '20261202-phase1-lora-r17-action-crossfit-s2026121071-r01',
+RUNS = {'lora': '20261202-phase1-lora-r17-action-crossfit-s2026121071-r02',
         'wisig': '20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01'}
 FIT_SEEDS = {'lora': 2026121071, 'wisig': 2026121079}
 GPUS = {'lora': (3,0,5,7,6), 'wisig': 1}
@@ -54,16 +54,18 @@ def prepare(model, waves, batch, dataset):
         j = min(i+batch,n)
         c, a, b = (w[i:j].to(base.DEVICE) for w in (clean,left,right))
         values, edits, targets = model.source_cues(torch.cat((a,b,c)),c.repeat(3,1))
+        if not all(bool(x.isfinite().all()) for x in (*values, edits, targets)):
+            raise FloatingPointError('Nonfinite batch of legal source detail or action cues')
         if bank is None:
-            bank = tuple(x.new_empty((3,n,*x.shape[1:])) for x in values)
+            bank = tuple(torch.empty((3,n,*x.shape[1:]),dtype=x.dtype,device='cpu') for x in values)
         for cached, value in zip(bank,values,strict=True):
-            cached[:,i:j] = value.unflatten(0,(3,j-i))
+            cached[:,i:j].copy_(value.unflatten(0,(3,j-i)))
         edit_a,edit_b,_ = edits.chunk(3)
         target_a,target_b,_ = targets.chunk(3)
         stats += torch.stack(paired_fit_stats(edit_a,edit_b,target_a,target_b))
         if not i or j % 960 == 0 or j == n:
             print('ACTION_CROSSFIT_SOURCE_STATS',dataset,j,n,flush=True)
-    return bank,clean.to(base.DEVICE),stats
+    return bank,clean,stats
 
 
 def train_detail(model, bank, clean, batch, seed, epochs, dataset):
@@ -76,8 +78,11 @@ def train_detail(model, bank, clean, batch, seed, epochs, dataset):
         schedule = torch.randperm(len(clean),generator=generator,device=base.DEVICE).split(batch)
         total = torch.zeros((),device=base.DEVICE)
         for rows in schedule:
-            output,anchor = details.restore_batch(model,bank,rows)
-            loss = details.source_loss(output,clean.index_select(0,rows),anchor)
+            on_host = rows.cpu()
+            batch_cues = tuple(x.index_select(1,on_host).flatten(0,1).to(base.DEVICE) for x in bank)
+            anchor = batch_cues[1].unflatten(0,(3,len(rows)))
+            output = model.correct(*batch_cues).unflatten(0,(3,len(rows)))
+            loss = details.source_loss(output,clean.index_select(0,on_host).to(base.DEVICE),anchor)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(parameters,1.,error_if_nonfinite=True)
@@ -108,8 +113,8 @@ def fit(rt, *, smoke):
     if smoke:
         details.check_anchor(original,model,waves[1].to(base.DEVICE),d)
     bank,clean,stats = prepare(model,waves,batch,d)
-    if not all(bool(x.isfinite().all()) for x in (*bank,stats)):
-        raise FloatingPointError('Nonfinite legal source detail or action statistics')
+    if not bool(stats.isfinite().all()):
+        raise FloatingPointError('Nonfinite legal source action statistics')
     model.action_shrinkage.copy_((stats[0]/stats[1].clamp_min(1e-12)).clamp(0.,1.))
     torch.cuda.synchronize()
     began = monotonic()
@@ -126,6 +131,7 @@ def fit(rt, *, smoke):
     proof.update(parameters=sum(p.numel() for p in model.parameters())+1,
                  trained_parameters=sum(p.numel() for p in model.detail.parameters())+1,
                  optimizer_updates=updates,source_detail_loss_per_epoch=losses,
+                 source_feature_storage='host',
                  action_shrinkage=float(model.action_shrinkage),preparation_seconds=began-start,
                  fit_seconds=monotonic()-began,peak_cuda_bytes=torch.cuda.max_memory_allocated())
     with (root/'model.pt').open('xb') as stream:
