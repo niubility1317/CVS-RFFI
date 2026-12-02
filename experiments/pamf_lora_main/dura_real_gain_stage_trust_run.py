@@ -37,12 +37,13 @@ def expected(dataset):
 
 def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
         smoke_check=stage.check_initial, prior_learning_rate=None, training_endpoints=None,
-        training_readout=None, extra_groups=None, batch_sizes=None, source_replacement=None):
+        training_readout=None, extra_groups=None, batch_sizes=None, source_replacement=None, extra_loss_factory=None):
     dataset = rt['dataset']
     candidate = None
+    extra_loss = None
 
     def prepare(rt, original, source, ids, model, teacher, *, batch, smoke, proof):
-        nonlocal candidate
+        nonlocal candidate, extra_loss
         replacement = None if source_replacement is None else partial(source_replacement, original, source, ids)
         clean, left, right, logits, probe, schedule = stage.fingerprint.prepare_cache(
             rt, original, source, ids, model, teacher, batch=batch, smoke=smoke, proof=proof,
@@ -53,6 +54,8 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
                                           per_group=1 if smoke else proof['source_per_session'], smoke=smoke)
         proof.update(diagnostics, source_guard_seconds=monotonic() - started)
         print('SOURCE_OBSERVATION_CALIBRATION', dataset, diagnostics, flush=True)
+        if extra_loss_factory is not None:
+            extra_loss = extra_loss_factory(rt, ids, proof, smoke=smoke)
         return clean, left, right, logits, probe, schedule
 
     def setup(original):
@@ -72,12 +75,17 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
     def trainable_endpoint(model, waves):
         return (model.recover(waves)[0],)
 
+    def supplemented_endpoints(model, reader, *waves):
+        restored, scores, cost = training_endpoints(model, reader, *waves)
+        return restored, scores, cost + extra_loss(model)
+
     stage.paired.fit(rt, smoke=smoke, fit_contract=fit_contract, training_setup=setup, branch_pair=trainable_endpoint,
                      objective=partial(stage.objective, index=0),
                      check_initial=partial(smoke_check, dataset=dataset),
                      prepare_source=prepare, batch_sizes=batch_sizes or stage.registered.coverage.BATCH,
                      reference_branches=reference,
-                     training_endpoints=training_endpoints, training_readout=training_readout)
+                     training_endpoints=training_endpoints if extra_loss_factory is None else supplemented_endpoints,
+                     training_readout=training_readout)
 
 
 def main():

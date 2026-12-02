@@ -39,7 +39,7 @@ def merge_pairs(original, fresh, groups, per_session):
 
 
 @torch.no_grad()
-def reuse_expanded_pairs(rt, archive, source, ids, proof, *, smoke, extension_runs):
+def checked_pair_extension(rt, ids, extension_runs):
     dataset = rt['dataset']
     parent = Path(rt['project']) / 'runs' / extension_runs[dataset]
     metadata = read(parent / 'expanded-source.json')
@@ -49,7 +49,7 @@ def reuse_expanded_pairs(rt, archive, source, ids, proof, *, smoke, extension_ru
                     source_U_total=2 * total, source_sessions=groups, added_per_session=per,
                     original_cache=registered.RUNS[dataset], source_labels_read=False,
                     source_v_read=False, target_read=False, recognizer_read=False)
-    if any(metadata.get(k) != v for k, v in required.items()) or proof['source_U'] != 2 * total:
+    if any(metadata.get(k) != v for k, v in required.items()):
         raise ValueError('Expected the exact previously verified source-only IQ extension')
     origin = dict(source_U=total, source_per_session=per, source_sessions=groups)
     _, original, old_rows, split = cache_io.checked_pair_cache(rt, ids, origin, memory_map=True)
@@ -61,6 +61,17 @@ def reuse_expanded_pairs(rt, archive, source, ids, proof, *, smoke, extension_ru
     fresh = tuple(new[key] for key in ('clean', 'left', 'right'))
     if any(x.shape != y.shape or x.dtype != y.dtype for x, y in zip(fresh, original, strict=True)):
         raise ValueError('Expected matching native source IQ tensors')
+    return original, fresh
+
+
+@torch.no_grad()
+def reuse_expanded_pairs(rt, archive, source, ids, proof, *, smoke, extension_runs):
+    dataset = rt['dataset']
+    groups, per = registered.SESSION_COUNTS[dataset], registered.PER_SESSION[dataset]
+    total = groups * per
+    if proof['source_U'] != 2 * total:
+        raise ValueError('The source contract must register both IQ banks')
+    original, fresh = checked_pair_extension(rt, ids, extension_runs)
     if smoke:
         return tuple(x[::per][:3] for x in fresh)
     write(Path(rt['run_root']) / 'expanded-source-reuse.json',
