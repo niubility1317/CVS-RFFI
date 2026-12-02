@@ -78,6 +78,9 @@ class StageConditionedRecovery(nn.Module):
     def additional_prior(self, observed, local, action, sigma, trust):
         return None
 
+    def prior_proposal(self, prior, features, stage):
+        return prior(features)
+
     def solve_stage(self, action, observed, prior, variance, context, extra_prior, *, reuse):
         return weighted_map(action, observed, prior, variance, steps=2, initial=context, extra_prior=extra_prior)
 
@@ -113,7 +116,8 @@ class StageConditionedRecovery(nn.Module):
             innovation = pair(adjoint)
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
             context, relaxation = self.condition(current, native_local, adjoint, noise[:, 0, 0], fraction, trust)
-            proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(context), innovation, noise), dim=1))
+            features = torch.cat((received, coarse, pair(context), innovation, noise), dim=1)
+            proposal = coarse + SCALE * self.prior_proposal(prior, features, index)
             proposal = complex_iq(proposal) + (context - current)
             effective = sigma
             if enable_adaptive_likelihood:
