@@ -89,7 +89,7 @@ def verify_real_observation(model, original, raw, dataset):
 
 
 def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss,
-        practical_probe=None, train_detail=True, prior_parameter_groups=None):
+        practical_probe=None, train_detail=True, prior_parameter_groups=None, objective_factory=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     proof = contract(dataset)
@@ -100,6 +100,8 @@ def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, obje
     per = proof['source_per_session']
     if smoke:
         waves = tuple(x[::per][:3] for x in waves)
+    if objective_factory is not None:
+        objective = objective_factory(rt, waves, smoke=smoke)
     batch = min(proof['fit_batch'], len(waves[0]))
     model = architecture(original, proof['source_anchor']).to(base.DEVICE).eval()
     bank, clean = prepare(model, waves, batch, dataset)
