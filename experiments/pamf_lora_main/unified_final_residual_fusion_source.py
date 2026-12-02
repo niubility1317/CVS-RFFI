@@ -291,9 +291,9 @@ def dispatch(runtime):
     dispatch_run(runtime,spec,RUN,MODULE,STATUS,frozen,READOUTS)
 
 
-def dispatch_run(runtime,load_spec,run,module,status,frozen_matrix,readouts):
+def dispatch_run(runtime,load_spec,run,module,status,frozen_matrix,readouts,*,gpus=GPUS):
     rt,_,root=load_spec(runtime)
-    route.joint.window_screen.run_workers(runtime,run=run,module=module,gpus=GPUS)
+    route.joint.window_screen.run_workers(runtime,run=run,module=module,gpus=gpus)
     atomic=route.joint.training.write_atomic
     try:
         for side in GPUS:

@@ -104,15 +104,22 @@ def smoke(fixed, model, side, sample, clean, teacher, logits):
     print('PRACTICAL_TWO_STAGE_NATIVE_SMOKE', side, 'PASS', flush=True)
 
 
-def fit(rt, side, source, ids, spawn, fixed, model, teacher):
+def fit(rt, side, source, ids, spawn, fixed, model, teacher, *, cached_observations=None):
     device = next(model.parameters()).device
     start = time.monotonic()
     fit_ids, _ = stage.cache.previous.fit_and_used(np.asarray(ids))
     clean, first, clean_logits, raw_logits = stage.cache.load_fit(rt, side, fit_ids, device)
     batch = stage.FIT_BATCH[side]
     smoke(fixed, model, side, first[:batch], clean, teacher, (clean_logits, raw_logits))
-    packets = route.joint.source_io.packet_arrays(source, fit_ids, side)
-    second = stage.pre.partner_observations(packets, fit_ids, side, spawn, practical_partner=stage.risk.PARTNER)
+    if cached_observations is None:
+        packets = route.joint.source_io.packet_arrays(source, fit_ids, side)
+        second = stage.pre.partner_observations(packets, fit_ids, side, spawn, practical_partner=stage.risk.PARTNER)
+    else:
+        cached_first, cached_second = cached_observations
+        if (cached_first.dtype != first.dtype or not torch.equal(cached_first.to(device), first)
+                or cached_second.dtype != first.dtype or cached_second.shape != first.shape):
+            raise ValueError('Cached source observations differ from the native two-stage fit')
+        second = cached_second.to(device)
     rendered = time.monotonic()
     count = len(first)
     clean_control = clean[::5]
