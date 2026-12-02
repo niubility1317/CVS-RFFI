@@ -136,14 +136,17 @@ def predict_wisig(rt, decide, batch, shard, workers):
 
 
 @torch.no_grad()
-def predict(rt, shard):
+def predict(rt, shard, *, gpu=None, fit_loader=fit_state, benchmark=False):
     dataset = rt['dataset']
     gpus = GPUS[dataset]
-    if not 0 <= shard < len(gpus) or os.environ.get('CUDA_VISIBLE_DEVICES') != str(gpus[shard]):
+    if not 0 <= shard < len(gpus):
+        raise ValueError('Unexpected formal prediction shard')
+    assigned_gpu = gpus[shard] if gpu is None else gpu
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != str(assigned_gpu):
         raise ValueError('Expected the fixed N607 worker assignment')
     numerical_policy()
     original, source, ids, inherited, teacher = base.bind_source(rt)
-    proof, weights = fit_state(rt)
+    proof, weights = fit_loader(rt)
     model = TrustedStageRecovery(inherited, proof['source_anchor']).to(base.DEVICE).eval()
     model.load_state_dict(weights, strict=True)
     model.requires_grad_(False)
@@ -164,6 +167,20 @@ def predict(rt, shard):
     sample = original.joint.source_io.packet_arrays(source, ids[:2], dataset)
     batch = source_smoke(decisions, sample, dataset)
     print('R17_FORMAL_REAL_SOURCE_NO_QUERY_SMOKE_PASS', dataset, shard, batch, flush=True)
+    if benchmark and shard == 0:
+        for _ in range(8):
+            decisions(sample[:1])
+        milliseconds = []
+        for _ in range(20):
+            torch.cuda.synchronize()
+            started = monotonic()
+            decisions(sample[:1])
+            torch.cuda.synchronize()
+            milliseconds.append(1000 * (monotonic() - started))
+        write(Path(rt['run_root']) / 'source-b1.json',
+              dict(batch=1, warmups=8, trials=20, gpu=assigned_gpu, model=torch.cuda.get_device_name(),
+                   median_ms=float(np.median(milliseconds)), p95_ms=float(np.quantile(milliseconds, .95)),
+                   scope='registered legal source IQ through recovery and default-head decision'))
     details = (predict_lora(rt, decisions, batch, shard, len(gpus)) if dataset == 'lora'
                else predict_wisig(rt, decisions, batch, shard, len(gpus)))
     write(Path(rt['run_root']) / f'shard-{shard}-frozen.json',
@@ -171,7 +188,7 @@ def predict(rt, shard):
                batch=batch, peak_cuda_bytes=torch.cuda.max_memory_allocated(), **details))
 
 
-def freeze(rt):
+def freeze(rt, *, source_run=None):
     dataset, root = rt['dataset'], Path(rt['run_root'])
     workers = len(GPUS[dataset])
     shards = [read(root / f'shard-{i}-frozen.json') for i in range(workers)]
@@ -180,7 +197,7 @@ def freeze(rt):
                 'PREDICTIONS_FROZEN', i, list(VIEWS), False):
             raise ValueError('A formal shard is incomplete or did not stay truth-blind')
     common = dict(status='PREDICTIONS_FROZEN', views=list(VIEWS), target_truth_read=False,
-                  target_fitting=False, source_run=screened.RUNS[dataset], shards=shards)
+                  target_fitting=False, source_run=source_run or screened.RUNS[dataset], shards=shards)
     if dataset == 'lora':
         for i, part in enumerate(shards):
             if part['receivers'] != list(lora_receivers(i, workers)):
@@ -237,12 +254,12 @@ def dispatch(rt, runtime):
         raise
 
 
-def qualified_scoring(lora, wisig):
+def qualified_scoring(lora, wisig, *, source_runs=screened.RUNS):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('Independent CPU-only truth-side scoring required')
     for dataset, root, count in (('lora', lora, LORA_COUNT * len(TARGET)), ('wisig', wisig, WISIG_COUNT)):
         meta = validate_frozen(root, count, 'fusion')
-        if meta['source_run'] != screened.RUNS[dataset]:
+        if meta['source_run'] != source_runs[dataset]:
             raise ValueError('Expected both qualified full R17 matrices before truth')
 
 

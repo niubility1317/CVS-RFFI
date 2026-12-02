@@ -12,6 +12,7 @@ from experiments.pamf_lora_main.data import CLASSES, TARGET, label_ids, packet_i
 VIEWS = ('clean', 'practical_high', 'practical_mid', 'practical_low_suburban',
          'practical_high_urban', 'practical_mid_urban', 'practical_low_urban')
 MODES = ('direct', 'dura', 'real_gain', 'candidate')
+PREVIOUS = 'previous_1200'
 DRAWS, BOOTSTRAP_SEED = 2000, 2026114681
 
 
@@ -49,7 +50,9 @@ def bootstrap_interval(values, receiver, rng):
 
 def summarize(predictions, labels, groups, exposure):
     n = len(labels)
-    if set(predictions) != set(MODES) or any(p.shape != (len(VIEWS), n) for p in predictions.values()):
+    modes = (*MODES, PREVIOUS) if PREVIOUS in predictions else MODES
+    controls = tuple(name for name in modes if name != 'candidate')
+    if set(predictions) != set(modes) or any(p.shape != (len(VIEWS), n) for p in predictions.values()):
         raise ValueError('Complete matched mode/view matrix required')
     hits = {name: values == labels[None, :] for name, values in predictions.items()}
     readouts = {}
@@ -60,7 +63,7 @@ def summarize(predictions, labels, groups, exposure):
                               six_correct=int(counts[1:].sum()), six_accuracy=float(counts[1:].sum()/(6*n)))
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     pairs = {}
-    for ref in MODES[:-1]:
+    for ref in controls:
         delta = hits['candidate'].astype(np.int8) - hits[ref].astype(np.int8)
         pairs[ref] = {}
         for index, view in enumerate((*VIEWS, 'six_scene')):
@@ -81,7 +84,7 @@ def summarize(predictions, labels, groups, exposure):
                 counts = ok[:, mask].sum(1)
                 item['modes'][name] = dict(counts=dict(zip(VIEWS, counts.tolist(), strict=True)),
                                            six_correct=int(counts[1:].sum()))
-            for ref in MODES[:-1]:
+            for ref in controls:
                 d = hits['candidate'][:, mask].astype(np.int8) - hits[ref][:, mask].astype(np.int8)
                 item['candidate_vs'][ref] = {view: {'repaired': int((row > 0).sum()),
                     'harmed': int((row < 0).sum()), 'net': int(row.sum())}
@@ -98,8 +101,15 @@ def summarize(predictions, labels, groups, exposure):
                 group_review='Review all receiver, transmitter, day and scene differences before final acceptance.')
 
 
+def previous_fit(root, count, source):
+    proof = validate_frozen(root, count, 'fusion')
+    if not source or proof.get('source_run') != source:
+        raise ValueError('Expected the registered 1,200-step R17 formal predictions')
+    return proof
+
+
 def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-formal-s2026114665-r01',
-                *, exclude_panels=(), expected_excluded=None):
+                *, exclude_panels=(), expected_excluded=None, previous_run=None, previous_source=None):
     runs = Path(project) / 'runs'
     candidate = runs/candidate_run
     base = runs/'20261128-phase1-wisig-dura-formal-control-s2026114425-r01'
@@ -114,6 +124,12 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
     if ids.shape != (n,) or len(np.unique(ids)) != n or any(not np.array_equal(ids, np.load(p/'physical_ids.npy', allow_pickle=False)) for p in (base, real)):
         raise ValueError('Formal control and candidate physical IDs must match exactly')
     predictions = {name: [] for name in MODES}
+    previous = runs / previous_run if previous_run is not None else None
+    if previous is not None:
+        previous_fit(previous, n, previous_source)
+        if not np.array_equal(ids, np.load(previous / 'physical_ids.npy', allow_pickle=False)):
+            raise ValueError('The 1,200-step WiSig population must match exactly')
+        predictions[PREVIOUS] = []
     for view in VIEWS:
         a = np.load(base/f'{view}.prediction.npy', allow_pickle=False)
         if a.shape != (2, n) or a.dtype != np.int16 or ((a < 0) | (a >= 6)).any():
@@ -122,6 +138,8 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
         predictions['dura'].append(a[1])
         predictions['real_gain'].append(load_vector(real/f'{view}.prediction.npy', n, 6))
         predictions['candidate'].append(load_vector(candidate/f'{view}.prediction.npy', n, 6))
+        if previous is not None:
+            predictions[PREVIOUS].append(load_vector(previous / f'{view}.prediction.npy', n, 6))
     predictions = {key: np.stack(value) for key, value in predictions.items()}
     if exclude_panels:
         panel_ids = set()
@@ -149,7 +167,8 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
     write(Path(output), result)
 
 
-def score_lora(prediction_root, control_root, historical_root, dataset, output, *, exclude_panel=None):
+def score_lora(prediction_root, control_root, historical_root, dataset, output, *, exclude_panel=None,
+               previous=None, previous_source=None):
     candidate, base, hist = map(Path, (prediction_root, control_root, historical_root))
     cmeta, bmeta = validate_frozen(candidate, None), validate_frozen(base, None, 'adapted_r69')
     if cmeta.get('mode') not in ('phase_gain', 'fusion'):
@@ -170,6 +189,12 @@ def score_lora(prediction_root, control_root, historical_root, dataset, output, 
     if set(archives) != set(TARGET):
         raise ValueError('All historical LoRa receivers must be present')
     predictions = {name: [[] for _ in VIEWS] for name in MODES}
+    if previous is not None:
+        previous = Path(previous)
+        pmeta = previous_fit(previous, len(TARGET) * 2000, previous_source)
+        if pmeta['receivers'] != cmeta['receivers'] or pmeta['per_receiver'] != cmeta['per_receiver']:
+            raise ValueError('The 1,200-step LoRa population must match exactly')
+        predictions[PREVIOUS] = [[] for _ in VIEWS]
     for rx in TARGET:
         part, modes = archives[rx]
         with np.load(part/(rx+'.npz'), allow_pickle=False) as archive:
@@ -181,6 +206,9 @@ def score_lora(prediction_root, control_root, historical_root, dataset, output, 
                 predictions['real_gain'][i].append(matrix[0, modes.index('frequency_inphase_native')].copy())
                 predictions['dura'][i].append(load_vector(base/'predictions'/f'{rx}__{view}__adapted_r69.npy', 2000, 10))
                 predictions['candidate'][i].append(load_vector(candidate/'predictions'/f"{rx}__{view}__{cmeta['mode']}.npy", 2000, 10))
+                if previous is not None:
+                    path = previous / 'predictions' / f'{rx}__{view}__fusion.npy'
+                    predictions[PREVIOUS][i].append(load_vector(path, 2000, 10))
     predictions = {mode: np.stack([np.concatenate(view) for view in views]) for mode, views in predictions.items()}
     if exclude_panel is not None:
         panel = read(Path(exclude_panel))
