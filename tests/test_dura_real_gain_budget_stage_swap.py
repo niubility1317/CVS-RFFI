@@ -63,3 +63,20 @@ def test_worker_entrypoint_does_not_preload_the_frozen_parent_dependency():
     subprocess.run((sys.executable, '-c',
         "import importlib,sys; importlib.import_module('"+swap.MODULE+"'); "
         "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
+
+
+
+def test_n210_prediction_uses_the_formal_lora_iq_reader(monkeypatch):
+    from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
+    from experiments.pamf_lora_main import w24_joint_pamf
+
+    expected = object()
+
+    def checked_reader(runtime, panel, loader, *, batch_size):
+        assert loader is w24_joint_pamf
+        assert callable(loader.target_contract) and callable(loader.native)
+        assert (panel['receiver'], batch_size) == ('n210_1', 32)
+        return expected
+
+    monkeypatch.setattr(screen, 'lora_observations', checked_reader)
+    assert swap.target_batches({}, swap.panel({}, 'lora'), 32) is expected

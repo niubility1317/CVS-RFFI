@@ -19,7 +19,7 @@ from experiments.pamf_lora_main.publish import release, release_commit
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r02'
+RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r03'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_budget_stage_swap'
 LONG_COMMIT = 'e0cf68379ada12c700a505a9e5c478b788461439'
 DATASETS = ('lora', 'wisig')
@@ -94,6 +94,17 @@ def validate_predictions(output, dataset):
         raise ValueError('Invalid or incomplete frozen stage decision vector')
 
 
+def target_batches(rt, fixed, batch):
+    from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as observations
+
+    if fixed['dataset'] == 'lora':
+        from experiments.pamf_lora_main import w24_joint_pamf
+
+        return observations.lora_observations(rt, fixed, w24_joint_pamf, batch_size=batch)
+    return ((view, (iq[i:i + batch] for i in range(0, len(iq), batch)))
+            for view, iq in observations.wisig_observations(rt, fixed))
+
+
 @torch.no_grad()
 def predict(rt, dataset, gpu):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(gpu):
@@ -102,8 +113,6 @@ def predict(rt, dataset, gpu):
     root = Path(rt['run_root']) / dataset
     side = dict(rt, dataset=dataset)
     original, source, allowed, teacher, model, alternatives = bind(side)
-
-    from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as observations
 
     def classify(raw, names=tuple(BLOCKS)):
         wave = original.joint.as_complex(np.array(raw, copy=True))
@@ -141,13 +150,8 @@ def predict(rt, dataset, gpu):
 
     fixed = panel(rt, dataset)
     write(root / 'panel.json', fixed)
-    if dataset == 'lora':
-        received = observations.lora_observations(side, fixed, original.joint, batch_size=batch)
-    else:
-        received = ((view, (iq[i:i + batch] for i in range(0, len(iq), batch)))
-                    for view, iq in observations.wisig_observations(side, fixed))
     output = {}
-    for view, batches in received:
+    for view, batches in target_batches(side, fixed, batch):
         columns = zip(*(classify(raw) for raw in batches), strict=True)
         for name, chunks in zip(BLOCKS, columns, strict=True):
             output[f'{view}__{name}'] = np.concatenate(chunks)
