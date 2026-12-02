@@ -383,7 +383,7 @@ def dispatch(runtime):
     run_stages(runtime,rt,__spec__.name,select_panel)
 
 
-def run_stages(runtime,rt,runner,select,*,gpu_index=None):
+def run_stages(runtime,rt,runner,select,*,gpu_index=None,minimum_free_mib=8192):
     dataset = rt['dataset']
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
@@ -391,7 +391,7 @@ def run_stages(runtime,rt,runner,select,*,gpu_index=None):
         free = {int(index):int(mib) for index,mib in (line.split(',') for line in subprocess.check_output(
             ['nvidia-smi','--query-gpu=index,memory.free','--format=csv,noheader,nounits'], text=True).splitlines())}
         gpu = GPU[dataset] if gpu_index is None else gpu_index
-        if free[gpu] < 8192:
+        if free[gpu] < minimum_free_mib:
             raise RuntimeError('Insufficient GPU memory for paired training')
         write(root/'panel.json', select(rt))
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')

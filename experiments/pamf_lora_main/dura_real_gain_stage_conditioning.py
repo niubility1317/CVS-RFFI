@@ -66,6 +66,9 @@ class StageConditionedRecovery(nn.Module):
     def observation_action(self, observed, coarse, local, action, sigma, trust):
         return action
 
+    def condition_coarse(self, observed, coarse, local, action, trust, *, trace):
+        return coarse, None
+
     def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust):
         return sigma
 
@@ -78,6 +81,7 @@ class StageConditionedRecovery(nn.Module):
         native_local = local / scale
         trust = self.observation_trust(observed, coarse, native_local, action, sigma)
         action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
+        coarse, coarse_trace = self.condition_coarse(observed, coarse, native_local, action, trust, trace=trace)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
         proposals = [] if trace else None
@@ -107,7 +111,8 @@ class StageConditionedRecovery(nn.Module):
         output = local + scale * (current - native_local) if retain_local else scale * current
         restored = (output, local, output, relaxation)
         if proposals is not None:
-            return restored, (torch.stack(proposals), scale, observed, action, sigma, torch.stack(stage_variances))
+            return restored, (torch.stack(proposals), scale, observed, action, sigma,
+                              torch.stack(stage_variances), coarse_trace)
         return restored
 
     def forward(self, received, *, return_parts=False, routing=ROUTING):

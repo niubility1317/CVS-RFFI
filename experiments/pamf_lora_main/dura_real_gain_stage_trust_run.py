@@ -37,7 +37,7 @@ def expected(dataset):
 
 def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
         smoke_check=stage.check_initial, prior_learning_rate=None, training_endpoints=None,
-        training_readout=None, extra_groups=None):
+        training_readout=None, extra_groups=None, batch_sizes=None):
     dataset = rt['dataset']
     candidate = None
 
@@ -73,7 +73,8 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
     stage.paired.fit(rt, smoke=smoke, fit_contract=fit_contract, training_setup=setup, branch_pair=trainable_endpoint,
                      objective=partial(stage.objective, index=0),
                      check_initial=partial(smoke_check, dataset=dataset),
-                     prepare_source=prepare, batch_sizes=stage.registered.coverage.BATCH, reference_branches=reference,
+                     prepare_source=prepare, batch_sizes=batch_sizes or stage.registered.coverage.BATCH,
+                     reference_branches=reference,
                      training_endpoints=training_endpoints, training_readout=training_readout)
 
 

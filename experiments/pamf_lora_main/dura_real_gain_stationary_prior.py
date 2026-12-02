@@ -35,14 +35,18 @@ def proposal_loss(proposals, target, source_clean, batch):
     return PRIOR_LOSS_WEIGHT * (stage_risk * stage_risk.new_tensor(STAGE_WEIGHTS)).sum()
 
 
+def source_proposal_loss(proposals, source_clean, observed, action, sigma, batch):
+    target = source_prior_target(source_clean, observed, action, sigma)
+    # For the unaltered view directly preserve the real source-clean coordinates.
+    target = torch.cat((target[:2 * batch], source_clean[2 * batch:]))
+    return proposal_loss(proposals, target, source_clean, batch)
+
+
 def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
     wave = restored[0]
-    proposals, scale, observed, action, sigma, _ = trace
+    proposals, scale, observed, action, sigma, _, _ = trace
     source_clean = clean.repeat(3, 1) / scale
-    target = source_prior_target(source_clean, observed, action, sigma)
-    # For the unaltered view directly preserve the real source-clean coordinates.
-    target = torch.cat((target[:2 * batch], source_clean[2 * batch:]))
-    loss = proposal_loss(proposals, target, source_clean, batch)
+    loss = source_proposal_loss(proposals, source_clean, observed, action, sigma, batch)
     return wave.reshape(3, 1, batch, -1), teacher(wave).reshape(3, 1, batch, -1), loss
