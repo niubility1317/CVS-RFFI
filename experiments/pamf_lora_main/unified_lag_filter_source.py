@@ -18,7 +18,8 @@ from experiments.pamf_lora_main.unified_practical_dual_exchange import FusionInp
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01'
+RUN = '20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02'
+CACHE_RUN = '20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01'
 MODULE = 'experiments.pamf_lora_main.unified_lag_filter_source'
 STATUS = 'SOURCE_PRACTICAL_LAG_FILTER'
 PARENT_COMMIT = '99ec4f41a7921696c9de48cd5087848c978a209b'
@@ -54,7 +55,7 @@ def save_cache(path, frames, guidance, contract):
 
 def load_cache(path, contract, device):
     start = time.monotonic()
-    archive = torch.load(path, weights_only=True, map_location='cpu', mmap=True)
+    archive = torch.load(str(path), weights_only=True, map_location='cpu', mmap=True)
     if archive.get('contract') != contract:
         raise ValueError('Source-U fit cache does not match the frozen branch, fit IDs or teacher')
     count = len(contract['packet_ids'])
@@ -78,10 +79,23 @@ def load_cache(path, contract, device):
 
 def prepare(rt, side, source, ids, spawn, fixed, anchor, teacher, out):
     zero_head = PracticalDualExchange(fixed, anchor).cuda().eval()
-    frames, scores, labels, confidence, joint_wrong, low, _, preparing = parent.prepare_fit(
-        rt, side, source, ids, spawn, fixed, anchor, zero_head, teacher)
     fit_ids, _ = stage.cache.previous.fit_and_used(np.asarray(ids))
     contract = cache_contract(side, fit_ids, rt['frozen_sources'])
+    retained = Path(rt['project'])/'runs'/CACHE_RUN/side/'source-u-contexts.pt'
+    if retained.is_file():
+        started = time.monotonic()
+        clean, raw, clean_logits, raw_logits = stage.cache.load_fit(rt, side, fit_ids, 'cuda')
+        parent.native_smoke(side, fixed, anchor, zero_head, teacher, clean, raw, clean_logits, raw_logits)
+        frames, guidance, loaded = load_cache(retained, contract, 'cuda')
+        torch.testing.assert_close(frames[0].received[:1], raw[:1], rtol=0, atol=0)
+        elapsed = time.monotonic() - started
+        return frames, guidance, dict(simulate_seconds=0., reference_seconds=0., cache_write_seconds=0.,
+                                    cache_load_seconds=loaded, cache_setup_seconds=elapsed,
+                                    cache_bytes=retained.stat().st_size, cache_source=CACHE_RUN,
+                                    real_cache_replay=True)
+
+    frames, scores, labels, confidence, joint_wrong, low, _, preparing = parent.prepare_fit(
+        rt, side, source, ids, spawn, fixed, anchor, zero_head, teacher)
     guidance = (scores, labels, confidence, joint_wrong, low)
     witness = tuple(x[:1].detach().cpu() for frame in frames for x in frame)
     cache = out/'source-u-contexts.pt'
@@ -93,7 +107,8 @@ def prepare(rt, side, source, ids, spawn, fixed, anchor, teacher, out):
     for first, values in zip(witness, (x for frame in frames for x in frame), strict=True):
         torch.testing.assert_close(first, values[:1].cpu(), rtol=0, atol=0)
     return frames, guidance, dict(**preparing, cache_write_seconds=saved, cache_load_seconds=loaded,
-                                cache_bytes=cache.stat().st_size, real_cache_replay=True)
+                                cache_setup_seconds=sum(preparing.values()) + saved + loaded,
+                                cache_bytes=cache.stat().st_size, cache_source=RUN, real_cache_replay=True)
 
 
 def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
