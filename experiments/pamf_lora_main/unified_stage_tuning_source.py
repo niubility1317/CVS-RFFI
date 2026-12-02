@@ -76,13 +76,14 @@ def train(stages, loss_at, draw, *, side, arm, device):
     return int(conflicts)
 
 
-def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
+def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
+        objective=repair_and_keep, status=STATUS):
     start = time.monotonic()
     device = next(fixed.parameters()).device
     fit_ids, _ = cache.previous.fit_and_used(np.asarray(ids))
     clean, first, clean_logits, raw_logits = cache.load_fit(rt, side, fit_ids, device)
     batch = BATCH[side]
-    models = {arm:PracticalStageTunedRecovery(copy.deepcopy(fixed), anchor).eval() for arm in MODES[2:]}
+    models = {arm:PracticalStageTunedRecovery(copy.deepcopy(fixed), anchor).eval() for arm in arms}
     with torch.no_grad():
         raw = first[:batch]
         native = raw if side == 'lora' else pair(raw)
@@ -119,17 +120,17 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
                 raise FloatingPointError('Invalid tuned native recovery while fitting')
             a, b, kept = result.chunk(3)
             scores = teacher(torch.cat((a, b))).unflatten(0, (2, len(indices)))
-            return repair_and_keep(scores, fixed_logits[:, indices], labels[indices], confidence[indices],
-                                   low[:, indices], torch.stack((a, b)), fixed_iq[:, indices], kept, fixed_clean[panel])
+            return objective(scores, fixed_logits[:, indices], labels[indices], confidence[indices],
+                             low[:, indices], torch.stack((a, b)), fixed_iq[:, indices], kept, fixed_clean[panel])
 
         train_started = time.monotonic()
         conflicts[arm] = train(stages, loss, draw, side=side, arm=arm, device=device)
         durations[arm] = time.monotonic() - train_started
         states[arm] = stages.state_dict()
         model.eval().requires_grad_(False)
-    proof = dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'],
+    proof = dict(status=f'{status}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'],
                  source_role='U_s', fit_cases=list(VIEWS[1:]), fit_packets=len(fit_ids),
-                 steps=STEPS, seed=SEED, batch=FIT_BATCH[side], matched_arms=list(MODES[2:]),
+                 steps=STEPS, seed=SEED, batch=FIT_BATCH[side], matched_arms=list(arms),
                  low_urban_views=int(low.sum()), source_tx_reads=0, source_v_reads=0, target_reads=0,
                  reference=route.CONTROLS[side], parameters=sum(p.numel() for p in stages.parameters()),
                  conflicts=conflicts['projected'], preparation_seconds=rendered-start,
@@ -143,9 +144,12 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
 
 
 @torch.no_grad()
-def predict_v(rt, project, side, fixed, anchor, models, teacher):
-    earlier = project/'runs'/previous.RUN
-    original = previous.frozen(earlier, side, PREVIOUS_COMMIT)
+def predict_v(rt, project, side, fixed, anchor, models, teacher, *, modes=MODES, cached_modes=MODES[:2],
+              parent_run=previous.RUN, parent_commit=PREVIOUS_COMMIT, parent_frozen=previous.frozen):
+    if modes[:len(cached_modes)] != cached_modes or len(modes) != len(cached_modes) + len(models):
+        raise ValueError('Expected the registered new readouts and preceding cached controls')
+    earlier = project/'runs'/parent_run
+    original = parent_frozen(earlier, side, parent_commit)
     ids, rx, days, original_pred, original_error = original
     observations = matched.provenance.source_observations(project, side, original)
 
@@ -158,9 +162,8 @@ def predict_v(rt, project, side, fixed, anchor, models, teacher):
 
     def predict(native):
         raw = complex_iq(native) if native.ndim == 3 else native
-        ordinary, ok = models['ordinary'].selected(raw)
-        projected, valid = models['projected'].selected(raw)
-        return ordinary, projected, ok & valid
+        results, valid = zip(*(model.selected(raw) for model in models.values()), strict=True)
+        return (*results, torch.stack(valid).all())
 
     start_time = time.monotonic()
     graph = GraphCache(predict, validator=validate_native_iq)
@@ -173,36 +176,39 @@ def predict_v(rt, project, side, fixed, anchor, models, teacher):
         predicted, errors = [], []
         for start in range(0, len(values), BATCH[side]):
             native = values[start:start+BATCH[side]]
-            waves = graph(native)
-            if not bool(waves[-1]):
+            *waves, valid = graph(native)
+            if not bool(valid):
                 raise FloatingPointError('Failure in frozen stage-tuned native solver')
             if start == 0:
                 raw = complex_iq(native) if native.ndim == 3 else native
                 reference = pre.branch_waveform(fixed, raw, anchor)
-                logits = teacher(torch.cat((reference, *waves[:2])))
+                logits = teacher(torch.cat((reference, *waves)))
                 control, logits = logits[:len(native)], logits[len(native):]
                 actual = np.asarray(control.argmax(1).cpu().tolist(), dtype=np.int16)
                 if not bool(control.isfinite().all()) or not np.array_equal(actual, original_pred[i, 1, :len(native)]):
                     raise ValueError('Tuned-stage reference disagrees with frozen source control')
             else:
-                logits = teacher(torch.cat(waves[:2]))
-            if logits.shape != (2*len(native), matched.validation.CLASSES_PER_SIDE[side]) or not bool(logits.isfinite().all()):
+                logits = teacher(torch.cat(waves))
+            if (logits.shape != (len(models)*len(native), matched.validation.CLASSES_PER_SIDE[side])
+                    or not bool(logits.isfinite().all())):
                 raise ValueError('Invalid frozen-stage recognition')
-            predicted.append(np.asarray(logits.argmax(1).reshape(2, len(native)).cpu().tolist(), dtype=np.int16))
+            predicted.append(np.asarray(logits.argmax(1).reshape(len(models), len(native)).cpu().tolist(), dtype=np.int16))
             ref = clean[start:start+len(native)]
-            errors.append(np.asarray(torch.stack([matched.waveform_error(w, ref) for w in waves[:2]]).cpu().tolist(),
+            errors.append(np.asarray(torch.stack([matched.waveform_error(w, ref) for w in waves]).cpu().tolist(),
                                      dtype=np.float32))
         decisions.append(np.concatenate(predicted, axis=1))
         distances.append(np.concatenate(errors, axis=1))
         print('CHANNEL_STRUCTURE_SOURCE_CASE', side, view, len(ids), flush=True)
     folder = Path(rt['run_root'])/side
+    cached = slice(None, len(cached_modes))
     with (folder/'source-predictions.npz').open('xb') as stream:
-        np.savez(stream, ids=ids, rx=rx, days=days, predictions=np.concatenate((original_pred[:, :2], np.stack(decisions)), 1),
-                 waveform=np.concatenate((original_error[:, :2], np.stack(distances)), 1))
+        np.savez(stream, ids=ids, rx=rx, days=days,
+                 predictions=np.concatenate((original_pred[:, cached], np.stack(decisions)), 1),
+                 waveform=np.concatenate((original_error[:, cached], np.stack(distances)), 1))
     write(folder/'predictions-frozen.json', dict(status='SOURCE_CHANNEL_STRUCTURE_PREDICTIONS_FROZEN',
-          dataset=side, count=len(ids), source_role='V', cases=list(VIEWS), modes=list(MODES),
-          code_commit=rt['code_commit'], source_truth_reads=0, target_reads=0, reused=list(MODES[:2]),
-          reference_run=previous.RUN, source_prediction_seconds=time.monotonic()-start_time))
+          dataset=side, count=len(ids), source_role='V', cases=list(VIEWS), modes=list(modes),
+          code_commit=rt['code_commit'], source_truth_reads=0, target_reads=0, reused=list(cached_modes),
+          reference_run=parent_run, source_prediction_seconds=time.monotonic()-start_time))
 
 
 def worker(runtime, side):

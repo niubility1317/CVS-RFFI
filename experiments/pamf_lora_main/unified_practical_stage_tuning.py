@@ -68,6 +68,31 @@ def repair_and_keep(scores, logits, labels, confidence, low, restored, reference
     return repair, margin_loss + .15 * stable + .35 * preserve
 
 
+def balanced_group_penalty(penalty, weight, groups):
+    count = weight.sum(0) @ groups
+    group_risk = (penalty * weight).sum(0) @ groups / count.clamp_min(1.e-8)
+    present = count > 0
+    return .5 * (group_risk.sum() / present.sum().clamp_min(1) + group_risk.amax())
+
+
+def repair_and_group_keep(scores, logits, labels, confidence, low, restored, reference, clean, clean_reference):
+    correct = logits.argmax(-1) == labels[None]
+    repeated = labels.expand_as(correct).reshape(-1)
+    margin = smooth_margin(scores.flatten(0, 1), repeated).reshape_as(correct)
+    base_margin = smooth_margin(logits.flatten(0, 1), repeated).reshape_as(correct)
+    weight = (.25 + .75 * confidence[None]) * (1. + .5 * low)
+    repairs = weight * ~correct
+    repair = (F.softplus(.5 - margin) * repairs).sum() / repairs.sum().clamp_min(1.e-8)
+    margin_loss = F.relu(base_margin - .05 - margin).square()
+    # Keep a useful gradient near the old class margin, even at the initialization.
+    boundary = F.softplus(4. * (base_margin.clamp_max(.5) - margin)) / 4.
+    stable = drift(restored, reference) / .06**2
+    groups = F.one_hot(labels, scores.shape[-1]).to(dtype=margin.dtype)
+    grouped = balanced_group_penalty(margin_loss + .25 * boundary + .15 * stable, weight * correct, groups)
+    preserve = drift(clean, clean_reference).mean() / .04**2
+    return repair, grouped + .35 * preserve
+
+
 def combine_gradients(repair, keep):
     """Project only the repair gradient when it opposes preservation."""
     repair_flat = torch.cat([g.reshape(-1) for g in repair])
