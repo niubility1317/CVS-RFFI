@@ -149,7 +149,7 @@ def score_wisig(project, output, candidate_run='20261129-phase1-wisig-phasegain-
     write(Path(output), result)
 
 
-def score_lora(prediction_root, control_root, historical_root, dataset, output):
+def score_lora(prediction_root, control_root, historical_root, dataset, output, *, exclude_panel=None):
     candidate, base, hist = map(Path, (prediction_root, control_root, historical_root))
     cmeta, bmeta = validate_frozen(candidate, None), validate_frozen(base, None, 'adapted_r69')
     if cmeta.get('mode') not in ('phase_gain', 'fusion'):
@@ -182,6 +182,16 @@ def score_lora(prediction_root, control_root, historical_root, dataset, output):
                 predictions['dura'][i].append(load_vector(base/'predictions'/f'{rx}__{view}__adapted_r69.npy', 2000, 10))
                 predictions['candidate'][i].append(load_vector(candidate/'predictions'/f"{rx}__{view}__{cmeta['mode']}.npy", 2000, 10))
     predictions = {mode: np.stack([np.concatenate(view) for view in views]) for mode, views in predictions.items()}
+    if exclude_panel is not None:
+        panel = read(Path(exclude_panel))
+        index = np.asarray(panel['blind_order_indices'])
+        count = panel['count']
+        if (panel['status'] != 'FIXED_BEFORE_PREDICTION' or panel['dataset'] != 'lora'
+                or panel['receiver'] not in TARGET or index.shape != (count,) or index.dtype.kind not in 'iu'
+                or len(np.unique(index)) != count or ((index < 0) | (index >= 2000)).any()):
+            raise ValueError('Invalid registered LoRa screen exclusion')
+        keep = np.ones(len(TARGET) * 2000, dtype=bool)
+        keep[TARGET.index(panel['receiver']) * 2000 + index] = False
     # The dataset truth archive is opened only after all formal arrays validate.
     labels = []
     with zipfile.ZipFile(Path(dataset)/'multiple_receiver_test.zip') as archive:
@@ -194,6 +204,10 @@ def score_lora(prediction_root, control_root, historical_root, dataset, output):
     result = summarize(predictions, labels, groups,
                        'Historical full benchmark, receivers, and prior goal development panels exposed; source archive supplies no per-packet date.')
     result['dataset'] = 'LoRa'; result['dura_identity'] = 'LoRa source-trained R69 adaptation, historical gate and half-dose'
+    if exclude_panel is not None:
+        result['development_panels_excluded'] = dict(count=count, receiver=panel['receiver'],
+            **summarize({k:v[:,keep] for k,v in predictions.items()}, labels[keep], {k:v[keep] for k,v in groups.items()},
+                        'The registered promotion screen was excluded. Historical benchmark exposure remains.'))
     write(Path(output), result)
 
 
