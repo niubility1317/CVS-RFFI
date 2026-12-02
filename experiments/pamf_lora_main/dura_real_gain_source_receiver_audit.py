@@ -109,13 +109,20 @@ def bind(rt):
     model.load_state_dict(ckpt['model'], strict=True)
     source, _ = locations(project, dataset)
     if dataset == 'lora':
+        from experiments.pamf_lora_main import w24_native_training as native
+        from experiments.pamf_lora_main.full_packet_views import source_contract
         from experiments.pamf_lora_main.w24_residual_pilot import r69_baseline, restore_r69
 
-        dura = r69_baseline(dict(rt, source_root=str(source)), original.joint.source_contract(source), base.DEVICE)
+        contract = source_contract(source)
+        dura = r69_baseline(dict(rt, source_root=str(source)), contract, base.DEVICE)
+        gain = native.task_model(None, base.DEVICE)
+        gain.core.innovation = native.spectral_innovation('frequency_inphase_native', base.DEVICE)
+        native.load_stage(project/'runs'/LORA_GAIN, 'frequency_inphase_native', contract, gain.core, base.DEVICE)
+        gain.eval().requires_grad_(False)
 
-        def controls(raw, iq, local):
+        def controls(raw, iq):
             value, _ = restore_r69(raw, *dura, base.DEVICE)
-            return original.joint.as_complex(value), local
+            return original.joint.as_complex(value), gain(iq)
     else:
         from experiments.pamf_lora_main.dura_real_gain_fit import wisig_real_prior
         from experiments.pamf_lora_main.dura_real_gain_screen import load_gain, packet_scale
@@ -126,7 +133,7 @@ def bind(rt):
         packet = wisig_real_prior(project)
         gain = load_gain(project/'runs'/PARENT, 'wisig', real=True)
 
-        def controls(raw, iq, local):
+        def controls(raw, iq):
             restored, = dura(pair(iq))
             scale = packet_scale(iq)
             observed, estimate, unit = packet(iq/scale)
@@ -136,8 +143,8 @@ def bind(rt):
     @torch.no_grad()
     def classify(raw):
         iq = original.joint.as_complex(raw)
-        candidate, local, anchor, _ = base.native_parts(model, iq, dataset, routing=flow.detail.ROUTING)
-        dura_iq, gain_iq = controls(raw, iq, local)
+        candidate, _, anchor, _ = base.native_parts(model, iq, dataset, routing=flow.detail.ROUTING)
+        dura_iq, gain_iq = controls(raw, iq)
         waves = (candidate, iq, dura_iq, gain_iq, anchor)
         outputs = []
         for wave in waves:
