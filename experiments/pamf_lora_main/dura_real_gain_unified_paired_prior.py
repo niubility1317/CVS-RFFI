@@ -104,14 +104,14 @@ def endpoints(model, teacher, left, right, clean, *, branch_pair=None):
     else:
         branches = branch_pair(model, received)
     waveforms = torch.stack(tuple(wave.unflatten(0,(3,len(clean))) for wave in branches),dim=1)
-    return waveforms,teacher(waveforms.flatten(0,2)).unflatten(0,(3,2,len(clean)))
+    return waveforms,teacher(waveforms.flatten(0,2)).unflatten(0,(3,len(branches),len(clean)))
 
 
 @torch.no_grad()
-def source_references(model, teacher, left, right, clean, clean_logits, batch):
+def source_references(model, teacher, left, right, clean, clean_logits, batch, *, branch_pair=None):
     waveforms, scores = [], []
     for inputs in zip(left.split(batch),right.split(batch),clean.split(batch),strict=True):
-        outputs, logits = endpoints(model,teacher,*inputs)
+        outputs, logits = endpoints(model,teacher,*inputs,branch_pair=branch_pair)
         waveforms.append(outputs[2])
         scores.append(logits)
     old_iq = torch.cat(waveforms,dim=1)
@@ -186,7 +186,7 @@ def prepare_pairs(rt, original, source, ids, model, teacher, *, batch, smoke, pr
 
 def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
         objective=loss_on_views, check_initial=None, prepare_source=prepare_pairs, batch_sizes=BATCH,
-        teacher_factory=None, training_readout=None):
+        teacher_factory=None, training_readout=None, reference_branches=None):
     numerical_policy()
     dataset = rt['dataset']
     proof = fit_contract(dataset)
@@ -201,7 +201,8 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         raise ValueError('Expected fixed source fitting capacity')
     if left.shape != clean.shape or right.shape != clean.shape or torch.equal(left,right):
         raise ValueError('Expected independent native source observations')
-    old_iq,old_logits,preferred = source_references(model,teacher,left,right,clean,clean_logits,probe)
+    old_iq,old_logits,preferred = source_references(
+        model,teacher,left,right,clean,clean_logits,probe,branch_pair=reference_branches)
     readout = teacher
     if training_readout is None:
         def compare(waves,scores,labels,reference_iq,reference_scores,_):
@@ -251,7 +252,8 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         print('REAL_SOURCE_NO_QUERY_SMOKE_PASS',dataset,flush=True)
         return
     branch_key = 'protected_branch' if proof['routing'] == 'source_protected_branch' else 'source_preferred_branch'
-    proof[branch_key] = ('real_gain','posterior')[preferred]
+    reference_names = ('real_gain','posterior') if reference_branches is None else (proof['source_anchor'],)
+    proof[branch_key] = reference_names[preferred]
     proof.update(parameters=sum(p.numel() for p in model.parameters()),
                 trained_parameters=sum(p.numel() for p in params),preparation_seconds=trained_at-started,
                 fit_seconds=monotonic()-trained_at,peak_cuda_bytes=torch.cuda.max_memory_allocated())

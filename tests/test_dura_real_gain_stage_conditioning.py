@@ -5,6 +5,8 @@ import torch
 from torch import nn
 
 from experiments.pamf_lora_main.dura_real_gain_stage_conditioning import ANCHOR_EDIT_LIMIT, StageConditionedRecovery
+from experiments.pamf_lora_main.dura_real_gain_stage_trust import FEATURES, TrustedStageRecovery
+from experiments.pamf_lora_main.dura_real_gain_unified_paired_prior import endpoints
 from experiments.pamf_restoration.models import pair
 
 
@@ -59,3 +61,31 @@ def test_stage_conditioner_rejects_wrong_native_grid(received):
     model = StageConditionedRecovery(FrozenParent(), 'posterior')
     with pytest.raises(ValueError, match='native'):
         model(received)
+
+
+def test_trust_calibration_reserves_rows_within_each_source_group(monkeypatch):
+    torch.manual_seed(8)
+    model = TrustedStageRecovery(FrozenParent(), 'posterior')
+    monkeypatch.setattr(model, 'source_features', lambda values: values)
+    clean = torch.randn(3 * 7, FEATURES)
+    left, right = clean + 5, clean + 4
+    stats = model.calibrate(clean, left, right, per_group=7, smoke=False)
+    assert stats['source_guard_fit_rows'] == 15
+    assert stats['source_guard_calibration_rows'] == 6
+    assert stats['source_clean_strength_p95'] < .05
+    assert stats['source_practical_strength_median'] > .8
+    assert model.trust(clean).isfinite().all()
+
+
+def test_single_endpoint_preserves_three_observation_axes():
+    view = torch.randn(3, 256, dtype=torch.complex64)
+
+    def teacher(waves):
+        assert waves.shape == (9, 256)
+        return waves[:, :6].real
+
+    waves, scores = endpoints(None, teacher, view, 2 * view, 3 * view,
+                              branch_pair=lambda _, received: (received,))
+    assert waves.shape == (3, 1, 3, 256)
+    assert scores.shape == (3, 1, 3, 6)
+    torch.testing.assert_close(scores[2, 0], 3 * view[:, :6].real)

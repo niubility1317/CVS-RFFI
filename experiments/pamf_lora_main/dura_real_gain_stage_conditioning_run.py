@@ -39,13 +39,13 @@ def history(dataset):
     return (*previous.history(dataset), previous.RUNS[dataset])
 
 
-def panel(rt):
+def panel(rt, *, seeds=PANEL_SEEDS, panels=history, wisig_prior_count=2600):
     dataset = rt['dataset']
     runs = Path(rt['project']) / 'runs'
-    receiver, count, seed = RECEIVERS[dataset], COUNTS[dataset], PANEL_SEEDS[dataset]
+    receiver, count, seed = RECEIVERS[dataset], COUNTS[dataset], seeds[dataset]
     status = 'FIXED_BEFORE_PREDICTION'
     if dataset == 'lora':
-        old = read(runs / history(dataset)[0] / 'panel.json')
+        old = read(runs / panels(dataset)[0] / 'panel.json')
         if (old['status'], old['receiver'], old['count'], old['seed']) != (status, receiver, count, seed):
             raise ValueError('Expected the registered LoRa Practical comparison panel')
         return old
@@ -53,18 +53,18 @@ def panel(rt):
     from experiments.pamf_lora_main.dura_real_gain_crossfit_screen import REFERENCE
     from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
 
-    previous_panels = [read(runs / name / 'panel.json') for name in history(dataset)]
+    previous_panels = [read(runs / name / 'panel.json') for name in panels(dataset)]
     excluded = {key for old in previous_panels for key in old['physical_ids']}
     ids = np.load(runs / REFERENCE / 'physical_ids.npy', allow_pickle=False)
     rows = receiver_indices(ids, registered.WISIG_RX_INDEX)
     eligible = rows[~np.isin(ids[rows], tuple(excluded))]
     if (any(old['receiver'] != receiver or old['status'] != status for old in previous_panels)
-            or len(excluded) != 2600 or len(eligible) != 21400):
-        raise ValueError('Expected the unused complement of three registered WiSig panels')
+            or len(excluded) != wisig_prior_count or len(eligible) != 24000 - wisig_prior_count):
+        raise ValueError('Expected the unused complement of the registered WiSig panels')
     chosen = np.random.default_rng(seed).choice(eligible, count, replace=False)
     return dict(status=status, dataset=dataset, receiver=receiver, count=count, seed=seed,
                 historic_exposure=True, physical_ids=ids[chosen].tolist(), reference_indices=chosen.tolist(),
-                excluded_panels=list(history(dataset)))
+                excluded_panels=list(panels(dataset)))
 
 
 def expected(dataset):
@@ -99,8 +99,7 @@ def branch_pair(model, received):
     return (output, local) if model.anchor == 'real_gain' else (local, output)
 
 
-def objective(waves, scores, clean_logits, old_iq, old_logits, *, anchor):
-    index = 0 if anchor == 'real_gain' else 1
+def objective(waves, scores, clean_logits, old_iq, old_logits, *, index):
     selected = slice(index, index + 1)
     candidate = scores[:, index]
     return (paired.loss_on_views(waves[:, selected], scores[:, selected], clean_logits,
@@ -142,7 +141,8 @@ def main():
     else:
         paired.fit(rt, smoke=args.action == 'smoke', fit_contract=expected,
                    training_setup=partial(training_setup, anchor=anchor), branch_pair=branch_pair,
-                   objective=partial(objective, anchor=anchor), check_initial=partial(check_initial, dataset=dataset),
+                   objective=partial(objective, index=0 if anchor == 'real_gain' else 1),
+                   check_initial=partial(check_initial, dataset=dataset),
                    prepare_source=fingerprint.prepare_cache, batch_sizes=registered.coverage.BATCH)
 
 

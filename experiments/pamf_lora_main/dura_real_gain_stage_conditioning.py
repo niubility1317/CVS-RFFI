@@ -32,7 +32,7 @@ class StageConditionedRecovery(nn.Module):
             zero_output(nn.Conv1d(48, 4, 1)),
         )
 
-    def condition(self, current, local, innovation, noise, fraction):
+    def condition(self, current, local, innovation, noise, fraction, trust):
         normalized = innovation * (rms(current) / rms(innovation))
         spectra = torch.fft.fft(torch.stack((current, local - current, normalized), dim=1), norm='ortho')
         stride = current.shape[-1] // BANDS
@@ -43,13 +43,14 @@ class StageConditionedRecovery(nn.Module):
         alignment = (cross / energy).clamp(-1., 1.)
         meta = torch.stack((noise, torch.full_like(noise, fraction)), dim=1)
         controls = self.conditioner(torch.cat((relative, alignment, meta[..., None].expand(-1, -1, BANDS)), dim=1))
+        controls = trust * controls
         gains = .25 * F.interpolate(controls[:, :3], size=current.shape[-1], mode='linear',
                                     align_corners=False).tanh()
         edit = torch.fft.ifft((gains * spectra).sum(1), norm='ortho')
         relaxation = .40 * controls[:, 3].mean(-1, keepdim=True).tanh()
         return current + edit, relaxation
 
-    def recover(self, raw):
+    def observation(self, raw):
         local, _ = self.original.packet(raw)
         physical = self.original.physical
         scale = rms(raw).pow(physical.scale_exponent)
@@ -57,9 +58,19 @@ class StageConditionedRecovery(nn.Module):
         received = pair(observed)
         coarse = physical.coarse(received)
         action, sigma = physical.estimator(received, coarse, variance_from_minimum=physical.variance_from_minimum)
+        return local, scale, observed, coarse, action, sigma
+
+    def observation_trust(self, observed, coarse, local, action, sigma):
+        return 1.
+
+    def recover(self, raw):
+        local, scale, observed, coarse, action, sigma = self.observation(raw)
+        physical = self.original.physical
+        received = pair(observed)
         variance = sigma[:, None].expand_as(observed.real)
         noise = variance.log().clamp(-16, 4)[:, None] / 8
         native_local = local / scale
+        trust = self.observation_trust(observed, coarse, native_local, action, sigma)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
         for index, prior in enumerate(physical.priors):
@@ -67,7 +78,7 @@ class StageConditionedRecovery(nn.Module):
             innovation = pair(adjoint)
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
             context, relaxation = self.condition(current, native_local, adjoint, noise[:, 0, 0],
-                                                 index / (len(physical.priors) - 1))
+                                                 index / (len(physical.priors) - 1), trust)
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(context), innovation, noise), dim=1))
             proposal = complex_iq(proposal) + (context - current)
             solved = weighted_map(action, observed, proposal, variance, steps=2, initial=context)
