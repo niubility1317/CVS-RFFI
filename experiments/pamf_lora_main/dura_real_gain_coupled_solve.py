@@ -117,19 +117,26 @@ class RealPrior(nn.Module):
         return anchor + update
 
 
+@torch.no_grad()
+def packet_observation(model, raw, *, return_native=False):
+    scale, observed, received, coarse, action, sigma, severity = model.observation(raw)
+    native_local, _ = model.packet(raw)
+    local = native_local / scale
+    anchor = local if model.priors is None else model.posterior(observed, received, coarse, action, sigma)
+    context = Observation(scale, observed, complex_iq(coarse), local, anchor, sigma, severity,
+                          action.kernel, action.main, action.image)
+    if return_native:
+        native_anchor = native_local if model.priors is None else scale*anchor
+        return context,native_anchor
+    return context
+
+
 class CoupledSolveRecovery(LiftedRecovery):
+    packet_observation = packet_observation
+
     def __init__(self, original, anchor):
         super().__init__(original, anchor)
         self.real_prior = RealPrior()
-
-    @torch.no_grad()
-    def packet_observation(self, raw):
-        scale, observed, received, coarse, action, sigma, severity = self.observation(raw)
-        local, _ = self.packet(raw)
-        local = local / scale
-        anchor = local if self.priors is None else self.posterior(observed, received, coarse, action, sigma)
-        return Observation(scale, observed, complex_iq(coarse), local, anchor, sigma, severity,
-                           action.kernel, action.main, action.image)
 
     def clean_solution(self, obs, action):
         innovation = action.adjoint(obs.received - action(obs.anchor))

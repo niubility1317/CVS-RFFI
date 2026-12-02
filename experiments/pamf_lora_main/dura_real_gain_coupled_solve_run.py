@@ -89,7 +89,7 @@ def verify_real_observation(model, original, raw, dataset):
 
 
 def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss,
-        practical_probe=None):
+        practical_probe=None, train_detail=True):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     proof = contract(dataset)
@@ -106,8 +106,9 @@ def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, obje
     proof.update(calibrate(model, bank, 1 if smoke else per))
     if smoke:
         verify_real_observation(model, original, waves[1].to(base.DEVICE), dataset)
-    groups = (dict(params=list(model.detail.parameters()), lr=6e-4),
-              dict(params=list(model.real_prior.parameters()), lr=7e-4))
+    groups = [dict(params=list(model.real_prior.parameters()), lr=7e-4)]
+    if train_detail:
+        groups.insert(0, dict(params=list(model.detail.parameters()), lr=6e-4))
     optimizer = torch.optim.AdamW(groups, weight_decay=1e-4)
     trainables = [p for group in groups for p in group['params']]
     rng = torch.Generator().manual_seed(seed)
@@ -125,7 +126,8 @@ def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, obje
             losses.sum().backward()
             if updates == 0:
                 heads = ((model.real_prior.network[-1].weight,) if practical_probe is None else practical_probe(model))
-                heads = (*heads, model.detail.heads[0].weight)
+                if train_detail:
+                    heads = (*heads, model.detail.heads[0].weight)
                 if any(p.grad is None or not bool(p.grad.isfinite().all() and p.grad.abs().sum() > 0)
                        for p in heads):
                     raise ValueError('Each independent source head must receive a real gradient')
