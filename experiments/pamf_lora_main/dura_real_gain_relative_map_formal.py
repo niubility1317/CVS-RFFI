@@ -15,10 +15,10 @@ from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRe
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261203-phase1-unified-relative-map-replication-s2026120371-r01'
+RUN = '20261203-phase1-unified-relative-map-retest-s2026120501-r01'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_relative_map_formal'
 STEPS = 4800
-FIT_SEEDS = {'lora': 2026120371, 'wisig': 2026120379}
+FIT_SEEDS = {'lora': 2026120501, 'wisig': 2026120509}
 BASE, core = full.BASE, pilot.core
 
 
