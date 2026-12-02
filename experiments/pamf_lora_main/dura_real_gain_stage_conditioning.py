@@ -72,7 +72,10 @@ class StageConditionedRecovery(nn.Module):
     def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust):
         return sigma
 
-    def recover(self, raw, *, trace=False):
+    def additional_prior(self, observed, local, action, sigma, trust):
+        return None
+
+    def recover(self, raw, *, trace=False, enable_extra_prior=True):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -81,6 +84,7 @@ class StageConditionedRecovery(nn.Module):
         native_local = local / scale
         trust = self.observation_trust(observed, coarse, native_local, action, sigma)
         action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
+        extra_prior = self.additional_prior(observed, native_local, action, sigma, trust) if enable_extra_prior else None
         coarse, coarse_trace = self.condition_coarse(observed, coarse, native_local, action, trust, trace=trace)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
@@ -99,7 +103,8 @@ class StageConditionedRecovery(nn.Module):
             if proposals is not None:
                 proposals.append(proposal)
                 stage_variances.append(effective)
-            solved = weighted_map(action, observed, proposal, effective, steps=2, initial=context)
+            solved = weighted_map(action, observed, proposal, effective, steps=2, initial=context,
+                                  extra_prior=extra_prior)
             if retain_local:
                 candidate = context + relaxation * (solved - context)
                 delta = candidate - native_local
@@ -112,7 +117,7 @@ class StageConditionedRecovery(nn.Module):
         restored = (output, local, output, relaxation)
         if proposals is not None:
             return restored, (torch.stack(proposals), scale, observed, action, sigma,
-                              torch.stack(stage_variances), coarse_trace)
+                              torch.stack(stage_variances), coarse_trace, extra_prior)
         return restored
 
     def forward(self, received, *, return_parts=False, routing=ROUTING):

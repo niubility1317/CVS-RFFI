@@ -72,7 +72,7 @@ def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
     wave = restored[0]
-    proposals, scale, observed, action, sigma, _, coarse_trace = trace
+    proposals, scale, observed, action, sigma, _, coarse_trace, _ = trace
     source_clean = clean.repeat(3, 1) / scale
     loss = source_proposal_loss(proposals, source_clean, observed, action, sigma, batch)
     loss = loss + projection_loss(*coarse_trace, source_clean, batch)

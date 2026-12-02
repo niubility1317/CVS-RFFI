@@ -229,7 +229,7 @@ def fit(rt, *, smoke):
 
 @torch.no_grad()
 def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None,
-            routing='raw_protection'):
+            routing='raw_protection', diagnostic=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     checkpoint = torch.load(root/'model.pt', map_location=DEVICE, weights_only=True)
@@ -260,6 +260,8 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     def classify(raw):
         signal = as_complex(raw)
         result, local, posterior = recover(signal)
+        if diagnostic is not None:
+            posterior = diagnostic[1](candidate, signal)
         old = native_parts(base, signal, dataset)[0]
         logits = reader(torch.cat((result, old, local, posterior))).reshape(4, len(signal))
         dose = ((result-old).norm(dim=-1)/old.norm(dim=-1).clamp_min(1e-8)).tanh()
@@ -279,8 +281,9 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     else:
         views = ((v, (x[i:i+batch] for i in range(0, len(x), batch))) for v,x in screen.wisig_observations(rt, panel))
     result = {}
+    auxiliary = ('refit_local_', 'refit_posterior_' if diagnostic is None else diagnostic[0])
     for view, batches in views:
-        screen.store_view(result, view, batches, classify, auxiliary=('refit_local_', 'refit_posterior_'))
+        screen.store_view(result, view, batches, classify, auxiliary=auxiliary)
     screen.write_predictions(root, dataset, receivers[dataset], counts[dataset], result)
 
 

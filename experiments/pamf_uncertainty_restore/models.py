@@ -8,7 +8,8 @@ from experiments.pamf_restoration.models import complex_iq, pair
 from .design import NAMES
 
 
-def weighted_map(action, observed, prior, variance, prior_variance=SCALE**2, steps=6, *, initial=None):
+def weighted_map(action, observed, prior, variance, prior_variance=SCALE**2, steps=6, *, initial=None,
+                 extra_prior=None):
     if variance.shape == (len(observed),):
         variance = variance[:, None].expand_as(observed.real)
     elif variance.shape == (len(observed), 1):
@@ -18,6 +19,8 @@ def weighted_map(action, observed, prior, variance, prior_variance=SCALE**2, ste
         raise ValueError('Positive current-window variance and prior required')
     weight = variance.reciprocal()
     rhs = action.adjoint(weight*(observed-action(prior)))
+    if extra_prior is not None:
+        rhs = rhs + extra_prior(extra_prior.reference-prior)/prior_variance
     if initial is None:
         delta = torch.zeros_like(prior)
         residual = rhs
@@ -26,10 +29,14 @@ def weighted_map(action, observed, prior, variance, prior_variance=SCALE**2, ste
             raise ValueError('Finite matched current-window warm start required')
         delta = initial-prior
         residual = rhs-action.adjoint(weight*action(delta))-delta/prior_variance
+        if extra_prior is not None:
+            residual = residual-extra_prior(delta)/prior_variance
     direction = residual
     squared = real_dot(residual, residual)
     for _ in range(steps):
         normal = action.adjoint(weight*action(direction))+direction/prior_variance
+        if extra_prior is not None:
+            normal = normal+extra_prior(direction)/prior_variance
         alpha = squared/real_dot(direction, normal).clamp_min(1e-20)
         delta = delta+alpha[:, None]*direction
         residual = residual-alpha[:, None]*normal
