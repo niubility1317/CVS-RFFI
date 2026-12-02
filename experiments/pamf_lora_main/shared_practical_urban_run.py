@@ -38,7 +38,7 @@ def teacher_kl(clean_logits, restored_logits):
     return (clean_logp.exp()*(clean_logp-F.log_softmax(restored_logits, dim=-1))).sum(-1).mean()
 
 
-def source_teacher(rt, dataset):
+def source_teacher(rt, dataset, *, differentiable=True):
     project = Path(rt['project'])
     if dataset == 'lora':
         release = project / 'releases' / f'{LORA_GAIN}-release'
@@ -47,11 +47,18 @@ def source_teacher(rt, dataset):
         activate_wisig_archive(Path(parent['w24_release_root']))
         from experiments.pamf_lora_main import w24_joint_pamf as joint
         old = read(project / 'runs' / LORA_GAIN / 'frequency_inphase_native' / 'fit-inputs.json')
-        _, reader, _, tracker = joint.boot(old, DEVICE)
+        if differentiable:
+            _, reader, _, tracker = joint.boot(old, DEVICE)
+            tracker.eval().requires_grad_(False)
+        else:
+            joint.activate(old)
+            contract = joint.source_contract(Path(old['source_root']))
+            reader = joint.load_classifier(old, contract, DEVICE)
         reader.eval().requires_grad_(False)
-        tracker.eval().requires_grad_(False)
 
         def teacher(z):
+            if z.requires_grad and not differentiable:
+                raise ValueError('Scoring-only source recognition does not provide input gradients')
             cpu = np.asarray(z.detach().contiguous().view(torch.float32).tolist(), dtype=np.float32).view(np.complex64)
             exact = joint.received_aperture(cpu, DEVICE)
             if z.requires_grad:
