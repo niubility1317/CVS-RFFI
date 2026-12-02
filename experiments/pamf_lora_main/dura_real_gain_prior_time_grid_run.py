@@ -94,7 +94,7 @@ def load_frozen(rt, inherited, candidate_types=GRID_MODELS):
 
 
 @torch.no_grad()
-def predict(rt, *, candidate_types=GRID_MODELS, design=GRID_DESIGN, policy=POLICY):
+def predict(rt, *, candidate_types=GRID_MODELS, design=GRID_DESIGN, policy=POLICY, source_diagnostic=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     archive, source, ids, inherited, reader = base.bind_source(rt)
@@ -124,6 +124,8 @@ def predict(rt, *, candidate_types=GRID_MODELS, design=GRID_DESIGN, policy=POLIC
     sample = archive.joint.source_io.packet_arrays(source, ids[:2], dataset)
     if classify(sample)[0].shape != (2,):
         raise ValueError('Real source check requires two native outputs')
+    if source_diagnostic is not None:
+        source_diagnostic(rt, ids, models[0])
     for name, model in zip(('candidate', 'parent'), models, strict=True):
         location = root / name
         location.mkdir()
