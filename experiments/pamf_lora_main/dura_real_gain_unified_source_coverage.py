@@ -82,8 +82,9 @@ def lora_pairs(rt, packets, indices, domains, names, routes, cache_positions, ca
     size, width = packets.shape
     observed = np.empty((2,size,width),dtype=packets.dtype)
     from_cache = cache_positions >= 0
-    select = torch.tensor(cache_positions[from_cache].tolist(),dtype=torch.long,device=cached.device)
-    observed[0,from_cache] = np.from_dlpack(cached.index_select(0,select).cpu())
+    if from_cache.any():
+        select = torch.tensor(cache_positions[from_cache].tolist(),dtype=torch.long,device=cached.device)
+        observed[0,from_cache] = np.from_dlpack(cached.index_select(0,select).cpu())
     release = Path(rt['release_root'])
     jobs = []
     for visit in (0,1):

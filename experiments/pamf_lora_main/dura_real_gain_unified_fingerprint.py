@@ -91,13 +91,13 @@ def feature_error(actual, reference):
     return distance/(distance+reference_power)
 
 
-def checked_pair_cache(rt, ids, proof):
+def checked_pair_cache(rt, ids, proof, *, memory_map=False):
     dataset = rt['dataset']
     folder = Path(rt['project'])/'runs'/source_run.RUNS[dataset]
     receipt = read(folder/'fit.json')
     if any(receipt.get(k)!=v for k,v in source_run.expected(dataset).items()):
         raise ValueError('Expected the previously verified source-only pair cache')
-    cache = torch.load(folder/'legal-source-pairs.pt',map_location='cpu',weights_only=True)
+    cache = torch.load(str(folder/'legal-source-pairs.pt'),map_location='cpu',weights_only=True,mmap=memory_map)
     n, per, group_count = (proof[key] for key in ('source_U','source_per_session','source_sessions'))
     packet_width = 8192 if dataset=='lora' else 256
     physical = np.asarray(cache['physical_u_rows'],dtype=np.int64)

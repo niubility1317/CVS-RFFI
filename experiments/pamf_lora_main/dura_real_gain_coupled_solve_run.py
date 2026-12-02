@@ -89,17 +89,21 @@ def verify_real_observation(model, original, raw, dataset):
 
 
 def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss,
-        practical_probe=None, train_detail=True, prior_parameter_groups=None, objective_factory=None):
+        practical_probe=None, train_detail=True, prior_parameter_groups=None, objective_factory=None,
+        pair_loader=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     proof = contract(dataset)
     seed, start = proof['seed'], monotonic()
     torch.manual_seed(seed)
-    _, _, ids, original, _ = base.bind_source(rt, teacher_factory=lambda *args: None)
-    _, waves, _, _ = source.fingerprint.checked_pair_cache(rt, ids, proof)
+    archive, source_iq, ids, original, _ = base.bind_source(rt, teacher_factory=lambda *args: None)
     per = proof['source_per_session']
-    if smoke:
-        waves = tuple(x[::per][:3] for x in waves)
+    if pair_loader is None:
+        _, waves, _, _ = source.fingerprint.checked_pair_cache(rt, ids, proof)
+        if smoke:
+            waves = tuple(x[::per][:3] for x in waves)
+    else:
+        waves = pair_loader(rt, archive, source_iq, ids, proof, smoke=smoke)
     if objective_factory is not None:
         objective = objective_factory(rt, waves, smoke=smoke)
     batch = min(proof['fit_batch'], len(waves[0]))
