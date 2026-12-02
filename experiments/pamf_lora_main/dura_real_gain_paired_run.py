@@ -383,7 +383,7 @@ def dispatch(runtime):
     run_stages(runtime,rt,__spec__.name,select_panel)
 
 
-def run_stages(runtime,rt,runner,select,*,gpu_index=None,minimum_free_mib=8192):
+def run_stages(runtime,rt,runner,select,*,gpu_index=None,minimum_free_mib=8192,stages=('smoke','fit','predict')):
     dataset = rt['dataset']
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
@@ -395,7 +395,7 @@ def run_stages(runtime,rt,runner,select,*,gpu_index=None,minimum_free_mib=8192):
             raise RuntimeError('Insufficient GPU memory for paired training')
         write(root/'panel.json', select(rt))
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
-        for stage in ('smoke','fit','predict'):
+        for stage in stages:
             with (root/(stage+'.log')).open('x', encoding='utf8') as log:
                 worker = subprocess.Popen([sys.executable,'-u','-m',runner,stage,str(runtime)],
                     env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
