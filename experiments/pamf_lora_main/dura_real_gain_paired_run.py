@@ -391,6 +391,8 @@ def run_stages(runtime,rt,runner,select,*,gpu_index=None,minimum_free_mib=8192,s
         free = {int(index):int(mib) for index,mib in (line.split(',') for line in subprocess.check_output(
             ['nvidia-smi','--query-gpu=index,memory.free','--format=csv,noheader,nounits'], text=True).splitlines())}
         gpu = GPU[dataset] if gpu_index is None else gpu_index
+        if isinstance(gpu, tuple):
+            gpu = max(gpu, key=free.__getitem__)
         if free[gpu] < minimum_free_mib:
             raise RuntimeError('Insufficient GPU memory for paired training')
         write(root/'panel.json', select(rt))

@@ -80,12 +80,15 @@ class LiftedRecovery(NativeRecoveryEvidence):
         local, _ = self.packet(raw)
         anchor = local if self.priors is None else scale * self.posterior(observed, received, coarse, action, sigma)
         innovation = scale * action.adjoint(observed - action(anchor / scale))
+        return self.detail_cues(raw, local, anchor, scale * complex_iq(coarse), innovation, severity)
+
+    def detail_cues(self, raw, local, anchor, coarse, innovation, severity):
         amplitude = rms(anchor)
         key = anchor.gather(1, anchor.abs().argmax(1, keepdim=True))
         phase = key / key.abs().clamp_min(1e-12)
         phase = torch.where(key.abs() > 1e-12, phase, torch.ones_like(phase))
         factor = phase * amplitude
-        refs = (anchor, raw - anchor, scale * complex_iq(coarse) - anchor, local - anchor, innovation)
+        refs = (anchor, raw - anchor, coarse - anchor, local - anchor, innovation)
         iq = [pair(wave / factor) for wave in refs]
         severity_feature = ((severity / 8.).clamp(-3., 2.))[:, None, None].expand(-1, 1, raw.shape[-1])
         features = torch.cat((*iq, severity_feature), dim=1)
