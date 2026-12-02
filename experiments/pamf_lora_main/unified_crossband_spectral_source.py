@@ -48,7 +48,14 @@ def fit_frozen(folder, side, code):
 def predict(rt, project, root, side, head, teacher):
     folder = root / side
     fit_frozen(folder, side, rt['code_commit'])
-    ids, rx, days, prior, prior_errors = dose.frozen(project / 'runs' / dose.RUN, side, DOSE_COMMIT)
+    previous = dose.frozen(project / 'runs' / dose.RUN, side, DOSE_COMMIT)
+    predict_cached(rt, project, folder, side, head, teacher, previous, dose.MODES, READOUTS,
+                   reference_run=dose.RUN, case_log='CROSSBAND_SOURCE_CASE')
+
+
+@torch.no_grad()
+def predict_cached(rt, project, folder, side, head, teacher, previous, reused, readouts, *, reference_run, case_log):
+    ids, rx, days, prior, prior_errors = previous
     context = project / 'runs' / overlap.RUN / side / 'source-v-branches'
     contract = overlap.v_contract(rt, side, ids)
     index = read(context / 'index.json')
@@ -65,18 +72,18 @@ def predict(rt, project, root, side, head, teacher):
         if scene == 'clean':
             clean = values.received
         pred, error, witness = overlap.decide(side, values, head, teacher, clean)
-        if not np.array_equal(witness, prior[i, MODES.index('full'), :len(witness)]):
+        if not np.array_equal(witness, prior[i, reused.index('full'), :len(witness)]):
             raise ValueError('Real frozen anchor prediction differs from the source-V archive')
         decisions.append(pred)
         errors.append(error)
-        print('CROSSBAND_SOURCE_CASE', side, scene, len(ids), flush=True)
+        print(case_log, side, scene, len(ids), flush=True)
     with (folder / 'source-predictions.npz').open('xb') as stream:
         np.savez(stream, ids=ids, rx=rx, days=days, predictions=np.concatenate((prior, np.stack(decisions)), 1),
                  waveform=np.concatenate((prior_errors, np.stack(errors)), 1))
     write(folder / 'predictions-frozen.json', dict(status='SOURCE_CHANNEL_STRUCTURE_PREDICTIONS_FROZEN',
-          dataset=side, count=len(ids), source_role='V', cases=list(stage.VIEWS), modes=list(MODES),
-          code_commit=rt['code_commit'], source_truth_reads=0, target_reads=0, reused=list(dose.MODES),
-          reference_run=dose.RUN, source_prediction_seconds=time.monotonic()-started, load_seconds=loading))
+          dataset=side, count=len(ids), source_role='V', cases=list(stage.VIEWS), modes=[*reused, *readouts],
+          code_commit=rt['code_commit'], source_truth_reads=0, target_reads=0, reused=list(reused),
+          reference_run=reference_run, source_prediction_seconds=time.monotonic()-started, load_seconds=loading))
 
 
 def worker(runtime, side):

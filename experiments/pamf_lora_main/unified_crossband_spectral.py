@@ -55,12 +55,28 @@ class CrossBandSpectralFusion(nn.Module):
     def contributions(self, received, reference, alternate):
         scale, demodulation, hidden = self.prepare(received, reference, alternate)
         point = self.pointwise(hidden).squeeze(1)
-        previous = F.pad(hidden[:, :, :-1], (0, 0, 1, 0))
-        following = F.pad(hidden[:, :, 1:], (0, 0, 0, 1))
-        frequency = tuple(torch.roll(hidden, shifts=offset, dims=-1) for offset in (-4, -1, 1, 4))
-        neighbours = torch.cat((previous, following, *frequency), dim=1)
-        adjacent = self.adjacent(activate(self.neighbours(neighbours))).squeeze(1)
+        adjacent = self.adjacent_spectrum(hidden, frames=True, bins=True)
         return scale, point * demodulation, adjacent * demodulation
+
+    def adjacent_spectrum(self, hidden, *, frames, bins):
+        if frames:
+            time = (F.pad(hidden[:, :, :-1], (0, 0, 1, 0)), F.pad(hidden[:, :, 1:], (0, 0, 0, 1)))
+        else:
+            time = (torch.zeros_like(hidden),) * 2
+        if bins:
+            frequency = tuple(torch.roll(hidden, shifts=offset, dims=-1) for offset in (-4, -1, 1, 4))
+        else:
+            frequency = (torch.zeros_like(hidden),) * 4
+        neighbours = torch.cat((*time, *frequency), dim=1)
+        return self.adjacent(activate(self.neighbours(neighbours))).squeeze(1)
+
+    def directional_readouts(self, received, reference, alternate):
+        scale, demodulation, hidden = self.prepare(received, reference, alternate)
+        point = self.pointwise(hidden).squeeze(1)
+        time = self.adjacent_spectrum(hidden, frames=True, bins=False)
+        frequency = self.adjacent_spectrum(hidden, frames=False, bins=True)
+        return tuple(self.apply_edit(reference, scale, (point + edit) * demodulation)
+                     for edit in (time, frequency))
 
     def apply_edit(self, reference, scale, spectrum):
         edit = overlap(torch.fft.ifft(spectrum, norm='ortho'), self.window)
