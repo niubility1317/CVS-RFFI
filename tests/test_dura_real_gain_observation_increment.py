@@ -307,3 +307,55 @@ def test_waveform_trajectory_loss_penalizes_phase_and_keeps_two_gradients():
     assert loss > waveform_trajectory_loss(reference, guide, clean, anchor)
     grad, = torch.autograd.grad(loss, changed)
     assert grad.isfinite().all() and (grad.abs().sum(dim=(1, 2, 3)) > 0.).all()
+
+
+@pytest.mark.parametrize('width', [256, 8192])
+def test_relative_source_reference_aligns_rotations_without_using_output(width):
+    from experiments.pamf_lora_main.dura_real_gain_local_phase import aligned_source_error, split_tiles
+
+    torch.manual_seed(width)
+    clean = torch.randn(2, width, dtype=torch.complex64)
+    angles = torch.linspace(-2., 2., 8)[None, :, None]
+    rotated = (split_tiles(clean) * torch.exp(1j * angles)).flatten(-2)
+    anchor = torch.stack((rotated, rotated * 1j, clean))
+    error = aligned_source_error(anchor, clean, anchor)
+    torch.testing.assert_close(error, torch.zeros_like(error), atol=1e-12, rtol=0)
+    distance = aligned_source_error(anchor * 1j, clean, anchor)
+    assert (distance > 1.).all()
+
+
+def test_local_phase_projection_respects_each_tile_and_silent_reference():
+    from experiments.pamf_lora_main.dura_real_gain_local_phase import LOCAL_EDIT_LIMIT, project_local_edit, split_tiles
+
+    torch.manual_seed(54)
+    anchor = torch.randn(2, 256, dtype=torch.complex64)
+    anchor[:, :32] = 0.
+    proposed = torch.randn_like(anchor) + 1j * anchor
+    bounded = project_local_edit(proposed, anchor, preserve_phase=True)
+    after = split_tiles(anchor + bounded)
+    base = split_tiles(anchor)
+    inner = (after * base.conj()).sum(-1)
+    assert inner.imag.abs().max() < 2e-5 and (inner.real >= 0.).all()
+    assert (split_tiles(bounded).norm(dim=-1) <= LOCAL_EDIT_LIMIT * base.norm(dim=-1) + 1e-6).all()
+    torch.testing.assert_close(bounded[:, :32], torch.zeros_like(bounded[:, :32]), atol=0., rtol=0.)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_local_phase_zero_keeps_frozen_native_parent_and_new_grads(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_local_phase import LocalPhaseStages
+
+    torch.manual_seed(81)
+    short = TrustedStageRecovery(Parent(), anchor)
+    parent = ObservationIncrement(short)
+    with torch.no_grad():
+        parent.priors[0].temporal.out.bias[:] = .25
+    model = LocalPhaseStages(short, parent)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    first, final, frozen = model(native, readout=True)
+    torch.testing.assert_close(final, parent(native), atol=2e-6, rtol=0.)
+    torch.testing.assert_close(first, frozen, atol=2e-6, rtol=0.)
+    ((first - native).abs().square().mean() + (final - native).abs().square().mean()).backward()
+    assert all(p.grad is None and not p.requires_grad for p in parent.parameters())
+    assert all(p.temporal.out.bias.grad.isfinite().all() and p.temporal.out.bias.grad.abs().sum() > 0
+               for p in model.priors)

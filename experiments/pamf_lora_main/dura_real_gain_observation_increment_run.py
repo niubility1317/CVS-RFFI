@@ -104,7 +104,7 @@ def cache_front_end(model, views, teacher, dataset, *, cache_on_cpu=False):
     return saved, torch.cat(logits).unflatten(0, (len(views), len(views[0])))
 
 
-def training_loss(recovered, logits, teacher_clean, baseline, clean_iq, anchor, class_balance):
+def training_loss(recovered, logits, teacher_clean, baseline, clean_iq, anchor, class_balance, *, paired_error=None):
     soft = teacher_clean.softmax(-1)
     before = -(soft * baseline.log_softmax(-1)).sum(-1)
     agreement = (soft * baseline.softmax(-1)).sum(-1)
@@ -113,7 +113,8 @@ def training_loss(recovered, logits, teacher_clean, baseline, clean_iq, anchor, 
     weight = (soft * class_balance).sum(-1)
     weight = weight / weight.mean()
     clean_power = clean_iq.abs().square().mean(-1).clamp_min(1e-8)
-    paired = (recovered[:2] - clean_iq).abs().square().mean(-1) / clean_power
+    paired = ((recovered[:2] - clean_iq).abs().square().mean(-1) / clean_power
+              if paired_error is None else paired_error)
     clean_edit = (recovered[2] - anchor[2]).abs().square().mean(-1) / clean_power
     return ((weight * (current[:2] + 3. * agreement[:2] * excess[:2] + .25 * paired)).mean()
             + 4. * excess[2].mean() + .50 * clean_edit.mean())
@@ -148,14 +149,15 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset, *, atol=
 
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
         extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity,
-        lock_priors=False, cache_on_cpu=False, smoke_atol=0.):
+        lock_priors=False, cache_on_cpu=False, smoke_atol=0., smoke_check=source_smoke,
+        source_objective=training_loss):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
     rng = np.random.default_rng(budget.seed)
     views, references, training, reserve = previous.source_pairs(
         rt, dataset, allowed, teacher, device, rng, per_group=budget.per_group, reserve=budget.reserve)
-    source_smoke(model, source, views[0][:2], references[:2], teacher, dataset, atol=smoke_atol)
+    smoke_check(model, source, views[0][:2], references[:2], teacher, dataset, atol=smoke_atol)
     if warm_start is not None:
         model.priors.load_state_dict(warm_start, strict=True)
     if lock_priors:
@@ -187,8 +189,8 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
         first, final, anchor = refine_cached(model, context)
         shape = (len(views), len(selection))
         logits = teacher(torch.cat((first, final))).unflatten(0, (2, *shape))
-        losses = [training_loss(wave.unflatten(0, shape), scores, references[selection], baseline[:, selection],
-                                views[2][selection], anchor.unflatten(0, shape), class_balance)
+        losses = [source_objective(wave.unflatten(0, shape), scores, references[selection], baseline[:, selection],
+                                    views[2][selection], anchor.unflatten(0, shape), class_balance)
                   for wave, scores in zip((first, final), logits, strict=True)]
         loss = .35 * losses[0] + .65 * losses[1]
         if extra_loss is not None:

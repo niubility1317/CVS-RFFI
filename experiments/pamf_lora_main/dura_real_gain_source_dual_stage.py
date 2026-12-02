@@ -26,7 +26,7 @@ class SourceDualStage(ObservationIncrement):
         super().__init__(source)
         self.priors = nn.ModuleList(SourceStagePrior() for _ in range(2))
 
-    def refine(self, context, action, *, spectral=True, calibrate_variance=True):
+    def refine(self, context, action, *, spectral=True, calibrate_variance=True, project_edit=None):
         observed, coarse, local, scale, variance = context[:5]
         anchor = context.anchor / scale
         state = anchor
@@ -41,7 +41,8 @@ class SourceDualStage(ObservationIncrement):
             neutral = reused_map(action, coarse, state, noise, residual)
             solved = reused_map(action, coarse + context.strength * edit, state, noise, residual)
             displacement = solved - neutral
-            bounded = displacement * (budget / rms(displacement)).clamp_max(1.)
+            bounded = (displacement * (budget / rms(displacement)).clamp_max(1.) if project_edit is None
+                       else project_edit(displacement, anchor))
             state = anchor + bounded
             stages.append(context.anchor + scale * bounded)
         return (*stages, context.anchor)
