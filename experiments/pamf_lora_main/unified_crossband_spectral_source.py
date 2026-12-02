@@ -23,7 +23,7 @@ DOSE_COMMIT = '561281c9a484716ccbef91c827e676414ec0607b'
 READOUTS = ('pointwise_additive', 'crossband_additive')
 MODES = (*dose.MODES, *READOUTS)
 EVAL_SEED = 2026122201
-GPUS = dose.GPUS
+GPUS = {'lora': 0, 'wisig': 2}
 overlap, lag, stage, route, read, write = dose.parent, dose.lag, dose.stage, dose.route, dose.read, dose.write
 
 
