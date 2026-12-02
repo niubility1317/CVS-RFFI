@@ -28,10 +28,11 @@ def test_two_frozen_prediction_roots_gated_before_opening_any_archive(tmp_path, 
     lora, wisig = (tmp_path / d for d in swap.DATASETS)
     for side, directory in zip(swap.DATASETS, (lora, wisig), strict=True):
         directory.mkdir()
-        write(directory/'panel.json', swap.panel({}, 'lora') if side == 'lora' else dict(
+        archived_lora = dict(swap.panel({},'lora'), run_id=swap.LORA_ARCHIVE)
+        write(directory/'panel.json', archived_lora if side == 'lora' else dict(
             run_id=swap.RUN, count=swap.COUNTS[side], dataset=side, receiver=swap.RX[side],
             seed=swap.SEEDS[side], status='FIXED_BEFORE_PREDICTION'))
-        write(directory/'screen-frozen.json', dict(run_id=swap.RUN, status='PREDICTIONS_FROZEN',
+        write(directory/'screen-frozen.json', dict(run_id=swap.LORA_ARCHIVE if side=='lora' else swap.RUN, status='PREDICTIONS_FROZEN',
              dataset=side, count=swap.COUNTS[side], views=list(swap.VIEWS), arms=list(swap.BLOCKS),
              target_truth_read=(side == 'wisig'), target_fitting=False))
         np.savez(directory/'predictions.npz', **{
@@ -80,3 +81,14 @@ def test_n210_prediction_uses_the_formal_lora_iq_reader(monkeypatch):
 
     monkeypatch.setattr(screen, 'lora_observations', checked_reader)
     assert swap.target_batches({}, swap.panel({}, 'lora'), 32) is expected
+
+
+def test_wisig_receiver_is_verified_on_exact_scored_physical_rows():
+    from experiments.pamf_lora_main.dura_real_gain_inherited_score import verified_receiver_rows
+
+    wrong = [{'receiver':'20-1','day':'2021_03_08'}] * 3
+    with pytest.raises(ValueError,match='20-1'):
+        verified_receiver_rows(wrong, swap.RX['wisig'])
+    exact = [{'receiver':'14-7','day':'2021_03_08'}] * 3
+    assert verified_receiver_rows(exact, swap.RX['wisig']) == {
+        'receiver':'14-7','count':3,'dates':{'2021_03_08':3}}

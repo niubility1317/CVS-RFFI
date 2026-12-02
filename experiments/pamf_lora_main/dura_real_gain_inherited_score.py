@@ -1,5 +1,6 @@
 """Independent CPU-only truth-last scoring of fixed inherited-fusion screens."""
 import argparse
+from collections import Counter
 import math
 import os
 from pathlib import Path
@@ -92,7 +93,14 @@ def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish
     return summarize('lora',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
 
 
-def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finish):
+def verified_receiver_rows(rows, expected):
+    found = Counter(row['receiver'] for row in rows)
+    if set(found) != {expected}:
+        raise ValueError(f'The scored physical RX rows differ from the registered receiver {expected}: {dict(found)}')
+    return dict(receiver=expected, count=len(rows), dates=dict(Counter(row['day'] for row in rows)))
+
+
+def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finish,verify_receiver=False):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     runs=Path(args.project)/'runs'
     ref=runs/'20261019-phase1-restoration-formal-frozen-residual-s2026092701-r05/reference'
@@ -117,8 +125,13 @@ def score_wisig(args,panel,candidate,*,unit=None,additional=None,summarize=finis
         predictions.update(additional)
     # Target truth is opened only after all candidate/control arrays above validate.
     truth=read(runs/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')
-    labels=np.asarray([truth[str(x)]['label'] for x in all_ids[indices]],dtype=np.int16)
-    return summarize('wisig',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
+    rows = [truth[str(x)] for x in all_ids[indices]]
+    verified = verified_receiver_rows(rows, panel['receiver']) if verify_receiver else None
+    labels=np.asarray([row['label'] for row in rows],dtype=np.int16)
+    result = summarize('wisig',predictions,labels,receiver=panel['receiver'],seed=panel['seed'])
+    if verified is not None:
+        result['verified_receiver'] = verified
+    return result
 
 
 def main(args):

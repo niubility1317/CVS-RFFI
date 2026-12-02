@@ -3,6 +3,7 @@
 import argparse
 from functools import partial
 import os
+from shutil import copyfileobj
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -19,7 +20,9 @@ from experiments.pamf_lora_main.publish import release, release_commit
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r03'
+RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r04'
+LORA_ARCHIVE = '20261202-phase1-unified-r17-budget-stage-s2026122301-r03'
+WISIG_RX_INDEX = 2
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_budget_stage_swap'
 LONG_COMMIT = 'e0cf68379ada12c700a505a9e5c478b788461439'
 DATASETS = ('lora', 'wisig')
@@ -66,8 +69,9 @@ def panel(rt, dataset):
 
         ref = Path(rt['project']) / 'runs' / REFERENCE
         ids = np.load(ref / 'physical_ids.npy', allow_pickle=False)
-        rows = rng.choice(receiver_indices(ids, 7), count, replace=False)
-        chosen.update(reference_indices=rows.tolist(), physical_ids=ids[rows].tolist())
+        rows = rng.choice(receiver_indices(ids, WISIG_RX_INDEX), count, replace=False)
+        chosen.update(reference_indices=rows.tolist(), physical_ids=ids[rows].tolist(),
+                      receiver_index=WISIG_RX_INDEX)
     return chosen
 
 
@@ -164,15 +168,24 @@ def predict(rt, dataset, gpu):
                                            target_truth_read=False, target_fitting=False))
 
 
+def carry_lora(source, destination):
+    frozen(source, 'lora')
+    for name in ('screen-frozen.json', 'panel.json', 'predictions.npz', 'source-b1.json'):
+        with (source / name).open('rb') as src, (destination / name).open('xb') as dst:
+            copyfileobj(src, dst)
+
+
 def dispatch(rt, runtime):
     root = Path(rt['run_root'])
     root.mkdir(exist_ok=False)
     for dataset in DATASETS:
         (root / dataset).mkdir()
-    pending, active, assigned, finished = list(DATASETS), {}, {}, []
+    pending, active, assigned, finished = ['wisig'], {}, {}, []
     state_path = root / 'state.json'
     failure = {}
     try:
+        carry_lora(Path(rt['project']) / 'runs' / LORA_ARCHIVE / 'lora', root / 'lora')
+        finished.append('lora')
         while pending or active:
             for dataset, child in list(active.items()):
                 code = child.poll()
@@ -215,7 +228,7 @@ def dispatch(rt, runtime):
 def frozen(root, dataset):
     mark = read(root / 'screen-frozen.json')
     fixed = read(root / 'panel.json')
-    key = dict(run_id=RUN, dataset=dataset, count=COUNTS[dataset])
+    key = dict(run_id=LORA_ARCHIVE if dataset == 'lora' else RUN, dataset=dataset, count=COUNTS[dataset])
     if any(mark.get(k) != v or fixed.get(k) != v for k, v in key.items()):
         raise ValueError('The frozen predictions and panel must belong to the registered run')
     if (mark.get('status'), mark.get('target_truth_read'), mark.get('target_fitting'), mark.get('views'), mark.get('arms')) != (
@@ -223,6 +236,8 @@ def frozen(root, dataset):
         raise ValueError('Both truth-blind views and all stage predictions must be frozen')
     if (fixed.get('status'), fixed.get('receiver'), fixed.get('seed')) != ('FIXED_BEFORE_PREDICTION', RX[dataset], SEEDS[dataset]):
         raise ValueError('The independent scoring panel differs from preregistration')
+    if dataset == 'wisig' and fixed.get('receiver_index') != WISIG_RX_INDEX:
+        raise ValueError('WiSig numeric receiver identity differs from the recorded Full split')
     with np.load(root / 'predictions.npz', allow_pickle=False) as archive:
         output = {name: archive[name] for name in archive.files}
     validate_predictions(output, dataset)
@@ -286,8 +301,11 @@ def score(args):
     values['short_1200'] = archived(args.short, args.dataset, fixed, budget.short.RUNS[args.dataset])
     values['long_4800'] = archived(args.long, args.dataset, fixed, budget.RUN)
     candidate = values.pop('candidate')
-    readout = scoring.score_lora if args.dataset == 'lora' else scoring.score_wisig
-    result = readout(args, fixed, candidate, additional=values, summarize=summarize)
+    if args.dataset == 'lora':
+        result = scoring.score_lora(args, fixed, candidate, additional=values, summarize=summarize)
+    else:
+        result = scoring.score_wisig(args, fixed, candidate, additional=values, summarize=summarize,
+                                     verify_receiver=True)
     write(args.output, result)
 
 
@@ -299,7 +317,8 @@ def publish(args):
     project = PurePosixPath(rt['project'])
     runs, releases = project / 'runs', project / 'releases'
     target = releases / '20261122-phase1-lora-full-aligned-data-r01-release/data/target'
-    dependencies = [target, runs / REFERENCE, releases / (budget.BASE.FORMAL_PARENT + '-release')]
+    dependencies = [runs / LORA_ARCHIVE / 'lora', runs / REFERENCE,
+                    releases / (budget.BASE.FORMAL_PARENT + '-release')]
     for dataset in DATASETS:
         dependencies += [runs / budget.short.RUNS[dataset], runs / budget.RUN / dataset,
                          runs / budget.BASE.PARENT / dataset, runs / budget.BASE.CACHE / dataset]
