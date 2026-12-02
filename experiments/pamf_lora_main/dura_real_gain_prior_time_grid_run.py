@@ -44,6 +44,10 @@ class WiSigPriorGrids(TwoPriorGrids, echo_identity.EchoIdentityRecovery):
     pass
 
 
+GRID_MODELS = {'lora': LoRaPriorGrids, 'wisig': WiSigPriorGrids}
+GRID_DESIGN = dict(shift=SHIFT, taper=EDGE_TAPER, origin_weights=[.5, .5], modified_stages=[2, 3])
+
+
 def panel(rt):
     dataset = rt['dataset']
     if dataset == 'wisig':
@@ -70,7 +74,7 @@ def retry_lora_panel(rt):
     return previous
 
 
-def load_frozen(rt, inherited):
+def load_frozen(rt, inherited, candidate_types=GRID_MODELS):
     dataset = rt['dataset']
     root = Path(rt['project']) / 'runs' / PARENTS[dataset]
     proof = read(root / 'fit.json')
@@ -80,7 +84,7 @@ def load_frozen(rt, inherited):
     checkpoint = torch.load(root / 'model.pt', map_location=base.DEVICE, weights_only=True)
     if checkpoint['proof'] != proof:
         raise ValueError('Parent weights and training provenance disagree')
-    candidate_type = LoRaPriorGrids if dataset == 'lora' else WiSigPriorGrids
+    candidate_type = candidate_types[dataset]
     parent_type = recent.echo.EchoRecalibratedRecovery if dataset == 'lora' else echo_identity.EchoIdentityRecovery
     models = (candidate_type(deepcopy(inherited), proof['source_anchor']), parent_type(inherited, proof['source_anchor']))
     for model in models:
@@ -90,11 +94,11 @@ def load_frozen(rt, inherited):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict(rt, *, candidate_types=GRID_MODELS, design=GRID_DESIGN, policy=POLICY):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     archive, source, ids, inherited, reader = base.bind_source(rt)
-    models, source_fit = load_frozen(rt, inherited)
+    models, source_fit = load_frozen(rt, inherited, candidate_types)
 
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main.dura_real_gain_spectral_prior_run import latency
@@ -124,9 +128,8 @@ def predict(rt):
         location = root / name
         location.mkdir()
         latency(location, dataset, sample[:1], lambda raw: (None, recover(model, raw)), reader)
-    write(root / 'model-source.json', dict(weights=PARENTS[dataset], source_fit=source_fit, updates=0,
-                                         shift=SHIFT, taper=EDGE_TAPER, origin_weights=[.5, .5], modified_stages=[2, 3]))
-    print('PRIOR_TIME_GRID_REAL_SOURCE_NO_QUERY_SMOKE_PASS', dataset, flush=True)
+    write(root / 'model-source.json', dict(weights=PARENTS[dataset], source_fit=source_fit, updates=0, **design))
+    print('REAL_SOURCE_NO_QUERY_SMOKE_PASS', dataset, flush=True)
     selected = read(root / 'panel.json')
     output = {}
     if dataset == 'lora':
@@ -140,10 +143,11 @@ def predict(rt):
                         for name, samples in views)
     for view, batches in observations:
         screen.store_view(output, view, batches, classify)
-    screen.write_predictions(root, dataset, RECEIVERS[dataset], COUNTS[dataset], output, views=VIEWS[dataset])
+    screen.write_predictions(root, dataset, policy['receivers'][dataset], policy['counts'][dataset],
+                             output, views=VIEWS[dataset])
 
 
-def score(args):
+def score(args, *, policy=POLICY, parent_name='unshifted_parent'):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_inherited_score as paired
     from experiments.pamf_lora_main.dura_real_gain_windowed_prior_run import group_scores
@@ -152,8 +156,8 @@ def score(args):
         raise ValueError('Expected independent CPU scoring with a new output')
     dataset = args.dataset
     other = 'wisig' if dataset == 'lora' else 'lora'
-    selected, values = screen.frozen(args.screen, dataset, **POLICY, views=VIEWS[dataset])
-    screen.frozen(args.other_screen, other, **POLICY, views=VIEWS[other])
+    selected, values = screen.frozen(args.screen, dataset, **policy, views=VIEWS[dataset])
+    screen.frozen(args.other_screen, other, **policy, views=VIEWS[other])
     views = VIEWS[dataset]
     parent = {name: values['anchor_' + name] for name in views}
 
@@ -173,9 +177,9 @@ def score(args):
 
     evaluator = paired.score_lora if dataset == 'lora' else paired.score_wisig
     result = evaluator(args, selected, {name: values[name] for name in views},
-                       additional={'unshifted_parent': parent}, views=views, summarize=summarize)
+                       additional={parent_name: parent}, views=views, summarize=summarize)
     write(args.output, result)
-    print('PRIOR_TIME_GRID_INDEPENDENT_SCORE', dataset, args.output, flush=True)
+    print('NATIVE_PAIRED_INDEPENDENT_SCORE', dataset, args.output, flush=True)
 
 
 def main():
