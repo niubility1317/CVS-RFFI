@@ -39,9 +39,9 @@ def _bootstrap(hits, receivers, modes, draws, seed):
     samples = np.empty((draws, len(VIEWS)+1, len(modes)-1), np.float64)
     for i in range(draws):
         index = np.concatenate([rng.choice(group, size=len(group), replace=True) for group in groups])
-        rates = 100.*delta[:, :, index].sum(-1)/count
-        samples[i, :len(VIEWS)] = rates
-        samples[i, -1] = rates[1:].mean(0)
+        scene_counts = delta[:, :, index].sum(-1)
+        samples[i, :len(VIEWS)] = 100.*scene_counts/count
+        samples[i, -1] = 100.*scene_counts[1:].sum(0)/((len(VIEWS)-1)*count)
     quantiles = np.quantile(samples, (.025, .975), axis=0)
     return {mode: {view: quantiles[:, j, i].tolist() for j, view in enumerate((*VIEWS, 'six_scene'))}
             for i, mode in enumerate(modes[:-1])}
