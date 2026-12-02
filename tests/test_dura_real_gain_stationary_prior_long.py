@@ -72,3 +72,13 @@ def test_windows_publisher_creates_posix_remote_dependencies(tmp_path, monkeypat
     long.publish(tmp_path, tmp_path / 'out', context, tmp_path / 'ssh')
     assert found['external_releases']
     assert all(path.startswith('/ordinary/project/') and '\\' not in path for path in found['external_releases'])
+
+
+
+def test_only_the_live_verified_evaluation_instance_is_excluded(monkeypatch):
+    monkeypatch.setattr(long, 'process_start', lambda pid: 'original' if pid == 'eval' else 'reused')
+    inventory = [('7', 'seven', '12000'), ('3', 'three', '15000')]
+    contexts = [('seven', 'eval'), ('seven', 'train'), ('three', 'same-pid'), ('three', 'train')]
+    verified = {'eval': {'gpu': 7, 'start': 'original'}, 'same-pid': {'gpu': 3, 'start': 'original'}}
+    result = long.training_contexts(inventory, contexts, verified)
+    assert long.eligible_devices(inventory, result, set()) == [7]

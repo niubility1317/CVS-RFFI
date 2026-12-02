@@ -14,7 +14,7 @@ from experiments.pamf_lora_main import dura_real_gain_stationary_prior_run as sh
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261202-phase1-unified-r17-prior-4800-formal-s2026120581-r01'
+RUN = '20261202-phase1-unified-r17-prior-4800-formal-s2026120581-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_stationary_prior_long'
 STEPS = 4800
 GPU_PRIORITY = (7, 3, 5, 2, 6, 1, 0, 4)
@@ -63,6 +63,23 @@ def inventory_query(kind, fields):
     output = subprocess.check_output(
         ['nvidia-smi', f'--query-{kind}={fields}', '--format=csv,noheader,nounits'], text=True)
     return [tuple(field.strip() for field in row.split(',')) for row in output.splitlines() if ',' in row]
+
+
+def process_start(pid):
+    try:
+        path = Path('/proc') / str(pid) / 'stat'
+        return path.read_text().rpartition(')')[2].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def training_contexts(inventory, contexts, known_evaluations):
+    index = {uuid: int(gpu) for gpu, uuid, _ in inventory}
+    for uuid, pid in contexts:
+        claim = known_evaluations.get(pid)
+        if (claim and index.get(uuid) == claim['gpu'] and process_start(pid) == claim['start']):
+            continue
+        yield uuid, pid
 
 
 def eligible_devices(inventory, contexts, own_devices):
@@ -127,10 +144,12 @@ def dispatch(runtime, path):
             if failures and not active:
                 raise RuntimeError(f'Formal refit worker failure {failures}; preserved all artifacts')
             ready = [name for name in pending if JOBS[name][1] is None or f'fit-{JOBS[name][0]}' in complete]
-            devices = (eligible_devices(inventory_query('gpu', 'index,uuid,memory.free'),
-                                        inventory_query('compute-apps', 'gpu_uuid,pid'),
-                                        {assigned[name] for name in active})
-                       if ready and not failures else ())
+            devices = ()
+            if ready and not failures:
+                inventory = inventory_query('gpu', 'index,uuid,memory.free')
+                contexts = inventory_query('compute-apps', 'gpu_uuid,pid')
+                queue = training_contexts(inventory, contexts, runtime.get('verified_evaluation_contexts', {}))
+                devices = eligible_devices(inventory, queue, {assigned[name] for name in active})
             for name, gpu in zip(ready, devices):
                 command = (sys.executable, '-u', '-m', MODULE, 'worker', str(path), name, str(gpu))
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
@@ -171,6 +190,7 @@ def publish(repo, output, context, ssh_config):
 
     ctx = read(context)
     rt = {key: ctx[key] for key in ('project', 'python', 'frozen_sources')}
+    rt['verified_evaluation_contexts'] = ctx.get('verified_evaluation_contexts', {})
     project = PurePosixPath(rt['project'])
     runs, releases = project / 'runs', project / 'releases'
     full = releases / '20261122-phase1-lora-full-aligned-data-r01-release' / 'data' / 'target'
