@@ -190,7 +190,7 @@ def worker(runtime, dataset, phase):
         predict(rt, dataset, proof)
 
 
-def run_stage(runtime, rt, root, phase):
+def run_stage(runtime, rt, root, phase, *, run_id=RUN, module=MODULE):
     pending, active, gpu_map, failed = list(base.ROWS), {}, {}, {}
     while pending or active:
         for dataset, process in list(active.items()):
@@ -209,12 +209,12 @@ def run_stage(runtime, rt, root, phase):
                 write(root/f'{phase}-{dataset}-worker.json', dict(gpu=gpu))
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2',
                            OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='2')
-                command = [rt['python'], '-u', '-m', MODULE, 'worker', str(runtime), dataset, phase]
+                command = [rt['python'], '-u', '-m', module, 'worker', str(runtime), dataset, phase]
                 with (root/f'{phase}-{dataset}.log').open('x', encoding='utf-8') as stream:
                     active[dataset] = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
                                                        stdout=stream, stderr=subprocess.STDOUT)
         if pending or active:
-            state = dict(run_id=RUN, target_truth_read=False, phase=phase,
+            state = dict(run_id=run_id, target_truth_read=False, phase=phase,
                          status='RUNNING' if active else 'WAIT_ELIGIBLE_GPU',
                          pending=pending, gpu_by_dataset=gpu_map,
                          workers={key:dict(pid=proc.pid, gpu=gpu_map[key]) for key,proc in active.items()})
