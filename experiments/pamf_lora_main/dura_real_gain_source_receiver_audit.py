@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from importlib import import_module
 from pathlib import Path, PurePosixPath
 import multiprocessing
 import os
@@ -14,7 +15,7 @@ from experiments.cric_dura_comparison.io import read, write
 
 RUNS = {
     'lora': '20261202-phase1-lora-practical-flow-source-rx-audit-s2026121101-r01',
-    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r02',
+    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r03',
 }
 SEEDS = {'lora': 2026121101, 'wisig': 2026121109}
 VIEWS = ('clean', 'practical_low_urban', 'practical_low_suburban')
@@ -95,10 +96,14 @@ def bind(rt):
 
     project, dataset = Path(rt['project']), rt['dataset']
     if dataset == 'wisig':
-        from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
-
-        # Resolve the frozen Graph-RR runtime before the candidate imports its archive tree.
-        dura = load_dura(project)
+        # Bind only the frozen deployment package before resolving the candidate's source code.
+        deployment = Path(rt['frozen_sources']['G'])/'experiments'
+        package = import_module('experiments')
+        package.__path__.insert(0, str(deployment))
+        for name in ('engine', 'runtime'):
+            module = import_module(f'experiments.pamf_stage2_inference.{name}')
+            if not Path(module.__file__).resolve().is_relative_to(deployment.resolve()):
+                raise ValueError('Expected the frozen Graph-RR deployment package')
 
     from experiments.pamf_lora_main import dura_real_gain_practical_flow_run as flow
     from experiments.pamf_lora_main.dura_real_gain_practical_flow import PracticalFlowRecovery
@@ -132,8 +137,10 @@ def bind(rt):
     else:
         from experiments.pamf_lora_main.dura_real_gain_fit import wisig_real_prior
         from experiments.pamf_lora_main.dura_real_gain_screen import load_gain, packet_scale
+        from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
         from experiments.pamf_lora_main.dura_real_gain_wisig_source_groups_target import PARENT
 
+        dura = load_dura(project)
         packet = wisig_real_prior(project)
         gain = load_gain(project/'runs'/PARENT, 'wisig', real=True)
 
