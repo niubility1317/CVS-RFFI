@@ -18,11 +18,11 @@ from experiments.pamf_lora_main.dura_real_gain_stage_conditioning import ROUTING
 
 
 base, source = prior.base, prior.source
-RUNS = {'lora': '20261202-phase1-lora-r17-split-detail-s2026121041-r01',
+RUNS = {'lora': '20261202-phase1-lora-r17-split-detail-s2026121041-r02',
         'wisig': '20261202-phase1-wisig-r17-split-detail-s2026121049-r01'}
 FIT_SEEDS = {'lora': 2026121041, 'wisig': 2026121049}
 PANEL_SEEDS = {'lora': 2026121043, 'wisig': 2026121051}
-GPUS = {'lora': 7, 'wisig': 1}
+GPUS = {'lora': 5, 'wisig': 1}
 MINIMUM_FREE_MIB = prior.MINIMUM_FREE_MIB
 COUNTS, RECEIVERS = prior.COUNTS, prior.RECEIVERS
 POLICY = dict(receivers=RECEIVERS, counts=COUNTS, seeds=PANEL_SEEDS)
