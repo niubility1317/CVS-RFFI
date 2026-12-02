@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path, PurePosixPath
 from time import monotonic
+from typing import NamedTuple
 
 import numpy as np
 import torch
@@ -29,6 +30,15 @@ SOURCE_PER_GROUP, SOURCE_RESERVE, STEPS = 160, 32, 960
 BATCH = {'lora': 4, 'wisig': 12}
 CACHE_BATCH = {'lora': 16, 'wisig': 128}
 ARMS = ('first', 'candidate', 'observation_anchor')
+
+
+class SourceBudget(NamedTuple):
+    seed: int
+    steps: int
+    batch: int
+    per_group: int
+    reserve: int
+    learning_rate: float
 
 
 def panel(rt, dataset):
@@ -136,12 +146,17 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset):
     print('OBSERVATION_INCREMENT_REAL_SOURCE_SMOKE_PASS', dataset, flush=True)
 
 
-def fit(rt, root, model, source, teacher, allowed):
+def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
+        extra_loss=None, extra_checkpoint=None, fit_contract=fit_identity):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
-    rng = np.random.default_rng(SEEDS[dataset])
+    if budget is None:
+        budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
+    rng = np.random.default_rng(budget.seed)
     views, references, training, reserve = previous.source_pairs(
-        rt, dataset, allowed, teacher, device, rng, per_group=SOURCE_PER_GROUP, reserve=SOURCE_RESERVE)
+        rt, dataset, allowed, teacher, device, rng, per_group=budget.per_group, reserve=budget.reserve)
     source_smoke(model, source, views[0][:2], references[:2], teacher, dataset)
+    if warm_start is not None:
+        model.priors.load_state_dict(warm_start, strict=True)
     from experiments.pamf_lora_main.dura_real_gain_unified_source_coverage import balanced_schedule
 
     begin = monotonic()
@@ -152,11 +167,12 @@ def fit(rt, root, model, source, teacher, allowed):
     train_indices = tensor(training.reshape(-1), device)
     class_balance = references[train_indices].softmax(-1).mean(0).clamp_min(.01).rsqrt()
     groups, per = training.shape
-    schedule = tensor(training.reshape(-1)[balanced_schedule(groups, per, STEPS, BATCH[dataset], rng)], device)
+    schedule = tensor(training.reshape(-1)[balanced_schedule(groups, per, budget.steps, budget.batch, rng)], device)
     torch.cuda.synchronize()
     cache_seconds = monotonic() - begin
     begin = monotonic()
-    optim = torch.optim.AdamW(model.priors.parameters(), lr=.00075, weight_decay=.01)
+    parameters = [p for p in model.parameters() if p.requires_grad]
+    optim = torch.optim.AdamW(parameters, lr=budget.learning_rate, weight_decay=.01)
     for step, selection in enumerate(schedule, start=1):
         context = contexts.take((offsets + selection).flatten())
         first, final, anchor = refine_cached(model, context)
@@ -166,9 +182,11 @@ def fit(rt, root, model, source, teacher, allowed):
                                 views[2][selection], anchor.unflatten(0, shape), class_balance)
                   for wave, scores in zip((first, final), logits, strict=True)]
         loss = .35 * losses[0] + .65 * losses[1]
+        if extra_loss is not None:
+            loss = loss + extra_loss(logits, references[selection].softmax(-1), baseline[:, selection])
         optim.zero_grad(set_to_none=True)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.priors.parameters(), 1., error_if_nonfinite=True)
+        torch.nn.utils.clip_grad_norm_(parameters, 1., error_if_nonfinite=True)
         optim.step()
         if step == 1 or step % 80 == 0:
             print('OBSERVATION_INCREMENT_FIT', dataset, step, float(loss.detach()), flush=True)
@@ -176,7 +194,11 @@ def fit(rt, root, model, source, teacher, allowed):
     train_seconds, peak = monotonic() - begin, torch.cuda.max_memory_allocated()
     with (root / 'priors.pt').open('xb') as stream:
         torch.save(model.priors.state_dict(), stream)
-    print('OBSERVATION_INCREMENT_WEIGHTS_SAVED', dataset, STEPS, flush=True)
+    if extra_checkpoint is not None:
+        path, auxiliary = extra_checkpoint
+        with path.open('xb') as stream:
+            torch.save(auxiliary.state_dict(), stream)
+    print('OBSERVATION_INCREMENT_WEIGHTS_SAVED', dataset, budget.steps, flush=True)
 
     take = tensor(reserve, device)
     with torch.no_grad():
@@ -185,18 +207,19 @@ def fit(rt, root, model, source, teacher, allowed):
                              for v in views])
         soft = references[take].softmax(-1)
         before_ce, after_ce = (heldout_cross_entropy(soft, z) for z in (before, after))
-    write(root / 'fit.json', dict(fit_identity(dataset), status='FIT_FROZEN', selection='fixed final source step',
+    write(root / 'fit.json', dict(fit_contract(dataset), status='FIT_FROZEN', selection='fixed final source step',
                                    source_anchor=source.anchor, training_rows=int(training.size), source_holdout_rows=len(reserve),
                                    fit_pair_cache_seconds=cache_seconds, train_seconds=train_seconds,
                                    peak_cuda_allocated_bytes=peak, source_holdout_views=['left','right','clean'],
                                    source_holdout_cross_entropy_before=before_ce, source_holdout_cross_entropy_after=after_ce,
-                                   teacher_update_forward_packets=2 * STEPS * BATCH[dataset] * len(views),
+                                   teacher_update_forward_packets=2 * budget.steps * budget.batch * len(views),
                                    parameters=sum(p.numel() for p in model.parameters()),
-                                   trainable_parameters=sum(p.numel() for p in model.priors.parameters())))
+                                   trainable_parameters=sum(p.numel() for p in parameters)))
 
 
 @torch.no_grad()
-def predict(rt, root, model, original, source, teacher, allowed):
+def predict(rt, root, model, original, source, teacher, allowed, *,
+            panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     model.priors.load_state_dict(torch.load(root / 'priors.pt', map_location=device, weights_only=True), strict=True)
     model.eval().requires_grad_(False)
@@ -224,21 +247,28 @@ def predict(rt, root, model, original, source, teacher, allowed):
         timing.append(1000 * (monotonic() - start))
     write(root / 'source-b1.json', dict(batch=batch, median_ms=float(np.median(timing)),
                                        p95_ms=float(np.quantile(timing, .95)), scope='native IQ to original default head'))
-    fixed = panel(rt, dataset)
+    fixed = panel_builder(rt, dataset)
     write(root / 'panel.json', fixed)
     output = {}
     for v, batches in previous.target_batches(rt, fixed, batch):
-        decisions = {arm: [] for arm in ARMS}
+        decisions = {arm: [] for arm in arm_names}
         for raw in batches:
             wave = original.joint.as_complex(np.array(raw, copy=True))
-            for arm, restored in zip(ARMS, restore(model, wave, dataset, readout=True), strict=True):
+            if reference is None:
+                stages = restore(model, wave, dataset, readout=True)
+            else:
+                context, operator = model.observe(wave)
+                stages = (*model.refine(context, operator), reference.refine(context, operator)[1])
+            if any(value.shape != wave.shape or value.dtype != wave.dtype for value in stages):
+                raise ValueError('The recorded recovery arms must keep native IQ')
+            for arm, restored in zip(arm_names, stages, strict=True):
                 decisions[arm].append(labels(restored))
         output.update({f'{v}__{k}': np.concatenate(rows) for k, rows in decisions.items()})
         print('OBSERVATION_INCREMENT_VIEW', dataset, v, fixed['count'], flush=True)
-    validate(output, dataset)
+    validate(output, dataset, counts=counts, arm_names=arm_names)
     with (root / 'predictions.npz').open('xb') as stream:
         np.savez_compressed(stream, **output)
-    write(root / 'screen-frozen.json', dict(run_id=RUN, dataset=dataset, count=fixed['count'], arms=list(ARMS),
+    write(root / 'screen-frozen.json', dict(run_id=fixed['run_id'], dataset=dataset, count=fixed['count'], arms=list(arm_names),
           views=list(VIEWS[dataset]), status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False))
 
 
@@ -262,34 +292,38 @@ def worker(rt, dataset, gpu):
     predict(rt, root, model, original, source, teacher, allowed)
 
 
-def validate(output, dataset):
-    if set(output) != {f'{v}__{arm}' for v in VIEWS[dataset] for arm in ARMS} or any(
-            arr.shape != (swap.COUNTS[dataset],) or arr.dtype != np.int16
+def validate(output, dataset, *, counts=swap.COUNTS, arm_names=ARMS):
+    if set(output) != {f'{v}__{arm}' for v in VIEWS[dataset] for arm in arm_names} or any(
+            arr.shape != (counts[dataset],) or arr.dtype != np.int16
             or ((arr < 0) | (arr >= swap.CLASSES[dataset])).any() for arr in output.values()):
         raise ValueError('Every registered stage must close before independent truth')
 
 
-def frozen(root, dataset):
+def frozen(root, dataset, *, run_id=RUN, counts=swap.COUNTS, arm_names=ARMS,
+           seeds=SEEDS, fit_contract=fit_identity, excluded_panels=None):
     mark, fixed, fit_proof = (read(root / f'{name}.json') for name in ('screen-frozen', 'panel', 'fit'))
-    identity = dict(run_id=RUN, dataset=dataset, count=swap.COUNTS[dataset])
+    identity = dict(run_id=run_id, dataset=dataset, count=counts[dataset])
     if any(fixed.get(k) != v or mark.get(k) != v for k, v in identity.items()):
         raise ValueError('The independent stage screen identity differs')
     expected = dict(status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False,
-                    views=list(VIEWS[dataset]), arms=list(ARMS))
+                    views=list(VIEWS[dataset]), arms=list(arm_names))
     if any(mark.get(k) != v for k, v in expected.items()):
         raise ValueError('Candidate and registered stage decisions must freeze before truth')
-    excluded = [previous.RUN] if dataset == 'lora' else [swap.RUN, previous.RUN]
+    if excluded_panels is None:
+        excluded = [previous.RUN] if dataset == 'lora' else [swap.RUN, previous.RUN]
+    else:
+        excluded = excluded_panels[dataset]
     if (fixed.get('status'), fixed.get('receiver'), fixed.get('seed'), fixed.get('excluded_panels')) != (
-            'FIXED_BEFORE_PREDICTION', RX[dataset], SEEDS[dataset], excluded):
+            'FIXED_BEFORE_PREDICTION', RX[dataset], seeds[dataset], excluded):
         raise ValueError('The prespecified held screen differs')
     if dataset == 'wisig' and fixed.get('receiver_index') != swap.WISIG_RX_INDEX:
         raise ValueError('Expected the registered opaque WiSig receiver index')
-    if any(fit_proof.get(k) != v for k, v in dict(fit_identity(dataset), status='FIT_FROZEN').items()):
+    if any(fit_proof.get(k) != v for k, v in dict(fit_contract(dataset), status='FIT_FROZEN').items()):
         raise ValueError('The source fit must already be frozen')
     with np.load(root / 'predictions.npz', allow_pickle=False) as data:
         output = dict(data)
-    validate(output, dataset)
-    return fixed, {arm: {v: output[f'{v}__{arm}'] for v in VIEWS[dataset]} for arm in ARMS}
+    validate(output, dataset, counts=counts, arm_names=arm_names)
+    return fixed, {arm: {v: output[f'{v}__{arm}'] for v in VIEWS[dataset]} for arm in arm_names}
 
 
 def summarize(dataset, predictions, labels, *, receiver, seed):

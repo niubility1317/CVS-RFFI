@@ -9,6 +9,7 @@ from torch import nn
 from experiments.pamf_action_restore.operators import Action
 from experiments.pamf_lora_main import dura_real_gain_observation_increment_run as run
 from experiments.pamf_lora_main.dura_real_gain_observation_increment import ObservationIncrement
+from experiments.pamf_lora_main.dura_real_gain_observation_retention import ProtectedObservationIncrement, stage_retention
 from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRecovery
 from experiments.pamf_restoration.models import complex_iq, pair
 from experiments.pamf_uncertainty_restore.models import weighted_map
@@ -88,3 +89,31 @@ def test_holdout_cross_entropy_serializes_three_finite_view_metrics():
     target = torch.tensor([[1., 0.], [0., 1.]])
     logits = torch.zeros(3, 2, 2)
     assert run.heldout_cross_entropy(target, logits) == pytest.approx([.69314718] * 3)
+
+
+def test_raw_protection_starts_neutral_and_has_a_learning_gradient():
+    torch.manual_seed(52)
+    source = TrustedStageRecovery(Parent(), 'posterior')
+    model = ProtectedObservationIncrement(source)
+    signal = torch.randn(2, 256, dtype=torch.complex64)
+    native = pair(signal)
+    initial = model(native, readout=True)
+    torch.testing.assert_close(initial[1], initial[2], atol=0., rtol=0.)
+    (initial[1] - native).square().mean().backward()
+    assert model.raw_mix[-1].bias.grad.abs().item() > 0
+    with torch.no_grad():
+        model.raw_mix[-1].bias.fill_(.5)
+        updated = model(native)
+        assert (updated - native).norm() < (initial[1] - native).norm()
+
+
+def test_soft_margin_retention_penalizes_an_erased_stage_without_updating_anchor():
+    soft = torch.tensor([[.95, .05], [.05, .95]])
+    anchor = soft.log().repeat(3, 1, 1).requires_grad_()
+    kept = torch.stack((anchor.detach(), anchor.detach())).requires_grad_()
+    damaged = torch.stack((anchor.detach(), anchor.detach().flip(-1))).requires_grad_()
+    good, bad = (stage_retention(x, soft, anchor) for x in (kept, damaged))
+    assert bad > good
+    bad.backward()
+    assert anchor.grad is None
+    assert damaged.grad.isfinite().all()
