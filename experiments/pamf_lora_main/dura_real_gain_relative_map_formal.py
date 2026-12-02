@@ -1,6 +1,7 @@
 """Refit the action-power-normalized DURA fusion and run both formal seven-view tests."""
 
 import argparse
+from collections import Counter
 import os
 from pathlib import Path, PurePosixPath
 
@@ -15,11 +16,19 @@ from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRe
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261203-phase1-unified-relative-map-retest-s2026120501-r01'
+RUN = '20261203-phase1-unified-relative-map-retest-s2026120501-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_relative_map_formal'
 STEPS = 4800
 FIT_SEEDS = {'lora': 2026120501, 'wisig': 2026120509}
+GPUS = (7, 3)
 BASE, core = full.BASE, pilot.core
+
+
+def select_devices(inventory, contexts, own_devices):
+    active = Counter(uuid for uuid, _ in set(contexts))
+    candidates = [(int(gpu), int(free), active[uuid]) for gpu, uuid, free in inventory
+                  if int(gpu) in GPUS and int(gpu) not in own_devices and int(free) >= full.MIN_FREE_MIB]
+    return [gpu for gpu, _, _ in sorted(candidates, key=lambda card: (card[2], -card[1], GPUS.index(card[0])))]
 
 
 def fit_contract(dataset, commit):
@@ -136,7 +145,7 @@ def main():
         if (runtime['run_id'], runtime['runner']) != (RUN, MODULE) or not runtime['code_commit']:
             raise ValueError('Unexpected formal relative MAP run identity')
         if args.action == 'dispatch':
-            full.dispatch(runtime, args.runtime, check_fit=check_fit)
+            full.dispatch(runtime, args.runtime, check_fit=check_fit, select_devices=select_devices)
         else:
             worker(runtime, args.name, args.gpu)
 

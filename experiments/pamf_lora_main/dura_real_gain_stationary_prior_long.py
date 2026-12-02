@@ -110,7 +110,7 @@ def record_state(path, value):
     temporary.replace(path)
 
 
-def dispatch(runtime, path, *, check_fit=source_fit):
+def dispatch(runtime, path, *, check_fit=source_fit, select_devices=eligible_devices):
     run_id, module = runtime['run_id'], runtime['runner']
     root = Path(runtime['run_root'])
     root.mkdir(exist_ok=False)
@@ -150,7 +150,7 @@ def dispatch(runtime, path, *, check_fit=source_fit):
                 inventory = inventory_query('gpu', 'index,uuid,memory.free')
                 contexts = inventory_query('compute-apps', 'gpu_uuid,pid')
                 queue = training_contexts(inventory, contexts, runtime.get('verified_evaluation_contexts', {}))
-                devices = eligible_devices(inventory, queue, {assigned[name] for name in active})
+                devices = select_devices(inventory, queue, {assigned[name] for name in active})
             for name, gpu in zip(ready, devices):
                 command = (sys.executable, '-u', '-m', module, 'worker', str(path), name, str(gpu))
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
