@@ -25,11 +25,11 @@ def normalized_evidence(gain, action, observed, modeled, residual, power, limit)
 class ObservedResidualRecovery(RelativeMapRecovery):
     """Keep the same native interface and strong anchor, with a data-term innovation."""
 
-    def __init__(self, source):
+    def __init__(self, source, *, measurement_type=PositiveSpectralEdit):
         super().__init__(source)
-        self.measurement_gain = nn.ModuleList(PositiveSpectralEdit() for _ in self.priors)
+        self.measurement_gain = nn.ModuleList(measurement_type() for _ in self.priors)
 
-    def refine(self, context, action, *, real_gain=True, observation_term=True, profile=False):
+    def refine(self, context, action, *, real_gain=True, observation_term=True, profile=False, step_rule=None):
         observed, coarse, _, scale, variance = context[:5]
         anchor = context.solution
         current = anchor
@@ -51,14 +51,19 @@ class ObservedResidualRecovery(RelativeMapRecovery):
             else:
                 rhs = torch.zeros_like(proposal)
             update = solve_edit(action, proposal + rhs, power)
+            multiplier = (None if step_rule is None else
+                          step_rule(gain, action, observed, residual, update, variance, power, anchor_rms))
             if profile:
                 without = solve_edit(action, proposal, power)
                 proposed = rhs.abs().square().mean(-1, keepdim=True).sqrt()
                 transmitted = (update - without).abs().square().mean(-1, keepdim=True).sqrt()
                 keep = torch.where(proposed > 1.e-6 * anchor_rms, transmitted / proposed.clamp_min(1.e-20), 0.)
                 prior_ratio = proposal.abs().square().mean(-1, keepdim=True).sqrt() / anchor_rms
-                diagnostics.append(torch.cat((power, variance, rms(residual) / rms(observed), proposed / anchor_rms,
-                                              transmitted / anchor_rms, keep, prior_ratio, context.strength), dim=1))
+                row = (power, variance, rms(residual) / rms(observed), proposed / anchor_rms,
+                       transmitted / anchor_rms, keep, prior_ratio, context.strength)
+                diagnostics.append(torch.cat(row if multiplier is None else (*row, multiplier), dim=1))
+            if multiplier is not None:
+                update = update * multiplier
             displaced = (current - anchor) + context.strength * update
             limited = displaced * (limit / rms(displaced)).clamp_max(1.)
             current = anchor + limited
