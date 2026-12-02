@@ -1,0 +1,84 @@
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+import torch
+from torch import nn
+
+from experiments.pamf_action_restore.operators import Action
+from experiments.pamf_lora_main import dura_real_gain_observation_increment_run as run
+from experiments.pamf_lora_main.dura_real_gain_observation_increment import ObservationIncrement
+from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRecovery
+from experiments.pamf_restoration.models import complex_iq, pair
+from experiments.pamf_uncertainty_restore.models import weighted_map
+
+
+class FixedPacket(nn.Module):
+    def forward(self, received):
+        return .91 * received, None
+
+
+class FixedEstimator(nn.Module):
+    def forward(self, received, coarse, *, variance_from_minimum):
+        value = complex_iq(received)
+        kernel = torch.ones((len(received), 1), dtype=value.dtype, device=value.device)
+        gain = torch.ones_like(value) * (.82 + .02j)
+        return Action(kernel, gain, .03 * gain.conj()), received.new_full((len(received),), .1)
+
+
+class Parent(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.packet = FixedPacket()
+        self.physical = nn.Module()
+        self.physical.coarse = nn.Conv1d(2, 2, 1)
+        self.physical.estimator = FixedEstimator()
+        self.physical.register_buffer('scale_exponent', torch.tensor(.5))
+        self.physical.register_buffer('variance_from_minimum', torch.tensor(False))
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_increment_stages_start_at_the_original_native_baseline(anchor, width):
+    torch.manual_seed(26)
+    source = TrustedStageRecovery(Parent(), anchor)
+    model = ObservationIncrement(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    local, scale, observed, coarse, action, variance = source.observation(raw)
+    center = complex_iq(coarse)
+    baseline = local if width == 8192 else pair(scale * weighted_map(action, observed, center, variance,
+                                                                      steps=2, initial=center))
+    first, final, reported_anchor = model(native, readout=True)
+    for stage in (first, final, reported_anchor):
+        assert stage.shape == native.shape and stage.dtype == native.dtype
+        torch.testing.assert_close(stage, baseline, atol=0, rtol=0)
+    final.abs().square().mean().backward()
+    assert all(p.temporal.out.bias.grad.abs().sum() > 0 for p in model.priors)
+    assert all(p.grad is None and not p.requires_grad for key, p in model.named_parameters()
+               if not key.startswith('priors.'))
+
+    with torch.no_grad():
+        model.priors[0].temporal.out.bias.fill_(.2)
+        context, operator = model.observe(raw)
+        online = model.refine(context, operator)
+        cached = run.refine_cached(model, context)
+        assert not torch.equal(online[1], online[2])
+        for a, b in zip(online, cached, strict=True):
+            torch.testing.assert_close(a, b, atol=0, rtol=0)
+
+
+def test_increment_worker_entrypoint_leaves_frozen_archive_import_available():
+    subprocess.run((sys.executable, '-c',
+                    f"import importlib,sys; importlib.import_module('{run.MODULE}'); "
+                    "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
+
+
+def test_missing_stage_blocks_truth_join():
+    count = run.swap.COUNTS['wisig']
+    whole = {f'{view}__{arm}': np.zeros(count, dtype=np.int16)
+             for view in run.VIEWS['wisig'] for arm in run.ARMS}
+    run.validate(whole, 'wisig')
+    del whole['clean__observation_anchor']
+    with pytest.raises(ValueError, match='before independent truth'):
+        run.validate(whole, 'wisig')

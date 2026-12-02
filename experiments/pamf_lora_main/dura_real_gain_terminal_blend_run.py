@@ -55,7 +55,7 @@ def fit_identity(dataset):
                 source_only=True, hard_pseudo_labels=0, target_read=False)
 
 
-def source_pairs(rt, dataset, allowed, teacher, device, rng):
+def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE_PER_GROUP, reserve=HOLDOUT_PER_GROUP):
     from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage as coverage
     from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage_run as source_run
 
@@ -78,17 +78,18 @@ def source_pairs(rt, dataset, allowed, teacher, device, rng):
     logits = cache['clean_logits']
     if logits.shape != (n, swap.CLASSES[dataset]) or logits.dtype != torch.float32:
         raise ValueError('Expected cached soft scores from the registered frozen source default head')
-    selected = np.stack([g * per + rng.choice(per, SOURCE_PER_GROUP, replace=False) for g in range(groups)])
+    selected = np.stack([g * per + rng.choice(per, per_group, replace=False) for g in range(groups)])
     take = tensor(selected.reshape(-1))
     views = tuple(a.index_select(0, take).to(device) for a in waves)
     clean_logits = logits.index_select(0, take).to(device)
-    probe = torch.arange(0, len(take), SOURCE_PER_GROUP, device=device)
+    probe = torch.arange(0, len(take), per_group, device=device)
     with torch.no_grad():
         torch.testing.assert_close(teacher(views[2][probe]), clean_logits[probe], atol=1e-5, rtol=1e-5)
-    training = (np.arange(groups)[:, None] * SOURCE_PER_GROUP + np.arange(SOURCE_PER_GROUP - HOLDOUT_PER_GROUP))
-    holdout = (np.arange(groups)[:, None] * SOURCE_PER_GROUP + np.arange(SOURCE_PER_GROUP - HOLDOUT_PER_GROUP,
-                                                                       SOURCE_PER_GROUP)).reshape(-1)
-    print('TERMINAL_BLEND_SOURCE_CACHE', dataset, len(take), flush=True)
+    fit_count = per_group - reserve
+    group_offsets = np.arange(groups)[:, None] * per_group
+    training = group_offsets + np.arange(fit_count)
+    holdout = (group_offsets + np.arange(fit_count, per_group)).reshape(-1)
+    print('VERIFIED_PAIRED_SOURCE_CACHE', dataset, len(take), flush=True)
     return views, clean_logits, training, holdout
 
 

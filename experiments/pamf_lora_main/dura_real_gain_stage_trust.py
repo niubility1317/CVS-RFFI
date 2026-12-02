@@ -31,6 +31,12 @@ def packet_features(observed, coarse, local, action, variance):
     return torch.stack(columns, dim=-1)
 
 
+def calibrated_trust(features, center, direction, limit, width):
+    score = (features - center) @ direction
+    location = ((score - limit) / width).clamp(-8., 8.)
+    return 1.35 * (7.5 * location - 4.5).sigmoid() + .001
+
+
 class TrustedStageRecovery(StageConditionedRecovery):
     """Use the original R07 observation and a source-calibrated update scale."""
 
@@ -42,9 +48,7 @@ class TrustedStageRecovery(StageConditionedRecovery):
         self.register_buffer('score_width', torch.ones(()))
 
     def trust(self, features):
-        score = (features - self.feature_center) @ self.feature_direction
-        location = ((score - self.clean_limit) / self.score_width).clamp(-8., 8.)
-        return 1.35 * (7.5 * location - 4.5).sigmoid() + .001
+        return calibrated_trust(features, self.feature_center, self.feature_direction, self.clean_limit, self.score_width)
 
     def observation_trust(self, observed, coarse, local, action, sigma):
         return self.trust(packet_features(observed, coarse, local, action, sigma))[:, None, None]
