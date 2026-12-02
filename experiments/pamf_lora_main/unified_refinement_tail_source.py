@@ -37,7 +37,7 @@ def spec(runtime):
     return rt, project, root
 
 
-def make_model(project, side, fixed, anchor):
+def make_model(project, side, fixed, anchor, *, fusion_type=RefinementTail):
     source = project/'runs'/graft.RUN
     audit.terminal(source, graft.STATUS)
     folder = source/side
@@ -54,12 +54,12 @@ def make_model(project, side, fixed, anchor):
     refinement = components.stage_branch
     refinement.trainable_stages().load_state_dict(weights['weights']['refinement_only'], strict=True)
     model = PracticalDualExchange(fixed, anchor)
-    model.fusion = RefinementTail(refinement, components.tail)
+    model.fusion = fusion_type(refinement, components.tail)
     return model.cuda().eval().requires_grad_(False)
 
 
 @torch.no_grad()
-def smoke(rt, project, side, ids, model, graph, teacher):
+def smoke(rt, project, side, ids, model, graph, teacher, *, forward_index=1, case_log='REFINEMENT_TAIL_SOURCE_SMOKE'):
     fit_ids, _ = stage.cache.previous.fit_and_used(np.asarray(ids))
     manifest = lag.cache_contract(side, fit_ids, rt['frozen_sources'])
     frames, guide, _ = lag.load_cache(project/'runs'/lag.CACHE_RUN/side/'source-u-contexts.pt', manifest, 'cpu')
@@ -74,13 +74,14 @@ def smoke(rt, project, side, ids, model, graph, teacher):
     captured = graph(torch.stack(original))
     if not bool(validity & ordinary[-1] & captured[-1]):
         raise FloatingPointError('Invalid separate-refinement real-weight smoke')
-    for value, expected in zip(captured[:3], ordinary[:3], strict=True):
+    for value, expected in zip(captured[:-1], ordinary[:-1], strict=True):
         torch.testing.assert_close(value, expected, rtol=1.e-5, atol=1.e-6)
     output = model(native)
     if output.shape != native.shape or output.dtype != native.dtype:
         raise ValueError('The cascade must preserve the registered native layout')
-    torch.testing.assert_close(output, ordinary[1] if side == 'lora' else pair(ordinary[1]), rtol=1.e-5, atol=1.e-6)
-    print('REFINEMENT_TAIL_SOURCE_SMOKE', side, 'PASS', flush=True)
+    expected = ordinary[forward_index]
+    torch.testing.assert_close(output, expected if side == 'lora' else pair(expected), rtol=1.e-5, atol=1.e-6)
+    print(case_log, side, 'PASS', flush=True)
 
 
 def controls_for(project, side):

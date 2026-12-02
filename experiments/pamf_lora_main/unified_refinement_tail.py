@@ -36,11 +36,14 @@ class RefinementTail(nn.Module):
         self.refinement = refinement.eval().requires_grad_(False)
         self.tail = tail.eval().requires_grad_(False)
 
-    def readouts(self, received, reference, alternate):
-        refined, valid = self.refinement.selected(received)
+    def terminal_wave(self, received, reference, alternate):
         context = self.tail.prepare(received, reference, alternate)
         _, strength = self.tail.strengths(context)
-        terminal = self.tail.apply(context, strength)
+        return self.tail.apply(context, strength)
+
+    def readouts(self, received, reference, alternate):
+        refined, valid = self.refinement.selected(received)
+        terminal = self.terminal_wave(received, reference, alternate)
         plain, damped, keep = combine(reference, refined, terminal)
         valid = valid & plain.isfinite().all() & damped.isfinite().all() & keep.isfinite().all()
         return plain, damped, keep, valid

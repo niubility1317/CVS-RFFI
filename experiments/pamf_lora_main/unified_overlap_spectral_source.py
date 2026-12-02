@@ -101,16 +101,17 @@ def decide(side, frame, model, teacher, clean):
         stop = start + stage.BATCH[side]
         values = FusionInput(*(x[start:stop] for x in frame))
         waves = model.readouts(*values)
+        readout_count = len(waves)
         if start == 0:
             logits = teacher(torch.cat((values.reference, *waves)))
             guide, logits = logits[:len(values.received)], logits[len(values.received):]
             control = np.asarray(guide.argmax(1).cpu().tolist(), dtype=np.int16)
         else:
             logits = teacher(torch.cat(waves))
-        if (logits.shape != (2*len(values.received), validation.CLASSES_PER_SIDE[side])
+        if (logits.shape != (readout_count*len(values.received), validation.CLASSES_PER_SIDE[side])
                 or not bool(logits.isfinite().all()) or not all(bool(x.isfinite().all()) for x in waves)):
             raise FloatingPointError('Invalid source-V cached recognition')
-        decisions.append(np.asarray(logits.argmax(1).reshape(2,-1).cpu().tolist(), dtype=np.int16))
+        decisions.append(np.asarray(logits.argmax(1).reshape(readout_count,-1).cpu().tolist(), dtype=np.int16))
         values = [stage.matched.waveform_error(x, clean[start:stop]) for x in waves]
         errors.append(np.asarray(torch.stack(values).cpu().tolist(), dtype=np.float32))
     return np.concatenate(decisions, axis=1), np.concatenate(errors, axis=1), control

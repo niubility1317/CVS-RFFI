@@ -72,6 +72,8 @@ def predict_cached(rt, project, folder, side, head, teacher, previous, reused, r
         if scene == 'clean':
             clean = values.received
         pred, error, witness = overlap.decide(side, values, head, teacher, clean)
+        if pred.shape != (len(readouts), len(ids)) or error.shape != pred.shape:
+            raise ValueError('Source-V candidate readouts differ from the registered matrix')
         if not np.array_equal(witness, prior[i, reused.index('full'), :len(witness)]):
             raise ValueError('Real frozen anchor prediction differs from the source-V archive')
         decisions.append(pred)
