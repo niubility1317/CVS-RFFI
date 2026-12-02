@@ -263,7 +263,7 @@ def score(runtime):
     write_scores(rt,project,root,STATUS,frozen,MODES,READOUTS,('full','other','half_strength_merge'))
 
 
-def write_scores(rt,project,root,status,frozen_matrix,modes,readouts,controls):
+def write_scores(rt,project,root,status,frozen_matrix,modes,readouts,controls,*,diagnostics=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or read(root/'state.json')['status']!=f'{status}_FROZEN':
         raise ValueError('Both frozen source matrices are required before independent source scoring')
     all_predictions={side:frozen_matrix(root,side,rt['code_commit']) for side in GPUS}
@@ -280,8 +280,11 @@ def write_scores(rt,project,root,status,frozen_matrix,modes,readouts,controls):
         coverage={'common_miss':(~original).sum(1).tolist()}
         for name in readouts:
             coverage[name]=((~original)&(predictions[:,modes.index(name)]==truth)).sum(1).tolist()
-        write(root/side/'source-scores.json',dict(status=f'{status}_SCORED',dataset=side,truth_last=True,target_reads=0,
-            comparisons=comparisons,coverage=coverage,views=list(stage.VIEWS)))
+        summary=dict(status=f'{status}_SCORED',dataset=side,truth_last=True,target_reads=0,
+                     comparisons=comparisons,coverage=coverage,views=list(stage.VIEWS))
+        if diagnostics is not None:
+            summary['diagnostics']=diagnostics(root/side,ids,rx,predictions,truth)
+        write(root/side/'source-scores.json',summary)
 
 
 def dispatch(runtime):
