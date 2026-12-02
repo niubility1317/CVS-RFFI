@@ -32,6 +32,26 @@ def prior_center(prior, received, coarse, current, adjoint, log_variance):
     return complex_iq(coarse + SCALE * prior(inputs))
 
 
+def frozen_references(source, observation):
+    local, scale, observed, coarse, action, variance = observation
+    features = packet_features(observed, coarse, local / scale, action, variance)
+    score = (features - source.feature_center) @ source.feature_direction
+    strength = ((score - source.clean_limit) / source.score_width).clamp(0., 1.)[:, None]
+    if source.anchor == 'real_gain':
+        return References(local, local, strength, local)
+
+    received = pair(observed)
+    log_variance = (variance.log().clamp(-16, 4) / 8.)[:, None, None].expand(-1, 1, observed.shape[-1])
+    current = complex_iq(coarse)
+    stages = []
+    for prior in source.original.physical.priors:
+        adjoint = action.adjoint(observed - action(current))
+        proposal = prior_center(prior, received, coarse, current, adjoint, log_variance)
+        current = weighted_map(action, observed, proposal, variance, steps=2, initial=current)
+        stages.append(scale * current)
+    return References(local, stages[-1], strength, stages[-2])
+
+
 class JointTrajectoryDura(nn.Module):
     """Combine both trainable DURA stages with positive, per-bin real-gain mixing."""
 
@@ -46,24 +66,7 @@ class JointTrajectoryDura(nn.Module):
 
     @torch.no_grad()
     def references(self, raw):
-        source = self.source
-        local, scale, observed, coarse, action, variance = source.observation(raw)
-        features = packet_features(observed, coarse, local / scale, action, variance)
-        score = (features - source.feature_center) @ source.feature_direction
-        strength = ((score - source.clean_limit) / source.score_width).clamp(0., 1.)[:, None]
-        if source.anchor == 'real_gain':
-            return References(local, local, strength, local)
-
-        received = pair(observed)
-        log_variance = (variance.log().clamp(-16, 4) / 8.)[:, None, None].expand(-1, 1, observed.shape[-1])
-        current = complex_iq(coarse)
-        stages = []
-        for prior in source.original.physical.priors:
-            adjoint = action.adjoint(observed - action(current))
-            proposal = prior_center(prior, received, coarse, current, adjoint, log_variance)
-            current = weighted_map(action, observed, proposal, variance, steps=2, initial=current)
-            stages.append(scale * current)
-        return References(local, stages[-1], strength, stages[-2])
+        return frozen_references(self.source, self.source.observation(raw))
 
     def context(self, raw):
         physical = self.source.original.physical

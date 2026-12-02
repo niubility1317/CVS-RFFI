@@ -524,3 +524,55 @@ def test_gain_transport_retention_matches_scalar_forward_model():
     phase = new * current.conj()
     assert phase.real.min() > 0
     torch.testing.assert_close(phase.imag, torch.zeros_like(phase.imag), atol=1e-4, rtol=0.)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_relative_map_is_neutral_at_initialization_with_both_trainable_directions(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_relative_map import RelativeMapRecovery
+
+    torch.manual_seed(117)
+    parent = Parent()
+    parent.physical.priors = nn.ModuleList(nn.Conv1d(9, 2, 1) for _ in range(3))
+    model = RelativeMapRecovery(TrustedStageRecovery(parent, anchor))
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = pair(raw) if width == 256 else raw
+    context, action = model.observe(raw)
+    expected = pair(context.anchor) if width == 256 else context.anchor
+    for output in model(native, readout=True):
+        assert output.shape == native.shape and output.dtype == native.dtype
+        torch.testing.assert_close(output, expected, rtol=0., atol=0.)
+    context = context._replace(strength=torch.ones_like(context.strength))
+    (first, final, _), evidence = model.refine(context, action, profile=True)
+    assert evidence.shape == (2, 2, 6) and torch.isfinite(evidence).all()
+    (first.abs().square().mean() + final.abs().square().mean()).backward()
+    probes = [prior.temporal.out.bias for prior in model.priors]
+    probes.extend(prior.spectral.gain[-1].bias for prior in model.priors)
+    assert all(p.grad is not None and p.grad.isfinite().all() and p.grad.abs().sum() > 0 for p in probes)
+    assert all(p.grad is None and not p.requires_grad for p in model.source.parameters())
+
+
+def test_relative_map_is_independent_of_action_amplitude_units():
+    from experiments.pamf_lora_main.dura_real_gain_relative_map import action_power, solve_edit
+
+    torch.manual_seed(116)
+    anchor = torch.randn(2, 256, dtype=torch.complex64)
+    proposal = .12 * torch.randn_like(anchor)
+    kernel = torch.zeros((2, 64), dtype=anchor.dtype)
+    kernel[:, 0] = 1.
+    main = torch.ones_like(anchor) * (1.1 + .1j)
+    identity = Action(kernel, main, torch.zeros_like(main))
+    invariance = []
+    for factor in (.03, 1., 125.):
+        action = Action(identity.kernel, factor * identity.main, factor * identity.image)
+        power = action_power(action, anchor, action(anchor))
+        solution = solve_edit(action, proposal, power)
+        torch.testing.assert_close(solution, .5 * proposal, rtol=0., atol=2.e-6)
+        invariance.append(solution)
+    for result in invariance[1:]:
+        torch.testing.assert_close(result, invariance[0], rtol=0., atol=3.e-6)
+
+    varying = main * (1. + .4 * torch.arange(256).float().sin())
+    action = Action(kernel, varying, .3 * varying.conj())
+    shifted = Action(kernel, 70. * varying, 70. * .3 * varying.conj())
+    sides = [solve_edit(a, proposal, action_power(a, anchor, a(anchor))) for a in (action, shifted)]
+    torch.testing.assert_close(sides[0], sides[1], rtol=0., atol=2.e-6)

@@ -150,13 +150,16 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset, *, atol=
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
         extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity,
         lock_priors=False, cache_on_cpu=False, smoke_atol=0., smoke_check=source_smoke,
-        source_objective=training_loss):
+        source_objective=training_loss, source_group_names=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
     rng = np.random.default_rng(budget.seed)
     views, references, training, reserve = previous.source_pairs(
         rt, dataset, allowed, teacher, device, rng, per_group=budget.per_group, reserve=budget.reserve)
+    if source_group_names is not None and (len(source_group_names) != len(training)
+                                           or len(reserve) != len(training) * budget.reserve):
+        raise ValueError('Source holdout groups must match the registered source cache')
     smoke_check(model, source, views[0][:2], references[:2], teacher, dataset, atol=smoke_atol)
     if warm_start is not None:
         model.priors.load_state_dict(warm_start, strict=True)
@@ -216,12 +219,21 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
     print('OBSERVATION_INCREMENT_WEIGHTS_SAVED', dataset, budget.steps, flush=True)
 
     take = tensor(reserve, device)
+    held_groups = {}
     with torch.no_grad():
         before = baseline[:, take]
         after = torch.stack([torch.cat([teacher(restore(model, block, dataset)) for block in v[take].split(CACHE_BATCH[dataset])])
                              for v in views])
         soft = references[take].softmax(-1)
         before_ce, after_ce = (heldout_cross_entropy(soft, z) for z in (before, after))
+        if source_group_names is not None:
+            grouped_soft = soft.unflatten(0, (len(source_group_names), budget.reserve))
+            grouped = [heldout_cross_entropy(grouped_soft, z.unflatten(1, grouped_soft.shape[:2]))
+                       for z in (before, after)]
+            held_groups['source_holdout_by_group'] = {
+                str(name): dict(before=[view[i] for view in grouped[0]], after=[view[i] for view in grouped[1]],
+                                physical_packets=budget.reserve)
+                for i, name in enumerate(source_group_names)}
     write(root / 'fit.json', dict(fit_contract(dataset), status='FIT_FROZEN', selection='fixed final source step',
                                    source_anchor=source.anchor, training_rows=int(training.size), source_holdout_rows=len(reserve),
                                    fit_pair_cache_seconds=cache_seconds, train_seconds=train_seconds,
@@ -229,7 +241,7 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
                                    source_holdout_cross_entropy_before=before_ce, source_holdout_cross_entropy_after=after_ce,
                                    teacher_update_forward_packets=2 * budget.steps * budget.batch * len(views),
                                    parameters=sum(p.numel() for p in model.parameters()),
-                                   trainable_parameters=sum(p.numel() for p in parameters)))
+                                   trainable_parameters=sum(p.numel() for p in parameters), **held_groups))
 
 
 @torch.no_grad()
