@@ -229,7 +229,7 @@ def fit(rt, *, smoke):
 
 @torch.no_grad()
 def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, choose=None, adapt=None,
-            routing='raw_protection', diagnostic=None, screen_anchor=None):
+            routing='raw_protection', diagnostic=None, screen_anchor=None, views=None):
     numerical_policy()
     if screen_anchor not in (None, 'real_gain', 'posterior'):
         raise ValueError('Expected a registered screen anchor')
@@ -242,6 +242,7 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_spectral_prior_run as panels
 
+    views = screen.VIEWS if views is None else views
     as_complex = original.joint.as_complex
     candidate = original.load_model(Path(rt['project']), dataset, DEVICE)
     if adapt is not None:
@@ -282,14 +283,15 @@ def predict(rt, *, fit_contract=expected, receivers=RECEIVERS, counts=COUNTS, ch
     if dataset == 'lora':
         from experiments.pamf_lora_main import w24_joint_pamf
 
-        views = screen.lora_observations(rt, panel, w24_joint_pamf, batch_size=batch)
+        observations = screen.lora_observations(rt, panel, w24_joint_pamf, batch_size=batch, views=views)
     else:
-        views = ((v, (x[i:i+batch] for i in range(0, len(x), batch))) for v,x in screen.wisig_observations(rt, panel))
+        observations = ((v, (x[i:i+batch] for i in range(0, len(x), batch)))
+                        for v,x in screen.wisig_observations(rt, panel, views=views))
     result = {}
     auxiliary = ('refit_local_', 'refit_posterior_' if diagnostic is None else diagnostic[0])
-    for view, batches in views:
+    for view, batches in observations:
         screen.store_view(result, view, batches, classify, auxiliary=auxiliary)
-    screen.write_predictions(root, dataset, receivers[dataset], counts[dataset], result)
+    screen.write_predictions(root, dataset, receivers[dataset], counts[dataset], result, views=views)
 
 
 def publish(repo, output, context, ssh_config, dataset, *, runner=None, runs_by_dataset=RUNS,

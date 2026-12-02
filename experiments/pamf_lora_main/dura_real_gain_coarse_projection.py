@@ -32,7 +32,7 @@ class ProjectedCoarseRecovery(TrustedStageRecovery):
             zero_output(nn.Conv1d(32, 1, 1)),
         )
 
-    def condition_coarse(self, observed, coarse, local, action, trust, *, trace):
+    def condition_coarse(self, observed, coarse, local, action, trust, *, trace, sigma=None):
         coarse = complex_iq(coarse)
         innovation = action.adjoint(observed - action(coarse))
         spectra = torch.fft.fft(torch.stack((coarse, local, innovation), dim=1), norm='ortho')

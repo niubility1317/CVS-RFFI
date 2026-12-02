@@ -195,11 +195,11 @@ def bind(rt,checkpoint):
 MECHANISM_READOUTS=(('first_map','first_map_'),('no_coarse_gain','no_coarse_gain_'))
 
 
-def mechanism_readouts(values,dataset,*,extra=MECHANISM_READOUTS,counts=COUNTS):
+def mechanism_readouts(values,dataset,*,extra=MECHANISM_READOUTS,counts=COUNTS,views=screen.VIEWS):
     classes=10 if dataset=='lora' else 6
     extras={}
     for label,prefix in (('original_anchor','anchor_'),*extra):
-        extras[label]={v:values[prefix+v] for v in screen.VIEWS}
+        extras[label]={v:values[prefix+v] for v in views}
         if any(x.shape!=(counts[dataset],) or x.dtype!=np.int16 or ((x<0)|(x>=classes)).any()
                for x in extras[label].values()):
             raise ValueError('Incomplete registered blinded mechanism readouts')
@@ -263,15 +263,16 @@ def score(args,*,policy=None,extra=MECHANISM_READOUTS):
     dataset=args.dataset
     if policy is None:
         policy=dict(receivers=RECEIVERS,counts=COUNTS,seeds=SEEDS)
+    views=policy.get('views',screen.VIEWS)
     panel,values=screen.frozen(args.screen,dataset,**policy)
     other='wisig' if dataset=='lora' else 'lora'
     _,other_values=screen.frozen(args.other_screen,other,**policy)
-    mechanism_readouts(other_values,other,extra=extra,counts=policy['counts'])
-    extras=mechanism_readouts(values,dataset,extra=extra,counts=policy['counts'])
-    candidate={view:values[view] for view in screen.VIEWS}
+    mechanism_readouts(other_values,other,extra=extra,counts=policy['counts'],views=views)
+    extras=mechanism_readouts(values,dataset,extra=extra,counts=policy['counts'],views=views)
+    candidate={view:values[view] for view in views}
 
     def summarize(label,all_predictions,truth,*,receiver,seed):
-        result=finish(label,all_predictions,truth,receiver=receiver,seed=seed)
+        result=finish(label,all_predictions,truth,receiver=receiver,seed=seed,views=views)
         clean_pairs={}
         for name,pred in all_predictions.items():
             if name!='candidate':
@@ -282,8 +283,8 @@ def score(args,*,policy=None,extra=MECHANISM_READOUTS):
         return result
 
     score_one=score_lora if dataset=='lora' else score_wisig
-    result=score_one(args,panel,candidate,additional=extras,summarize=summarize)
-    result['mean_relative_dose_tanh']={view:float(values['dose_'+view].mean()) for view in screen.VIEWS}
+    result=score_one(args,panel,candidate,additional=extras,summarize=summarize,views=views)
+    result['mean_relative_dose_tanh']={view:float(values['dose_'+view].mean()) for view in views}
     write(args.output,result)
     print('FUSION_SCREEN_TRUTH_LAST_SCORED',dataset,args.output,flush=True)
 

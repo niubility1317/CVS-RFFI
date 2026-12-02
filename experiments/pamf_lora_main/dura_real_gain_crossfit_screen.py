@@ -110,7 +110,7 @@ def _select_channel_code(code_root):
         raise RuntimeError('LoRa fast renderer did not import the current channel')
 
 
-def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
+def lora_observations(rt, panel, joint, *, batch_size=None, fast=True, views=VIEWS):
     if fast:
         from experiments.pamf_lora_main.w24_native_full_channel import channel_job
     else:
@@ -125,7 +125,7 @@ def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
     options = (dict(initializer=_select_channel_code, initargs=(Path(rt['release_root'])/'code',)) if fast else {})
     render = partial(channel_job, fast=True) if fast else channel_job
     with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn'), **options) as pool:
-        for view in VIEWS:
+        for view in views:
             make_view = None if view == 'clean' else partial(render, view, receiver)
             if batch_size is None:
                 signals = raw[indices] if make_view is None else np.stack(list(pool.map(
@@ -135,13 +135,13 @@ def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
                 yield view, packet_batches(pool, raw, indices, batch_size, make_view)
 
 
-def wisig_observations(rt, panel):
+def wisig_observations(rt, panel, *, views=VIEWS):
     ref = Path(rt['project'])/'runs'/REFERENCE
     ids = np.load(ref/'physical_ids.npy', allow_pickle=False)
     indices = np.asarray(panel['reference_indices'], dtype=np.int64)
     if ids[indices].tolist() != panel['physical_ids']:
         raise ValueError('Frozen WiSig panel ordering differs')
-    for view in VIEWS:
+    for view in views:
         observations = np.load(ref/(view+'.npy'), mmap_mode='r', allow_pickle=False)
         if observations.shape != (168000, 2, 256):
             raise ValueError('Invalid WiSig reference shape')
@@ -183,18 +183,18 @@ def predict(rt):
     write_predictions(root, dataset, RX[dataset], COUNT[dataset], output)
 
 
-def write_predictions(root, dataset, receiver, count, output):
-    validate_output(output, dataset, count=count)
+def write_predictions(root, dataset, receiver, count, output, *, views=VIEWS):
+    validate_output(output, dataset, count=count, views=views)
     with (root/'screen.npz').open('xb') as stream:
         np.savez(stream, **output)
     write(root/'screen-frozen.json', dict(status='PREDICTIONS_FROZEN', dataset=dataset,
-        receiver=receiver, count=count, views=list(VIEWS), target_truth_read=False, target_fitting=False))
+        receiver=receiver, count=count, views=list(views), target_truth_read=False, target_fitting=False))
 
 
-def validate_output(output, dataset, *, count=None):
+def validate_output(output, dataset, *, count=None, views=VIEWS):
     count = COUNT[dataset] if count is None else count
     classes = 10 if dataset == 'lora' else 6
-    for view in VIEWS:
+    for view in views:
         for name in (view, 'anchor_'+view):
             value = output[name]
             if value.shape != (count,) or value.dtype != np.int16 or ((value<0)|(value>=classes)).any():
@@ -266,17 +266,17 @@ def publish(repo, output, context, ssh_config, dataset, retry=False):
     release(repo, output, rt, ssh_config, archive_extras=extras)
 
 
-def frozen(root, dataset, *, receivers=RX, counts=COUNT, seeds=SEEDS):
+def frozen(root, dataset, *, receivers=RX, counts=COUNT, seeds=SEEDS, views=VIEWS):
     marker, panel = read(root/'screen-frozen.json'), read(root/'panel.json')
     scope = dict(dataset=dataset, receiver=receivers[dataset], count=counts[dataset])
-    expected_marker = dict(**scope, status='PREDICTIONS_FROZEN', views=list(VIEWS), target_truth_read=False, target_fitting=False)
+    expected_marker = dict(**scope, status='PREDICTIONS_FROZEN', views=list(views), target_truth_read=False, target_fitting=False)
     expected_panel = dict(**scope, status='FIXED_BEFORE_PREDICTION', seed=seeds[dataset], historic_exposure=True)
     for actual, expected in ((marker, expected_marker), (panel, expected_panel)):
         if any(actual.get(key) != value for key, value in expected.items()):
             raise ValueError('Expected pre-fixed panel and both views before accessing truth')
     with np.load(root/'screen.npz', allow_pickle=False) as archive:
         output = {key: archive[key].copy() for key in archive.files}
-    validate_output(output, dataset, count=counts[dataset])
+    validate_output(output, dataset, count=counts[dataset], views=views)
     return panel, output
 
 
