@@ -12,7 +12,7 @@ from experiments.pamf_lora_main.dura_real_gain_relative_map import PROFILE_FIELD
 from experiments.pamf_lora_main.dura_real_gain_source_expansion import expanded_source_pairs
 
 
-RUN = '20261203-phase1-unified-r17-expanded-source-s2026123071-r01'
+RUN = '20261203-phase1-unified-r17-expanded-source-s2026123071-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_source_expansion_run'
 SEEDS = dict(lora=2026123071, wisig=2026123079)
 STEPS = 4800

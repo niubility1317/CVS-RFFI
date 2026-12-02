@@ -1,5 +1,6 @@
 """Extend the registered source pair cache while preserving its diagnostic holdouts."""
 
+import sys
 from pathlib import Path
 from time import monotonic
 
@@ -71,6 +72,8 @@ def expanded_source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_gro
     packets = source_io.packet_arrays(source, indices, dataset)
     clean = source_io.unit_iq(packets)
     clean_logits = torch.cat([teacher(block) for block in clean.split(32 if dataset == 'lora' else 256)])
+    # Spawned children import the current runner before renderer initialization selects the archive.
+    sys.path.insert(0, str(Path(rt['release_root']).resolve()))
     if dataset == 'lora':
         origin = Path(rt['project'])/'releases'/f"{registered.RUNS[dataset]}-release"
         left, right = coverage.lora_pairs(dict(rt, release_root=str(origin)), packets, indices, domains[indices],
