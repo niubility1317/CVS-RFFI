@@ -18,6 +18,7 @@ from experiments.pamf_lora_main.dura_real_gain_practical_flow import (
 base, detail, source = prior.base, prior.details, prior.source
 RUNS = {'lora': '20261202-phase1-lora-r17-practical-flow-s2026121091-r01',
         'wisig': '20261202-phase1-wisig-r17-practical-flow-s2026121099-r01'}
+REPAIR_RUNS = {dataset:name.removesuffix('-r01')+'-r02' for dataset,name in RUNS.items()}
 FIT_SEEDS = {'lora': 2026121091, 'wisig': 2026121099}
 GPUS = prior.GPUS
 MINIMUM_FREE_MIB = {'lora': 10240, 'wisig': 6144}
@@ -28,8 +29,29 @@ BLOCK, VIEWS, EXTRAS, EPOCHS = prior.BLOCK, prior.VIEWS, prior.EXTRAS, prior.EPO
 def expected(d):
     return dict(detail.expected(d), method='practical_two_step_conditional_flow', seed=FIT_SEEDS[d],
                 initialization='two_fresh_source_networks', practical_edit_limit=PRACTICAL_LIMIT,
-                flow_steps=STEPS, quadrature_weight=QUADRATURE_WEIGHT, flow_phase_weight=PHASE_WEIGHT,
+                flow_integration_steps=STEPS, quadrature_weight=QUADRATURE_WEIGHT, flow_phase_weight=PHASE_WEIGHT,
                 flow_zero_time_fraction=.25, source_feature_storage='host', flow_source_epochs=EPOCHS)
+
+
+def archived_contract(dataset):
+    proof = expected(dataset)
+    proof.pop('flow_integration_steps')
+    batch = BLOCK[dataset]
+    updates = EPOCHS*((proof['source_U']+batch-1)//batch)
+    return dict(proof,flow_steps=updates,clean_steps=updates,optimizer_updates=2*updates)
+
+
+def reuse_source_fit(rt):
+    dataset = rt['dataset']
+    source_root = Path(rt['project'])/'runs'/RUNS[dataset]
+    out = Path(rt['run_root'])
+    state = read(source_root/'state.json')
+    note = (source_root/'predict.log').read_text(encoding='utf-8')
+    if (state['status']!='FAILED' or 'Expected fixed legal source fit before prediction' not in note
+            or (source_root/'screen.npz').exists()):
+        raise ValueError('Expected a frozen source fit with the registered metadata-only failure')
+    for name in ('fit.json','model.pt'):
+        (out/name).symlink_to((source_root/name).resolve(strict=True))
 
 
 def step(model, bank, clean, rows, time):
@@ -100,7 +122,7 @@ def fit(rt, *, smoke):
         return
     proof.update(parameters=sum(p.numel() for p in model.parameters()),
                  trained_parameters=sum(p.numel() for p in (*model.detail.parameters(),*model.field.parameters())),
-                 optimizer_updates=clean_steps+flow_steps,clean_steps=clean_steps,flow_steps=flow_steps,
+                 optimizer_updates=clean_steps+flow_steps,clean_steps=clean_steps,flow_optimizer_updates=flow_steps,
                  source_detail_loss_per_epoch=clean_losses,source_flow_loss_per_epoch=flow_losses,
                  preparation_seconds=began-t0,clean_fit_seconds=flow_started-began,flow_fit_seconds=monotonic()-flow_started,
                  fit_seconds=monotonic()-began,peak_cuda_bytes=torch.cuda.max_memory_allocated())
@@ -118,27 +140,39 @@ def main():
     for name in ('repo','output','context','ssh-config'):
         pub.add_argument('--'+name,type=Path,required=True)
     pub.add_argument('--dataset',choices=tuple(RUNS),required=True)
+    pub.add_argument('--reuse-source-fit',action='store_true')
     args = p.parse_args()
     if args.action=='publish':
         d = args.dataset
         cache = source.registered.coverage.RUNS[d]
+        archive = RUNS[d]
+        extra = tuple(f'{archive}/{name}' for name in ('fit.json','model.pt','state.json','predict.log'))
         base.publish(args.repo,args.output,args.context,args.ssh_config,d,runner=__spec__.name,
-                     runs_by_dataset=RUNS,panel_history=(prior.screens.RUNS[d],),
-                     additional_sources=(f'{cache}/fit.json',f'{cache}/legal-source-pairs.pt'))
+                     runs_by_dataset=REPAIR_RUNS if args.reuse_source_fit else RUNS,panel_history=(prior.screens.RUNS[d],),
+                     additional_sources=(f'{cache}/fit.json',f'{cache}/legal-source-pairs.pt')
+                     + (extra if args.reuse_source_fit else ()))
         return
     rt = read(args.runtime)
     d = rt['dataset']
-    if rt['run_id']!=RUNS[d]:
+    repair = rt['run_id']==REPAIR_RUNS[d]
+    if not repair and rt['run_id']!=RUNS[d]:
         raise ValueError('Unexpected conditional Practical flow run')
     if args.action=='dispatch':
         from experiments.pamf_lora_main.dura_real_gain_paired_run import run_stages
 
-        run_stages(args.runtime,rt,__spec__.name,prior.panel,gpu_index=GPUS[d],minimum_free_mib=MINIMUM_FREE_MIB[d])
+        stages = ('predict',) if repair else ('smoke','fit','predict')
+        run_stages(args.runtime,rt,__spec__.name,prior.panel,gpu_index=GPUS[d],
+                   minimum_free_mib=MINIMUM_FREE_MIB[d],stages=stages)
     elif args.action=='predict':
+        if repair:
+            reuse_source_fit(rt)
         adapt = partial(PracticalFlowRecovery,anchor=expected(d)['source_anchor'])
-        base.predict(rt,fit_contract=expected,receivers=RECEIVERS,counts=COUNTS,views=VIEWS,adapt=adapt,
+        base.predict(rt,fit_contract=archived_contract if repair else expected,
+                     receivers=RECEIVERS,counts=COUNTS,views=VIEWS,adapt=adapt,
                      routing=detail.ROUTING,screen_anchor='posterior')
     else:
+        if repair:
+            raise ValueError('Recovery run must only use the frozen fitted weights')
         fit(rt,smoke=args.action=='smoke')
 
 

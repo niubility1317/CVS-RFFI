@@ -64,3 +64,11 @@ def test_forward_gate_selects_clean_at_its_exact_lower_envelope():
     torch.testing.assert_close(out[0],.98*anchor[0])
     torch.testing.assert_close(out[1],1.02*anchor[1])
     torch.testing.assert_close(dose,torch.full_like(dose,.02))
+
+
+@pytest.mark.parametrize('dataset,updates',[('lora',480),('wisig',204)])
+def test_integration_depth_and_legacy_training_updates_have_separate_contracts(dataset, updates):
+    current, archived = run.expected(dataset),run.archived_contract(dataset)
+    assert current['flow_integration_steps']==flow.STEPS==2 and 'flow_steps' not in current
+    assert archived['flow_steps']==archived['clean_steps']==updates
+    assert archived['optimizer_updates']==2*updates and 'flow_integration_steps' not in archived
