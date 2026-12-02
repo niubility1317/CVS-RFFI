@@ -88,6 +88,19 @@ class WindowedPriorRecovery(CoupledSolveRecovery):
         return obs.scale*current
 
 
+def waveform_risk(output, clean, window):
+    goal = clean.expand_as(output)
+    scale = rms(clean)
+    waveform = power((output-goal)/scale).mean(-1)
+    clean_spectrum = analysis(clean/scale, window).abs().log1p()
+    output_spectrum = analysis((output/scale).flatten(0, 1), window).abs().log1p()
+    spectrum = (output_spectrum.unflatten(0, output.shape[:2])-clean_spectrum).square().mean((-2, -1))
+    curvature = risk_detail(output.flatten(0, 1), goal.flatten(0, 1)).unflatten(0, output.shape[:2])
+    risk = waveform + SPECTRUM_WEIGHT*spectrum + PHASE_WEIGHT*curvature
+    disagreement = power((output[0]-output[1])/scale).mean()
+    return .5*(risk.mean()+risk.amax(0).mean()) + PAIR_WEIGHT*disagreement
+
+
 def training_loss(model, obs, clean):
     full = Action(obs.kernel, obs.main, obs.image)
     intact = model.clean_solution(obs, full).unflatten(0, (3, len(clean)))
@@ -96,15 +109,4 @@ def training_loss(model, obs, clean):
     practical = Observation(*(x[:2*len(clean)] for x in obs))
     action = Action(practical.kernel, practical.main, practical.image)
     output = model.practical_solution(practical, action, coupled=True).unflatten(0, (2, len(clean)))
-    goal = clean.expand_as(output)
-    scale = rms(clean)
-    waveform = power((output-goal)/scale).mean(-1)
-    window = model.real_prior.window
-    clean_spectrum = analysis(clean/scale, window).abs().log1p()
-    output_spectrum = analysis((output/scale).flatten(0, 1), window).abs().log1p()
-    spectrum = (output_spectrum.unflatten(0, output.shape[:2])-clean_spectrum).square().mean((-2, -1))
-    curvature = risk_detail(output.flatten(0, 1), goal.flatten(0, 1)).unflatten(0, output.shape[:2])
-    risk = waveform + SPECTRUM_WEIGHT*spectrum + PHASE_WEIGHT*curvature
-    disagreement = power((output[0]-output[1])/scale).mean()
-    restored_objective = .5*(risk.mean()+risk.amax(0).mean()) + PAIR_WEIGHT*disagreement
-    return clean_objective, restored_objective
+    return clean_objective, waveform_risk(output, clean, model.real_prior.window)
