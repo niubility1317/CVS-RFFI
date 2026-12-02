@@ -14,7 +14,7 @@ from experiments.cric_dura_comparison.io import read, write
 
 RUNS = {
     'lora': '20261202-phase1-lora-practical-flow-source-rx-audit-s2026121101-r01',
-    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r01',
+    'wisig': '20261202-phase1-wisig-practical-flow-source-rx-audit-s2026121109-r02',
 }
 SEEDS = {'lora': 2026121101, 'wisig': 2026121109}
 VIEWS = ('clean', 'practical_low_urban', 'practical_low_suburban')
@@ -93,11 +93,17 @@ def lora_channel(job):
 def bind(rt):
     import torch
 
+    project, dataset = Path(rt['project']), rt['dataset']
+    if dataset == 'wisig':
+        from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
+
+        # Resolve the frozen Graph-RR runtime before the candidate imports its archive tree.
+        dura = load_dura(project)
+
     from experiments.pamf_lora_main import dura_real_gain_practical_flow_run as flow
     from experiments.pamf_lora_main.dura_real_gain_practical_flow import PracticalFlowRecovery
     from experiments.pamf_restoration.models import complex_iq, pair
 
-    project, dataset = Path(rt['project']), rt['dataset']
     base = flow.base
     candidate_root = project/'runs'/flow.RUNS[dataset]
     proof = read(candidate_root/'fit.json')
@@ -126,10 +132,8 @@ def bind(rt):
     else:
         from experiments.pamf_lora_main.dura_real_gain_fit import wisig_real_prior
         from experiments.pamf_lora_main.dura_real_gain_screen import load_gain, packet_scale
-        from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
         from experiments.pamf_lora_main.dura_real_gain_wisig_source_groups_target import PARENT
 
-        dura = load_dura(project)
         packet = wisig_real_prior(project)
         gain = load_gain(project/'runs'/PARENT, 'wisig', real=True)
 
