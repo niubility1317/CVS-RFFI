@@ -1,5 +1,7 @@
 """Use packet real gain to condition every DURA prior and physical update."""
 
+from typing import NamedTuple
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -13,6 +15,15 @@ from experiments.pamf_uncertainty_restore.models import weighted_map
 ANCHOR_EDIT_LIMIT = .20
 BANDS = 32
 ROUTING = 'stage_conditioned'
+
+
+class StageReadout(NamedTuple):
+    signals: tuple
+    scale: torch.Tensor
+    observed: torch.Tensor
+    coarse: torch.Tensor
+    action: object
+    variance: torch.Tensor
 
 
 class StageConditionedRecovery(nn.Module):
@@ -69,7 +80,7 @@ class StageConditionedRecovery(nn.Module):
     def terminal_proposal(self, proposal, prior_input, prior_delta, context, adjoint, trust):
         return proposal
 
-    def recover(self, raw, *, trace=False):
+    def recover(self, raw, *, trace=False, readout=False):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -81,6 +92,7 @@ class StageConditionedRecovery(nn.Module):
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
         proposals = [] if trace else None
+        states = [] if readout else None
         for index, prior in enumerate(physical.priors):
             adjoint = action.adjoint(observed - action(current))
             innovation = pair(adjoint)
@@ -103,10 +115,15 @@ class StageConditionedRecovery(nn.Module):
                 current = native_local + cap * delta
             else:
                 current = solved + relaxation * (context - solved)
+            if states is not None:
+                states.append(current)
         output = local + scale * (current - native_local) if retain_local else scale * current
         restored = (output, local, output, relaxation)
         if proposals is not None:
             return restored, (torch.stack(proposals), scale, observed, action, sigma)
+        if states is not None:
+            earlier = tuple(local + scale * (state - native_local) if retain_local else scale * state for state in states[:-1])
+            return restored, StageReadout((*earlier, output), scale, observed, complex_iq(coarse), action, sigma)
         return restored
 
     def forward(self, received, *, return_parts=False, routing=ROUTING):

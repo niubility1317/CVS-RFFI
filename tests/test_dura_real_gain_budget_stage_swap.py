@@ -61,11 +61,23 @@ def test_attribution_counts_incremental_errors_from_full_long_budget():
 
 
 def test_worker_entrypoint_does_not_preload_the_frozen_parent_dependency():
-    from experiments.pamf_lora_main import dura_real_gain_terminal_blend_run as blend
+    from experiments.pamf_lora_main import dura_real_gain_stage_readout as readout
 
     subprocess.run((sys.executable, '-c',
-        "import importlib,sys; importlib.import_module('"+blend.MODULE+"'); "
-        "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
+        "import importlib,sys; importlib.import_module('"+readout.MODULE+"'); "
+        "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules; "
+        "assert 'experiments.pamf_stage2_inference.engine' not in sys.modules"), check=True)
+
+
+def test_stage_readout_rejects_missing_arm_before_scoring():
+    from experiments.pamf_lora_main import dura_real_gain_stage_readout as readout
+
+    predictions = {f'{view}__{name}': np.zeros(swap.COUNTS['wisig'], dtype=np.int16)
+                   for view in readout.preceding.VIEWS['wisig'] for name in readout.ARMS['wisig']}
+    readout.validate(predictions, 'wisig')
+    predictions.pop('practical_low_suburban__dura_stage1')
+    with pytest.raises(ValueError, match='before truth'):
+        readout.validate(predictions, 'wisig')
 
 
 

@@ -41,6 +41,10 @@ def test_stage_conditioner_has_native_outputs_and_learning_signal(anchor, width)
     native = raw if width == 8192 else pair(raw)
     output = model(native)
     assert output.shape == native.shape and output.dtype == native.dtype
+    with torch.no_grad():
+        restored, readout = model.recover(raw, readout=True)
+        assert len(readout.signals) == 3 and readout.variance.shape == (len(raw),)
+        torch.testing.assert_close(readout.signals[-1], restored[0], rtol=0., atol=0.)
     if anchor == 'real_gain':
         torch.testing.assert_close(output, model.original.packet(raw)[0], atol=0, rtol=0)
     loss = output.real.square().mean()
