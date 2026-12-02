@@ -93,12 +93,12 @@ def refine_cached(model, context):
 
 
 @torch.no_grad()
-def cache_front_end(model, views, teacher, dataset):
+def cache_front_end(model, views, teacher, dataset, *, cache_on_cpu=False):
     contexts, logits = [], []
     for view in views:
         for block in view.split(CACHE_BATCH[dataset]):
             observation, _ = model.observe(block)
-            contexts.append(observation)
+            contexts.append(Observation(*(field.cpu() for field in observation)) if cache_on_cpu else observation)
             logits.append(teacher(observation.anchor))
     saved = Observation(*(torch.cat(fields) for fields in zip(*contexts, strict=True)))
     return saved, torch.cat(logits).unflatten(0, (len(views), len(views[0])))
@@ -124,18 +124,18 @@ def heldout_cross_entropy(soft_reference, logits):
     return per_packet.mean(-1).tolist()
 
 
-def source_smoke(model, source, sample, clean_logits, teacher, dataset):
+def source_smoke(model, source, sample, clean_logits, teacher, dataset, *, atol=0.):
     with torch.no_grad():
         local, scale, observed, coarse, action, variance = source.observation(sample)
         center = complex_iq(coarse)
         baseline = local if dataset == 'lora' else scale * weighted_map(action, observed, center, variance,
                                                                        steps=2, initial=center)
         for waveform in restore(model, sample, dataset, readout=True):
-            torch.testing.assert_close(waveform, baseline, atol=0, rtol=0)
+            torch.testing.assert_close(waveform, baseline, atol=atol, rtol=0)
         cached, original_action = model.observe(sample)
         direct = model.refine(cached, original_action)
         for a, b in zip(direct, refine_cached(model, cached), strict=True):
-            torch.testing.assert_close(a, b, atol=0, rtol=0)
+            torch.testing.assert_close(a, b, atol=atol, rtol=0)
     output = restore(model, sample, dataset, readout=True)
     penalty = torch.stack([-(clean_logits.softmax(-1) * teacher(w).log_softmax(-1)).sum(-1).mean()
                            for w in output[:2]]).mean()
@@ -148,14 +148,14 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset):
 
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
         extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity,
-        lock_priors=False):
+        lock_priors=False, cache_on_cpu=False, smoke_atol=0.):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
     rng = np.random.default_rng(budget.seed)
     views, references, training, reserve = previous.source_pairs(
         rt, dataset, allowed, teacher, device, rng, per_group=budget.per_group, reserve=budget.reserve)
-    source_smoke(model, source, views[0][:2], references[:2], teacher, dataset)
+    source_smoke(model, source, views[0][:2], references[:2], teacher, dataset, atol=smoke_atol)
     if warm_start is not None:
         model.priors.load_state_dict(warm_start, strict=True)
     if lock_priors:
@@ -166,20 +166,24 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
 
     begin = monotonic()
     torch.cuda.reset_peak_memory_stats()
-    contexts, baseline = cache_front_end(model, views, teacher, dataset)
-    count, offsets = len(references), torch.arange(len(views), device=device)
+    contexts, baseline = cache_front_end(model, views, teacher, dataset, cache_on_cpu=cache_on_cpu)
+    count, offsets = len(references), torch.arange(len(views), device=contexts.observed.device)
     offsets = offsets[:, None] * count
     train_indices = tensor(training.reshape(-1), device)
     class_balance = references[train_indices].softmax(-1).mean(0).clamp_min(.01).rsqrt()
     groups, per = training.shape
-    schedule = tensor(training.reshape(-1)[balanced_schedule(groups, per, budget.steps, budget.batch, rng)], device)
+    schedule = tensor(training.reshape(-1)[balanced_schedule(groups, per, budget.steps, budget.batch, rng)],
+                      contexts.observed.device)
     torch.cuda.synchronize()
     cache_seconds = monotonic() - begin
     begin = monotonic()
     parameters = [p for p in model.parameters() if p.requires_grad]
     optim = torch.optim.AdamW(parameters, lr=budget.learning_rate, weight_decay=.01)
-    for step, selection in enumerate(schedule, start=1):
-        context = contexts.take((offsets + selection).flatten())
+    for step, rows in enumerate(schedule, start=1):
+        context = contexts.take((offsets + rows).flatten())
+        if cache_on_cpu:
+            context = Observation(*(field.to(device) for field in context))
+        selection = rows.to(device)
         first, final, anchor = refine_cached(model, context)
         shape = (len(views), len(selection))
         logits = teacher(torch.cat((first, final))).unflatten(0, (2, *shape))
@@ -228,7 +232,8 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
 
 @torch.no_grad()
 def predict(rt, root, model, original, source, teacher, allowed, *,
-            panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None, ablation=None):
+            panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None, ablation=None,
+            views=VIEWS, target_loader=None, arm_readouts=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     model.priors.load_state_dict(torch.load(root / 'priors.pt', map_location=device, weights_only=True), strict=True)
     model.eval().requires_grad_(False)
@@ -259,15 +264,17 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
     fixed = panel_builder(rt, dataset)
     write(root / 'panel.json', fixed)
     output = {}
-    for v, batches in previous.target_batches(rt, fixed, batch):
+    load_targets = previous.target_batches if target_loader is None else target_loader
+    for v, batches in load_targets(rt, fixed, batch):
         decisions = {arm: [] for arm in arm_names}
         for raw in batches:
             wave = original.joint.as_complex(np.array(raw, copy=True))
-            if reference is None and ablation is None:
+            if reference is None and ablation is None and arm_readouts is None:
                 stages = restore(model, wave, dataset, readout=True)
             else:
                 context, operator = model.observe(wave)
-                stages = model.refine(context, operator)
+                stages = (model.refine(context, operator) if arm_readouts is None
+                          else arm_readouts(model, context, operator))
                 if reference is not None:
                     stages = (*stages, reference.refine(context, operator)[1])
                 if ablation is not None:
@@ -278,11 +285,11 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
                 decisions[arm].append(labels(restored))
         output.update({f'{v}__{k}': np.concatenate(rows) for k, rows in decisions.items()})
         print('OBSERVATION_INCREMENT_VIEW', dataset, v, fixed['count'], flush=True)
-    validate(output, dataset, counts=counts, arm_names=arm_names)
+    validate(output, dataset, counts=counts, arm_names=arm_names, views=views)
     with (root / 'predictions.npz').open('xb') as stream:
         np.savez_compressed(stream, **output)
     write(root / 'screen-frozen.json', dict(run_id=fixed['run_id'], dataset=dataset, count=fixed['count'], arms=list(arm_names),
-          views=list(VIEWS[dataset]), status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False))
+          views=list(views[dataset]), status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False))
 
 
 def worker(rt, dataset, gpu):

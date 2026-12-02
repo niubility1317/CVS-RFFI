@@ -37,18 +37,20 @@ class Observation(NamedTuple):
 
 
 class IncrementPrior(nn.Module):
-    def __init__(self):
+    def __init__(self, widths=(16, 24, 32, 48)):
         super().__init__()
-        self.temporal = Core(incoming=11, widths=(16, 24, 32, 48))
+        self.temporal = Core(incoming=11, widths=widths)
         self.gain = nn.Sequential(nn.Conv1d(5, 24, 5, padding=2, padding_mode='circular'), nn.SiLU(),
                                   zero_output(nn.Conv1d(24, 2, 1)))
 
-    def forward(self, observed, coarse, current, local, adjoint, log_variance):
+    def forward(self, observed, coarse, current, local, adjoint, log_variance, *, spectral=True):
         scale = rms(observed)
         innovation = adjoint / rms(adjoint)
         signals = (observed, coarse, current, local - current)
         features = torch.cat([*(pair(value / scale) for value in signals), pair(innovation), log_variance], dim=1)
         temporal = scale * complex_iq(self.temporal(features))
+        if not spectral:
+            return temporal
 
         spectra = torch.fft.fft(torch.stack((current, local - current, scale * innovation), dim=1), norm='ortho')
         stride = current.shape[-1] // BANDS

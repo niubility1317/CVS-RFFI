@@ -231,3 +231,42 @@ def test_continuation_screen_rejects_a_missing_priority_view():
     del predictions['practical_mid_urban__candidate']
     with pytest.raises(ValueError, match='before independent truth'):
         run.validate(predictions, 'lora', **settings)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_fresh_dura_priors_are_neutral_and_learn_at_both_native_lengths(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_source_dual_stage import SourceDualStage
+
+    torch.manual_seed(40)
+    model = SourceDualStage(TrustedStageRecovery(Parent(), anchor))
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    context, action = model.observe(raw)
+    for wave in model(native, readout=True):
+        expected = context.anchor if width == 8192 else pair(context.anchor)
+        torch.testing.assert_close(wave, expected, atol=0, rtol=0)
+    first, final, _ = model.refine(context, action)
+    ((first - raw).abs().square().mean() + (final - raw).abs().square().mean()).backward()
+    for prior in model.priors:
+        for head in (prior.temporal.out, prior.gain[-1]):
+            assert head.bias.grad.isfinite().all() and head.bias.grad.abs().sum() > 0.
+    with torch.no_grad():
+        model.priors[0].gain[-1].bias[1] = .2
+        model.priors[1].temporal.out.bias[0] = .2
+        model.priors[1].log_noise_scale.fill_(1.)
+        changed = model.refine(context, action)[1]
+        assert changed.dtype == raw.dtype and changed.shape == raw.shape and changed.isfinite().all()
+        assert not torch.equal(changed, model.refine(context, action, spectral=False)[1])
+        assert not torch.equal(changed, model.refine(context, action, calibrate_variance=False)[1])
+
+
+def test_difficult_pair_training_penalizes_the_worse_registered_view():
+    from experiments.pamf_lora_main.dura_real_gain_source_dual_stage import difficult_pair_loss
+
+    target = torch.tensor([[.98, .02]])
+    correct = target.log().repeat(2, 3, 1, 1)
+    worse = correct.clone()
+    worse[1, 0] = worse[1, 0].flip(-1)
+    assert difficult_pair_loss(worse, target, correct[0]) > difficult_pair_loss(correct, target, correct[0])
+    torch.testing.assert_close(difficult_pair_loss(worse, target, correct[0]),
+                               difficult_pair_loss(worse[:, [1, 0, 2]], target, correct[0]))
