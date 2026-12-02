@@ -85,7 +85,7 @@ class StageConditionedRecovery(nn.Module):
         return output, None
 
     def recover(self, raw, *, trace=False, enable_extra_prior=True, enable_adaptive_likelihood=True,
-                enable_output_refinement=True, reuse_warm_residual=True):
+                enable_output_refinement=True, reuse_warm_residual=True, enable_observation_action=True):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -93,7 +93,8 @@ class StageConditionedRecovery(nn.Module):
         noise = variance.log().clamp(-16, 4)[:, None] / 8
         native_local = local / scale
         trust = self.observation_trust(observed, coarse, native_local, action, sigma)
-        action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
+        if enable_observation_action:
+            action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
         extra_prior = self.additional_prior(observed, native_local, action, sigma, trust) if enable_extra_prior else None
         reference = self.likelihood_reference(observed, native_local, action) if enable_adaptive_likelihood else None
         coarse, coarse_trace = self.condition_coarse(observed, coarse, native_local, action, trust, trace=trace)
