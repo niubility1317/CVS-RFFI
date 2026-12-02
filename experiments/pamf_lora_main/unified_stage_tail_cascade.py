@@ -50,6 +50,10 @@ class StageTailCascade(nn.Module):
         staged, valid = self.stage_branch.selected(received)
         if not bool(valid):
             raise FloatingPointError('Invalid frozen stage restoration')
+        return self.prepare_staged(received, reference, alternate, staged)
+
+    def prepare_staged(self, received, reference, alternate, staged):
+        """Build the same features from a stage wave already checked by the caller."""
         original = self.tail.prepare(received, reference, alternate)
         _, ratio = self.tail.strengths(original)
         terminal = self.tail.apply(original, ratio)

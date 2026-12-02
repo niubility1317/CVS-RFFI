@@ -221,10 +221,10 @@ def split_members(split, count, ranges=WISIG_RANGES):
     return names
 
 
-def assemble(root, project):
+def assemble_wisig(root, ranges):
     folder = root / 'candidate' / 'wisig'
     for split, count in prediction.formal.SPLITS.items():
-        members = split_members(split, count)
+        members = split_members(split, count, ranges)
         destination = folder / split
         destination.mkdir()
         for key in ('ids', *prediction.formal.VIEWS):
@@ -232,6 +232,10 @@ def assemble(root, project):
             if any(values.shape != (size,) for values, (_, size) in zip(arrays, members, strict=True)):
                 raise ValueError('A WiSig shard has the wrong physical row count')
             prediction.formal.save_array(destination / f'{key}.npy', np.concatenate(arrays))
+
+
+def assemble(root, project):
+    assemble_wisig(root, WISIG_RANGES)
     original_assemble(root, project)
 
 
