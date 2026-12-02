@@ -17,7 +17,7 @@ class FusionInput(NamedTuple):
 
 
 class ComplexResidualMixer(nn.Module):
-    def __init__(self, *, spectral):
+    def __init__(self, *, spectral, alternate_direction=True):
         super().__init__()
         padding = 'circular' if spectral else 'zeros'
         self.local = nn.Sequential(
@@ -25,25 +25,27 @@ class ComplexResidualMixer(nn.Module):
             nn.Conv1d(32, 32, 7, padding=9, dilation=3, padding_mode=padding), nn.SiLU(),
             nn.Conv1d(32, 32, 7, padding=12, dilation=4, padding_mode=padding), nn.SiLU(),
         )
-        self.combine = zero_output(nn.Conv1d(64, 6, 1))
+        self.alternate_direction = alternate_direction
+        self.combine = zero_output(nn.Conv1d(64, 6 if alternate_direction else 4, 1))
 
     @staticmethod
     def correlation(left, right):
         power = (1. + left.abs().square()) * (1. + right.abs().square())
         return left * right.conj() / power.sqrt()
 
-    def forward(self, current, anchor, observed_residual, other_residual):
+    def forward(self, current, anchor, observed_residual, alternate_features, alternate_basis):
         observed_agreement = self.correlation(current, observed_residual)
-        other_agreement = self.correlation(current, other_residual)
-        magnitudes = tuple(x.abs().log1p() for x in (current, anchor, observed_residual, other_residual, current-anchor))
+        other_agreement = self.correlation(current, alternate_features)
+        magnitudes = tuple(x.abs().log1p() for x in (current, anchor, observed_residual, alternate_features, current-anchor))
         shared = magnitudes[2].mean(1, keepdim=True).expand_as(current.real)
         inputs = torch.stack((*magnitudes, observed_agreement.real, observed_agreement.imag,
                               other_agreement.real, other_agreement.imag, shared), 2)
         local = self.local(inputs.clamp(-8., 8.).flatten(0, 1))
         context = local.mean(-1, keepdim=True).expand_as(local)
         coefficients = (.25 * self.combine(torch.cat((local, context), 1)).tanh()).unflatten(0, current.shape[:2])
-        real, imag = coefficients[:, :, :3], coefficients[:, :, 3:]
-        basis = torch.stack((current, observed_residual, other_residual), 2)
+        real, imag = coefficients.chunk(2, dim=2)
+        directions = (current, observed_residual, alternate_basis) if self.alternate_direction else (current, observed_residual)
+        basis = torch.stack(directions, 2)
         return (torch.complex(real, imag) * basis).sum(2)
 
 
@@ -54,10 +56,10 @@ class DualExchange(nn.Module):
     SPECTRAL_LIMIT = .20
     TOTAL_LIMIT = .30
 
-    def __init__(self):
+    def __init__(self, *, alternate_direction=True):
         super().__init__()
-        self.spectral = ComplexResidualMixer(spectral=True)
-        self.temporal = ComplexResidualMixer(spectral=False)
+        self.spectral = ComplexResidualMixer(spectral=True, alternate_direction=alternate_direction)
+        self.temporal = ComplexResidualMixer(spectral=False, alternate_direction=alternate_direction)
 
     @staticmethod
     def project(values, basis):
@@ -68,16 +70,20 @@ class DualExchange(nn.Module):
     def limited(update, limit):
         return update * (limit / rms(update.flatten(1))).clamp_max(1.)[:, :, None]
 
-    def forward(self, received, reference, alternate):
+    def forward(self, received, reference, alternate, *, use_features=True, use_direction=True):
         scale = rms(reference)
         raw, anchor, other = ((x / scale).unflatten(-1, (self.GROUPS, -1)) for x in (received, reference, alternate))
         aligned = self.project(anchor, other)
         side_residual = aligned - self.project(aligned, anchor)
         data_residual = raw - anchor
         anchor_f, observed_f, other_f = (torch.fft.fft(x, norm='ortho') for x in (anchor, data_residual, side_residual))
-        first = torch.fft.ifft(self.spectral(anchor_f, anchor_f, observed_f, other_f), norm='ortho')
+        features_f = other_f if use_features else torch.zeros_like(other_f)
+        basis_f = other_f if use_direction else torch.zeros_like(other_f)
+        first = torch.fft.ifft(self.spectral(anchor_f, anchor_f, observed_f, features_f, basis_f), norm='ortho')
         first = self.limited(first, self.SPECTRAL_LIMIT)
-        second = self.temporal(anchor + first, anchor, data_residual, side_residual)
+        features = side_residual if use_features else torch.zeros_like(side_residual)
+        basis = side_residual if use_direction else torch.zeros_like(side_residual)
+        second = self.temporal(anchor + first, anchor, data_residual, features, basis)
         update = self.limited(first + second, self.TOTAL_LIMIT)
         return reference + scale * update.flatten(1)
 
@@ -85,12 +91,12 @@ class DualExchange(nn.Module):
 class PracticalDualExchange(nn.Module):
     """Both native layouts run both experts and the same trainable fusion stages."""
 
-    def __init__(self, model, anchor):
+    def __init__(self, model, anchor, *, alternate_direction=True):
         super().__init__()
         if anchor not in (1, 2):
             raise ValueError('Expected a source-selected complete reference branch')
         self.model = model
-        self.fusion = DualExchange()
+        self.fusion = DualExchange(alternate_direction=alternate_direction)
         self.register_buffer('posterior_reference', torch.tensor(anchor == 2))
 
     def prepare(self, raw):

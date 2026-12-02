@@ -59,7 +59,7 @@ def paired_consistency(scores, confidence):
     return (divergence * confidence).mean()
 
 
-def fit(rt, side, source, ids, spawn, model, anchor, teacher):
+def fit(rt, side, source, ids, spawn, model, anchor, teacher, *, status=STATUS):
     started = time.monotonic()
     folder = Path(rt['run_root']) / side
     device = next(model.fusion.parameters()).device
@@ -119,7 +119,7 @@ def fit(rt, side, source, ids, spawn, model, anchor, teacher):
     torch.cuda.synchronize()
     model.eval().requires_grad_(False)
     done = time.monotonic()
-    proof = dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'],
+    proof = dict(status=f'{status}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'],
                  source_role='U_s', fit_packets=len(fit_ids), fit_cases=list(VIEWS[1:]), steps=STEPS,
                  low_urban_views=int(low.sum()), teacher_mismatch_views=int(failed.sum()), partner_policy=list(risk.PARTNER),
                  source_tx_reads=0, source_v_reads=0, target_reads=0, reader_updated=False,
