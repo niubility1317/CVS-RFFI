@@ -88,19 +88,19 @@ def verify_real_observation(model, original, raw, dataset):
     torch.testing.assert_close(model(provided), output if dataset == 'lora' else pair(output), rtol=0, atol=0)
 
 
-def fit(rt, *, smoke):
+def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
-    seed, start = SEEDS[dataset], monotonic()
-    proof = expected(dataset)
+    proof = contract(dataset)
+    seed, start = proof['seed'], monotonic()
     torch.manual_seed(seed)
     _, _, ids, original, _ = base.bind_source(rt, teacher_factory=lambda *args: None)
     _, waves, _, _ = source.fingerprint.checked_pair_cache(rt, ids, proof)
     per = proof['source_per_session']
     if smoke:
         waves = tuple(x[::per][:3] for x in waves)
-    batch = min(BLOCK[dataset], len(waves[0]))
-    model = CoupledSolveRecovery(original, proof['source_anchor']).to(base.DEVICE).eval()
+    batch = min(proof['fit_batch'], len(waves[0]))
+    model = architecture(original, proof['source_anchor']).to(base.DEVICE).eval()
     bank, clean = prepare(model, waves, batch, dataset)
     proof.update(calibrate(model, bank, 1 if smoke else per))
     if smoke:
@@ -112,14 +112,14 @@ def fit(rt, *, smoke):
     rng = torch.Generator().manual_seed(seed)
     prepared = monotonic()
     history, updates = [], 0
-    epochs = 1 if smoke else EPOCHS
+    epochs = 1 if smoke else proof['epochs']
     for epoch in range(epochs):
         total = torch.zeros(2, device=base.DEVICE)
         schedule = torch.randperm(len(clean), generator=rng).split(batch)
         for rows in schedule:
             sample = Observation(*(x.index_select(1, rows).flatten(0, 1).to(base.DEVICE) for x in bank))
             target = clean.index_select(0, rows).to(base.DEVICE)
-            losses = torch.stack(training_loss(model, sample, target))
+            losses = torch.stack(objective(model, sample, target))
             optimizer.zero_grad(set_to_none=True)
             losses.sum().backward()
             if updates == 0:
