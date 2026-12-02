@@ -56,9 +56,10 @@ def fit_state(rt):
     return proof, checkpoint['model']
 
 
-def source_smoke(decisions, sample, dataset):
+def source_smoke(decisions, sample, dataset, *, arms=None):
     expected = decisions(sample)
-    if expected.shape != (2,):
+    expected_shape = (2,) if arms is None else (2, arms)
+    if expected.shape != expected_shape:
         raise ValueError('Actual source IQ no-query smoke failed')
     for batch in BATCHES[dataset]:
         try:
@@ -66,13 +67,14 @@ def source_smoke(decisions, sample, dataset):
         except torch.cuda.OutOfMemoryError:
             torch.cuda.empty_cache()
             continue
-        if outputs.shape != (batch,) or not np.array_equal(outputs, np.tile(expected, batch // 2)):
+        repeated = np.concatenate([expected] * (batch // 2), axis=0)
+        if not np.array_equal(outputs, repeated):
             raise ValueError('The registered batch must preserve real source decisions')
         return batch
     raise RuntimeError('No registered packet batch fits this N607 worker')
 
 
-def predict_lora(rt, decide, batch, shard, workers):
+def predict_lora(rt, decide, batch, shard, workers, *, mode_roots=()):
     from experiments.pamf_lora_main.dura_real_gain_crossfit_screen import _select_channel_code
     from experiments.pamf_lora_main.dura_real_gain_packet_batches import packet_batches
     from experiments.pamf_lora_main.w24_native_full_channel import channel_job
@@ -83,6 +85,8 @@ def predict_lora(rt, decide, batch, shard, workers):
     release = Path(rt['release_root']).resolve()
     sys.path.insert(0, str(release))
     receivers = lora_receivers(shard, workers)
+    roots = mode_roots or (root,)
+    output_shape = (LORA_COUNT, len(roots)) if mode_roots else (LORA_COUNT,)
     timings = {}
     with ProcessPoolExecutor(max_workers=6, mp_context=multiprocessing.get_context('spawn'),
                              initializer=_select_channel_code, initargs=(release / 'code',)) as pool:
@@ -93,11 +97,12 @@ def predict_lora(rt, decide, batch, shard, workers):
                 render = None if view == 'clean' else partial(channel_job, view, receiver, fast=True)
                 batches = packet_batches(pool, raw, np.arange(LORA_COUNT), batch, render)
                 decisions = np.concatenate([decide(wave) for wave in batches])
-                if decisions.shape != (LORA_COUNT,):
+                if decisions.shape != output_shape:
                     raise ValueError('Incomplete formal LoRa receiver/view')
-                path = root / 'predictions' / f'{receiver}__{view}__fusion.npy'
-                with path.open('xb') as stream:
-                    np.save(stream, decisions, allow_pickle=False)
+                for variant, decision in zip(roots, decisions.reshape(LORA_COUNT, len(roots)).T, strict=True):
+                    path = variant / 'predictions' / f'{receiver}__{view}__fusion.npy'
+                    with path.open('xb') as stream:
+                        np.save(stream, decision, allow_pickle=False)
                 timings[f'{receiver}/{view}'] = monotonic() - start
                 print('R17_FORMAL_VIEW', receiver, view, len(decisions), flush=True)
     return dict(receivers=list(receivers), seconds=timings)
@@ -109,27 +114,33 @@ def wisig_reference(rt):
     return Path(rt['project']) / 'runs' / REFERENCE
 
 
-def predict_wisig(rt, decide, batch, shard, workers):
+def predict_wisig(rt, decide, batch, shard, workers, *, mode_roots=()):
     reference, root = wisig_reference(rt), Path(rt['run_root'])
     manifest = read(reference / 'manifest.json')
     if (manifest['status'], manifest['count'], manifest['views'], manifest['original_IQ_bytes_reused']) != (
             'FORMAL_REFERENCE_READY', WISIG_COUNT, list(VIEWS), True):
         raise ValueError('Expected the registered seven-view WiSig IQ reference')
     start, end = wisig_span(shard, workers)
+    roots = mode_roots or (root,)
+    output_shape = (end - start, len(roots)) if mode_roots else (end - start,)
     timings = {}
     for view in VIEWS:
         started = monotonic()
         received = np.load(reference / f'{view}.npy', mmap_mode='r', allow_pickle=False)
         if received.shape != (WISIG_COUNT, 2, 256) or received.dtype != np.float32:
             raise ValueError('Unexpected registered WiSig reference shape or dtype')
-        out = np.empty(end - start, dtype=np.int16)
+        out = np.empty(output_shape, dtype=np.int16)
         for left in range(start, end, batch):
             right = min(left + batch, end)
-            out[left - start:right - start] = decide(received[left:right])
+            decisions = decide(received[left:right])
+            if decisions.shape != (right - left, *output_shape[1:]):
+                raise ValueError('Unexpected formal WiSig decision batch')
+            out[left - start:right - start] = decisions
             if (right - start) % (batch * 32) == 0:
                 print('R17_FORMAL_PROGRESS', view, right - start, end - start, flush=True)
-        with (root / f'{shard}__{view}.npy').open('xb') as stream:
-            np.save(stream, out, allow_pickle=False)
+        for variant, decision in zip(roots, out.reshape(end - start, len(roots)).T, strict=True):
+            with (variant / f'{shard}__{view}.npy').open('xb') as stream:
+                np.save(stream, decision, allow_pickle=False)
         timings[view] = monotonic() - started
         print('R17_FORMAL_VIEW', shard, view, len(out), flush=True)
     return dict(start=start, end=end, seconds=timings)
@@ -171,16 +182,17 @@ def predict(rt, shard):
                batch=batch, peak_cuda_bytes=torch.cuda.max_memory_allocated(), **details))
 
 
-def freeze(rt):
+def freeze(rt, *, workers=None, source_run=None):
     dataset, root = rt['dataset'], Path(rt['run_root'])
-    workers = len(GPUS[dataset])
+    workers = len(GPUS[dataset]) if workers is None else workers
     shards = [read(root / f'shard-{i}-frozen.json') for i in range(workers)]
     for i, part in enumerate(shards):
         if (part['status'], part['shard'], part['views'], part['target_truth_read']) != (
                 'PREDICTIONS_FROZEN', i, list(VIEWS), False):
             raise ValueError('A formal shard is incomplete or did not stay truth-blind')
+    source = screened.RUNS[dataset] if source_run is None else source_run
     common = dict(status='PREDICTIONS_FROZEN', views=list(VIEWS), target_truth_read=False,
-                  target_fitting=False, source_run=screened.RUNS[dataset], shards=shards)
+                  target_fitting=False, source_run=source, shards=shards)
     if dataset == 'lora':
         for i, part in enumerate(shards):
             if part['receivers'] != list(lora_receivers(i, workers)):
