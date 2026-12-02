@@ -160,7 +160,7 @@ def wave_risk(output, reference):
     return power(output - reference).mean(-1) / energy + SHAPE_WEIGHT * risk_detail(output, reference)
 
 
-def training_loss(model, obs, clean):
+def clean_training_loss(model, obs, clean):
     count = len(clean)
     groups = model.real_prior.groups
     clean_axis = obs.scale * model.clean_anchor(obs)
@@ -171,8 +171,13 @@ def training_loss(model, obs, clean):
     loss = wave_risk(restored, clean_target).unflatten(0, (3, count))
     clean_edit = power(restored[2 * count:] - clean_axis[2 * count:]).mean(-1)
     clean_edit = clean_edit / power(clean).mean(-1).clamp_min(1e-8)
-    clean_loss = .25 * loss[:2].mean() + loss[2].mean() + .5 * clean_edit.mean()
+    return .25 * loss[:2].mean() + loss[2].mean() + .5 * clean_edit.mean()
 
+
+def training_loss(model, obs, clean):
+    count = len(clean)
+    groups = model.real_prior.groups
+    clean_loss = clean_training_loss(model, obs, clean)
     practical = Observation(*(value[:2 * count] for value in obs))
     action = Action(practical.kernel, practical.main, practical.image)
     first, final = model.real_prior(practical, action, use_gain=True)

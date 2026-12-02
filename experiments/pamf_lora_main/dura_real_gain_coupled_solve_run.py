@@ -89,7 +89,7 @@ def verify_real_observation(model, original, raw, dataset):
 
 
 def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss,
-        practical_probe=None, train_detail=True):
+        practical_probe=None, train_detail=True, prior_parameter_groups=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     proof = contract(dataset)
@@ -106,7 +106,8 @@ def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, obje
     proof.update(calibrate(model, bank, 1 if smoke else per))
     if smoke:
         verify_real_observation(model, original, waves[1].to(base.DEVICE), dataset)
-    groups = [dict(params=list(model.real_prior.parameters()), lr=7e-4)]
+    groups = ([dict(params=list(model.real_prior.parameters()), lr=7e-4)]
+              if prior_parameter_groups is None else prior_parameter_groups(model))
     if train_detail:
         groups.insert(0, dict(params=list(model.detail.parameters()), lr=6e-4))
     optimizer = torch.optim.AdamW(groups, weight_decay=1e-4)
