@@ -182,7 +182,8 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
 
 @torch.no_grad()
 def predict_v(rt, project, side, fixed, anchor, models, teacher, *, modes=MODES, cached_modes=MODES[:2],
-              parent_run=previous.RUN, parent_commit=PREVIOUS_COMMIT, parent_frozen=previous.frozen):
+              parent_run=previous.RUN, parent_commit=PREVIOUS_COMMIT, parent_frozen=previous.frozen,
+              native_prediction=None):
     if modes[:len(cached_modes)] != cached_modes or len(modes) != len(cached_modes) + len(models):
         raise ValueError('Expected the registered new readouts and preceding cached controls')
     earlier = project/'runs'/parent_run
@@ -203,7 +204,7 @@ def predict_v(rt, project, side, fixed, anchor, models, teacher, *, modes=MODES,
         return (*results, torch.stack(valid).all())
 
     start_time = time.monotonic()
-    graph = GraphCache(predict, validator=validate_native_iq)
+    graph = GraphCache(predict if native_prediction is None else native_prediction, validator=validate_native_iq)
     clean = load('clean')
     if clean.ndim == 3:
         clean = complex_iq(clean)
