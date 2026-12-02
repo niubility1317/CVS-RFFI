@@ -1,0 +1,58 @@
+import os
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from experiments.cric_dura_comparison.io import write
+from experiments.pamf_lora_main import dura_real_gain_budget_stage_swap as swap
+
+
+def test_stage_swap_exactly_isolates_each_learned_group():
+    names = {name: prefix + 'weight' for name, prefix in swap.BLOCKS.items()}
+    short = dict.fromkeys(names.values(), torch.tensor([1.]))
+    short['feature_center'] = torch.tensor([4.])
+    long = dict(short, **dict.fromkeys(names.values(), torch.tensor([2.])))
+    blocks = swap.stage_states(short, long)
+    for name, state in blocks.items():
+        assert tuple(state) == (names[name],)
+        assert state[names[name]].item() == 2.
+    with pytest.raises(ValueError, match='Frozen observation'):
+        swap.stage_states(short, dict(long, feature_center=torch.tensor([5.])))
+
+
+def test_two_frozen_prediction_roots_gated_before_opening_any_archive(tmp_path, monkeypatch):
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '')
+    lora, wisig = (tmp_path / d for d in swap.DATASETS)
+    for side, directory in zip(swap.DATASETS, (lora, wisig), strict=True):
+        directory.mkdir()
+        write(directory/'panel.json', swap.panel({}, 'lora') if side == 'lora' else dict(
+            run_id=swap.RUN, count=swap.COUNTS[side], dataset=side, receiver=swap.RX[side],
+            seed=swap.SEEDS[side], status='FIXED_BEFORE_PREDICTION'))
+        write(directory/'screen-frozen.json', dict(run_id=swap.RUN, status='PREDICTIONS_FROZEN',
+             dataset=side, count=swap.COUNTS[side], views=list(swap.VIEWS), arms=list(swap.BLOCKS),
+             target_truth_read=(side == 'wisig'), target_fitting=False))
+        np.savez(directory/'predictions.npz', **{
+            f'{view}__{arm}': np.zeros(swap.COUNTS[side],dtype=np.int16)
+            for view in swap.VIEWS for arm in swap.BLOCKS})
+    def invalid(*_):
+        raise AssertionError('The old original predictions were opened before both matrices froze')
+    monkeypatch.setattr(swap, 'archived', invalid)
+    with pytest.raises(ValueError, match='truth-blind views'):
+        swap.score(SimpleNamespace(dataset='lora', screen=lora, other_screen=wisig))
+
+
+def test_attribution_counts_incremental_errors_from_full_long_budget():
+    labels = np.zeros(4, dtype=np.int16)
+    all_ok = np.zeros_like(labels)
+    short = np.array([0, 0, 1, 1], dtype=np.int16)
+    long = np.array([1, 1, 0, 0], dtype=np.int16)
+    attempted = np.array([1, 0, 0, 1], dtype=np.int16)
+    predictions = {key:dict.fromkeys(swap.VIEWS, val) for key,val in (
+        ('short_1200',short),('long_4800',long),('candidate',attempted),('dura',all_ok),('real_gain',all_ok),
+        ('prior_1',short),('prior_2',short),('real_gain_head',short))}
+    result = swap.summarize('lora', predictions, labels, receiver='n210_1', seed=19)
+    low = result['stage_attribution']['practical_low_urban']
+    assert (low['long_harmed'],low['long_repaired'],low['harm_reproduced_by_any'],low['repair_reproduced_by_any']) == (2,2,1,1)
+    assert low['interventions']['candidate']['vs_short']['net'] == 0
