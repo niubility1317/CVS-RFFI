@@ -7,6 +7,7 @@ import torch
 from torch import nn
 
 from experiments.pamf_action_restore.operators import Action
+from experiments.pamf_lora_main.dura_real_gain_frozen_time_frequency import FrozenTimeFrequencyIncrement, residual_consistency
 from experiments.pamf_lora_main.dura_real_gain_observation_action import ActionRefinedIncrement, paired_observation_loss
 from experiments.pamf_lora_main import dura_real_gain_observation_increment_run as run
 from experiments.pamf_lora_main.dura_real_gain_observation_increment import ObservationIncrement
@@ -143,3 +144,28 @@ def test_action_correction_is_neutral_and_can_learn_from_paired_observations(anc
         changed = model.refine(context, original)[1]
         assert changed.shape == raw.shape and changed.dtype == raw.dtype
         assert changed.isfinite().all() and not torch.equal(changed, refined[1])
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_frozen_short_time_repair_has_a_neutral_origin_and_native_gradients(anchor, width):
+    torch.manual_seed(128)
+    source = TrustedStageRecovery(Parent(), anchor)
+    model = FrozenTimeFrequencyIncrement(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    with torch.no_grad():
+        model.priors[0].temporal.out.bias.fill_(.1)
+    context, operator = model.observe(raw)
+    x = model.describe(context, operator)
+    actual = model(native)
+    torch.testing.assert_close(actual, x.parent if width == 8192 else pair(x.parent), atol=0., rtol=0.)
+    corrected = model.correct(x)
+    assert residual_consistency(x, corrected).item() == 0.
+    (corrected - .8 * raw).abs().square().mean().backward()
+    assert model.spectral[-1].bias.grad.abs().sum().item() > 0
+    assert all(p.grad is None and not p.requires_grad for p in model.priors.parameters())
+    with torch.no_grad():
+        model.spectral[-1].bias[1] = .3
+        edited = model(native)
+        assert edited.shape == native.shape and edited.dtype == native.dtype
+        assert edited.isfinite().all() and not torch.equal(edited, actual)
