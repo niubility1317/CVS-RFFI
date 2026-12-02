@@ -125,9 +125,12 @@ class LowUrbanGuard:
             raise ValueError('Low urban protection requires at least one supported source pseudo-class')
         self.rng = np.random.default_rng(seed)
 
-    def draw(self):
+    def draw_indices(self):
         rows = [int(self.rng.choice(pool)) for pool in self.pools]
-        index = torch.tensor(rows, device=self.label.device, dtype=torch.long)
+        return torch.tensor(rows, device=self.label.device, dtype=torch.long)
+
+    def draw(self):
+        index = self.draw_indices()
         return self.received[index], self.reference[index], self.label[index], self.margin[index]
 
     @staticmethod
