@@ -91,8 +91,7 @@ def feature_error(actual, reference):
     return distance/(distance+reference_power)
 
 
-@torch.no_grad()
-def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, proof, replacement_view=None):
+def checked_pair_cache(rt, ids, proof):
     dataset = rt['dataset']
     folder = Path(rt['project'])/'runs'/source_run.RUNS[dataset]
     receipt = read(folder/'fit.json')
@@ -106,9 +105,18 @@ def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, pr
     if (physical.shape!=(n,) or len(np.unique(physical))!=n or not np.isin(physical,np.asarray(ids)).all()
             or not np.array_equal(cache['source_group_rows'],split) or cache['namespace']!=balanced.NAMESPACE):
         raise ValueError('Source cache order or legal source U identity differs')
-    clean,left,right,logits = (cache[name] for name in ('clean','left','right','clean_logits'))
+    clean,left,right = (cache[name] for name in ('clean','left','right'))
     if any(x.shape!=(n,packet_width) or x.dtype!=torch.complex64 for x in (clean,left,right)):
         raise ValueError('Expected cached native source pairs')
+    return cache, (clean,left,right), physical, split
+
+
+@torch.no_grad()
+def prepare_cache(rt, original, source, ids, model, teacher, *, batch, smoke, proof, replacement_view=None):
+    dataset = rt['dataset']
+    n, per, group_count = (proof[key] for key in ('source_U','source_per_session','source_sessions'))
+    cache, (clean,left,right), physical, split = checked_pair_cache(rt,ids,proof)
+    logits = cache['clean_logits']
     if logits.shape!=(n,10 if dataset=='lora' else 6) or logits.dtype!=torch.float32:
         raise ValueError('Expected cached scores from the frozen registered source reader')
     if smoke:
