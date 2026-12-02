@@ -169,3 +169,19 @@ def test_frozen_short_time_repair_has_a_neutral_origin_and_native_gradients(anch
         edited = model(native)
         assert edited.shape == native.shape and edited.dtype == native.dtype
         assert edited.isfinite().all() and not torch.equal(edited, actual)
+        fields = model.spectral_fields(x)
+        torch.testing.assert_close(model.apply_spectral_edit(x, fields, (1,)), x.parent, atol=0, rtol=0)
+        assert not torch.equal(model.apply_spectral_edit(x, fields, (3,)), x.parent)
+        torch.testing.assert_close(model.apply_spectral_edit(x, fields), model.correct(x), atol=0, rtol=0)
+
+
+def test_spectral_component_replay_requires_the_archived_full_decisions():
+    from experiments.pamf_lora_main.dura_real_gain_spectral_components_run import require_replay
+
+    replay = {'candidate': {'clean': np.array([1, 2], dtype=np.int16)},
+              'increment_parent': {'clean': np.array([3, 2], dtype=np.int16)}}
+    archive = {arm: {view: decision.copy() for view, decision in views.items()} for arm, views in replay.items()}
+    require_replay(replay, archive)
+    replay['candidate']['clean'][0] = 2
+    with pytest.raises(ValueError, match='exact archived physical rows'):
+        require_replay(replay, archive)

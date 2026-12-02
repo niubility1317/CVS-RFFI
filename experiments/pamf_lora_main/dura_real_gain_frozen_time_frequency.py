@@ -52,7 +52,7 @@ class FrozenTimeFrequencyIncrement(ObservationIncrement):
                                adjoint / rms(adjoint), context.strength, context.variance, context.scale, residual,
                                rms(context.observed).square().flatten(), context.kernel, context.main, context.image)
 
-    def correct(self, x):
+    def spectral_fields(self, x):
         scale = rms(x.parent)
         stacked = torch.stack((x.parent / scale, x.gain_delta / scale, x.stage_delta / scale, x.innovation), 1)
         spectrum = torch.stft(stacked.flatten(0, 1), FFT_LEN, HOP, window=self.window, center=True,
@@ -62,7 +62,14 @@ class FrozenTimeFrequencyIncrement(ObservationIncrement):
         aligned = spectrum[:, 1:] * phase
         variance = x.variance.log().clamp(-20, 4)[:, None, None].expand_as(carrier.real) / 8.
         features = torch.cat((carrier.abs().log1p().unsqueeze(1), aligned.real, aligned.imag, variance.unsqueeze(1)), 1)
-        a, p, r, i, g, s = self.spectral(features).tanh().unbind(1)
+        return scale, carrier, gain, stage, innovation, self.spectral(features).tanh()
+
+    def apply_spectral_edit(self, x, fields, mute=()):
+        scale, carrier, gain, stage, innovation, coefficients = fields
+        if mute:
+            coefficients = coefficients.clone()
+            coefficients[:, mute] = 0.
+        a, p, r, i, g, s = coefficients.unbind(1)
         polar_edit = (torch.polar(1. + .20 * a, .45 * p) - 1.) * carrier
         edit = polar_edit + .30 * torch.complex(r, i) * innovation + .35 * (g * gain + s * stage)
         recovered = torch.istft(edit, FFT_LEN, HOP, window=self.window, center=True, normalized=True,
@@ -70,6 +77,9 @@ class FrozenTimeFrequencyIncrement(ObservationIncrement):
         allowance = .035 + .20 * x.strength
         bounded = recovered * (allowance / rms(recovered)).clamp_max(1.)
         return x.parent + scale * bounded
+
+    def correct(self, x):
+        return self.apply_spectral_edit(x, self.spectral_fields(x))
 
     def refine(self, context, action):
         description = self.describe(context, action)
