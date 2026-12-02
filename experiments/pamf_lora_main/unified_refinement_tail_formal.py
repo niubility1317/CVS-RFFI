@@ -2,9 +2,11 @@
 
 import argparse
 from contextlib import contextmanager
+from copy import deepcopy
 from functools import partial
 import os
 from pathlib import Path, PurePosixPath
+import time
 
 import torch
 from torch import nn
@@ -16,18 +18,19 @@ from experiments.pamf_lora_main.unified_stage_tail_cascade import terminal_gain
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01'
-TRAIN_RUN = '20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01'
-SCORE_RUN = '20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01'
+RUN = '20261203-phase1-unified-practical-refinement-tail-retest-s2026120521-r01'
+TRAIN_RUN = '20261203-phase1-unified-practical-refinement-tail-train-s2026120521-r01'
+SCORE_RUN = '20261203-phase1-unified-practical-refinement-tail-score-s2026120521-r01'
 MODULE = 'experiments.pamf_lora_main.unified_refinement_tail_formal'
 METHOD = 'refinement_full_tail'
 SOURCE_COMMIT = 'f8bd3426d289ddf9374e1e1d33b6674e2d258dca'
-TRAIN_GPUS = {'lora': 5, 'wisig': 1}
+TRAIN_GPUS = {'lora': 2, 'wisig': 0}
+SEEDS = {'lora': 2026120521, 'wisig': 2026120529}
 PARTS = {
     **{f'lora-{i}': ('lora', gpu, tuple(workflow.engine.TARGET[i::3]))
-       for i, gpu in enumerate((7, 2, 1))},
-    'wisig-0': ('wisig', 5, ('cross_rx_head',)),
-    'wisig-1': ('wisig', 6, ('cross_rx_tail', 'cross_both_all')),
+       for i, gpu in enumerate((2, 0, 2))},
+    'wisig-0': ('wisig', 0, ('cross_rx_head',)),
+    'wisig-1': ('wisig', 2, ('cross_rx_tail', 'cross_both_all')),
 }
 engine, prediction = workflow.engine, workflow.prediction
 cascade, read = source.cascade, source.read
@@ -85,6 +88,38 @@ def components(project, side):
     return fixed, anchor
 
 
+def configure_fit(side):
+    workflow.RUN, workflow.TRAIN_RUN, workflow.TRAIN_GPUS = RUN, f'{TRAIN_RUN}/refinement', TRAIN_GPUS
+    workflow.stage.SEED = SEEDS[side]
+    tail.SEED = SEEDS[side] + 1
+
+
+def fresh_model(root, side, code, fixed, anchor, *, trained_tail=None):
+    configure_fit(side)
+    fit_root = root/'refinement'
+    stage_proof = workflow.fit_proof(fit_root, side, code)
+    payload = torch.load(fit_root/side/'model.pt', map_location='cpu', weights_only=True)
+    if payload['proof'] != stage_proof or stage_proof['anchor'] != anchor:
+        raise ValueError('Expected the fresh source-only refinement fit')
+    refine = workflow.PracticalStageTunedRecovery(deepcopy(fixed), anchor).eval()
+    coarse, _ = refine.stage_layers()
+    merged = workflow.PracticalStageTunedRecovery(deepcopy(fixed), anchor).eval()
+    merged.load_state_dict(payload['model'], strict=True)
+    _, refinement = source.graft.separate_weights(refine.trainable_stages().state_dict(),
+                                                   merged.trainable_stages().state_dict(), len(coarse))
+    refine.trainable_stages().load_state_dict(refinement, strict=True)
+    tail.fit_frozen(root/side, side, code)
+    if trained_tail is None:
+        terminal = torch.load(root/side/'head.pt', map_location='cpu', weights_only=True)
+        if terminal['proof'] != read(root/side/'fit.json'):
+            raise ValueError('The refitted terminal head differs from its source-only proof')
+        trained_tail = cascade.LocalDetailFusion().cuda()
+        trained_tail.load_state_dict(terminal['weights'], strict=True)
+    screened = source.PracticalDualExchange(fixed, anchor)
+    screened.fusion = source.RefinementTail(refine, trained_tail)
+    return DirectRefinementTail(screened.cuda().eval().requires_grad_(False)).eval()
+
+
 def worker_train(runtime, side):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
@@ -92,36 +127,40 @@ def worker_train(runtime, side):
         raise ValueError('Expected the registered source-only refit root')
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(TRAIN_GPUS[side]):
         raise ValueError('Expected the registered source-only refit GPU')
+    start = time.monotonic()
+    torch.cuda.reset_peak_memory_stats()
+    configure_fit(side)
+    for arm in (*workflow.ARMS, ''):
+        (root/'refinement'/arm/side).mkdir(parents=True, exist_ok=False)
+    workflow.worker_train(Path(rt['release_root'])/'runtime.json', side)
     source.base.numerical_policy()
     torch.manual_seed(tail.SEED)
     data, ids, spawn = source.route.joint.window_screen.source_with_spawn_path(rt, side)
     fixed, anchor = components(project, side)
     teacher = source.route.joint.source_teacher(rt, side)
     trained = tail.fit(rt, side, data, ids, spawn, fixed, anchor, teacher)
-    tail.fit_frozen(root/side, side, rt['code_commit'])
-    screened = source.make_model(project, side, fixed, anchor)
-    largest = max(float((value-trained.state_dict()[key]).abs().max())
-                  for key, value in screened.fusion.tail.state_dict().items())
-    model = DirectRefinementTail(screened)
+    model = fresh_model(root, side, rt['code_commit'], fixed, anchor, trained_tail=trained)
     reference_fit_ids, _ = source.stage.cache.previous.fit_and_used(ids)
     manifest = source.lag.cache_contract(side, reference_fit_ids, rt['frozen_sources'])
     inputs, _, _ = source.lag.load_cache(project/'runs'/source.lag.CACHE_RUN/side/'source-u-contexts.pt',
                                          manifest, 'cpu')
     raw = inputs[0].received[:source.stage.BATCH[side]].cuda()
     with torch.no_grad():
+        screened = model.screened
         frame, valid = screened.prepare(raw)
         expected, _, _, screened_valid = screened.fusion.readouts(*frame)
-        torch.testing.assert_close(model.selected(raw)[0], expected, rtol=0., atol=0.)
-        screened.fusion.tail = trained
-        actual, actual_valid = model.selected(raw)
-        if not bool(valid & screened_valid & actual_valid):
+        native = raw if side == 'lora' else pair(raw)
+        actual = model(native)
+        if not bool(valid & screened_valid) or actual.shape != native.shape or actual.dtype != native.dtype:
             raise FloatingPointError('The source-only direct-arm refit smoke produced invalid IQ')
-        torch.testing.assert_close(actual, expected, rtol=1.e-5, atol=1.e-6)
-        torch.testing.assert_close(teacher(actual).argmax(1), teacher(expected).argmax(1), rtol=0., atol=0.)
-    source.base.write(root/side/'source-reproduction.json',
-                      dict(dataset=side, original_tail_commit=cascade.TAIL_COMMIT,
-                           maximum_parameter_difference=largest, direct_iq_and_predictions_match=True,
-                           target_reads=0))
+        torch.testing.assert_close(actual if side == 'lora' else complex_iq(actual), expected, rtol=0., atol=0.)
+    source.base.write(root/side/'source-native-proof.json',
+                      dict(dataset=side, stage_seed=SEEDS[side], tail_seed=tail.SEED,
+                           parameters=sum(p.numel() for p in model.parameters()), native_smoke=True,
+                           training_elapsed_seconds=time.monotonic()-start,
+                           peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(),
+                           peak_cuda_reserved_bytes=torch.cuda.max_memory_reserved(),
+                           target_reads=0, recovered_from='fresh phase1 source fits'))
     print('FORMAL_DIRECT_REFINEMENT_TAIL_SOURCE_FROZEN', side, flush=True)
 
 
@@ -131,15 +170,8 @@ def load_candidate(project, side, *, code):
     if (state['status'] != 'SOURCE_FROZEN' or state['code_commit'] != code or state['target_reads'] != 0
             or state['selection']['method'] != METHOD):
         raise ValueError('Both source refits must freeze before formal target inference')
-    folder = root/side
-    tail.fit_frozen(folder, side, code)
-    payload = torch.load(folder/'head.pt', weights_only=True, map_location='cpu')
-    if payload['proof'] != read(folder/'fit.json'):
-        raise ValueError('The refitted terminal head differs from its source-only proof')
     fixed, anchor = components(project, side)
-    screened = source.make_model(project, side, fixed, anchor)
-    screened.fusion.tail.load_state_dict(payload['weights'], strict=True)
-    return workflow.FormalRestorer(DirectRefinementTail(screened).eval(), side).eval()
+    return workflow.FormalRestorer(fresh_model(root, side, code, fixed, anchor), side).eval()
 
 
 @contextmanager
@@ -164,6 +196,8 @@ def dispatch(runtime):
     source.base.write(plan, dict(rt, run_id=TRAIN_RUN, run_root=str(root)))
     source.route.joint.window_screen.run_workers(plan, run=TRAIN_RUN, module=MODULE, gpus=TRAIN_GPUS)
     for side in TRAIN_GPUS:
+        configure_fit(side)
+        workflow.fit_proof(root/'refinement', side, rt['code_commit'])
         tail.fit_frozen(root/side, side, rt['code_commit'])
     source.route.joint.training.write_atomic(root/'state.json',
         dict(status='SOURCE_FROZEN', code_commit=rt['code_commit'], target_reads=0, selection=selected))
@@ -208,8 +242,8 @@ def publish(repo, output, context, ssh_config):
     project = PurePosixPath(rt['project'])
     runs, releases = project/'runs', project/'releases'
     exposure = project/'local_artifacts'/'shared_exposed_complementarity_20261129'/'formal_exposure.json'
-    dependencies = (runs/source.RUN, runs/source.graft.RUN, runs/cascade.archive.merge.RUN,
-                    runs/tail.RUN, runs/tail.previous.RUN, runs/source.lag.CACHE_RUN,
+    dependencies = (runs/source.RUN, runs/source.route.parent.RUN,
+                    runs/tail.previous.RUN, runs/source.lag.CACHE_RUN,
                     runs/prediction.BASELINE, exposure,
                     releases/'20261122-phase1-lora-full-aligned-data-r01-release'/'data'/'target',
                     runs/'20261123-phase1-wisig-r69-paired-main-m6-r01')

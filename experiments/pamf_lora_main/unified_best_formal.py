@@ -179,6 +179,7 @@ def dispatch(runtime):
                     del active[part]
                     done.add(part)
             available = training.joint.training.eligible_gpus() if waiting else set()
+            available.difference_update(PARTS[part][1] for part in active)
             source_state = read(train_root / 'state.json') if (train_root / 'state.json').is_file() else {}
             if source_state.get('status') == 'FAILED':
                 raise RuntimeError('Formal source training failed')
@@ -193,6 +194,7 @@ def dispatch(runtime):
                     active[part] = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
                                                     stdout=log, stderr=subprocess.STDOUT)
                 waiting.remove(part)
+                available.discard(gpu)
             state('CANDIDATE_PREDICTING' if active else 'WAIT_SOURCE_OR_GPU')
             if waiting or active:
                 time.sleep(10)
