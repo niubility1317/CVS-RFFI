@@ -16,6 +16,7 @@ from experiments.pamf_lora_main import unified_first_prior_fusion_source as prev
 from experiments.pamf_lora_main import unified_stage_tail_cascade_source as archive
 from experiments.pamf_lora_main.shared_formal_score_core import summarize
 from experiments.pamf_lora_main.unified_crossband_spectral_source import predict_cached
+from experiments.pamf_lora_main.unified_final_receiver_keep import PROTECTION_WEIGHT, ReceiverLowUrbanKeep
 from experiments.pamf_lora_main.unified_final_residual_fusion import FinalFusionContext, NativeFinalResidualFusion, RMS_LIMIT
 from experiments.pamf_lora_main.unified_hard_pair_curriculum import failure_sampler
 from experiments.pamf_lora_main.unified_inherited_fusion import rms
@@ -120,7 +121,7 @@ def audit(model,contexts,held,base,half,labels,confidence,teacher,batch):
                           for name,items in sizes.items()})
 
 
-def fit(rt,project,side,source,ids,spawn,fixed,anchor,teacher):
+def fit(rt,project,side,source,ids,spawn,fixed,anchor,teacher,*,receivers=None):
     folder=Path(rt['run_root'])/side
     frames,guide,timings=lag.prepare(rt,side,source,ids,spawn,fixed,anchor,teacher,folder)
     base,labels,confidence,_,low=guide
@@ -140,6 +141,9 @@ def fit(rt,project,side,source,ids,spawn,fixed,anchor,teacher):
     safety=torch.where(use_half[...,None],half,base)
     affected=((base.argmax(-1)!=labels) | (half.argmax(-1)!=labels)) & (confidence>=TRUST)
     draw=failure_sampler(np.asarray(affected[:,train].any(0).cpu().tolist(),dtype=bool))
+    guard=None
+    if receivers is not None:
+        guard=ReceiverLowUrbanKeep(receivers,train,labels,confidence,low,base,half,seed=SEED+2,trust=TRUST)
     torch.cuda.synchronize()
     setup=time.monotonic()-started
 
@@ -150,12 +154,23 @@ def fit(rt,project,side,source,ids,spawn,fixed,anchor,teacher):
         sample=select_context(contexts,(index,index,clean_ids))
         outputs=model.head.render(sample)
         added,clean=zip(*(x.split((2*count,count)) for x in outputs),strict=True)
-        logits=teacher(torch.cat(added)).unflatten(0,(len(READOUTS),2,count))
+        if guard is None:
+            logits=teacher(torch.cat(added))
+        else:
+            guard_rows=guard.draw()
+            protected=model.head.render(guard.context(contexts,guard_rows))
+            logits,protected_scores=teacher(torch.cat((*added,*protected))).split(
+                (len(READOUTS)*2*count,len(READOUTS)*len(guard_rows)))
+        logits=logits.unflatten(0,(len(READOUTS),2,count))
         target_wave=torch.where(use_half[:,index].reshape(-1,1),sample.staged[:-count],sample.reference[:-count])
         losses=[repair_and_group_keep(value,safety[:,index],labels[index],confidence[index],low[:,index],
                     wave.unflatten(0,(2,count)),target_wave.unflatten(0,(2,count)),quiet,sample.reference[-count:])
                 for value,wave,quiet in zip(logits,added,clean,strict=True)]
-        return torch.stack([repair+.85*keep for repair,keep in losses]).mean()
+        loss=torch.stack([repair+.85*keep for repair,keep in losses]).mean()
+        if guard is not None:
+            protected_scores=protected_scores.unflatten(0,(len(READOUTS),len(guard_rows)))
+            loss=loss+PROTECTION_WEIGHT*guard.loss(protected_scores,guard_rows)
+        return loss
 
     started=time.monotonic()
     route.joint.optimizer.train_steps(model.head,objective,labels.device,size=len(train),batch=FIT_BATCH[side],
@@ -169,6 +184,8 @@ def fit(rt,project,side,source,ids,spawn,fixed,anchor,teacher):
         train_packets=len(train),held_packets=len(held),native_smoke=True,half_commit=archive.archive.MERGE_COMMIT,
         rms_limit=RMS_LIMIT,precompute_seconds=setup,training_seconds=duration,
         parameters=sum(p.numel() for p in model.head.parameters()),holdout=held_record,**timings)
+    if guard is not None:
+        proof['receiver_protection']=dict(weight=PROTECTION_WEIGHT, pools=guard.counts)
     with (folder/'head.pt').open('xb') as stream:
         torch.save(dict(proof=proof,weights=model.head.state_dict()),stream)
     write(folder/'fit.json',proof)
@@ -203,6 +220,11 @@ def worker(runtime,side):
     if read(parent/'state.json')['status']!=f'{previous.STATUS}_SCORED':
         raise ValueError('Expected frozen complete source V controls')
     controls=previous.frozen(parent,side,PREVIOUS_COMMIT)
+    predict(rt,project,folder,side,model,teacher,controls,previous.MODES,READOUTS,
+            reference_run=previous.RUN,case_log='FINAL_RESIDUAL_SOURCE_CASE')
+
+
+def predict(rt,project,folder,side,model,teacher,controls,reused,modes,*,reference_run,case_log):
     graph=GraphCache(lambda data:model.cached_readouts(*data.unbind(0)),validator=previous.precision.validate_cached)
     edits=[]
 
@@ -217,14 +239,14 @@ def worker(runtime,side):
         return radial,full
 
     predict_cached(rt,project,folder,side,SimpleNamespace(readouts=readouts),teacher,controls,
-        previous.MODES,READOUTS,reference_run=previous.RUN,case_log='FINAL_RESIDUAL_SOURCE_CASE')
-    ratios=torch.cat(edits,dim=1).reshape(len(READOUTS),len(stage.VIEWS),len(controls[0]))
+        reused,modes,reference_run=reference_run,case_log=case_log)
+    ratios=torch.cat(edits,dim=1).reshape(len(modes),len(stage.VIEWS),len(controls[0]))
     levels=torch.tensor([.5,.95,1.],device=ratios.device)
     stats=(100*torch.quantile(ratios,levels,dim=-1)).permute(1,2,0).tolist()
     write(folder/'output-edits.json',dict(dataset=side,count=len(controls[0]),code_commit=rt['code_commit'],
         rms_percent={name:{scene:dict(zip(('p50','p95','maximum'),values,strict=True))
-                          for scene,values in zip(stage.VIEWS,modes,strict=True)}
-                     for name,modes in zip(READOUTS,stats,strict=True)}))
+                          for scene,values in zip(stage.VIEWS,measures,strict=True)}
+                     for name,measures in zip(modes,stats,strict=True)}))
 
 
 def frozen(root,side,code):
@@ -234,45 +256,53 @@ def frozen(root,side,code):
 
 def score(runtime):
     rt,project,root=spec(runtime)
-    if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or read(root/'state.json')['status']!=f'{STATUS}_FROZEN':
+    write_scores(rt,project,root,STATUS,frozen,MODES,READOUTS,('full','other','half_strength_merge'))
+
+
+def write_scores(rt,project,root,status,frozen_matrix,modes,readouts,controls):
+    if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or read(root/'state.json')['status']!=f'{status}_FROZEN':
         raise ValueError('Both frozen source matrices are required before independent source scoring')
-    all_predictions={side:frozen(root,side,rt['code_commit']) for side in GPUS}
+    all_predictions={side:frozen_matrix(root,side,rt['code_commit']) for side in GPUS}
     for side,(ids,rx,days,predictions,_) in all_predictions.items():
         truth=lag.parent.gain.validation.source_truth(project,side,ids,rx)
         comparisons={}
-        for i,name in enumerate(READOUTS):
-            modes=('full','other','half_strength_merge',*READOUTS[:i+1])
-            columns=[MODES.index(key) for key in modes]
-            result=summarize(predictions[:,columns],truth,rx,days,modes,draws=2000,seed=SEED)
+        for i,name in enumerate(readouts):
+            comparison_modes=(*controls,*readouts[:i+1])
+            columns=[modes.index(key) for key in comparison_modes]
+            result=summarize(predictions[:,columns],truth,rx,days,comparison_modes,draws=2000,seed=SEED)
             comparisons[name]=dict(scores=result,passes=archive.archive.panel.parent.stage.qualifies(result))
-        original=(predictions[:,[MODES.index(k) for k in ('full','other','half_strength_merge')]]==
+        original=(predictions[:,[modes.index(k) for k in ('full','other','half_strength_merge')]]==
                     truth[None,None,:]).any(1)
         coverage={'common_miss':(~original).sum(1).tolist()}
-        for name in READOUTS:
-            coverage[name]=((~original)&(predictions[:,MODES.index(name)]==truth)).sum(1).tolist()
-        write(root/side/'source-scores.json',dict(status=f'{STATUS}_SCORED',dataset=side,truth_last=True,target_reads=0,
+        for name in readouts:
+            coverage[name]=((~original)&(predictions[:,modes.index(name)]==truth)).sum(1).tolist()
+        write(root/side/'source-scores.json',dict(status=f'{status}_SCORED',dataset=side,truth_last=True,target_reads=0,
             comparisons=comparisons,coverage=coverage,views=list(stage.VIEWS)))
 
 
 def dispatch(runtime):
-    rt,_,root=spec(runtime)
-    route.joint.window_screen.run_workers(runtime,run=RUN,module=MODULE,gpus=GPUS)
+    dispatch_run(runtime,spec,RUN,MODULE,STATUS,frozen,READOUTS)
+
+
+def dispatch_run(runtime,load_spec,run,module,status,frozen_matrix,readouts):
+    rt,_,root=load_spec(runtime)
+    route.joint.window_screen.run_workers(runtime,run=run,module=module,gpus=GPUS)
     atomic=route.joint.training.write_atomic
     try:
         for side in GPUS:
-            frozen(root,side,rt['code_commit'])
-        atomic(root/'state.json',dict(status=f'{STATUS}_FROZEN',target_reads=0))
+            frozen_matrix(root,side,rt['code_commit'])
+        atomic(root/'state.json',dict(status=f'{status}_FROZEN',target_reads=0))
         with (root/'score.log').open('x',encoding='utf-8') as log:
-            subprocess.run([sys.executable,'-u','-m',MODULE,'score',str(runtime)],check=True,
+            subprocess.run([sys.executable,'-u','-m',module,'score',str(runtime)],check=True,
                 env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
         results={side:read(root/side/'source-scores.json') for side in GPUS}
-        if any(s['status']!=f'{STATUS}_SCORED' or not s['truth_last'] for s in results.values()):
+        if any(s['status']!=f'{status}_SCORED' or not s['truth_last'] for s in results.values()):
             raise ValueError('Missing independent final residual source scores')
     except (OSError,ValueError,subprocess.SubprocessError):
-        atomic(root/'state.json',dict(status=f'{STATUS}_SCORING_FAILED',target_reads=0))
+        atomic(root/'state.json',dict(status=f'{status}_SCORING_FAILED',target_reads=0))
         raise
-    passes={name:{side:r['comparisons'][name]['passes'] for side,r in results.items()} for name in READOUTS}
-    atomic(root/'state.json',dict(status=f'{STATUS}_SCORED',truth_last=True,target_reads=0,passes=passes))
+    passes={name:{side:r['comparisons'][name]['passes'] for side,r in results.items()} for name in readouts}
+    atomic(root/'state.json',dict(status=f'{status}_SCORED',truth_last=True,target_reads=0,passes=passes))
 
 
 if __name__=='__main__':
