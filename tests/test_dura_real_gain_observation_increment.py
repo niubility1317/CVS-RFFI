@@ -283,7 +283,11 @@ def test_waveform_only_pair_cache_does_not_read_classifier_logits(monkeypatch):
     example = torch.ones(3, 256, dtype=torch.complex64)
     data = dict(physical_u_rows=torch.arange(3), source_group_rows=torch.zeros(3, dtype=torch.int64),
                 namespace=coverage.NAMESPACE, left=example, right=example, clean=example)
-    monkeypatch.setattr(pairs.torch, 'load', lambda path, **kwargs: data if kwargs['mmap'] else None)
+    def load(path, *, mmap, **kwargs):
+        assert isinstance(path, str) and mmap
+        return data
+
+    monkeypatch.setattr(pairs.torch, 'load', load)
     views, logits, fit_rows, held = pairs.source_pairs(
         dict(project='.'), 'wisig', np.arange(3), None, 'cpu', np.random.default_rng(7), per_group=3, reserve=1)
     assert logits is None and all(view.shape == (3, 256) for view in views)

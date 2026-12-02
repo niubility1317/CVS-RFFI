@@ -20,7 +20,7 @@ from experiments.pamf_lora_main.publish import release, release_commit
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-r17-waveform-trajectory-s2026122681-r01'
+RUN = '20261202-phase1-unified-r17-waveform-trajectory-s2026122681-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_waveform_trajectory_run'
 WISIG_R17 = '20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17'
 core, swap, joint, coverage = previous.core, previous.swap, previous.joint, previous.coverage
