@@ -28,6 +28,26 @@ def activate(value):
     return value * torch.sigmoid(value.abs() - 1.)
 
 
+def spectral_context(received, reference, alternate, window):
+    scale = rms(reference)
+    raw, strong, other = (torch.fft.fft(frame(value / scale, window), norm='ortho')
+                          for value in (received, reference, alternate))
+    # A half-window hop flips the phase of an unchanged odd bin between frames.
+    time_parity = torch.arange(strong.shape[-2], device=strong.device).remainder(2)
+    frequency_parity = torch.arange(WINDOW, device=strong.device).remainder(2)
+    demodulation = (1 - 2 * time_parity[:, None] * frequency_parity).to(strong.real.dtype)
+    spectrum = torch.stack((strong, raw - strong, other - strong), dim=1) * demodulation
+    return scale, demodulation, spectrum
+
+
+def adjacent_frames(hidden):
+    return F.pad(hidden[:, :, :-1], (0, 0, 1, 0)), F.pad(hidden[:, :, 1:], (0, 0, 0, 1))
+
+
+def adjacent_bins(hidden):
+    return tuple(torch.roll(hidden, shifts=offset, dims=-1) for offset in (-4, -1, 1, 4))
+
+
 class CrossBandSpectralFusion(nn.Module):
     """Synthesize an additive edit from the original IQ and both complete branches."""
 
@@ -41,16 +61,8 @@ class CrossBandSpectralFusion(nn.Module):
         self.adjacent = ComplexPointwise(width, 1, zero=True)
 
     def prepare(self, received, reference, alternate):
-        scale = rms(reference)
-        raw, strong, other = (torch.fft.fft(frame(value / scale, self.window), norm='ortho')
-                              for value in (received, reference, alternate))
-        # With a half-window hop, an unchanged bin's phase flips on odd bins between frames.
-        time_parity = torch.arange(strong.shape[-2], device=strong.device).remainder(2)
-        frequency_parity = torch.arange(WINDOW, device=strong.device).remainder(2)
-        demodulation = (1 - 2 * time_parity[:, None] * frequency_parity).to(strong.real.dtype)
-        input_value = torch.stack((strong, raw - strong, other - strong), dim=1) * demodulation
-        hidden = activate(self.input(input_value))
-        return scale, demodulation, hidden
+        scale, demodulation, spectrum = spectral_context(received, reference, alternate, self.window)
+        return scale, demodulation, activate(self.input(spectrum))
 
     def contributions(self, received, reference, alternate):
         scale, demodulation, hidden = self.prepare(received, reference, alternate)
@@ -59,14 +71,8 @@ class CrossBandSpectralFusion(nn.Module):
         return scale, point * demodulation, adjacent * demodulation
 
     def adjacent_spectrum(self, hidden, *, frames, bins):
-        if frames:
-            time = (F.pad(hidden[:, :, :-1], (0, 0, 1, 0)), F.pad(hidden[:, :, 1:], (0, 0, 0, 1)))
-        else:
-            time = (torch.zeros_like(hidden),) * 2
-        if bins:
-            frequency = tuple(torch.roll(hidden, shifts=offset, dims=-1) for offset in (-4, -1, 1, 4))
-        else:
-            frequency = (torch.zeros_like(hidden),) * 4
+        time = adjacent_frames(hidden) if frames else (torch.zeros_like(hidden),) * 2
+        frequency = adjacent_bins(hidden) if bins else (torch.zeros_like(hidden),) * 4
         neighbours = torch.cat((*time, *frequency), dim=1)
         return self.adjacent(activate(self.neighbours(neighbours))).squeeze(1)
 
