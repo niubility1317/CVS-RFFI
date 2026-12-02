@@ -147,7 +147,8 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset):
 
 
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
-        extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity):
+        extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity,
+        lock_priors=False):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
@@ -157,6 +158,10 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
     source_smoke(model, source, views[0][:2], references[:2], teacher, dataset)
     if warm_start is not None:
         model.priors.load_state_dict(warm_start, strict=True)
+    if lock_priors:
+        if warm_start is None:
+            raise ValueError('The registered prior lock requires frozen source-final weights')
+        model.priors.requires_grad_(False)
     from experiments.pamf_lora_main.dura_real_gain_unified_source_coverage import balanced_schedule
 
     begin = monotonic()
@@ -194,6 +199,8 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
             print('OBSERVATION_INCREMENT_FIT', dataset, step, float(loss.detach()), flush=True)
     torch.cuda.synchronize()
     train_seconds, peak = monotonic() - begin, torch.cuda.max_memory_allocated()
+    if lock_priors and any(not torch.equal(value, warm_start[key]) for key, value in model.priors.state_dict().items()):
+        raise ValueError('A locked prior differs from the legal source-final state')
     with (root / 'priors.pt').open('xb') as stream:
         torch.save(model.priors.state_dict(), stream)
     if extra_checkpoint is not None:

@@ -126,6 +126,7 @@ def test_action_correction_is_neutral_and_can_learn_from_paired_observations(anc
     torch.manual_seed(74)
     source = TrustedStageRecovery(Parent(), anchor)
     model = ActionRefinedIncrement(source)
+    model.priors.requires_grad_(False)
     raw = torch.randn(2, width, dtype=torch.complex64)
     context, original = model.observe(raw)
     refined = model.refine(context, original)
@@ -136,6 +137,7 @@ def test_action_correction_is_neutral_and_can_learn_from_paired_observations(anc
     ((refined[1] - .7 * raw).abs().square().mean() + paired_observation_loss(model, context, .7 * raw)).backward()
     for head in (model.action_correction.point, model.action_correction.whole):
         assert head.bias.grad.isfinite().all() and head.bias.grad.abs().sum() > 0
+    assert all(parameter.grad is None for parameter in model.priors.parameters())
     with torch.no_grad():
         model.action_correction.point.bias.fill_(.5)
         changed = model.refine(context, original)[1]
