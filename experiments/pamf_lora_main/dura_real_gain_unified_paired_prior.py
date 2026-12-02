@@ -186,7 +186,7 @@ def prepare_pairs(rt, original, source, ids, model, teacher, *, batch, smoke, pr
 
 def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, branch_pair=None,
         objective=loss_on_views, check_initial=None, prepare_source=prepare_pairs, batch_sizes=BATCH,
-        teacher_factory=None, training_readout=None, reference_branches=None):
+        teacher_factory=None, training_readout=None, reference_branches=None, training_endpoints=None):
     numerical_policy()
     dataset = rt['dataset']
     proof = fit_contract(dataset)
@@ -231,10 +231,14 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
     trained_at = monotonic()
     for step,row in enumerate(indices,1):
         adam.zero_grad(set_to_none=True)
-        restored,scores = endpoints(model,readout,*(x.index_select(0,row) for x in (left,right,clean)),
-                                    branch_pair=branch_pair)
+        batch_views = (x.index_select(0,row) for x in (left,right,clean))
+        if training_endpoints is None:
+            restored,scores = endpoints(model,readout,*batch_views,branch_pair=branch_pair)
+            auxiliary_loss = 0.
+        else:
+            restored,scores,auxiliary_loss = training_endpoints(model,readout,*batch_views)
         loss=compare(restored,scores,clean_logits.index_select(0,row),
-                     old_iq.index_select(1,row),old_logits.index_select(2,row),row)
+                     old_iq.index_select(1,row),old_logits.index_select(2,row),row) + auxiliary_loss
         if not bool(torch.isfinite(loss)):
             raise FloatingPointError('Nonfinite paired source objective')
         loss.backward()
@@ -245,6 +249,8 @@ def fit(rt, *, smoke, fit_contract=expected, training_setup=paired_training, bra
         adam.step()
         if step==1 or step%50==0:
             print('PAIR_SOURCE_STEP',dataset,step,float(loss.detach()),float(grad),flush=True)
+            if training_endpoints is not None:
+                print('PAIR_SOURCE_AUXILIARY',dataset,step,float(auxiliary_loss.detach()),flush=True)
     if any(p.grad is not None and id(p) not in optimized for p in model.parameters()):
         raise ValueError('Unexpected gradient through a frozen restoration component')
     torch.cuda.synchronize()

@@ -36,7 +36,7 @@ def expected(dataset):
 
 
 def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
-        smoke_check=stage.check_initial):
+        smoke_check=stage.check_initial, prior_learning_rate=None, training_endpoints=None):
     dataset = rt['dataset']
     candidate = None
 
@@ -55,7 +55,10 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
     def setup(original):
         if candidate is None or candidate.original is not original:
             raise ValueError('Expected the legal source guard calibration before fitting')
-        return candidate, ((candidate.conditioner, 8e-4),)
+        groups = ((candidate.conditioner, 8e-4),)
+        if prior_learning_rate is not None:
+            groups += ((original.physical.priors, prior_learning_rate),)
+        return candidate, groups
 
     def reference(model, waves):
         restore = model.packet if anchor == 'real_gain' else model.physical
@@ -67,7 +70,8 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
     stage.paired.fit(rt, smoke=smoke, fit_contract=fit_contract, training_setup=setup, branch_pair=trainable_endpoint,
                      objective=partial(stage.objective, index=0),
                      check_initial=partial(smoke_check, dataset=dataset),
-                     prepare_source=prepare, batch_sizes=stage.registered.coverage.BATCH, reference_branches=reference)
+                     prepare_source=prepare, batch_sizes=stage.registered.coverage.BATCH, reference_branches=reference,
+                     training_endpoints=training_endpoints)
 
 
 def main():

@@ -66,7 +66,7 @@ class StageConditionedRecovery(nn.Module):
     def observation_action(self, observed, coarse, local, action, sigma, trust):
         return action
 
-    def recover(self, raw):
+    def recover(self, raw, *, trace=False):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -77,6 +77,7 @@ class StageConditionedRecovery(nn.Module):
         action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
+        proposals = [] if trace else None
         for index, prior in enumerate(physical.priors):
             adjoint = action.adjoint(observed - action(current))
             innovation = pair(adjoint)
@@ -85,6 +86,8 @@ class StageConditionedRecovery(nn.Module):
                                                  index / (len(physical.priors) - 1), trust)
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(context), innovation, noise), dim=1))
             proposal = complex_iq(proposal) + (context - current)
+            if proposals is not None:
+                proposals.append(proposal)
             solved = weighted_map(action, observed, proposal, variance, steps=2, initial=context)
             if retain_local:
                 candidate = context + relaxation * (solved - context)
@@ -95,7 +98,10 @@ class StageConditionedRecovery(nn.Module):
             else:
                 current = solved + relaxation * (context - solved)
         output = local + scale * (current - native_local) if retain_local else scale * current
-        return output, local, output, relaxation
+        restored = (output, local, output, relaxation)
+        if proposals is not None:
+            return restored, (torch.stack(proposals), scale, observed, action, sigma)
+        return restored
 
     def forward(self, received, *, return_parts=False, routing=ROUTING):
         paired = received.ndim == 3
