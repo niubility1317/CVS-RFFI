@@ -55,7 +55,7 @@ class NoiseGain(nn.Module):
         return MAX_GAIN * torch.sigmoid(self.layers(features).squeeze(1) - 3.)
 
 
-class ObservedNoiseRecovery(nn.Module):
+class NativeRecoveryEvidence(nn.Module):
     def __init__(self, original, anchor):
         super().__init__()
         original.eval().requires_grad_(False)
@@ -67,10 +67,8 @@ class ObservedNoiseRecovery(nn.Module):
         self.priors = None if anchor == 'real_gain' else physical.priors
         if self.priors is not None and len(self.priors) != 3:
             raise ValueError('The full original three-stage R17 is required')
-        self.gain = NoiseGain()
         self.register_buffer('scale_exponent', torch.as_tensor(physical.scale_exponent).detach().clone())
         self.register_buffer('variance_from_minimum', torch.as_tensor(physical.variance_from_minimum).detach().clone())
-        self.register_buffer('window', torch.hann_window(FFT_SIZE), persistent=False)
         self.register_buffer('clean_limit', torch.zeros(()))
         self.register_buffer('width', torch.ones(()))
 
@@ -85,6 +83,24 @@ class ObservedNoiseRecovery(nn.Module):
 
     def source_severity(self, raw):
         return self.observation(raw)[-1]
+
+    def posterior(self, observed, received, coarse, action, variance):
+        current = complex_iq(coarse)
+        noise = variance.log().clamp(-16., 4.)[:, None, None].expand(-1, 1, current.shape[-1]) / 8.
+        for prior in self.priors:
+            innovation = action.adjoint(observed - action(current))
+            feature = pair(innovation)
+            feature = feature / (feature.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
+            center = complex_iq(coarse + SCALE * prior(torch.cat((received, coarse, pair(current), feature, noise), dim=1)))
+            current = reused_map(action, center, current, variance[:, None], innovation)
+        return current
+
+
+class ObservedNoiseRecovery(NativeRecoveryEvidence):
+    def __init__(self, original, anchor):
+        super().__init__(original, anchor)
+        self.gain = NoiseGain()
+        self.register_buffer('window', torch.hann_window(FFT_SIZE), persistent=False)
 
     def evidence(self, raw):
         obs = self.observation(raw)
@@ -112,17 +128,6 @@ class ObservedNoiseRecovery(nn.Module):
         correlation = (basis.conj() * bands(reference_noise)).real.mean(2) / baseline
         power = basis.abs().square().mean(2) / baseline
         return features, correlation, power
-
-    def posterior(self, observed, received, coarse, action, variance):
-        current = complex_iq(coarse)
-        noise = variance.log().clamp(-16., 4.)[:, None, None].expand(-1, 1, current.shape[-1]) / 8.
-        for prior in self.priors:
-            innovation = action.adjoint(observed - action(current))
-            feature = pair(innovation)
-            feature = feature / (feature.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
-            center = complex_iq(coarse + SCALE * prior(torch.cat((received, coarse, pair(current), feature, noise), dim=1)))
-            current = reused_map(action, center, current, variance[:, None], innovation)
-        return current
 
     def recover(self, raw, *, controls=True):
         obs, local, _, _, features, innovation, activation = self.evidence(raw)
