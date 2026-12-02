@@ -13,9 +13,9 @@ from experiments.pamf_lora_main.dura_real_gain_iq_supplement_run import budget_c
 
 
 DATASET = earlier.DATASET
-RUNS = {DATASET: '20261203-phase1-wisig-cross-receiver-score-s2026120349-r01'}
+RUNS = {DATASET: '20261203-phase1-wisig-cross-receiver-score-s2026120349-r02'}
 SEED = 2026120349
-GPU = 2
+GPU = (0, 7)
 HISTORY = (*latest.WISIG_PANELS, latest.RUNS[DATASET])
 POLICY = dict(latest.POLICY, seeds=dict(latest.POLICY['seeds'], wisig=SEED))
 ABLATIONS = dict(earlier.ABLATIONS, source_budget='source_budget_')
