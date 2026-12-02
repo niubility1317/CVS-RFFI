@@ -14,11 +14,12 @@ from experiments.pamf_lora_main import dura_real_gain_paired_spectrum_run as pre
 from experiments.pamf_lora_main.dura_real_gain_radial_map import (
     BANDS, CG_STEPS, LIMIT, PAIR_WEIGHT, ROUTING, STAGES, RadialMAPRecovery, band_spectrum, paired_statistics,
 )
+from experiments.pamf_lora_main.dura_real_gain_unified_spectral_precision import rms
 
 
 base, source = previous.base, previous.source
-RUNS = {'lora': '20261202-phase1-lora-r17-radial-map-s2026120971-r01',
-        'wisig': '20261202-phase1-wisig-r17-radial-map-s2026120979-r01'}
+RUNS = {'lora': '20261202-phase1-lora-r17-radial-map-s2026120971-r02',
+        'wisig': '20261202-phase1-wisig-r17-radial-map-s2026120979-r02'}
 GPUS = {'lora': 3, 'wisig': 7}
 MINIMUM_FREE_MIB = previous.MINIMUM_FREE_MIB
 RECEIVERS = {'lora': 'n210_2', 'wisig': previous.RECEIVERS['wisig']}
@@ -66,6 +67,16 @@ def source_components(model, raw):
     return anchor, direction
 
 
+def source_batch_statistics(model, clean, left, right):
+    anchor_l, direction_l = source_components(model, left)
+    anchor_r, direction_r = source_components(model, right)
+    _, direction_c = source_components(model, clean)
+    weights = rms(clean).reciprocal().unsqueeze(-1)
+    return paired_statistics(direction_l * weights, direction_r * weights,
+                             band_spectrum(clean - anchor_l) * weights,
+                             band_spectrum(clean - anchor_r) * weights, direction_c * weights)
+
+
 @torch.no_grad()
 def fit(rt, *, smoke):
     numerical_policy()
@@ -95,13 +106,7 @@ def fit(rt, *, smoke):
     chunks = zip(*(x.split(batch) for x in waves), strict=True)
     for i, trio in enumerate(chunks):
         clean, left, right = (x.to(base.DEVICE) for x in trio)
-        anchor_l, direction_l = source_components(model, left)
-        anchor_r, direction_r = source_components(model, right)
-        _, direction_c = source_components(model, clean)
-        weights = rms(clean).reciprocal().unsqueeze(-1)
-        n, m = paired_statistics(direction_l * weights, direction_r * weights,
-                                 band_spectrum(clean - anchor_l) * weights,
-                                 band_spectrum(clean - anchor_r) * weights, direction_c * weights)
+        n, m = source_batch_statistics(model, clean, left, right)
         numerator += n
         denominator += m
         used = min((i+1) * batch, len(waves[0]))

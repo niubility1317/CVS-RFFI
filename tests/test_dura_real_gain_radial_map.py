@@ -47,6 +47,19 @@ def test_source_regression_reproduces_exact_shrinkage():
     torch.testing.assert_close(numerator / denominator, gain.flatten())
 
 
+def test_source_fit_path_weights_the_same_physical_packet():
+    class Evidence:
+        def evidence(self, raw):
+            scale = torch.ones_like(raw.real[:, :1])
+            gain = torch.full((len(raw), radial.BANDS), .1)
+            return raw, raw, scale, None, None, radial.band_spectrum(raw), gain
+
+    raw = torch.full((1, 256), 2 + 2j, dtype=torch.complex64)
+    numerator, denominator = run.source_batch_statistics(Evidence(), 1.1 * raw, raw, raw)
+    assert 0 < numerator[0] < denominator[0]
+    assert torch.count_nonzero(numerator) == torch.count_nonzero(denominator) == 1
+
+
 def test_new_n210_panel_is_fixed_and_excludes_prior_physical_positions(tmp_path):
     exclusion = tmp_path / 'runs' / run.LORA_EXCLUSION
     exclusion.parent.mkdir(parents=True)
