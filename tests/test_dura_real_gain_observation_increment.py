@@ -359,3 +359,56 @@ def test_local_phase_zero_keeps_frozen_native_parent_and_new_grads(anchor, width
     assert all(p.grad is None and not p.requires_grad for p in parent.parameters())
     assert all(p.temporal.out.bias.grad.isfinite().all() and p.temporal.out.bias.grad.abs().sum() > 0
                for p in model.priors)
+
+
+def test_frequency_weight_is_part_of_the_observation_normal_equation():
+    from experiments.pamf_action_restore.models import SCALE
+    from experiments.pamf_lora_main.dura_real_gain_colored_evidence import evidence_cg
+
+    class Identity:
+        def __call__(self, wave):
+            return wave
+
+        adjoint = __call__
+
+    torch.manual_seed(90)
+    error, shift = torch.randn(2, 2, 256, dtype=torch.complex64)
+    anchor = torch.randn_like(error)
+    noise = torch.full((2, 1), .03)
+    action = Identity()
+    unit = evidence_cg(action, error, shift, noise)
+    original = weighted_map(action, anchor + error, anchor + shift, noise, steps=2, initial=anchor)
+    torch.testing.assert_close(anchor + unit, original, atol=2e-6, rtol=0.)
+
+    multiplier = torch.tensor([.5, 1.5]).repeat_interleave(128).expand(2, -1)
+    precision = multiplier / noise
+    estimate = evidence_cg(action, error, shift, noise, multiplier - 1.)
+    expected = torch.fft.ifft((precision * torch.fft.fft(error) + torch.fft.fft(shift) / SCALE**2)
+                              / (precision + 1. / SCALE**2))
+    torch.testing.assert_close(estimate, expected, atol=2e-6, rtol=0.)
+    assert not torch.equal(estimate, unit)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_colored_evidence_preserves_native_anchor_and_learns_both_channels(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_colored_evidence import ColoredEvidenceRecovery
+
+    torch.manual_seed(63)
+    short = TrustedStageRecovery(Parent(), anchor)
+    model = ColoredEvidenceRecovery(short)
+    with torch.no_grad():
+        model.priors[0].temporal.out.bias.fill_(.2)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    context, action = model.observe(raw)
+    expected = context.anchor if width == 8192 else pair(context.anchor)
+    assert model(native).shape == native.shape and model(native).dtype == native.dtype
+    torch.testing.assert_close(model(native), expected, atol=2e-6, rtol=0.)
+    for variant in model.solutions(context, action, include_color_only=True):
+        torch.testing.assert_close(variant, context.anchor, atol=2e-6, rtol=0.)
+    (_, estimate, _) = model.refine(context, action)
+    loss = (estimate - .8 * raw).abs().square().mean()
+    loss.backward()
+    grad = model.evidence[-1].weight.grad.flatten(1)
+    assert grad.isfinite().all() and (grad.abs().sum(-1) > 0.).all()
+    assert all(p.grad is None and not p.requires_grad for p in model.priors.parameters())
