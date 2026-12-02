@@ -60,7 +60,7 @@ class GainPhysicalSteps(nn.Module):
         step = self.PHYSICAL_LIMIT * self.step(pooled).tanh()
         return torch.fft.ifft(gain * current, norm='ortho').flatten(1), step
 
-    def forward(self, context, action, *, coupled):
+    def forward(self, context, action, *, coupled, return_components=False):
         anchor = context.reference / context.scale
         alternate = context.alternate / context.scale
         observed = context.observed
@@ -70,6 +70,7 @@ class GainPhysicalSteps(nn.Module):
         logvar = context.variance.log().clamp(-16, 4)[:, None, None] / 8
         delta = torch.zeros_like(anchor)
         zero = torch.zeros_like(anchor)
+        gain_trace = zero if return_components else None
         for _ in range(2):
             current = anchor + delta
             residual = observed - action(current)
@@ -80,8 +81,16 @@ class GainPhysicalSteps(nn.Module):
             residual = residual - float(coupled) * measured_gain
             correction = reused_map(action, zero, zero, context.variance[:, None], action.adjoint(residual))
             correction = self.bounded(correction, scale)
-            delta = self.bounded(delta + gain_delta + step * correction, self.OUTPUT_LIMIT * scale)
-        return context.reference + context.scale * delta
+            combined = delta + gain_delta + step * correction
+            fraction = (self.OUTPUT_LIMIT * scale / rms(combined)).clamp_max(1.)
+            delta = combined * fraction
+            if return_components:
+                gain_trace = (gain_trace + gain_delta) * fraction
+        recovered = context.reference + context.scale * delta
+        if return_components:
+            # Partition the actual clipped trajectory without re-running either stage.
+            return recovered, context.scale * gain_trace, context.scale * (delta - gain_trace)
+        return recovered
 
 
 class NativeGainPhysical(nn.Module):
