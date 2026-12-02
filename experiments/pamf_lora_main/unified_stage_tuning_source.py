@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from typing import NamedTuple
 
 import numpy as np
 import torch
@@ -76,20 +77,32 @@ def train(stages, loss_at, draw, *, side, arm, device):
     return int(conflicts)
 
 
-def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
-        objective=repair_and_keep, status=STATUS, use_guard=False):
+class FitInputs(NamedTuple):
+    first: torch.Tensor
+    second: torch.Tensor
+    control: torch.Tensor
+    fixed_iq: torch.Tensor
+    fixed_logits: torch.Tensor
+    fixed_clean: torch.Tensor
+    labels: torch.Tensor
+    confidence: torch.Tensor
+    low: torch.Tensor
+    preparation_seconds: float
+    reference_seconds: float
+
+
+def prepare_fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
     start = time.monotonic()
     device = next(fixed.parameters()).device
     fit_ids, _ = cache.previous.fit_and_used(np.asarray(ids))
     clean, first, clean_logits, raw_logits = cache.load_fit(rt, side, fit_ids, device)
     batch = BATCH[side]
-    models = {arm:PracticalStageTunedRecovery(copy.deepcopy(fixed), anchor).eval() for arm in arms}
     with torch.no_grad():
         raw = first[:batch]
         native = raw if side == 'lora' else pair(raw)
         reference = pre.branch_waveform(fixed, raw, anchor)
-        for model in models.values():
-            torch.testing.assert_close(model(native), reference if side == 'lora' else pair(reference), rtol=0, atol=0)
+        initial = PracticalStageTunedRecovery(fixed, anchor).eval()
+        torch.testing.assert_close(initial(native), reference if side == 'lora' else pair(reference), rtol=0, atol=0)
         actual = teacher(torch.cat((clean[:batch], raw)))
         torch.testing.assert_close(actual, torch.cat((clean_logits[:batch], raw_logits[:batch])), rtol=1.e-5, atol=1.e-5)
     print('PRACTICAL_STAGE_TUNING_NATIVE_SMOKE', side, 'PASS', flush=True)
@@ -103,10 +116,20 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
         fixed_clean = torch.cat([pre.branch_waveform(fixed, x, anchor) for x in control.split(batch)])
     labels = clean_logits.argmax(1)
     confidence = clean_logits.softmax(1).amax(1)
+    low = risk.low_urban_mask(len(fit_ids), device)
+    return FitInputs(first, second, control, fixed_iq, fixed_logits, fixed_clean, labels, confidence, low,
+                     rendered-start, time.monotonic()-rendered)
+
+
+def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
+        objective=repair_and_keep, status=STATUS, use_guard=False, prepared=None):
+    if prepared is None:
+        prepared = prepare_fit(rt, side, source, ids, spawn, fixed, anchor, teacher)
+    first, second, control, fixed_iq, fixed_logits, fixed_clean, labels, confidence, low = prepared[:9]
+    device = first.device
+    models = {arm:PracticalStageTunedRecovery(copy.deepcopy(fixed), anchor).eval() for arm in arms}
     failed = (fixed_logits.argmax(-1) != labels[None]).any(0)
     draw = risk.failure_sampler(np.asarray(failed.cpu().tolist(), dtype=bool))
-    low = risk.low_urban_mask(len(fit_ids), device)
-    prepared = time.monotonic()
 
     states, durations, conflicts = {}, {}, {}
     for arm, model in models.items():
@@ -140,12 +163,12 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
         states[arm] = stages.state_dict()
         model.eval().requires_grad_(False)
     proof = dict(status=f'{status}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'],
-                 source_role='U_s', fit_cases=list(VIEWS[1:]), fit_packets=len(fit_ids),
+                 source_role='U_s', fit_cases=list(VIEWS[1:]), fit_packets=len(first),
                  steps=STEPS, seed=SEED, batch=FIT_BATCH[side], matched_arms=list(arms),
                  low_urban_views=int(low.sum()), source_tx_reads=0, source_v_reads=0, target_reads=0,
                  reference=route.CONTROLS[side], parameters=sum(p.numel() for p in stages.parameters()),
-                 conflicts=conflicts['projected'], preparation_seconds=rendered-start,
-                 reference_seconds=prepared-rendered, fit_seconds=durations,
+                 conflicts=conflicts['projected'], preparation_seconds=prepared.preparation_seconds,
+                 reference_seconds=prepared.reference_seconds, fit_seconds=durations,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
     if use_guard:
         proof.update(guard_groups=len(guard.pools), guard_eligible=guard.counts,

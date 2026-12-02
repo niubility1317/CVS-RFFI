@@ -49,7 +49,8 @@ def load_candidate(project, dataset):
 
 
 @torch.no_grad()
-def worker(runtime, dataset, *, part=None, render_lora=None, batch_size=None, profile=None):
+def worker(runtime, dataset, *, part=None, render_lora=None, batch_size=None, profile=None,
+           source_smoke=None, wisig_parts=None):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     source, ids = source_run.source_data(rt, dataset)
@@ -66,7 +67,10 @@ def worker(runtime, dataset, *, part=None, render_lora=None, batch_size=None, pr
             raise ValueError('Expected one frozen default-head prediction per packet')
         return result
 
-    if decide(source[np.asarray(ids[:2])]).shape != (2,):
+    smoke_input = source[np.asarray(ids[:2])]
+    if source_smoke is not None:
+        source_smoke(model, as_complex(smoke_input))
+    if decide(smoke_input).shape != (2,):
         raise ValueError('Source-U no-query checkpoint smoke failed')
     if batch_size != original_batch:
         sample_batch = source[np.asarray(ids[:batch_size])]
@@ -129,26 +133,31 @@ def worker(runtime, dataset, *, part=None, render_lora=None, batch_size=None, pr
         cfg = read(project/'runs'/'20261027-phase1-pamf-repl-shuffled-views-m16-r02'/'configs'/
                    'predict__main_split-repl-shuffled_time-3view-s2026092701.json')
         parent = project/'runs'/'20261123-phase1-wisig-r69-paired-main-m6-r01'/'full_views'
-        splits = tuple(formal.SPLITS) if part is None else part[1]
-        if not splits or len(set(splits)) != len(splits) or not set(splits) <= set(formal.SPLITS):
+        ranges = ({split: (split, 0, count) for split, count in formal.SPLITS.items()}
+                  if wisig_parts is None else wisig_parts)
+        splits = tuple(ranges) if part is None else part[1]
+        if not splits or len(set(splits)) != len(splits) or not set(splits) <= set(ranges):
             raise ValueError('Invalid formal WiSig split shard')
-        for split in splits:
+        for name in splits:
+            split, begin, end = ranges[name]
             count = formal.SPLITS[split]
-            folder = destination/split
+            if not 0 <= begin < end <= count or Path(name).name != name:
+                raise ValueError('Invalid registered WiSig row range')
+            folder = destination/name
             folder.mkdir()
             manifest, physical_ids, positions = handle(parent/split, cfg['classes'])
             if manifest['channel'] != 'full/post_sync/noeq' or len(physical_ids) != count:
                 raise ValueError('Wrong registered WiSig observation contract')
             select = np.arange(count) if positions is None else positions
-            formal.save_array(folder/'ids.npy', physical_ids)
+            formal.save_array(folder/'ids.npy', physical_ids[begin:end])
             for view in formal.VIEWS:
                 path = Path(manifest['clean_ref']) if view == 'clean' else Path(manifest['observations_root'])/(view+'.npy')
                 obs = np.load(path, mmap_mode='r', allow_pickle=False)
                 if obs.shape[1:] != (2, 256) or obs.dtype != np.float32:
                     raise ValueError('Wrong WiSig observation representation')
-                values = np.concatenate([decide(obs[select[i:i+batch_size]]) for i in range(0, count, batch_size)])
+                values = np.concatenate([decide(obs[select[i:min(i+batch_size, end)]]) for i in range(begin, end, batch_size)])
                 formal.save_array(folder/(view+'.npy'), values)
-                print('SCRATCH_FORMAL_PREDICTED', dataset, split, view, len(values), flush=True)
+                print('SCRATCH_FORMAL_PREDICTED', dataset, name, view, len(values), flush=True)
     receipt = dict(status='CANDIDATE_PREDICTIONS_FROZEN', dataset=dataset,
                    candidate=source_run.RUN, truth_read=False)
     if part is not None:
