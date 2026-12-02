@@ -14,7 +14,7 @@ def advance_ar1(initial, pole, scale, innovations):
     return np.r_[initial,following[:-1]], following[-1]
 
 
-def native_full_view(packet, scene, receiver, physical_index, namespace, *, fast=False):
+def native_full_view(packet, scene, receiver, physical_index, namespace, *, fast=False, hardware_receiver=None):
     """Process every recorded sample, with zeros only beyond the capture."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
@@ -26,7 +26,8 @@ def native_full_view(packet, scene, receiver, physical_index, namespace, *, fast
     cfg = channel(scene)
     delay = cfg.fractional_delay_half_length
     seed = stable_seed(2026112207, namespace, scene, receiver, str(physical_index))
-    stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{receiver}'))
+    hardware_receiver = receiver if hardware_receiver is None else hardware_receiver
+    stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{hardware_receiver}'))
     options = {'advance_ar1':advance_ar1} if fast else {}
     received, meta = stream.process(np.pad(normalized, (0, delay)),
                                     preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype), **options)

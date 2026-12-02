@@ -37,14 +37,16 @@ def expected(dataset):
 
 def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
         smoke_check=stage.check_initial, prior_learning_rate=None, training_endpoints=None,
-        training_readout=None, extra_groups=None, batch_sizes=None):
+        training_readout=None, extra_groups=None, batch_sizes=None, source_replacement=None):
     dataset = rt['dataset']
     candidate = None
 
     def prepare(rt, original, source, ids, model, teacher, *, batch, smoke, proof):
         nonlocal candidate
+        replacement = None if source_replacement is None else partial(source_replacement, original, source, ids)
         clean, left, right, logits, probe, schedule = stage.fingerprint.prepare_cache(
-            rt, original, source, ids, model, teacher, batch=batch, smoke=smoke, proof=proof)
+            rt, original, source, ids, model, teacher, batch=batch, smoke=smoke, proof=proof,
+            replacement_view=replacement)
         candidate = architecture(model, anchor).to(base.DEVICE).eval()
         started = monotonic()
         diagnostics = candidate.calibrate(clean, left, right,
