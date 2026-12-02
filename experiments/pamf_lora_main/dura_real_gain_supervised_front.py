@@ -35,10 +35,12 @@ class SupervisedFrontRecovery(EchoIdentityRecovery):
         return coarse, complex_iq(coarse) if trace else None
 
 
-def fixed_front_control(candidate):
+def fixed_front_control(candidate, *, restore_coarse=True, restore_action=True):
     control = deepcopy(candidate)
-    control.original.physical.coarse.load_state_dict(candidate.guard_coarse.state_dict(), strict=True)
-    control.original.physical.estimator.load_state_dict(candidate.guard_estimator.state_dict(), strict=True)
+    if restore_coarse:
+        control.original.physical.coarse.load_state_dict(candidate.guard_coarse.state_dict(), strict=True)
+    if restore_action:
+        control.original.physical.estimator.load_state_dict(candidate.guard_estimator.state_dict(), strict=True)
     return control.eval().requires_grad_(False)
 
 

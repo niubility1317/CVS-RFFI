@@ -57,7 +57,8 @@ def fit(rt, *, smoke):
 
 
 @torch.no_grad()
-def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, front_control_factory=None):
+def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, front_control_factory=None,
+            extra_controls=()):
     numerical_policy()
     root = Path(rt['run_root'])
     archive, source_iq, ids, original, reader = base.bind_source(rt)
@@ -73,6 +74,16 @@ def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, fro
     del checkpoint
     control = None if front_control_factory is None else front_control_factory(model)
     prefixes = tuple(ABLATIONS.values()) + (() if control is None else ('original_front_',))
+    extra_models = tuple(factory(model) for _, factory in extra_controls)
+
+    def decisions(waves):
+        waveform = torch.cat(waves)
+        if not bool(waveform.isfinite().all()):
+            raise FloatingPointError('Nonfinite native IQ in a fixed prediction arm')
+        logits = reader(waveform)
+        if logits.shape != (len(waveform), 6) or not bool(logits.isfinite().all()):
+            raise ValueError('Expected the original six-class WiSig default head')
+        return np.from_dlpack(logits.argmax(1).to(torch.int16).cpu()).reshape(len(waves), -1)
 
     def classify(observations):
         raw = archive.joint.as_complex(observations)
@@ -83,15 +94,10 @@ def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, fro
         waves = (result, anchor, without_echo, without_guard)
         if control is not None:
             waves = (*waves, control.recover(raw)[0])
-        waveform = torch.cat(waves)
-        if not bool(waveform.isfinite().all()):
-            raise FloatingPointError('Nonfinite native IQ in a fixed prediction arm')
-        logits = reader(waveform)
-        if logits.shape != (len(waveform), 6) or not bool(logits.isfinite().all()):
-            raise ValueError('Expected the original six-class WiSig default head')
-        current = np.from_dlpack(logits.argmax(1).to(torch.int16).cpu()).reshape(len(waves), len(raw))
+        current = decisions(waves)
+        extra = decisions(tuple(variant.recover(raw)[0] for variant in extra_models)) if extra_models else ()
         dose = ((result - anchor).norm(dim=-1) / anchor.norm(dim=-1).clamp_min(1e-8)).tanh()
-        return current[0], current[1], np.from_dlpack(dose.cpu()), *current[2:]
+        return current[0], current[1], np.from_dlpack(dose.cpu()), *current[2:], *extra
 
     sample = archive.joint.source_io.packet_arrays(source_iq, ids[:2], DATASET)
     if classify(sample)[0].shape != (2,):
@@ -102,13 +108,14 @@ def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, fro
     print('SOURCE_NO_QUERY_SMOKE_PASS', DATASET, flush=True)
     panel = read(root / 'panel.json')
     output = {}
+    auxiliary = (*prefixes, *(prefix for prefix, _ in extra_controls))
     for view, observations in screen.wisig_observations(rt, panel, views=VIEWS):
         screen.store_view(output, view, (observations[i:i+128] for i in range(0, len(observations), 128)),
-                          classify, auxiliary=prefixes)
+                          classify, auxiliary=auxiliary)
     screen.write_predictions(root, DATASET, panel['receiver'], panel['count'], output, views=VIEWS)
 
 
-def score(args, *, policy=panels.POLICY, ablations=ABLATIONS):
+def score(args, *, policy=panels.POLICY, ablations=ABLATIONS, analyze=None):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_inherited_score as scoring
     from experiments.pamf_lora_main.dura_real_gain_formal_score import load_vector, validate_frozen
@@ -148,6 +155,8 @@ def score(args, *, policy=panels.POLICY, ablations=ABLATIONS):
         result['by_day'] = group_scores(predictions, labels, dates, VIEWS)
         result['receiver_hardware'] = '14-7'
         result['median_relative_iq_edit'] = {v: float(np.arctanh(np.median(arrays['dose_' + v]))) for v in VIEWS}
+        if analyze is not None:
+            result['factorial'] = analyze(predictions, labels, seed)
         return result
 
     result = scoring.score_wisig(args, panel, {v: arrays[v] for v in VIEWS}, additional=extras,
