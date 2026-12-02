@@ -82,3 +82,9 @@ def test_missing_stage_blocks_truth_join():
     del whole['clean__observation_anchor']
     with pytest.raises(ValueError, match='before independent truth'):
         run.validate(whole, 'wisig')
+
+
+def test_holdout_cross_entropy_serializes_three_finite_view_metrics():
+    target = torch.tensor([[1., 0.], [0., 1.]])
+    logits = torch.zeros(3, 2, 2)
+    assert run.heldout_cross_entropy(target, logits) == pytest.approx([.69314718] * 3)

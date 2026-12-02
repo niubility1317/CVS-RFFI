@@ -19,7 +19,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 from experiments.pamf_uncertainty_restore.models import weighted_map
 
 
-RUN = '20261202-phase1-unified-r17-observation-increment-s2026122441-r01'
+RUN = '20261202-phase1-unified-r17-observation-increment-s2026122441-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_observation_increment_run'
 DIAGNOSTIC = '20261202-phase1-unified-r17-stage-readout-s2026122411-r02'
 swap = previous.swap
@@ -109,6 +109,11 @@ def training_loss(recovered, logits, teacher_clean, baseline, clean_iq, anchor, 
             + 4. * excess[2].mean() + .50 * clean_edit.mean())
 
 
+def heldout_cross_entropy(soft_reference, logits):
+    per_packet = -(soft_reference * logits.log_softmax(-1)).sum(-1)
+    return per_packet.mean(-1).tolist()
+
+
 def source_smoke(model, source, sample, clean_logits, teacher, dataset):
     with torch.no_grad():
         local, scale, observed, coarse, action, variance = source.observation(sample)
@@ -169,6 +174,9 @@ def fit(rt, root, model, source, teacher, allowed):
             print('OBSERVATION_INCREMENT_FIT', dataset, step, float(loss.detach()), flush=True)
     torch.cuda.synchronize()
     train_seconds, peak = monotonic() - begin, torch.cuda.max_memory_allocated()
+    with (root / 'priors.pt').open('xb') as stream:
+        torch.save(model.priors.state_dict(), stream)
+    print('OBSERVATION_INCREMENT_WEIGHTS_SAVED', dataset, STEPS, flush=True)
 
     take = tensor(reserve, device)
     with torch.no_grad():
@@ -176,9 +184,7 @@ def fit(rt, root, model, source, teacher, allowed):
         after = torch.stack([torch.cat([teacher(restore(model, block, dataset)) for block in v[take].split(CACHE_BATCH[dataset])])
                              for v in views])
         soft = references[take].softmax(-1)
-        before_ce, after_ce = (-(soft * z.log_softmax(-1)).sum(-1).mean(-1).tolist() for z in (before, after))
-    with (root / 'priors.pt').open('xb') as stream:
-        torch.save(model.priors.state_dict(), stream)
+        before_ce, after_ce = (heldout_cross_entropy(soft, z) for z in (before, after))
     write(root / 'fit.json', dict(fit_identity(dataset), status='FIT_FROZEN', selection='fixed final source step',
                                    source_anchor=source.anchor, training_rows=int(training.size), source_holdout_rows=len(reserve),
                                    fit_pair_cache_seconds=cache_seconds, train_seconds=train_seconds,
