@@ -35,7 +35,8 @@ def expected(dataset):
                 source_reference='matched_strong_branch_only', teacher_training_endpoints=1)
 
 
-def fit(rt, *, smoke, anchor):
+def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
+        smoke_check=stage.check_initial):
     dataset = rt['dataset']
     candidate = None
 
@@ -43,7 +44,7 @@ def fit(rt, *, smoke, anchor):
         nonlocal candidate
         clean, left, right, logits, probe, schedule = stage.fingerprint.prepare_cache(
             rt, original, source, ids, model, teacher, batch=batch, smoke=smoke, proof=proof)
-        candidate = TrustedStageRecovery(model, anchor).to(base.DEVICE).eval()
+        candidate = architecture(model, anchor).to(base.DEVICE).eval()
         started = monotonic()
         diagnostics = candidate.calibrate(clean, left, right,
                                           per_group=1 if smoke else proof['source_per_session'], smoke=smoke)
@@ -63,9 +64,9 @@ def fit(rt, *, smoke, anchor):
     def trainable_endpoint(model, waves):
         return (model.recover(waves)[0],)
 
-    stage.paired.fit(rt, smoke=smoke, fit_contract=expected, training_setup=setup, branch_pair=trainable_endpoint,
+    stage.paired.fit(rt, smoke=smoke, fit_contract=fit_contract, training_setup=setup, branch_pair=trainable_endpoint,
                      objective=partial(stage.objective, index=0),
-                     check_initial=partial(stage.check_initial, dataset=dataset),
+                     check_initial=partial(smoke_check, dataset=dataset),
                      prepare_source=prepare, batch_sizes=stage.registered.coverage.BATCH, reference_branches=reference)
 
 

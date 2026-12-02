@@ -63,6 +63,9 @@ class StageConditionedRecovery(nn.Module):
     def observation_trust(self, observed, coarse, local, action, sigma):
         return 1.
 
+    def observation_action(self, observed, coarse, local, action, sigma, trust):
+        return action
+
     def recover(self, raw):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
@@ -71,6 +74,7 @@ class StageConditionedRecovery(nn.Module):
         noise = variance.log().clamp(-16, 4)[:, None] / 8
         native_local = local / scale
         trust = self.observation_trust(observed, coarse, native_local, action, sigma)
+        action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
         for index, prior in enumerate(physical.priors):
