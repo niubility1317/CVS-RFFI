@@ -6,7 +6,7 @@ from experiments.pamf_lora_main import dura_real_gain_relative_map_run as previo
 from experiments.pamf_lora_main.dura_real_gain_observed_residual import PROFILE_FIELDS, ObservedResidualRecovery
 
 
-RUN = '20261202-phase1-unified-r17-observed-residual-s2026122901-r01'
+RUN = '20261202-phase1-unified-r17-observed-residual-s2026122901-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_observed_residual_run'
 core = previous.core
 SEEDS = dict(lora=2026122901, wisig=2026122909)
