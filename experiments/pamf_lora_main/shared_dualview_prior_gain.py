@@ -16,7 +16,7 @@ from experiments.pamf_lora_main import shared_balanced_prior_gain as balanced
 from experiments.pamf_lora_main import shared_gain_subspace as base
 from experiments.pamf_lora_main import shared_inline_prior_gain as inline
 from experiments.pamf_lora_main import shared_learned_physical_gain as learned
-from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE
+from experiments.pamf_lora_main.dura_real_gain_fit import DEVICE, as_complex
 
 
 SEED = 2026120201
@@ -60,34 +60,49 @@ def paired_distillation(candidate_a, candidate_b, anchor_a, anchor_b, margin_a, 
 
 
 def replay(packets, ids, dataset, prepare, reader, *, encoder=inline.encode,
-           second_source_views=inline.native.source_views, include_clean_logits=False):
+           second_source_views=inline.native.source_views, include_clean_logits=False, include_features=False):
     count = inline.previous.POOL[dataset]
     clean, observed, quiet, ids_a = inline.native.source_views(
         packets, ids, dataset, count=count, seed=inline.SOURCE_SIM_SEED)
     bank_a = inline.encode_source_pairs(clean, observed, quiet, dataset, prepare, reader,
                                         include_anchor_logits=True, include_clean_logits=include_clean_logits,
-                                        encoder=encoder)
+                                        encoder=encoder, include_features=include_features)
     del clean, observed, quiet
     clean, observed, quiet, ids_b = second_source_views(
         packets, ids_a, dataset, count=count, seed=SECOND_SIM_SEED)
     order = matching_order(ids_a, ids_b)
     bank_b = inline.encode_source_pairs(clean[order], observed[order], quiet[order], dataset, prepare, reader,
                                         include_anchor_logits=True, include_clean_logits=include_clean_logits,
-                                        encoder=encoder)
+                                        encoder=encoder, include_features=include_features)
     return bank_a, bank_b, ids_a
 
 
 def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proof_factory=fixed_proof,
         pair_policy=None, pair_objective=None, source_forward=None, prior_lr=1e-4,
-        second_source_views=inline.native.source_views, decision_objective=None, steps=STEPS, source_probe=None):
+        second_source_views=inline.native.source_views, decision_objective=None, steps=STEPS, source_probe=None,
+        feature_objective=None):
     started = monotonic()
     torch.manual_seed(SEED)
     packets, ids, reader, prepare, model, restore = binder(rt, dataset)
     shape = balanced.check_source_path(packets, ids, dataset, reader, prepare, restore, encoder=encoder)
     print('DUALVIEW_NATIVE_SOURCE_SMOKE', dataset, 'PASS', 'input', shape, 'output', shape, flush=True)
+    if feature_objective is not None:
+        sample = as_complex(packets[np.asarray(ids[:2])]).requires_grad_(True)
+        logits, features = reader(sample, with_features=True)
+        if (features.ndim!=2 or features.shape[0]!=len(sample) or not torch.isfinite(features).all()
+                or not features.requires_grad):
+            raise ValueError('Expected a finite differentiable original per-packet classifier feature')
+        contrast = torch.linspace(-1., 1., features.shape[-1], dtype=features.dtype, device=features.device)
+        gradient, = torch.autograd.grad((features*contrast).sum(), sample)
+        if not (torch.isfinite(gradient).all() and gradient.abs().max()>0.):
+            raise ValueError('Expected a nonzero feature gradient to the input IQ')
+        with torch.no_grad():
+            torch.testing.assert_close(logits.detach(), reader(sample.detach()), atol=2e-6, rtol=2e-6)
+        print('DUALVIEW_SOURCE_FEATURE_SMOKE', dataset, tuple(features.shape), 'PASS', flush=True)
     bank_a, bank_b, positions = replay(packets, ids, dataset, prepare, reader, encoder=encoder,
                                       second_source_views=second_source_views,
-                                      include_clean_logits=decision_objective is not None)
+                                      include_clean_logits=decision_objective is not None,
+                                      include_features=feature_objective is not None)
     check_source = (source_probe(rt,dataset,packets,ids,positions,reader,prepare,restore)
                     if source_probe is not None else None)
     label_a, accepted_a, baseline_a, quiet_a = bank_a[-4:]
@@ -128,12 +143,17 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
             torch.cat((a[rows_a], b[rows_b])) for a, b in zip(bank_a, bank_b, strict=True))
         if decision_objective is not None:
             clean_teacher, *terms = terms
+        if feature_objective is not None:
+            clean_features, anchor_features, *terms = terms
         action = Action(kernel, main, image)
         if source_forward is None:
             restored = restore(*terms, action)
         else:
             restored, source_loss = source_forward(model, clean, *terms, action)
-        logits = reader(restored)
+        if feature_objective is None:
+            logits = reader(restored)
+        else:
+            logits, restored_features = reader(restored, with_features=True)
         first = slice(0, pair_count)
         second = slice(-pair_count, None)
         if pair_objective is None:
@@ -149,6 +169,10 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
         if decision_objective is not None:
             decision_loss = decision_objective(logits, clean_teacher, anchors, label, accepted, baseline, quiet)
             loss = loss+decision_loss
+        if feature_objective is not None:
+            feature_loss = feature_objective(restored_features, clean_features, anchor_features,
+                                             label, accepted, baseline, classes)
+            loss = loss+feature_loss
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         prior_norm = torch.nn.utils.clip_grad_norm_(model.prior.parameters(), 1., error_if_nonfinite=True)
@@ -164,6 +188,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                 print('DUALVIEW_ADDITIONAL_SOURCE_LOSS', dataset, step, float(source_loss.detach()), flush=True)
             if decision_objective is not None:
                 print('DUALVIEW_SOURCE_DECISION_LOSS', dataset, step, float(decision_loss.detach()), flush=True)
+            if feature_objective is not None:
+                print('DUALVIEW_SOURCE_FEATURE_LOSS', dataset, step, float(feature_loss.detach()), flush=True)
         if check_source is not None:
             check_source(step)
 
@@ -185,7 +211,8 @@ def fit(rt, dataset, *, binder=inline.bind_restorer, encoder=inline.encode, proo
                  consistency_active_draws=int((pair_weights[pair_draws]>0).sum()),
                  paired_anchor_correct_disagreement_draws=int(
                      ((baseline_a[pair_draws]>0) != (baseline_b[pair_draws]>0)).sum()),
-                 teacher_forward_samples=4*len(positions)+batch*steps+2, **pair_stats)
+                 teacher_forward_samples=4*len(positions)+batch*steps+2+4*(feature_objective is not None),
+                 **pair_stats)
     folder = Path(rt['run_root'])/'source'/dataset
     folder.mkdir(parents=True, exist_ok=False)
     with (folder/'source_positions.npy').open('xb') as handle:

@@ -127,18 +127,23 @@ def bind_restorer(rt, dataset):
 
 @torch.no_grad()
 def encode_source_pairs(clean, observed, clean_mask, dataset, prepare, reader, *, include_anchor_logits=False,
-                        include_clean_logits=False, encoder=encode):
+                        include_clean_logits=False, include_features=False, encoder=encode):
     source_bank = None
     batch = base.ROWS[dataset][2]
     for start in range(0, len(clean), batch):
         subset = slice(start, start+batch)
         *terms, action = encoder(as_complex(observed[subset]), prepare)
         reference = as_complex(clean[subset])
-        clean_logits = reader(reference)
+        if include_features:
+            clean_logits, clean_features = reader(reference, with_features=True)
+            anchor_logits, anchor_features = reader(terms[0], with_features=True)
+        else:
+            clean_logits, anchor_logits = reader(reference), reader(terms[0])
         confidence, label = clean_logits.softmax(-1).max(-1)
         clean_view = torch.tensor(clean_mask[subset].tolist(), dtype=torch.bool, device=DEVICE)
-        anchor_logits = reader(terms[0])
         fields = (*terms, action.kernel, action.main, action.image, reference)
+        if include_features:
+            fields = (clean_features, anchor_features, *fields)
         if include_clean_logits:
             fields = (clean_logits, *fields)
         if include_anchor_logits:

@@ -57,7 +57,7 @@ def source_teacher(rt, dataset):
         reader.eval().requires_grad_(False)
         tracker.eval().requires_grad_(False)
 
-        def teacher(z):
+        def teacher(z, *, with_features=False):
             exact = joint.received_aperture(lora_cpu_iq(z), DEVICE)
             if z.requires_grad:
                 surrogate, _ = joint.normalize_aperture(tracker.aperture(z))
@@ -66,14 +66,21 @@ def source_teacher(rt, dataset):
                 aperture = exact_forward_surrogate(exact, surrogate)
             else:
                 aperture = exact
-            return reader(aperture)[0]
+            result = reader(aperture)
+            return result if with_features else result[0]
     else:
         original = importlib.import_module('experiments.pamf_unrolled_restore.wisig_anchored_window_source')
         config = read(project / 'releases' / REFERENCE / 'runtime.json')
         reader = original.tri.reader_factory(config).eval().requires_grad_(False)
 
-        def teacher(z):
-            return original.classify(reader, z)
+        def teacher(z, *, with_features=False):
+            if not with_features:
+                return original.classify(reader, z)
+            features = reader.features(original.as_iq(z))
+            logits = reader.classify_features(features)
+            if logits.shape!=(len(z),6) or not torch.isfinite(logits).all():
+                raise ValueError('Expected finite decisions from the registered WiSig reader')
+            return logits, features
     return teacher
 
 

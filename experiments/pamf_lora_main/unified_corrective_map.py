@@ -177,7 +177,7 @@ def encode(received, prepare):
     return prepare(received)
 
 
-def predict(rt, dataset, *, panel=PANEL, binder=bind, proof_factory=fixed_proof):
+def predict(rt, dataset, *, panel=PANEL, binder=bind, proof_factory=fixed_proof, archive_readouts=None):
     root = Path(rt['run_root'])
     for other in base.ROWS:
         check_fields(read(root/'source'/other/'fit.json'), proof_factory(other), 'Both new source weights must freeze')
@@ -201,7 +201,9 @@ def predict(rt, dataset, *, panel=PANEL, binder=bind, proof_factory=fixed_proof)
     sample = packets[np.asarray(ids[:2])]
     measure(reader, lambda iq: restore(iq, diagnostic=False), sample, folder/'b1.json')
     lora_code = Path(rt['release_root'])/'code' if dataset=='lora' and rt.get('fast_lora') else None
-    base.predict_on_panel(rt, dataset, panel, restore, reader, sample, proof['params'], lora_code=lora_code)
+    archived = archive_readouts(Path(rt['project']), dataset) if archive_readouts is not None else None
+    base.predict_on_panel(rt, dataset, panel, restore, reader, sample, proof['params'], lora_code=lora_code,
+                          archived_comparisons=archived)
 
 
 def worker(runtime, dataset, phase):
