@@ -135,8 +135,15 @@ def predict_wisig(rt, decide, batch, shard, workers):
     return dict(start=start, end=end, seconds=timings)
 
 
+def stationary_recovery(rt, inherited, fit_loader):
+    proof, weights = fit_loader(rt)
+    model = TrustedStageRecovery(inherited, proof['source_anchor']).to(base.DEVICE).eval()
+    model.load_state_dict(weights, strict=True)
+    return partial(model.requires_grad_(False), routing=screened.stage.ROUTING)
+
+
 @torch.no_grad()
-def predict(rt, shard, *, gpu=None, fit_loader=fit_state, benchmark=False):
+def predict(rt, shard, *, gpu=None, fit_loader=fit_state, bind_recovery=None, benchmark=False):
     dataset = rt['dataset']
     gpus = GPUS[dataset]
     if not 0 <= shard < len(gpus):
@@ -146,16 +153,13 @@ def predict(rt, shard, *, gpu=None, fit_loader=fit_state, benchmark=False):
         raise ValueError('Expected the fixed N607 worker assignment')
     numerical_policy()
     original, source, ids, inherited, teacher = base.bind_source(rt)
-    proof, weights = fit_loader(rt)
-    model = TrustedStageRecovery(inherited, proof['source_anchor']).to(base.DEVICE).eval()
-    model.load_state_dict(weights, strict=True)
-    model.requires_grad_(False)
-    del weights
+    recover = (stationary_recovery(rt, inherited, fit_loader) if bind_recovery is None
+               else bind_recovery(rt, inherited))
 
     def decisions(raw):
         received = original.joint.as_complex(np.array(raw, copy=True))
         native = pair(received) if dataset == 'wisig' else received
-        restored = model(native, routing=screened.stage.ROUTING)
+        restored = recover(native)
         if restored.shape != native.shape or restored.dtype != native.dtype or not bool(restored.isfinite().all()):
             raise ValueError('Invalid frozen native fusion output')
         waveform = complex_iq(restored) if dataset == 'wisig' else restored

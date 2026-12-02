@@ -110,7 +110,8 @@ def record_state(path, value):
     temporary.replace(path)
 
 
-def dispatch(runtime, path):
+def dispatch(runtime, path, *, check_fit=source_fit):
+    run_id, module = runtime['run_id'], runtime['runner']
     root = Path(runtime['run_root'])
     root.mkdir(exist_ok=False)
     for dataset in DATASETS:
@@ -135,11 +136,11 @@ def dispatch(runtime, path):
                 dataset, shard = JOBS[name]
                 rt = worker_runtime(runtime, dataset)
                 if shard is None:
-                    source_fit(rt['run_root'], dataset, runtime['code_commit'])
+                    check_fit(rt['run_root'], dataset, runtime['code_commit'])
                 complete.add(name)
                 if (shard is not None and dataset not in frozen
                         and all(f'{dataset}-{part}' in complete for part in SHARDS)):
-                    formal.freeze(rt, source_run=RUN)
+                    formal.freeze(rt, source_run=run_id)
                     frozen.add(dataset)
             if failures and not active:
                 raise RuntimeError(f'Formal refit worker failure {failures}; preserved all artifacts')
@@ -151,7 +152,7 @@ def dispatch(runtime, path):
                 queue = training_contexts(inventory, contexts, runtime.get('verified_evaluation_contexts', {}))
                 devices = eligible_devices(inventory, queue, {assigned[name] for name in active})
             for name, gpu in zip(ready, devices):
-                command = (sys.executable, '-u', '-m', MODULE, 'worker', str(path), name, str(gpu))
+                command = (sys.executable, '-u', '-m', module, 'worker', str(path), name, str(gpu))
                 env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
                 with (root / f'{name}.log').open('x', encoding='utf-8') as log:
                     active[name] = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
@@ -160,29 +161,29 @@ def dispatch(runtime, path):
                 pending.remove(name)
             if pending or active:
                 status = 'DRAINING_AFTER_FAILURE' if failures else 'RUNNING' if active else 'WAIT_ELIGIBLE_GPU'
-                record_state(state_path, dict(status=status, run_id=RUN, pending=pending, complete=sorted(complete),
+                record_state(state_path, dict(status=status, run_id=run_id, pending=pending, complete=sorted(complete),
                                               frozen=sorted(frozen), assigned=assigned, failures=failures,
                                               workers={name: dict(pid=process.pid, gpu=assigned[name])
                                                        for name, process in active.items()}))
                 sleep(15)
         if frozen != set(DATASETS):
             raise ValueError('Both formal matrices must freeze')
-        record_state(state_path, dict(status='PREDICTIONS_FROZEN', run_id=RUN, frozen=sorted(frozen),
+        record_state(state_path, dict(status='PREDICTIONS_FROZEN', run_id=run_id, frozen=sorted(frozen),
                                      assigned=assigned, target_truth_read=False, workers={}))
     except Exception as error:
-        record_state(state_path, dict(status='FAILED', run_id=RUN, error=str(error), failures=failures,
+        record_state(state_path, dict(status='FAILED', run_id=run_id, error=str(error), failures=failures,
                                      pending=pending, complete=sorted(complete), frozen=sorted(frozen),
                                      assigned=assigned, workers={name: dict(pid=process.pid, gpu=assigned[name])
                                                                   for name, process in active.items()}))
         raise
 
 
-def qualified_scoring(root):
+def qualified_scoring(root, *, run_id=RUN):
     state = read(root / 'state.json')
     if (state.get('status'), state.get('run_id'), state.get('target_truth_read')) != (
-            'PREDICTIONS_FROZEN', RUN, False):
+            'PREDICTIONS_FROZEN', run_id, False):
         raise ValueError('Both complete truth-blind matrices must freeze before scoring')
-    formal.qualified_scoring(root / 'lora', root / 'wisig', source_runs=dict.fromkeys(DATASETS, RUN))
+    formal.qualified_scoring(root / 'lora', root / 'wisig', source_runs=dict.fromkeys(DATASETS, run_id))
 
 
 def publish(repo, output, context, ssh_config):
