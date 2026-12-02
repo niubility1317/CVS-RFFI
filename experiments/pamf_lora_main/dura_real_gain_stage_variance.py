@@ -23,7 +23,7 @@ class CalibratedStageRecovery(TrustedStageRecovery):
         self.noise_calibration = nn.Sequential(
             nn.Linear(7, 32), nn.SiLU(), zero_output(nn.Linear(32, 1)))
 
-    def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust):
+    def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust, *, reference=None):
         received_power = energy(observed)
         residual_power = energy(residual)
         adjoint_power = energy(adjoint)

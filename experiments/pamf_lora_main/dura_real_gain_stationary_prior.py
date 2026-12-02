@@ -22,6 +22,10 @@ def prior_target_from_residual(clean, action, residual, sigma, *, extra_prior=No
     compensation = action.adjoint(residual) * (SCALE**2 / sigma[..., None])
     if extra_prior is not None:
         compensation = compensation + extra_prior(clean - extra_prior.reference)
+    return bounded_prior_target(clean, compensation)
+
+
+def bounded_prior_target(clean, compensation):
     limit = SOURCE_COMPENSATION_LIMIT * clean.norm(dim=-1, keepdim=True)
     budget = (limit / compensation.norm(dim=-1, keepdim=True).clamp_min(1e-8)).clamp_max(1.)
     return clean + budget * compensation

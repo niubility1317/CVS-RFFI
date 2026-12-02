@@ -69,13 +69,16 @@ class StageConditionedRecovery(nn.Module):
     def condition_coarse(self, observed, coarse, local, action, trust, *, trace):
         return coarse, None
 
-    def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust):
+    def likelihood_reference(self, observed, local, action):
+        return None
+
+    def solver_variance(self, observed, current, local, residual, adjoint, sigma, fraction, trust, *, reference=None):
         return sigma
 
     def additional_prior(self, observed, local, action, sigma, trust):
         return None
 
-    def recover(self, raw, *, trace=False, enable_extra_prior=True):
+    def recover(self, raw, *, trace=False, enable_extra_prior=True, enable_adaptive_likelihood=True):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -85,6 +88,7 @@ class StageConditionedRecovery(nn.Module):
         trust = self.observation_trust(observed, coarse, native_local, action, sigma)
         action = self.observation_action(observed, coarse, native_local, action, sigma, trust)
         extra_prior = self.additional_prior(observed, native_local, action, sigma, trust) if enable_extra_prior else None
+        reference = self.likelihood_reference(observed, native_local, action) if enable_adaptive_likelihood else None
         coarse, coarse_trace = self.condition_coarse(observed, coarse, native_local, action, trust, trace=trace)
         retain_local = self.anchor == 'real_gain'
         current = native_local if retain_local else complex_iq(coarse)
@@ -99,7 +103,10 @@ class StageConditionedRecovery(nn.Module):
             context, relaxation = self.condition(current, native_local, adjoint, noise[:, 0, 0], fraction, trust)
             proposal = coarse + SCALE * prior(torch.cat((received, coarse, pair(context), innovation, noise), dim=1))
             proposal = complex_iq(proposal) + (context - current)
-            effective = self.solver_variance(observed, current, native_local, residual, adjoint, sigma, fraction, trust)
+            effective = sigma
+            if enable_adaptive_likelihood:
+                effective = self.solver_variance(observed, current, native_local, residual, adjoint, sigma,
+                                                 fraction, trust, reference=reference)
             if proposals is not None:
                 proposals.append(proposal)
                 stage_variances.append(effective)
