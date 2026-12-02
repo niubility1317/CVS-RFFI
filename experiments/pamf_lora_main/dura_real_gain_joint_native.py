@@ -32,8 +32,9 @@ PAIR_WEIGHT = .15
 class RealSpectralFront(nn.Module):
     """Learn a positive real gain per bin without changing the bin's phase."""
 
-    def __init__(self):
+    def __init__(self, gain_range=SPECTRAL_RANGE):
         super().__init__()
+        self.log_range = math.log(gain_range)
         self.network = nn.Sequential(
             nn.Conv1d(3, 24, 7, padding=3, padding_mode='circular'), nn.SiLU(),
             nn.Conv1d(24, 24, 9, padding=4, padding_mode='circular'), nn.SiLU(),
@@ -47,7 +48,7 @@ class RealSpectralFront(nn.Module):
         smoothed = F.avg_pool1d(pad, 9, stride=1).squeeze(1)
         mirror = energy.flip(-1).roll(1, dims=-1)
         inputs = torch.stack((energy, smoothed, mirror), dim=1)
-        gain = torch.exp(math.log(SPECTRAL_RANGE)*self.network(inputs).squeeze(1).tanh())
+        gain = torch.exp(self.log_range*self.network(inputs).squeeze(1).tanh())
         update = torch.fft.ifft((gain-1.)*spectrum, norm='ortho')
         return received + update
 
