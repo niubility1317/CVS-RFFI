@@ -78,7 +78,14 @@ class StageConditionedRecovery(nn.Module):
     def additional_prior(self, observed, local, action, sigma, trust):
         return None
 
-    def recover(self, raw, *, trace=False, enable_extra_prior=True, enable_adaptive_likelihood=True):
+    def solve_stage(self, action, observed, prior, variance, context, extra_prior, *, reuse):
+        return weighted_map(action, observed, prior, variance, steps=2, initial=context, extra_prior=extra_prior)
+
+    def refine_output(self, output, local, scale, observed, action, sigma, trust, *, trace):
+        return output, None
+
+    def recover(self, raw, *, trace=False, enable_extra_prior=True, enable_adaptive_likelihood=True,
+                enable_output_refinement=True, reuse_warm_residual=True):
         local, scale, observed, coarse, action, sigma = self.observation(raw)
         physical = self.original.physical
         received = pair(observed)
@@ -110,8 +117,8 @@ class StageConditionedRecovery(nn.Module):
             if proposals is not None:
                 proposals.append(proposal)
                 stage_variances.append(effective)
-            solved = weighted_map(action, observed, proposal, effective, steps=2, initial=context,
-                                  extra_prior=extra_prior)
+            solved = self.solve_stage(action, observed, proposal, effective, context, extra_prior,
+                                      reuse=reuse_warm_residual)
             if retain_local:
                 candidate = context + relaxation * (solved - context)
                 delta = candidate - native_local
@@ -121,10 +128,13 @@ class StageConditionedRecovery(nn.Module):
             else:
                 current = solved + relaxation * (context - solved)
         output = local + scale * (current - native_local) if retain_local else scale * current
+        output_trace = None
+        if enable_output_refinement:
+            output, output_trace = self.refine_output(output, local, scale, observed, action, sigma, trust, trace=trace)
         restored = (output, local, output, relaxation)
         if proposals is not None:
             return restored, (torch.stack(proposals), scale, observed, action, sigma,
-                              torch.stack(stage_variances), coarse_trace, extra_prior)
+                              torch.stack(stage_variances), coarse_trace, extra_prior, output_trace)
         return restored
 
     def forward(self, received, *, return_parts=False, routing=ROUTING):

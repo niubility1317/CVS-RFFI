@@ -46,7 +46,7 @@ def source_weighted_target(clean, residual, action, stage_variance):
 def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
-    proposals, scale, observed, action, _, variance, _, _ = trace
+    proposals, scale, observed, action, _, variance, _, _, _ = trace
     source_clean = clean.repeat(3, 1) / scale
     target = source_weighted_target(source_clean, action(source_clean) - observed, action, variance)
     unaltered = source_clean[2 * batch:].expand(len(proposals), -1, -1)

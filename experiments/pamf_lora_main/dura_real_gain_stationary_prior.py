@@ -52,7 +52,7 @@ def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
     wave = restored[0]
-    proposals, scale, observed, action, sigma, _, _, extra_prior = trace
+    proposals, scale, observed, action, sigma, _, _, extra_prior, _ = trace
     source_clean = clean.repeat(3, 1) / scale
     loss = source_proposal_loss(proposals, source_clean, observed, action, sigma, batch, extra_prior=extra_prior)
     return wave.reshape(3, 1, batch, -1), teacher(wave).reshape(3, 1, batch, -1), loss

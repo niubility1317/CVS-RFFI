@@ -61,7 +61,7 @@ def calibration_loss(effective_sigma, baseline_sigma, reference, batch):
 def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
-    proposals, scale, observed, action, baseline, calibrated, _, _ = trace
+    proposals, scale, observed, action, baseline, calibrated, _, _, _ = trace
     source_clean = clean.repeat(3, 1) / scale
     residual = action(source_clean) - observed
     target = prior_target_from_residual(source_clean, action, residual, calibrated)
