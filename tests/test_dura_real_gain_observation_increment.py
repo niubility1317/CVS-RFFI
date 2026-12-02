@@ -412,3 +412,61 @@ def test_colored_evidence_preserves_native_anchor_and_learns_both_channels(ancho
     grad = model.evidence[-1].weight.grad.flatten(1)
     assert grad.isfinite().all() and (grad.abs().sum(-1) > 0.).all()
     assert all(p.grad is None and not p.requires_grad for p in model.priors.parameters())
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_joint_trajectory_preserves_a_protected_packet_and_trains_all_stages(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_joint_trajectory import JointTrajectoryDura
+
+    class FitEstimator(FixedEstimator):
+        def __init__(self):
+            super().__init__()
+            self.shift = nn.Parameter(torch.zeros(()))
+
+        def forward(self, received, coarse, *, variance_from_minimum):
+            action, variance = super().forward(received, coarse, variance_from_minimum=variance_from_minimum)
+            return action, variance * self.shift.exp()
+
+    torch.manual_seed(23)
+    parent = Parent()
+    parent.physical.estimator = FitEstimator()
+    parent.physical.priors = nn.ModuleList(nn.Conv1d(9, 2, 1) for _ in range(3))
+    source = TrustedStageRecovery(parent, anchor)
+    model = JointTrajectoryDura(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = pair(raw) if width == 256 else raw
+    outputs = model(native, readout=True)
+    assert len(outputs) == 5
+    for wave in outputs:
+        assert wave.shape == native.shape and wave.dtype == native.dtype and torch.isfinite(wave).all()
+    torch.testing.assert_close(outputs[1], outputs[2], rtol=0, atol=0)
+
+    context, ref = model.observe(raw)
+    ref = ref._replace(strength=torch.ones_like(ref.strength))
+    first, final, _ = model.stages(context, ref)
+    no_gain = model.stages(context, ref, use_gain=False)[1]
+    assert not torch.equal(no_gain, final)
+    (first.abs().square().mean() + final.abs().square().mean()).backward()
+    fitted = (model.coarse.weight, model.estimator.shift,
+              *(prior.weight for prior in model.priors), model.gain.net[-1].bias)
+    assert all(value.grad is not None and value.grad.isfinite().all() and value.grad.abs().sum() > 0 for value in fitted)
+    assert all(x.grad is None and not x.requires_grad for x in model.source.parameters())
+
+
+def test_joint_trajectory_rejects_missing_low_suburban_readout():
+    from experiments.pamf_lora_main import dura_real_gain_joint_trajectory_run as next_run
+
+    values = {f'{view}__{arm}': np.zeros(next_run.COUNTS['wisig'], dtype=np.int16)
+              for view in next_run.VIEWS['wisig'] for arm in next_run.ARMS}
+    next_run.core.validate(values, 'wisig', counts=next_run.COUNTS, arm_names=next_run.ARMS, views=next_run.VIEWS)
+    del values['practical_low_suburban__candidate']
+    with pytest.raises(ValueError, match='before independent truth'):
+        next_run.core.validate(values, 'wisig', counts=next_run.COUNTS, arm_names=next_run.ARMS, views=next_run.VIEWS)
+
+
+def test_joint_worker_preserves_the_archived_source_module_import():
+    from experiments.pamf_lora_main import dura_real_gain_joint_trajectory_run as next_run
+
+    subprocess.run((sys.executable, '-c',
+                    f"import importlib,sys; importlib.import_module('{next_run.MODULE}'); "
+                    "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
