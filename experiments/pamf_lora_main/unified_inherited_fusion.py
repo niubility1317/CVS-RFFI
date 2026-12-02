@@ -148,9 +148,11 @@ class NativePosteriorPath(nn.Module):
         return Measurement(frame.observed, action, sigma, frame.scale)
 
     def solve_prepared(self, frame, *, reuse_innovation=False, return_coarse=False, adjustment=None,
-                       return_last_step=False):
+                       return_last_step=False, return_stages=False):
         if return_last_step and not reuse_innovation:
             raise ValueError('Last-step state requires the residual-reuse solver')
+        if return_last_step and return_stages:
+            raise ValueError('Choose the last-step state or the complete stage trace')
         raw, observed, received, coarse, scale = frame
         measurement = self.measure(frame, reuse_innovation=reuse_innovation)
         action, sigma = measurement.action, measurement.sigma
@@ -160,6 +162,7 @@ class NativePosteriorPath(nn.Module):
         logvar = variance.log().clamp(-16, 4)[:, None] / 8
         current = complex_iq(coarse)
         checks = []
+        stages = [] if return_stages else None
         if reuse_innovation:
             checked = (raw, coarse, action.kernel, action.main, action.image, sigma)
             checks.extend(torch.isfinite(value).all() for value in checked)
@@ -179,10 +182,14 @@ class NativePosteriorPath(nn.Module):
                 checks.append(torch.isfinite(current).all())
             else:
                 current = weighted_map(action, observed, complex_iq(proposal), variance, steps=2, initial=current)
+            if return_stages:
+                stages.append(scale * current)
         valid = torch.stack(checks).all() if reuse_innovation else None
         result = scale * current, measurement, valid
         if return_coarse:
-            return (*result, scale * complex_iq(coarse))
+            result = (*result, scale * complex_iq(coarse))
+        if return_stages:
+            result = (*result, tuple(stages))
         return result
 
     def solve(self, raw, *, reuse_innovation=False, return_coarse=False):
