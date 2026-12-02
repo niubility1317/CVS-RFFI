@@ -23,7 +23,7 @@ from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261203-phase1-unified-practical-projected-observation-source-s2026123063-r01'
+RUN = '20261203-phase1-unified-practical-projected-observation-source-s2026123063-r02'
 MODULE = 'experiments.pamf_lora_main.unified_practical_projected_observation_source'
 STATUS = 'SOURCE_PRACTICAL_PROJECTED_OBSERVATION'
 GPUS = {'lora': 3, 'wisig': 7}
@@ -100,14 +100,14 @@ def heldout(model, cache, held, guide, teacher, batch):
 def fit(side, model, frames, guide, teacher, receivers):
     old, labels, confidence, _, low = guide
     source_smoke(side, model, frames[0], teacher, old[0])
-    ids = torch.tensor(np.random.default_rng(SEED).permutation(len(labels)), device=labels.device)
+    ids = route.joint.optimizer.tensor(np.random.default_rng(SEED).permutation(len(labels)), labels.device)
     held, train = ids.split((len(ids)//5, len(ids)-len(ids)//5))
     positions = torch.arange(0, len(labels), 5, device=labels.device)
     if len(positions) != len(frames[-1].received):
         raise ValueError('The held-out source Clean positions do not match the registered cache')
     quiet = (~torch.isin(positions, held)).nonzero().flatten()
-    sample = failure_sampler(((old[:, train].argmax(-1) != labels[train])
-                              & (confidence[None, train] >= base.TRUST)).any(0).cpu().numpy())
+    failed = ((old[:, train].argmax(-1) != labels[train]) & (confidence[None, train] >= base.TRUST)).any(0)
+    sample = failure_sampler(np.asarray(failed.cpu().tolist(), dtype=np.bool_))
     start = time.monotonic()
     cache = prepare_contexts(model, frames, stage.BATCH[side])
     torch.cuda.synchronize()
