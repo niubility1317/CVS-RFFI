@@ -13,23 +13,20 @@ import torch
 
 from experiments.cric_dura_comparison.bootstrap import numerical_policy
 from experiments.cric_dura_comparison.io import read, write
-from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as observations
-from experiments.pamf_lora_main import dura_real_gain_inherited_score as scoring
 from experiments.pamf_lora_main import dura_real_gain_stationary_prior_long as budget
-from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
 from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRecovery
 from experiments.pamf_lora_main.publish import release, release_commit
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r01'
+RUN = '20261202-phase1-unified-r17-budget-stage-s2026122301-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_budget_stage_swap'
 LONG_COMMIT = 'e0cf68379ada12c700a505a9e5c478b788461439'
 DATASETS = ('lora', 'wisig')
 RX = {'lora': 'n210_1', 'wisig': '14-7'}
 COUNTS = {'lora': 800, 'wisig': 1200}
 SEEDS = {'lora': 2026122301, 'wisig': 2026122307}
-VIEWS = observations.VIEWS
+VIEWS = ('clean', 'practical_low_urban')
 CLASSES = budget.formal.CLASSES
 BLOCKS = dict(prior_1='original.physical.priors.0.', prior_2='original.physical.priors.1.',
               candidate='original.physical.priors.2.', real_gain_head='conditioner.')
@@ -64,7 +61,10 @@ def panel(rt, dataset):
     if dataset == 'lora':
         chosen['blind_order_indices'] = rng.choice(2000, count, replace=False).tolist()
     else:
-        ref = Path(rt['project']) / 'runs' / observations.REFERENCE
+        from experiments.pamf_lora_main.dura_real_gain_inherited_screen import REFERENCE
+        from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
+
+        ref = Path(rt['project']) / 'runs' / REFERENCE
         ids = np.load(ref / 'physical_ids.npy', allow_pickle=False)
         rows = rng.choice(receiver_indices(ids, 7), count, replace=False)
         chosen.update(reference_indices=rows.tolist(), physical_ids=ids[rows].tolist())
@@ -73,7 +73,8 @@ def panel(rt, dataset):
 
 def bind(rt):
     dataset = rt['dataset']
-    _, source, allowed, inherited, teacher = budget.BASE.bind_source(rt)
+    # This loads the frozen release and its dependency chain before observation/scoring modules.
+    original, source, allowed, inherited, teacher = budget.BASE.bind_source(rt)
     short_proof, short = budget.formal.fit_state(rt)
     long_rt = dict(rt, run_root=str(Path(rt['project']) / 'runs' / budget.RUN / dataset), code_commit=LONG_COMMIT)
     long_proof, long = budget.load_fit(long_rt)
@@ -81,7 +82,7 @@ def bind(rt):
         raise ValueError('Expected the same legal source anchor in both budget fits')
     model = TrustedStageRecovery(inherited, short_proof['source_anchor']).to(budget.BASE.DEVICE).eval()
     model.load_state_dict(short, strict=True)
-    return source, allowed, teacher, model, stage_states(short, long)
+    return original, source, allowed, teacher, model, stage_states(short, long)
 
 
 def validate_predictions(output, dataset):
@@ -100,8 +101,9 @@ def predict(rt, dataset, gpu):
     numerical_policy()
     root = Path(rt['run_root']) / dataset
     side = dict(rt, dataset=dataset)
-    source, allowed, teacher, model, alternatives = bind(side)
-    original = budget.BASE.upstream(side)
+    original, source, allowed, teacher, model, alternatives = bind(side)
+
+    from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as observations
 
     def classify(raw, names=tuple(BLOCKS)):
         wave = original.joint.as_complex(np.array(raw, copy=True))
@@ -244,6 +246,8 @@ def archived(root, dataset, fixed, training_run):
 
 
 def summarize(dataset, predictions, labels, *, receiver, seed):
+    from experiments.pamf_lora_main import dura_real_gain_inherited_score as scoring
+
     result = scoring.finish(dataset, predictions, labels, receiver=receiver, seed=seed)
     data = {}
     for view in VIEWS:
@@ -268,6 +272,8 @@ def summarize(dataset, predictions, labels, *, receiver, seed):
 
 
 def score(args):
+    from experiments.pamf_lora_main import dura_real_gain_inherited_score as scoring
+
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('Independent CPU-only scoring is required')
     paths = {args.dataset: args.screen, ('wisig' if args.dataset == 'lora' else 'lora'): args.other_screen}
@@ -282,12 +288,14 @@ def score(args):
 
 
 def publish(args):
+    from experiments.pamf_lora_main.dura_real_gain_inherited_screen import REFERENCE
+
     context = read(args.context)
     rt = {k: context[k] for k in RUNTIME_KEYS if k in context}
     project = PurePosixPath(rt['project'])
     runs, releases = project / 'runs', project / 'releases'
     target = releases / '20261122-phase1-lora-full-aligned-data-r01-release/data/target'
-    dependencies = [target, runs / observations.REFERENCE, releases / (budget.BASE.FORMAL_PARENT + '-release')]
+    dependencies = [target, runs / REFERENCE, releases / (budget.BASE.FORMAL_PARENT + '-release')]
     for dataset in DATASETS:
         dependencies += [runs / budget.short.RUNS[dataset], runs / budget.RUN / dataset,
                          runs / budget.BASE.PARENT / dataset, runs / budget.BASE.CACHE / dataset]

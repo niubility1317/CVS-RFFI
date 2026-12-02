@@ -1,4 +1,5 @@
-import os
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -56,3 +57,9 @@ def test_attribution_counts_incremental_errors_from_full_long_budget():
     low = result['stage_attribution']['practical_low_urban']
     assert (low['long_harmed'],low['long_repaired'],low['harm_reproduced_by_any'],low['repair_reproduced_by_any']) == (2,2,1,1)
     assert low['interventions']['candidate']['vs_short']['net'] == 0
+
+
+def test_worker_entrypoint_does_not_preload_the_frozen_parent_dependency():
+    subprocess.run((sys.executable, '-c',
+        "import importlib,sys; importlib.import_module('"+swap.MODULE+"'); "
+        "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
