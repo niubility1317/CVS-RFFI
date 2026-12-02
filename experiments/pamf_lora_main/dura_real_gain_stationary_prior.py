@@ -14,7 +14,12 @@ STAGE_WEIGHTS = (.15, .30, .55)
 @torch.no_grad()
 def source_prior_target(clean, observed, action, sigma):
     """Compute the MAP prior center for which clean solves the normal equation."""
-    compensation = action.adjoint(action(clean) - observed) * (SCALE**2 / sigma[:, None])
+    return prior_target_from_residual(clean, action, action(clean) - observed, sigma)
+
+
+@torch.no_grad()
+def prior_target_from_residual(clean, action, residual, sigma):
+    compensation = action.adjoint(residual) * (SCALE**2 / sigma[..., None])
     limit = SOURCE_COMPENSATION_LIMIT * clean.norm(dim=-1, keepdim=True)
     budget = (limit / compensation.norm(dim=-1, keepdim=True).clamp_min(1e-8)).clamp_max(1.)
     return clean + budget * compensation
@@ -34,7 +39,7 @@ def training_endpoints(model, teacher, left, right, clean):
     batch = len(clean)
     restored, trace = model.recover(torch.cat((left, right, clean)), trace=True)
     wave = restored[0]
-    proposals, scale, observed, action, sigma = trace
+    proposals, scale, observed, action, sigma, _ = trace
     source_clean = clean.repeat(3, 1) / scale
     target = source_prior_target(source_clean, observed, action, sigma)
     # For the unaltered view directly preserve the real source-clean coordinates.

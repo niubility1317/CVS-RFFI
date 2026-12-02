@@ -37,7 +37,7 @@ def expected(dataset):
 
 def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=expected,
         smoke_check=stage.check_initial, prior_learning_rate=None, training_endpoints=None,
-        training_readout=None):
+        training_readout=None, extra_groups=None):
     dataset = rt['dataset']
     candidate = None
 
@@ -59,6 +59,8 @@ def fit(rt, *, smoke, anchor, architecture=TrustedStageRecovery, fit_contract=ex
         groups = ((candidate.conditioner, 8e-4),)
         if prior_learning_rate is not None:
             groups += ((original.physical.priors, prior_learning_rate),)
+        if extra_groups is not None:
+            groups += extra_groups(candidate)
         return candidate, groups
 
     def reference(model, waves):
