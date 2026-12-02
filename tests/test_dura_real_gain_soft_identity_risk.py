@@ -1,5 +1,8 @@
+import pytest
 import torch
 
+from experiments.cric_dura_comparison.io import write
+from experiments.pamf_lora_main import dura_real_gain_soft_identity_risk_run as run
 from experiments.pamf_lora_main.dura_real_gain_soft_identity_risk import SoftIdentitySessionRisk
 from experiments.pamf_lora_main.dura_real_gain_source_session_risk import SessionRisk
 
@@ -31,3 +34,19 @@ def test_soft_identity_reweights_harmed_cells_locally_without_reweighting_clean(
     torch.testing.assert_close(keep.grad[0], keep.grad[1])
     torch.testing.assert_close(keep.grad[2], keep.grad[3])
     assert practical.grad[0] > practical.grad[1] and practical.grad[3] > practical.grad[2]
+
+
+def test_control_reuses_exact_panel_and_fit_budget(tmp_path):
+    rt = dict(dataset='lora', project=str(tmp_path))
+    expected = run.panel(rt)
+    folder = tmp_path / 'runs' / run.RUNS['lora']
+    folder.mkdir(parents=True)
+    write(folder / 'panel.json', expected)
+    assert run.control_panel(rt) == expected
+    control, treatment = run.control_expected('lora'), run.expected('lora')
+    for field in ('seed', 'steps', 'train_batch', 'source_sessions', 'source_U', 'parent'):
+        assert control[field] == treatment[field]
+    assert control['grouping'] == 'source_receiver_acquisition_session'
+    write(folder / 'panel.json', {**expected, 'receiver': 'rtl_8'}, exclusive=False)
+    with pytest.raises(ValueError, match='unchanged'):
+        run.control_panel(rt)
