@@ -97,7 +97,8 @@ def summary_for_profile(packets, dataset, fields):
 
 
 def run_candidate(rt, dataset, gpu, *, model_type, budget, fit_contract, smoke_check, arm_names,
-                  build_panel, profile_fields, ablations, additional_state=None):
+                  build_panel, profile_fields, ablations, additional_state=None,
+                  extra_loss=difficult_pair_loss, bind_readout=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(gpu):
         raise ValueError('Expected the declared physical CUDA binding')
     numerical_policy()
@@ -114,9 +115,18 @@ def run_candidate(rt, dataset, gpu, *, model_type, budget, fit_contract, smoke_c
     del weights, inherited
     model = model_type(trusted).to(device).eval()
     _, group_names = parent.source_coverage.source_domains(rt, source)
+    clean_readout = None if bind_readout is None else bind_readout(rt)
+    if clean_readout is not None:
+        with torch.no_grad():
+            sample = original.joint.source_io.packet_arrays(source, allowed[:2], dataset)
+            received = original.joint.as_complex(np.array(sample, copy=True))
+            protected = clean_readout(received, received.real.new_zeros((len(received), 1)), received)
+            if protected.shape != received.shape or not bool(protected.isfinite().all()):
+                raise ValueError('The protected real source readout changed the native IQ interface')
+        print('CLEAN_READOUT_REAL_SOURCE_SMOKE_PASS', dataset, flush=True)
     extra = None if additional_state is None else (root/f'{additional_state}.pt', getattr(model, additional_state))
     core.fit(rt, root, model, trusted, teacher, allowed, budget=budget, source_objective=phase_objective,
-             extra_loss=difficult_pair_loss, fit_contract=fit_contract, source_group_names=group_names,
+             extra_loss=extra_loss, fit_contract=fit_contract, source_group_names=group_names,
              cache_on_cpu=dataset == 'lora', smoke_atol=3.e-6, smoke_check=smoke_check, extra_checkpoint=extra)
     if extra is not None:
         checkpoint, module = extra
@@ -129,7 +139,8 @@ def run_candidate(rt, dataset, gpu, *, model_type, budget, fit_contract, smoke_c
         return (*stages, *(model.refine(context, action, **switches)[1] for switches in ablations))
 
     core.predict(rt, root, model, original, source, teacher, allowed, panel_builder=build_panel, counts=COUNTS,
-                 arm_names=arm_names, views=VIEWS, target_loader=parent.target_batches, arm_readouts=readouts)
+                 arm_names=arm_names, views=VIEWS, target_loader=parent.target_batches, arm_readouts=readouts,
+                 clean_readout=clean_readout)
     metrics = np.concatenate(batches)
     summary = summary_for_profile(metrics, dataset, profile_fields)
     with (root/'mechanism-arrays.npz').open('xb') as stream:
@@ -186,7 +197,7 @@ def score(args):
     score_profile(args, validate=frozen, run_id=RUN)
 
 
-def publish_profile(args, *, run_id, runner, history):
+def publish_profile(args, *, run_id, runner, history, extra_dependencies=()):
     from experiments.pamf_lora_main.dura_real_gain_inherited_screen import REFERENCE
 
     context = read(args.context)
@@ -197,6 +208,7 @@ def publish_profile(args, *, run_id, runner, history):
     base = swap.budget.BASE
     dependencies = [runs/REFERENCE, target, releases/(base.FORMAL_PARENT+'-release'), runs/parent.RUN/'lora']
     dependencies.extend(runs/item.RUN/'wisig' for item in history)
+    dependencies.extend(project/path for path in extra_dependencies)
     for side in swap.DATASETS:
         dependencies.extend((runs/swap.budget.short.RUNS[side], runs/base.PARENT/side,
                              runs/base.CACHE/side, runs/coverage.RUNS[side]))

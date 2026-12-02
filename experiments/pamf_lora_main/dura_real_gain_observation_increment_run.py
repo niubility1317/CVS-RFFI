@@ -247,7 +247,7 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
 @torch.no_grad()
 def predict(rt, root, model, original, source, teacher, allowed, *,
             panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None, ablation=None,
-            views=VIEWS, target_loader=None, arm_readouts=None):
+            views=VIEWS, target_loader=None, arm_readouts=None, clean_readout=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     model.priors.load_state_dict(torch.load(root / 'priors.pt', map_location=device, weights_only=True), strict=True)
     model.eval().requires_grad_(False)
@@ -260,7 +260,11 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
 
     def classify(batch):
         wave = original.joint.as_complex(np.array(batch, copy=True))
-        return labels(restore(model, wave, dataset))
+        if clean_readout is None:
+            return labels(restore(model, wave, dataset))
+        context, operator = model.observe(wave)
+        ordinary = model.refine(context, operator)[1]
+        return labels(clean_readout(wave, context.strength, ordinary))
 
     sample = original.joint.source_io.packet_arrays(source, allowed[:2], dataset)
     batch = swap.budget.formal.source_smoke(classify, sample, dataset)
@@ -283,7 +287,7 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
         decisions = {arm: [] for arm in arm_names}
         for raw in batches:
             wave = original.joint.as_complex(np.array(raw, copy=True))
-            if reference is None and ablation is None and arm_readouts is None:
+            if reference is None and ablation is None and arm_readouts is None and clean_readout is None:
                 stages = restore(model, wave, dataset, readout=True)
             else:
                 context, operator = model.observe(wave)
@@ -293,6 +297,10 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
                     stages = (*stages, reference.refine(context, operator)[1])
                 if ablation is not None:
                     stages = (*stages, ablation(model, context, operator)[1])
+                if clean_readout is not None:
+                    ordinary = stages[1]
+                    protected = clean_readout(wave, context.strength, ordinary)
+                    stages = (stages[0], protected, *stages[2:], ordinary)
             if any(value.shape != wave.shape or value.dtype != wave.dtype for value in stages):
                 raise ValueError('The recorded recovery arms must keep native IQ')
             for arm, restored in zip(arm_names, stages, strict=True):
