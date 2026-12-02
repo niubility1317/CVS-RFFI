@@ -19,8 +19,9 @@ from experiments.pamf_lora_main.dura_real_gain_prior_time_grid import EDGE_TAPER
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUNS = {'lora': '20261203-phase1-lora-prior-time-grid-s2026120311-r01',
+RUNS = {'lora': '20261203-phase1-lora-prior-time-grid-s2026120311-r02',
         'wisig': '20261203-phase1-wisig-prior-time-grid-s2026120319-r01'}
+LORA_RETRY_OF = '20261203-phase1-lora-prior-time-grid-s2026120311-r01'
 RECEIVERS = {'lora': 'n210_3', 'wisig': 'index-2'}
 COUNTS = {'lora': 600, 'wisig': 800}
 SEEDS = {'lora': 2026120311, 'wisig': 2026120319}
@@ -59,6 +60,14 @@ def panel(rt):
     return dict(status='FIXED_BEFORE_PREDICTION', dataset=dataset, receiver=RECEIVERS[dataset],
                 count=COUNTS[dataset], seed=SEEDS[dataset], historic_exposure=True,
                 blind_order_indices=rows.tolist(), excluded_panels=[LORA_PANEL])
+
+
+def retry_lora_panel(rt):
+    failed = Path(rt['project']) / 'runs' / LORA_RETRY_OF
+    previous = read(failed / 'panel.json')
+    if read(failed / 'state.json')['status'] != 'FAILED' or previous != panel(rt):
+        raise ValueError('LoRa retry requires the exact fixed panel from the renderer failure')
+    return previous
 
 
 def load_frozen(rt, inherited):
@@ -121,7 +130,10 @@ def predict(rt):
     selected = read(root / 'panel.json')
     output = {}
     if dataset == 'lora':
-        observations = screen.lora_observations(rt, selected, archive.joint, batch_size=BATCH[dataset], views=VIEWS[dataset])
+        from experiments.pamf_lora_main import w24_joint_pamf
+
+        observations = screen.lora_observations(rt, selected, w24_joint_pamf,
+                                                batch_size=BATCH[dataset], views=VIEWS[dataset])
     else:
         views = screen.wisig_observations(rt, selected, views=VIEWS[dataset])
         observations = ((name, (samples[i:i + BATCH[dataset]] for i in range(0, len(samples), BATCH[dataset])))
@@ -185,7 +197,7 @@ def main():
         return
     if args.stage == 'publish':
         dataset = args.dataset
-        history = (LORA_PANEL,) if dataset == 'lora' else WISIG_PANELS
+        history = (LORA_PANEL, LORA_RETRY_OF) if dataset == 'lora' else WISIG_PANELS
         parent = PARENTS[dataset]
         base.publish(args.repo, args.output, args.context, args.ssh_config, dataset, runner=__spec__.name,
                      runs_by_dataset=RUNS, panel_history=history, additional_sources=(f'{parent}/fit.json', f'{parent}/model.pt'))
@@ -197,7 +209,8 @@ def main():
     if args.stage == 'dispatch':
         from experiments.pamf_lora_main.dura_real_gain_paired_run import run_stages
 
-        run_stages(args.runtime, rt, __spec__.name, panel, gpu_index=GPUS[dataset], stages=('predict',))
+        select = retry_lora_panel if dataset == 'lora' else panel
+        run_stages(args.runtime, rt, __spec__.name, select, gpu_index=GPUS[dataset], stages=('predict',))
     else:
         predict(rt)
 
