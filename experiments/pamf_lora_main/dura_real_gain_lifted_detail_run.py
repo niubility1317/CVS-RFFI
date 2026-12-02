@@ -42,21 +42,23 @@ def expected(dataset):
 
 
 @torch.no_grad()
-def prepare(model, waves, batch, dataset):
+def prepare(model, waves, batch, dataset, *, cache_device=None):
     clean, left, right = waves
     n = len(clean)
     bank = None
+    storage = base.DEVICE if cache_device is None else cache_device
     for start in range(0, n, batch):
         stop = min(start + batch, n)
         values = torch.cat((left[start:stop], right[start:stop], clean[start:stop])).to(base.DEVICE)
         features, anchor, factor, limit, _ = model.cues(values)
         if bank is None:
-            bank = tuple(x.new_empty((3, n, *x.shape[1:])) for x in (features, anchor, factor, limit))
+            bank = tuple(torch.empty((3,n,*x.shape[1:]),device=storage,dtype=x.dtype)
+                         for x in (features,anchor,factor,limit))
         for cached, value in zip(bank, (features, anchor, factor, limit), strict=True):
-            cached[:, start:stop] = value.unflatten(0, (3, stop-start))
+            cached[:,start:stop].copy_(value.unflatten(0,(3,stop-start)))
         if start == 0 or stop % 960 == 0 or stop == n:
             print('LIFTED_DETAIL_SOURCE_STATS', dataset, stop, n, flush=True)
-    return bank, clean.to(base.DEVICE)
+    return bank, clean.to(storage)
 
 
 def restore_batch(model, bank, index):
