@@ -1,5 +1,6 @@
 """Tune two native recovery stages while protecting fixed source decisions."""
 
+import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -91,6 +92,47 @@ def repair_and_group_keep(scores, logits, labels, confidence, low, restored, ref
     grouped = balanced_group_penalty(margin_loss + .25 * boundary + .15 * stable, weight * correct, groups)
     preserve = drift(clean, clean_reference).mean() / .04**2
     return repair, grouped + .35 * preserve
+
+
+class LowUrbanGuard:
+    """Sample one vulnerable, correctly read source observation per pseudo-class."""
+
+    @torch.no_grad()
+    def __init__(self, first, second, fixed_iq, fixed_logits, labels, confidence, low, *, seed):
+        index = torch.arange(len(labels), device=labels.device)
+        view = low[1].long()
+        logits = fixed_logits[view, index]
+        self.received = torch.where(low[0, :, None], first, second)
+        self.reference = fixed_iq[view, index]
+        self.label = labels
+        self.margin = smooth_margin(logits, labels)
+        eligible = (logits.argmax(1) == labels) & (confidence >= .80)
+        self.pools = []
+        self.counts = []
+        for group in range(logits.shape[1]):
+            admitted = torch.nonzero(eligible & (labels == group), as_tuple=True)[0]
+            if not len(admitted):
+                continue
+            order = self.margin[admitted].argsort(stable=True)
+            selected = admitted[order[:(len(admitted) + 1) // 2]]
+            self.counts.append(len(admitted))
+            self.pools.append(np.asarray(selected.cpu().tolist(), dtype=np.int64))
+        if not self.pools:
+            raise ValueError('Low urban protection requires at least one supported source pseudo-class')
+        self.rng = np.random.default_rng(seed)
+
+    def draw(self):
+        rows = [int(self.rng.choice(pool)) for pool in self.pools]
+        index = torch.tensor(rows, device=self.label.device, dtype=torch.long)
+        return self.received[index], self.reference[index], self.label[index], self.margin[index]
+
+    @staticmethod
+    def loss(restored, scores, reference, labels, original):
+        margin = smooth_margin(scores, labels)
+        fit = F.relu(original - .03 - margin).square()
+        boundary = F.softplus(4. * (original.clamp_max(.5) - margin)) / 4.
+        penalty = fit + .25 * boundary + .10 * drift(restored, reference) / .06**2
+        return .5 * (penalty.mean() + penalty.amax())
 
 
 def combine_gradients(repair, keep):

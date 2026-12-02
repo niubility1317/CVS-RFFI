@@ -16,7 +16,7 @@ from experiments.pamf_lora_main import unified_context_exchange_source as previo
 from experiments.pamf_lora_main.shared_formal_score_core import summarize
 from experiments.pamf_lora_main.unified_native_engine import validate_native_iq
 from experiments.pamf_lora_main.unified_practical_stage_tuning import (
-    PracticalStageTunedRecovery, combine_gradients, repair_and_keep,
+    LowUrbanGuard, PracticalStageTunedRecovery, combine_gradients, repair_and_keep,
 )
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
@@ -77,7 +77,7 @@ def train(stages, loss_at, draw, *, side, arm, device):
 
 
 def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
-        objective=repair_and_keep, status=STATUS):
+        objective=repair_and_keep, status=STATUS, use_guard=False):
     start = time.monotonic()
     device = next(fixed.parameters()).device
     fit_ids, _ = cache.previous.fit_and_used(np.asarray(ids))
@@ -111,17 +111,28 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
     states, durations, conflicts = {}, {}, {}
     for arm, model in models.items():
         stages = model.trainable_stages()
+        guard = LowUrbanGuard(first, second, fixed_iq, fixed_logits, labels, confidence, low, seed=SEED+1) if use_guard else None
 
         def loss(indices):
             panel = indices % len(control)
-            raw = torch.cat((first[indices], second[indices], control[panel]))
+            packets = (first[indices], second[indices], control[panel])
+            if guard is not None:
+                guard_iq, guard_reference, guard_label, guard_margin = guard.draw()
+                packets = (*packets, guard_iq)
+            raw = torch.cat(packets)
             result, valid = model.selected(raw)
             if not bool(valid):
                 raise FloatingPointError('Invalid tuned native recovery while fitting')
-            a, b, kept = result.chunk(3)
-            scores = teacher(torch.cat((a, b))).unflatten(0, (2, len(indices)))
-            return objective(scores, fixed_logits[:, indices], labels[indices], confidence[indices],
-                             low[:, indices], torch.stack((a, b)), fixed_iq[:, indices], kept, fixed_clean[panel])
+            n = len(indices)
+            a, b, kept = result[:3*n].chunk(3)
+            guard_out = result[3*n:]
+            recognition = teacher(torch.cat((a, b, guard_out)))
+            scores = recognition[:2*n].unflatten(0, (2, n))
+            repair, keep = objective(scores, fixed_logits[:, indices], labels[indices], confidence[indices],
+                                     low[:, indices], torch.stack((a, b)), fixed_iq[:, indices], kept, fixed_clean[panel])
+            if guard is not None:
+                keep = keep + .5 * guard.loss(guard_out, recognition[2*n:], guard_reference, guard_label, guard_margin)
+            return repair, keep
 
         train_started = time.monotonic()
         conflicts[arm] = train(stages, loss, draw, side=side, arm=arm, device=device)
@@ -136,6 +147,9 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *, arms=MODES[2:],
                  conflicts=conflicts['projected'], preparation_seconds=rendered-start,
                  reference_seconds=prepared-rendered, fit_seconds=durations,
                  peak_cuda_bytes=torch.cuda.max_memory_allocated())
+    if use_guard:
+        proof.update(guard_groups=len(guard.pools), guard_eligible=guard.counts,
+                     guard_pool=[len(pool) for pool in guard.pools], guard_seed=SEED+1)
     folder = Path(rt['run_root'])/side
     with (folder/'heads.pt').open('xb') as stream:
         torch.save(dict(proof=proof, weights=states), stream)
