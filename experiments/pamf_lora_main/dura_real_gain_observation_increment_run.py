@@ -305,21 +305,21 @@ def worker(rt, dataset, gpu):
     predict(rt, root, model, original, source, teacher, allowed)
 
 
-def validate(output, dataset, *, counts=swap.COUNTS, arm_names=ARMS):
-    if set(output) != {f'{v}__{arm}' for v in VIEWS[dataset] for arm in arm_names} or any(
+def validate(output, dataset, *, counts=swap.COUNTS, arm_names=ARMS, views=VIEWS):
+    if set(output) != {f'{v}__{arm}' for v in views[dataset] for arm in arm_names} or any(
             arr.shape != (counts[dataset],) or arr.dtype != np.int16
             or ((arr < 0) | (arr >= swap.CLASSES[dataset])).any() for arr in output.values()):
         raise ValueError('Every registered stage must close before independent truth')
 
 
 def frozen(root, dataset, *, run_id=RUN, counts=swap.COUNTS, arm_names=ARMS,
-           seeds=SEEDS, fit_contract=fit_identity, excluded_panels=None, receivers=RX):
+           seeds=SEEDS, fit_contract=fit_identity, excluded_panels=None, receivers=RX, views=VIEWS):
     mark, fixed, fit_proof = (read(root / f'{name}.json') for name in ('screen-frozen', 'panel', 'fit'))
     identity = dict(run_id=run_id, dataset=dataset, count=counts[dataset])
     if any(fixed.get(k) != v or mark.get(k) != v for k, v in identity.items()):
         raise ValueError('The independent stage screen identity differs')
     expected = dict(status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False,
-                    views=list(VIEWS[dataset]), arms=list(arm_names))
+                    views=list(views[dataset]), arms=list(arm_names))
     if any(mark.get(k) != v for k, v in expected.items()):
         raise ValueError('Candidate and registered stage decisions must freeze before truth')
     if excluded_panels is None:
@@ -335,8 +335,8 @@ def frozen(root, dataset, *, run_id=RUN, counts=swap.COUNTS, arm_names=ARMS,
         raise ValueError('The source fit must already be frozen')
     with np.load(root / 'predictions.npz', allow_pickle=False) as data:
         output = dict(data)
-    validate(output, dataset, counts=counts, arm_names=arm_names)
-    return fixed, {arm: {v: output[f'{v}__{arm}'] for v in VIEWS[dataset]} for arm in arm_names}
+    validate(output, dataset, counts=counts, arm_names=arm_names, views=views)
+    return fixed, {arm: {v: output[f'{v}__{arm}'] for v in views[dataset]} for arm in arm_names}
 
 
 def summarize(dataset, predictions, labels, *, receiver, seed):

@@ -92,6 +92,8 @@ def test_holdout_cross_entropy_serializes_three_finite_view_metrics():
     target = torch.tensor([[1., 0.], [0., 1.]])
     logits = torch.zeros(3, 2, 2)
     assert run.heldout_cross_entropy(target, logits) == pytest.approx([.69314718] * 3)
+    grouped = run.heldout_cross_entropy(target.unflatten(0, (2, 1)), logits.unflatten(1, (2, 1)))
+    np.testing.assert_allclose(grouped, np.full((3, 2), .69314718))
 
 
 def test_raw_protection_starts_neutral_and_has_a_learning_gradient():
@@ -185,3 +187,47 @@ def test_spectral_component_replay_requires_the_archived_full_decisions():
     replay['candidate']['clean'][0] = 2
     with pytest.raises(ValueError, match='exact archived physical rows'):
         require_replay(replay, archive)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_native_real_gain_prior_continues_from_current_state(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_continuation import ContinuationIncrement, rms
+
+    torch.manual_seed(17)
+    model = ContinuationIncrement(TrustedStageRecovery(Parent(), anchor))
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = raw if width == 8192 else pair(raw)
+    observation, action = model.observe(raw)
+    state = model.describe(observation, action)
+    head = model.continuation[-1]
+
+    initial = model(native)
+    assert initial.shape == native.shape and initial.dtype == native.dtype
+    torch.testing.assert_close(initial, state.parent if width == 8192 else pair(state.parent), atol=0., rtol=0.)
+    (model.restore_cached(state) - .8 * raw).abs().square().mean().backward()
+    assert head.bias.grad.isfinite().all() and head.bias.grad.abs().sum() > 0.
+    assert all(parameter.grad is None and not parameter.requires_grad for parameter in model.priors.parameters())
+    with torch.no_grad():
+        head.bias[:] = torch.tensor([.3, -.2, .1, .25, .04])
+        prior, physical_step = model.proposal(state)
+        actual = model.readout(state, action, (prior, physical_step))
+        neutral = weighted_map(action, state.observed, state.state, state.variance, steps=2, initial=state.state)
+        posterior = weighted_map(action, state.observed, prior, state.variance, steps=2, initial=state.state)
+        edit = posterior - neutral + physical_step
+        budget = (.025 + .40 * state.strength) * rms(state.state)
+        reference = state.parent + state.scale * edit * (budget / rms(edit)).clamp_max(1.)
+        torch.testing.assert_close(actual, reference, atol=2e-6, rtol=5e-6)
+        assert not torch.equal(actual, state.parent)
+
+
+def test_continuation_screen_rejects_a_missing_priority_view():
+    from experiments.pamf_lora_main import dura_real_gain_continuation_run as continuation
+
+    count = continuation.COUNTS['lora']
+    predictions = {f'{view}__{arm}': np.zeros(count, dtype=np.int16)
+                   for view in continuation.VIEWS['lora'] for arm in continuation.ARMS}
+    settings = dict(counts=continuation.COUNTS, arm_names=continuation.ARMS, views=continuation.VIEWS)
+    run.validate(predictions, 'lora', **settings)
+    del predictions['practical_mid_urban__candidate']
+    with pytest.raises(ValueError, match='before independent truth'):
+        run.validate(predictions, 'lora', **settings)

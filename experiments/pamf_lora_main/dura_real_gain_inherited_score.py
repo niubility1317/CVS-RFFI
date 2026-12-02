@@ -58,7 +58,7 @@ def finish(dataset,predictions,labels,*,receiver=None,seed=None):
         formal_acceptance_complete=False,historic_exposure=True)
 
 
-def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish):
+def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish,views=VIEWS):
     from experiments.pamf_lora_main.dura_real_gain_formal_score import validate_frozen,load_vector
     base=Path(args.control_root);hist=Path(args.historical_root)
     validate_frozen(base,None,'adapted_r69')
@@ -76,7 +76,7 @@ def score_lora(args,panel,candidate,*,unit=None,additional=None,summarize=finish
     if len(found)!=1:raise ValueError('Expected one matching historical receiver')
     part,modes=found[0]; predictions={'candidate':candidate,'direct':{},'dura':{},'real_gain':{}}
     with np.load(part/(receiver+'.npz'),allow_pickle=False) as old:
-        for v in VIEWS:
+        for v in views:
             matrix=old[v]
             if matrix.shape!=(1,len(modes),2000) or matrix.dtype!=np.int16:raise ValueError('Invalid historical LoRa controls')
             predictions['direct'][v]=matrix[0,modes.index('direct'),indices]

@@ -110,7 +110,7 @@ def _select_channel_code(code_root):
         raise RuntimeError('LoRa fast renderer did not import the current channel')
 
 
-def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
+def lora_observations(rt, panel, joint, *, batch_size=None, fast=True, views=VIEWS):
     if fast:
         from experiments.pamf_lora_main.w24_native_full_channel import channel_job
     else:
@@ -125,7 +125,7 @@ def lora_observations(rt, panel, joint, *, batch_size=None, fast=True):
     options = (dict(initializer=_select_channel_code, initargs=(Path(rt['release_root'])/'code',)) if fast else {})
     render = partial(channel_job, fast=True) if fast else channel_job
     with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn'), **options) as pool:
-        for view in VIEWS:
+        for view in views:
             make_view = None if view == 'clean' else partial(render, view, receiver)
             if batch_size is None:
                 signals = raw[indices] if make_view is None else np.stack(list(pool.map(
