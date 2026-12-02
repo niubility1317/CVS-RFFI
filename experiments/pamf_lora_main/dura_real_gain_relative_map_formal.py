@@ -15,16 +15,17 @@ from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRe
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261202-phase1-unified-r17-relative-map-4800-formal-s2026122941-r02'
+RUN = '20261203-phase1-unified-relative-map-replication-s2026120371-r01'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_relative_map_formal'
 STEPS = 4800
+FIT_SEEDS = {'lora': 2026120371, 'wisig': 2026120379}
 BASE, core = full.BASE, pilot.core
 
 
 def fit_contract(dataset, commit):
     proof = pilot.fit_identity(dataset)
     del proof['evaluation_seed']
-    return dict(proof, run_id=RUN, steps=STEPS, code_commit=commit)
+    return dict(proof, run_id=RUN, seed=FIT_SEEDS[dataset], steps=STEPS, code_commit=commit)
 
 
 def check_fit(root, dataset, commit):
@@ -62,7 +63,7 @@ def worker(runtime, name, gpu):
         full.formal.predict(rt, shard, gpu=gpu, bind_recovery=bind_frozen_recovery, benchmark=True)
         return
     numerical_policy()
-    budget = core.SourceBudget(pilot.FIT_SEEDS[dataset], STEPS, pilot.BATCH[dataset],
+    budget = core.SourceBudget(FIT_SEEDS[dataset], STEPS, pilot.BATCH[dataset],
                                pilot.coverage.PER_SESSION[dataset], pilot.HOLDOUT, pilot.LR)
     torch.manual_seed(budget.seed)
     _, source, allowed, inherited, teacher = BASE.bind_source(rt)

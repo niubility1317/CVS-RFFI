@@ -9,12 +9,13 @@ from experiments.pamf_lora_main import dura_real_gain_relative_map_formal as sel
 
 def test_formal_fit_requires_this_runs_final_source_only_weights(tmp_path):
     contract = selected.fit_contract('wisig', 'release')
-    assert contract['seed'] == selected.pilot.FIT_SEEDS['wisig']
+    assert contract['seed'] == selected.FIT_SEEDS['wisig']
     assert contract['steps'] == 4800
     proof = dict(contract, status='FIT_FROZEN', selection='fixed final source step')
     path = tmp_path / 'fit.json'
     for change in ({'steps': selected.pilot.STEPS}, {'run_id': selected.pilot.RUN},
-                   {'code_commit': 'foreign'}, {'target_read': True}):
+                   {'seed': selected.pilot.FIT_SEEDS['wisig']}, {'code_commit': 'foreign'},
+                   {'target_read': True}):
         write(path, dict(proof, **change), exclusive=False)
         with pytest.raises(ValueError, match='final source-only'):
             selected.check_fit(tmp_path, 'wisig', 'release')
