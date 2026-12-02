@@ -55,7 +55,7 @@ def fit_identity(dataset):
                 source_only=True, hard_pseudo_labels=0, target_read=False)
 
 
-def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE_PER_GROUP, reserve=HOLDOUT_PER_GROUP):
+def load_pair_cache(rt, dataset, allowed, *, mmap):
     from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage as coverage
     from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage_run as source_run
 
@@ -64,7 +64,7 @@ def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE
     receipt = read(folder / 'fit.json')
     if any(receipt.get(k) != v for k, v in proof.items()):
         raise ValueError('Expected the registered legal source U pair cache')
-    cache = torch.load(str(folder / 'legal-source-pairs.pt'), map_location='cpu', weights_only=True, mmap=teacher is None)
+    cache = torch.load(str(folder / 'legal-source-pairs.pt'), map_location='cpu', weights_only=True, mmap=mmap)
     n, per, groups = (proof[key] for key in ('source_U', 'source_per_session', 'source_sessions'))
     physical = np.asarray(cache['physical_u_rows'], dtype=np.int64)
     if (physical.shape != (n,) or len(np.unique(physical)) != n or not np.isin(physical, allowed).all()
@@ -75,6 +75,12 @@ def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE
     width = 8192 if dataset == 'lora' else 256
     if any(a.shape != (n, width) or a.dtype != torch.complex64 for a in waves):
         raise ValueError('Expected reference-native clean and two paired practical source views')
+    return cache, n, per, groups
+
+
+def source_pairs(rt, dataset, allowed, teacher, device, rng, *, per_group=SOURCE_PER_GROUP, reserve=HOLDOUT_PER_GROUP):
+    cache, n, per, groups = load_pair_cache(rt, dataset, allowed, mmap=teacher is None)
+    waves = tuple(cache[key] for key in ('left', 'right', 'clean'))
     selected = np.stack([g * per + rng.choice(per, per_group, replace=False) for g in range(groups)])
     take = tensor(selected.reshape(-1))
     views = tuple(a.index_select(0, take).to(device) for a in waves)

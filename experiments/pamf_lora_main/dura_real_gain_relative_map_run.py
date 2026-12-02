@@ -79,7 +79,7 @@ def source_smoke(model, source, sample, reference, teacher, dataset, *, atol):
     first, final, _ = model.refine(opened, action)
     scores = teacher(torch.cat((first, final))).unflatten(0, (2, len(sample)))
     loss = -(reference.softmax(-1) * scores.log_softmax(-1)).sum(-1).mean()
-    endpoints = [p.temporal.out.bias for p in model.priors] + [p.spectral.gain[-1].bias for p in model.priors]
+    endpoints = [p.temporal.out.weight for p in model.priors] + [p.spectral.gain[-1].weight for p in model.priors]
     for gradient in torch.autograd.grad(loss, endpoints):
         if not bool(gradient.isfinite().all() & (gradient.abs().sum() > 0.)):
             raise ValueError('Both time priors and positive spectral gains need finite real-source gradients')
@@ -98,7 +98,7 @@ def summary_for_profile(packets, dataset, fields):
 
 def run_candidate(rt, dataset, gpu, *, model_type, budget, fit_contract, smoke_check, arm_names,
                   build_panel, profile_fields, ablations, additional_state=None,
-                  extra_loss=difficult_pair_loss, bind_readout=None):
+                  extra_loss=difficult_pair_loss, bind_readout=None, source_pair_loader=None):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(gpu):
         raise ValueError('Expected the declared physical CUDA binding')
     numerical_policy()
@@ -127,7 +127,8 @@ def run_candidate(rt, dataset, gpu, *, model_type, budget, fit_contract, smoke_c
     extra = None if additional_state is None else (root/f'{additional_state}.pt', getattr(model, additional_state))
     core.fit(rt, root, model, trusted, teacher, allowed, budget=budget, source_objective=phase_objective,
              extra_loss=extra_loss, fit_contract=fit_contract, source_group_names=group_names,
-             cache_on_cpu=dataset == 'lora', smoke_atol=3.e-6, smoke_check=smoke_check, extra_checkpoint=extra)
+             cache_on_cpu=dataset == 'lora', smoke_atol=3.e-6, smoke_check=smoke_check, extra_checkpoint=extra,
+             source_pair_loader=source_pair_loader)
     if extra is not None:
         checkpoint, module = extra
         module.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True), strict=True)

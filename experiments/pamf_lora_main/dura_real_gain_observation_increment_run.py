@@ -150,17 +150,27 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset, *, atol=
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
         extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity,
         lock_priors=False, cache_on_cpu=False, smoke_atol=0., smoke_check=source_smoke,
-        source_objective=training_loss, source_group_names=None):
+        source_objective=training_loss, source_group_names=None, source_pair_loader=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
     rng = np.random.default_rng(budget.seed)
-    views, references, training, reserve = previous.source_pairs(
-        rt, dataset, allowed, teacher, device, rng, per_group=budget.per_group, reserve=budget.reserve)
+
+    def check_source(sample, references):
+        smoke_check(model, source, sample[:2], references[:2], teacher, dataset, atol=smoke_atol)
+
+    arguments = dict(per_group=budget.per_group, reserve=budget.reserve)
+    if source_pair_loader is None:
+        views, references, training, reserve = previous.source_pairs(
+            rt, dataset, allowed, teacher, device, rng, **arguments)
+    else:
+        views, references, training, reserve = source_pair_loader(
+            rt, dataset, allowed, teacher, device, rng, before_render=check_source, **arguments)
     if source_group_names is not None and (len(source_group_names) != len(training)
                                            or len(reserve) != len(training) * budget.reserve):
         raise ValueError('Source holdout groups must match the registered source cache')
-    smoke_check(model, source, views[0][:2], references[:2], teacher, dataset, atol=smoke_atol)
+    if source_pair_loader is None:
+        check_source(views[0], references)
     if warm_start is not None:
         model.priors.load_state_dict(warm_start, strict=True)
     if lock_priors:
