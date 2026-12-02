@@ -224,7 +224,8 @@ def worker(runtime,side):
             reference_run=previous.RUN,case_log='FINAL_RESIDUAL_SOURCE_CASE')
 
 
-def predict(rt,project,folder,side,model,teacher,controls,reused,modes,*,reference_run,case_log):
+def predict(rt,project,folder,side,model,teacher,controls,reused,modes,*,reference_run,case_log,
+            max_rms_ratio=RMS_LIMIT):
     graph=GraphCache(lambda data:model.cached_readouts(*data.unbind(0)),validator=previous.precision.validate_cached)
     edits=[]
 
@@ -233,7 +234,10 @@ def predict(rt,project,folder,side,model,teacher,controls,reused,modes,*,referen
         radial,full,valid=graph(torch.stack((received,reference,alternate)))
         ratios=torch.stack([(x-reference).abs().square().mean(-1).sqrt()/rms(reference).flatten()
                             for x in (radial,full)])
-        if not bool(valid & (ratios<=RMS_LIMIT+1.e-6).all()):
+        healthy=valid & ratios.isfinite().all()
+        if max_rms_ratio is not None:
+            healthy=healthy & (ratios<=max_rms_ratio+1.e-6).all()
+        if not bool(healthy):
             raise FloatingPointError('Invalid final native correction replay')
         edits.append(ratios)
         return radial,full
