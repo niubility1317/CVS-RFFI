@@ -22,15 +22,19 @@ class PracticalStageTunedRecovery(nn.Module):
         self.anchor = anchor
         self.register_buffer('posterior_reference', torch.tensor(anchor == 2))
 
-    def trainable_stages(self):
+    def stage_layers(self):
         if self.anchor == 1:
             packet = self.model.packet
-            stages = (packet.anchor.up[-1], packet.anchor.time_edit, packet.anchor.spectral[-1], packet.gain)
-        else:
-            physical = self.model.physical
-            cores = (physical.coarse.spectral, physical.coarse.temporal, *physical.priors)
-            stages = tuple(module for core in cores for module in (core.decode[-1], core.out))
-        return nn.ModuleList(stages).requires_grad_(True)
+            return (packet.anchor.up[-1], packet.anchor.time_edit, packet.anchor.spectral[-1]), (packet.gain,)
+        physical = self.model.physical
+        coarse = tuple(layer for core in (physical.coarse.spectral, physical.coarse.temporal)
+                       for layer in (core.decode[-1], core.out))
+        refinement = tuple(layer for core in physical.priors for layer in (core.decode[-1], core.out))
+        return coarse, refinement
+
+    def trainable_stages(self):
+        coarse, refinement = self.stage_layers()
+        return nn.ModuleList((*coarse, *refinement)).requires_grad_(True)
 
     def selected(self, raw):
         if self.anchor == 1:
