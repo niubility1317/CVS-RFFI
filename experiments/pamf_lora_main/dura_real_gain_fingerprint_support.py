@@ -129,9 +129,9 @@ def training_loss(model, obs, clean, *, aperture, center):
     return clean_training_loss(model, obs, clean) + CLEAN_READOUT_WEIGHT * preservation, practical_loss
 
 
-def objective_factory(runtime, waves, *, smoke):
+def native_aperture(runtime, waves, *, smoke):
     if runtime['dataset'] == 'wisig':
-        return partial(training_loss, aperture=None, center=256)
+        return None, 256
 
     # The upstream must be bound before importing historical LoRa preprocessing.
     from experiments.pamf_lora_main.dura_real_gain_paired_lora import aperture_frontend
@@ -149,4 +149,9 @@ def objective_factory(runtime, waves, *, smoke):
         expected = torch.complex(official[:, :, 0], official[:, :, 1])
         torch.testing.assert_close(actual, expected, rtol=3e-4, atol=3e-5)
         print('W24_SOURCE_APERTURE_EQUIVALENCE_PASS', len(raw), flush=True)
-    return partial(training_loss, aperture=tracker.aperture, center=384)
+    return tracker.aperture, 384
+
+
+def objective_factory(runtime, waves, *, smoke):
+    aperture, center = native_aperture(runtime, waves, smoke=smoke)
+    return partial(training_loss, aperture=aperture, center=center)

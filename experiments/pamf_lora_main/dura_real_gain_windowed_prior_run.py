@@ -52,7 +52,7 @@ def group_scores(predictions, labels, groups, views):
     return output
 
 
-def score(args, *, comparison='prior_only'):
+def score(args, *, comparison='prior_only', policy=POLICY, view_sets=VIEWS, require_original_anchor=False):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_inherited_score as evaluation
     from experiments.pamf_lora_main.dura_real_gain_r07_input_run import mechanism_readouts
@@ -61,17 +61,23 @@ def score(args, *, comparison='prior_only'):
         raise ValueError('Independent CPU score requires an unused output')
     dataset = args.dataset
     other = 'wisig' if dataset == 'lora' else 'lora'
-    views = VIEWS[dataset]
+    views = view_sets[dataset]
+    counts = policy['counts']
     readouts = ((comparison, 'refit_local_'),)
-    panel, values = screen.frozen(args.screen, dataset, **POLICY, views=views)
-    _, other_values = screen.frozen(args.other_screen, other, **POLICY, views=VIEWS[other])
-    mechanism_readouts(other_values, other, extra=readouts, counts=COUNTS, views=VIEWS[other])
-    extra = mechanism_readouts(values, dataset, extra=readouts, counts=COUNTS, views=views)
+    panel, values = screen.frozen(args.screen, dataset, **policy, views=views)
+    _, other_values = screen.frozen(args.other_screen, other, **policy, views=view_sets[other])
+    mechanism_readouts(other_values, other, extra=readouts, counts=counts, views=view_sets[other])
+    extra = mechanism_readouts(values, dataset, extra=readouts, counts=counts, views=views)
 
     def summarize(kind, predictions, labels, *, receiver, seed):
         stats = evaluation.finish(kind, predictions, labels, receiver=receiver, seed=seed, views=views)
         stats['clean_pairs'] = {name: evaluation.paired(predictions['candidate']['clean'], other['clean'], labels, seed)
                                for name,other in predictions.items() if name != 'candidate'}
+        if require_original_anchor:
+            difficulty = views[1].removeprefix('practical_') + '_pairs'
+            anchor_pass = stats[difficulty]['original_anchor']['passes'] and stats['clean_net']['original_anchor'] >= -1
+            stats['promote'] = stats['promote'] and anchor_pass
+            stats['criterion'] += '; same gain and clean net >=-1 against original anchor'
         stats['by_tx'] = group_scores(predictions, labels, labels, views)
         if kind == 'wisig':
             truth = read(args.project/'runs'/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json')

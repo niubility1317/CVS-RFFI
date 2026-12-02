@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import torch
 
-from experiments.cric_dura_comparison.io import write
+from experiments.cric_dura_comparison.io import read, write
 from experiments.pamf_lora_main import dura_real_gain_unified_fingerprint as cache_io
 from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage as coverage
 from experiments.pamf_lora_main import dura_real_gain_unified_source_coverage_run as registered
@@ -30,6 +30,43 @@ def additional_rows(allowed, old, domains, groups, size, generator):
 def assigned_routes(groups, size, count, generator):
     balanced = np.arange(size) % count
     return np.stack([generator.permutation(balanced) for _ in range(groups)]).reshape(-1)
+
+
+def merge_pairs(original, fresh, groups, per_session):
+    return tuple(torch.cat((old.unflatten(0, (groups, per_session)),
+                            new.unflatten(0, (groups, per_session))), dim=1).flatten(0, 1)
+                 for old, new in zip(original, fresh, strict=True))
+
+
+@torch.no_grad()
+def reuse_expanded_pairs(rt, archive, source, ids, proof, *, smoke, extension_runs):
+    dataset = rt['dataset']
+    parent = Path(rt['project']) / 'runs' / extension_runs[dataset]
+    metadata = read(parent / 'expanded-source.json')
+    groups, per = registered.SESSION_COUNTS[dataset], registered.PER_SESSION[dataset]
+    total = groups * per
+    required = dict(status='FROZEN_SOURCE_U_PAIR_EXTENSION', dataset=dataset, source_U_added=total,
+                    source_U_total=2 * total, source_sessions=groups, added_per_session=per,
+                    original_cache=registered.RUNS[dataset], source_labels_read=False,
+                    source_v_read=False, target_read=False, recognizer_read=False)
+    if any(metadata.get(k) != v for k, v in required.items()) or proof['source_U'] != 2 * total:
+        raise ValueError('Expected the exact previously verified source-only IQ extension')
+    origin = dict(source_U=total, source_per_session=per, source_sessions=groups)
+    _, original, old_rows, split = cache_io.checked_pair_cache(rt, ids, origin, memory_map=True)
+    new = torch.load(str(parent / 'new-source-pairs.pt'), weights_only=True, map_location='cpu', mmap=True)
+    rows = np.asarray(new['physical_u_rows'], dtype=np.int64)
+    if (rows.shape != (total,) or len(np.unique(rows)) != total or not np.isin(rows, ids).all()
+            or np.isin(rows, old_rows).any() or not np.array_equal(new['source_group_rows'], split)):
+        raise ValueError('Expanded source IQ and legal physical rows differ')
+    fresh = tuple(new[key] for key in ('clean', 'left', 'right'))
+    if any(x.shape != y.shape or x.dtype != y.dtype for x, y in zip(fresh, original, strict=True)):
+        raise ValueError('Expected matching native source IQ tensors')
+    if smoke:
+        return tuple(x[::per][:3] for x in fresh)
+    write(Path(rt['run_root']) / 'expanded-source-reuse.json',
+          dict(status='REUSED_FROZEN_SOURCE_U_EXTENSION', dataset=dataset, source_U=2 * total,
+               extension_runs=extension_runs[dataset], original_cache=registered.RUNS[dataset]))
+    return merge_pairs(original, fresh, groups, per)
 
 
 @torch.no_grad()
@@ -90,5 +127,4 @@ def expanded_pairs(rt, archive, source, ids, proof, *, smoke):
                         clean=fresh[0], left=fresh[1], right=fresh[2]), file)
     write(root / 'expanded-source.json', stats)
     print('EXPANDED_SOURCE_PAIR_BANK', dataset, len(indices), groups, flush=True)
-    return tuple(torch.cat((old.unflatten(0, (groups, old_per)), new.unflatten(0, (groups, old_per))), dim=1)
-                 .flatten(0, 1) for old, new in zip(original, fresh, strict=True))
+    return merge_pairs(original, fresh, groups, old_per)
