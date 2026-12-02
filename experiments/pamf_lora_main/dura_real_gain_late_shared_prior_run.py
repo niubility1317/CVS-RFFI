@@ -49,7 +49,8 @@ def expected(dataset):
                 trainable=[*source['trainable'], 'shared_multiscale_late_prior'])
 
 
-def panel(rt):
+def panel(rt, *, excluded_panels=EXCLUDED_PANELS, excluded_count=1200,
+          count=PANEL_COUNT, seed=PANEL_SEED):
     from experiments.pamf_lora_main.dura_real_gain_crossfit_screen import REFERENCE
     from experiments.pamf_lora_main.dura_real_gain_phase_average import receiver_indices
 
@@ -57,19 +58,19 @@ def panel(rt):
     ids = np.load(runs / REFERENCE / 'physical_ids.npy', allow_pickle=False)
     cohort = receiver_indices(ids, RECEIVER_INDEX)
     excluded = []
-    for name in EXCLUDED_PANELS:
+    for name in excluded_panels:
         prior = read(runs / name / 'panel.json')
         positions = np.asarray(prior['reference_indices'], dtype=np.int64)
         if (prior['status'] != 'FIXED_BEFORE_PREDICTION' or len(positions) != prior['count']
                 or not np.isin(positions, cohort).all() or ids[positions].tolist() != prior['physical_ids']):
             raise ValueError('Expected the registered earlier 14-7 panel order')
         excluded.extend(positions.tolist())
-    if len(set(excluded)) != 1200:
-        raise ValueError('Expected exactly 1,200 distinct prior 14-7 packets')
+    if len(excluded) != excluded_count or len(set(excluded)) != excluded_count:
+        raise ValueError('Unexpected count or overlapping earlier 14-7 panels')
     pool = np.setdiff1d(cohort, excluded)
-    chosen = np.random.default_rng(PANEL_SEED).choice(pool, PANEL_COUNT, replace=False)
+    chosen = np.random.default_rng(seed).choice(pool, count, replace=False)
     return dict(status='FIXED_BEFORE_PREDICTION', dataset=DATASET, receiver=POLICY['receivers'][DATASET],
-                count=PANEL_COUNT, seed=PANEL_SEED, historic_exposure=True, excluded_panels=list(EXCLUDED_PANELS),
+                count=count, seed=seed, historic_exposure=True, excluded_panels=list(excluded_panels),
                 excluded_physical_count=len(excluded), reference_indices=chosen.tolist(), physical_ids=ids[chosen].tolist())
 
 
