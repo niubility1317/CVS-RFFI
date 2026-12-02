@@ -54,11 +54,15 @@ class NativePhaseCycle(nn.Module):
         self.half_strength = half_strength.eval().requires_grad_(False)
 
     def relative_edits(self, raw):
-        views = phase_views(raw)
-        full, full_valid = self.strong.selected(views.flatten(0, 1))
-        half, half_valid = self.half_strength.selected(views.flatten(0, 1))
-        full, half = full.reshape_as(views), half.reshape_as(views)
-        return full[0], undo_phases(half-full), full_valid & half_valid
+        full_waves, edits, checks = [], [], []
+        # Keep the reference batch size so all coordinates use the same numeric path.
+        for view in phase_views(raw).unbind(0):
+            full, full_valid = self.strong.selected(view)
+            half, half_valid = self.half_strength.selected(view)
+            full_waves.append(full)
+            edits.append(half - full)
+            checks.append(full_valid & half_valid)
+        return full_waves[0], undo_phases(torch.stack(edits)), torch.stack(checks).all()
 
     def readouts(self, raw, reference=None):
         full, aligned, valid = self.relative_edits(raw)

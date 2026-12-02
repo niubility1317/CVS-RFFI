@@ -17,7 +17,7 @@ from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import pair
 
 
-RUN = '20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r01'
+RUN = '20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02'
 MODULE = 'experiments.pamf_lora_main.unified_phase_cycle_source'
 STATUS = 'SOURCE_PRACTICAL_PHASE_CYCLE'
 PARENT_COMMIT = 'a54afd942025c148e8fe07dab03127871297e9fc'
@@ -38,7 +38,8 @@ def spec(runtime):
 def fixed_contract(code, side):
     return dict(status=f'{STATUS}_FIXED', code_commit=code, dataset=side, source_role='U_s',
                 native_smoke=True, source_tx_reads=0, source_v_reads=0, target_reads=0, steps=0, fit_packets=0,
-                phases=list(PHASES), parent_commit=PARENT_COMMIT, parent_run=parent.RUN)
+                phases=list(PHASES), phase_batching='original_per_phase',
+                parent_commit=PARENT_COMMIT, parent_run=parent.RUN)
 
 
 @torch.no_grad()
