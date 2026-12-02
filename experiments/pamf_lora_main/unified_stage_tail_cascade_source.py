@@ -46,7 +46,7 @@ def spec(runtime):
     return rt, project, root
 
 
-def load_components(project, side, fixed, anchor):
+def load_half_stage(project, side, fixed, anchor):
     merge = archive.merge
     folder = project/'runs'/merge.RUN/side
     proof = read(folder/'fit.json')
@@ -61,7 +61,11 @@ def load_components(project, side, fixed, anchor):
         raise ValueError('Unmatched frozen stage payload')
     half = PracticalStageTunedRecovery(copy.deepcopy(fixed), anchor)
     half.trainable_stages().load_state_dict(payload['weights']['half_strength_merge'], strict=True)
+    return half.eval().requires_grad_(False)
 
+
+def load_components(project, side, fixed, anchor):
+    half = load_half_stage(project, side, fixed, anchor)
     folder = project/'runs'/tail_source.RUN/side
     tail_source.fit_frozen(folder, side, TAIL_COMMIT)
     payload = torch.load(folder/'head.pt', map_location='cpu', weights_only=True)
