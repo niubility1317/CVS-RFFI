@@ -36,12 +36,17 @@ def source_smoke(model, source, sample, reference, teacher, dataset, *, atol):
     first, final, _ = model.refine(opened, action)
     scores = teacher(torch.cat((first, final))).unflatten(0, (2, len(sample)))
     loss = -(reference.softmax(-1) * scores.log_softmax(-1)).sum(-1).mean()
-    probes = [p.temporal.out.bias for p in model.priors]
-    probes.extend(p.spectral.gain[-1].bias for p in model.priors)
-    probes.extend(gain.gain[-1].bias for gain in model.measurement_gain)
-    for gradient in torch.autograd.grad(loss, probes):
+    probes = [(f'temporal stage {i}', p.temporal.out.weight) for i, p in enumerate(model.priors, 1)]
+    # A uniform gain bias can cancel under frozen recognizer normalization.
+    # Weights on varying spectral features test the route used by the optimizer.
+    probes.extend((f'spectral prior stage {i}', p.spectral.gain[-1].weight)
+                  for i, p in enumerate(model.priors, 1))
+    probes.extend((f'measurement stage {i}', gain.gain[-1].weight)
+                  for i, gain in enumerate(model.measurement_gain, 1))
+    gradients = torch.autograd.grad(loss, [parameter for _, parameter in probes])
+    for (name, _), gradient in zip(probes, gradients, strict=True):
         if not bool(gradient.isfinite().all() & (gradient.abs().sum() > 0.)):
-            raise ValueError('All temporal, spectral prior and measurement heads need finite real-source gradients')
+            raise ValueError(f'{name} needs a finite nonzero real-source output-weight gradient')
     print('OBSERVED_RESIDUAL_REAL_SOURCE_SMOKE_PASS', dataset, flush=True)
 
 

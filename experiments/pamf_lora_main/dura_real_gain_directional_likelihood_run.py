@@ -17,7 +17,7 @@ from experiments.pamf_lora_main.dura_real_gain_guarded_observation import (
 )
 
 
-RUN = '20261203-phase1-unified-r17-directional-likelihood-s2026123061-r01'
+RUN = '20261203-phase1-unified-r17-directional-likelihood-s2026123061-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_directional_likelihood_run'
 SEEDS = dict(lora=2026123061, wisig=2026123069)
 HISTORY = (*step.HISTORY, step)
