@@ -111,12 +111,13 @@ def prepare(rt, side, source, ids, spawn, fixed, anchor, teacher, out):
                                 cache_bytes=cache.stat().st_size, cache_source=RUN, real_cache_replay=True)
 
 
-def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
+def fit(rt, side, source, ids, spawn, fixed, anchor, teacher, *,
+        make_head=LagResidualFusion, fit_status=STATUS, label='lag-filter'):
     out = Path(rt['run_root'])/side
     frames, guide, time_parts = prepare(rt, side, source, ids, spawn, fixed, anchor, teacher, out)
     reference, labels, confidence, joint_wrong, low = guide
     model = PracticalDualExchange(fixed, anchor).cuda().eval()
-    model.fusion = LagResidualFusion().cuda()
+    model.fusion = make_head().cuda()
     first = frames[0]
     smoke_size = stage.BATCH[side]
     raw = first.received[:smoke_size]
@@ -127,7 +128,8 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
         torch.testing.assert_close(actual, expected if side == 'lora' else pair(expected), rtol=1.e-5, atol=1.e-6)
         logits = teacher(torch.cat((expected, first.alternate[:smoke_size])))[:smoke_size]
         torch.testing.assert_close(logits, reference[0,:smoke_size], rtol=1.e-5, atol=1.e-5)
-    print('PRACTICAL_LAG_FILTER_SMOKE', side, 'PASS', flush=True)
+    smoke = 'PRACTICAL_LAG_FILTER_SMOKE' if fit_status == STATUS else f'{fit_status}_SMOKE'
+    print(smoke, side, 'PASS', flush=True)
     sampler = parent.dual.risk.failure_sampler(np.asarray(joint_wrong.any(0).cpu().tolist(), dtype=bool))
 
     def objective(rows):
@@ -149,9 +151,9 @@ def fit(rt, side, source, ids, spawn, fixed, anchor, teacher):
     start = time.monotonic()
     route.joint.optimizer.train_steps(model.fusion, objective, labels.device, size=len(labels),
                                      batch=parent.FIT_BATCH[side], steps=parent.STEPS, seed=parent.SEED,
-                                     lr=parent.LR, label='lag-filter', dataset=side, sample_indices=sampler)
+                                     lr=parent.LR, label=label, dataset=side, sample_indices=sampler)
     torch.cuda.synchronize()
-    proof = dict(status=f'{STATUS}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'], steps=parent.STEPS,
+    proof = dict(status=f'{fit_status}_WEIGHTS_FROZEN', dataset=side, code_commit=rt['code_commit'], steps=parent.STEPS,
                  source_role='U_s', source_tx_reads=0, source_v_reads=0, target_reads=0, fit_packets=len(labels),
                  seed=parent.SEED, inputs_reloaded_from_cache=True, train_seconds=time.monotonic()-start,
                  parameters=sum(p.numel() for p in model.fusion.parameters()), **time_parts)
