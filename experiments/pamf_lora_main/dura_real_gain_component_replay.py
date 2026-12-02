@@ -20,7 +20,8 @@ RUNS = {'lora': '20261202-diagnostic-lora-rtl4-clean-source-support-s2026121201-
         'wisig': '20261202-diagnostic-wisig-r69-r17-component-replay-s2026121209-r01'}
 PARENTS = {'lora': '20261202-phase1-lora-r17-source-support-s2026121181-r01',
            'wisig': '20261202-phase1-wisig-r17-source-support-s2026121189-r01'}
-RX = {'lora': 'rtl_4', 'wisig': '14-7'}
+RX = {'lora': 'rtl_4', 'wisig': 'index-2'}
+WISIG_HARDWARE = '14-7'
 SEEDS = {'lora': 2026121201, 'wisig': 2026121051}
 COUNTS = {'lora': 600, 'wisig': 600}
 POLICY = dict(receivers=RX, counts=COUNTS, seeds=SEEDS)
@@ -253,7 +254,14 @@ def score(args):
 
         def analyze(dataset,predictions,labels,*,receiver,seed):
             predictions['r69_r69_r69'] = predictions.pop('candidate')
-            return summarize_wisig(predictions,labels,receiver,seed)
+            source = args.project/'runs'/'20260927-phase1-baselines-final-clean-satellite-m5-r01/data/truth.json'
+            index = read(source)
+            hardware = {str(index[packet]['receiver']) for packet in wp['physical_ids']}
+            if hardware != {WISIG_HARDWARE}:
+                raise ValueError('Expected the registered 14-7 truth-side receiver')
+            result = summarize_wisig(predictions,labels,receiver,seed)
+            result['receiver_hardware'] = WISIG_HARDWARE
+            return result
 
         result = truth.score_wisig(args,wp,arms.pop('r69_r69_r69'),additional=arms,
                                    summarize=analyze,views=VIEWS['wisig'])
