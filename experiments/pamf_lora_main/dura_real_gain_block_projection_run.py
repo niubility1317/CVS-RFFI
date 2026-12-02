@@ -10,16 +10,14 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.bootstrap import numerical_policy
 from experiments.cric_dura_comparison.io import read, write
-from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
 from experiments.pamf_lora_main import dura_real_gain_stage_conditioning_run as source
 from experiments.pamf_lora_main import dura_real_gain_timing_refinement_run as previous
 from experiments.pamf_lora_main import dura_real_gain_unified_branch_refit as base
 from experiments.pamf_lora_main.dura_real_gain_block_projection import RELATIVE_LIMIT, BlockProjectedRecovery, power
-from experiments.pamf_lora_main.dura_real_gain_paired_run import run_stages
 
 
-RUNS = {'lora': '20261202-phase1-lora-strong-block-project-s2026120831-r01',
-        'wisig': '20261202-phase1-wisig-strong-block-project-s2026120839-r01'}
+RUNS = {'lora': '20261202-phase1-lora-strong-block-project-s2026120831-r02',
+        'wisig': '20261202-phase1-wisig-strong-block-project-s2026120839-r02'}
 SEEDS = {'lora': 2026120831, 'wisig': 2026120839}
 GPUS = {'lora': 1, 'wisig': 7}
 MINIMUM_FREE_MIB = {'lora': 8192, 'wisig': 6144}
@@ -129,6 +127,9 @@ def predict(rt):
     if checkpoint['proof'] != fit_proof or any(fit_proof.get(k) != v for k, v in expected(d).items()):
         raise ValueError('Expected frozen source gain and matching data contracts')
     upstream, data, ids, original, teacher = base.bind_source(rt)
+    # The checkpoint loader must install the pinned dependency tree before screen helpers import it.
+    from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
+
     model = make_model(rt, original)
     model.gain.load_state_dict(checkpoint['gain'], strict=True)
 
@@ -187,6 +188,8 @@ def main():
     if rt['run_id'] != RUNS[d]:
         raise ValueError('Unexpected block projection run')
     if args.action == 'dispatch':
+        from experiments.pamf_lora_main.dura_real_gain_paired_run import run_stages
+
         run_stages(args.runtime, rt, __spec__.name, previous.panel, gpu_index=GPUS[d],
                    minimum_free_mib=MINIMUM_FREE_MIB[d])
     elif args.action == 'predict':
