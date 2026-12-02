@@ -15,7 +15,7 @@ from experiments.pamf_lora_main.dura_real_gain_stage_trust import TrustedStageRe
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261202-phase1-unified-r17-relative-map-4800-formal-s2026122941-r01'
+RUN = '20261202-phase1-unified-r17-relative-map-4800-formal-s2026122941-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_relative_map_formal'
 STEPS = 4800
 BASE, core = full.BASE, pilot.core
