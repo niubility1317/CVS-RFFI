@@ -1,0 +1,78 @@
+"""Tune two native recovery stages while protecting fixed source decisions."""
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from experiments.pamf_lora_main.unified_native_deep_adaptation import drift
+from experiments.pamf_lora_main.unified_native_engine import validate_native_iq
+from experiments.pamf_lora_main.unified_teacher_gradient_probe import smooth_margin
+from experiments.pamf_restoration.models import complex_iq, pair
+
+
+class PracticalStageTunedRecovery(nn.Module):
+    """Both native branches run under one source-selected reference rule."""
+
+    def __init__(self, backbone, anchor):
+        super().__init__()
+        if anchor not in (1, 2):
+            raise ValueError('Expected a source-selected fixed strong reference')
+        self.model = backbone.eval().requires_grad_(False)
+        self.anchor = anchor
+        self.register_buffer('posterior_reference', torch.tensor(anchor == 2))
+
+    def trainable_stages(self):
+        if self.anchor == 1:
+            packet = self.model.packet
+            stages = (packet.anchor.up[-1], packet.anchor.time_edit, packet.anchor.spectral[-1], packet.gain)
+        else:
+            physical = self.model.physical
+            cores = (physical.coarse.spectral, physical.coarse.temporal, *physical.priors)
+            stages = tuple(module for core in cores for module in (core.decode[-1], core.out))
+        return nn.ModuleList(stages).requires_grad_(True)
+
+    def selected(self, raw):
+        if self.anchor == 1:
+            value, _ = self.model.packet(raw, static_band=True)
+            return value, torch.isfinite(value).all()
+        value, _, valid = self.model.physical.solve(raw, reuse_innovation=True)
+        return value, valid
+
+    def run_native(self, received):
+        paired = received.ndim == 3
+        raw = complex_iq(received) if paired else received
+        both, valid = self.model.accelerated_branches(raw)
+        output = torch.where(self.posterior_reference, both.posterior, both.local)
+        return (pair(output) if paired else output), valid
+
+    def forward(self, received):
+        validate_native_iq(received)
+        output, valid = self.run_native(received)
+        if not bool(valid):
+            raise FloatingPointError('Invalid native tuned restoration')
+        return output
+
+
+def repair_and_keep(scores, logits, labels, confidence, low, restored, reference, clean, clean_reference):
+    correct = logits.argmax(-1) == labels[None]
+    repeated = labels.expand_as(correct).reshape(-1)
+    margin = smooth_margin(scores.flatten(0, 1), repeated).reshape_as(correct)
+    base_margin = smooth_margin(logits.flatten(0, 1), repeated).reshape_as(correct)
+    weights = (.25 + .75 * confidence[None]) * (1. + .5 * low)
+    repairs = weights * ~correct
+    safe = weights * correct
+    repair = (F.softplus(.5 - margin) * repairs).sum() / repairs.sum().clamp_min(1.e-8)
+    margin_loss = (F.relu(base_margin - .05 - margin).square() * safe).sum() / safe.sum().clamp_min(1.e-8)
+    stable = (drift(restored, reference) * correct).mean() / .06**2
+    preserve = drift(clean, clean_reference).mean() / .04**2
+    return repair, margin_loss + .15 * stable + .35 * preserve
+
+
+def combine_gradients(repair, keep):
+    """Project only the repair gradient when it opposes preservation."""
+    repair_flat = torch.cat([g.reshape(-1) for g in repair])
+    keep_flat = torch.cat([g.reshape(-1) for g in keep])
+    inner = torch.dot(repair_flat, keep_flat)
+    coefficient = inner.clamp_max(0.) / keep_flat.square().sum().clamp_min(1.e-20)
+    updates = tuple(r + (1. - coefficient) * k for r, k in zip(repair, keep, strict=True))
+    return updates, inner < 0.
