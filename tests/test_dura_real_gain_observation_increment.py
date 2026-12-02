@@ -470,3 +470,57 @@ def test_joint_worker_preserves_the_archived_source_module_import():
     subprocess.run((sys.executable, '-c',
                     f"import importlib,sys; importlib.import_module('{next_run.MODULE}'); "
                     "assert 'experiments.pamf_lora_main.dura_real_gain_fit' not in sys.modules"), check=True)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_gain_transport_trace_replays_native_parent_and_matches_candidate_entry(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_joint_trajectory import JointTrajectoryDura
+    from experiments.pamf_lora_main.dura_real_gain_transport_run import trace_native
+
+    torch.manual_seed(63)
+    parent = Parent()
+    parent.physical.priors = nn.ModuleList(nn.Conv1d(9, 2, 1) for _ in range(3))
+    source = TrustedStageRecovery(parent, anchor)
+    source.clean_limit.fill_(-1.)
+    model = JointTrajectoryDura(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = pair(raw) if width == 256 else raw
+    with torch.no_grad():
+        values, metrics = trace_native(model, native)
+        parent_outputs = model(native, readout=True)
+        assert metrics.shape == (len(native), 2, 9) and torch.isfinite(metrics).all()
+        torch.testing.assert_close(values[1], parent_outputs[1], rtol=0., atol=0.)
+        torch.testing.assert_close(values[2], parent_outputs[3], rtol=0., atol=0.)
+        torch.testing.assert_close(values[0], trace_native(model, native, diagnostic=False), rtol=0., atol=0.)
+        assert all(value.shape == native.shape and value.dtype == native.dtype for value in values)
+    with pytest.raises(ValueError, match='Expected native'):
+        trace_native(model, raw.real)
+
+
+def test_gain_transport_retention_matches_scalar_forward_model():
+    from experiments.pamf_action_restore.models import SCALE
+    from experiments.pamf_lora_main.dura_real_gain_transport import METRICS, measure, restore_missing_gain
+    from experiments.pamf_r65_inference.program import reused_map
+
+    torch.manual_seed(29)
+    base = torch.randn(2, 256, dtype=torch.complex64)
+    alternative = 1.03 * base
+    action, _ = FixedEstimator()(pair(base), pair(base), variance_from_minimum=False)
+    # The identity observation has exact scalar posterior shrinkage.
+    action = Action(action.kernel, torch.ones_like(action.main), torch.zeros_like(action.image))
+    variance = torch.full((2, 1), 1.e-4)
+    observed = .4 * base
+    adjoint = observed - base
+    before = reused_map(action, base, base, variance, adjoint)
+    after = reused_map(action, alternative, base, variance, adjoint)
+    values = measure(torch.full_like(base.real, .5), variance, alternative, base, after, before, base,
+                     action, torch.ones_like(variance))
+    expected = (variance / (variance + SCALE**2)).flatten()
+    for name in ('observed_retention', 'directional_map_retention'):
+        torch.testing.assert_close(values[:, METRICS.index(name)], expected, atol=1e-5, rtol=0.)
+    corrected = restore_missing_gain(base, alternative, before, after)
+    current = torch.fft.fft(after)
+    new = torch.fft.fft(corrected)
+    phase = new * current.conj()
+    assert phase.real.min() > 0
+    torch.testing.assert_close(phase.imag, torch.zeros_like(phase.imag), atol=1e-4, rtol=0.)
