@@ -21,7 +21,9 @@ from experiments.pamf_lora_main.unified_repair_choice import CHOICES, FIXED_THRE
 from experiments.pamf_restoration.models import pair
 
 
-RUN = '20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01'
+RUN = '20261202-phase1-unified-practical-repair-choice-source-s2026122231-r02'
+LORA_RUN = '20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01'
+LORA_COMMIT = '47185ebed77fa57865f65ec8060bbd76dc4e27f6'
 MODULE = 'experiments.pamf_lora_main.unified_repair_choice_source'
 STATUS = 'SOURCE_PRACTICAL_REPAIR_CHOICE'
 PARENT_COMMIT = 'a5f82184d4b30c16dadf0bea7dfa29273f422b47'
@@ -31,7 +33,8 @@ TEACHER_CONFIDENCE, TEACHER_GAP = .80, .02
 THRESHOLDS = (FIXED_THRESHOLD, .60, .70, .80, .85, .90, .95, .98, 1.)
 READOUTS = ('repair_choice_fixed', 'repair_choice_calibrated')
 MODES = (*previous.MODES, *READOUTS)
-GPUS = {'lora': 5, 'wisig': 1}
+GPUS = {'wisig': 1}
+SIDES = ('lora', 'wisig')
 lag, stage, route, read, write = previous.lag, previous.stage, previous.route, previous.read, previous.write
 crossband = previous.directions.crossband
 
@@ -130,7 +133,7 @@ def fit(rt, project, side, source, ids, spawn, fixed, anchor, teacher):
     model = RepairChoiceFusion(load_proposal(project, side)).cuda()
     wrapped = PracticalDualExchange(fixed, anchor).cuda().eval()
     wrapped.fusion = model
-    sample = tuple(wave[:1] for wave in frames[0])
+    sample = tuple(wave[:stage.BATCH[side]] for wave in frames[0])
     native = sample[0] if side == 'lora' else pair(sample[0])
     expected = sample[1] if side == 'lora' else pair(sample[1])
     with torch.no_grad():
@@ -254,16 +257,22 @@ def worker(runtime, side):
     write(folder / 'routes.json', prediction.counts(len(archived[0])))
 
 
+def prediction_root(root, side, code):
+    return (root.parent / LORA_RUN, LORA_COMMIT) if side == 'lora' else (root, code)
+
+
 def frozen(root, side, code):
-    fit_frozen(root / side, side, code)
-    return stage.matched.frozen(root, side, code, modes=MODES, steps=STEPS, cases=stage.VIEWS, count=stage.COUNT)
+    origin, origin_code = prediction_root(root, side, code)
+    fit_frozen(origin / side, side, origin_code)
+    return stage.matched.frozen(origin, side, origin_code, modes=MODES, steps=STEPS,
+                                cases=stage.VIEWS, count=stage.COUNT)
 
 
 def score(runtime):
     rt, project, root = spec(runtime)
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '' or read(root / 'state.json')['status'] != f'{STATUS}_FROZEN':
         raise ValueError('Independent source truth needs both blind prediction matrices')
-    complete = {side: frozen(root, side, rt['code_commit']) for side in GPUS}
+    complete = {side: frozen(root, side, rt['code_commit']) for side in SIDES}
     baseline = ('full', 'fixed_half_dose', 'crossband_additive', 'frame_additive', 'frequency_additive', 'separate_three')
     for side, (ids, rx, days, pred, errors) in complete.items():
         truth = lag.parent.gain.validation.source_truth(project, side, ids, rx)
@@ -276,7 +285,8 @@ def score(runtime):
                                draws=2000, seed=crossband.EVAL_SEED)
             comparisons[name] = dict(scores=result, passes=lag.parent.gain.replication.panel.parent.stage.qualifies(result))
             coverage[name] = lag.parent.gain.counts(strong, alternate, hits[:, MODES.index(name)][:, None])
-        routing = read(root / side / 'routes.json')
+        origin, _ = prediction_root(root, side, rt['code_commit'])
+        routing = read(origin / side / 'routes.json')
         write(root / side / 'source-scores.json', dict(status=f'{STATUS}_SCORED', dataset=side, truth_last=True,
             target_reads=0, comparisons=comparisons, coverage=coverage, route_counts=routing,
             cases=stage.matched.report_cases(pred, truth, errors, modes=MODES, cases=stage.VIEWS)))
@@ -284,17 +294,24 @@ def score(runtime):
 
 def dispatch(runtime):
     rt, _, root = spec(runtime)
+    source = root.parent / LORA_RUN
+    prior = read(source / 'state.json')
+    if prior['status'] != 'FAILED' or prior['exit_codes'].get('lora') != 0:
+        raise ValueError('The original LoRa worker must finish successfully before its independent replay is reused')
+    fit_frozen(source / 'lora', 'lora', LORA_COMMIT)
     route.joint.window_screen.run_workers(runtime, run=RUN, module=MODULE, gpus=GPUS)
     atomic = route.joint.training.write_atomic
     try:
-        for side in GPUS:
+        for side in SIDES:
             frozen(root, side, rt['code_commit'])
+        write(root / 'lora-reuse.json', dict(run_id=LORA_RUN, code_commit=LORA_COMMIT,
+              source_role='V', trained_again=False, predicted_again=False, target_reads=0))
         atomic(root / 'state.json', dict(status=f'{STATUS}_FROZEN', target_reads=0))
         with (root / 'score.log').open('x', encoding='utf-8') as log:
             subprocess.run([sys.executable, '-u', '-m', MODULE, 'score', str(runtime)], check=True,
                            env=dict(os.environ, CUDA_VISIBLE_DEVICES=''), stdin=subprocess.DEVNULL,
                            stdout=log, stderr=subprocess.STDOUT)
-        scores = {side: read(root / side / 'source-scores.json') for side in GPUS}
+        scores = {side: read(root / side / 'source-scores.json') for side in SIDES}
         if any(s['status'] != f'{STATUS}_SCORED' or not s['truth_last'] for s in scores.values()):
             raise ValueError('Incomplete independent repair chooser scoring')
     except (OSError, ValueError, subprocess.SubprocessError):
