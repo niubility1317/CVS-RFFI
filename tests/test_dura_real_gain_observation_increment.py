@@ -576,3 +576,61 @@ def test_relative_map_is_independent_of_action_amplitude_units():
     shifted = Action(kernel, 70. * varying, 70. * .3 * varying.conj())
     sides = [solve_edit(a, proposal, action_power(a, anchor, a(anchor))) for a in (action, shifted)]
     torch.testing.assert_close(sides[0], sides[1], rtol=0., atol=2.e-6)
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_observed_residual_reaches_the_solve_and_can_be_disabled_exactly(anchor, width):
+    from experiments.pamf_lora_main.dura_real_gain_observed_residual import ObservedResidualRecovery
+    from experiments.pamf_lora_main.dura_real_gain_relative_map import RelativeMapRecovery
+
+    torch.manual_seed(78)
+    parent = Parent()
+    parent.physical.priors = nn.ModuleList(nn.Conv1d(9, 2, 1) for _ in range(3))
+    source = TrustedStageRecovery(parent, anchor)
+    source.clean_limit.fill_(-1.)
+    model = ObservedResidualRecovery(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    native = pair(raw) if width == 256 else raw
+    context, action = model.observe(raw)
+    expected = pair(context.anchor) if width == 256 else context.anchor
+    for output in model(native, readout=True):
+        assert output.shape == native.shape and output.dtype == native.dtype
+        torch.testing.assert_close(output, expected, atol=0., rtol=0.)
+
+    (first, final, _), profile = model.refine(context, action, profile=True)
+    assert profile.shape == (2, 2, 8) and torch.isfinite(profile).all()
+    (first.abs().square().mean() + final.abs().square().mean()).backward()
+    for head in model.measurement_gain:
+        grad = head.gain[-1].bias.grad
+        assert grad is not None and grad.isfinite().all() and grad.abs().sum() > 0
+
+    reference = RelativeMapRecovery(source)
+    with torch.no_grad():
+        model.measurement_gain[0].gain[-1].bias.fill_(.4)
+        model.priors[-1].spectral.gain[-1].bias.fill_(.13)
+        reference.priors.load_state_dict(model.priors.state_dict())
+        for a, b in zip(model.refine(context, action, observation_term=False),
+                        reference.refine(context, action), strict=True):
+            torch.testing.assert_close(a, b, atol=0., rtol=0.)
+        assert not torch.equal(model.refine(context, action)[1], reference.refine(context, action)[1])
+
+
+def test_observed_residual_evidence_keeps_its_normalized_magnitude_under_action_rescaling():
+    from experiments.pamf_lora_main.dura_real_gain_observed_residual import normalized_evidence
+    from experiments.pamf_lora_main.dura_real_gain_relative_map import PositiveSpectralEdit, action_power
+
+    torch.manual_seed(79)
+    anchor, observed = (torch.randn(2, 256, dtype=torch.complex64) for _ in range(2))
+    action, _ = FixedEstimator()(pair(anchor), pair(anchor), variance_from_minimum=False)
+    gain = PositiveSpectralEdit()
+    with torch.no_grad():
+        gain.gain[-1].bias.fill_(.25)
+        proposals = []
+        for multiplier in (.2, 1., 60.):
+            scaled = Action(action.kernel, multiplier * action.main, multiplier * action.image)
+            modeled = scaled(anchor)
+            measurement = multiplier * observed
+            proposals.append(normalized_evidence(gain, scaled, measurement, modeled, measurement-modeled,
+                action_power(scaled, anchor, modeled), torch.ones((2, 1))))
+        for other in proposals[1:]:
+            torch.testing.assert_close(other, proposals[0], atol=2.e-6, rtol=0.)
