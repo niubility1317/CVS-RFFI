@@ -88,7 +88,8 @@ def verify_real_observation(model, original, raw, dataset):
     torch.testing.assert_close(model(provided), output if dataset == 'lora' else pair(output), rtol=0, atol=0)
 
 
-def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss):
+def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, objective=training_loss,
+        practical_probe=None):
     numerical_policy()
     dataset, root = rt['dataset'], Path(rt['run_root'])
     proof = contract(dataset)
@@ -123,7 +124,8 @@ def fit(rt, *, smoke, architecture=CoupledSolveRecovery, contract=expected, obje
             optimizer.zero_grad(set_to_none=True)
             losses.sum().backward()
             if updates == 0:
-                heads = (model.real_prior.network[-1].weight, model.detail.heads[0].weight)
+                heads = ((model.real_prior.network[-1].weight,) if practical_probe is None else practical_probe(model))
+                heads = (*heads, model.detail.heads[0].weight)
                 if any(p.grad is None or not bool(p.grad.isfinite().all() and p.grad.abs().sum() > 0)
                        for p in heads):
                     raise ValueError('Each independent source head must receive a real gradient')

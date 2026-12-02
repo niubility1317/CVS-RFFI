@@ -52,7 +52,7 @@ def group_scores(predictions, labels, groups, views):
     return output
 
 
-def score(args):
+def score(args, *, comparison='prior_only'):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_inherited_score as evaluation
     from experiments.pamf_lora_main.dura_real_gain_r07_input_run import mechanism_readouts
@@ -62,10 +62,11 @@ def score(args):
     dataset = args.dataset
     other = 'wisig' if dataset == 'lora' else 'lora'
     views = VIEWS[dataset]
+    readouts = ((comparison, 'refit_local_'),)
     panel, values = screen.frozen(args.screen, dataset, **POLICY, views=views)
     _, other_values = screen.frozen(args.other_screen, other, **POLICY, views=VIEWS[other])
-    mechanism_readouts(other_values, other, extra=EXTRAS, counts=COUNTS, views=VIEWS[other])
-    extra = mechanism_readouts(values, dataset, extra=EXTRAS, counts=COUNTS, views=views)
+    mechanism_readouts(other_values, other, extra=readouts, counts=COUNTS, views=VIEWS[other])
+    extra = mechanism_readouts(values, dataset, extra=readouts, counts=COUNTS, views=views)
 
     def summarize(kind, predictions, labels, *, receiver, seed):
         stats = evaluation.finish(kind, predictions, labels, receiver=receiver, seed=seed, views=views)
@@ -84,12 +85,12 @@ def score(args):
 
     fn = evaluation.score_lora if dataset == 'lora' else evaluation.score_wisig
     result = fn(args, panel, {v:values[v] for v in views}, additional=extra, summarize=summarize, views=views)
-    result['mechanism'] = {v:dict(decision_changes_vs_prior=int((values[v] != values['refit_local_'+v]).sum()),
-                                  decision_changes_vs_anchor=int((values[v] != values['anchor_'+v]).sum()),
-                                  median_relative_iq_edit=float(np.arctanh(np.median(values['dose_'+v]))))
+    result['mechanism'] = {v:{f'decision_changes_vs_{comparison.removesuffix("_only")}':int((values[v] != values['refit_local_'+v]).sum()),
+                              'decision_changes_vs_anchor':int((values[v] != values['anchor_'+v]).sum()),
+                              'median_relative_iq_edit':float(np.arctanh(np.median(values['dose_'+v])))}
                            for v in views}
     write(args.output, result)
-    print('WINDOWED_PRIOR_INDEPENDENT_SCORED', dataset, args.output, flush=True)
+    print('NATIVE_INDEPENDENT_SCORED', dataset, args.output, flush=True)
 
 
 def main():
