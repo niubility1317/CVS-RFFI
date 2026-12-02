@@ -476,3 +476,9 @@ LoRa 的五种幅度读出在全 8,400 条包景上逐条复现固定实增益�
 WiSig 半强度权重合并相对 DURA 在 14-7 的 Clean、六景和低城区分别下降 0.4792、7.3556 和 6.8542 个百分点。8-8 对应下降 0.3625、3.3528 和 2.5167 个百分点，为三项的第二大下降。两台亦是三段 R17 1,200 步版的主要六景退化来源。[半强度正式报告](E:/type10-7/automation_reports/CV-SincNet/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/report.md) · [三段 R17 1,200 步](E:/type10-7/automation_reports/CV-SincNet/20261202-phase1-lora-r17-prior-formal-s2026120581-r01/report.md:61) · [三段 R17 4,800 步](E:/type10-7/automation_reports/CV-SincNet/20261202-phase1-unified-r17-prior-4800-formal-s2026120581-r02/report.md:63)
 
 这六台正式接收机纳入同包复核。LoRa 在各接收机的原登记物理序列上固定盲抽 480 包，并保留原序号生成受扰观测。WiSig 正式盲索引只有物理 ID 与缓存位置，固定从 cross_rx／cross_both 盲抽 4,200／1,400 包。七景盲预测全部冻结后，由独立评分按物理 ID 读取对应接收机和真值，只报告 14-7 与 8-8 的接收机结果。模型固定为新同包时频损失组的训练末步，复核对照为同物理包的原实增益或 DURA 及历史半强度版。目标复核使用独立输出根 `20261202-phase1-unified-practical-priority-rx-s2026122161-r01`。
+
+### 同包时频损失与重点接收机结果
+
+源域配对实验复用同一完整双分支、2,560 个源 U 包、初始化及每臂 360 步。两次独立受扰观测经恢复后，新增损失比较 32 点局部频谱和相对相位，并约束两条恢复输出接近同包 Clean 的这些统计。LoRa 1,200 包和 WiSig 1,800 包完成独立源 V 七景评分。配对组相对同预算对照的六景净差为 −1／0 包次，低城区 0／+1 包。相对各自强分支，低城区分别改对 29／26、改错 36／39。两侧均未晋级。LoRa 两臂共享的冻结分支和教师准备为 126.81 秒，高于单臂约 51 秒的优化时间。[源域配对实验](E:/type10-7/automation_reports/CV-SincNet/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01/report.md)
+
+六台历史重点接收机已独立评分。LoRa 四台各 480 包，N210-2 的低城区较实增益净少 7 包（−1.4583 个百分点），N210-3 持平，Pluto-2 和 RTL-4 净增 2／5 包，RTL-4 的 Clean 净少 2 包。WiSig 14-7 的 796 包六景较历史半强度版净增 70 包次（+1.4657 个百分点），较 DURA 净减 298 包次（−6.2395 个百分点）。8-8 的 787 包六景较 DURA 减少 3.0919 个百分点。重点接收机结果保留为独立同包诊断，双侧正式验收仍未达成。[六台接收机七景报告](E:/type10-7/automation_reports/CV-SincNet/20261202-phase1-unified-practical-priority-rx-s2026122161-r01/report.md)
