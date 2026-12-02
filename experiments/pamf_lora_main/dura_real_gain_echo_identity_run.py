@@ -57,7 +57,7 @@ def fit(rt, *, smoke):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict(rt, *, architecture=EchoIdentityRecovery, fit_contract=expected, front_control_factory=None):
     numerical_policy()
     root = Path(rt['run_root'])
     archive, source_iq, ids, original, reader = base.bind_source(rt)
@@ -66,11 +66,13 @@ def predict(rt):
 
     proof = read(root / 'fit.json')
     checkpoint = torch.load(root / 'model.pt', map_location=base.DEVICE, weights_only=True)
-    if checkpoint['proof'] != proof or any(proof.get(k) != v for k, v in expected(DATASET).items()):
+    if checkpoint['proof'] != proof or any(proof.get(k) != v for k, v in fit_contract(DATASET).items()):
         raise ValueError('Expected the newly fixed legal source checkpoint')
-    model = EchoIdentityRecovery(deepcopy(original), proof['source_anchor']).to(base.DEVICE).eval().requires_grad_(False)
+    model = architecture(deepcopy(original), proof['source_anchor']).to(base.DEVICE).eval().requires_grad_(False)
     model.load_state_dict(checkpoint['model'], strict=True)
     del checkpoint
+    control = None if front_control_factory is None else front_control_factory(model)
+    prefixes = tuple(ABLATIONS.values()) + (() if control is None else ('original_front_',))
 
     def classify(observations):
         raw = archive.joint.as_complex(observations)
@@ -78,15 +80,18 @@ def predict(rt):
         result, without_guard = recovered[0], details[-1]
         without_echo = model.recover(raw, enable_observation_action=False)[0]
         anchor = original.physical(raw)[0]
-        waveform = torch.cat((result, anchor, without_echo, without_guard))
+        waves = (result, anchor, without_echo, without_guard)
+        if control is not None:
+            waves = (*waves, control.recover(raw)[0])
+        waveform = torch.cat(waves)
         if not bool(waveform.isfinite().all()):
             raise FloatingPointError('Nonfinite native IQ in a fixed prediction arm')
         logits = reader(waveform)
-        if logits.shape != (4 * len(raw), 6) or not bool(logits.isfinite().all()):
+        if logits.shape != (len(waveform), 6) or not bool(logits.isfinite().all()):
             raise ValueError('Expected the original six-class WiSig default head')
-        current = np.from_dlpack(logits.argmax(1).to(torch.int16).cpu()).reshape(4, len(raw))
+        current = np.from_dlpack(logits.argmax(1).to(torch.int16).cpu()).reshape(len(waves), len(raw))
         dose = ((result - anchor).norm(dim=-1) / anchor.norm(dim=-1).clamp_min(1e-8)).tanh()
-        return current[0], current[1], np.from_dlpack(dose.cpu()), current[2], current[3]
+        return current[0], current[1], np.from_dlpack(dose.cpu()), *current[2:]
 
     sample = archive.joint.source_io.packet_arrays(source_iq, ids[:2], DATASET)
     if classify(sample)[0].shape != (2,):
@@ -99,11 +104,11 @@ def predict(rt):
     output = {}
     for view, observations in screen.wisig_observations(rt, panel, views=VIEWS):
         screen.store_view(output, view, (observations[i:i+128] for i in range(0, len(observations), 128)),
-                          classify, auxiliary=tuple(ABLATIONS.values()))
+                          classify, auxiliary=prefixes)
     screen.write_predictions(root, DATASET, panel['receiver'], panel['count'], output, views=VIEWS)
 
 
-def score(args):
+def score(args, *, policy=panels.POLICY, ablations=ABLATIONS):
     from experiments.pamf_lora_main import dura_real_gain_crossfit_screen as screen
     from experiments.pamf_lora_main import dura_real_gain_inherited_score as scoring
     from experiments.pamf_lora_main.dura_real_gain_formal_score import load_vector, validate_frozen
@@ -114,9 +119,9 @@ def score(args):
         raise ValueError('Independent CPU scorer and an unused output required')
     if read(args.screen / 'state.json')['status'] != 'PREDICTIONS_FROZEN':
         raise ValueError('The complete declared WiSig screen must be frozen before scoring')
-    panel, arrays = screen.frozen(args.screen, DATASET, **panels.POLICY, views=VIEWS)
+    panel, arrays = screen.frozen(args.screen, DATASET, **policy, views=VIEWS)
     extras = {k: {view: arrays[prefix + view] for view in VIEWS}
-              for k, prefix in {'original_r17': 'anchor_', **ABLATIONS}.items()}
+              for k, prefix in {'original_r17': 'anchor_', **ablations}.items()}
     count = panel['count']
     if any(x.dtype != np.int16 or x.shape != (count,) or ((x < 0) | (x >= 6)).any()
            for arm in extras.values() for x in arm.values()):
