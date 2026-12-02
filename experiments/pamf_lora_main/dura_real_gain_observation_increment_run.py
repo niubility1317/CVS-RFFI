@@ -147,7 +147,7 @@ def source_smoke(model, source, sample, clean_logits, teacher, dataset):
 
 
 def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=None,
-        extra_loss=None, extra_checkpoint=None, fit_contract=fit_identity):
+        extra_loss=None, observation_loss=None, extra_checkpoint=None, fit_contract=fit_identity):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     if budget is None:
         budget = SourceBudget(SEEDS[dataset], STEPS, BATCH[dataset], SOURCE_PER_GROUP, SOURCE_RESERVE, .00075)
@@ -184,6 +184,8 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
         loss = .35 * losses[0] + .65 * losses[1]
         if extra_loss is not None:
             loss = loss + extra_loss(logits, references[selection].softmax(-1), baseline[:, selection])
+        if observation_loss is not None:
+            loss = loss + observation_loss(model, context, views[2][selection])
         optim.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(parameters, 1., error_if_nonfinite=True)
@@ -219,7 +221,7 @@ def fit(rt, root, model, source, teacher, allowed, *, budget=None, warm_start=No
 
 @torch.no_grad()
 def predict(rt, root, model, original, source, teacher, allowed, *,
-            panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None):
+            panel_builder=panel, counts=swap.COUNTS, arm_names=ARMS, reference=None, ablation=None):
     dataset, device = rt['dataset'], swap.budget.BASE.DEVICE
     model.priors.load_state_dict(torch.load(root / 'priors.pt', map_location=device, weights_only=True), strict=True)
     model.eval().requires_grad_(False)
@@ -254,11 +256,15 @@ def predict(rt, root, model, original, source, teacher, allowed, *,
         decisions = {arm: [] for arm in arm_names}
         for raw in batches:
             wave = original.joint.as_complex(np.array(raw, copy=True))
-            if reference is None:
+            if reference is None and ablation is None:
                 stages = restore(model, wave, dataset, readout=True)
             else:
                 context, operator = model.observe(wave)
-                stages = (*model.refine(context, operator), reference.refine(context, operator)[1])
+                stages = model.refine(context, operator)
+                if reference is not None:
+                    stages = (*stages, reference.refine(context, operator)[1])
+                if ablation is not None:
+                    stages = (*stages, ablation(model, context, operator)[1])
             if any(value.shape != wave.shape or value.dtype != wave.dtype for value in stages):
                 raise ValueError('The recorded recovery arms must keep native IQ')
             for arm, restored in zip(arm_names, stages, strict=True):
@@ -300,7 +306,7 @@ def validate(output, dataset, *, counts=swap.COUNTS, arm_names=ARMS):
 
 
 def frozen(root, dataset, *, run_id=RUN, counts=swap.COUNTS, arm_names=ARMS,
-           seeds=SEEDS, fit_contract=fit_identity, excluded_panels=None):
+           seeds=SEEDS, fit_contract=fit_identity, excluded_panels=None, receivers=RX):
     mark, fixed, fit_proof = (read(root / f'{name}.json') for name in ('screen-frozen', 'panel', 'fit'))
     identity = dict(run_id=run_id, dataset=dataset, count=counts[dataset])
     if any(fixed.get(k) != v or mark.get(k) != v for k, v in identity.items()):
@@ -314,7 +320,7 @@ def frozen(root, dataset, *, run_id=RUN, counts=swap.COUNTS, arm_names=ARMS,
     else:
         excluded = excluded_panels[dataset]
     if (fixed.get('status'), fixed.get('receiver'), fixed.get('seed'), fixed.get('excluded_panels')) != (
-            'FIXED_BEFORE_PREDICTION', RX[dataset], seeds[dataset], excluded):
+            'FIXED_BEFORE_PREDICTION', receivers[dataset], seeds[dataset], excluded):
         raise ValueError('The prespecified held screen differs')
     if dataset == 'wisig' and fixed.get('receiver_index') != swap.WISIG_RX_INDEX:
         raise ValueError('Expected the registered opaque WiSig receiver index')

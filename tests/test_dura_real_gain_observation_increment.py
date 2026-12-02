@@ -7,6 +7,7 @@ import torch
 from torch import nn
 
 from experiments.pamf_action_restore.operators import Action
+from experiments.pamf_lora_main.dura_real_gain_observation_action import ActionRefinedIncrement, paired_observation_loss
 from experiments.pamf_lora_main import dura_real_gain_observation_increment_run as run
 from experiments.pamf_lora_main.dura_real_gain_observation_increment import ObservationIncrement
 from experiments.pamf_lora_main.dura_real_gain_observation_retention import ProtectedObservationIncrement, stage_retention
@@ -23,7 +24,8 @@ class FixedPacket(nn.Module):
 class FixedEstimator(nn.Module):
     def forward(self, received, coarse, *, variance_from_minimum):
         value = complex_iq(received)
-        kernel = torch.ones((len(received), 1), dtype=value.dtype, device=value.device)
+        kernel = torch.zeros((len(received), 64), dtype=value.dtype, device=value.device)
+        kernel[:, 0] = 1.
         gain = torch.ones_like(value) * (.82 + .02j)
         return Action(kernel, gain, .03 * gain.conj()), received.new_full((len(received),), .1)
 
@@ -117,3 +119,25 @@ def test_soft_margin_retention_penalizes_an_erased_stage_without_updating_anchor
     bad.backward()
     assert anchor.grad is None
     assert damaged.grad.isfinite().all()
+
+
+@pytest.mark.parametrize(('anchor', 'width'), [('real_gain', 8192), ('posterior', 256)])
+def test_action_correction_is_neutral_and_can_learn_from_paired_observations(anchor, width):
+    torch.manual_seed(74)
+    source = TrustedStageRecovery(Parent(), anchor)
+    model = ActionRefinedIncrement(source)
+    raw = torch.randn(2, width, dtype=torch.complex64)
+    context, original = model.observe(raw)
+    refined = model.refine(context, original)
+    prior_only = ObservationIncrement.refine(model, context, original)
+    for output, baseline in zip(refined, prior_only, strict=True):
+        torch.testing.assert_close(output, baseline, atol=0., rtol=0.)
+
+    ((refined[1] - .7 * raw).abs().square().mean() + paired_observation_loss(model, context, .7 * raw)).backward()
+    for head in (model.action_correction.point, model.action_correction.whole):
+        assert head.bias.grad.isfinite().all() and head.bias.grad.abs().sum() > 0
+    with torch.no_grad():
+        model.action_correction.point.bias.fill_(.5)
+        changed = model.refine(context, original)[1]
+        assert changed.shape == raw.shape and changed.dtype == raw.dtype
+        assert changed.isfinite().all() and not torch.equal(changed, refined[1])
