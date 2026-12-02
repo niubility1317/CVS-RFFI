@@ -19,7 +19,7 @@ from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01'
+RUN = '20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r02'
 MODULE = 'experiments.pamf_lora_main.unified_practical_moment_constraint_source'
 STATUS = 'SOURCE_PRACTICAL_MOMENT_CONSTRAINT'
 ROUTER_COMMIT = '0d766931a39b97986becc6106867960f858ee5bf'
@@ -68,8 +68,7 @@ def verify_dose(values):
 
 
 @torch.no_grad()
-def source_panel(rt, project, side, model, teacher, used, graph):
-    _, ids, _ = route.joint.window_screen.source_with_spawn_path(rt, side)
+def source_panel(rt, project, side, ids, model, teacher, used, graph):
     source_ids, _ = stage.cache.previous.fit_and_used(np.asarray(ids))
     clean, original_raw, _, _ = stage.cache.load_fit(rt, side, source_ids, 'cuda')
     contract = lag.cache_contract(side, source_ids, rt['frozen_sources'])
@@ -131,15 +130,16 @@ def worker(runtime, side):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
         raise ValueError('Unexpected moment-constraint GPU')
     base.numerical_policy()
+    _, ids, _ = route.joint.window_screen.source_with_spawn_path(rt, side)
+    teacher = route.joint.source_teacher(rt, side)
     fixed = route.load_model(project, side, 'cuda')
     anchor = stage.matched.stage.load_anchor(project, side)
-    teacher = route.joint.source_teacher(rt, side)
     alternative, used = router.load_independent(project, side)
     model = NativeMomentConstrainedFusion(fixed, alternative, anchor).cuda().eval().requires_grad_(False)
     folder = root/side
     graph = GraphCache(lambda packed:case(model,packed), validator=validate_cached)
     started = time.monotonic()
-    audit = source_panel(rt,project,side,model,teacher,used,graph)
+    audit = source_panel(rt,project,side,ids,model,teacher,used,graph)
     write(folder/'source-u-audit.json',audit)
     write(folder/'fit.json',dict(proof(side,rt['code_commit']),source_diagnostic_seconds=time.monotonic()-started))
     print('MOMENT_CONSTRAINT_STRUCTURE_FROZEN', side, flush=True)
