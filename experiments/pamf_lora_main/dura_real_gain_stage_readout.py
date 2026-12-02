@@ -2,9 +2,13 @@
 
 import argparse
 import importlib
+from importlib.util import module_from_spec, spec_from_file_location
 import os
 from pathlib import Path, PurePosixPath
+from shutil import copyfileobj
+import sys
 from time import monotonic
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -18,7 +22,8 @@ from experiments.pamf_restoration.models import complex_iq, pair
 from experiments.pamf_uncertainty_restore.models import weighted_map
 
 
-RUN = '20261202-phase1-unified-r17-stage-readout-s2026122411-r01'
+LORA_RUN = '20261202-phase1-unified-r17-stage-readout-s2026122411-r01'
+RUN = '20261202-phase1-unified-r17-stage-readout-s2026122411-r02'
 MODULE = 'experiments.pamf_lora_main.dura_real_gain_stage_readout'
 swap = preceding.swap
 NATIVE_ARMS = ('local_gain', 'r02', 'r07_only', 'r17_stage1', 'r17_stage2', 'candidate')
@@ -26,6 +31,24 @@ DURA_ARMS = ('dura_coarse', 'dura_action_only', 'dura_stage1', 'dura_replay')
 ARMS = dict(lora=NATIVE_ARMS, wisig=(*NATIVE_ARMS, *DURA_ARMS))
 DURA_RELEASE = 'pamf_stage2_inference_20261021_r01'
 DURA_RUN = '20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69'
+
+
+def dura_control(project):
+    # The source R17 bootstrap also imports the canonical package. Give the
+    # fixed DURA control its own module name so its relative imports stay locked.
+    archive = project / 'releases' / DURA_RELEASE / 'experiments' / 'pamf_stage2_inference'
+    package = '_registered_dura_v1_control'
+    spec = spec_from_file_location(package, archive / '__init__.py', submodule_search_locations=[str(archive)])
+    if spec is None or spec.loader is None:
+        raise ValueError('Expected the fixed archived DURA package')
+    module = module_from_spec(spec)
+    sys.modules[package] = module
+    spec.loader.exec_module(module)
+    engine, runtime, program = (importlib.import_module(f'{package}.{name}') for name in ('engine', 'runtime', 'program'))
+    model, payload = runtime.load_model(SimpleNamespace(parent_run=project / 'runs' / DURA_RUN), swap.budget.BASE.DEVICE)
+    if payload.get('data_contract') != 'original7/63/30':
+        raise ValueError('Expected the original DURA source contract for standalone evaluation')
+    return engine.InferenceEngine(model, reader=None, reuse=True, graph=True, native=False), program
 
 
 def observation_stats(observed, coarse, action, variance):
@@ -95,13 +118,7 @@ def worker(rt, dataset, gpu):
     model.requires_grad_(False)
     del state
 
-    dura, program = None, None
-    if dataset == 'wisig':
-        # Keep the original checkpoint/loader in a separate evaluation arm.
-        from experiments.pamf_lora_main.dura_real_gain_wisig_dura_screen import load_dura
-
-        dura = load_dura(Path(rt['project']))
-        program = importlib.import_module('experiments.pamf_stage2_inference.program')
+    dura, program = dura_control(Path(rt['project'])) if dataset == 'wisig' else (None, None)
 
     def classify(batch):
         raw = original.joint.as_complex(np.array(batch, copy=True))
@@ -173,7 +190,7 @@ def validate(output, dataset):
 
 def frozen(root, dataset):
     fixed, mark = read(root / 'panel.json'), read(root / 'screen-frozen.json')
-    identity = dict(run_id=RUN, dataset=dataset, count=swap.COUNTS[dataset])
+    identity = dict(run_id=LORA_RUN if dataset == 'lora' else RUN, dataset=dataset, count=swap.COUNTS[dataset])
     if any(fixed.get(k) != v or mark.get(k) != v for k, v in identity.items()):
         raise ValueError('Expected the registered stage screen identity')
     expected = dict(status='PREDICTIONS_FROZEN', target_truth_read=False, target_fitting=False,
@@ -187,6 +204,14 @@ def frozen(root, dataset):
         values = dict(archive)
     validate(values, dataset)
     return fixed, {name: {v: values[f'{v}__{name}'] for v in preceding.VIEWS[dataset]} for name in ARMS[dataset]}
+
+
+def carry_lora(rt, destination):
+    source = Path(rt['project']) / 'runs' / LORA_RUN / 'lora'
+    frozen(source, 'lora')
+    for name in ('panel.json', 'screen-frozen.json', 'predictions.npz', 'observation-stats.npz'):
+        with (source / name).open('rb') as src, (destination / name).open('xb') as dst:
+            copyfileobj(src, dst)
 
 
 def summarize(dataset, predictions, labels, *, receiver, seed):
@@ -227,7 +252,7 @@ def score(args):
     fixed, stages = frozen(args.screen, dataset)
     frozen(args.other_screen, 'wisig' if dataset == 'lora' else 'lora')
     panel, previous = preceding.frozen(args.previous, dataset)
-    if dict(panel, run_id=RUN, inherited_panel=preceding.RUN) != fixed:
+    if dict(panel, run_id=LORA_RUN if dataset == 'lora' else RUN, inherited_panel=preceding.RUN) != fixed:
         raise ValueError('The repeated physical packet order differs')
     stages['terminal_blend'] = previous
     stages['short_1200'] = swap.archived(args.short, dataset, fixed, swap.budget.short.RUNS[dataset],
@@ -257,7 +282,7 @@ def publish(args):
     project = PurePosixPath(rt['project'])
     runs, releases = project / 'runs', project / 'releases'
     target = releases / '20261122-phase1-lora-full-aligned-data-r01-release/data/target'
-    dependencies = [runs / preceding.RUN, runs / REFERENCE, runs / DURA_RUN, releases / DURA_RELEASE, target,
+    dependencies = [runs / preceding.RUN, runs / LORA_RUN / 'lora', runs / REFERENCE, runs / DURA_RUN, releases / DURA_RELEASE, target,
                     releases / (swap.budget.BASE.FORMAL_PARENT + '-release')]
     for dataset in swap.DATASETS:
         dependencies.extend((runs / swap.budget.short.RUNS[dataset], runs / swap.budget.BASE.PARENT / dataset,
@@ -293,7 +318,7 @@ def main():
         if (rt.get('run_id'), rt.get('runner')) != (RUN, MODULE):
             raise ValueError('Wrong stage readout runtime')
         if args.action == 'dispatch':
-            swap.dispatch(rt, args.runtime, verify=frozen, reuse_lora=False)
+            swap.dispatch(rt, args.runtime, verify=frozen, lora_readback=carry_lora)
         else:
             worker(rt, args.dataset, args.gpu)
 

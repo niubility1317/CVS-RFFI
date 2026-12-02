@@ -175,7 +175,7 @@ def carry_lora(source, destination):
             copyfileobj(src, dst)
 
 
-def dispatch(rt, runtime, *, verify=None, reuse_lora=True):
+def dispatch(rt, runtime, *, verify=None, reuse_lora=True, lora_readback=None):
     root = Path(rt['run_root'])
     run_id, runner = rt['run_id'], rt['runner']
     verify = frozen if verify is None else verify
@@ -188,7 +188,10 @@ def dispatch(rt, runtime, *, verify=None, reuse_lora=True):
     failure = {}
     try:
         if reuse_lora:
-            carry_lora(Path(rt['project']) / 'runs' / LORA_ARCHIVE / 'lora', root / 'lora')
+            if lora_readback is None:
+                carry_lora(Path(rt['project']) / 'runs' / LORA_ARCHIVE / 'lora', root / 'lora')
+            else:
+                lora_readback(rt, root / 'lora')
             finished.append('lora')
         while pending or active:
             for dataset, child in list(active.items()):
