@@ -73,6 +73,48 @@ class TemporalResidual(nn.Module):
         return unpack(self.net(torch.cat(tuple(map(channels, iq)), dim=1)).tanh())
 
 
+class LocalSpectralPrior(nn.Module):
+    """Propose a time-domain residual from two overlapping spectra of the same packet."""
+
+    def __init__(self, width, windows):
+        super().__init__()
+        if len(windows) != 2 or windows[0] >= windows[1] or any(n < 4 or n % 2 for n in windows):
+            raise ValueError("Expected two increasing even spectral windows")
+        self.windows = tuple(windows)
+        for size in self.windows:
+            self.register_buffer(f"window_{size}", torch.hann_window(size).sqrt(), persistent=False)
+        self.net = nn.Sequential(
+            nn.Conv2d(7, width, 3, padding=1), nn.SiLU(),
+            nn.Conv2d(width, width, 3, padding=(1, 2), dilation=(1, 2)), nn.SiLU(),
+            small_head(nn.Conv2d(width, 4, 3, padding=1)),
+        )
+
+    def propose(self, iq, window):
+        size, length = len(window), iq.shape[-1]
+        hop = size // 2
+        padded = F.pad(iq, (hop, hop + (-length % hop)))
+        spectra = torch.fft.fft(padded.unfold(-1, size, hop) * window, norm="ortho")
+        anchor, current, innovation = spectra.unbind(0)
+        mag = spectra.abs()
+        relative = spectra / (1. + mag)
+        anchor_relative, current_relative, innovation_relative = relative.unbind(0)
+        a = anchor_relative * current_relative.conj()
+        e = innovation_relative * current_relative.conj()
+        features = torch.stack((*mag.log1p().unbind(0), a.real, a.imag, e.real, e.imag), dim=1)
+        current_real, current_imag, residual_real, residual_imag = self.net(features).tanh().unbind(1)
+        correction = (current * torch.complex(current_real, current_imag)
+                      + innovation * torch.complex(residual_real, residual_imag))
+        frames = torch.fft.ifft(correction, norm="ortho") * window
+        # With square-root Hann and half-window overlap, each retained sample has unit weight.
+        return (frames[:, :-1, hop:] + frames[:, 1:, :hop]).flatten(1)[..., :length]
+
+    def forward(self, anchor, current, innovation):
+        iq = torch.stack((anchor, current, innovation))
+        first, second = (self.propose(iq, getattr(self, f"window_{size}")) for size in self.windows)
+        proposal = .5 * (first + second)
+        return proposal / power(proposal).clamp_min(1.).sqrt()
+
+
 class RealGain(nn.Module):
     def __init__(self, width, log_limit):
         super().__init__()
@@ -376,8 +418,11 @@ class SharedIQRestorer(nn.Module):
         width = recipe["width"]
         repair = recipe.get("repair")
         self.coarse = TemporalResidual(2, width)
-        self.temporal = nn.ModuleList(TemporalResidual(6, width, recipe.get("context_dilation"))
-                                      for _ in range(recipe["stages"]))
+        local_prior = recipe.get("local_spectral_prior")
+        self.temporal = nn.ModuleList(
+            TemporalResidual(6, width, recipe.get("context_dilation")) if local_prior is None
+            else LocalSpectralPrior(**local_prior) for _ in range(recipe["stages"])
+        )
         self.timing = (TimingEstimator(recipe["timing_delay"], width, recipe.get("timing_only_supervision", False))
                        if "timing_delay" in recipe else None)
         self.action = None

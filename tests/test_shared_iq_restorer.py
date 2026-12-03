@@ -10,6 +10,7 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
+    LocalSpectralPrior,
     ModulatedAction, PacketTiming, PhaseProposal, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
     delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
@@ -385,3 +386,26 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertLess(float(equivalent["damage"]), float(original["damage"]))
         for key in original.keys() - {"damage"}:
             torch.testing.assert_close(original[key], equivalent[key], atol=0., rtol=0.)
+
+    @torch.no_grad()
+    def test_local_spectral_prior_inverts_overlap_on_native_and_partial_frames(self):
+        prior = LocalSpectralPrior(8, (64, 256))
+        head = prior.net[-1]
+        head.weight.zero_()
+        head.bias.zero_()
+        head.bias[0] = torch.atanh(torch.tensor(.5))
+        for length in (31, 256, 297, 8192):
+            x = torch.randn(2, length, dtype=torch.complex64)
+            zero = torch.zeros_like(x)
+            torch.testing.assert_close(prior(x, x, zero), .5 * x, atol=1e-6, rtol=1e-6)
+
+    def test_local_spectral_prior_transports_complex_rotation_and_gradients(self):
+        torch.manual_seed(41)
+        prior = LocalSpectralPrior(8, (64, 256))
+        iq = torch.randn(3, 2, 297, dtype=torch.complex64)
+        z = torch.exp(torch.tensor(1.51j))
+        output = prior(*iq)
+        torch.testing.assert_close(prior(*(iq * z)), output * z, atol=1e-6, rtol=1e-5)
+        power(output).mean().backward()
+        self.assertTrue(all(p.grad is not None and p.grad.isfinite().all() and p.grad.abs().sum() > 0
+                            for p in prior.parameters()))

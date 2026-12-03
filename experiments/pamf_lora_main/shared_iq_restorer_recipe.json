@@ -5,6 +5,10 @@
     "timing_delay": 24,
     "timing_only_supervision": true,
     "context_dilation": 8,
+    "local_spectral_prior": {
+      "width": 8,
+      "windows": [64, 256]
+    },
     "stages": 2,
     "cg_steps": 2,
     "coarse_limit": 0.025,
