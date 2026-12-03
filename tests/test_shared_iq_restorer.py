@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.io import read
-from experiments.pamf_lora_main.shared_iq_practical import practical_block
+from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
     ModulatedAction, ReceiveAction, SharedIQRestorer, apply_precision, channels, observation_precision,
     periodic_innovation, power, proximal,
@@ -95,17 +95,32 @@ class SharedIQRestorationTest(unittest.TestCase):
             y = np.asarray(raw.tolist(), dtype=np.complex64)
             ids, rx = ("a", "b"), ("rx1", "rx2")
             with patch.object(sys, "path", [str(local_code), *sys.path]):
-                first = practical_block(y, ids, rx, "practical_low_urban", 0, *rates, cfg)
-                reversed_rows = practical_block(y[::-1], ids[::-1], rx[::-1], "practical_low_urban", 0, *rates, cfg)
+                from leo_practical.channel import Config
+
+                first, aligned_reference = practical_block(y, ids, rx, "practical_low_urban", 0, *rates, cfg)
+                reversed_rows, _ = practical_block(y[::-1], ids[::-1], rx[::-1], "practical_low_urban", 0, *rates, cfg)
+                delayed, delayed_reference = practical_block(y, ids, rx, "practical_low_urban", 0, *rates, cfg, True)
+                delay = Config(fs_hz=rates[0], fc_hz=rates[1]).fractional_delay_half_length
             self.assertEqual(first.shape, y.shape)
             self.assertEqual(first.dtype, y.dtype)
             np.testing.assert_array_equal(first, reversed_rows[::-1])
+            self.assertEqual(delayed.shape, y.shape)
+            np.testing.assert_array_equal(delayed[:, delay:], first[:, :-delay])
+            np.testing.assert_array_equal(delayed_reference[:, delay:], aligned_reference[:, :-delay])
+            np.testing.assert_array_equal(delayed_reference[:, :delay], aligned_reference[:, 1:delay + 1][:, ::-1])
+            self.assertGreater(float(np.linalg.norm(first - delayed)), 0.1)
             settings = self.recipe["model"]
             model = SharedIQRestorer(settings)
             for p in model.parameters():
                 torch.nn.init.constant_(p, 1.)
             relative = power(model(raw) - raw) / power(raw)
             self.assertLessEqual(float(relative.detach().max().sqrt()), settings["output_edit_rms"] + 1e-6)
+
+    def test_every_physical_packet_has_one_capture_per_origin(self):
+        rx = np.repeat(np.arange(5), 16)
+        mask = capture_origins(rx, 2026120331)
+        np.testing.assert_array_equal(mask.sum(axis=0), np.ones(len(rx)))
+        np.testing.assert_array_equal(mask.reshape(2, 5, -1).sum(axis=-1), np.full((2, 5), 8))
 
     def test_source_fit_with_native_numpy_bridge_unavailable(self):
         values = np.broadcast_to(np.array([1 + 2j, 3 - 4j] * 8, dtype=np.complex64), (5, 16))
@@ -115,7 +130,8 @@ class SharedIQRestorationTest(unittest.TestCase):
             clean = source_iq_tensor(values)
             self.assertEqual(clean.tolist(), values.tolist())
             disturbed = source_iq_tensor(np.stack((values * .75, values * .8)))
-            _, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37)
+            paired = source_iq_tensor(np.stack((values, np.roll(values, 1, axis=-1))))
+            _, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37, waveform_reference=paired)
         self.assertEqual(evidence["physical_packets_sampled"], 5)
 
     def test_smoke_supports_legacy_versioned_frozen_reader(self):

@@ -4,7 +4,6 @@
     "spectral_width": 12,
     "stages": 2,
     "cg_steps": 2,
-    "observation_precision": {"bands": 64, "contrast": 0.90},
     "coarse_limit": 0.025,
     "temporal_limit": 0.12,
     "log_gain_limit": 0.22,
@@ -49,6 +48,7 @@
   "disturbance": {
     "seed": 2026120318,
     "receiver_seed": 2026120320,
+    "capture_origin_seed": 2026120331,
     "reference_snr_db": 30.0,
     "workers": 4,
     "scenes": ["practical_high", "practical_mid", "practical_low_suburban",

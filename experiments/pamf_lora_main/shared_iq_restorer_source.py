@@ -1,4 +1,4 @@
-"""Compare frequency-selective and uniform observation precision on both datasets."""
+"""Compare a common mix of capture origins against aligned-only source training."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +14,7 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
+from experiments.pamf_lora_main.shared_iq_practical import practical_pairs
 from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
 from experiments.pamf_lora_main.shared_iq_restorer import (
     SharedIQRestorer, channels, load_restorer, power,
@@ -21,7 +22,7 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r10"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
 REFERENCE_COMMIT = "d91527ae9d3924de1d10f51eeff0b78f77672428"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
@@ -29,13 +30,14 @@ RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
 GPUS = {"lora": (7,), "wisig": (5,)}
 WIDTH = {"lora": 8192, "wisig": 256}
+NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "precision_off", "reference_equal_edit",
+    "gain_off", "physics_off", "time_off", "coarse_off", "reference_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -107,29 +109,55 @@ def prepare(runtime, side):
         if (not np.array_equal(manifest["source_u_rows"], selected)
                 or not np.array_equal(manifest["disturbance_tiers"], assignment)):
             raise ValueError("Source selection differs from the matched r08 Practical comparison")
+    physical_ids = selected.ravel()
+    raw = route.joint.source_io.packet_arrays(source, physical_ids, side)
+    if raw.dtype != np.complex64 or raw.shape != (len(physical_ids), WIDTH[side]):
+        raise ValueError("Source adapter changed native complex IQ")
+    native = source_iq_tensor(raw)
+    clean = native / power(native).clamp_min(1e-12).sqrt()
+    sessions = np.repeat(np.unique(receivers), selected.shape[1])
+    sample_hz, carrier_hz = NATIVE_RF_HZ[side]
+    print("SIMULATING_SHARED_CAPTURE_ORIGINS", side, len(physical_ids), flush=True)
+    start = time.monotonic()
+    observed, reference, causal = practical_pairs(raw, physical_ids, sessions, assignment, sample_hz, carrier_hz,
+                                                 cfg["disturbance"], rt["release_root"])
+    disturbed, paired = source_iq_tensor(observed), source_iq_tensor(reference)
+    if not bool(clean.isfinite().all() & disturbed.isfinite().all() & paired.isfinite().all()):
+        raise FloatingPointError("Nonfinite source-IQ pairs")
     folder = root / side
-    write(folder / "prepare.json", dict(**cert, reused_source_pairs=SOURCE_PANEL))
-    print("SOURCE_PAIRS_REUSED", side, SOURCE_PANEL, flush=True)
+    with (folder / "source-pairs.pt").open("xb") as stream:
+        torch.save(dict(clean=clean, disturbed=disturbed, paired=paired, groups=len(selected)), stream)
+    with (folder / "source-selection.npz").open("xb") as stream:
+        np.savez(stream, source_u_rows=selected, disturbance_tiers=assignment, causal_capture=causal)
+    write(folder / "prepare.json", dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_tx_reads=0,
+          source_v_reads=0, target_reads=0, matched_selection=SOURCE_PANEL, waveform_reference="same_capture_origin",
+          simulation_seconds=time.monotonic()-start, receiver_counts=cert["receiver_counts"],
+          disturbance_tier_counts=cert["disturbance_tier_counts"],
+          causal_by_scenario=np.bincount(assignment[causal], minlength=6).tolist(),
+          aligned_by_scenario=np.bincount(assignment[~causal], minlength=6).tolist()))
+    print("SOURCE_PAIRS_READY", side, flush=True)
 
 
 def fit_arm(runtime, side, arm):
     rt, project, root, cfg = spec(runtime)
     prior.base.numerical_policy()
     folder = root / side / arm
-    if read(root / side / "prepare.json")["reused_source_pairs"] != SOURCE_PANEL:
-        raise ValueError("Fit requires the prepared source-only asset reference")
-    pairs = project / "runs" / SOURCE_PANEL / side / "source-pairs.pt"
+    prepared = read(root / side / "prepare.json")
+    if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["matched_selection"] != SOURCE_PANEL
+            or prepared["waveform_reference"] != "same_capture_origin"):
+        raise ValueError("Fit requires the registered same-origin source-only waveform pairs")
+    pairs = root / side / "source-pairs.pt"
     data = torch.load(str(pairs), weights_only=True, mmap=True)
     shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
-    if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape)
-            or data["clean"].dtype != torch.complex64 or data["disturbed"].dtype != torch.complex64):
+    if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape) or data["paired"].shape != (2, *shape)
+            or any(data[key].dtype != torch.complex64 for key in ("clean", "disturbed", "paired"))):
         raise ValueError("The prepared native source-pair tensor contract differs")
     seed = cfg["source_screen"]["model_seed"]
     torch.cuda.reset_peak_memory_stats()
     source_access(rt, project, side)
     reader = training_recognizer(rt, side)
     model, evidence = fit("coupled", cfg, data["clean"].cuda(), data["disturbed"].cuda(),
-                          data["groups"], MICRO[side], seed, reader=reader)
+                          data["groups"], MICRO[side], seed, reader=reader, waveform_reference=data["paired"].cuda())
     with (folder / "model.pt").open("xb") as stream:
         torch.save(dict(arm="coupled", recipe=cfg, state_dict=model.state_dict()), stream)
     write(folder / "fit.json", dict(status="WEIGHTS_FROZEN", code_commit=rt["code_commit"], arm=arm, seed=seed,
@@ -158,7 +186,7 @@ def model_readouts(raw, models):
     factor = power(result.restored - raw).sqrt() / power(reference - raw).clamp_min(1e-16).sqrt()
     readouts = (reference, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
-                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "precision")),
+                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse")),
                 raw + factor * (reference - raw))
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
@@ -208,12 +236,12 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "observation_precision"})
+    recipe = dict(cfg, disturbance={k: v for k, v in cfg["disturbance"].items() if k != "capture_origin_seed"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the observation-precision intervention")
+        raise ValueError("The frozen comparison differs outside the capture-origin intervention")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

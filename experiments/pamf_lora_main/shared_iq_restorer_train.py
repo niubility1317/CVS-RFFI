@@ -47,23 +47,24 @@ def teacher_consistency(logits, target, active, temperature):
     return (packet * active).mean()
 
 
-def objective(model, clean, disturbed, weights, *, guidance=None):
+def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None):
+    reference = clean if waveform_reference is None else waveform_reference
     result = model.restore(torch.cat((disturbed, clean)))
     n = len(clean)
     restored, preserved = result.restored.split(n)
     fft_output = torch.fft.fft(restored, norm="ortho").abs().log1p()
-    fft_clean = torch.fft.fft(clean, norm="ortho").abs().log1p()
-    ideal = phase_align(clean, disturbed) / result.scale[:n]
+    fft_clean = torch.fft.fft(reference, norm="ortho").abs().log1p()
+    ideal = phase_align(reference, disturbed) / result.scale[:n]
     quiet = clean / result.scale[n:]
     if result.action is not None:
         # The same observed-action loss is evaluated for each arm. The residual arm uses A=I.
         ideal, quiet = result.action.apply(torch.cat((ideal, quiet))).split(n)
     early = (result.coarse, *(stage.restored for stage in result.stages[:-1]))
     terms = dict(
-        reconstruction=fit_error(restored, clean),
+        reconstruction=fit_error(restored, reference),
         spectrum=F.smooth_l1_loss(fft_output, fft_clean),
-        coarse=fit_error(result.coarse[:n], clean),
-        stage_one=fit_error(result.stages[0].restored[:n], clean),
+        coarse=fit_error(result.coarse[:n], reference),
+        stage_one=fit_error(result.stages[0].restored[:n], reference),
         clean_identity=(power(preserved - clean) / power(clean).clamp_min(1e-8)).mean(),
         stage_identity=torch.stack([(power(w[n:] - clean) / power(clean).clamp_min(1e-8)).mean()
                                     for w in early]).mean(),
@@ -80,13 +81,15 @@ def objective(model, clean, disturbed, weights, *, guidance=None):
     return loss, terms
 
 
-def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None):
+def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None, waveform_reference=None):
     cfg = recipe["optimizer"]
     batch = cfg["effective_batch"]
     if cfg["name"] != "AdamW" or cfg["freeze"] != "last_update" or batch % microbatch:
         raise ValueError("Expected last-update AdamW with exact gradient accumulation")
     if disturbed.shape != (2, *clean.shape):
         raise ValueError("Expected exactly two native disturbed views per physical row")
+    if waveform_reference is not None and waveform_reference.shape != disturbed.shape:
+        raise ValueError("Every disturbed view needs a same-origin waveform reference")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
@@ -118,14 +121,18 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None)
         positions, views = schedule_batch(rng, groups, n // groups, batch)
         np.add.at(exposure, (views, positions), 1)
         rows = tensor(positions.astype(np.int64, copy=False), clean.device)
-        inputs = disturbed[tensor(views.astype(np.int64, copy=False), clean.device), rows]
+        view_index = tensor(views.astype(np.int64, copy=False), clean.device)
+        inputs = disturbed[view_index, rows]
         samples = clean[rows]
+        references = samples if waveform_reference is None else waveform_reference[view_index, rows]
         optimizer.zero_grad(set_to_none=True)
         snapshot = step == 0 or (step + 1) % 40 == 0 or step + 1 == cfg["steps"]
         monitors = []
-        for x, y, positions in zip(samples.split(microbatch), inputs.split(microbatch), rows.split(microbatch), strict=True):
+        micros = zip(samples.split(microbatch), inputs.split(microbatch),
+                     references.split(microbatch), rows.split(microbatch), strict=True)
+        for x, y, clean_reference, positions in micros:
             guidance = None if reader is None else (reader, target[positions], active_rows[positions], policy)
-            loss, terms = objective(model, x, y, recipe["loss"], guidance=guidance)
+            loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference, guidance=guidance)
             (loss * microbatch / batch).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
