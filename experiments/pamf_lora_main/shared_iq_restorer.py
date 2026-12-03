@@ -153,9 +153,10 @@ class PacketTiming(NamedTuple):
 
 
 class TimingEstimator(nn.Module):
-    def __init__(self, delay, width):
+    def __init__(self, delay, width, timing_only_supervision=False):
         super().__init__()
         self.delay = delay
+        self.timing_only_supervision = timing_only_supervision
         self.net = nn.Sequential(nn.Linear(12, width), nn.SiLU(), small_head(nn.Linear(width, 1)))
         nn.init.constant_(self.net[-1].bias, -1.2)
 
@@ -176,9 +177,11 @@ class TimingEstimator(nn.Module):
         detail = (received[:, reflected_indices(t - 1, size)] - 2. * received
                   + received[:, reflected_indices(t + 1, size)])
         logit = self.net(torch.cat((coherence(received), coherence(detail)), dim=1))
-        confidence = logit.sigmoid()
         # Evaluate one physical operator in both training and deployment.
-        gate = (logit >= 0).to(logit.dtype) + (confidence - confidence.detach())
+        gate = (logit >= 0).to(logit.dtype)
+        if not self.timing_only_supervision:
+            confidence = logit.sigmoid()
+            gate = gate + (confidence - confidence.detach())
         return PacketTiming(logit, gate, lag)
 
 
@@ -312,7 +315,8 @@ class SharedIQRestorer(nn.Module):
         self.coarse = TemporalResidual(2, width)
         self.temporal = nn.ModuleList(TemporalResidual(6, width, recipe.get("context_dilation"))
                                       for _ in range(recipe["stages"]))
-        self.timing = TimingEstimator(recipe["timing_delay"], width) if "timing_delay" in recipe else None
+        self.timing = (TimingEstimator(recipe["timing_delay"], width, recipe.get("timing_only_supervision", False))
+                       if "timing_delay" in recipe else None)
         self.action = None
         if arm != "residual":
             self.action = (ModulatedActionEstimator(width, recipe["action_knots"]) if "action_knots" in recipe

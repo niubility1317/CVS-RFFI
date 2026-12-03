@@ -1,5 +1,6 @@
 """Matched, source-IQ-only fitting for SharedIQRestorer."""
 
+import math
 import time
 
 import numpy as np
@@ -109,9 +110,27 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Timing supervision needs the same-origin clean IQ references")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=cfg["steps"], eta_min=cfg["min_learning_rate"])
+    parameters = model.parameters()
+    if "timing_lr_scale" in cfg:
+        if model.timing is None:
+            raise ValueError("A separate timing learning rate requires the timing estimator")
+        timing_parameters = tuple(model.timing.parameters())
+        timing_ids = {id(p) for p in timing_parameters}
+        parameters = [
+            {"params": [p for p in model.parameters() if id(p) not in timing_ids]},
+            {"params": timing_parameters, "lr": cfg["learning_rate"] * cfg["timing_lr_scale"]},
+        ]
+    optimizer = torch.optim.AdamW(parameters, lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
+    if "timing_lr_scale" in cfg:
+        minimum_ratio = cfg["min_learning_rate"] / cfg["learning_rate"]
+
+        def cosine_fraction(step):
+            return minimum_ratio + (1 - minimum_ratio) * (1 + math.cos(math.pi * step / cfg["steps"])) / 2
+
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=cosine_fraction)
+    else:
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=cfg["steps"], eta_min=cfg["min_learning_rate"])
     rng = np.random.default_rng(recipe["sampling"]["batch_seed"])
     n = len(clean)
     exposure = np.zeros((2, n), dtype=np.int32)
@@ -186,8 +205,11 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
                         raise ValueError(f"Zero gradient in active module: {arm}/{name}")
                     gradient_norms[name] = magnitude
             values = torch.stack(monitors).mean(0).tolist()
-            record = dict(step=step + 1, lr=scheduler.get_last_lr()[0], gradient_norm=float(norm),
+            rates = scheduler.get_last_lr()
+            record = dict(step=step + 1, lr=rates[0], gradient_norm=float(norm),
                           **dict(zip(("total", *terms), values, strict=True)))
+            if len(rates) > 1:
+                record["timing_lr"] = rates[1]
             log.append(record)
             print(arm, record, flush=True)
         optimizer.step()

@@ -83,6 +83,25 @@ class SharedIQRestorationTest(unittest.TestCase):
             self.assertIsNone(disabled.timing)
             torch.testing.assert_close(model(channels(raw)), channels(restored.restored))
 
+    def test_timing_only_supervision_preserves_forward_and_updates_timing(self):
+        torch.manual_seed(89)
+        model = SharedIQRestorer(self.recipe["model"])
+        joint = SharedIQRestorer(dict(self.recipe["model"], timing_only_supervision=False))
+        joint.load_state_dict(model.state_dict())
+        x = torch.randn((5, 256), dtype=torch.complex64)
+        delayed = delay_wave(x, 24)
+        torch.testing.assert_close(model(delayed), joint(delayed))
+        params = tuple(model.timing.parameters())
+        gradients = torch.autograd.grad(power(model(delayed)).mean(), params, allow_unused=True)
+        self.assertTrue(all(value is None for value in gradients))
+        cfg = copy.deepcopy(self.recipe)
+        cfg["optimizer"].update(steps=2, effective_batch=5)
+        _, proof = fit("coupled", cfg, x, torch.stack((x + .1j, delayed + .1j)), 5, 5, 37,
+                       waveform_reference=torch.stack((x, delayed)))
+        self.assertGreater(proof["initial_gradient_norms"]["timing"], 0.)
+        for step in proof["loss_log"]:
+            self.assertAlmostEqual(step["timing_lr"], 12 * step["lr"])
+
     def test_modulated_action_adjoint_and_proximal_descent(self):
         torch.manual_seed(47)
         x, y, w = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(3))

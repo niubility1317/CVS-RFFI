@@ -21,14 +21,14 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r13"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r14"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r12"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
 REFERENCE_COMMIT = "df4bed5a1ccf102aa94fff0d691a361ab0bbb44c"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (7,), "wisig": (5,)}
+GPUS = {"lora": (6,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
@@ -216,7 +216,9 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k not in ("timing_delay", "context_dilation")},
+    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items()
+                              if k not in ("timing_delay", "context_dilation", "timing_only_supervision")},
+                  optimizer={k: v for k, v in cfg["optimizer"].items() if k != "timing_lr_scale"},
                   loss={k: v for k, v in cfg["loss"].items() if k != "timing"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
