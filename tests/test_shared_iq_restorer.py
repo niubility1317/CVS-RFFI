@@ -106,6 +106,24 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertLess(float(protected.edit_limit.max()), .032)
         self.assertTrue(bool(((power(protected.restored-raw)/power(raw)).sqrt() <= protected.edit_limit+1e-6).all()))
 
+    def test_clean_damage_weight_only_changes_the_supervision(self):
+        torch.manual_seed(101)
+        guarded = SharedIQRestorer(self.recipe["model"])
+        config = copy.deepcopy(self.recipe["model"])
+        config["repair"].pop("clean_weight")
+        baseline = SharedIQRestorer(config)
+        baseline.load_state_dict(guarded.state_dict())
+        clean = torch.randn((2, 256), dtype=torch.complex64)
+        observed = clean + .4 * torch.randn_like(clean)
+        torch.testing.assert_close(guarded(observed), baseline(observed))
+        weights = self.recipe["loss"]
+        _, strong = objective(guarded, clean, observed, weights)
+        _, weak = objective(baseline, clean, observed, weights)
+        extra = (self.recipe["model"]["repair"]["clean_weight"] - 2.) * guarded.restore(clean).damage.square().mean()
+        torch.testing.assert_close(strong["damage"] - weak["damage"], extra)
+        for name in strong.keys() - {"damage"}:
+            torch.testing.assert_close(strong[name], weak[name])
+
     def test_timing_only_supervision_preserves_forward_and_updates_timing(self):
         torch.manual_seed(89)
         model = SharedIQRestorer(self.recipe["model"])

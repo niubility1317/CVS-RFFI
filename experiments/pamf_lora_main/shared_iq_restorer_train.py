@@ -99,7 +99,8 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
         terms["timing"] = F.binary_cross_entropy_with_logits(result.timing.logit, target)
     if result.damage is not None:
         perturbed_damage, clean_damage = result.damage.split(n)
-        terms["damage"] = F.mse_loss(perturbed_damage, damage_target) + 2. * clean_damage.square().mean()
+        clean_weight = model.settings["repair"].get("clean_weight", 2.)
+        terms["damage"] = F.mse_loss(perturbed_damage, damage_target) + clean_weight * clean_damage.square().mean()
     loss = sum(weight * terms[name] for name, weight in weights.items())
     if guidance is not None:
         reader, target, clean_active, disturbed_active, policy = guidance

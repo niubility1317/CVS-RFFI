@@ -21,14 +21,14 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r15"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r16"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r14"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
 REFERENCE_COMMIT = "c497f788c2abe80f1e6f21261fb187b3c26368dd"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (7,), "wisig": (2,)}
+GPUS = {"lora": (6,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
