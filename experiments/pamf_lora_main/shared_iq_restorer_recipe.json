@@ -11,7 +11,15 @@
     "temporal_limit": 0.12,
     "log_gain_limit": 0.22,
     "solve_strength": 0.55,
-    "output_edit_rms": 0.30
+    "output_edit_rms": 0.30,
+    "repair": {
+      "phase_bands": 24,
+      "phase_limit": 1.40,
+      "max_edit_rms": 0.90,
+      "clean_edit_rms": 0.03,
+      "timing_min_damage": 0.18,
+      "temporal_range": 0.28
+    }
   },
   "optimizer": {
     "name": "AdamW",
@@ -33,7 +41,8 @@
     "stage_identity": 2.0,
     "observation": 0.12,
     "clean_observation": 0.5,
-    "timing": 0.5
+    "timing": 0.5,
+    "damage": 1.0
   },
   "sampling": {
     "fit_per_receiver": 256,

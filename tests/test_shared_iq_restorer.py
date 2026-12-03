@@ -10,12 +10,12 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    ModulatedAction, PacketTiming, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
+    ModulatedAction, PacketTiming, PhaseProposal, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
     delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
-from experiments.pamf_lora_main.shared_iq_restorer_train import capture_timing_target, fit, objective, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import capture_timing_target, fit, objective, partition, waveform_damage
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -71,17 +71,40 @@ class SharedIQRestorationTest(unittest.TestCase):
         torch.manual_seed(87)
         model = SharedIQRestorer(self.recipe["model"]).eval()
         torch.nn.init.constant_(model.timing.net[-1].bias, 2)
+        torch.nn.init.constant_(model.damage.net[-1].bias, 2)
         for width in (256, 8192):
             raw = torch.randn((2, width), dtype=torch.complex64)
             restored = model.restore(raw)
             self.assertTrue(bool((restored.timing.gate == 1).all()))
             anchor = delay_wave(raw, -24)
             relative = (power(restored.restored-anchor)/power(anchor)).sqrt()
-            self.assertLessEqual(float(relative.detach().max()), model.settings["output_edit_rms"]+1e-6)
+            self.assertTrue(bool((relative.detach() <= restored.edit_limit+1e-6).all()))
             self.assertGreater(float(power(restored.restored-raw).sqrt().detach().min()), .3)
             disabled = model.restore(raw, omit="timing")
             self.assertIsNone(disabled.timing)
             torch.testing.assert_close(model(channels(raw)), channels(restored.restored))
+
+    def test_phase_proposal_preserves_magnitude_and_damage_controls_clean(self):
+        torch.manual_seed(97)
+        raw = torch.randn((3, 256), dtype=torch.complex64)
+        zeros = torch.zeros_like(raw)
+        proposal = PhaseProposal(12, 24, 1.4)
+        torch.nn.init.constant_(proposal.net[-1].bias, .8)
+        rotated = proposal(raw, zeros, torch.ones((3, 1)))
+        torch.testing.assert_close(torch.fft.fft(rotated, norm="ortho").abs(),
+                                   torch.fft.fft(raw, norm="ortho").abs(), atol=1e-6, rtol=1e-5)
+        self.assertGreater(float(power(rotated-raw).mean().detach()), .1)
+        self.assertLess(float(waveform_damage(1.3j*raw, raw).max()), .001)
+        self.assertEqual(float(waveform_damage(zeros, zeros).max()), 0.)
+        self.assertGreater(float(waveform_damage(raw + torch.randn_like(raw), raw).mean()), .3)
+        model = SharedIQRestorer(self.recipe["model"]).eval()
+        torch.nn.init.constant_(model.timing.net[-1].bias, 4)
+        torch.nn.init.constant_(model.damage.net[-1].bias, -7)
+        protected = model.restore(raw)
+        self.assertTrue(bool((protected.timing.gate == 0).all()))
+        self.assertTrue(bool((model.restore(raw, omit="budget").timing.gate == 1).all()))
+        self.assertLess(float(protected.edit_limit.max()), .032)
+        self.assertTrue(bool(((power(protected.restored-raw)/power(raw)).sqrt() <= protected.edit_limit+1e-6).all()))
 
     def test_timing_only_supervision_preserves_forward_and_updates_timing(self):
         torch.manual_seed(89)
@@ -166,8 +189,9 @@ class SharedIQRestorationTest(unittest.TestCase):
             model = SharedIQRestorer(settings)
             for p in model.parameters():
                 torch.nn.init.constant_(p, 1.)
-            relative = power(model.restore(raw, omit="timing").restored - raw) / power(raw)
-            self.assertLessEqual(float(relative.detach().max().sqrt()), settings["output_edit_rms"] + 1e-6)
+            result = model.restore(raw, omit="timing")
+            relative = (power(result.restored - raw) / power(raw)).sqrt()
+            self.assertTrue(bool((relative.detach() <= result.edit_limit+1e-6).all()))
 
     def test_every_physical_packet_has_one_capture_per_origin(self):
         rx = np.repeat(np.arange(5), 16)

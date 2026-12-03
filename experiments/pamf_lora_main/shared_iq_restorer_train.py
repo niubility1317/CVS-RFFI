@@ -54,11 +54,21 @@ def capture_timing_target(clean, same_origin, lag):
     return delayed_distance < aligned_distance
 
 
+def waveform_damage(received, same_origin):
+    observed_power, clean_power = power(received), power(same_origin)
+    inner = (received * same_origin.conj()).mean(dim=-1, keepdim=True).abs()
+    coherence = inner / (observed_power * clean_power).clamp_min(1e-24).sqrt()
+    distance = (2. * (1. - coherence).clamp_min(0.)).sqrt().clamp(max=1.)
+    return torch.where((observed_power < 1e-12) & (clean_power < 1e-12), 0., distance)
+
+
 def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None):
     reference = clean if waveform_reference is None else waveform_reference
     result = model.restore(torch.cat((disturbed, clean)))
     n = len(clean)
     restored, preserved = result.restored.split(n)
+    if result.damage is not None:
+        damage_target = waveform_damage(disturbed, reference)
     if result.timing is not None:
         timing_target = capture_timing_target(clean, reference, result.timing.lag)
         reference = clean
@@ -87,6 +97,9 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
     if result.timing is not None:
         target = torch.cat((timing_target, torch.zeros_like(timing_target))).to(result.timing.logit.dtype)
         terms["timing"] = F.binary_cross_entropy_with_logits(result.timing.logit, target)
+    if result.damage is not None:
+        perturbed_damage, clean_damage = result.damage.split(n)
+        terms["damage"] = F.mse_loss(perturbed_damage, damage_target) + 2. * clean_damage.square().mean()
     loss = sum(weight * terms[name] for name, weight in weights.items())
     if guidance is not None:
         reader, target, clean_active, disturbed_active, policy = guidance
@@ -106,8 +119,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Expected exactly two native disturbed views per physical row")
     if waveform_reference is not None and waveform_reference.shape != disturbed.shape:
         raise ValueError("Every disturbed view needs a same-origin waveform reference")
-    if "timing_delay" in recipe["model"] and waveform_reference is None:
-        raise ValueError("Timing supervision needs the same-origin clean IQ references")
+    if ("timing_delay" in recipe["model"] or "repair" in recipe["model"]) and waveform_reference is None:
+        raise ValueError("Timing and damage supervision need same-origin clean IQ references")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
     parameters = model.parameters()

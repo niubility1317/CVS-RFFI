@@ -90,6 +90,53 @@ class RealGain(nn.Module):
         return torch.fft.ifft(log_gain.expm1() * spectrum, norm="ortho")
 
 
+class PhaseProposal(nn.Module):
+    """Propose a bounded rotation of the current spectrum on shared bands."""
+
+    def __init__(self, width, bands, limit):
+        super().__init__()
+        self.bands = bands
+        self.limit = limit
+        self.net = nn.Sequential(
+            nn.Conv1d(6, width, 5, padding=2, padding_mode="circular"), nn.SiLU(),
+            nn.Conv1d(width, width, 3, padding=1, padding_mode="circular"), nn.SiLU(),
+            small_head(nn.Conv1d(width, 1, 3, padding=1, padding_mode="circular")),
+        )
+
+    def forward(self, current, innovation, damage):
+        x = torch.fft.fft(current, norm="ortho")
+        e = torch.fft.fft(innovation, norm="ortho")
+        amp, residual_amp = x.abs(), e.abs()
+        orientation = x / (1 + amp)
+        relation = (e * x.conj()) / (1 + amp * residual_amp)
+        features = torch.stack((amp.log1p(), residual_amp.log1p(), orientation.real, orientation.imag,
+                                relation.real, relation.imag), dim=1)
+        band = F.adaptive_avg_pool1d(torch.fft.fftshift(features, dim=-1), self.bands)
+        interpolated = F.interpolate(self.net(band), size=current.shape[-1], mode="linear", align_corners=False)
+        angle = self.limit * damage * torch.fft.ifftshift(interpolated[:, 0], dim=-1).tanh()
+        return torch.fft.ifft(torch.polar(torch.ones_like(angle), angle) * x, norm="ortho")
+
+
+class DamageEstimator(nn.Module):
+    """Estimate phase-invariant waveform damage from current IQ alone."""
+
+    def __init__(self, width):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(27, width), nn.SiLU(), small_head(nn.Linear(width, 1)))
+        nn.init.constant_(self.net[-1].bias, -2.)
+
+    def forward(self, received):
+        lag = [(received * received.roll(k, -1).conj()).mean(-1) for k in (1, 2, 4, 8)]
+        image = received.square().mean(-1)
+        envelope = received.abs()
+        time_energy = F.adaptive_avg_pool1d(envelope.square().unsqueeze(1), 8)[:, 0].log1p()
+        spectrum = torch.fft.fftshift(torch.fft.fft(received, norm="ortho"), dim=-1)
+        spectral_energy = F.adaptive_avg_pool1d(spectrum.abs().square().unsqueeze(1), 8)[:, 0].log1p()
+        correlation = torch.stack((*(v for z in (*lag, image) for v in (z.real, z.imag)),
+                                   envelope.mean(-1)), dim=1)
+        return self.net(torch.cat((correlation, time_energy, spectral_energy), dim=1)).sigmoid()
+
+
 class ReceiveAction(NamedTuple):
     direct: torch.Tensor
     early: torch.Tensor
@@ -300,6 +347,8 @@ class Restoration(NamedTuple):
     received: torch.Tensor
     action: ReceiveAction | ModulatedAction | TimedReceiveAction | None
     timing: PacketTiming | None
+    damage: torch.Tensor | None
+    edit_limit: float | torch.Tensor | None
 
 
 class SharedIQRestorer(nn.Module):
@@ -312,6 +361,7 @@ class SharedIQRestorer(nn.Module):
         self.arm = arm
         self.settings = dict(recipe)
         width = recipe["width"]
+        repair = recipe.get("repair")
         self.coarse = TemporalResidual(2, width)
         self.temporal = nn.ModuleList(TemporalResidual(6, width, recipe.get("context_dilation"))
                                       for _ in range(recipe["stages"]))
@@ -323,6 +373,9 @@ class SharedIQRestorer(nn.Module):
                            else ActionEstimator(width))
         self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
                                       for _ in self.temporal) if arm == "coupled" else None
+        self.phase = (nn.ModuleList(PhaseProposal(recipe["spectral_width"], repair["phase_bands"], repair["phase_limit"])
+                                    for _ in self.temporal) if repair is not None and arm == "coupled" else None)
+        self.damage = DamageEstimator(width) if repair is not None else None
 
     def restore(self, iq, *, omit=None, transport=False):
         """Run on complex IQ and retain stage readouts for frozen attribution."""
@@ -330,6 +383,16 @@ class SharedIQRestorer(nn.Module):
         scale = power(iq).clamp_min(1e-12).sqrt()
         received = iq / scale
         timing = self.timing(received) if self.timing is not None and omit != "timing" else None
+        damage = self.damage(received) if self.damage is not None else None
+        edit_limit = cfg.get("output_edit_rms")
+        temporal_limit = cfg["temporal_limit"]
+        if damage is not None:
+            repair = cfg["repair"]
+            strength = torch.ones_like(damage) if omit == "budget" else damage.detach()
+            if timing is not None:
+                timing = timing._replace(gate=timing.gate * (strength >= repair["timing_min_damage"]))
+            edit_limit = repair["clean_edit_rms"] + (repair["max_edit_rms"] - repair["clean_edit_rms"]) * strength
+            temporal_limit = temporal_limit + repair["temporal_range"] * strength
         anchor = received if timing is None else timing.advance(received)
         current = anchor if omit == "coarse" else anchor + cfg["coarse_limit"] * self.coarse(anchor)
         coarse = current
@@ -349,7 +412,6 @@ class SharedIQRestorer(nn.Module):
         precision = None
         if use_solve and omit != "precision" and "observation_precision" in cfg:
             precision = observation_precision(received, **cfg["observation_precision"])
-        edit_limit = cfg.get("output_edit_rms")
         repeat = periodic_innovation(anchor) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
         stages = []
         for index, prior in enumerate(self.temporal):
@@ -362,10 +424,14 @@ class SharedIQRestorer(nn.Module):
             temporal = current
             if omit != "temporal":
                 time_innovation = innovation if repeat is None else innovation + repeat
-                temporal = temporal + cfg["temporal_limit"] * prior(anchor, current, time_innovation)
+                temporal = temporal + temporal_limit * prior(anchor, current, time_innovation)
+            basis = current
+            if self.phase is not None and omit != "phase":
+                basis = self.phase[index](current, innovation, strength)
+                temporal = temporal + (basis - current)
             spectral = None
             if self.spectral is not None and omit != "gain":
-                spectral = self.spectral[index](current, innovation)
+                spectral = self.spectral[index](basis, innovation)
             proposed = temporal if spectral is None else temporal + spectral
             solved = proximal(proposed, received, action, weight, cfg["cg_steps"], precision) if use_solve else proposed
             current = solved
@@ -380,7 +446,8 @@ class SharedIQRestorer(nn.Module):
                 retained = (current - baseline) * scale
             stages.append(StageReadout(proposed * scale, current * scale,
                                        None if spectral is None else spectral * scale, solved_retained, retained))
-        return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action, timing)
+        return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action, timing,
+                           damage, edit_limit)
 
     def forward(self, iq):
         native_complex = iq.is_complex()
