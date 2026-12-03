@@ -91,30 +91,41 @@ class RealGain(nn.Module):
 
 
 class PhaseProposal(nn.Module):
-    """Propose a bounded rotation of the current spectrum on shared bands."""
+    """Propose a bounded rotation in the configured common coordinate system."""
 
-    def __init__(self, width, bands, limit):
+    def __init__(self, width, bands, limit, domain="frequency"):
         super().__init__()
+        if domain not in ("time", "frequency"):
+            raise ValueError("Expected time- or frequency-domain phase proposals")
+        self.domain = domain
         self.bands = bands
         self.limit = limit
+        padding_mode = "zeros" if domain == "time" else "circular"
+        dilation = 8 if domain == "time" else 1
         self.net = nn.Sequential(
-            nn.Conv1d(6, width, 5, padding=2, padding_mode="circular"), nn.SiLU(),
-            nn.Conv1d(width, width, 3, padding=1, padding_mode="circular"), nn.SiLU(),
-            small_head(nn.Conv1d(width, 1, 3, padding=1, padding_mode="circular")),
+            nn.Conv1d(6, width, 5, padding=2, padding_mode=padding_mode), nn.SiLU(),
+            nn.Conv1d(width, width, 3, padding=dilation, dilation=dilation, padding_mode=padding_mode), nn.SiLU(),
+            small_head(nn.Conv1d(width, 1, 3, padding=1, padding_mode=padding_mode)),
         )
 
     def forward(self, current, innovation, damage):
-        x = torch.fft.fft(current, norm="ortho")
-        e = torch.fft.fft(innovation, norm="ortho")
+        x, e = current, innovation
+        if self.domain == "frequency":
+            x, e = (torch.fft.fft(z, norm="ortho") for z in (current, innovation))
         amp, residual_amp = x.abs(), e.abs()
         orientation = x / (1 + amp)
         relation = (e * x.conj()) / (1 + amp * residual_amp)
         features = torch.stack((amp.log1p(), residual_amp.log1p(), orientation.real, orientation.imag,
                                 relation.real, relation.imag), dim=1)
-        band = F.adaptive_avg_pool1d(torch.fft.fftshift(features, dim=-1), self.bands)
-        interpolated = F.interpolate(self.net(band), size=current.shape[-1], mode="linear", align_corners=False)
-        angle = self.limit * damage * torch.fft.ifftshift(interpolated[:, 0], dim=-1).tanh()
-        return torch.fft.ifft(torch.polar(torch.ones_like(angle), angle) * x, norm="ortho")
+        if self.domain == "frequency":
+            band = F.adaptive_avg_pool1d(torch.fft.fftshift(features, dim=-1), self.bands)
+            interpolated = F.interpolate(self.net(band), size=current.shape[-1], mode="linear", align_corners=False)
+            logits = torch.fft.ifftshift(interpolated[:, 0], dim=-1)
+        else:
+            logits = self.net(features)[:, 0]
+        angle = self.limit * damage * logits.tanh()
+        rotated = torch.polar(torch.ones_like(angle), angle) * x
+        return torch.fft.ifft(rotated, norm="ortho") if self.domain == "frequency" else rotated
 
 
 class DamageEstimator(nn.Module):
@@ -373,7 +384,9 @@ class SharedIQRestorer(nn.Module):
                            else ActionEstimator(width))
         self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
                                       for _ in self.temporal) if arm == "coupled" else None
-        self.phase = (nn.ModuleList(PhaseProposal(recipe["spectral_width"], repair["phase_bands"], repair["phase_limit"])
+        self.phase_domain = repair.get("phase_domain", "frequency") if repair is not None else None
+        self.phase = (nn.ModuleList(PhaseProposal(recipe["spectral_width"], repair["phase_bands"], repair["phase_limit"],
+                                                 domain=self.phase_domain)
                                     for _ in self.temporal) if repair is not None and arm == "coupled" else None)
         self.damage = DamageEstimator(width) if repair is not None else None
 
@@ -431,7 +444,8 @@ class SharedIQRestorer(nn.Module):
                 temporal = temporal + (basis - current)
             spectral = None
             if self.spectral is not None and omit != "gain":
-                spectral = self.spectral[index](basis, innovation)
+                gain_basis = current if self.phase_domain == "time" else basis
+                spectral = self.spectral[index](gain_basis, innovation)
             proposed = temporal if spectral is None else temporal + spectral
             solved = proximal(proposed, received, action, weight, cfg["cg_steps"], precision) if use_solve else proposed
             current = solved

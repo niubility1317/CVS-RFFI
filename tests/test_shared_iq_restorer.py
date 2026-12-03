@@ -94,6 +94,11 @@ class SharedIQRestorationTest(unittest.TestCase):
         torch.testing.assert_close(torch.fft.fft(rotated, norm="ortho").abs(),
                                    torch.fft.fft(raw, norm="ortho").abs(), atol=1e-6, rtol=1e-5)
         self.assertGreater(float(power(rotated-raw).mean().detach()), .1)
+        temporal_phase = PhaseProposal(12, 24, 1.4, domain="time")
+        temporal_phase.load_state_dict(proposal.state_dict(), strict=True)
+        rotated_time = temporal_phase(raw, zeros, torch.ones((3, 1)))
+        torch.testing.assert_close(rotated_time.abs(), raw.abs())
+        self.assertGreater(float(power(rotated_time-raw).mean().detach()), .1)
         self.assertLess(float(waveform_damage(1.3j*raw, raw).max()), .001)
         self.assertEqual(float(waveform_damage(zeros, zeros).max()), 0.)
         self.assertGreater(float(waveform_damage(raw + torch.randn_like(raw), raw).mean()), .3)
