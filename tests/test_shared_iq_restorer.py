@@ -315,6 +315,7 @@ class SharedIQRestorationTest(unittest.TestCase):
         cfg = copy.deepcopy(self.recipe)
         cfg["optimizer"].update(steps=1, effective_batch=5)
         cfg["teacher"].pop("paired_decision_agreement")
+        cfg["teacher"].pop("canonical_pair_admission")
         cfg["teacher"].pop("paired_margin_cap")
         parameter = torch.tensor(8.)
 
@@ -409,3 +410,24 @@ class SharedIQRestorationTest(unittest.TestCase):
         power(output).mean().backward()
         self.assertTrue(all(p.grad is not None and p.grad.isfinite().all() and p.grad.abs().sum() > 0
                             for p in prior.parameters()))
+
+    def test_teacher_admission_compares_delayed_reference_in_canonical_frame(self):
+        cfg = copy.deepcopy(self.recipe)
+        cfg["optimizer"].update(steps=1, effective_batch=5)
+        lag = cfg["model"]["timing_delay"]
+        clean = torch.ones((5, 64), dtype=torch.complex64)
+        clean[:, lag] = -1.
+        delayed = delay_wave(clean, lag)
+        paired = torch.stack((clean, delayed))
+        disturbed = paired + .3j
+
+        def classifier(x):
+            lead = 8. * x[:, 0].real
+            return torch.stack((lead, -lead), dim=1)
+
+        _, before = fit("coupled", dict(cfg, teacher=dict(cfg["teacher"], canonical_pair_admission=False)),
+                        clean, disturbed, 5, 5, 51, reader=classifier, waveform_reference=paired)
+        _, after = fit("coupled", cfg, clean, disturbed, 5, 5, 51, reader=classifier, waveform_reference=paired)
+        self.assertEqual(before["teacher_qualified_views"], [5, 0])
+        self.assertEqual(after["teacher_qualified_views"], [5, 5])
+        self.assertEqual(before["teacher_forward_packets"], after["teacher_forward_packets"])

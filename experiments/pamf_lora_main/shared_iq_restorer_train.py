@@ -73,6 +73,11 @@ def capture_timing_target(clean, same_origin, lag):
     return delayed_distance < aligned_distance
 
 
+def canonical_pair_reference(clean, reference, lag):
+    shifted = capture_timing_target(clean, reference, lag)
+    return torch.where(shifted, delay_wave(reference, -lag), reference)
+
+
 def waveform_damage(received, same_origin):
     observed_power, clean_power = power(received), power(same_origin)
     inner = (received * same_origin.conj()).mean(dim=-1, keepdim=True).abs()
@@ -247,6 +252,11 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
     target_seconds = 0.
     if reader is not None:
         policy = recipe["teacher"]
+        pair_lag = None
+        if policy.get("canonical_pair_admission", False):
+            if model.timing is None or not policy.get("paired_decision_agreement", False):
+                raise ValueError("Canonical pair admission requires timing and paired decision agreement")
+            pair_lag = min(model.timing.delay, clean.shape[-1] // 2)
         with torch.no_grad():
             scores = torch.cat([reader(x) for x in clean.split(policy["clean_batch"])])
             if not bool(scores.isfinite().all()):
@@ -262,8 +272,13 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
                 if waveform_reference is None:
                     raise ValueError("Paired decision admission requires the same-origin reference for each view")
                 same_origin_scores = []
+                chunk = policy["clean_batch"]
                 for reference in waveform_reference:
-                    same_origin_scores.append(torch.cat([reader(x) for x in reference.split(policy["clean_batch"])]))
+                    paired_chunks = zip(clean.split(chunk), reference.split(chunk), strict=True)
+                    same_origin_scores.append(torch.cat([
+                        reader(x if pair_lag is None else canonical_pair_reference(y, x, pair_lag))
+                        for y, x in paired_chunks
+                    ]))
                 paired_scores = torch.stack(same_origin_scores)
                 if paired_scores.shape != (len(disturbed), *scores.shape) or not bool(paired_scores.isfinite().all()):
                     raise FloatingPointError("Invalid frozen teacher logits for same-origin paired references")
