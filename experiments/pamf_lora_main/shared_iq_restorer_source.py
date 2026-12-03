@@ -1,4 +1,4 @@
-"""Compare a common mix of capture origins against aligned-only source training."""
+"""Compare same-origin teacher admission against the unfiltered paired teacher."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +14,6 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
-from experiments.pamf_lora_main.shared_iq_practical import practical_pairs
 from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
 from experiments.pamf_lora_main.shared_iq_restorer import (
     SharedIQRestorer, channels, load_restorer, power,
@@ -22,15 +21,14 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
-SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
-REFERENCE_COMMIT = "d91527ae9d3924de1d10f51eeff0b78f77672428"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r12"
+SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
+REFERENCE_COMMIT = "da7e48c02782f9dd6d2144b7d218f28646a6ea38"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
 GPUS = {"lora": (7,), "wisig": (5,)}
 WIDTH = {"lora": 8192, "wisig": 256}
-NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
@@ -103,39 +101,16 @@ def prepare(runtime, side):
     cached = project / "runs" / SOURCE_PANEL / side
     cert = read(cached / "prepare.json")
     if (cert["status"] != "SOURCE_PAIRS_READY" or cert["source_role"] != "U_s"
+            or cert["waveform_reference"] != "same_capture_origin"
             or any(cert[key] for key in ("source_tx_reads", "source_v_reads", "target_reads"))):
-        raise ValueError("Expected the existing Practical source-U-only pair asset")
+        raise ValueError("Expected the same-origin Practical source-U-only pair asset")
     with np.load(cached / "source-selection.npz", allow_pickle=False) as manifest:
         if (not np.array_equal(manifest["source_u_rows"], selected)
                 or not np.array_equal(manifest["disturbance_tiers"], assignment)):
-            raise ValueError("Source selection differs from the matched r08 Practical comparison")
-    physical_ids = selected.ravel()
-    raw = route.joint.source_io.packet_arrays(source, physical_ids, side)
-    if raw.dtype != np.complex64 or raw.shape != (len(physical_ids), WIDTH[side]):
-        raise ValueError("Source adapter changed native complex IQ")
-    native = source_iq_tensor(raw)
-    clean = native / power(native).clamp_min(1e-12).sqrt()
-    sessions = np.repeat(np.unique(receivers), selected.shape[1])
-    sample_hz, carrier_hz = NATIVE_RF_HZ[side]
-    print("SIMULATING_SHARED_CAPTURE_ORIGINS", side, len(physical_ids), flush=True)
-    start = time.monotonic()
-    observed, reference, causal = practical_pairs(raw, physical_ids, sessions, assignment, sample_hz, carrier_hz,
-                                                 cfg["disturbance"], rt["release_root"])
-    disturbed, paired = source_iq_tensor(observed), source_iq_tensor(reference)
-    if not bool(clean.isfinite().all() & disturbed.isfinite().all() & paired.isfinite().all()):
-        raise FloatingPointError("Nonfinite source-IQ pairs")
+            raise ValueError("Source selection differs from the matched same-origin comparison")
     folder = root / side
-    with (folder / "source-pairs.pt").open("xb") as stream:
-        torch.save(dict(clean=clean, disturbed=disturbed, paired=paired, groups=len(selected)), stream)
-    with (folder / "source-selection.npz").open("xb") as stream:
-        np.savez(stream, source_u_rows=selected, disturbance_tiers=assignment, causal_capture=causal)
-    write(folder / "prepare.json", dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_tx_reads=0,
-          source_v_reads=0, target_reads=0, matched_selection=SOURCE_PANEL, waveform_reference="same_capture_origin",
-          simulation_seconds=time.monotonic()-start, receiver_counts=cert["receiver_counts"],
-          disturbance_tier_counts=cert["disturbance_tier_counts"],
-          causal_by_scenario=np.bincount(assignment[causal], minlength=6).tolist(),
-          aligned_by_scenario=np.bincount(assignment[~causal], minlength=6).tolist()))
-    print("SOURCE_PAIRS_READY", side, flush=True)
+    write(folder / "prepare.json", dict(**cert, reused_source_pairs=SOURCE_PANEL))
+    print("SOURCE_PAIRS_REUSED", side, SOURCE_PANEL, flush=True)
 
 
 def fit_arm(runtime, side, arm):
@@ -143,10 +118,10 @@ def fit_arm(runtime, side, arm):
     prior.base.numerical_policy()
     folder = root / side / arm
     prepared = read(root / side / "prepare.json")
-    if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["matched_selection"] != SOURCE_PANEL
+    if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["reused_source_pairs"] != SOURCE_PANEL
             or prepared["waveform_reference"] != "same_capture_origin"):
         raise ValueError("Fit requires the registered same-origin source-only waveform pairs")
-    pairs = root / side / "source-pairs.pt"
+    pairs = project / "runs" / SOURCE_PANEL / side / "source-pairs.pt"
     data = torch.load(str(pairs), weights_only=True, mmap=True)
     shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
     if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape) or data["paired"].shape != (2, *shape)
@@ -236,12 +211,12 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, disturbance={k: v for k, v in cfg["disturbance"].items() if k != "capture_origin_seed"})
+    recipe = dict(cfg, teacher={k: v for k, v in cfg["teacher"].items() if k != "paired_decision_agreement"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the capture-origin intervention")
+        raise ValueError("The frozen comparison differs outside the paired teacher admission intervention")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

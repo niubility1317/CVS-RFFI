@@ -190,6 +190,7 @@ class SharedIQRestorationTest(unittest.TestCase):
         disturbed = torch.stack((clean + .4j, clean + .35))
         cfg = copy.deepcopy(self.recipe)
         cfg["optimizer"].update(steps=1, effective_batch=5)
+        cfg["teacher"].pop("paired_decision_agreement")
         parameter = torch.tensor(8.)
 
         def classifier(x):
@@ -203,3 +204,22 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertEqual(evidence["teacher_forward_packets"], 15)
         self.assertEqual(evidence["teacher_qualified_disturbed_draws"], 5)
         self.assertTrue(any(not torch.equal(a, b) for a, b in zip(waveform.parameters(), guided.parameters(), strict=True)))
+
+    def test_teacher_admission_does_not_reassign_wrong_origin_or_clean(self):
+        clean = torch.ones((5, 32), dtype=torch.complex64)
+        disturbed = torch.stack((clean + .4j, clean + .35))
+        shifted = clean * (1 - 2 * (torch.arange(32) % 2))
+        cfg = copy.deepcopy(self.recipe)
+        cfg["optimizer"].update(steps=1, effective_batch=5)
+
+        def classifier(x):
+            polarity = 8 * (2 * x.mean(-1).abs() - 1)
+            return torch.stack((polarity, -polarity), dim=1)
+
+        _, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37, reader=classifier,
+                          waveform_reference=torch.stack((clean, shifted)))
+        self.assertEqual(evidence["teacher_qualified_source_packets"], 5)
+        self.assertEqual(evidence["teacher_qualified_views"], [5, 0])
+        self.assertEqual(evidence["teacher_paired_reference_forward_packets"], 10)
+        self.assertEqual(evidence["teacher_forward_packets"], 25)
+        self.assertEqual(evidence["disturbed_view_draws"], 5)

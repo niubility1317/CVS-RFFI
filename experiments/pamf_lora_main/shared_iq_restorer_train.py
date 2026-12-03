@@ -73,10 +73,10 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
     )
     loss = sum(weight * terms[name] for name, weight in weights.items())
     if guidance is not None:
-        reader, target, active, policy = guidance
+        reader, target, clean_active, disturbed_active, policy = guidance
         noisy_logits, clean_logits = reader(result.restored).split(n)
-        terms["teacher_disturbed"] = teacher_consistency(noisy_logits, target, active, policy["temperature"])
-        terms["teacher_clean"] = teacher_consistency(clean_logits, target, active, policy["temperature"])
+        terms["teacher_disturbed"] = teacher_consistency(noisy_logits, target, disturbed_active, policy["temperature"])
+        terms["teacher_clean"] = teacher_consistency(clean_logits, target, clean_active, policy["temperature"])
         loss = loss + policy["disturbed_weight"] * terms["teacher_disturbed"] + policy["clean_weight"] * terms["teacher_clean"]
     return loss, terms
 
@@ -101,7 +101,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
     gradient_norms = {}
     log = []
     start = time.monotonic()
-    accepted, teacher_reads, target, active_rows = 0, 0, None, None
+    accepted, teacher_reads, paired_reads = 0, 0, 0
+    target, active_rows, active_views = None, None, None
     target_seconds = 0.
     if reader is not None:
         policy = recipe["teacher"]
@@ -115,6 +116,23 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
             teacher_reads = len(scores)
             if not accepted:
                 raise ValueError("No permitted source-U clean pair met the teacher confidence requirement")
+            active_views = active_rows.expand(disturbed.shape[:2])
+            if policy.get("paired_decision_agreement", False):
+                if waveform_reference is None:
+                    raise ValueError("Paired decision admission requires the same-origin reference for each view")
+                same_origin_scores = []
+                for reference in waveform_reference:
+                    same_origin_scores.append(torch.cat([reader(x) for x in reference.split(policy["clean_batch"])]))
+                paired_scores = torch.stack(same_origin_scores)
+                if paired_scores.shape != (len(disturbed), *scores.shape) or not bool(paired_scores.isfinite().all()):
+                    raise FloatingPointError("Invalid frozen teacher logits for same-origin paired references")
+                probabilities = paired_scores.softmax(-1)
+                active_views = (active_views & (probabilities.amax(-1) >= policy["minimum_confidence"])
+                                & (paired_scores.argmax(-1) == scores.argmax(-1)))
+                paired_reads = paired_scores.shape[0] * paired_scores.shape[1]
+                teacher_reads += paired_reads
+                if not bool(active_views.any()):
+                    raise ValueError("No paired source-U reference has an admissible teacher decision")
         target_seconds = time.monotonic() - start
     guided_exposure = 0
     for step in range(cfg["steps"]):
@@ -128,10 +146,11 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         optimizer.zero_grad(set_to_none=True)
         snapshot = step == 0 or (step + 1) % 40 == 0 or step + 1 == cfg["steps"]
         monitors = []
-        micros = zip(samples.split(microbatch), inputs.split(microbatch),
-                     references.split(microbatch), rows.split(microbatch), strict=True)
-        for x, y, clean_reference, positions in micros:
-            guidance = None if reader is None else (reader, target[positions], active_rows[positions], policy)
+        micros = zip(samples.split(microbatch), inputs.split(microbatch), references.split(microbatch),
+                     rows.split(microbatch), view_index.split(microbatch), strict=True)
+        for x, y, clean_reference, positions, views_in_batch in micros:
+            guidance = None if reader is None else (
+                reader, target[positions], active_rows[positions], active_views[views_in_batch, positions], policy)
             loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference, guidance=guidance)
             (loss * microbatch / batch).backward()
             if snapshot:
@@ -157,7 +176,7 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         optimizer.step()
         scheduler.step()
     if reader is not None:
-        guided_exposure = int(exposure[:, np.asarray(active_rows.tolist(), dtype=bool)].sum())
+        guided_exposure = int(exposure[np.asarray(active_views.tolist(), dtype=bool)].sum())
         teacher_reads += 2 * int(exposure.sum())
     if not all(bool(p.isfinite().all()) for p in model.parameters()):
         raise FloatingPointError(f"Nonfinite frozen {arm} parameters")
@@ -169,6 +188,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         "disturbed_view_draws": int(exposure.sum()), "clean_draws": int(exposure.sum()),
         "initial_gradient_norms": gradient_norms, "loss_log": log,
         "teacher_qualified_source_packets": accepted, "teacher_qualified_disturbed_draws": guided_exposure,
+        "teacher_qualified_views": active_views.sum(1).tolist() if active_views is not None else [],
+        "teacher_paired_reference_forward_packets": paired_reads,
         "teacher_forward_packets": teacher_reads, "teacher_clean_cache_seconds": target_seconds,
         "parameters": sum(p.numel() for p in model.parameters()),
     }
