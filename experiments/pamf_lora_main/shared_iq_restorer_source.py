@@ -22,7 +22,7 @@ from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r01"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
-GPUS = {"lora": (1, 2, 7), "wisig": (5, 6, 0)}
+GPUS = {"lora": (1, 6, 7), "wisig": (5, 2, 0)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 2304}
