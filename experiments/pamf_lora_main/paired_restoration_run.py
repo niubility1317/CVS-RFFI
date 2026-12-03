@@ -12,7 +12,7 @@ from experiments.cric_dura_comparison.io import read, write
 from experiments.pamf_lora_main.publish import release, release_commit
 
 
-RUN = '20261203-phase1-crossdata-standalone-fusion-s2026120301-r01'
+RUN = '20261203-phase1-crossdata-standalone-fusion-s2026120301-r02'
 MODULE = 'experiments.pamf_lora_main.paired_restoration_run'
 DATASETS = ('lora', 'wisig')
 METHODS = ('dura', 'physical', 'gain', 'fusion')
@@ -110,7 +110,7 @@ def dispatch(runtime, runtime_path):
             inv = inventory() if ready and not failed else {}
             own = {gpu for _, gpu in active.values() if gpu is not None}
             available = [gpu for gpu in PRIORITY if gpu in inv and gpu not in own
-                         and inv[gpu][0] >= 8192 and inv[gpu][1] == 0]
+                         and inv[gpu][0] >= 12288]
             for name in ready:
                 gpu_job = pending[name][1]
                 if gpu_job and not available:
