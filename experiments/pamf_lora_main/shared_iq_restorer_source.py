@@ -20,7 +20,7 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r03"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r04"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 GPUS = {"lora": (1, 6, 7), "wisig": (4, 3, 0)}
@@ -63,9 +63,7 @@ def source_iq_tensor(values, device="cpu"):
 
 # The frozen legacy Sinc reader consults parameter/buffer version counters.
 @torch.no_grad()
-def smoke(rt, project, side, model_cfg):
-    source, ids, _, _ = source_access(rt, project, side)
-    packet = route.joint.source_io.packet_arrays(source, ids[:2], side)
+def smoke(rt, side, model_cfg, packet):
     raw = source_iq_tensor(packet, "cuda")
     raw = raw / power(raw).clamp_min(1e-12).sqrt()
     model = SharedIQRestorer(model_cfg).cuda().eval()
@@ -86,8 +84,9 @@ def smoke(rt, project, side, model_cfg):
 
 def prepare(runtime, side):
     rt, project, root, cfg = spec(runtime)
-    smoke(rt, project, side, cfg["model"])
     source, ids, spawn, receivers = source_access(rt, project, side)
+    sample = route.joint.source_io.packet_arrays(source, ids[:2], side)
+    smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
     selected, assignment = partition(ids, receivers, sampling["fit_per_receiver"], sampling["selection_seed"])
     ids = selected.ravel()
@@ -104,7 +103,9 @@ def prepare(runtime, side):
     print("SIMULATING_SOURCE_U", side, len(ids), len(groups), flush=True)
     start = time.monotonic()
     observed = np.empty((len(assignment), *raw.shape), dtype=np.complex64)
-    for (view, rows, _), signal in zip(groups, window.simulate_batches(batches, side, spawn), strict=True):
+    # Spawn imports this runner from the active release before resolving the frozen simulator.
+    imports = [rt["release_root"], *spawn]
+    for (view, rows, _), signal in zip(groups, window.simulate_batches(batches, side, imports), strict=True):
         observed[view, rows] = signal
     folder = root / side
     disturbed = source_iq_tensor(observed)
@@ -125,7 +126,7 @@ def fit_arm(runtime, side, arm):
     rt, _, root, cfg = spec(runtime)
     prior.base.numerical_policy()
     folder = root / side / arm
-    data = torch.load(root / side / "source-pairs.pt", weights_only=True, mmap=True)
+    data = torch.load(str(root / side / "source-pairs.pt"), weights_only=True, mmap=True)
     seed = cfg["source_screen"]["model_seed"]
     torch.cuda.reset_peak_memory_stats()
     model, evidence = fit(arm, cfg, data["clean"].cuda(), data["disturbed"].cuda(),
@@ -380,7 +381,8 @@ def child(root, runtime, action, side=None, arm=None, gpu=None):
         raise RuntimeError(f"GPU {gpu} lacks the reserved memory for {side}/{action}")
     with (folder / f"{action}.log").open("x", encoding="utf-8") as log:
         proc = subprocess.Popen(args, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
-        print("WORKER", action, side, arm, "pid", proc.pid, "gpu", gpu, flush=True)
+        sys.stdout.write(f"WORKER {action} {side} {arm} pid {proc.pid} gpu {gpu}\n")
+        sys.stdout.flush()
         if proc.wait():
             raise subprocess.CalledProcessError(proc.returncode, args)
 

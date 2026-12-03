@@ -64,13 +64,11 @@ class SharedIQRestorationTest(unittest.TestCase):
         from experiments.pamf_lora_main import shared_iq_restorer_source as runner
         observed = np.ones((2, 8192), dtype=np.complex64)
         sample = source_iq_tensor(observed)
-        with (patch.object(runner, "source_access", return_value=(None, np.arange(2), None, None)),
-              patch.object(runner.route.joint.source_io, "packet_arrays", return_value=observed),
-              patch.object(runner, "source_iq_tensor", return_value=sample),
+        with (patch.object(runner, "source_iq_tensor", return_value=sample),
               patch.object(torch.nn.Module, "cuda", lambda self: self),
               patch.object(runner.route.joint, "source_teacher", reader),
               patch.dict(runner.prior.lag.parent.gain.validation.CLASSES_PER_SIDE, lora=10)):
-            smoke({}, None, "lora", self.recipe["model"])
+            smoke({}, "lora", self.recipe["model"], observed)
 
     def test_source_sampling_and_score(self):
         selected, views = partition(np.arange(40), np.repeat(np.arange(5), 8), 6, 7)
