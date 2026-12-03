@@ -19,7 +19,7 @@ from experiments.pamf_lora_main.shared_iq_restorer_source import (
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
 from experiments.pamf_lora_main.shared_iq_restorer_train import (
-    capture_timing_target, carrier_frame, fit, objective, paired_carrier_offset, paired_margin_target, partition,
+    capture_timing_target, carrier_frame, fit, objective, opposing_fraction, paired_carrier_offset, paired_margin_target, partition,
     teacher_margin_loss, waveform_damage,
 )
 
@@ -461,3 +461,12 @@ class SharedIQRestorationTest(unittest.TestCase):
             second = slice(4 * receiver + 2, 4 * receiver + 4)
             torch.testing.assert_close(expanded[:, first], base[:, base_rows])
             torch.testing.assert_close(expanded[:, second], extra[:, base_rows])
+
+    def test_proposal_gradient_projection_is_bounded_and_uses_accumulated_direction(self):
+        task = [torch.tensor([2., 0.]), torch.tensor([0., 1.])]
+        wave = [torch.tensor([-1., 2.]), torch.tensor([0., -.5])]
+        fraction = opposing_fraction(wave, task, 1.)
+        self.assertEqual(float(fraction), .5)
+        self.assertEqual(float(opposing_fraction(task, task, 1.)), 0.)
+        self.assertEqual(float(opposing_fraction(wave, [t * 0. for t in task], 1.)), 0.)
+        self.assertEqual(float(opposing_fraction([w * 10. for w in wave], task, 1.)), 1.)

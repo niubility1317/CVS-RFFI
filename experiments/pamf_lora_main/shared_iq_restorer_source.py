@@ -1,4 +1,4 @@
-"""Source screen for shared restoration with broader physical packet coverage."""
+"""Source screen for shared restoration with controlled proposal gradients."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -22,15 +22,16 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r26"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
+EXPANDED_PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
 BASE_PER_RECEIVER = 256
 REFERENCE_COMMIT = "6638889aaaf81fa9d92bc2e6d93124004ee252d6"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (6,), "wisig": (2,)}
+GPUS = {"lora": (1,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
@@ -53,7 +54,10 @@ def spec(runtime):
     project, root = Path(rt["project"]), Path(rt["run_root"])
     if rt["run_id"] != RUN or root != project / "runs" / RUN:
         raise ValueError("Unexpected immutable source run root")
-    return rt, project, root, read(RECIPE)
+    cfg = read(RECIPE)
+    if cfg.get("proposal_gradient_projection") and rt.get("source_pair_run") != EXPANDED_PAIR_RUN:
+        raise ValueError("The matched proposal-gradient screen requires the frozen R25 source-U pairs")
+    return rt, project, root, cfg
 
 
 def source_access(rt, project, side):
@@ -107,6 +111,21 @@ def prepare(runtime, side):
     sample = route.joint.source_io.packet_arrays(source, ids[:2], side)
     smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
+    reuse = rt.get("source_pair_run")
+    if reuse is not None:
+        if reuse != EXPANDED_PAIR_RUN:
+            raise ValueError("Expected the matching registered expanded source-U pair cache")
+        cached = project / "runs" / reuse / side
+        cert = read(cached / "prepare.json")
+        counts = cert["receiver_counts"]
+        if (cert["status"] != "SOURCE_PAIRS_READY" or cert["source_role"] != "U_s"
+                or cert["reused_source_pairs"] != PAIR_RUN or cert["waveform_reference"] != "same_capture_origin"
+                or counts != {str(rx): sampling["fit_per_receiver"] for rx in np.unique(receivers).tolist()}
+                or any(cert[key] for key in ("source_tx_reads", "source_v_reads", "target_reads"))):
+            raise ValueError("Expanded source pairs differ from the allowed same-origin source rows")
+        write(root / side / "prepare.json", dict(cert, expanded_source_cache=reuse))
+        print("EXPANDED_SOURCE_PAIRS_REUSED", side, reuse, flush=True)
+        return
     base_rows, base_assignment = partition(ids, receivers, BASE_PER_RECEIVER, sampling["selection_seed"])
     cached = project / "runs" / PAIR_RUN / side
     cert = read(cached / "prepare.json")
@@ -173,7 +192,10 @@ def fit_arm(runtime, side, arm):
     if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["reused_source_pairs"] != PAIR_RUN
             or prepared["waveform_reference"] != "same_capture_origin"):
         raise ValueError("Fit requires the registered same-origin source-only waveform pairs")
-    pairs = root / side / "source-pairs.pt"
+    cache = prepared.get("expanded_source_cache")
+    if cache != rt.get("source_pair_run") or cache not in (None, EXPANDED_PAIR_RUN):
+        raise ValueError("Source pair cache differs from the registered training inputs")
+    pairs = (root if cache is None else project / "runs" / cache) / side / "source-pairs.pt"
     data = torch.load(str(pairs), weights_only=True, mmap=True)
     shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
     if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape) or data["paired"].shape != (2, *shape)
@@ -281,6 +303,7 @@ def load_frozen_reference(project, side, cfg):
                            if k not in ("paired_margin_cap", "canonical_pair_admission")})
     recipe.pop("carrier_gauge", None)
     recipe.pop("damage_in_carrier_frame", None)
+    recipe.pop("proposal_gradient_projection", None)
     recipe["sampling"] = dict(recipe["sampling"], fit_per_receiver=BASE_PER_RECEIVER)
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
@@ -557,6 +580,7 @@ def publish(repo, output, context, ssh_config):
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources")}
     project = PurePosixPath(rt["project"])
     rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), gpus=GPUS,
+              source_pair_run=EXPANDED_PAIR_RUN,
               release_root=str(project / "releases" / f"{RUN}-release"), run_root=str(project / "runs" / RUN))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 

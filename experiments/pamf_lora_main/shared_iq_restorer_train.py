@@ -67,6 +67,12 @@ def teacher_margin_loss(logits, labels, desired, active):
     return ((desired - class_margin(logits, labels)).relu() * active).mean()
 
 
+def opposing_fraction(waveform, teacher, cap):
+    dot = sum((w * t).sum() for w, t in zip(waveform, teacher, strict=True))
+    norm = sum(t.square().sum() for t in teacher)
+    return (-dot / norm.clamp_min(1e-20)).clamp(0., cap)
+
+
 def capture_timing_target(clean, same_origin, lag):
     aligned_distance = power(clean - same_origin)
     delayed_distance = power(delay_wave(clean, lag) - same_origin)
@@ -216,6 +222,14 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Carrier-equivalent damage requires the paired carrier frame")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
+    projection_cap = recipe.get("proposal_gradient_projection", 0.) if reader is not None else 0.
+    proposal_groups = {}
+    if projection_cap:
+        if not 0. < projection_cap <= 1. or model.spectral is None:
+            raise ValueError("Proposal projection expects the coupled arm and a cap in (0, 1]")
+        proposal_groups = {name: tuple(getattr(model, name).parameters()) for name in ("temporal", "spectral")}
+    proposal_parameters = tuple(p for group in proposal_groups.values() for p in group)
+    projection_stats = torch.zeros((len(proposal_groups), 2), device=clean.device)
     if "phase_supervision" in recipe["loss"] and (model.phase is None or model.phase_domain != "time"):
         raise ValueError("Direct phase supervision expects the native time-domain phase proposal")
     parameters = model.parameters()
@@ -322,6 +336,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         optimizer.zero_grad(set_to_none=True)
         snapshot = step == 0 or (step + 1) % 40 == 0 or step + 1 == cfg["steps"]
         monitors = []
+        waveform_grad = [torch.zeros_like(p) for p in proposal_parameters]
+        teacher_grad = [torch.zeros_like(p) for p in proposal_parameters]
+        contribution = microbatch / batch
         micros = zip(samples.split(microbatch), inputs.split(microbatch), references.split(microbatch),
                      rows.split(microbatch), view_index.split(microbatch), strict=True)
         for x, y, clean_reference, positions, views_in_batch in micros:
@@ -332,9 +349,26 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
             loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference,
                                     guidance=guidance, desired_margin=desired_margin, carrier_offset=offset,
                                     damage_in_carrier_frame=damage_in_carrier_frame)
-            (loss * microbatch / batch).backward()
+            if proposal_parameters:
+                waveform = sum(recipe["loss"][name] * terms[name] for name in ("reconstruction", "spectrum", "stage_one"))
+                guided = policy["disturbed_weight"] * terms["teacher_disturbed"]
+                for value, aggregate in ((waveform, waveform_grad), (guided, teacher_grad)):
+                    gradients = torch.autograd.grad(value, proposal_parameters, retain_graph=True)
+                    for accumulated, gradient in zip(aggregate, gradients, strict=True):
+                        accumulated.add_(gradient, alpha=contribution)
+            (loss * contribution).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
+        cursor = 0
+        for j, parameters in enumerate(proposal_groups.values()):
+            subset = slice(cursor, cursor + len(parameters))
+            waveform, teacher = waveform_grad[subset], teacher_grad[subset]
+            coefficient = opposing_fraction(waveform, teacher, projection_cap)
+            for parameter, direction in zip(parameters, teacher, strict=True):
+                parameter.grad.add_(coefficient * direction)
+            projection_stats[j, 0] += coefficient > 0.
+            projection_stats[j, 1] += coefficient
+            cursor = subset.stop
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), cfg["gradient_clip"])
         if snapshot:
             if not bool(norm.isfinite()):
@@ -375,6 +409,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         "teacher_paired_reference_forward_packets": paired_reads,
         "teacher_raw_disturbed_forward_packets": disturbed_reads,
         "teacher_margin_preserve_views": preserve_views, "teacher_margin_correct_views": correct_views,
+        "proposal_projection": {k: dict(active_updates=int(n), mean_coefficient=total / cfg["steps"])
+                                for k, (n, total) in zip(proposal_groups, projection_stats.tolist(), strict=True)},
         "teacher_forward_packets": teacher_reads, "teacher_clean_cache_seconds": target_seconds,
         "carrier_equivalent_views": (carrier_offsets != 0).sum((1, 2)).tolist() if carrier_offsets is not None else [],
         "parameters": sum(p.numel() for p in model.parameters()),
