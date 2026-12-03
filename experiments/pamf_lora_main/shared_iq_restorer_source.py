@@ -17,10 +17,11 @@ from experiments.pamf_lora_main import unified_overlap_spectral_source as overla
 from experiments.pamf_lora_main.shared_iq_restorer import (
     ARMS, SharedIQRestorer, channels, load_restorer, power,
 )
-from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r04"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r05"
+EARLIER_SCREEN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r04"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 GPUS = {"lora": (1, 6, 7), "wisig": (4, 3, 0)}
@@ -34,7 +35,7 @@ READOUTS = (
     "gain_off", "physics_off", "time_off", "coarse_off", "physical_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
-TRANSPORT = ("before_rms", "after_rms", "signed_retained_fraction")
+TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
 read, write = prior.read, prior.write
 window, route = prior.window, prior.route
 
@@ -48,13 +49,13 @@ def spec(runtime):
 
 
 def source_access(rt, project, side):
-    source, ids, spawn = window.source_with_spawn_path(rt, side)
+    source, ids, _ = window.source_with_spawn_path(rt, side)
     ids = np.asarray(ids)
     receivers = prior.source_receivers(project, side, ids)
     expected = (0, 1, 2, 3, 4) if side == "lora" else (1, 3, 4, 6, 8)
     if tuple(np.unique(receivers)) != expected:
         raise ValueError("Source-U receivers differ from the registered split")
-    return source, ids, spawn, receivers
+    return source, ids, receivers
 
 
 def source_iq_tensor(values, device="cpu"):
@@ -84,7 +85,7 @@ def smoke(rt, side, model_cfg, packet):
 
 def prepare(runtime, side):
     rt, project, root, cfg = spec(runtime)
-    source, ids, spawn, receivers = source_access(rt, project, side)
+    source, ids, receivers = source_access(rt, project, side)
     sample = route.joint.source_io.packet_arrays(source, ids[:2], side)
     smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
@@ -93,32 +94,22 @@ def prepare(runtime, side):
     raw = route.joint.source_io.packet_arrays(source, ids, side)
     if raw.dtype != np.complex64 or raw.shape != (len(ids), WIDTH[side]):
         raise ValueError("Source adapter changed native complex IQ")
-    physical = source_iq_tensor(raw)
+    physical = source_iq_tensor(raw, "cuda")
     clean = physical / power(physical).clamp_min(1e-12).sqrt()
-    groups = [(view, np.flatnonzero(scene_ix == index), scene)
-              for view, scene_ix in enumerate(assignment)
-              for index, scene in enumerate(prior.stage.VIEWS[1:])
-              if np.any(scene_ix == index)]
-    batches = [(raw[rows], ids[rows], scene) for _, rows, scene in groups]
-    print("SIMULATING_SOURCE_U", side, len(ids), len(groups), flush=True)
+    print("SIMULATING_SHARED_SOURCE_U", side, len(ids), flush=True)
     start = time.monotonic()
-    observed = np.empty((len(assignment), *raw.shape), dtype=np.complex64)
-    # Spawn imports this runner from the active release before resolving the frozen simulator.
-    imports = [rt["release_root"], *spawn]
-    for (view, rows, _), signal in zip(groups, window.simulate_batches(batches, side, imports), strict=True):
-        observed[view, rows] = signal
+    disturbed = disturbed_pairs(clean, assignment, cfg["disturbance"])
     folder = root / side
-    disturbed = source_iq_tensor(observed)
     if not bool(clean.isfinite().all() & disturbed.isfinite().all()):
         raise FloatingPointError("Nonfinite source-IQ pairs")
     with (folder / "source-pairs.pt").open("xb") as stream:
-        torch.save(dict(clean=clean, disturbed=disturbed, groups=len(selected)), stream)
+        torch.save(dict(clean=clean.cpu(), disturbed=disturbed.cpu(), groups=len(selected)), stream)
     with (folder / "source-selection.npz").open("xb") as stream:
-        np.savez(stream, source_u_rows=selected, practical_indices=assignment)
+        np.savez(stream, source_u_rows=selected, disturbance_tiers=assignment)
     write(folder / "prepare.json", dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_tx_reads=0,
           source_v_reads=0, target_reads=0, simulation_seconds=time.monotonic()-start,
           receiver_counts={str(rx): len(rows) for rx, rows in zip(np.unique(receivers), selected, strict=True)},
-          practical_counts=np.bincount(assignment.ravel(), minlength=6).tolist()))
+          disturbance_tier_counts=np.bincount(assignment.ravel(), minlength=6).tolist()))
     print("SOURCE_PAIRS_READY", side, flush=True)
 
 
@@ -163,10 +154,11 @@ def model_readouts(raw, models):
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
     for stage in result.stages:
-        proposed, kept = stage.spectral, stage.retained
+        proposed, solved, kept = stage.spectral, stage.solved_retained, stage.retained
         p = power(proposed).squeeze(1)
-        signed = (proposed.conj() * kept).real.mean(-1) / p.clamp_min(1e-16)
-        transport.append(torch.stack((p.sqrt() / raw_rms, power(kept).sqrt().squeeze(1) / raw_rms, signed)))
+        rms = [power(delta).sqrt().squeeze(1) / raw_rms for delta in (proposed, solved, kept)]
+        signed = [(proposed.conj() * delta).real.mean(-1) / p.clamp_min(1e-16) for delta in (solved, kept)]
+        transport.append(torch.stack((*rms, *signed)))
     return readouts, torch.stack(transport)
 
 
@@ -181,6 +173,23 @@ def benchmark(model, raw):
     torch.cuda.synchronize()
     times = np.asarray([start.elapsed_time(end) for start, end in events])
     return dict(p50_ms=float(np.median(times)), p95_ms=float(np.quantile(times, .95)), batch=1, repeats=len(times))
+
+
+def fresh_source_v(project, side, ids, rx, screen):
+    earlier = project / "runs" / EARLIER_SCREEN / side
+    proof = read(earlier / "prediction.json")
+    if (proof["status"] != "PREDICTIONS_FROZEN" or proof["source_role"] != "V"
+            or proof["target_reads"] != 0 or proof["source_truth_reads"] != 0):
+        raise ValueError("Expected the earlier screen's frozen source-V packet identifiers")
+    with np.load(earlier / "predictions.npz", allow_pickle=False) as archive:
+        tested = archive["ids"]
+    if len(tested) != proof["count"] or not np.isin(tested, ids).all():
+        raise ValueError("Earlier and current source validation contracts differ")
+    untested = ~np.isin(ids, tested)
+    rng = np.random.default_rng(screen["validation_seed"])
+    return np.sort(np.concatenate([rng.choice(np.flatnonzero((rx == key) & untested),
+                                             screen["validation_per_receiver"], replace=False)
+                                   for key in np.unique(rx)]))
 
 
 @torch.no_grad()
@@ -201,9 +210,7 @@ def predict(runtime, side):
             or index["replayed_decisions"] != 2 * len(ids) * len(prior.stage.VIEWS)):
         raise ValueError("Expected same-packet validated source-V observations")
     screen = cfg["source_screen"]
-    rng = np.random.default_rng(cfg["sampling"]["selection_seed"] + 1)
-    selected = np.sort(np.concatenate([rng.choice(np.flatnonzero(rx == key), screen["validation_per_receiver"],
-                                                replace=False) for key in np.unique(rx)]))
+    selected = fresh_source_v(project, side, ids, rx, screen)
     controls = [prior.REUSED.index(key) for key in CONTROLS[1:]]
     selected_t = tensor(selected.astype(np.int64, copy=False), "cuda")
     predictions, changes, transport = [], [], []
@@ -240,7 +247,8 @@ def predict(runtime, side):
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], source_role="V",
           views=list(VIEWS), modes=list(MODES), count=len(selected), source_truth_reads=0, target_reads=0,
           change_modes=["raw", *READOUTS], gain_columns=list(TRANSPORT), latency=latency,
-          total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN))
+          total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN,
+          excluded_source_panel=EARLIER_SCREEN))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)
 
 

@@ -4,10 +4,11 @@
     "spectral_width": 12,
     "stages": 2,
     "cg_steps": 2,
-    "coarse_limit": 0.12,
-    "temporal_limit": 0.16,
-    "log_gain_limit": 0.22,
-    "solve_strength": 0.55
+    "coarse_limit": 0.025,
+    "temporal_limit": 0.075,
+    "log_gain_limit": 0.12,
+    "solve_strength": 0.55,
+    "output_edit_rms": 0.15
   },
   "optimizer": {
     "name": "AdamW",
@@ -24,20 +25,31 @@
     "spectrum": 0.20,
     "coarse": 0.12,
     "stage_one": 0.20,
-    "clean_identity": 1.5,
-    "observation": 0.12
+    "clean_identity": 8.0,
+    "stage_identity": 2.0,
+    "observation": 0.12,
+    "clean_observation": 0.5
   },
   "sampling": {
     "fit_per_receiver": 256,
     "selection_seed": 2026120313,
     "batch_seed": 2026120314,
     "disturbed_views_per_packet": 2,
-    "rule": "uniform receivers, uniform fit packets within receiver, uniform between two fixed distinct practical views, one low",
+    "rule": "uniform receivers, uniform fit packets within receiver, uniform between two fixed distinct shared synthetic tiers, one low",
     "clean_pair_rule": "every sampled physical packet"
+  },
+  "disturbance": {
+    "seed": 2026120318,
+    "packet_block": 32,
+    "snr_db": [37, 29, 19, 27, 20, 12],
+    "spectral_log_ripple": [0.035, 0.065, 0.11, 0.08, 0.12, 0.16],
+    "echo_magnitude": [0.025, 0.045, 0.075, 0.055, 0.085, 0.12],
+    "phase_drift_rad_per_packet": [0.03, 0.06, 0.10, 0.08, 0.14, 0.20]
   },
   "source_screen": {
     "model_seed": 2026120312,
     "validation_per_receiver": 120,
+    "validation_seed": 2026120319,
     "draws": 1500,
     "bootstrap_seed": 2026120315,
     "clean_noninferiority_pp": 0.5,

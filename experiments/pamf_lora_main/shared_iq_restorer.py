@@ -13,6 +13,12 @@ def power(iq):
     return iq.abs().square().mean(dim=-1, keepdim=True)
 
 
+def constrain_edit(received, proposal, max_rms):
+    delta = proposal - received
+    factor = max_rms * (power(received) / power(delta).clamp_min(1e-12)).sqrt()
+    return received + factor.clamp(max=1.) * delta
+
+
 def channels(iq):
     return torch.stack((iq.real, iq.imag), dim=1)
 
@@ -109,6 +115,7 @@ class StageReadout(NamedTuple):
     before_solve: torch.Tensor
     restored: torch.Tensor
     spectral: torch.Tensor | None
+    solved_retained: torch.Tensor | None
     retained: torch.Tensor | None
 
 
@@ -150,6 +157,7 @@ class SharedIQRestorer(nn.Module):
             # Relative receive energy makes the proximal strength independent of packet units.
             relative = power(action.apply(received)) / power(received).clamp_min(1e-12)
             weight = cfg["solve_strength"] / relative.clamp(.25, 4.)
+        edit_limit = cfg.get("output_edit_rms")
         stages = []
         for index, prior in enumerate(self.temporal):
             modeled = action.apply(current) if use_solve else current
@@ -161,13 +169,19 @@ class SharedIQRestorer(nn.Module):
             if self.spectral is not None and omit != "gain":
                 spectral = self.spectral[index](current, innovation)
             proposed = temporal if spectral is None else temporal + spectral
-            current = proximal(proposed, received, action, weight, cfg["cg_steps"]) if use_solve else proposed
-            retained = None
+            solved = proximal(proposed, received, action, weight, cfg["cg_steps"]) if use_solve else proposed
+            current = solved
+            if edit_limit is not None:
+                current = constrain_edit(received, current, edit_limit)
+            solved_retained, retained = None, None
             if spectral is not None and transport:
                 baseline = proximal(temporal, received, action, weight, cfg["cg_steps"]) if use_solve else temporal
+                solved_retained = (solved - baseline) * scale
+                if edit_limit is not None:
+                    baseline = constrain_edit(received, baseline, edit_limit)
                 retained = (current - baseline) * scale
             stages.append(StageReadout(proposed * scale, current * scale,
-                                       None if spectral is None else spectral * scale, retained))
+                                       None if spectral is None else spectral * scale, solved_retained, retained))
         return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action)
 
     def forward(self, iq):

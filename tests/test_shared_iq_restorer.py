@@ -9,7 +9,7 @@ from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_restorer import ReceiveAction, SharedIQRestorer, channels, power
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
-from experiments.pamf_lora_main.shared_iq_restorer_train import fit, objective, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, objective, partition
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -42,6 +42,22 @@ class SharedIQRestorationTest(unittest.TestCase):
         a = ReceiveAction(*(torch.randn((3, 1), dtype=torch.complex64) for _ in range(4)))
         x, y = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(2))
         torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
+
+    def test_shared_distortion_and_edit_guard(self):
+        _, tiers = partition(np.arange(30), np.repeat(np.arange(5), 6), 6, 7)
+        for width in (256, 8192):
+            raw = torch.randn((30, width), dtype=torch.complex64)
+            cfg = self.recipe["disturbance"]
+            first = disturbed_pairs(raw, tiers, cfg)
+            self.assertEqual(first.shape, (2, *raw.shape))
+            self.assertFalse(torch.equal(first[0], first[1]))
+            torch.testing.assert_close(first, disturbed_pairs(raw, tiers, cfg), atol=0., rtol=0.)
+            settings = self.recipe["model"]
+            model = SharedIQRestorer(settings)
+            for p in model.parameters():
+                torch.nn.init.constant_(p, 1.)
+            relative = power(model(raw) - raw) / power(raw)
+            self.assertLessEqual(float(relative.detach().max().sqrt()), settings["output_edit_rms"] + 1e-6)
 
     def test_source_fit_with_native_numpy_bridge_unavailable(self):
         values = np.broadcast_to(np.array([1 + 2j, 3 - 4j] * 8, dtype=np.complex64), (5, 16))
