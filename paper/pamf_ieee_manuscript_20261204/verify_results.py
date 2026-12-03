@@ -101,4 +101,45 @@ assert len(six) == 3
 close("1% setting six mean", six.mean(), 70.33)
 close("1% setting six SD", six.std(ddof=1), 0.35)
 
+columns = pd.read_csv(data / "star_b_method_columns.csv")
+paired = columns[(columns.setting == "F0") & (columns.population == "cross_rx")]
+def result(route, view, method):
+    return float(one(paired[(paired.route == route) & (paired.view == view)])[method])
+
+close("clean Main advantage", result("raw", "clean", "PAMF") - result("raw", "clean", "STAR-RFFI B"), 12.12)
+close("six-condition Main advantage", result("raw", "six_practical_mean", "PAMF") - result("raw", "six_practical_mean", "STAR-RFFI B"), 3.02)
+close("STAR B low urban direct", result("raw", "practical_low_urban", "STAR-RFFI B"), 60.64)
+for method, raw, restored in (("Receiver-Agnostic RFFI", 55.63, 67.58),
+                              ("STAR-RFFI", 66.78, 63.80),
+                              ("STAR-RFFI B", 68.14, 67.96)):
+    close(method + " direct six", result("raw", "six_practical_mean", method), raw)
+    close(method + " restored six", result("DURA-LU", "six_practical_mean", method), restored)
+for view in ("practical_high", "practical_mid", "practical_low_suburban",
+             "practical_high_urban", "practical_mid_urban", "practical_low_urban"):
+    assert result("DURA-LU", view, "STAR-RFFI") < result("raw", view, "STAR-RFFI"), view
+
+source = summary[(summary.population == "cross_rx") & (summary.route == "raw") &
+                 (summary["view"] == "six_practical_mean")]
+def source_result(setting, method):
+    row = one(source[(source.setting == setting) & (source.method == method)])
+    assert int(row.n) == 3 and int(row["count"]) == 108000
+    return float(row.accuracy_mean)
+
+for setting, method, expected in (("m1-natural", "PAMF", 46.18),
+                                  ("m3-natural", "PAMF", 70.42),
+                                  ("m4-natural", "PAMF", 69.67),
+                                  ("m4-natural", "STAR-RFFI", 68.72)):
+    close(setting + " " + method, source_result(setting, method), expected)
+restore = pd.read_csv(data / "phase1_restoration_setting.csv")
+for n, setting, expected in ((5, "m5-natural (common receivers)", 7.60),
+                             (6, "m6-natural", 3.03)):
+    restored = one(restore[restore.data_setting == f"{n} source receivers"])
+    close(f"{n}-source restoration gain", restored.accuracy_mean_pct - source_result(setting, "PAMF"), expected)
+
+classes = pd.read_csv(data / "low_urban_per_class.csv")
+for route, expected in (("raw", 53.93), ("DURA-LU", 94.82)):
+    observations = classes[(classes.transmitter == "6-15") & (classes.readout == route)]
+    assert len(observations) == 3 and observations.model_seed.nunique() == 3
+    close("6-15 recall " + route, observations.recall_pct.mean(), expected)
+
 print(f"PASS: {len(checks)} numerical checks, source row counts, and seed counts")
