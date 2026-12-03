@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main.shared_iq_restorer import SharedIQRestorer, power
 
 
@@ -82,8 +83,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
     for step in range(cfg["steps"]):
         positions, views = schedule_batch(rng, groups, n // groups, batch)
         np.add.at(exposure, (views, positions), 1)
-        rows = torch.as_tensor(positions, device=clean.device)
-        inputs = disturbed[torch.as_tensor(views, device=clean.device), rows]
+        rows = tensor(positions.astype(np.int64, copy=False), clean.device)
+        inputs = disturbed[tensor(views.astype(np.int64, copy=False), clean.device), rows]
         samples = clean[rows]
         optimizer.zero_grad(set_to_none=True)
         snapshot = step == 0 or (step + 1) % 40 == 0 or step + 1 == cfg["steps"]

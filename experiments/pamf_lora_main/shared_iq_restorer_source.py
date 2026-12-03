@@ -11,6 +11,7 @@ import time
 import numpy as np
 import torch
 
+from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
 from experiments.pamf_lora_main.shared_iq_restorer import (
@@ -19,10 +20,10 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r01"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r02"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
-GPUS = {"lora": (1, 6, 7), "wisig": (5, 2, 0)}
+GPUS = {"lora": (1, 6, 7), "wisig": (4, 2, 0)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 2304}
@@ -56,11 +57,15 @@ def source_access(rt, project, side):
     return source, ids, spawn, receivers
 
 
+def source_iq_tensor(values, device="cpu"):
+    return tensor(np.ascontiguousarray(values).view(np.float32), device).view(torch.complex64)
+
+
 @torch.inference_mode()
 def smoke(rt, project, side, model_cfg):
     source, ids, _, _ = source_access(rt, project, side)
     packet = route.joint.source_io.packet_arrays(source, ids[:2], side)
-    raw = torch.from_numpy(packet).cuda()
+    raw = source_iq_tensor(packet, "cuda")
     raw = raw / power(raw).clamp_min(1e-12).sqrt()
     model = SharedIQRestorer(model_cfg).cuda().eval()
     reader = route.joint.source_teacher(rt, side)
@@ -88,7 +93,7 @@ def prepare(runtime, side):
     raw = route.joint.source_io.packet_arrays(source, ids, side)
     if raw.dtype != np.complex64 or raw.shape != (len(ids), WIDTH[side]):
         raise ValueError("Source adapter changed native complex IQ")
-    physical = torch.from_numpy(raw)
+    physical = source_iq_tensor(raw)
     clean = physical / power(physical).clamp_min(1e-12).sqrt()
     groups = [(view, np.flatnonzero(scene_ix == index), scene)
               for view, scene_ix in enumerate(assignment)
@@ -101,7 +106,7 @@ def prepare(runtime, side):
     for (view, rows, _), signal in zip(groups, window.simulate_batches(batches, side, spawn), strict=True):
         observed[view, rows] = signal
     folder = root / side
-    disturbed = torch.from_numpy(observed)
+    disturbed = source_iq_tensor(observed)
     if not bool(clean.isfinite().all() & disturbed.isfinite().all()):
         raise FloatingPointError("Nonfinite source-IQ pairs")
     with (folder / "source-pairs.pt").open("xb") as stream:
@@ -198,14 +203,15 @@ def predict(runtime, side):
     selected = np.sort(np.concatenate([rng.choice(np.flatnonzero(rx == key), screen["validation_per_receiver"],
                                                 replace=False) for key in np.unique(rx)]))
     controls = [prior.REUSED.index(key) for key in CONTROLS[1:]]
+    selected_t = tensor(selected.astype(np.int64, copy=False), "cuda")
     predictions, changes, transport = [], [], []
     started = time.monotonic()
     batch_size = prior.stage.BATCH[side]
     for scene in VIEWS:
         native = overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cuda")
         view_ix = prior.stage.VIEWS.index(scene)
-        observed = native.received[selected]
-        witness = reader(native.reference[selected[:batch_size]]).argmax(-1).cpu().numpy()
+        observed = native.received[selected_t]
+        witness = np.asarray(reader(native.reference[selected_t[:batch_size]]).argmax(-1).tolist())
         if not np.array_equal(witness, archived[view_ix, controls[0], selected[:batch_size]]):
             raise ValueError("Frozen reader does not match archived control decisions")
         scene_predictions, scene_changes, scene_transport = [], [], []
@@ -215,10 +221,10 @@ def predict(runtime, side):
             if not bool(packets.isfinite().all() & passed.isfinite().all()):
                 raise FloatingPointError("Nonfinite source-V deployment readout")
             decisions = torch.cat([reader(iq).argmax(-1) for iq in packets.split(batch_size)])
-            scene_predictions.append(decisions.reshape(1 + len(waves), len(raw)).cpu().numpy())
+            scene_predictions.append(np.asarray(decisions.reshape(1 + len(waves), len(raw)).tolist(), dtype=np.int16))
             delta = (packets.reshape(1 + len(waves), *raw.shape) - raw).abs().square().mean(-1).sqrt()
-            scene_changes.append((delta / power(raw).clamp_min(1e-12).sqrt().T).cpu().numpy())
-            scene_transport.append(passed.cpu().numpy())
+            scene_changes.append(np.asarray((delta / power(raw).clamp_min(1e-12).sqrt().T).tolist(), dtype=np.float32))
+            scene_transport.append(np.asarray(passed.tolist(), dtype=np.float32))
         scene_preds = np.concatenate(scene_predictions, axis=1)
         predictions.append(np.concatenate((scene_preds[:1], archived[view_ix, controls][:, selected],
                                            scene_preds[1:]), axis=0))

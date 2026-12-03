@@ -1,5 +1,6 @@
 import copy
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -7,7 +8,8 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_restorer import ReceiveAction, SharedIQRestorer, channels, power
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
-from experiments.pamf_lora_main.shared_iq_restorer_train import objective, partition
+from experiments.pamf_lora_main.shared_iq_restorer_source import source_iq_tensor
+from experiments.pamf_lora_main.shared_iq_restorer_train import fit, objective, partition
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -40,6 +42,17 @@ class SharedIQRestorationTest(unittest.TestCase):
         a = ReceiveAction(*(torch.randn((3, 1), dtype=torch.complex64) for _ in range(4)))
         x, y = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(2))
         torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
+
+    def test_source_fit_with_native_numpy_bridge_unavailable(self):
+        values = np.broadcast_to(np.array([1 + 2j, 3 - 4j] * 8, dtype=np.complex64), (5, 16))
+        cfg = copy.deepcopy(self.recipe)
+        cfg["optimizer"].update(steps=1, effective_batch=5)
+        with patch.object(torch, "from_numpy", side_effect=TypeError("expected np.ndarray (got numpy.ndarray)")):
+            clean = source_iq_tensor(values)
+            self.assertEqual(clean.tolist(), values.tolist())
+            disturbed = source_iq_tensor(np.stack((values * .75, values * .8)))
+            _, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37)
+        self.assertEqual(evidence["physical_packets_sampled"], 5)
 
     def test_source_sampling_and_score(self):
         selected, views = partition(np.arange(40), np.repeat(np.arange(5), 8), 6, 7)
