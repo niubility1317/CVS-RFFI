@@ -11,7 +11,8 @@ from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
     LocalSpectralPrior, ShortReceiveAction,
-    ModulatedAction, PacketTiming, PhaseProposal, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
+    ModulatedAction, PacketTiming, PhaseProposal, PhaseReceiveAction, ReceiveAction, SharedIQRestorer, TimedReceiveAction,
+    apply_precision, channels,
     delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import (
@@ -73,6 +74,47 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertTrue(bool((power(moved-x)+.55*power(action.apply(moved)-y)
                               < .55*power(action.apply(x)-y)).all()))
 
+    def test_phase_coordinates_preserve_the_timed_receive_solve(self):
+        torch.manual_seed(82)
+        x, y = (torch.randn((3, 256), dtype=torch.complex64) for _ in range(2))
+        gate = torch.tensor([[0.], [1.], [1.]])
+        channel = ReceiveAction(*(torch.randn((3, 1), dtype=x.dtype) for _ in range(4)))
+        action = TimedReceiveAction(channel, PacketTiming(gate, gate, 24))
+        phase = torch.randn_like(x.real)
+        rotation = torch.polar(torch.ones_like(phase), phase)
+        rotated = PhaseReceiveAction(action, rotation)
+        torch.testing.assert_close(rotated.apply(x * rotation), action.apply(x))
+        torch.testing.assert_close((rotated.apply(x).conj() * y).real.sum(1),
+                                   (x.conj() * rotated.adjoint(y)).real.sum(1), atol=2e-5, rtol=1e-5)
+        torch.testing.assert_close(proximal(x * rotation, y, rotated, .55, 2),
+                                   rotation * proximal(x, y, action, .55, 2), atol=2e-6, rtol=1e-5)
+
+    @torch.no_grad()
+    def test_phase_and_residual_have_distinct_edit_bounds_on_native_iq(self):
+        torch.manual_seed(83)
+        model = SharedIQRestorer(self.recipe["model"])
+        torch.nn.init.constant_(model.damage.net[-1].bias, 0.0)
+        torch.nn.init.constant_(model.timing.net[-1].bias, -4.0)
+        for layer in model.phase:
+            torch.nn.init.zeros_(layer.net[-1].weight)
+            torch.nn.init.constant_(layer.net[-1].bias, .6)
+        x = torch.randn((2, 256), dtype=torch.complex64)
+        result = model.restore(x, omit="timing", transport=True)
+        torch.testing.assert_close(result.action.rotation.abs(), torch.ones_like(x.real))
+        self.assertGreater(float(power(result.restored - x).sqrt().min()), .6)
+        relative = (power(result.restored - x * result.action.rotation) / power(x)).sqrt()
+        self.assertTrue(bool((relative <= result.edit_limit+1e-6).all()))
+        self.assertTrue(all(float(power(s.phase_transport[2]).min()) > .01 for s in result.stages))
+        bypass = model.restore(x, omit="phase")
+        self.assertIsInstance(bypass.action, TimedReceiveAction)
+        self.assertLess(float(power(bypass.restored - x).sqrt().max()), .04)
+        additive = model.restore(x, omit="phase_frame")
+        self.assertIsInstance(additive.action, TimedReceiveAction)
+        additive_edit = (power(additive.restored - x) / power(x)).sqrt()
+        transported_edit = (power(result.restored - x) / power(x)).sqrt()
+        self.assertTrue(bool((additive_edit <= additive.edit_limit+1e-6).all()))
+        self.assertTrue(bool((transported_edit > additive.edit_limit).all()))
+
     def test_timing_and_residual_deploy_on_the_same_native_grid(self):
         torch.manual_seed(87)
         model = SharedIQRestorer(self.recipe["model"]).eval()
@@ -82,7 +124,7 @@ class SharedIQRestorationTest(unittest.TestCase):
             raw = torch.randn((2, width), dtype=torch.complex64)
             restored = model.restore(raw)
             self.assertTrue(bool((restored.timing.gate == 1).all()))
-            anchor = delay_wave(raw, -24)
+            anchor = delay_wave(raw, -24) * restored.action.rotation
             relative = (power(restored.restored-anchor)/power(anchor)).sqrt()
             self.assertTrue(bool((relative.detach() <= restored.edit_limit+1e-6).all()))
             self.assertGreater(float(power(restored.restored-raw).sqrt().detach().min()), .3)
@@ -115,7 +157,8 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertTrue(bool((protected.timing.gate == 0).all()))
         self.assertTrue(bool((model.restore(raw, omit="budget").timing.gate == 1).all()))
         self.assertLess(float(protected.edit_limit.max()), .032)
-        self.assertTrue(bool(((power(protected.restored-raw)/power(raw)).sqrt() <= protected.edit_limit+1e-6).all()))
+        anchor = raw * protected.action.rotation
+        self.assertTrue(bool(((power(protected.restored-anchor)/power(raw)).sqrt() <= protected.edit_limit+1e-6).all()))
 
     def test_clean_damage_weight_only_changes_the_supervision(self):
         torch.manual_seed(101)
@@ -239,7 +282,7 @@ class SharedIQRestorationTest(unittest.TestCase):
             for p in model.parameters():
                 torch.nn.init.constant_(p, 1.)
             result = model.restore(raw, omit="timing")
-            relative = (power(result.restored - raw) / power(raw)).sqrt()
+            relative = (power(result.restored - raw * result.action.rotation) / power(raw)).sqrt()
             self.assertTrue(bool((relative.detach() <= result.edit_limit+1e-6).all()))
 
     def test_every_physical_packet_has_one_capture_per_origin(self):

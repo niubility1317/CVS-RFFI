@@ -22,7 +22,7 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r26"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r27"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
 EXPANDED_PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
@@ -31,7 +31,7 @@ REFERENCE_COMMIT = "6638889aaaf81fa9d92bc2e6d93124004ee252d6"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (1,), "wisig": (2,)}
+GPUS = {"lora": (7,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
@@ -41,7 +41,7 @@ CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
     "gain_off", "physics_off", "time_off", "coarse_off", "timing_off", "phase_off", "budget_off",
-    "timing_only", "reference_equal_edit",
+    "timing_only", "reference_equal_edit", "phase_frame_off",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -241,7 +241,8 @@ def model_readouts(raw, models):
                 result.stages[-1].before_solve, result.restored,
                 *(full.restore(raw, omit=key).restored
                   for key in ("gain", "physics", "temporal", "coarse", "timing", "phase", "budget")),
-                anchor, anchor + factor * reference_residual)
+                anchor, anchor + factor * reference_residual,
+                full.restore(raw, omit="phase_frame").restored)
     transport, phase_transport = [], []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
     for stage in result.stages:
@@ -304,6 +305,9 @@ def load_frozen_reference(project, side, cfg):
     recipe.pop("carrier_gauge", None)
     recipe.pop("damage_in_carrier_frame", None)
     recipe.pop("proposal_gradient_projection", None)
+    if "repair" in recipe["model"]:
+        recipe["model"]["repair"] = {k: v for k, v in recipe["model"]["repair"].items()
+                                     if k != "rotate_receiver_frame"}
     recipe["sampling"] = dict(recipe["sampling"], fit_per_receiver=BASE_PER_RECEIVER)
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
@@ -382,8 +386,10 @@ def predict(runtime, side):
           views=list(VIEWS), modes=list(MODES), count=len(selected), source_truth_reads=0, target_reads=0,
           change_modes=["raw", *READOUTS], gain_columns=list(TRANSPORT), latency=latency,
           timing=timing_summary, equal_edit_reference_frame="same_estimated_timing",
+          residual_edit_cap_reference="phase_rotated_timing_anchor",
           repair=repair_summary,
           phase_transport=phase_summary,
+          phase_transport_readout="component_of_stage_outputs_with_other_proposals_fixed",
           phase_columns=["proposal_rms", "after_cg_rms", "after_edit_cap_rms", "deployed_signed_fraction"],
           total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN,
           matched_source_panel=SOURCE_PANEL))

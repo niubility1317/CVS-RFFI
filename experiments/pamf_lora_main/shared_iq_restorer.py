@@ -1,5 +1,7 @@
 """Native-grid IQ restoration with a joint temporal and positive spectral proposal."""
 
+from __future__ import annotations
+
 from typing import NamedTuple
 
 import torch
@@ -150,7 +152,7 @@ class PhaseProposal(nn.Module):
             small_head(nn.Conv1d(width, 1, 3, padding=1, padding_mode=padding_mode)),
         )
 
-    def forward(self, current, innovation, damage):
+    def forward(self, current, innovation, damage, *, return_rotation=False):
         x, e = current, innovation
         if self.domain == "frequency":
             x, e = (torch.fft.fft(z, norm="ortho") for z in (current, innovation))
@@ -166,7 +168,10 @@ class PhaseProposal(nn.Module):
         else:
             logits = self.net(features)[:, 0]
         angle = self.limit * damage * logits.tanh()
-        rotated = torch.polar(torch.ones_like(angle), angle) * x
+        rotation = torch.polar(torch.ones_like(angle), angle)
+        if return_rotation:
+            return rotation
+        rotated = rotation * x
         return torch.fft.ifft(rotated, norm="ortho") if self.domain == "frequency" else rotated
 
 
@@ -345,6 +350,19 @@ class TimedReceiveAction(NamedTuple):
         return self.channel.adjoint(self.timing.adjoint(observed))
 
 
+class PhaseReceiveAction(NamedTuple):
+    """Express the receive operator in the phase-corrected latent coordinates."""
+
+    channel: ReceiveAction | ModulatedAction | ShortReceiveAction | TimedReceiveAction
+    rotation: torch.Tensor
+
+    def apply(self, canonical):
+        return self.channel.apply(canonical * self.rotation.conj())
+
+    def adjoint(self, observed):
+        return self.rotation * self.channel.adjoint(observed)
+
+
 ACTION_LAGS = (-1, 1, -2, 2, -4, 4, -8, 8)
 
 
@@ -449,7 +467,7 @@ class Restoration(NamedTuple):
     stages: tuple[StageReadout, ...]
     scale: torch.Tensor
     received: torch.Tensor
-    action: ReceiveAction | ModulatedAction | ShortReceiveAction | TimedReceiveAction | None
+    action: ReceiveAction | ModulatedAction | ShortReceiveAction | TimedReceiveAction | PhaseReceiveAction | None
     timing: PacketTiming | None
     damage: torch.Tensor | None
     edit_limit: float | torch.Tensor | None
@@ -485,6 +503,9 @@ class SharedIQRestorer(nn.Module):
         self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
                                       for _ in self.temporal) if arm == "coupled" else None
         self.phase_domain = repair.get("phase_domain", "frequency") if repair is not None else None
+        self.rotate_receiver_frame = bool(repair and repair.get("rotate_receiver_frame"))
+        if self.rotate_receiver_frame and self.phase_domain != "time":
+            raise ValueError("The receive frame requires time-domain phase proposals")
         self.phase = (nn.ModuleList(PhaseProposal(recipe["spectral_width"], repair["phase_bands"], repair["phase_limit"],
                                                  domain=self.phase_domain)
                                     for _ in self.temporal) if repair is not None and arm == "coupled" else None)
@@ -529,44 +550,63 @@ class SharedIQRestorer(nn.Module):
         if use_solve and omit != "precision" and "observation_precision" in cfg:
             precision = observation_precision(received, **cfg["observation_precision"])
         repeat = periodic_innovation(anchor) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
+        base_action, edit_anchor, rotation = action, anchor, None
         stages = []
         for index, prior in enumerate(self.temporal):
             if use_solve:
                 innovation = received - action.apply(current)
                 if timing is not None:
                     innovation = timing.advance(innovation)
+                if rotation is not None:
+                    innovation = innovation * rotation
             else:
-                innovation = anchor - current
+                innovation = edit_anchor - current
             temporal = current
             if omit != "temporal":
-                time_innovation = innovation if repeat is None else innovation + repeat
-                temporal = temporal + temporal_limit * prior(anchor, current, time_innovation)
+                time_innovation = innovation
+                if repeat is not None:
+                    time_innovation = innovation + (repeat if rotation is None else repeat * rotation)
+                temporal = temporal + temporal_limit * prior(edit_anchor, current, time_innovation)
             basis = current
-            phase_delta, phase_inputs = None, None
+            phase_delta, phase_inputs, step_rotation = None, None, None
+            gain_innovation = innovation
             if self.phase is not None and omit != "phase":
-                basis = self.phase[index](current, innovation, strength)
-                phase_delta = basis - current
-                temporal = temporal + phase_delta
                 if supervise_phase:
                     phase_inputs = current.detach(), innovation.detach(), strength.detach()
+                if self.rotate_receiver_frame and omit != "phase_frame":
+                    step_rotation = self.phase[index](current, innovation, strength, return_rotation=True)
+                    basis = current * step_rotation
+                    temporal = temporal * step_rotation
+                    gain_innovation = innovation * step_rotation
+                    rotation = step_rotation if rotation is None else rotation * step_rotation
+                    edit_anchor = anchor * rotation
+                    action = PhaseReceiveAction(base_action, rotation)
+                else:
+                    basis = self.phase[index](current, innovation, strength)
+                    phase_delta = basis - current
+                    temporal = temporal + phase_delta
             spectral = None
             if self.spectral is not None and omit != "gain":
-                gain_basis = current if self.phase_domain == "time" else basis
-                spectral = self.spectral[index](gain_basis, innovation)
+                gain_basis = current if self.phase_domain == "time" and step_rotation is None else basis
+                spectral = self.spectral[index](gain_basis, gain_innovation)
             proposed = temporal if spectral is None else temporal + spectral
             solved = proximal(proposed, received, action, weight, cfg["cg_steps"], precision) if use_solve else proposed
             current = solved
             if edit_limit is not None:
-                current = constrain_edit(anchor, current, edit_limit)
+                current = constrain_edit(edit_anchor, current, edit_limit)
             solved_retained, retained = None, None
             if spectral is not None and transport:
                 baseline = proximal(temporal, received, action, weight, cfg["cg_steps"], precision) if use_solve else temporal
                 solved_retained = (solved - baseline) * scale
                 if edit_limit is not None:
-                    baseline = constrain_edit(anchor, baseline, edit_limit)
+                    baseline = constrain_edit(edit_anchor, baseline, edit_limit)
                 retained = (current - baseline) * scale
             phase_transport = None
-            if transport and phase_delta is not None and self.phase_domain == "time":
+            if transport and step_rotation is not None:
+                # Measure this step's phase component with the other proposals fixed.
+                phase_transport = tuple((value - value * step_rotation.conj()) * scale
+                                        for value in (proposed, solved, current))
+            elif transport and phase_delta is not None and self.phase_domain == "time":
                 no_phase = proposed - phase_delta
                 baseline = proximal(no_phase, received, action, weight, cfg["cg_steps"], precision) if use_solve else no_phase
                 after_solve = (solved - baseline) * scale
