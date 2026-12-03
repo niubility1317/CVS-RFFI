@@ -10,7 +10,7 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    LocalSpectralPrior,
+    LocalSpectralPrior, ShortReceiveAction,
     ModulatedAction, PacketTiming, PhaseProposal, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
     delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
@@ -315,7 +315,7 @@ class SharedIQRestorationTest(unittest.TestCase):
         cfg = copy.deepcopy(self.recipe)
         cfg["optimizer"].update(steps=1, effective_batch=5)
         cfg["teacher"].pop("paired_decision_agreement")
-        cfg["teacher"].pop("canonical_pair_admission")
+        cfg["teacher"].pop("canonical_pair_admission", None)
         cfg["teacher"].pop("paired_margin_cap")
         parameter = torch.tensor(8.)
 
@@ -414,6 +414,7 @@ class SharedIQRestorationTest(unittest.TestCase):
     def test_teacher_admission_compares_delayed_reference_in_canonical_frame(self):
         cfg = copy.deepcopy(self.recipe)
         cfg["optimizer"].update(steps=1, effective_batch=5)
+        cfg["teacher"]["canonical_pair_admission"] = True
         lag = cfg["model"]["timing_delay"]
         clean = torch.ones((5, 64), dtype=torch.complex64)
         clean[:, lag] = -1.
@@ -431,3 +432,19 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertEqual(before["teacher_qualified_views"], [5, 0])
         self.assertEqual(after["teacher_qualified_views"], [5, 5])
         self.assertEqual(before["teacher_forward_packets"], after["teacher_forward_packets"])
+
+    def test_short_receiver_exact_adjoint_and_no_packet_wrap(self):
+        torch.manual_seed(23)
+        x, y = torch.randn(2, 2, 251, dtype=torch.complex64)
+        taps = torch.zeros((2, 512), dtype=torch.complex64)
+        taps[:, 0] = 1.
+        stationary = ShortReceiveAction(torch.fft.fft(taps), 12, .2)
+        torch.testing.assert_close(stationary.inverse(x), x)
+        taps[:, 1] = .3 + .15j
+        taps[:, -2] = .12
+        stationary = ShortReceiveAction(torch.fft.fft(taps), 12, .2)
+        torch.testing.assert_close((stationary.apply(x).conj() * y).sum(-1),
+                                   (x.conj() * stationary.adjoint(y)).sum(-1))
+        pulse = torch.zeros_like(x)
+        pulse[:, -1] = 1.
+        torch.testing.assert_close(stationary.apply(pulse)[:, :2], torch.zeros_like(pulse[:, :2]))

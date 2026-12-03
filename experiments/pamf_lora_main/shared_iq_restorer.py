@@ -222,6 +222,55 @@ class ActionEstimator(nn.Module):
         return ReceiveAction(1 + direct, early, late, mirror)
 
 
+class ShortReceiveAction(NamedTuple):
+    response: torch.Tensor
+    padding: int
+    regularization: float
+
+    def filter(self, x, response):
+        length = x.shape[-1]
+        padded = F.pad(x, (self.padding, self.response.shape[-1] - length - self.padding))
+        filtered = torch.fft.ifft(torch.fft.fft(padded) * response)
+        return filtered[..., self.padding:self.padding + length]
+
+    def apply(self, x):
+        return self.filter(x, self.response)
+
+    def adjoint(self, x):
+        return self.filter(x, self.response.conj())
+
+    def inverse(self, x):
+        response = (1. + self.regularization) * self.response.conj() / (
+            self.response.abs().square() + self.regularization)
+        return self.filter(x, response)
+
+
+class ShortActionEstimator(nn.Module):
+    """Estimate a seven-tap stationary channel from the current packet."""
+
+    def __init__(self, width, regularization):
+        super().__init__()
+        if not 0. < regularization <= 1.:
+            raise ValueError("The inverse requires a positive bounded ridge")
+        self.regularization = regularization
+        self.net = nn.Sequential(nn.Linear(16, width), nn.SiLU(), small_head(nn.Linear(width, 14)))
+
+    def forward(self, received, coarse):
+        lags = torch.stack([(received[:, k:] * received[:, :-k].conj()).sum(-1) / received.shape[-1]
+                            for k in (1, 2, 3)], dim=1)
+        spectrum = torch.fft.fftshift(torch.fft.fft(received, norm="ortho"), dim=-1)
+        bands = F.adaptive_avg_pool1d(spectrum.abs().square().unsqueeze(1), 8)[:, 0].log1p()
+        features = torch.cat((lags.real, lags.imag, bands, power(received - coarse), power(coarse)), dim=1)
+        real, imag = self.net(features).tanh().chunk(2, dim=1)
+        impulse = torch.complex(real, imag) * .18
+        center = torch.arange(-3, 4, device=received.device)
+        impulse = impulse + (center == 0)
+        padding = 12
+        nfft = 1 << (received.shape[-1] + 2 * padding - 1).bit_length()
+        taps = impulse.new_zeros((len(impulse), nfft)).scatter(-1, center.remainder(nfft).expand_as(impulse), impulse)
+        return ShortReceiveAction(torch.fft.fft(taps), padding, self.regularization)
+
+
 def reflected_indices(indices, size):
     """Fold integer coordinates at the observed boundaries."""
     edge = max(size - 1, 1)
@@ -286,7 +335,7 @@ class TimingEstimator(nn.Module):
 
 
 class TimedReceiveAction(NamedTuple):
-    channel: "ReceiveAction | ModulatedAction"
+    channel: "ReceiveAction | ModulatedAction | ShortReceiveAction"
     timing: PacketTiming
 
     def apply(self, canonical):
@@ -400,7 +449,7 @@ class Restoration(NamedTuple):
     stages: tuple[StageReadout, ...]
     scale: torch.Tensor
     received: torch.Tensor
-    action: ReceiveAction | ModulatedAction | TimedReceiveAction | None
+    action: ReceiveAction | ModulatedAction | ShortReceiveAction | TimedReceiveAction | None
     timing: PacketTiming | None
     damage: torch.Tensor | None
     edit_limit: float | torch.Tensor | None
@@ -427,8 +476,12 @@ class SharedIQRestorer(nn.Module):
                        if "timing_delay" in recipe else None)
         self.action = None
         if arm != "residual":
-            self.action = (ModulatedActionEstimator(width, recipe["action_knots"]) if "action_knots" in recipe
-                           else ActionEstimator(width))
+            if "action_knots" in recipe:
+                self.action = ModulatedActionEstimator(width, recipe["action_knots"])
+            elif "stationary_inverse" in recipe:
+                self.action = ShortActionEstimator(width, **recipe["stationary_inverse"])
+            else:
+                self.action = ActionEstimator(width)
         self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
                                       for _ in self.temporal) if arm == "coupled" else None
         self.phase_domain = repair.get("phase_domain", "frequency") if repair is not None else None
@@ -455,8 +508,11 @@ class SharedIQRestorer(nn.Module):
             temporal_limit = temporal_limit + repair["temporal_range"] * strength
         anchor = received if timing is None else timing.advance(received)
         current = anchor if omit == "coarse" else anchor + cfg["coarse_limit"] * self.coarse(anchor)
+        action = self.action(anchor, current) if self.action is not None else None
+        if isinstance(action, ShortReceiveAction) and omit not in ("physics", "coarse"):
+            inverse_dose = 1. if damage is None else strength
+            current = current + inverse_dose * (action.inverse(current) - current)
         coarse = current
-        action = self.action(anchor, coarse) if self.action is not None else None
         if isinstance(action, ModulatedAction):
             if omit == "drift":
                 action = action._replace(envelope=torch.ones_like(action.envelope))

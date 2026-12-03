@@ -5,6 +5,13 @@
     "timing_delay": 24,
     "timing_only_supervision": true,
     "context_dilation": 8,
+    "local_spectral_prior": {
+      "width": 8,
+      "windows": [64, 256]
+    },
+    "stationary_inverse": {
+      "regularization": 0.2
+    },
     "stages": 2,
     "cg_steps": 2,
     "coarse_limit": 0.025,
@@ -58,7 +65,6 @@
   "teacher": {
     "minimum_confidence": 0.85,
     "paired_decision_agreement": true,
-    "canonical_pair_admission": true,
     "paired_margin_cap": 1.0,
     "temperature": 2.0,
     "disturbed_weight": 0.75,
