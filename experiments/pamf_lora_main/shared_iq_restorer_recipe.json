@@ -2,6 +2,8 @@
   "model": {
     "width": 20,
     "spectral_width": 12,
+    "timing_delay": 24,
+    "context_dilation": 8,
     "stages": 2,
     "cg_steps": 2,
     "coarse_limit": 0.025,
@@ -28,7 +30,8 @@
     "clean_identity": 8.0,
     "stage_identity": 2.0,
     "observation": 0.12,
-    "clean_observation": 0.5
+    "clean_observation": 0.5,
+    "timing": 0.5
   },
   "sampling": {
     "fit_per_receiver": 256,

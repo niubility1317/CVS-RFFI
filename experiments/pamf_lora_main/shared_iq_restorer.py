@@ -57,11 +57,15 @@ def small_head(layer):
 
 
 class TemporalResidual(nn.Module):
-    def __init__(self, inputs, width):
+    def __init__(self, inputs, width, context_dilation=None):
         super().__init__()
+        context = () if context_dilation is None else (
+            nn.Conv1d(width, width, 3, dilation=context_dilation, padding=context_dilation), nn.SiLU(),
+        )
         self.net = nn.Sequential(
             nn.Conv1d(inputs, width, 5, padding=2), nn.SiLU(),
             nn.Conv1d(width, width, 5, dilation=3, padding=6), nn.SiLU(),
+            *context,
             small_head(nn.Conv1d(width, 2, 3, padding=1)),
         )
 
@@ -116,6 +120,77 @@ class ActionEstimator(nn.Module):
         tap = .35 * self.net(shape).tanh()
         direct, early, late, mirror = torch.complex(tap[:, :4], tap[:, 4:]).split(1, dim=1)
         return ReceiveAction(1 + direct, early, late, mirror)
+
+
+def reflected_indices(indices, size):
+    """Fold integer coordinates at the observed boundaries."""
+    edge = max(size - 1, 1)
+    wrapped = indices.remainder(2 * edge)
+    return (edge - (wrapped - edge).abs()).clamp(max=size - 1)
+
+
+def delay_wave(iq, lag):
+    positions = torch.arange(iq.shape[-1], device=iq.device) - lag
+    return iq[..., reflected_indices(positions, iq.shape[-1])]
+
+
+class PacketTiming(NamedTuple):
+    logit: torch.Tensor
+    gate: torch.Tensor
+    lag: int
+
+    def advance(self, observed):
+        return observed + self.gate * (delay_wave(observed, -self.lag) - observed)
+
+    def apply(self, canonical):
+        return canonical + self.gate * (delay_wave(canonical, self.lag) - canonical)
+
+    def adjoint(self, observed):
+        size = observed.shape[-1]
+        indices = reflected_indices(torch.arange(size, device=observed.device) - self.lag, size)
+        delayed = torch.zeros_like(observed).scatter_add(-1, indices.expand_as(observed), observed)
+        return observed + self.gate * (delayed - observed)
+
+
+class TimingEstimator(nn.Module):
+    def __init__(self, delay, width):
+        super().__init__()
+        self.delay = delay
+        self.net = nn.Sequential(nn.Linear(12, width), nn.SiLU(), small_head(nn.Linear(width, 1)))
+        nn.init.constant_(self.net[-1].bias, -1.2)
+
+    def forward(self, received):
+        size = received.shape[-1]
+        lag = min(self.delay, size // 2)
+        center = torch.tensor([1., .5, .75, 1.25, 1.5, 2.], device=received.device)
+        center = (lag * center).round().long().unsqueeze(1)
+        offsets = torch.arange(1, max(lag // 2, 1) + 1, device=received.device)
+
+        def coherence(iq):
+            left = iq[:, reflected_indices(center - offsets, size)]
+            right = iq[:, reflected_indices(center + offsets, size)]
+            dot = (left.conj() * right).mean(-1).abs()
+            return dot / (power(left).squeeze(-1) * power(right).squeeze(-1)).clamp_min(1e-12).sqrt()
+
+        t = torch.arange(size, device=received.device)
+        detail = (received[:, reflected_indices(t - 1, size)] - 2. * received
+                  + received[:, reflected_indices(t + 1, size)])
+        logit = self.net(torch.cat((coherence(received), coherence(detail)), dim=1))
+        confidence = logit.sigmoid()
+        # Evaluate one physical operator in both training and deployment.
+        gate = (logit >= 0).to(logit.dtype) + (confidence - confidence.detach())
+        return PacketTiming(logit, gate, lag)
+
+
+class TimedReceiveAction(NamedTuple):
+    channel: "ReceiveAction | ModulatedAction"
+    timing: PacketTiming
+
+    def apply(self, canonical):
+        return self.timing.apply(self.channel.apply(canonical))
+
+    def adjoint(self, observed):
+        return self.channel.adjoint(self.timing.adjoint(observed))
 
 
 ACTION_LAGS = (-1, 1, -2, 2, -4, 4, -8, 8)
@@ -220,7 +295,8 @@ class Restoration(NamedTuple):
     stages: tuple[StageReadout, ...]
     scale: torch.Tensor
     received: torch.Tensor
-    action: ReceiveAction | ModulatedAction | None
+    action: ReceiveAction | ModulatedAction | TimedReceiveAction | None
+    timing: PacketTiming | None
 
 
 class SharedIQRestorer(nn.Module):
@@ -234,7 +310,9 @@ class SharedIQRestorer(nn.Module):
         self.settings = dict(recipe)
         width = recipe["width"]
         self.coarse = TemporalResidual(2, width)
-        self.temporal = nn.ModuleList(TemporalResidual(6, width) for _ in range(recipe["stages"]))
+        self.temporal = nn.ModuleList(TemporalResidual(6, width, recipe.get("context_dilation"))
+                                      for _ in range(recipe["stages"]))
+        self.timing = TimingEstimator(recipe["timing_delay"], width) if "timing_delay" in recipe else None
         self.action = None
         if arm != "residual":
             self.action = (ModulatedActionEstimator(width, recipe["action_knots"]) if "action_knots" in recipe
@@ -247,32 +325,40 @@ class SharedIQRestorer(nn.Module):
         cfg = self.settings
         scale = power(iq).clamp_min(1e-12).sqrt()
         received = iq / scale
-        current = received if omit == "coarse" else received + cfg["coarse_limit"] * self.coarse(received)
+        timing = self.timing(received) if self.timing is not None and omit != "timing" else None
+        anchor = received if timing is None else timing.advance(received)
+        current = anchor if omit == "coarse" else anchor + cfg["coarse_limit"] * self.coarse(anchor)
         coarse = current
-        action = self.action(received, coarse) if self.action is not None else None
+        action = self.action(anchor, coarse) if self.action is not None else None
         if isinstance(action, ModulatedAction):
             if omit == "drift":
                 action = action._replace(envelope=torch.ones_like(action.envelope))
             if omit == "wide":
                 action = action._replace(echoes=torch.cat((action.echoes[:, :2], torch.zeros_like(action.echoes[:, 2:])), dim=1))
+        if timing is not None and action is not None:
+            action = TimedReceiveAction(action, timing)
         use_solve = action is not None and omit != "physics"
         if use_solve:
             # Relative receive energy makes the proximal strength independent of packet units.
-            relative = power(action.apply(received)) / power(received).clamp_min(1e-12)
+            relative = power(action.apply(anchor)) / power(received).clamp_min(1e-12)
             weight = cfg["solve_strength"] / relative.clamp(.25, 4.)
         precision = None
         if use_solve and omit != "precision" and "observation_precision" in cfg:
             precision = observation_precision(received, **cfg["observation_precision"])
         edit_limit = cfg.get("output_edit_rms")
-        repeat = periodic_innovation(received) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
+        repeat = periodic_innovation(anchor) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
         stages = []
         for index, prior in enumerate(self.temporal):
-            modeled = action.apply(current) if use_solve else current
-            innovation = received - modeled
+            if use_solve:
+                innovation = received - action.apply(current)
+                if timing is not None:
+                    innovation = timing.advance(innovation)
+            else:
+                innovation = anchor - current
             temporal = current
             if omit != "temporal":
                 time_innovation = innovation if repeat is None else innovation + repeat
-                temporal = temporal + cfg["temporal_limit"] * prior(received, current, time_innovation)
+                temporal = temporal + cfg["temporal_limit"] * prior(anchor, current, time_innovation)
             spectral = None
             if self.spectral is not None and omit != "gain":
                 spectral = self.spectral[index](current, innovation)
@@ -280,17 +366,17 @@ class SharedIQRestorer(nn.Module):
             solved = proximal(proposed, received, action, weight, cfg["cg_steps"], precision) if use_solve else proposed
             current = solved
             if edit_limit is not None:
-                current = constrain_edit(received, current, edit_limit)
+                current = constrain_edit(anchor, current, edit_limit)
             solved_retained, retained = None, None
             if spectral is not None and transport:
                 baseline = proximal(temporal, received, action, weight, cfg["cg_steps"], precision) if use_solve else temporal
                 solved_retained = (solved - baseline) * scale
                 if edit_limit is not None:
-                    baseline = constrain_edit(received, baseline, edit_limit)
+                    baseline = constrain_edit(anchor, baseline, edit_limit)
                 retained = (current - baseline) * scale
             stages.append(StageReadout(proposed * scale, current * scale,
                                        None if spectral is None else spectral * scale, solved_retained, retained))
-        return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action)
+        return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action, timing)
 
     def forward(self, iq):
         native_complex = iq.is_complex()

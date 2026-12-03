@@ -10,12 +10,12 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import capture_origins, practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    ModulatedAction, ReceiveAction, SharedIQRestorer, apply_precision, channels, observation_precision,
-    periodic_innovation, power, proximal,
+    ModulatedAction, PacketTiming, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
+    delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
-from experiments.pamf_lora_main.shared_iq_restorer_train import fit, objective, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import capture_timing_target, fit, objective, partition
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -48,6 +48,40 @@ class SharedIQRestorationTest(unittest.TestCase):
         a = ReceiveAction(*(torch.randn((3, 1), dtype=torch.complex64) for _ in range(4)))
         x, y = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(2))
         torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
+
+    def test_shifted_complex_channel_uses_exact_adjoint_and_no_wrap(self):
+        torch.manual_seed(81)
+        x, y = (torch.randn((3, 256), dtype=torch.complex64) for _ in range(2))
+        gate = torch.tensor([[0.], [1.], [1.]])
+        timing = PacketTiming(gate, gate, 24)
+        channel = ReceiveAction(*(torch.randn((3, 1), dtype=x.dtype) for _ in range(4)))
+        action = TimedReceiveAction(channel, timing)
+        torch.testing.assert_close((action.apply(x).conj()*y).real.sum(1),
+                                   (x.conj()*action.adjoint(y)).real.sum(1), atol=2e-5, rtol=1e-5)
+        delayed = delay_wave(x, 24)
+        torch.testing.assert_close(delayed[:, :24], x[:, 1:25].flip(-1))
+        torch.testing.assert_close(timing.advance(delayed)[1:, :-24], x[1:, :-24])
+        same_origin = torch.cat((x[:1], delayed[1:]))
+        torch.testing.assert_close(capture_timing_target(x, same_origin, 24), gate.bool())
+        moved = proximal(x, y, action, .55, 2)
+        self.assertTrue(bool((power(moved-x)+.55*power(action.apply(moved)-y)
+                              < .55*power(action.apply(x)-y)).all()))
+
+    def test_timing_and_residual_deploy_on_the_same_native_grid(self):
+        torch.manual_seed(87)
+        model = SharedIQRestorer(self.recipe["model"]).eval()
+        torch.nn.init.constant_(model.timing.net[-1].bias, 2)
+        for width in (256, 8192):
+            raw = torch.randn((2, width), dtype=torch.complex64)
+            restored = model.restore(raw)
+            self.assertTrue(bool((restored.timing.gate == 1).all()))
+            anchor = delay_wave(raw, -24)
+            relative = (power(restored.restored-anchor)/power(anchor)).sqrt()
+            self.assertLessEqual(float(relative.detach().max()), model.settings["output_edit_rms"]+1e-6)
+            self.assertGreater(float(power(restored.restored-raw).sqrt().detach().min()), .3)
+            disabled = model.restore(raw, omit="timing")
+            self.assertIsNone(disabled.timing)
+            torch.testing.assert_close(model(channels(raw)), channels(restored.restored))
 
     def test_modulated_action_adjoint_and_proximal_descent(self):
         torch.manual_seed(47)
@@ -113,7 +147,7 @@ class SharedIQRestorationTest(unittest.TestCase):
             model = SharedIQRestorer(settings)
             for p in model.parameters():
                 torch.nn.init.constant_(p, 1.)
-            relative = power(model(raw) - raw) / power(raw)
+            relative = power(model.restore(raw, omit="timing").restored - raw) / power(raw)
             self.assertLessEqual(float(relative.detach().max().sqrt()), settings["output_edit_rms"] + 1e-6)
 
     def test_every_physical_packet_has_one_capture_per_origin(self):
@@ -197,8 +231,10 @@ class SharedIQRestorationTest(unittest.TestCase):
             mean = x.real.mean(-1)
             return torch.stack((parameter + mean, -mean), dim=1)
 
-        waveform, control = fit("coupled", cfg, clean, disturbed, 5, 5, 37)
-        guided, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37, reader=classifier)
+        paired = torch.stack((clean, clean))
+        waveform, control = fit("coupled", cfg, clean, disturbed, 5, 5, 37, waveform_reference=paired)
+        guided, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37, reader=classifier,
+                               waveform_reference=paired)
         self.assertEqual(control["parameters"], evidence["parameters"])
         self.assertEqual(control["teacher_forward_packets"], 0)
         self.assertEqual(evidence["teacher_forward_packets"], 15)

@@ -1,4 +1,4 @@
-"""Compare same-origin teacher admission against the unfiltered paired teacher."""
+"""Source screen for jointly estimated timing and complex receive corrections."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -21,9 +21,10 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r12"
-SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
-REFERENCE_COMMIT = "da7e48c02782f9dd6d2144b7d218f28646a6ea38"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r13"
+SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r12"
+PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
+REFERENCE_COMMIT = "df4bed5a1ccf102aa94fff0d691a361ab0bbb44c"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
@@ -35,7 +36,7 @@ VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "reference_equal_edit",
+    "gain_off", "physics_off", "time_off", "coarse_off", "timing_off", "timing_only", "reference_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -98,7 +99,7 @@ def prepare(runtime, side):
     smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
     selected, assignment = partition(ids, receivers, sampling["fit_per_receiver"], sampling["selection_seed"])
-    cached = project / "runs" / SOURCE_PANEL / side
+    cached = project / "runs" / PAIR_RUN / side
     cert = read(cached / "prepare.json")
     if (cert["status"] != "SOURCE_PAIRS_READY" or cert["source_role"] != "U_s"
             or cert["waveform_reference"] != "same_capture_origin"
@@ -109,8 +110,8 @@ def prepare(runtime, side):
                 or not np.array_equal(manifest["disturbance_tiers"], assignment)):
             raise ValueError("Source selection differs from the matched same-origin comparison")
     folder = root / side
-    write(folder / "prepare.json", dict(**cert, reused_source_pairs=SOURCE_PANEL))
-    print("SOURCE_PAIRS_REUSED", side, SOURCE_PANEL, flush=True)
+    write(folder / "prepare.json", dict(**cert, reused_source_pairs=PAIR_RUN))
+    print("SOURCE_PAIRS_REUSED", side, PAIR_RUN, flush=True)
 
 
 def fit_arm(runtime, side, arm):
@@ -118,10 +119,10 @@ def fit_arm(runtime, side, arm):
     prior.base.numerical_policy()
     folder = root / side / arm
     prepared = read(root / side / "prepare.json")
-    if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["reused_source_pairs"] != SOURCE_PANEL
+    if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["reused_source_pairs"] != PAIR_RUN
             or prepared["waveform_reference"] != "same_capture_origin"):
         raise ValueError("Fit requires the registered same-origin source-only waveform pairs")
-    pairs = project / "runs" / SOURCE_PANEL / side / "source-pairs.pt"
+    pairs = project / "runs" / PAIR_RUN / side / "source-pairs.pt"
     data = torch.load(str(pairs), weights_only=True, mmap=True)
     shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
     if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape) or data["paired"].shape != (2, *shape)
@@ -158,11 +159,15 @@ def model_readouts(raw, models):
     full = models["coupled"]
     result = full.restore(raw, transport=True)
     reference = models["reference"](raw)
-    factor = power(result.restored - raw).sqrt() / power(reference - raw).clamp_min(1e-16).sqrt()
+    timing = result.timing
+    anchor = timing.advance(raw)
+    reference_residual = timing.advance(reference) - anchor
+    residual = power(result.restored - anchor).sqrt()
+    factor = residual / power(reference_residual).clamp_min(1e-16).sqrt()
     readouts = (reference, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
-                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse")),
-                raw + factor * (reference - raw))
+                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "timing")),
+                anchor, anchor + factor * reference_residual)
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
     for stage in result.stages:
@@ -171,7 +176,7 @@ def model_readouts(raw, models):
         rms = [power(delta).sqrt().squeeze(1) / raw_rms for delta in (proposed, solved, kept)]
         signed = [(proposed.conj() * delta).real.mean(-1) / p.clamp_min(1e-16) for delta in (solved, kept)]
         transport.append(torch.stack((*rms, *signed)))
-    return readouts, torch.stack(transport)
+    return readouts, torch.stack(transport), timing.gate, residual.squeeze(-1) / raw_rms
 
 
 def benchmark(model, raw):
@@ -211,12 +216,13 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, teacher={k: v for k, v in cfg["teacher"].items() if k != "paired_decision_agreement"})
+    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k not in ("timing_delay", "context_dilation")},
+                  loss={k: v for k, v in cfg["loss"].items() if k != "timing"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the paired teacher admission intervention")
+        raise ValueError("The frozen comparison differs outside the joint timing intervention")
     return load_restorer(folder / "model.pt", device="cuda")
 
 
@@ -243,6 +249,7 @@ def predict(runtime, side):
     controls = [prior.REUSED.index(key) for key in CONTROLS[1:]]
     selected_t = tensor(selected.astype(np.int64, copy=False), "cuda")
     predictions, changes, transport = [], [], []
+    timing_summary = {}
     started = time.monotonic()
     batch_size = prior.stage.BATCH[side]
     for scene in VIEWS:
@@ -252,9 +259,10 @@ def predict(runtime, side):
         witness = np.asarray(reader(native.reference[selected_t[:batch_size]]).argmax(-1).tolist())
         if not np.array_equal(witness, archived[view_ix, controls[0], selected[:batch_size]]):
             raise ValueError("Frozen reader does not match archived control decisions")
-        scene_predictions, scene_changes, scene_transport = [], [], []
+        scene_predictions, scene_changes, scene_transport, scene_residual = [], [], [], []
+        timing_count = 0
         for raw in observed.split(batch_size):
-            waves, passed = model_readouts(raw, models)
+            waves, passed, gate, residual = model_readouts(raw, models)
             packets = torch.cat((raw, *waves))
             if not bool(packets.isfinite().all() & passed.isfinite().all()):
                 raise FloatingPointError("Nonfinite source-V deployment readout")
@@ -263,11 +271,15 @@ def predict(runtime, side):
             delta = (packets.reshape(1 + len(waves), *raw.shape) - raw).abs().square().mean(-1).sqrt()
             scene_changes.append(np.asarray((delta / power(raw).clamp_min(1e-12).sqrt().T).tolist(), dtype=np.float32))
             scene_transport.append(np.asarray(passed.tolist(), dtype=np.float32))
+            timing_count += int(gate.sum().item())
+            scene_residual.extend(residual.tolist())
         scene_preds = np.concatenate(scene_predictions, axis=1)
         predictions.append(np.concatenate((scene_preds[:1], archived[view_ix, controls][:, selected],
                                            scene_preds[1:]), axis=0))
         changes.append(np.concatenate(scene_changes, axis=1))
         transport.append(np.concatenate(scene_transport, axis=-1))
+        timing_summary[scene] = dict(shifted=timing_count,
+                                     canonical_residual_rms_p50_p95=np.quantile(scene_residual, [.5, .95]).tolist())
         print("SOURCE_V_PREDICTED", side, scene, len(selected), flush=True)
     latency = benchmark(models["coupled"], observed[:1])
     with (folder / "predictions.npz").open("xb") as stream:
@@ -276,6 +288,7 @@ def predict(runtime, side):
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], source_role="V",
           views=list(VIEWS), modes=list(MODES), count=len(selected), source_truth_reads=0, target_reads=0,
           change_modes=["raw", *READOUTS], gain_columns=list(TRANSPORT), latency=latency,
+          timing=timing_summary, equal_edit_reference_frame="same_estimated_timing",
           total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN,
           matched_source_panel=SOURCE_PANEL))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)

@@ -7,7 +7,7 @@ import torch
 from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor
-from experiments.pamf_lora_main.shared_iq_restorer import SharedIQRestorer, power
+from experiments.pamf_lora_main.shared_iq_restorer import SharedIQRestorer, delay_wave, power
 
 
 def partition(ids, receivers, per_receiver, seed):
@@ -47,18 +47,30 @@ def teacher_consistency(logits, target, active, temperature):
     return (packet * active).mean()
 
 
+def capture_timing_target(clean, same_origin, lag):
+    aligned_distance = power(clean - same_origin)
+    delayed_distance = power(delay_wave(clean, lag) - same_origin)
+    return delayed_distance < aligned_distance
+
+
 def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None):
     reference = clean if waveform_reference is None else waveform_reference
     result = model.restore(torch.cat((disturbed, clean)))
     n = len(clean)
     restored, preserved = result.restored.split(n)
+    if result.timing is not None:
+        timing_target = capture_timing_target(clean, reference, result.timing.lag)
+        reference = clean
     fft_output = torch.fft.fft(restored, norm="ortho").abs().log1p()
     fft_clean = torch.fft.fft(reference, norm="ortho").abs().log1p()
     ideal = phase_align(reference, disturbed) / result.scale[:n]
     quiet = clean / result.scale[n:]
     if result.action is not None:
-        # The same observed-action loss is evaluated for each arm. The residual arm uses A=I.
+        if result.timing is not None:
+            ideal = reference / result.scale[:n]
         ideal, quiet = result.action.apply(torch.cat((ideal, quiet))).split(n)
+        if result.timing is not None:
+            ideal = phase_align(ideal, result.received[:n])
     early = (result.coarse, *(stage.restored for stage in result.stages[:-1]))
     terms = dict(
         reconstruction=fit_error(restored, reference),
@@ -71,6 +83,9 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
         observation=power(result.received[:n] - ideal).mean(),
         clean_observation=power(result.received[n:] - quiet).mean(),
     )
+    if result.timing is not None:
+        target = torch.cat((timing_target, torch.zeros_like(timing_target))).to(result.timing.logit.dtype)
+        terms["timing"] = F.binary_cross_entropy_with_logits(result.timing.logit, target)
     loss = sum(weight * terms[name] for name, weight in weights.items())
     if guidance is not None:
         reader, target, clean_active, disturbed_active, policy = guidance
@@ -90,6 +105,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Expected exactly two native disturbed views per physical row")
     if waveform_reference is not None and waveform_reference.shape != disturbed.shape:
         raise ValueError("Every disturbed view needs a same-origin waveform reference")
+    if "timing_delay" in recipe["model"] and waveform_reference is None:
+        raise ValueError("Timing supervision needs the same-origin clean IQ references")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
