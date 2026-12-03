@@ -10,7 +10,7 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    ReceiveAction, SharedIQRestorer, channels, periodic_innovation, power,
+    ModulatedAction, ReceiveAction, SharedIQRestorer, channels, periodic_innovation, power, proximal,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
@@ -47,6 +47,29 @@ class SharedIQRestorationTest(unittest.TestCase):
         a = ReceiveAction(*(torch.randn((3, 1), dtype=torch.complex64) for _ in range(4)))
         x, y = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(2))
         torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
+
+    def test_modulated_action_adjoint_and_proximal_descent(self):
+        torch.manual_seed(47)
+        x, y, w = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(3))
+        a = ModulatedAction(torch.randn((3, 1), dtype=torch.complex64),
+                            .1 * torch.randn((3, 8), dtype=torch.complex64),
+                            .1 * torch.randn((3, 1), dtype=torch.complex64), w)
+        torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1),
+                                   (x.conj() * a.adjoint(y)).real.sum(1), atol=1e-5, rtol=1e-5)
+        moved = proximal(x, y, a, .55, 2)
+        self.assertTrue(bool((power(moved - x) + .55 * power(a.apply(moved) - y)
+                              < .55 * power(a.apply(x) - y)).all()))
+
+    def test_modulated_action_ablation_is_finite_and_has_an_effect(self):
+        torch.manual_seed(73)
+        model = SharedIQRestorer(self.recipe["model"])
+        for width in (256, 8192):
+            native = torch.randn((2, width), dtype=torch.complex64)
+            full = model.restore(native).restored
+            for disabled in ("wide", "drift"):
+                reduced = model.restore(native, omit=disabled).restored
+                self.assertTrue(bool(torch.isfinite(reduced).all()))
+                self.assertFalse(torch.equal(full, reduced))
 
     def test_shared_distortion_and_edit_guard(self):
         local_code = Path(__file__).resolve().parents[1] / "code"

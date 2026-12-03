@@ -1,4 +1,4 @@
-"""Compare shared native Practical and prior synthetic training distributions."""
+"""Compare a shared modulated receive action with the frozen stationary action."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -15,29 +15,27 @@ from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
 from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
-from experiments.pamf_lora_main.shared_iq_practical import practical_pairs
 from experiments.pamf_lora_main.shared_iq_restorer import (
     SharedIQRestorer, channels, load_restorer, power,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
-SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r06"
-REFERENCE_COMMIT = "93f553b0000c2ea17c253a7702d5728abc5ea523"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r09"
+SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
+REFERENCE_COMMIT = "d91527ae9d3924de1d10f51eeff0b78f77672428"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (6,), "wisig": (5,)}
+GPUS = {"lora": (6,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
-NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "reference_equal_edit",
+    "gain_off", "physics_off", "time_off", "coarse_off", "drift_off", "wide_off", "reference_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -100,38 +98,32 @@ def prepare(runtime, side):
     smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
     selected, assignment = partition(ids, receivers, sampling["fit_per_receiver"], sampling["selection_seed"])
-    ids = selected.ravel()
-    raw = route.joint.source_io.packet_arrays(source, ids, side)
-    if raw.dtype != np.complex64 or raw.shape != (len(ids), WIDTH[side]):
-        raise ValueError("Source adapter changed native complex IQ")
-    physical = source_iq_tensor(raw, "cuda")
-    clean = physical / power(physical).clamp_min(1e-12).sqrt()
-    print("SIMULATING_SHARED_PRACTICAL_SOURCE_U", side, len(ids), flush=True)
-    start = time.monotonic()
-    sample_hz, carrier_hz = NATIVE_RF_HZ[side]
-    session_ids = np.repeat(np.unique(receivers), sampling["fit_per_receiver"])
-    observed = practical_pairs(raw, ids, session_ids, assignment, sample_hz, carrier_hz,
-                               cfg["disturbance"], rt["release_root"])
-    disturbed = source_iq_tensor(observed)
+    cached = project / "runs" / SOURCE_PANEL / side
+    cert = read(cached / "prepare.json")
+    if (cert["status"] != "SOURCE_PAIRS_READY" or cert["source_role"] != "U_s"
+            or any(cert[key] for key in ("source_tx_reads", "source_v_reads", "target_reads"))):
+        raise ValueError("Expected the existing Practical source-U-only pair asset")
+    with np.load(cached / "source-selection.npz", allow_pickle=False) as manifest:
+        if (not np.array_equal(manifest["source_u_rows"], selected)
+                or not np.array_equal(manifest["disturbance_tiers"], assignment)):
+            raise ValueError("Source selection differs from the matched r08 Practical comparison")
     folder = root / side
-    if not bool(clean.isfinite().all() & disturbed.isfinite().all()):
-        raise FloatingPointError("Nonfinite source-IQ pairs")
-    with (folder / "source-pairs.pt").open("xb") as stream:
-        torch.save(dict(clean=clean.cpu(), disturbed=disturbed.cpu(), groups=len(selected)), stream)
-    with (folder / "source-selection.npz").open("xb") as stream:
-        np.savez(stream, source_u_rows=selected, disturbance_tiers=assignment)
-    write(folder / "prepare.json", dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_tx_reads=0,
-          source_v_reads=0, target_reads=0, simulation_seconds=time.monotonic()-start,
-          receiver_counts={str(rx): len(rows) for rx, rows in zip(np.unique(receivers), selected, strict=True)},
-          disturbance_tier_counts=np.bincount(assignment.ravel(), minlength=6).tolist()))
-    print("SOURCE_PAIRS_READY", side, flush=True)
+    write(folder / "prepare.json", dict(**cert, reused_source_pairs=SOURCE_PANEL))
+    print("SOURCE_PAIRS_REUSED", side, SOURCE_PANEL, flush=True)
 
 
 def fit_arm(runtime, side, arm):
     rt, project, root, cfg = spec(runtime)
     prior.base.numerical_policy()
     folder = root / side / arm
-    data = torch.load(str(root / side / "source-pairs.pt"), weights_only=True, mmap=True)
+    if read(root / side / "prepare.json")["reused_source_pairs"] != SOURCE_PANEL:
+        raise ValueError("Fit requires the prepared source-only asset reference")
+    pairs = project / "runs" / SOURCE_PANEL / side / "source-pairs.pt"
+    data = torch.load(str(pairs), weights_only=True, mmap=True)
+    shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
+    if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape)
+            or data["clean"].dtype != torch.complex64 or data["disturbed"].dtype != torch.complex64):
+        raise ValueError("The prepared native source-pair tensor contract differs")
     seed = cfg["source_screen"]["model_seed"]
     torch.cuda.reset_peak_memory_stats()
     source_access(rt, project, side)
@@ -166,7 +158,7 @@ def model_readouts(raw, models):
     factor = power(result.restored - raw).sqrt() / power(reference - raw).clamp_min(1e-16).sqrt()
     readouts = (reference, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
-                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse")),
+                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "drift", "wide")),
                 raw + factor * (reference - raw))
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
@@ -216,14 +208,12 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, disturbance=old["recipe"]["disturbance"], sampling=old["recipe"]["sampling"])
+    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "action_knots"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the source-disturbance intervention")
-    if any(old["recipe"]["sampling"][key] != cfg["sampling"][key] for key in cfg["sampling"] if key != "rule"):
-        raise ValueError("The source sample selection differs from the frozen comparison")
+        raise ValueError("The frozen comparison differs outside the receive-action intervention")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

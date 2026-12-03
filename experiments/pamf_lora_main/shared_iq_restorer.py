@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 
 ARMS = ("residual", "physical", "coupled")
@@ -117,6 +118,61 @@ class ActionEstimator(nn.Module):
         return ReceiveAction(1 + direct, early, late, mirror)
 
 
+ACTION_LAGS = (-1, 1, -2, 2, -4, 4, -8, 8)
+
+
+class ModulatedAction(NamedTuple):
+    direct: torch.Tensor
+    echoes: torch.Tensor
+    image: torch.Tensor
+    envelope: torch.Tensor
+
+    def apply(self, x):
+        filtered = self.direct * x
+        for lag, coefficient in zip(ACTION_LAGS, self.echoes.split(1, dim=1), strict=True):
+            filtered = filtered + coefficient * x.roll(lag, -1)
+        return self.envelope * filtered + self.image * x.conj()
+
+    def adjoint(self, z):
+        weighted = self.envelope.conj() * z
+        filtered = self.direct.conj() * weighted
+        for lag, coefficient in zip(ACTION_LAGS, self.echoes.split(1, dim=1), strict=True):
+            filtered = filtered + coefficient.conj() * weighted.roll(-lag, -1)
+        return filtered + self.image * z.conj()
+
+
+class ModulatedActionEstimator(nn.Module):
+    def __init__(self, width, knots):
+        super().__init__()
+        self.knots = knots
+        count = len(ACTION_LAGS) + 2
+        self.stationary = nn.Sequential(nn.Linear(14, width), nn.SiLU(), small_head(nn.Linear(width, 2 * count)))
+        self.local = nn.Sequential(nn.Linear(14, width), nn.SiLU(), small_head(nn.Linear(width, 2)))
+
+    def forward(self, received, coarse):
+        lagged = [received * received.roll(k, -1).conj() for k in (1, 2, 4, 8)]
+        image = received.square()
+        features = torch.stack(
+            (*(c for v in (*lagged, image) for c in (v.real, v.imag)),
+             received.abs(), received.abs().square(), (coarse - received).abs().square(), coarse.abs().square()),
+            dim=1,
+        )
+        average = features.mean(dim=-1)
+        r, i = (.35 * self.stationary(average).tanh()).chunk(2, dim=1)
+        coefficients = torch.complex(r, i)
+        knots = F.adaptive_avg_pool1d(features, self.knots).transpose(1, 2)
+        local = self.local(knots - average.unsqueeze(1)).tanh().transpose(1, 2)
+        log_amp = .30 * local[:, :1]
+        phase = (torch.pi / 2) * local[:, 1:].cumsum(dim=-1)
+        # Fix the global phase gauge here; the stationary coefficients carry the constant phase.
+        phase = phase - phase.mean(dim=-1, keepdim=True)
+        amplitude_phase = F.interpolate(torch.cat((log_amp, phase), dim=1), size=received.shape[-1],
+                                        mode="linear", align_corners=False)
+        log_amp, phase = amplitude_phase.unbind(dim=1)
+        return ModulatedAction(1 + coefficients[:, :1], coefficients[:, 1:-1], coefficients[:, -1:],
+                               torch.polar(log_amp.exp(), phase))
+
+
 def proximal(proposal, received, action, weight, steps):
     """Solve for a correction to the joint proposal under the same receive residual."""
     r = weight * action.adjoint(received - action.apply(proposal))
@@ -147,7 +203,7 @@ class Restoration(NamedTuple):
     stages: tuple[StageReadout, ...]
     scale: torch.Tensor
     received: torch.Tensor
-    action: ReceiveAction | None
+    action: ReceiveAction | ModulatedAction | None
 
 
 class SharedIQRestorer(nn.Module):
@@ -162,7 +218,10 @@ class SharedIQRestorer(nn.Module):
         width = recipe["width"]
         self.coarse = TemporalResidual(2, width)
         self.temporal = nn.ModuleList(TemporalResidual(6, width) for _ in range(recipe["stages"]))
-        self.action = ActionEstimator(width) if arm != "residual" else None
+        self.action = None
+        if arm != "residual":
+            self.action = (ModulatedActionEstimator(width, recipe["action_knots"]) if "action_knots" in recipe
+                           else ActionEstimator(width))
         self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
                                       for _ in self.temporal) if arm == "coupled" else None
 
@@ -174,6 +233,11 @@ class SharedIQRestorer(nn.Module):
         current = received if omit == "coarse" else received + cfg["coarse_limit"] * self.coarse(received)
         coarse = current
         action = self.action(received, coarse) if self.action is not None else None
+        if isinstance(action, ModulatedAction):
+            if omit == "drift":
+                action = action._replace(envelope=torch.ones_like(action.envelope))
+            if omit == "wide":
+                action = action._replace(echoes=torch.cat((action.echoes[:, :2], torch.zeros_like(action.echoes[:, 2:])), dim=1))
         use_solve = action is not None and omit != "physics"
         if use_solve:
             # Relative receive energy makes the proximal strength independent of packet units.
