@@ -201,7 +201,7 @@ The external comparison includes RIEI, DRIFT, IB-RFF, SDG, receiver-agnostic RFF
 \subsection{Main Comparison}
 Table~\ref{tab:main} reports the direct cross-receiver results. PAMF leads the compared methods on clean IQ and on the six-condition mean, exceeding STAR-RFFI B by 3.02 percentage points (pp) on the latter. The scene-level comparison below shows where that advantage holds.
 
-Table~\ref{tab:conditions} resolves the six-condition mean for every identifier. PAMF has the highest mean in all three suburban conditions and U-H, while STAR-RFFI B leads in U-M and U-L. The low-elevation urban condition is the most difficult of the six for every listed identifier. This common pattern reflects the tested channel settings; the individual values and the ordering remain conditional on the simulated perturbations and source-trained checkpoints.
+Fig.~\ref{fig:conditions} resolves the six-condition mean for every identifier and shows the restored PAMF result. PAMF has the highest mean in all three suburban conditions and U-H, while STAR-RFFI B leads in U-M and U-L. The low-elevation urban condition is the most difficult of the six for every listed identifier. This common pattern reflects the tested channel settings; the individual values and the ordering remain conditional on the simulated perturbations and source-trained checkpoints.
 
 \begin{table*}[!t]
 \caption{Main-split direct identification on unseen receivers. Mean $\pm$ sample SD over three identifier seeds; percentages.}
@@ -220,22 +220,11 @@ PAMF & $\mathbf{88.29\pm1.06}$ & $\mathbf{71.16\pm0.41}$ & $\mathbf{70.97\pm0.41
 \bottomrule\end{tabular}
 \end{table*}
 
-\begin{table*}[!t]
-\caption{Direct identification by simulated condition on the Main split. Entries are mean accuracy (\%) over three identifier seeds and 126,000 cross-receiver records per condition. The same physical records are reused across conditions.}
-\label{tab:conditions}
-\centering\small
-\begin{tabular}{lrrrrrr}\toprule
-Identifier & S-H & S-M & S-L & U-H & U-M & U-L\\ \midrule
-RIEI + PL & 58.26 & 56.06 & 54.41 & 54.85 & 42.17 & 33.96\\
-DRIFT + PL & 66.04 & 63.08 & 60.56 & 62.62 & 48.68 & 39.55\\
-IB-RFF + PL & 58.50 & 57.41 & 56.17 & 56.12 & 47.04 & 40.17\\
-SDG + PL & 72.22 & 70.60 & 69.08 & 69.64 & 59.16 & 51.11\\
-Receiver-agnostic RFFI & 62.41 & 60.16 & 57.38 & 60.40 & 50.71 & 42.74\\
-STAR-RFFI & 69.25 & 68.95 & 68.29 & 68.80 & 65.26 & 60.13\\
-STAR-RFFI B & 71.15 & 70.59 & 69.74 & 70.46 & 66.27 & 60.64\\
-PAMF & 80.72 & 78.20 & 75.77 & 77.25 & 63.06 & 51.99\\
-\bottomrule\end{tabular}
-\end{table*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=.91\textwidth]{figures/report_conditions.pdf}
+\caption{Main-split cross-receiver accuracy across clean and simulated conditions. Points show the mean over three identifier seeds, with 126,000 physical records reused per condition. DURA-LU uses one shared restorer. S and U denote suburban and urban; H, M, and L denote high, middle, and low elevation.}
+\label{fig:conditions}
+\end{figure*}
 
 The direct PAMF model also reaches $82.80\%\pm0.93\%$ clean and $68.81\%\pm0.83\%$ six-condition accuracy on the separate receiver/date holdout. Its three-seed Main-split PAMF-Sup and PAMF-PL controls obtain 85.94\% and 86.04\% clean accuracy, and 71.29\% and 71.05\% six-condition accuracy. The complete recipe changes both unlabeled training and local path order relative to ordinary PL; the differences describe the recipes together.
 
@@ -323,7 +312,13 @@ Receiver split 2 & 51.75 & 54.57 & 56.56 & 60.66 & 68.72 & 75.26\\
 \bottomrule\end{tabular}
 \end{table*}
 
-The ranking depends on the setting: SDG exceeds PAMF with one source receiver, while their means are close with ten classes. DURA improves PAMF across the source-count and label-fraction settings, although the gain is not monotonic. Source composition and the matched restorer both change with source count, so these results are descriptive. The five-source row uses the common six-target population rather than the seven targets in the Main split.
+\begin{figure*}[!t]
+\centering\includegraphics[width=.91\textwidth]{figures/report_source_receivers.pdf}
+\caption{Cross-receiver performance as the number of source receivers varies under the natural sample budget. Points and error bars show the mean and sample SD over three identifier seeds. All points use the same six target receivers and 108,000 physical records per condition. The source receiver composition, training sample count, and matched restorer change across settings.}
+\label{fig:source_count}
+\end{figure*}
+
+Fig.~\ref{fig:source_count} shows the source-count comparison. The ranking depends on the setting: SDG exceeds PAMF with one source receiver, while their means are close with ten classes. DURA improves PAMF across the source-count and label-fraction settings, although the gain is not monotonic. Source composition and the matched restorer both change with source count, so these results are descriptive. The five-source row uses the common six-target population rather than the seven targets in the Main split.
 
 A later 1\%-label experiment uses a separate E20 calibration and reaches $70.33\%\pm0.35\%$ over six conditions. It is distinct from the 1\% row in Table~\ref{tab:settings}; both retain a labeled validation set. The ten-class experiment also uses its own source and target receivers and separately trained models.
 
@@ -347,24 +342,13 @@ PAMF & 43.48 & 42.73 & 71.29 & 71.05\\
 
 A separate source-data-permission control applies the fixed local permutation to the supervised identifier. Its direct clean accuracy is $87.39\%\pm0.18\%$ and its six-condition mean is $72.53\%\pm0.40\%$. Complete PAMF reaches $88.29\%\pm1.06\%$ and $71.16\%\pm0.41\%$, respectively. Thus the complete unlabeled recipe improves clean accuracy relative to this matched-order supervised control while the supervised control has the higher six-condition mean. DURA-L and DURA-LU use different source IQ permissions; changing the restoration route alongside the identifier does not isolate the identifier's use of unlabeled data.
 
-The shared Main-split DURA-LU cache also permits a comparison across frozen identifiers (Table~\ref{tab:transfer}). The same route changes PAMF from 71.16\% to 79.90\%, while the original STAR-RFFI and the later STAR-RFFI B comparisons decrease. The restored observations are shared, but the classifier seeds and source-trained models retain their own identities. Transfer to several classifiers is therefore observable, with negative examples that discourage assuming restoration will help every classifier.
+The shared Main-split DURA-LU cache also permits a comparison across frozen identifiers (Fig.~\ref{fig:transfer}). The same route changes PAMF from 71.16\% to 79.90\%, while the original STAR-RFFI and the later STAR-RFFI B comparisons decrease. The restored observations are shared, but the classifier seeds and source-trained models retain their own identities. Transfer to several classifiers is therefore observable, with negative examples that discourage assuming restoration will help every classifier.
 
-\begin{table}[!t]
-\caption{Cross-identifier restoration transfer on the Main split: mean six-condition cross-receiver accuracy (\%) over three identifier seeds. One DURA-LU restorer is shared.}
-\label{tab:transfer}
-\centering\footnotesize
-\begin{tabular}{lrr}\toprule
-Identifier & Direct & DURA-LU\\ \midrule
-RIEI + PL & 49.95 & 56.73\\
-DRIFT + PL & 56.76 & 60.75\\
-IB-RFF + PL & 52.57 & 62.21\\
-SDG + PL & 65.30 & 67.12\\
-Receiver-agnostic RFFI & 55.63 & 67.58\\
-STAR-RFFI & 66.78 & 63.80\\
-STAR-RFFI B & 68.14 & 67.96\\
-PAMF & 71.16 & 79.90\\
-\bottomrule\end{tabular}
-\end{table}
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{figures/report_restoration_transfer.pdf}
+\caption{Cross-identifier restoration transfer on the Main split. Each point is the mean six-condition cross-receiver accuracy over three identifier seeds; one DURA-LU restorer and the same physical records are shared across identifiers.}
+\label{fig:transfer}
+\end{figure}
 
 \subsection{Architecture Comparison}
 The eight-seed direct-inference comparison gives the three-view PAMF $87.62\%\pm1.38\%$ clean and $71.69\%\pm0.57\%$ six-condition cross-receiver accuracy. Its single-view counterpart gives $87.31\%\pm0.97\%$ and $71.09\%\pm0.52\%$. Both use the fixed local permutation and the registered complete training recipe. The three-view set includes the same first three checkpoints used in the main comparison; the other five extend model-seed coverage on the same benchmark. The three-seed restoration pairing remains a separate evaluation. The gain from three views is modest in the six-condition mean and should be interpreted alongside the larger PA-branch deletions in Table~\ref{tab:ablation}.

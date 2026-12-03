@@ -1,0 +1,33 @@
+\begin{table*}[!t]
+\caption{Direct identification by simulated condition on the Main split. Entries are mean accuracy (\%) over three identifier seeds and 126,000 cross-receiver records per condition. The same physical records are reused across conditions.}
+\label{tab:conditions}
+\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+Identifier & S-H & S-M & S-L & U-H & U-M & U-L\\ \midrule
+RIEI + PL & 58.26 & 56.06 & 54.41 & 54.85 & 42.17 & 33.96\\
+DRIFT + PL & 66.04 & 63.08 & 60.56 & 62.62 & 48.68 & 39.55\\
+IB-RFF + PL & 58.50 & 57.41 & 56.17 & 56.12 & 47.04 & 40.17\\
+SDG + PL & 72.22 & 70.60 & 69.08 & 69.64 & 59.16 & 51.11\\
+Receiver-agnostic RFFI & 62.41 & 60.16 & 57.38 & 60.40 & 50.71 & 42.74\\
+STAR-RFFI & 69.25 & 68.95 & 68.29 & 68.80 & 65.26 & 60.13\\
+STAR-RFFI B & 71.15 & 70.59 & 69.74 & 70.46 & 66.27 & 60.64\\
+PAMF & 80.72 & 78.20 & 75.77 & 77.25 & 63.06 & 51.99\\
+\bottomrule\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\caption{Cross-identifier restoration transfer on the Main split: mean six-condition cross-receiver accuracy (\%) over three identifier seeds. One DURA-LU restorer is shared.}
+\label{tab:transfer}
+\centering\footnotesize
+\begin{tabular}{lrr}\toprule
+Identifier & Direct & DURA-LU\\ \midrule
+RIEI + PL & 49.95 & 56.73\\
+DRIFT + PL & 56.76 & 60.75\\
+IB-RFF + PL & 52.57 & 62.21\\
+SDG + PL & 65.30 & 67.12\\
+Receiver-agnostic RFFI & 55.63 & 67.58\\
+STAR-RFFI & 66.78 & 63.80\\
+STAR-RFFI B & 68.14 & 67.96\\
+PAMF & 71.16 & 79.90\\
+\bottomrule\end{tabular}
+\end{table}

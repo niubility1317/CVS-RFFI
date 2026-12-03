@@ -5,6 +5,7 @@ import pandas as pd
 
 root = Path(__file__).resolve().parent
 text = (root / 'main.tex').read_text(encoding='utf-8')
+text += '\n' + (root / 'evidence/report_figure_source_tables.tex').read_text(encoding='utf-8')
 
 def rows(label):
     tail = text.split(r'\label{' + label + '}', 1)[1].split(r'\end{tabular}', 1)[0]

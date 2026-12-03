@@ -9,12 +9,12 @@ if len(sys.argv) != 2:
 destination = Path(sys.argv[1]).resolve()
 files = [root / name for name in (
     "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
-    "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py",
+    "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py", "build_report_figures.py",
     "verify_results.py", "verify_phase1_expansion.py", "verify_references.py", "package_project.py"
 )]
 for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
                         ("figures", "*.svg"),
-                        ("data", "*.csv"), ("evidence", "*.json")):
+                        ("data", "*.csv"), ("evidence", "*.json"), ("evidence", "*.tex")):
     files.extend(sorted((root / folder).glob(pattern)))
 missing = [str(path) for path in files if not path.is_file()]
 if missing:
