@@ -1,0 +1,24 @@
+"""Create a portable source-and-PDF archive without build intermediates."""
+from pathlib import Path
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
+
+root = Path(__file__).resolve().parent
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: python package_project.py OUTPUT.zip")
+destination = Path(sys.argv[1]).resolve()
+files = [root / name for name in (
+    "main.tex", "main.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
+    "README.md", "EVIDENCE_AND_PENDING.md", "build_figures.py",
+    "verify_results.py", "verify_references.py", "package_project.py"
+)]
+for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
+                        ("data", "*.csv"), ("evidence", "*.json")):
+    files.extend(sorted((root / folder).glob(pattern)))
+missing = [str(path) for path in files if not path.is_file()]
+if missing:
+    raise SystemExit("Missing package inputs: " + ", ".join(missing))
+with ZipFile(destination, "x", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+    for path in files:
+        archive.write(path, Path(root.name) / path.relative_to(root))
+print(f"Created {destination} with {len(files)} files")
