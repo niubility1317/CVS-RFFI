@@ -62,13 +62,37 @@ def waveform_damage(received, same_origin):
     return torch.where((observed_power < 1e-12) & (clean_power < 1e-12), 0., distance)
 
 
+def phase_supervision_loss(model, result, clean, same_origin):
+    with torch.no_grad():
+        reference = torch.cat((same_origin, clean)) / result.scale
+        anchor = result.received
+        valid = torch.ones_like(anchor.real, dtype=torch.bool)
+        if result.timing is not None:
+            timing = result.timing
+            reference, anchor = timing.advance(reference), timing.advance(anchor)
+            positions = torch.arange(anchor.shape[-1], device=anchor.device)
+            valid = positions < anchor.shape[-1] - timing.lag * timing.gate
+        target = phase_align(reference * valid, anchor * valid)
+    losses = []
+    for module, stage in zip(model.phase, result.stages, strict=True):
+        current, innovation, strength = stage.phase_inputs
+        rotated = module(current, innovation, strength)
+        magnitude = current.abs() * target.abs()
+        error = magnitude - (rotated * target.conj()).real
+        losses.append((error.sum(-1) / magnitude.sum(-1).clamp_min(1e-8)).mean())
+    return torch.stack(losses).mean()
+
+
 def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None):
     reference = clean if waveform_reference is None else waveform_reference
-    result = model.restore(torch.cat((disturbed, clean)))
+    supervise_phase = "phase_supervision" in weights
+    result = model.restore(torch.cat((disturbed, clean)), supervise_phase=supervise_phase)
     n = len(clean)
     restored, preserved = result.restored.split(n)
     if result.damage is not None:
         damage_target = waveform_damage(disturbed, reference)
+    if supervise_phase:
+        phase_loss = phase_supervision_loss(model, result, clean, reference)
     if result.timing is not None:
         timing_target = capture_timing_target(clean, reference, result.timing.lag)
         reference = clean
@@ -101,6 +125,8 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
         perturbed_damage, clean_damage = result.damage.split(n)
         clean_weight = model.settings["repair"].get("clean_weight", 2.)
         terms["damage"] = F.mse_loss(perturbed_damage, damage_target) + clean_weight * clean_damage.square().mean()
+    if supervise_phase:
+        terms["phase_supervision"] = phase_loss
     loss = sum(weight * terms[name] for name, weight in weights.items())
     if guidance is not None:
         reader, target, clean_active, disturbed_active, policy = guidance
@@ -124,6 +150,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Timing and damage supervision need same-origin clean IQ references")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
+    if "phase_supervision" in recipe["loss"] and (model.phase is None or model.phase_domain != "time"):
+        raise ValueError("Direct phase supervision expects the native time-domain phase proposal")
     parameters = model.parameters()
     if "timing_lr_scale" in cfg:
         if model.timing is None:

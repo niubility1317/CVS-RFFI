@@ -129,6 +129,26 @@ class SharedIQRestorationTest(unittest.TestCase):
         for name in strong.keys() - {"damage"}:
             torch.testing.assert_close(strong[name], weak[name])
 
+    def test_direct_supervision_only_updates_the_phase_proposals(self):
+        torch.manual_seed(103)
+        model = SharedIQRestorer(self.recipe["model"])
+        clean = torch.randn((3, 256), dtype=torch.complex64)
+        observed = clean * torch.polar(torch.ones(256), .6 * torch.linspace(-1., 1., 256))
+        collected = model.restore(observed, supervise_phase=True)
+        torch.testing.assert_close(collected.restored, model(observed))
+        _, terms = objective(model, clean, observed, self.recipe["loss"], waveform_reference=clean)
+        terms["phase_supervision"].backward()
+        for name, module in model.named_children():
+            gradients = [p.grad for p in module.parameters()]
+            if name == "phase":
+                self.assertTrue(all(g is not None and bool(g.isfinite().all()) for g in gradients))
+                self.assertGreater(sum(float(g.square().sum()) for g in gradients), 0.)
+            else:
+                self.assertTrue(all(g is None for g in gradients))
+        output = model.restore(observed, transport=True)
+        self.assertTrue(all(len(stage.phase_transport) == 3 for stage in output.stages))
+        self.assertTrue(all(bool(edit.isfinite().all()) for stage in output.stages for edit in stage.phase_transport))
+
     def test_timing_only_supervision_preserves_forward_and_updates_timing(self):
         torch.manual_seed(89)
         model = SharedIQRestorer(self.recipe["model"])

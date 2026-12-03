@@ -348,6 +348,8 @@ class StageReadout(NamedTuple):
     spectral: torch.Tensor | None
     solved_retained: torch.Tensor | None
     retained: torch.Tensor | None
+    phase_inputs: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None = None
+    phase_transport: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None = None
 
 
 class Restoration(NamedTuple):
@@ -390,7 +392,7 @@ class SharedIQRestorer(nn.Module):
                                     for _ in self.temporal) if repair is not None and arm == "coupled" else None)
         self.damage = DamageEstimator(width) if repair is not None else None
 
-    def restore(self, iq, *, omit=None, transport=False):
+    def restore(self, iq, *, omit=None, transport=False, supervise_phase=False):
         """Run on complex IQ and retain stage readouts for frozen attribution."""
         cfg = self.settings
         scale = power(iq).clamp_min(1e-12).sqrt()
@@ -439,9 +441,13 @@ class SharedIQRestorer(nn.Module):
                 time_innovation = innovation if repeat is None else innovation + repeat
                 temporal = temporal + temporal_limit * prior(anchor, current, time_innovation)
             basis = current
+            phase_delta, phase_inputs = None, None
             if self.phase is not None and omit != "phase":
                 basis = self.phase[index](current, innovation, strength)
-                temporal = temporal + (basis - current)
+                phase_delta = basis - current
+                temporal = temporal + phase_delta
+                if supervise_phase:
+                    phase_inputs = current.detach(), innovation.detach(), strength.detach()
             spectral = None
             if self.spectral is not None and omit != "gain":
                 gain_basis = current if self.phase_domain == "time" else basis
@@ -458,8 +464,17 @@ class SharedIQRestorer(nn.Module):
                 if edit_limit is not None:
                     baseline = constrain_edit(anchor, baseline, edit_limit)
                 retained = (current - baseline) * scale
+            phase_transport = None
+            if transport and phase_delta is not None and self.phase_domain == "time":
+                no_phase = proposed - phase_delta
+                baseline = proximal(no_phase, received, action, weight, cfg["cg_steps"], precision) if use_solve else no_phase
+                after_solve = (solved - baseline) * scale
+                if edit_limit is not None:
+                    baseline = constrain_edit(anchor, baseline, edit_limit)
+                phase_transport = phase_delta * scale, after_solve, (current - baseline) * scale
             stages.append(StageReadout(proposed * scale, current * scale,
-                                       None if spectral is None else spectral * scale, solved_retained, retained))
+                                       None if spectral is None else spectral * scale, solved_retained, retained,
+                                       phase_inputs, phase_transport))
         return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action, timing,
                            damage, edit_limit)
 

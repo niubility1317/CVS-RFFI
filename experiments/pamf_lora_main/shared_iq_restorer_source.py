@@ -1,4 +1,4 @@
-"""Source screen for phase proposals and an observed-IQ repair budget."""
+"""Source screen for direct phase-only supervision from legal same-packet IQ."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -21,10 +21,10 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
-SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r14"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r18"
+SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
-REFERENCE_COMMIT = "c497f788c2abe80f1e6f21261fb187b3c26368dd"
+REFERENCE_COMMIT = "6638889aaaf81fa9d92bc2e6d93124004ee252d6"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
@@ -170,7 +170,7 @@ def model_readouts(raw, models):
                 *(full.restore(raw, omit=key).restored
                   for key in ("gain", "physics", "temporal", "coarse", "timing", "phase", "budget")),
                 anchor, anchor + factor * reference_residual)
-    transport = []
+    transport, phase_transport = [], []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
     for stage in result.stages:
         proposed, solved, kept = stage.spectral, stage.solved_retained, stage.retained
@@ -178,8 +178,13 @@ def model_readouts(raw, models):
         rms = [power(delta).sqrt().squeeze(1) / raw_rms for delta in (proposed, solved, kept)]
         signed = [(proposed.conj() * delta).real.mean(-1) / p.clamp_min(1e-16) for delta in (solved, kept)]
         transport.append(torch.stack((*rms, *signed)))
+        p0, p1, p2 = stage.phase_transport
+        phase_rms = [power(delta).sqrt().squeeze(1) / raw_rms for delta in (p0, p1, p2)]
+        kept_phase = (p0.conj() * p2).real.mean(-1) / power(p0).squeeze(1).clamp_min(1e-16)
+        phase_transport.append(torch.stack((*phase_rms, kept_phase)))
     repair_stats = torch.cat((result.damage, result.edit_limit), dim=1)
-    return readouts, torch.stack(transport), timing.gate, residual.squeeze(-1) / raw_rms, repair_stats
+    return (readouts, torch.stack(transport), timing.gate, residual.squeeze(-1) / raw_rms,
+            repair_stats, torch.stack(phase_transport))
 
 
 def benchmark(model, raw):
@@ -219,13 +224,12 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "repair"},
-                  loss={k: v for k, v in cfg["loss"].items() if k != "damage"})
+    recipe = dict(cfg, loss={k: v for k, v in cfg["loss"].items() if k != "phase_supervision"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the phase and repair-budget intervention")
+        raise ValueError("The frozen comparison differs outside direct phase supervision")
     return load_restorer(folder / "model.pt", device="cuda")
 
 
@@ -252,7 +256,7 @@ def predict(runtime, side):
     controls = [prior.REUSED.index(key) for key in CONTROLS[1:]]
     selected_t = tensor(selected.astype(np.int64, copy=False), "cuda")
     predictions, changes, transport = [], [], []
-    timing_summary, repair_summary = {}, {}
+    timing_summary, repair_summary, phase_summary = {}, {}, {}
     started = time.monotonic()
     batch_size = prior.stage.BATCH[side]
     for scene in VIEWS:
@@ -263,11 +267,12 @@ def predict(runtime, side):
         if not np.array_equal(witness, archived[view_ix, controls[0], selected[:batch_size]]):
             raise ValueError("Frozen reader does not match archived control decisions")
         scene_predictions, scene_changes, scene_transport, scene_residual, scene_repair = [], [], [], [], []
+        scene_phase = []
         timing_count = 0
         for raw in observed.split(batch_size):
-            waves, passed, gate, residual, repair_stats = model_readouts(raw, models)
+            waves, passed, gate, residual, repair_stats, phase_transport = model_readouts(raw, models)
             packets = torch.cat((raw, *waves))
-            if not bool(packets.isfinite().all() & passed.isfinite().all()):
+            if not bool(packets.isfinite().all() & passed.isfinite().all() & phase_transport.isfinite().all()):
                 raise FloatingPointError("Nonfinite source-V deployment readout")
             decisions = torch.cat([reader(iq).argmax(-1) for iq in packets.split(batch_size)])
             scene_predictions.append(np.asarray(decisions.reshape(1 + len(waves), len(raw)).tolist(), dtype=np.int16))
@@ -277,6 +282,7 @@ def predict(runtime, side):
             timing_count += int(gate.sum().item())
             scene_residual.extend(residual.tolist())
             scene_repair.extend(repair_stats.tolist())
+            scene_phase.append(np.asarray(phase_transport.tolist(), dtype=np.float32))
         scene_preds = np.concatenate(scene_predictions, axis=1)
         predictions.append(np.concatenate((scene_preds[:1], archived[view_ix, controls][:, selected],
                                            scene_preds[1:]), axis=0))
@@ -286,6 +292,7 @@ def predict(runtime, side):
                                      canonical_residual_rms_p50_p95=np.quantile(scene_residual, [.5, .95]).tolist())
         damage, cap = np.quantile(scene_repair, [.5, .95], axis=0).T.tolist()
         repair_summary[scene] = dict(damage_p50_p95=damage, cap_p50_p95=cap)
+        phase_summary[scene] = np.quantile(np.concatenate(scene_phase, axis=-1), [.5, .95], axis=-1).tolist()
         print("SOURCE_V_PREDICTED", side, scene, len(selected), flush=True)
     latency = benchmark(models["coupled"], observed[:1])
     with (folder / "predictions.npz").open("xb") as stream:
@@ -296,6 +303,8 @@ def predict(runtime, side):
           change_modes=["raw", *READOUTS], gain_columns=list(TRANSPORT), latency=latency,
           timing=timing_summary, equal_edit_reference_frame="same_estimated_timing",
           repair=repair_summary,
+          phase_transport=phase_summary,
+          phase_columns=["proposal_rms", "after_cg_rms", "after_edit_cap_rms", "deployed_signed_fraction"],
           total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN,
           matched_source_panel=SOURCE_PANEL))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)
