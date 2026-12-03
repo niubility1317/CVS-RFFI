@@ -372,3 +372,16 @@ class SharedIQRestorationTest(unittest.TestCase):
             estimated = paired_carrier_offset(observed, reference, 64, .03)
             torch.testing.assert_close(estimated, expected, atol=0., rtol=0.)
             torch.testing.assert_close(carrier_frame(reference, estimated).abs(), reference.abs())
+
+    @torch.no_grad()
+    def test_carrier_equivalent_damage_only_changes_damage_supervision(self):
+        clean = torch.ones(2, 256, dtype=torch.complex64)
+        offset = torch.tensor([[10.], [-10.]]) / clean.shape[-1]
+        observed = carrier_frame(clean, offset)
+        model = SharedIQRestorer(self.recipe["model"])
+        _, original = objective(model, clean, observed, self.recipe["loss"], carrier_offset=offset)
+        _, equivalent = objective(model, clean, observed, self.recipe["loss"], carrier_offset=offset,
+                                  damage_in_carrier_frame=True)
+        self.assertLess(float(equivalent["damage"]), float(original["damage"]))
+        for key in original.keys() - {"damage"}:
+            torch.testing.assert_close(original[key], equivalent[key], atol=0., rtol=0.)

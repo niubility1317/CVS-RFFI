@@ -120,18 +120,17 @@ def phase_supervision_loss(model, result, clean, same_origin):
 
 
 def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None, desired_margin=None,
-              carrier_offset=None):
-    reference = clean if waveform_reference is None else waveform_reference
+              carrier_offset=None, damage_in_carrier_frame=False):
+    same_origin = clean if waveform_reference is None else waveform_reference
+    reference = same_origin if carrier_offset is None else carrier_frame(same_origin, carrier_offset)
     supervise_phase = "phase_supervision" in weights
     result = model.restore(torch.cat((disturbed, clean)), supervise_phase=supervise_phase)
     n = len(clean)
     restored, preserved = result.restored.split(n)
     if result.damage is not None:
-        damage_target = waveform_damage(disturbed, reference)
+        damage_target = waveform_damage(disturbed, reference if damage_in_carrier_frame else same_origin)
     if result.timing is not None:
-        timing_target = capture_timing_target(clean, reference, result.timing.lag)
-    if carrier_offset is not None:
-        reference = carrier_frame(reference, carrier_offset)
+        timing_target = capture_timing_target(clean, same_origin, result.timing.lag)
     if supervise_phase:
         phase_loss = phase_supervision_loss(model, result, clean, reference)
     if result.timing is not None:
@@ -207,6 +206,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Timing and damage supervision need same-origin clean IQ references")
     if "carrier_gauge" in recipe and waveform_reference is None:
         raise ValueError("The carrier-equivalent target needs same-origin clean IQ references")
+    damage_in_carrier_frame = recipe.get("damage_in_carrier_frame", False)
+    if damage_in_carrier_frame and "carrier_gauge" not in recipe:
+        raise ValueError("Carrier-equivalent damage requires the paired carrier frame")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
     if "phase_supervision" in recipe["loss"] and (model.phase is None or model.phase_domain != "time"):
@@ -313,7 +315,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
             desired_margin = None if paired_margins is None else paired_margins[views_in_batch, positions]
             offset = None if carrier_offsets is None else carrier_offsets[views_in_batch, positions]
             loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference,
-                                    guidance=guidance, desired_margin=desired_margin, carrier_offset=offset)
+                                    guidance=guidance, desired_margin=desired_margin, carrier_offset=offset,
+                                    damage_in_carrier_frame=damage_in_carrier_frame)
             (loss * microbatch / batch).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
