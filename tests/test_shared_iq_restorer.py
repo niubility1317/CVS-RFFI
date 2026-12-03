@@ -72,16 +72,17 @@ class SharedIQRestorationTest(unittest.TestCase):
 
     def test_smoke_supports_legacy_versioned_frozen_reader(self):
         # Parameters created under inference_mode lack the version used by the legacy reader.
-        def reader(*_):
-            parameter = torch.nn.Parameter(torch.zeros(1))
+        def reader(*_, **__):
+            parameter = torch.nn.Parameter(torch.zeros(1), requires_grad=False)
             parameter._version
-            return lambda x: torch.zeros((len(x), 10), device=x.device)
+            return lambda x: (x.real[:, :10] + parameter)
 
         from experiments.pamf_lora_main import shared_iq_restorer_source as runner
         observed = np.ones((2, 8192), dtype=np.complex64)
         sample = source_iq_tensor(observed)
         with (patch.object(runner, "source_iq_tensor", return_value=sample),
               patch.object(torch.nn.Module, "cuda", lambda self: self),
+              patch.object(runner, "training_recognizer", reader),
               patch.object(runner.route.joint, "source_teacher", reader),
               patch.dict(runner.prior.lag.parent.gain.validation.CLASSES_PER_SIDE, lora=10)):
             smoke({}, "lora", self.recipe["model"], observed)
@@ -95,7 +96,7 @@ class SharedIQRestorationTest(unittest.TestCase):
             partition(np.array([0, 0]), np.array([0, 0]), 1, 7)
         self.assertTrue(callable(overlap.load_scene))
         self.assertTrue(set(VIEWS) <= set(prior.stage.VIEWS))
-        self.assertEqual(len({gpu for values in GPUS.values() for gpu in values}), 6)
+        self.assertEqual(len({gpu for values in GPUS.values() for gpu in values}), 4)
         cfg = copy.deepcopy(self.recipe)
         cfg["source_screen"]["draws"] = 20
         pred = np.zeros((len(VIEWS), len(MODES), 5), dtype=np.int16)
@@ -103,3 +104,23 @@ class SharedIQRestorationTest(unittest.TestCase):
                                np.zeros((3, 1 + len(MODES) - 4, 5)), np.zeros((3, 2, 3, 5)), cfg)
         self.assertFalse(results["passes"])
         self.assertEqual(results["scenes"]["clean"]["coupled"]["paired"]["raw"]["net"], 0)
+
+    def test_matched_teacher_training_keeps_reference_and_gradients_separate(self):
+        torch.manual_seed(11)
+        clean = torch.randn((5, 32), dtype=torch.complex64)
+        disturbed = torch.stack((clean + .4j, clean + .35))
+        cfg = copy.deepcopy(self.recipe)
+        cfg["optimizer"].update(steps=1, effective_batch=5)
+        parameter = torch.tensor(8.)
+
+        def classifier(x):
+            mean = x.real.mean(-1)
+            return torch.stack((parameter + mean, -mean), dim=1)
+
+        waveform, control = fit("coupled", cfg, clean, disturbed, 5, 5, 37)
+        guided, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37, reader=classifier)
+        self.assertEqual(control["parameters"], evidence["parameters"])
+        self.assertEqual(control["teacher_forward_packets"], 0)
+        self.assertEqual(evidence["teacher_forward_packets"], 15)
+        self.assertEqual(evidence["teacher_qualified_disturbed_draws"], 5)
+        self.assertTrue(any(not torch.equal(a, b) for a, b in zip(waveform.parameters(), guided.parameters(), strict=True)))

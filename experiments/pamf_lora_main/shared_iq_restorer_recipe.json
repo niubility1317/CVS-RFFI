@@ -5,10 +5,10 @@
     "stages": 2,
     "cg_steps": 2,
     "coarse_limit": 0.025,
-    "temporal_limit": 0.075,
-    "log_gain_limit": 0.12,
+    "temporal_limit": 0.12,
+    "log_gain_limit": 0.22,
     "solve_strength": 0.55,
-    "output_edit_rms": 0.15
+    "output_edit_rms": 0.30
   },
   "optimizer": {
     "name": "AdamW",
@@ -38,13 +38,20 @@
     "rule": "uniform receivers, uniform fit packets within receiver, uniform between two fixed distinct shared synthetic tiers, one low",
     "clean_pair_rule": "every sampled physical packet"
   },
+  "teacher": {
+    "minimum_confidence": 0.85,
+    "temperature": 2.0,
+    "disturbed_weight": 0.75,
+    "clean_weight": 0.5,
+    "clean_batch": 20
+  },
   "disturbance": {
     "seed": 2026120318,
     "packet_block": 32,
-    "snr_db": [37, 29, 19, 27, 20, 12],
-    "spectral_log_ripple": [0.035, 0.065, 0.11, 0.08, 0.12, 0.16],
-    "echo_magnitude": [0.025, 0.045, 0.075, 0.055, 0.085, 0.12],
-    "phase_drift_rad_per_packet": [0.03, 0.06, 0.10, 0.08, 0.14, 0.20]
+    "snr_db": [32, 23, 10, 20, 14, 4],
+    "spectral_log_ripple": [0.045, 0.09, 0.19, 0.11, 0.18, 0.28],
+    "echo_magnitude": [0.03, 0.065, 0.16, 0.075, 0.14, 0.25],
+    "phase_drift_rad_per_packet": [0.04, 0.12, 0.55, 0.15, 0.35, 1.0]
   },
   "source_screen": {
     "model_seed": 2026120312,

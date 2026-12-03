@@ -69,7 +69,13 @@ def fit_error(value, reference):
     return (power(value - phase_align(reference, value)) / power(reference).clamp_min(1e-8)).mean()
 
 
-def objective(model, clean, disturbed, weights):
+def teacher_consistency(logits, target, active, temperature):
+    log_probability = F.log_softmax(logits / temperature, dim=-1)
+    packet = F.kl_div(log_probability, target, reduction="none").sum(-1) * temperature**2
+    return (packet * active).mean()
+
+
+def objective(model, clean, disturbed, weights, *, guidance=None):
     result = model.restore(torch.cat((disturbed, clean)))
     n = len(clean)
     restored, preserved = result.restored.split(n)
@@ -92,10 +98,17 @@ def objective(model, clean, disturbed, weights):
         observation=power(result.received[:n] - ideal).mean(),
         clean_observation=power(result.received[n:] - quiet).mean(),
     )
-    return sum(weight * terms[name] for name, weight in weights.items()), terms
+    loss = sum(weight * terms[name] for name, weight in weights.items())
+    if guidance is not None:
+        reader, target, active, policy = guidance
+        noisy_logits, clean_logits = reader(result.restored).split(n)
+        terms["teacher_disturbed"] = teacher_consistency(noisy_logits, target, active, policy["temperature"])
+        terms["teacher_clean"] = teacher_consistency(clean_logits, target, active, policy["temperature"])
+        loss = loss + policy["disturbed_weight"] * terms["teacher_disturbed"] + policy["clean_weight"] * terms["teacher_clean"]
+    return loss, terms
 
 
-def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
+def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None):
     cfg = recipe["optimizer"]
     batch = cfg["effective_batch"]
     if cfg["name"] != "AdamW" or cfg["freeze"] != "last_update" or batch % microbatch:
@@ -113,6 +126,22 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
     gradient_norms = {}
     log = []
     start = time.monotonic()
+    accepted, teacher_reads, target, active_rows = 0, 0, None, None
+    target_seconds = 0.
+    if reader is not None:
+        policy = recipe["teacher"]
+        with torch.no_grad():
+            scores = torch.cat([reader(x) for x in clean.split(policy["clean_batch"])])
+            if not bool(scores.isfinite().all()):
+                raise FloatingPointError("Nonfinite clean teacher logits")
+            active_rows = scores.softmax(-1).amax(-1) >= policy["minimum_confidence"]
+            target = (scores / policy["temperature"]).softmax(-1)
+            accepted = int(active_rows.sum())
+            teacher_reads = len(scores)
+            if not accepted:
+                raise ValueError("No permitted source-U clean pair met the teacher confidence requirement")
+        target_seconds = time.monotonic() - start
+    guided_exposure = 0
     for step in range(cfg["steps"]):
         positions, views = schedule_batch(rng, groups, n // groups, batch)
         np.add.at(exposure, (views, positions), 1)
@@ -122,8 +151,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
         optimizer.zero_grad(set_to_none=True)
         snapshot = step == 0 or (step + 1) % 40 == 0 or step + 1 == cfg["steps"]
         monitors = []
-        for x, y in zip(samples.split(microbatch), inputs.split(microbatch), strict=True):
-            loss, terms = objective(model, x, y, recipe["loss"])
+        for x, y, positions in zip(samples.split(microbatch), inputs.split(microbatch), rows.split(microbatch), strict=True):
+            guidance = None if reader is None else (reader, target[positions], active_rows[positions], policy)
+            loss, terms = objective(model, x, y, recipe["loss"], guidance=guidance)
             (loss * microbatch / batch).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
@@ -147,6 +177,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
             print(arm, record, flush=True)
         optimizer.step()
         scheduler.step()
+    if reader is not None:
+        guided_exposure = int(exposure[:, np.asarray(active_rows.tolist(), dtype=bool)].sum())
+        teacher_reads += 2 * int(exposure.sum())
     if not all(bool(p.isfinite().all()) for p in model.parameters()):
         raise FloatingPointError(f"Nonfinite frozen {arm} parameters")
     return model.eval().requires_grad_(False), {
@@ -156,5 +189,7 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed):
         "distinct_disturbed_views_sampled": int((exposure > 0).sum()),
         "disturbed_view_draws": int(exposure.sum()), "clean_draws": int(exposure.sum()),
         "initial_gradient_norms": gradient_norms, "loss_log": log,
+        "teacher_qualified_source_packets": accepted, "teacher_qualified_disturbed_draws": guided_exposure,
+        "teacher_forward_packets": teacher_reads, "teacher_clean_cache_seconds": target_seconds,
         "parameters": sum(p.numel() for p in model.parameters()),
     }

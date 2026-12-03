@@ -1,4 +1,4 @@
-"""Launch a matched three-arm source screen without opening either target panel."""
+"""Launch a matched source-IQ versus frozen-recognizer training comparison."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -14,25 +14,27 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
+from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    ARMS, SharedIQRestorer, channels, load_restorer, power,
+    SharedIQRestorer, channels, load_restorer, power,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r05"
-EARLIER_SCREEN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r04"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r06"
+SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r05"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
-GPUS = {"lora": (1, 6, 7), "wisig": (4, 3, 0)}
+ARMS = ("waveform", "coupled")
+GPUS = {"lora": (6, 7), "wisig": (5, 2)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
-MIN_FREE_MIB = {"lora": 4096, "wisig": 2304}
+MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
-    "residual", "physical", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "physical_equal_edit",
+    "waveform", "coarse", "first", "second_proposal", "coupled",
+    "gain_off", "physics_off", "time_off", "coarse_off", "waveform_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -63,23 +65,28 @@ def source_iq_tensor(values, device="cpu"):
 
 
 # The frozen legacy Sinc reader consults parameter/buffer version counters.
-@torch.no_grad()
 def smoke(rt, side, model_cfg, packet):
     raw = source_iq_tensor(packet, "cuda")
     raw = raw / power(raw).clamp_min(1e-12).sqrt()
     model = SharedIQRestorer(model_cfg).cuda().eval()
-    reader = route.joint.source_teacher(rt, side)
+    fit_reader = training_recognizer(rt, side)
     native = raw if side == "lora" else channels(raw)
-    restored = model(native)
-    if restored.shape != native.shape or restored.dtype != native.dtype:
-        raise ValueError("Native IQ representation changed")
-    if float(power(model(raw) - raw).max().sqrt()) > .02:
-        raise ValueError("Fresh restoration is too far from identity")
-    scores = reader(model(raw))
+    with torch.no_grad():
+        restored = model(native)
+        complex_output = model(raw)
+        if restored.shape != native.shape or restored.dtype != native.dtype:
+            raise ValueError("Native IQ representation changed")
+        if float(power(complex_output - raw).max().sqrt()) > .02:
+            raise ValueError("Fresh restoration is too far from identity")
+        registered = route.joint.source_teacher(rt, side, differentiable=False)(complex_output)
+    differentiable = complex_output.detach().requires_grad_(True)
+    scores = fit_reader(differentiable)
     if scores.shape != (len(packet), prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]):
         raise ValueError("Frozen source reader shape mismatch")
-    if not bool(scores.isfinite().all()):
-        raise FloatingPointError("Frozen source reader produced nonfinite logits")
+    torch.testing.assert_close(scores.detach(), registered, rtol=1e-5, atol=1e-5)
+    gradient, = torch.autograd.grad(scores[:, 0].sum(), differentiable)
+    if not bool(gradient.isfinite().all() & (gradient.abs().amax() > 0)):
+        raise FloatingPointError("The frozen default head has no finite source-IQ gradient")
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
 
@@ -114,18 +121,23 @@ def prepare(runtime, side):
 
 
 def fit_arm(runtime, side, arm):
-    rt, _, root, cfg = spec(runtime)
+    rt, project, root, cfg = spec(runtime)
     prior.base.numerical_policy()
     folder = root / side / arm
     data = torch.load(str(root / side / "source-pairs.pt"), weights_only=True, mmap=True)
     seed = cfg["source_screen"]["model_seed"]
     torch.cuda.reset_peak_memory_stats()
-    model, evidence = fit(arm, cfg, data["clean"].cuda(), data["disturbed"].cuda(),
-                          data["groups"], MICRO[side], seed)
+    reader = None
+    if arm == "coupled":
+        source_access(rt, project, side)
+        reader = training_recognizer(rt, side)
+    model, evidence = fit("coupled", cfg, data["clean"].cuda(), data["disturbed"].cuda(),
+                          data["groups"], MICRO[side], seed, reader=reader)
     with (folder / "model.pt").open("xb") as stream:
-        torch.save(dict(arm=arm, recipe=cfg, state_dict=model.state_dict()), stream)
+        torch.save(dict(arm="coupled", recipe=cfg, state_dict=model.state_dict()), stream)
     write(folder / "fit.json", dict(status="WEIGHTS_FROZEN", code_commit=rt["code_commit"], arm=arm, seed=seed,
-          source_role="U_s", initialization="fresh", training_recognizer_reads=0, training_reference_checkpoint_reads=0,
+          source_role="U_s", initialization="fresh", training_recognizer=TEACHER_ID[side] if reader else None,
+          training_recognizer_reads=int(reader is not None), training_reference_checkpoint_reads=0,
           source_tx_reads=0, source_v_reads=0, target_reads=0, gpu=os.environ["CUDA_VISIBLE_DEVICES"],
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_reserved_bytes=torch.cuda.max_memory_reserved(),
           recipe=cfg, **evidence))
@@ -136,7 +148,7 @@ def frozen_fit(folder, code, cfg):
     for arm in ARMS:
         evidence = read(folder / arm / "fit.json")
         expected = dict(status="WEIGHTS_FROZEN", arm=arm, code_commit=code, initialization="fresh",
-                        training_recognizer_reads=0, training_reference_checkpoint_reads=0, source_tx_reads=0,
+                        training_recognizer_reads=int(arm == "coupled"), training_reference_checkpoint_reads=0, source_tx_reads=0,
                         source_v_reads=0, target_reads=0, recipe=cfg, steps=cfg["optimizer"]["steps"])
         if any(evidence.get(k) != v for k, v in expected.items()) or not (folder / arm / "model.pt").is_file():
             raise ValueError("Every same-budget source arm must be frozen before prediction")
@@ -145,12 +157,12 @@ def frozen_fit(folder, code, cfg):
 def model_readouts(raw, models):
     full = models["coupled"]
     result = full.restore(raw, transport=True)
-    residual, physical = (models[key](raw) for key in ARMS[:2])
-    factor = power(result.restored - raw).sqrt() / power(physical - raw).clamp_min(1e-16).sqrt()
-    readouts = (residual, physical, result.coarse, result.stages[0].restored,
+    waveform = models["waveform"](raw)
+    factor = power(result.restored - raw).sqrt() / power(waveform - raw).clamp_min(1e-16).sqrt()
+    readouts = (waveform, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
                 *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse")),
-                raw + factor * (physical - raw))
+                raw + factor * (waveform - raw))
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
     for stage in result.stages:
@@ -175,8 +187,8 @@ def benchmark(model, raw):
     return dict(p50_ms=float(np.median(times)), p95_ms=float(np.quantile(times, .95)), batch=1, repeats=len(times))
 
 
-def fresh_source_v(project, side, ids, rx, screen):
-    earlier = project / "runs" / EARLIER_SCREEN / side
+def matched_source_v(project, side, ids, rx, screen):
+    earlier = project / "runs" / SOURCE_PANEL / side
     proof = read(earlier / "prediction.json")
     if (proof["status"] != "PREDICTIONS_FROZEN" or proof["source_role"] != "V"
             or proof["target_reads"] != 0 or proof["source_truth_reads"] != 0):
@@ -185,11 +197,11 @@ def fresh_source_v(project, side, ids, rx, screen):
         tested = archive["ids"]
     if len(tested) != proof["count"] or not np.isin(tested, ids).all():
         raise ValueError("Earlier and current source validation contracts differ")
-    untested = ~np.isin(ids, tested)
-    rng = np.random.default_rng(screen["validation_seed"])
-    return np.sort(np.concatenate([rng.choice(np.flatnonzero((rx == key) & untested),
-                                             screen["validation_per_receiver"], replace=False)
-                                   for key in np.unique(rx)]))
+    selected = np.flatnonzero(np.isin(ids, tested))
+    counts = np.unique(rx[selected], return_counts=True)[1]
+    if len(selected) != len(tested) or not np.all(counts == screen["validation_per_receiver"]):
+        raise ValueError("The fixed paired source panel lost physical packets or receiver coverage")
+    return selected
 
 
 @torch.no_grad()
@@ -200,7 +212,7 @@ def predict(runtime, side):
     prior.base.numerical_policy()
     models = {arm: load_restorer(folder / arm / "model.pt", device="cuda") for arm in ARMS}
     source_access(rt, project, side)
-    reader = route.joint.source_teacher(rt, side)
+    reader = route.joint.source_teacher(rt, side, differentiable=False)
     ids, rx, days, archived, _ = prior.previous.combined_controls(project, side)
     cache = project / "runs" / overlap.RUN / side / "source-v-branches"
     contract = overlap.v_contract(rt, side, ids)
@@ -210,7 +222,7 @@ def predict(runtime, side):
             or index["replayed_decisions"] != 2 * len(ids) * len(prior.stage.VIEWS)):
         raise ValueError("Expected same-packet validated source-V observations")
     screen = cfg["source_screen"]
-    selected = fresh_source_v(project, side, ids, rx, screen)
+    selected = matched_source_v(project, side, ids, rx, screen)
     controls = [prior.REUSED.index(key) for key in CONTROLS[1:]]
     selected_t = tensor(selected.astype(np.int64, copy=False), "cuda")
     predictions, changes, transport = [], [], []
@@ -248,7 +260,7 @@ def predict(runtime, side):
           views=list(VIEWS), modes=list(MODES), count=len(selected), source_truth_reads=0, target_reads=0,
           change_modes=["raw", *READOUTS], gain_columns=list(TRANSPORT), latency=latency,
           total_seconds=time.monotonic()-started, comparison_archive=prior.previous.previous.RUN,
-          excluded_source_panel=EARLIER_SCREEN))
+          matched_source_panel=SOURCE_PANEL))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)
 
 
@@ -322,7 +334,7 @@ def score_result(truth, rx, day, decisions, edits, gains, cfg):
         strongest = max(CONTROLS, key=lambda key: rows[scene][key]["correct"])
         tests[scene] = dict(control=strongest, **candidate[strongest],
                             passed=candidate[strongest]["delta_pp"] >= -limit)
-    for ref in ("physical", "half_strength_merge", "physical_equal_edit"):
+    for ref in ("waveform", "half_strength_merge", "waveform_equal_edit"):
         control_hits = hits[1:, MODES.index(ref)]
         delta = hard - control_hits.mean(0)
         ci = np.quantile(100 * delta[draws].mean(1), [.025, .975]).tolist()
@@ -409,8 +421,9 @@ def dispatch(runtime):
     rt, _, root, cfg = spec(runtime)
     gpus = rt.get("gpus", GPUS)
     flat = [gpu for values in gpus.values() for gpu in values]
-    if set(gpus) != set(GPUS) or len(flat) != 6 or len(set(flat)) != 6:
-        raise ValueError("Expected six distinct registered GPUs with verified memory")
+    if (set(gpus) != set(GPUS) or any(len(cards) != len(ARMS) for cards in gpus.values())
+            or len(set(flat)) != len(flat)):
+        raise ValueError("Expected four distinct registered GPUs with verified memory")
     free = free_memory()
     if any(free.get(gpu, 0) < MIN_FREE_MIB[side] for side in gpus for gpu in gpus[side]):
         raise ValueError("A registered GPU is below the side-specific free-memory floor")
