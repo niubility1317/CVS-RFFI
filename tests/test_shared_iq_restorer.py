@@ -1,0 +1,60 @@
+import copy
+import unittest
+
+import numpy as np
+import torch
+
+from experiments.cric_dura_comparison.io import read
+from experiments.pamf_lora_main.shared_iq_restorer import ReceiveAction, SharedIQRestorer, channels, power
+from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
+from experiments.pamf_lora_main.shared_iq_restorer_train import objective, partition
+
+
+class SharedIQRestorationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(2)
+        cls.recipe = read(RECIPE)
+
+    def test_native_identity_and_complete_gradient(self):
+        for width in (256, 8192):
+            torch.manual_seed(37)
+            model = SharedIQRestorer(self.recipe["model"])
+            clean = torch.randn((2, width), dtype=torch.complex64)
+            disturbed = clean + .3 * torch.randn_like(clean)
+            torch.testing.assert_close(model(channels(disturbed)), channels(model(disturbed)))
+            self.assertLess(float(power(model(disturbed).detach()-disturbed).max().sqrt()), .02)
+            loss, _ = objective(model, clean, disturbed, self.recipe["loss"])
+            loss.backward()
+            for module in model.children():
+                self.assertTrue(all(p.grad is not None and torch.isfinite(p.grad).all() for p in module.parameters()))
+                self.assertGreater(sum(float(p.grad.square().sum()) for p in module.parameters()), 0.)
+            diag = model.restore(disturbed, transport=True)
+            for stage in diag.stages:
+                self.assertGreater(float(power(stage.spectral.detach()).max()), 0.)
+                self.assertGreater(float(power(stage.retained.detach()).max()), 0.)
+            single = model(disturbed[:1])
+            torch.testing.assert_close(single, model(disturbed)[:1], atol=1e-6, rtol=1e-5)
+
+    def test_real_adjoint(self):
+        a = ReceiveAction(*(torch.randn((3, 1), dtype=torch.complex64) for _ in range(4)))
+        x, y = (torch.randn((3, 257), dtype=torch.complex64) for _ in range(2))
+        torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
+
+    def test_source_sampling_and_score(self):
+        selected, views = partition(np.arange(40), np.repeat(np.arange(5), 8), 6, 7)
+        self.assertEqual(len(np.unique(selected)), 30)
+        self.assertTrue(np.all(views[0] != views[1]))
+        self.assertTrue(np.isin(views[1], (2, 5)).all())
+        with self.assertRaises(ValueError):
+            partition(np.array([0, 0]), np.array([0, 0]), 1, 7)
+        self.assertTrue(callable(overlap.load_scene))
+        self.assertTrue(set(VIEWS) <= set(prior.stage.VIEWS))
+        self.assertEqual(len({gpu for values in GPUS.values() for gpu in values}), 6)
+        cfg = copy.deepcopy(self.recipe)
+        cfg["source_screen"]["draws"] = 20
+        pred = np.zeros((len(VIEWS), len(MODES), 5), dtype=np.int16)
+        results = score_result(np.zeros(5), np.arange(5), np.arange(5), pred,
+                               np.zeros((3, 1 + len(MODES) - 4, 5)), np.zeros((3, 2, 3, 5)), cfg)
+        self.assertFalse(results["passes"])
+        self.assertEqual(results["scenes"]["clean"]["coupled"]["paired"]["raw"]["net"], 0)

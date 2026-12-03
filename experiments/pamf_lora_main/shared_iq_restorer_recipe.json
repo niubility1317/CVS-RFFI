@@ -1,0 +1,57 @@
+{
+  "model": {
+    "width": 20,
+    "spectral_width": 12,
+    "stages": 2,
+    "cg_steps": 2,
+    "coarse_limit": 0.12,
+    "temporal_limit": 0.16,
+    "log_gain_limit": 0.22,
+    "solve_strength": 0.55
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "effective_batch": 20,
+    "steps": 640,
+    "learning_rate": 0.0008,
+    "min_learning_rate": 0.00008,
+    "weight_decay": 0.0001,
+    "gradient_clip": 1.0,
+    "freeze": "last_update"
+  },
+  "loss": {
+    "reconstruction": 1.0,
+    "spectrum": 0.20,
+    "coarse": 0.12,
+    "stage_one": 0.20,
+    "clean_identity": 1.5,
+    "observation": 0.12
+  },
+  "sampling": {
+    "fit_per_receiver": 256,
+    "selection_seed": 2026120313,
+    "batch_seed": 2026120314,
+    "disturbed_views_per_packet": 2,
+    "rule": "uniform receivers, uniform fit packets within receiver, uniform between two fixed distinct practical views, one low",
+    "clean_pair_rule": "every sampled physical packet"
+  },
+  "source_screen": {
+    "model_seed": 2026120312,
+    "validation_per_receiver": 120,
+    "draws": 1500,
+    "bootstrap_seed": 2026120315,
+    "clean_noninferiority_pp": 0.5,
+    "low_view_noninferiority_pp": 0.5,
+    "subgroup_max_drop_pp": 3.0,
+    "subgroup_min_packets": 50
+  },
+  "formal": {
+    "model_seeds": [2026120312, 2026120316, 2026120317],
+    "clean_noninferiority_pp": 0.25,
+    "six_view_noninferiority_pp": 0.25,
+    "low_urban_noninferiority_pp": 0.5,
+    "single_view_max_drop_pp": 1.0,
+    "receiver_or_tx_max_drop_pp": 2.0,
+    "subgroup_min_packets": 100
+  }
+}

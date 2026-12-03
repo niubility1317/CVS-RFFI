@@ -1,0 +1,185 @@
+"""Native-grid IQ restoration with a joint temporal and positive spectral proposal."""
+
+from typing import NamedTuple
+
+import torch
+from torch import nn
+
+
+ARMS = ("residual", "physical", "coupled")
+
+
+def power(iq):
+    return iq.abs().square().mean(dim=-1, keepdim=True)
+
+
+def channels(iq):
+    return torch.stack((iq.real, iq.imag), dim=1)
+
+
+def unpack(iq):
+    return torch.complex(iq[:, 0], iq[:, 1])
+
+
+def small_head(layer):
+    nn.init.normal_(layer.weight, std=1e-3)
+    nn.init.zeros_(layer.bias)
+    return layer
+
+
+class TemporalResidual(nn.Module):
+    def __init__(self, inputs, width):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(inputs, width, 5, padding=2), nn.SiLU(),
+            nn.Conv1d(width, width, 5, dilation=3, padding=6), nn.SiLU(),
+            small_head(nn.Conv1d(width, 2, 3, padding=1)),
+        )
+
+    def forward(self, *iq):
+        return unpack(self.net(torch.cat(tuple(map(channels, iq)), dim=1)).tanh())
+
+
+class RealGain(nn.Module):
+    def __init__(self, width, log_limit):
+        super().__init__()
+        self.log_limit = log_limit
+        self.net = nn.Sequential(
+            nn.Conv1d(2, width, 5, padding=2, padding_mode="circular"), nn.SiLU(),
+            small_head(nn.Conv1d(width, 1, 5, padding=2, padding_mode="circular")),
+        )
+
+    def forward(self, current, innovation):
+        spectrum = torch.fft.fft(current, norm="ortho")
+        residual = torch.fft.fft(innovation, norm="ortho")
+        features = torch.stack((spectrum.abs().log1p(), residual.abs().log1p()), dim=1)
+        log_gain = self.log_limit * self.net(features).squeeze(1).tanh()
+        return torch.fft.ifft(log_gain.expm1() * spectrum, norm="ortho")
+
+
+class ReceiveAction(NamedTuple):
+    direct: torch.Tensor
+    early: torch.Tensor
+    late: torch.Tensor
+    image: torch.Tensor
+
+    def apply(self, x):
+        return (self.direct * x + self.early * x.roll(-1, -1)
+                + self.late * x.roll(1, -1) + self.image * x.conj())
+
+    def adjoint(self, x):
+        # Adjoint uses the real inner product, including the conjugate-linear image.
+        return (self.direct.conj() * x + self.early.conj() * x.roll(1, -1)
+                + self.late.conj() * x.roll(-1, -1) + self.image * x.conj())
+
+
+class ActionEstimator(nn.Module):
+    def __init__(self, width):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(7, width), nn.SiLU(), small_head(nn.Linear(width, 8)))
+
+    def forward(self, received, coarse):
+        lag = (received * received.roll(1, -1).conj()).mean(-1)
+        image = received.square().mean(-1)
+        shape = torch.stack((lag.real, lag.imag, image.real, image.imag,
+                             received.abs().mean(-1), power(coarse - received)[:, 0],
+                             power(coarse)[:, 0]), dim=1)
+        tap = .35 * self.net(shape).tanh()
+        direct, early, late, mirror = torch.complex(tap[:, :4], tap[:, 4:]).split(1, dim=1)
+        return ReceiveAction(1 + direct, early, late, mirror)
+
+
+def proximal(proposal, received, action, weight, steps):
+    """Solve for a correction to the joint proposal under the same receive residual."""
+    r = weight * action.adjoint(received - action.apply(proposal))
+    direction, delta = r, torch.zeros_like(r)
+    rr = power(r)
+    for _ in range(steps):
+        hd = direction + weight * action.adjoint(action.apply(direction))
+        alpha = rr / (direction.conj() * hd).real.mean(-1, keepdim=True).clamp_min(1e-14)
+        delta = delta + alpha * direction
+        r = r - alpha * hd
+        next_rr = power(r)
+        direction = r + (next_rr / rr.clamp_min(1e-14)) * direction
+        rr = next_rr
+    return proposal + delta
+
+
+class StageReadout(NamedTuple):
+    before_solve: torch.Tensor
+    restored: torch.Tensor
+    spectral: torch.Tensor | None
+    retained: torch.Tensor | None
+
+
+class Restoration(NamedTuple):
+    restored: torch.Tensor
+    coarse: torch.Tensor
+    stages: tuple[StageReadout, ...]
+    scale: torch.Tensor
+    received: torch.Tensor
+    action: ReceiveAction | None
+
+
+class SharedIQRestorer(nn.Module):
+    """Accept complex [B,T] or real [B,2,T], returning the same representation."""
+
+    def __init__(self, recipe, arm="coupled"):
+        super().__init__()
+        if arm not in ARMS:
+            raise ValueError(f"Unknown restoration arm {arm}")
+        self.arm = arm
+        self.settings = dict(recipe)
+        width = recipe["width"]
+        self.coarse = TemporalResidual(2, width)
+        self.temporal = nn.ModuleList(TemporalResidual(6, width) for _ in range(recipe["stages"]))
+        self.action = ActionEstimator(width) if arm != "residual" else None
+        self.spectral = nn.ModuleList(RealGain(recipe["spectral_width"], recipe["log_gain_limit"])
+                                      for _ in self.temporal) if arm == "coupled" else None
+
+    def restore(self, iq, *, omit=None, transport=False):
+        """Run on complex IQ and retain stage readouts for frozen attribution."""
+        cfg = self.settings
+        scale = power(iq).clamp_min(1e-12).sqrt()
+        received = iq / scale
+        current = received if omit == "coarse" else received + cfg["coarse_limit"] * self.coarse(received)
+        coarse = current
+        action = self.action(received, coarse) if self.action is not None else None
+        use_solve = action is not None and omit != "physics"
+        if use_solve:
+            # Relative receive energy makes the proximal strength independent of packet units.
+            relative = power(action.apply(received)) / power(received).clamp_min(1e-12)
+            weight = cfg["solve_strength"] / relative.clamp(.25, 4.)
+        stages = []
+        for index, prior in enumerate(self.temporal):
+            modeled = action.apply(current) if use_solve else current
+            innovation = received - modeled
+            temporal = current
+            if omit != "temporal":
+                temporal = temporal + cfg["temporal_limit"] * prior(received, current, innovation)
+            spectral = None
+            if self.spectral is not None and omit != "gain":
+                spectral = self.spectral[index](current, innovation)
+            proposed = temporal if spectral is None else temporal + spectral
+            current = proximal(proposed, received, action, weight, cfg["cg_steps"]) if use_solve else proposed
+            retained = None
+            if spectral is not None and transport:
+                baseline = proximal(temporal, received, action, weight, cfg["cg_steps"]) if use_solve else temporal
+                retained = (current - baseline) * scale
+            stages.append(StageReadout(proposed * scale, current * scale,
+                                       None if spectral is None else spectral * scale, retained))
+        return Restoration(current * scale, coarse * scale, tuple(stages), scale, received, action)
+
+    def forward(self, iq):
+        native_complex = iq.is_complex()
+        if (native_complex and iq.ndim != 2) or (not native_complex and (iq.ndim != 3 or iq.shape[1] != 2)):
+            raise ValueError("Expected complex [B,T] or real [B,2,T] IQ")
+        result = self.restore(iq if native_complex else unpack(iq)).restored
+        return result if native_complex else channels(result)
+
+
+def load_restorer(path, *, device="cpu"):
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
+    model = SharedIQRestorer(checkpoint["recipe"]["model"], checkpoint["arm"]).to(device)
+    model.load_state_dict(checkpoint["state_dict"], strict=True)
+    return model.eval().requires_grad_(False)
