@@ -73,6 +73,10 @@
     "scenes": ["practical_high", "practical_mid", "practical_low_suburban",
                "practical_high_urban", "practical_mid_urban", "practical_low_urban"]
   },
+  "carrier_gauge": {
+    "max_cycles": 64,
+    "min_coherence_gain": 0.03
+  },
   "source_screen": {
     "model_seed": 2026120312,
     "validation_per_receiver": 120,

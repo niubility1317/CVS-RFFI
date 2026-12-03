@@ -16,7 +16,8 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
 from experiments.pamf_lora_main.shared_iq_restorer_train import (
-    capture_timing_target, fit, objective, paired_margin_target, partition, teacher_margin_loss, waveform_damage,
+    capture_timing_target, carrier_frame, fit, objective, paired_carrier_offset, paired_margin_target, partition,
+    teacher_margin_loss, waveform_damage,
 )
 
 
@@ -361,3 +362,13 @@ class SharedIQRestorationTest(unittest.TestCase):
         loss = teacher_margin_loss(restored, clean.argmax(-1), desired[0], torch.tensor([True, True, False]))
         loss.backward()
         torch.testing.assert_close(restored.grad * 3, torch.tensor([[0., 0., 0.], [0., -1., 1.], [0., 0., 0.]]))
+
+    def test_paired_carrier_frame_keeps_clean_and_recovers_native_phase_ramps(self):
+        torch.manual_seed(23)
+        for size in (256, 8192):
+            reference = torch.randn(3, size, dtype=torch.complex64)
+            expected = torch.tensor([[0.], [12.25], [-9.5]]) / size
+            observed = carrier_frame(reference, expected) * torch.exp(torch.tensor(.42j))
+            estimated = paired_carrier_offset(observed, reference, 64, .03)
+            torch.testing.assert_close(estimated, expected, atol=0., rtol=0.)
+            torch.testing.assert_close(carrier_frame(reference, estimated).abs(), reference.abs())

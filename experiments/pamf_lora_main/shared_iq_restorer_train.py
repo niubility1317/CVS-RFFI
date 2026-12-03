@@ -81,6 +81,23 @@ def waveform_damage(received, same_origin):
     return torch.where((observed_power < 1e-12) & (clean_power < 1e-12), 0., distance)
 
 
+def paired_carrier_offset(received, same_origin, max_cycles, min_coherence_gain):
+    cross = received * same_origin.conj()
+    size = cross.shape[-1]
+    freq = torch.fft.fftfreq(4 * size, device=cross.device, dtype=cross.real.dtype)
+    response = torch.fft.fft(cross, n=len(freq)).abs()
+    allowed = freq.abs() * size <= max_cycles
+    strongest = response.masked_fill(~allowed, -torch.inf).argmax(-1, keepdim=True)
+    improvement = (response.gather(-1, strongest) - response[:, :1]) / cross.abs().sum(-1, keepdim=True).clamp_min(1e-8)
+    return torch.where(improvement >= min_coherence_gain, freq[strongest], 0.)
+
+
+def carrier_frame(reference, carrier_offset):
+    position = torch.arange(reference.shape[-1], device=reference.device, dtype=reference.real.dtype)
+    angle = 2. * math.pi * carrier_offset * position
+    return reference * torch.polar(torch.ones_like(angle), angle)
+
+
 def phase_supervision_loss(model, result, clean, same_origin):
     with torch.no_grad():
         reference = torch.cat((same_origin, clean)) / result.scale
@@ -102,7 +119,8 @@ def phase_supervision_loss(model, result, clean, same_origin):
     return torch.stack(losses).mean()
 
 
-def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None, desired_margin=None):
+def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None, desired_margin=None,
+              carrier_offset=None):
     reference = clean if waveform_reference is None else waveform_reference
     supervise_phase = "phase_supervision" in weights
     result = model.restore(torch.cat((disturbed, clean)), supervise_phase=supervise_phase)
@@ -110,21 +128,38 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
     restored, preserved = result.restored.split(n)
     if result.damage is not None:
         damage_target = waveform_damage(disturbed, reference)
+    if result.timing is not None:
+        timing_target = capture_timing_target(clean, reference, result.timing.lag)
+    if carrier_offset is not None:
+        reference = carrier_frame(reference, carrier_offset)
     if supervise_phase:
         phase_loss = phase_supervision_loss(model, result, clean, reference)
     if result.timing is not None:
-        timing_target = capture_timing_target(clean, reference, result.timing.lag)
         reference = clean
+        if carrier_offset is not None:
+            reference = carrier_frame(reference, carrier_offset)
     fft_output = torch.fft.fft(restored, norm="ortho").abs().log1p()
     fft_clean = torch.fft.fft(reference, norm="ortho").abs().log1p()
     ideal = phase_align(reference, disturbed) / result.scale[:n]
     quiet = clean / result.scale[n:]
+    observed = result.received[:n]
+    valid = None
     if result.action is not None:
         if result.timing is not None:
             ideal = reference / result.scale[:n]
         ideal, quiet = result.action.apply(torch.cat((ideal, quiet))).split(n)
         if result.timing is not None:
-            ideal = phase_align(ideal, result.received[:n])
+            if carrier_offset is not None:
+                # The synthetic reflected prefix does not commute with a linear phase ramp.
+                prefix = result.timing.lag * result.timing.gate[:n] * (carrier_offset != 0.)
+                valid = torch.arange(ideal.shape[-1], device=ideal.device) >= prefix
+                ideal = phase_align(ideal * valid, observed * valid)
+            else:
+                ideal = phase_align(ideal, observed)
+    if valid is None:
+        observation = power(observed - ideal).mean()
+    else:
+        observation = (((observed - ideal).abs().square() * valid).sum(-1) / valid.sum(-1)).mean()
     early = (result.coarse, *(stage.restored for stage in result.stages[:-1]))
     terms = dict(
         reconstruction=fit_error(restored, reference),
@@ -134,7 +169,7 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
         clean_identity=(power(preserved - clean) / power(clean).clamp_min(1e-8)).mean(),
         stage_identity=torch.stack([(power(w[n:] - clean) / power(clean).clamp_min(1e-8)).mean()
                                     for w in early]).mean(),
-        observation=power(result.received[:n] - ideal).mean(),
+        observation=observation,
         clean_observation=power(result.received[n:] - quiet).mean(),
     )
     if result.timing is not None:
@@ -170,6 +205,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         raise ValueError("Every disturbed view needs a same-origin waveform reference")
     if ("timing_delay" in recipe["model"] or "repair" in recipe["model"]) and waveform_reference is None:
         raise ValueError("Timing and damage supervision need same-origin clean IQ references")
+    if "carrier_gauge" in recipe and waveform_reference is None:
+        raise ValueError("The carrier-equivalent target needs same-origin clean IQ references")
     torch.manual_seed(seed)
     model = SharedIQRestorer(recipe["model"], arm).to(clean.device)
     if "phase_supervision" in recipe["loss"] and (model.phase is None or model.phase_domain != "time"):
@@ -248,6 +285,14 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
                 disturbed_reads = disturbed_scores.shape[0] * disturbed_scores.shape[1]
                 teacher_reads += disturbed_reads
         target_seconds = time.monotonic() - start
+    carrier_offsets = None
+    if "carrier_gauge" in recipe:
+        with torch.no_grad():
+            carrier_offsets = torch.stack([
+                torch.cat([paired_carrier_offset(x, y, **recipe["carrier_gauge"])
+                           for x, y in zip(noisy.split(batch), reference.split(batch), strict=True)])
+                for noisy, reference in zip(disturbed, waveform_reference, strict=True)
+            ])
     guided_exposure = 0
     for step in range(cfg["steps"]):
         positions, views = schedule_batch(rng, groups, n // groups, batch)
@@ -266,8 +311,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
             guidance = None if reader is None else (
                 reader, target[positions], active_rows[positions], active_views[views_in_batch, positions], policy)
             desired_margin = None if paired_margins is None else paired_margins[views_in_batch, positions]
+            offset = None if carrier_offsets is None else carrier_offsets[views_in_batch, positions]
             loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference,
-                                    guidance=guidance, desired_margin=desired_margin)
+                                    guidance=guidance, desired_margin=desired_margin, carrier_offset=offset)
             (loss * microbatch / batch).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
@@ -312,5 +358,6 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         "teacher_raw_disturbed_forward_packets": disturbed_reads,
         "teacher_margin_preserve_views": preserve_views, "teacher_margin_correct_views": correct_views,
         "teacher_forward_packets": teacher_reads, "teacher_clean_cache_seconds": target_seconds,
+        "carrier_equivalent_views": (carrier_offsets != 0).sum((1, 2)).tolist() if carrier_offsets is not None else [],
         "parameters": sum(p.numel() for p in model.parameters()),
     }
