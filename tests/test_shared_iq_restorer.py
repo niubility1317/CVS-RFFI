@@ -6,7 +6,9 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.io import read
-from experiments.pamf_lora_main.shared_iq_restorer import ReceiveAction, SharedIQRestorer, channels, power
+from experiments.pamf_lora_main.shared_iq_restorer import (
+    ReceiveAction, SharedIQRestorer, channels, periodic_innovation, power,
+)
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
 from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, objective, partition
@@ -96,7 +98,7 @@ class SharedIQRestorationTest(unittest.TestCase):
             partition(np.array([0, 0]), np.array([0, 0]), 1, 7)
         self.assertTrue(callable(overlap.load_scene))
         self.assertTrue(set(VIEWS) <= set(prior.stage.VIEWS))
-        self.assertEqual(len({gpu for values in GPUS.values() for gpu in values}), 4)
+        self.assertEqual(len({gpu for values in GPUS.values() for gpu in values}), 2)
         cfg = copy.deepcopy(self.recipe)
         cfg["source_screen"]["draws"] = 20
         pred = np.zeros((len(VIEWS), len(MODES), 5), dtype=np.int16)
@@ -104,6 +106,21 @@ class SharedIQRestorationTest(unittest.TestCase):
                                np.zeros((3, 1 + len(MODES) - 4, 5)), np.zeros((3, 2, 3, 5)), cfg)
         self.assertFalse(results["passes"])
         self.assertEqual(results["scenes"]["clean"]["coupled"]["paired"]["raw"]["net"], 0)
+
+    def test_periodic_hint_phase_alignment_and_weight_identical_ablation(self):
+        torch.manual_seed(43)
+        model = SharedIQRestorer(self.recipe["model"])
+        reference = SharedIQRestorer({k: v for k, v in self.recipe["model"].items() if k != "periodic_innovation"})
+        reference.load_state_dict(model.state_dict(), strict=True)
+        for width in (256, 8192):
+            native = torch.randn((2, 32), dtype=torch.complex64).repeat(1, width // 32)
+            torch.testing.assert_close(periodic_innovation(native), torch.zeros_like(native), atol=2e-6, rtol=0.)
+            torch.testing.assert_close(periodic_innovation(torch.zeros_like(native)), torch.zeros_like(native))
+            noisy = native + .7 * torch.randn_like(native)
+            hint = periodic_innovation(noisy)
+            self.assertTrue(bool(((native - noisy).conj() * hint).real.mean() > 0))
+            torch.testing.assert_close(model.restore(noisy, omit="repeat").restored, reference(noisy))
+            self.assertFalse(torch.equal(model(noisy), reference(noisy)))
 
     def test_matched_teacher_training_keeps_reference_and_gradients_separate(self):
         torch.manual_seed(11)

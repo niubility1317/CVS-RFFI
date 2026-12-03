@@ -19,6 +19,28 @@ def constrain_edit(received, proposal, max_rms):
     return received + factor.clamp(max=1.) * delta
 
 
+def periodic_innovation(received):
+    """Estimate a complex aligned repeat direction from the current packet alone."""
+    size = received.shape[-1]
+    lags = torch.arange(min(8, size // 2), size // 2 + 1, device=received.device)
+    spectrum = torch.fft.fft(received, n=2 * size)
+    correlation = torch.fft.ifft(spectrum.abs().square())[:, lags]
+    energy = torch.nn.functional.pad(received.abs().square().cumsum(-1), (1, 0))
+    overlap_energy = energy[:, size - lags] * (energy[:, -1:] - energy[:, lags])
+    coherence = (correlation.abs() / overlap_energy.clamp_min(1e-12).sqrt()).clamp(max=1.)
+    peak = coherence.argmax(-1, keepdim=True)
+    lag = lags[peak]
+    phase = correlation.gather(1, peak)
+    phase = phase / phase.abs().clamp_min(1e-12)
+    t = torch.arange(size, device=received.device).unsqueeze(0)
+    left, right = t - lag, t + lag
+    valid_left, valid_right = left >= 0, right < size
+    aligned = (received.gather(1, left.clamp(0, size - 1)) * phase * valid_left
+               + received.gather(1, right.clamp(0, size - 1)) * phase.conj() * valid_right)
+    consensus = aligned / (valid_left.int() + valid_right.int()).clamp_min(1)
+    return coherence.gather(1, peak).square() * (consensus - received)
+
+
 def channels(iq):
     return torch.stack((iq.real, iq.imag), dim=1)
 
@@ -158,13 +180,15 @@ class SharedIQRestorer(nn.Module):
             relative = power(action.apply(received)) / power(received).clamp_min(1e-12)
             weight = cfg["solve_strength"] / relative.clamp(.25, 4.)
         edit_limit = cfg.get("output_edit_rms")
+        repeat = periodic_innovation(received) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
         stages = []
         for index, prior in enumerate(self.temporal):
             modeled = action.apply(current) if use_solve else current
             innovation = received - modeled
             temporal = current
             if omit != "temporal":
-                temporal = temporal + cfg["temporal_limit"] * prior(received, current, innovation)
+                time_innovation = innovation if repeat is None else innovation + repeat
+                temporal = temporal + cfg["temporal_limit"] * prior(received, current, time_innovation)
             spectral = None
             if self.spectral is not None and omit != "gain":
                 spectral = self.spectral[index](current, innovation)
