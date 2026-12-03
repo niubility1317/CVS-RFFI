@@ -8,7 +8,7 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_restorer import ReceiveAction, SharedIQRestorer, channels, power
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
-from experiments.pamf_lora_main.shared_iq_restorer_source import source_iq_tensor
+from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, objective, partition
 
 
@@ -53,6 +53,24 @@ class SharedIQRestorationTest(unittest.TestCase):
             disturbed = source_iq_tensor(np.stack((values * .75, values * .8)))
             _, evidence = fit("coupled", cfg, clean, disturbed, 5, 5, 37)
         self.assertEqual(evidence["physical_packets_sampled"], 5)
+
+    def test_smoke_supports_legacy_versioned_frozen_reader(self):
+        # Parameters created under inference_mode lack the version used by the legacy reader.
+        def reader(*_):
+            parameter = torch.nn.Parameter(torch.zeros(1))
+            parameter._version
+            return lambda x: torch.zeros((len(x), 10), device=x.device)
+
+        from experiments.pamf_lora_main import shared_iq_restorer_source as runner
+        observed = np.ones((2, 8192), dtype=np.complex64)
+        sample = source_iq_tensor(observed)
+        with (patch.object(runner, "source_access", return_value=(None, np.arange(2), None, None)),
+              patch.object(runner.route.joint.source_io, "packet_arrays", return_value=observed),
+              patch.object(runner, "source_iq_tensor", return_value=sample),
+              patch.object(torch.nn.Module, "cuda", lambda self: self),
+              patch.object(runner.route.joint, "source_teacher", reader),
+              patch.dict(runner.prior.lag.parent.gain.validation.CLASSES_PER_SIDE, lora=10)):
+            smoke({}, None, "lora", self.recipe["model"])
 
     def test_source_sampling_and_score(self):
         selected, views = partition(np.arange(40), np.repeat(np.arange(5), 8), 6, 7)

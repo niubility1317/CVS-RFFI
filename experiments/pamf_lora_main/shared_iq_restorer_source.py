@@ -20,10 +20,10 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r02"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r03"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
-GPUS = {"lora": (1, 6, 7), "wisig": (4, 2, 0)}
+GPUS = {"lora": (1, 6, 7), "wisig": (4, 3, 0)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 2304}
@@ -61,7 +61,8 @@ def source_iq_tensor(values, device="cpu"):
     return tensor(np.ascontiguousarray(values).view(np.float32), device).view(torch.complex64)
 
 
-@torch.inference_mode()
+# The frozen legacy Sinc reader consults parameter/buffer version counters.
+@torch.no_grad()
 def smoke(rt, project, side, model_cfg):
     source, ids, _, _ = source_access(rt, project, side)
     packet = route.joint.source_io.packet_arrays(source, ids[:2], side)
@@ -181,7 +182,7 @@ def benchmark(model, raw):
     return dict(p50_ms=float(np.median(times)), p95_ms=float(np.quantile(times, .95)), batch=1, repeats=len(times))
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def predict(runtime, side):
     rt, project, root, cfg = spec(runtime)
     folder = root / side
