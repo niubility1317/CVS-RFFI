@@ -8,8 +8,8 @@ if len(sys.argv) != 2:
     raise SystemExit("Usage: python package_project.py OUTPUT.zip")
 destination = Path(sys.argv[1]).resolve()
 files = [root / name for name in (
-    "main.tex", "main.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
-    "README.md", "EVIDENCE_AND_PENDING.md", "build_figures.py",
+    "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
+    "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py",
     "verify_results.py", "verify_phase1_expansion.py", "verify_references.py", "package_project.py"
 )]
 for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),

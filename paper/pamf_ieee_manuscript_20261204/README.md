@@ -1,6 +1,6 @@
 # PAMF manuscript
 
-Working IEEE journal manuscript. See `EVIDENCE_AND_PENDING.md` for source identities, verification status, and items to complete before submission.
+Working IEEE journal manuscript. The current compiled draft is `main_revised.pdf`. See `EVIDENCE_AND_PENDING.md` for source identities, verification status, and items to complete before submission.
 
 Compile in this directory with TeX Live or MiKTeX. The unmodified IEEEtran class
 and bibliography style are included, with their original LPPL notices:
