@@ -15,7 +15,9 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
-from experiments.pamf_lora_main.shared_iq_restorer_train import capture_timing_target, fit, objective, partition, waveform_damage
+from experiments.pamf_lora_main.shared_iq_restorer_train import (
+    capture_timing_target, fit, objective, paired_margin_target, partition, teacher_margin_loss, waveform_damage,
+)
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -311,6 +313,7 @@ class SharedIQRestorationTest(unittest.TestCase):
         cfg = copy.deepcopy(self.recipe)
         cfg["optimizer"].update(steps=1, effective_batch=5)
         cfg["teacher"].pop("paired_decision_agreement")
+        cfg["teacher"].pop("paired_margin_cap")
         parameter = torch.tensor(8.)
 
         def classifier(x):
@@ -343,5 +346,18 @@ class SharedIQRestorationTest(unittest.TestCase):
         self.assertEqual(evidence["teacher_qualified_source_packets"], 5)
         self.assertEqual(evidence["teacher_qualified_views"], [5, 0])
         self.assertEqual(evidence["teacher_paired_reference_forward_packets"], 10)
-        self.assertEqual(evidence["teacher_forward_packets"], 25)
+        self.assertEqual(evidence["teacher_raw_disturbed_forward_packets"], 10)
+        self.assertEqual(evidence["teacher_margin_preserve_views"], [5, 0])
+        self.assertEqual(evidence["teacher_margin_correct_views"], [0, 0])
+        self.assertEqual(evidence["teacher_forward_packets"], 35)
         self.assertEqual(evidence["disturbed_view_draws"], 5)
+
+    def test_paired_margin_preserves_correct_and_repairs_wrong_admitted_rows(self):
+        clean = torch.tensor([[2., 0., -1.], [0., 3., 2.], [-1., 3., 1.]])
+        disturbed = torch.tensor([[[.5, 0., -1.], [0., .5, 1.], [0., -1., 1.]]])
+        desired = paired_margin_target(clean, disturbed, 1.)
+        torch.testing.assert_close(desired, torch.tensor([[.5, 1., 1.]]))
+        restored = disturbed[0].clone().requires_grad_()
+        loss = teacher_margin_loss(restored, clean.argmax(-1), desired[0], torch.tensor([True, True, False]))
+        loss.backward()
+        torch.testing.assert_close(restored.grad * 3, torch.tensor([[0., 0., 0.], [0., -1., 1.], [0., 0., 0.]]))

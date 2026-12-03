@@ -58,6 +58,7 @@
   "teacher": {
     "minimum_confidence": 0.85,
     "paired_decision_agreement": true,
+    "paired_margin_cap": 1.0,
     "temperature": 2.0,
     "disturbed_weight": 0.75,
     "clean_weight": 0.5,

@@ -21,14 +21,14 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r18"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r19"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
 REFERENCE_COMMIT = "6638889aaaf81fa9d92bc2e6d93124004ee252d6"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (7,), "wisig": (2,)}
+GPUS = {"lora": (6,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
@@ -224,12 +224,13 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, loss={k: v for k, v in cfg["loss"].items() if k != "phase_supervision"})
+    recipe = dict(cfg, loss={k: v for k, v in cfg["loss"].items() if k != "phase_supervision"},
+                  teacher={k: v for k, v in cfg["teacher"].items() if k != "paired_margin_cap"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside direct phase supervision")
+        raise ValueError("The frozen comparison differs outside the registered training losses")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

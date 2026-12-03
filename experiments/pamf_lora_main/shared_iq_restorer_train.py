@@ -48,6 +48,25 @@ def teacher_consistency(logits, target, active, temperature):
     return (packet * active).mean()
 
 
+def class_margin(logits, labels):
+    selected = labels.unsqueeze(-1)
+    chosen = logits.gather(-1, selected).squeeze(-1)
+    competitor = logits.scatter(-1, selected, -torch.inf).amax(-1)
+    return chosen - competitor
+
+
+def paired_margin_target(clean_logits, disturbed_logits, cap):
+    labels = clean_logits.argmax(-1)
+    disturbed_labels = labels.expand(disturbed_logits.shape[:-1])
+    already_correct = disturbed_logits.argmax(-1) == disturbed_labels
+    return torch.where(already_correct, class_margin(disturbed_logits, disturbed_labels),
+                       class_margin(clean_logits, labels)).clamp(0., cap)
+
+
+def teacher_margin_loss(logits, labels, desired, active):
+    return ((desired - class_margin(logits, labels)).relu() * active).mean()
+
+
 def capture_timing_target(clean, same_origin, lag):
     aligned_distance = power(clean - same_origin)
     delayed_distance = power(delay_wave(clean, lag) - same_origin)
@@ -83,7 +102,7 @@ def phase_supervision_loss(model, result, clean, same_origin):
     return torch.stack(losses).mean()
 
 
-def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None):
+def objective(model, clean, disturbed, weights, *, waveform_reference=None, guidance=None, desired_margin=None):
     reference = clean if waveform_reference is None else waveform_reference
     supervise_phase = "phase_supervision" in weights
     result = model.restore(torch.cat((disturbed, clean)), supervise_phase=supervise_phase)
@@ -131,7 +150,10 @@ def objective(model, clean, disturbed, weights, *, waveform_reference=None, guid
     if guidance is not None:
         reader, target, clean_active, disturbed_active, policy = guidance
         noisy_logits, clean_logits = reader(result.restored).split(n)
-        terms["teacher_disturbed"] = teacher_consistency(noisy_logits, target, disturbed_active, policy["temperature"])
+        if desired_margin is None:
+            terms["teacher_disturbed"] = teacher_consistency(noisy_logits, target, disturbed_active, policy["temperature"])
+        else:
+            terms["teacher_disturbed"] = teacher_margin_loss(noisy_logits, target.argmax(-1), desired_margin, disturbed_active)
         terms["teacher_clean"] = teacher_consistency(clean_logits, target, clean_active, policy["temperature"])
         loss = loss + policy["disturbed_weight"] * terms["teacher_disturbed"] + policy["clean_weight"] * terms["teacher_clean"]
     return loss, terms
@@ -179,8 +201,10 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
     gradient_norms = {}
     log = []
     start = time.monotonic()
-    accepted, teacher_reads, paired_reads = 0, 0, 0
+    accepted, teacher_reads, paired_reads, disturbed_reads = 0, 0, 0, 0
     target, active_rows, active_views = None, None, None
+    paired_margins = None
+    preserve_views, correct_views = [], []
     target_seconds = 0.
     if reader is not None:
         policy = recipe["teacher"]
@@ -211,6 +235,18 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
                 teacher_reads += paired_reads
                 if not bool(active_views.any()):
                     raise ValueError("No paired source-U reference has an admissible teacher decision")
+            if "paired_margin_cap" in policy:
+                disturbed_scores = torch.stack([
+                    torch.cat([reader(x) for x in view.split(policy["clean_batch"])]) for view in disturbed
+                ])
+                if disturbed_scores.shape != (len(disturbed), *scores.shape) or not bool(disturbed_scores.isfinite().all()):
+                    raise FloatingPointError("Invalid frozen teacher logits for raw disturbed IQ")
+                paired_margins = paired_margin_target(scores, disturbed_scores, policy["paired_margin_cap"])
+                raw_agrees = disturbed_scores.argmax(-1) == scores.argmax(-1)
+                preserve_views = (active_views & raw_agrees).sum(-1).tolist()
+                correct_views = (active_views & ~raw_agrees).sum(-1).tolist()
+                disturbed_reads = disturbed_scores.shape[0] * disturbed_scores.shape[1]
+                teacher_reads += disturbed_reads
         target_seconds = time.monotonic() - start
     guided_exposure = 0
     for step in range(cfg["steps"]):
@@ -229,7 +265,9 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         for x, y, clean_reference, positions, views_in_batch in micros:
             guidance = None if reader is None else (
                 reader, target[positions], active_rows[positions], active_views[views_in_batch, positions], policy)
-            loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference, guidance=guidance)
+            desired_margin = None if paired_margins is None else paired_margins[views_in_batch, positions]
+            loss, terms = objective(model, x, y, recipe["loss"], waveform_reference=clean_reference,
+                                    guidance=guidance, desired_margin=desired_margin)
             (loss * microbatch / batch).backward()
             if snapshot:
                 monitors.append(torch.stack([loss.detach(), *(v.detach() for v in terms.values())]))
@@ -271,6 +309,8 @@ def fit(arm, recipe, clean, disturbed, groups, microbatch, seed, *, reader=None,
         "teacher_qualified_source_packets": accepted, "teacher_qualified_disturbed_draws": guided_exposure,
         "teacher_qualified_views": active_views.sum(1).tolist() if active_views is not None else [],
         "teacher_paired_reference_forward_packets": paired_reads,
+        "teacher_raw_disturbed_forward_packets": disturbed_reads,
+        "teacher_margin_preserve_views": preserve_views, "teacher_margin_correct_views": correct_views,
         "teacher_forward_packets": teacher_reads, "teacher_clean_cache_seconds": target_seconds,
         "parameters": sum(p.numel() for p in model.parameters()),
     }
