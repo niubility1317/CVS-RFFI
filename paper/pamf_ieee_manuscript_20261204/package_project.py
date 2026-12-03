@@ -10,7 +10,7 @@ destination = Path(sys.argv[1]).resolve()
 files = [root / name for name in (
     "main.tex", "main.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
     "README.md", "EVIDENCE_AND_PENDING.md", "build_figures.py",
-    "verify_results.py", "verify_references.py", "package_project.py"
+    "verify_results.py", "verify_phase1_expansion.py", "verify_references.py", "package_project.py"
 )]
 for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
                         ("figures", "*.svg"),
