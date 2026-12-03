@@ -13,6 +13,7 @@ files = [root / name for name in (
     "verify_results.py", "verify_references.py", "package_project.py"
 )]
 for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
+                        ("figures", "*.svg"),
                         ("data", "*.csv"), ("evidence", "*.json")):
     files.extend(sorted((root / folder).glob(pattern)))
 missing = [str(path) for path in files if not path.is_file()]

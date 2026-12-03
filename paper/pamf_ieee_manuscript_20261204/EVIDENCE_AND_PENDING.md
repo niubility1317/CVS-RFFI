@@ -11,7 +11,7 @@
 | 各层尺寸、28 维局部描述、336→160 融合、参数和种子 | E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-repl-shuffled-views-m16-r02/results_analysis.md |
 | 无标签配对、外推和完整 L 梯度保护 | E:/type10-7/experiments/pamf_ssl_research/hard_pl_receiver_extrapolation.py；E:/type10-7/experiments/pamf_ssl_research/u_gradprotect_objective.py；上述 SSL 配置 |
 | DURA 作用算子、两阶段先验、四次 CG、训练目标和推理预算 | E:/type10-7/docs/DURA_V1.md；E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json |
-| Main split DURA-LU 的模型身份 | E:/type10-7/docs/reports/pamf_paper_master_design_20261027/DURA_contract_audit.csv：Main split 的 LU 行指向 R69 stage2/native_map_prior/final.pt，与 DURA v1.0 权重相同；三个识别器种子共享一个恢复器。论文主结果使用已有恢复 IQ 缓存。冻结版 Graph-RR 推理路径和历史时延来自独立版本记录，旧 F50 的时延保留原识别器身份。 |
+| Main split DURA-LU 的模型身份和执行路径 | E:/type10-7/docs/reports/pamf_paper_master_design_20261027/DURA_contract_audit.csv：Main split 的 LU 行指向 R69 stage2/native_map_prior/final.pt，与 DURA v1.0 权重相同；三个识别器种子共享一个恢复器。论文主结果使用已有恢复 IQ 缓存。2026-12-04 只读核对 N607 的缓存完成记录、预测配置、r04 调度状态和执行代码：该缓存由 `InferenceEngine(model, reuse=True, graph=True, native=False)` 生成，输出为 FP32。关键证据见 evidence/dura_lu_cache_route.json 和同目录原始 JSON。旧 F50 的时延保留原识别器身份。 |
 
 ## 主要结果与正式实验
 
@@ -21,8 +21,8 @@
 | STAR-RFFI B 的逐种子统计 | data/star_b_per_seed.csv，同一 N607 run 的 paired_star_per_seed.csv；verify_results.py 从三行逐种子值复算其六景均值和样本 SD。 |
 | STAR 补充矩阵状态 | **VERIFIED**：2026-12-04 只读取得 N607 的 tables/complete.json 与 paired_complete.json；见 evidence/star_b_complete.json 和 evidence/star_b_paired_complete.json。状态 ANALYZED，35 个设置、缺失行数 0、2,024 个配对单元。用户提供的 r3 报告中“37/57 行”为 2026-11-27 19:42 的较早快照。 |
 | Main split PAMF、Sup、PL、DURA 配对和双跨结果 | E:/type10-7/docs/reports/pamf_paper_results_20261028/report.md 第 3–4 节及 main_split_summary.csv；正式 run E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-paper-completion-m119-r03/report.md，最终记录为 369/369 阶段完成。 |
-| Table II 和 Fig. 4：E50 纯 CE 与完整 SSL 两层结构消融 | 本工程 data/branch_summary.csv、data/branch_scenes.csv；筛选自 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/03_two_layer_structure_ablation.csv。基准分别为自然序 CE 全结构和固定重排完整 SSL 全结构；去 SIG-TIME 的 SSL 行没有可执行重排的路径。 |
-| Fig. 5：PAMF 与 Main split DURA-LU 配对 | data/scene_summary.csv；筛选自同一正式结果包的 tables/12_seven_scenes.csv，cross-RX、每景 126,000 条、三个识别器种子、一个共享恢复器。 |
+| Table II 和 Fig. 5：E50 纯 CE 与完整 SSL 两层结构消融 | 本工程 data/branch_summary.csv、data/branch_scenes.csv；筛选自 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/03_two_layer_structure_ablation.csv。基准分别为自然序 CE 全结构和固定重排完整 SSL 全结构；去 SIG-TIME 的 SSL 行没有可执行重排的路径。 |
+| Fig. 6：PAMF 与 Main split DURA-LU 配对 | data/scene_summary.csv；筛选自同一正式结果包的 tables/12_seven_scenes.csv，cross-RX、每景 126,000 条、三个识别器种子、一个共享恢复器。 |
 | 八种子 E200 纯 CE 架构比较 | 三视图 PAMF：同一正式结果包的 tables/15_architecture_E200_summary.csv；Complex ResNet-18-1D 的 cross-RX 行：E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_ieee_draft_20261030_v4_polished/figures/data/fig02.csv，图表来源 Fig001A_network_cross_rx。与 E50 增强结构消融分开。 |
 | DURA 新随机实现、频偏和 Rayleigh 压力 | E:/type10-7/automation_reports/CV-SincNet/20261124-phase1-pamf-dura-advisor-s2026092701-r01/report.md、scores.csv；本工程 data/dura_stress_overall.csv。单识别器种子、单恢复器、每条件 3,072 条配对 cross-RX 样本；Rayleigh 的直接／恢复准确率分别为 37.30%／26.17%。 |
 | 1% 训练标签配置 | E:/type10-7/automation_reports/CV-SincNet/20261125-phase1-pamf-report-gap-sixscene-m18-r01/report.md、results.md、overall.csv；本工程 data/setting_profiles_per_seed.csv。该行使用单独的 E20 校准配方，验证集另有 27,000 条；六景先按每种子等权平均。 |
@@ -34,11 +34,12 @@
 
 | 文件 | 论文位置 | 来源及处理 |
 |---|---|---|
-| figures/pamf_architecture.pdf | Fig. 1，PAMF 结构 | 复用 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_ieee_draft_20261030_v4_polished/diagrams/PAMF_A_parallel_branches.pdf；模块和数据流对照当前方法定义与层尺寸记录。 |
-| figures/pamf_training.pdf | Fig. 2，训练与推理 | 同目录 PAMF_C_training_inference.pdf；对照当前 SSL 配置和梯度实现。 |
-| figures/dura_architecture.pdf | Fig. 3，DURA | 同目录 DURA_A_two_stage.pdf；对照 DURA v1.0 定义。 |
-| figures/branch_scene_effects.pdf | Fig. 4，两层结构逐景变化 | data/branch_scenes.csv，由 build_figures.py 重绘；点为三种子均值之差，未绘制缺少逐种子来源支持的差值误差棒。 |
-| figures/seven_scenes.pdf | Fig. 5，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
+| figures/ground_to_space_overview.pdf、.svg | Fig. 1，星地场景总图 | 用户在「比较科研绘图工具」对话中选定的 A1 最新版，复用其可编辑 SVG 并转换为论文用 PDF。背景与设备插图是内嵌位图，文字、框图、波形和连线为矢量。卫星、海上路径和波形仅为场景示意；正式实验使用地面记录与模拟郊区／城区信道。 |
+| figures/pamf_architecture.pdf | Fig. 2，PAMF 结构 | 复用 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_ieee_draft_20261030_v4_polished/diagrams/PAMF_A_parallel_branches.pdf；模块和数据流对照当前方法定义与层尺寸记录。 |
+| figures/pamf_training.pdf | Fig. 3，训练与推理 | 同目录 PAMF_C_training_inference.pdf；对照当前 SSL 配置和梯度实现。 |
+| figures/dura_architecture.pdf | Fig. 4，DURA | 同目录 DURA_A_two_stage.pdf；对照 DURA v1.0 定义。 |
+| figures/branch_scene_effects.pdf | Fig. 5，两层结构逐景变化 | data/branch_scenes.csv，由 build_figures.py 重绘；点为三种子均值之差，未绘制缺少逐种子来源支持的差值误差棒。 |
+| figures/seven_scenes.pdf | Fig. 6，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
 | Table I、II | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
 三幅既有架构图为项目内矢量 PDF；两幅数值图在工程内同时保留 PDF、PNG、数据及绘图脚本。灰度下用不同标记和线型区分。
@@ -55,9 +56,8 @@ references.bib 有 19 条引用，其中 16 条带 DOI。evidence/crossref_metad
 
 1. **作者信息与投稿声明：** main.tex 作者位置保留占位；请以正式名单补充作者、单位、通讯作者、基金及其他期刊要求的信息。
 2. **当前纳入的正式结果：** Main split、两层消融、DURA 配对、压力测试和 STAR-B 57 行矩阵均有已完成的汇总。原报告中的 STAR 待评分位置已按完成后的只读结果更新。项目其他正在运行或未指定的实验未纳入本稿，也未因写作启动训练、预测或评分。
-3. **推理路径补充核验：** Main split 已核实使用 v1.0 权重的 DURA-LU 恢复 IQ 缓存；缓存生成时的具体 native／Graph 路径尚未在现有本地登记中逐条定位。论文对 4.532 ms 明确引用历史 F50＋Graph-RR 测量，未将该时延赋给当前三视图 PAMF。
-4. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results 的 Data Conditions and Cost、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
-5. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
+3. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results 的 Data Conditions and Cost、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
+4. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
 
 ## 已吸收的导师修改标准
 

@@ -1,0 +1,20 @@
+{
+  "observed_on": "2026-12-04",
+  "pipeline_state": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261023-phase1-practical-residual-control-r04/pipeline_state.json",
+  "executed_code_commit": "dd2f4bfb389a9ff684fcb0d071d194543699d895",
+  "working_directory": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261023-phase1-practical-residual-control-r04",
+  "cache_job": {
+    "status": "COMPLETE",
+    "pid": 1932011,
+    "gpu": 4,
+    "log": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261023-phase1-practical-residual-control-r04/logs/cache__F0-DURA-LU.log",
+    "started_at": 1792746920.220952,
+    "ended_at": 1792747172.4616275
+  },
+  "executed_adapter": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261023-phase1-practical-residual-control-r04/experiments/cric_dura_comparison/external_dura.py",
+  "executed_call": "InferenceEngine(model, reuse=True, graph=True, native=False)",
+  "cache_job_config": "dura_cache_config.json",
+  "cache_completion_record": "dura_cache_complete.json",
+  "example_classifier_prediction_config": "dura_predict_config.json",
+  "note": "The r03 cache configuration and output path were consumed by the r04 recovery owner; the r04 pipeline state and log identify the completed cache job."
+}
