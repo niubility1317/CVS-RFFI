@@ -9,9 +9,6 @@
       "width": 8,
       "windows": [64, 256]
     },
-    "stationary_inverse": {
-      "regularization": 0.2
-    },
     "stages": 2,
     "cg_steps": 2,
     "coarse_limit": 0.025,
@@ -55,7 +52,7 @@
     "phase_supervision": 0.65
   },
   "sampling": {
-    "fit_per_receiver": 256,
+    "fit_per_receiver": 512,
     "selection_seed": 2026120313,
     "batch_seed": 2026120314,
     "disturbed_views_per_packet": 2,

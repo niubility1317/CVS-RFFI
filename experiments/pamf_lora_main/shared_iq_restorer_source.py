@@ -1,4 +1,4 @@
-"""Source screen for direct phase-only supervision from legal same-packet IQ."""
+"""Source screen for shared restoration with broader physical packet coverage."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +14,7 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
+from experiments.pamf_lora_main.shared_iq_practical import practical_pairs
 from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
 from experiments.pamf_lora_main.shared_iq_restorer import (
     SharedIQRestorer, channels, load_restorer, power,
@@ -21,15 +22,17 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r24"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
 PAIR_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r11"
+BASE_PER_RECEIVER = 256
 REFERENCE_COMMIT = "6638889aaaf81fa9d92bc2e6d93124004ee252d6"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (7,), "wisig": (4,)}
+GPUS = {"lora": (6,), "wisig": (2,)}
 WIDTH = {"lora": 8192, "wisig": 256}
+NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
@@ -93,13 +96,18 @@ def smoke(rt, side, model_cfg, packet):
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
 
+def combine_receiver_pairs(base, extra, receivers):
+    blocks = [value.unflatten(-2, (receivers, -1)) for value in (base, extra)]
+    return torch.cat(blocks, dim=-2).flatten(-3, -2)
+
+
 def prepare(runtime, side):
     rt, project, root, cfg = spec(runtime)
     source, ids, receivers = source_access(rt, project, side)
     sample = route.joint.source_io.packet_arrays(source, ids[:2], side)
     smoke(rt, side, cfg["model"], sample)
     sampling = cfg["sampling"]
-    selected, assignment = partition(ids, receivers, sampling["fit_per_receiver"], sampling["selection_seed"])
+    base_rows, base_assignment = partition(ids, receivers, BASE_PER_RECEIVER, sampling["selection_seed"])
     cached = project / "runs" / PAIR_RUN / side
     cert = read(cached / "prepare.json")
     if (cert["status"] != "SOURCE_PAIRS_READY" or cert["source_role"] != "U_s"
@@ -107,12 +115,54 @@ def prepare(runtime, side):
             or any(cert[key] for key in ("source_tx_reads", "source_v_reads", "target_reads"))):
         raise ValueError("Expected the same-origin Practical source-U-only pair asset")
     with np.load(cached / "source-selection.npz", allow_pickle=False) as manifest:
-        if (not np.array_equal(manifest["source_u_rows"], selected)
-                or not np.array_equal(manifest["disturbance_tiers"], assignment)):
-            raise ValueError("Source selection differs from the matched same-origin comparison")
+        if (not np.array_equal(manifest["source_u_rows"], base_rows)
+                or not np.array_equal(manifest["disturbance_tiers"], base_assignment)):
+            raise ValueError("Source selection differs from the original same-origin comparison")
+        base_origins = manifest["causal_capture"]
+    remaining = ~np.isin(ids, base_rows.ravel())
+    additional = sampling["fit_per_receiver"] - BASE_PER_RECEIVER
+    extra_rows, extra_assignment = partition(ids[remaining], receivers[remaining], additional, sampling["selection_seed"])
+    groups = len(base_rows)
+    if extra_rows.shape != (groups, additional):
+        raise ValueError("Expanded source sample must cover the original receiver groups")
+    selected = np.concatenate((base_rows, extra_rows), axis=1)
+    if len(np.unique(selected)) != selected.size:
+        raise ValueError("Expanded supervision must add previously unused physical packets")
+    physical_ids = extra_rows.ravel()
+    raw = route.joint.source_io.packet_arrays(source, physical_ids, side)
+    if raw.dtype != np.complex64 or raw.shape != (len(physical_ids), WIDTH[side]):
+        raise ValueError("Source adapter changed native complex IQ")
+    sample_hz, carrier_hz = NATIVE_RF_HZ[side]
+    sessions = np.repeat(np.unique(receivers), additional)
+    print("SOURCE_PAIR_EXPANSION_STARTED", side, len(physical_ids), flush=True)
+    start = time.monotonic()
+    observed, reference, extra_origins = practical_pairs(raw, physical_ids, sessions, extra_assignment,
+                                                         sample_hz, carrier_hz, cfg["disturbance"], rt["release_root"])
+    native = source_iq_tensor(raw)
+    extra = dict(clean=native / power(native).clamp_min(1e-12).sqrt(), disturbed=source_iq_tensor(observed),
+                 paired=source_iq_tensor(reference))
+    base = torch.load(str(cached / "source-pairs.pt"), weights_only=True, mmap=True, map_location="cpu")
+    if base["groups"] != groups:
+        raise ValueError("Original source pairs must have the same receiver groups")
+    combined = {key: combine_receiver_pairs(base[key], value, groups) for key, value in extra.items()}
+    assignment = np.concatenate((base_assignment.reshape(2, groups, -1),
+                                 extra_assignment.reshape(2, groups, -1)), axis=-1).reshape(2, -1)
+    origins = np.concatenate((base_origins.reshape(2, groups, -1),
+                              extra_origins.reshape(2, groups, -1)), axis=-1).reshape(2, -1)
     folder = root / side
-    write(folder / "prepare.json", dict(**cert, reused_source_pairs=PAIR_RUN))
-    print("SOURCE_PAIRS_REUSED", side, PAIR_RUN, flush=True)
+    with (folder / "source-pairs.pt").open("xb") as stream:
+        torch.save(dict(combined, groups=groups), stream)
+    with (folder / "source-selection.npz").open("xb") as stream:
+        np.savez(stream, source_u_rows=selected, disturbance_tiers=assignment, causal_capture=origins)
+    write(folder / "prepare.json", dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_tx_reads=0,
+          source_v_reads=0, target_reads=0, reused_source_pairs=PAIR_RUN, waveform_reference="same_capture_origin",
+          reused_physical=int(base_rows.size), additional_physical=int(extra_rows.size),
+          simulation_seconds=time.monotonic()-start,
+          receiver_counts={str(rx): sampling["fit_per_receiver"] for rx in np.unique(receivers).tolist()},
+          disturbance_tier_counts=np.bincount(assignment.ravel(), minlength=6).tolist(),
+          causal_by_scenario=np.bincount(assignment[origins], minlength=6).tolist(),
+          aligned_by_scenario=np.bincount(assignment[~origins], minlength=6).tolist()))
+    print("SOURCE_PAIRS_EXPANDED", side, selected.size, flush=True)
 
 
 def fit_arm(runtime, side, arm):
@@ -123,7 +173,7 @@ def fit_arm(runtime, side, arm):
     if (prepared["status"] != "SOURCE_PAIRS_READY" or prepared["reused_source_pairs"] != PAIR_RUN
             or prepared["waveform_reference"] != "same_capture_origin"):
         raise ValueError("Fit requires the registered same-origin source-only waveform pairs")
-    pairs = project / "runs" / PAIR_RUN / side / "source-pairs.pt"
+    pairs = root / side / "source-pairs.pt"
     data = torch.load(str(pairs), weights_only=True, mmap=True)
     shape = (cfg["sampling"]["fit_per_receiver"] * data["groups"], WIDTH[side])
     if (data["clean"].shape != shape or data["disturbed"].shape != (2, *shape) or data["paired"].shape != (2, *shape)
@@ -231,6 +281,7 @@ def load_frozen_reference(project, side, cfg):
                            if k not in ("paired_margin_cap", "canonical_pair_admission")})
     recipe.pop("carrier_gauge", None)
     recipe.pop("damage_in_carrier_frame", None)
+    recipe["sampling"] = dict(recipe["sampling"], fit_per_receiver=BASE_PER_RECEIVER)
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)

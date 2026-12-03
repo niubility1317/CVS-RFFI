@@ -14,7 +14,9 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
     ModulatedAction, PacketTiming, PhaseProposal, ReceiveAction, SharedIQRestorer, TimedReceiveAction, apply_precision, channels,
     delay_wave, observation_precision, periodic_innovation, power, proximal,
 )
-from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
+from experiments.pamf_lora_main.shared_iq_restorer_source import (
+    GPUS, MODES, RECIPE, VIEWS, combine_receiver_pairs, overlap, prior, score_result,
+)
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
 from experiments.pamf_lora_main.shared_iq_restorer_train import (
     capture_timing_target, carrier_frame, fit, objective, paired_carrier_offset, paired_margin_target, partition,
@@ -448,3 +450,14 @@ class SharedIQRestorationTest(unittest.TestCase):
         pulse = torch.zeros_like(x)
         pulse[:, -1] = 1.
         torch.testing.assert_close(stationary.apply(pulse)[:, :2], torch.zeros_like(pulse[:, :2]))
+
+    def test_expanding_pairs_keeps_views_and_receiver_rows_aligned(self):
+        base = torch.arange(2 * 6 * 5).reshape(2, 6, 5)
+        extra = (100 + torch.arange(2 * 6 * 5)).reshape(2, 6, 5)
+        expanded = combine_receiver_pairs(base, extra, 3)
+        for receiver in range(3):
+            base_rows = slice(2 * receiver, 2 * receiver + 2)
+            first = slice(4 * receiver, 4 * receiver + 2)
+            second = slice(4 * receiver + 2, 4 * receiver + 4)
+            torch.testing.assert_close(expanded[:, first], base[:, base_rows])
+            torch.testing.assert_close(expanded[:, second], extra[:, base_rows])
