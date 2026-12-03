@@ -1,4 +1,6 @@
 import copy
+from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -6,12 +8,13 @@ import numpy as np
 import torch
 
 from experiments.cric_dura_comparison.io import read
+from experiments.pamf_lora_main.shared_iq_practical import practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
     ReceiveAction, SharedIQRestorer, channels, periodic_innovation, power,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
-from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, objective, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import fit, objective, partition
 
 
 class SharedIQRestorationTest(unittest.TestCase):
@@ -46,14 +49,18 @@ class SharedIQRestorationTest(unittest.TestCase):
         torch.testing.assert_close((a.apply(x).conj() * y).real.sum(1), (x.conj() * a.adjoint(y)).real.sum(1))
 
     def test_shared_distortion_and_edit_guard(self):
-        _, tiers = partition(np.arange(30), np.repeat(np.arange(5), 6), 6, 7)
-        for width in (256, 8192):
-            raw = torch.randn((30, width), dtype=torch.complex64)
+        local_code = Path(__file__).resolve().parents[1] / "code"
+        for width, rates in ((256, (25_000_000, 2_462_000_000)), (8192, (1_000_000, 868_100_000))):
+            raw = torch.randn((2, width), dtype=torch.complex64)
             cfg = self.recipe["disturbance"]
-            first = disturbed_pairs(raw, tiers, cfg)
-            self.assertEqual(first.shape, (2, *raw.shape))
-            self.assertFalse(torch.equal(first[0], first[1]))
-            torch.testing.assert_close(first, disturbed_pairs(raw, tiers, cfg), atol=0., rtol=0.)
+            y = np.asarray(raw.tolist(), dtype=np.complex64)
+            ids, rx = ("a", "b"), ("rx1", "rx2")
+            with patch.object(sys, "path", [str(local_code), *sys.path]):
+                first = practical_block(y, ids, rx, "practical_low_urban", 0, *rates, cfg)
+                reversed_rows = practical_block(y[::-1], ids[::-1], rx[::-1], "practical_low_urban", 0, *rates, cfg)
+            self.assertEqual(first.shape, y.shape)
+            self.assertEqual(first.dtype, y.dtype)
+            np.testing.assert_array_equal(first, reversed_rows[::-1])
             settings = self.recipe["model"]
             model = SharedIQRestorer(settings)
             for p in model.parameters():
@@ -109,8 +116,8 @@ class SharedIQRestorationTest(unittest.TestCase):
 
     def test_periodic_hint_phase_alignment_and_weight_identical_ablation(self):
         torch.manual_seed(43)
-        model = SharedIQRestorer(self.recipe["model"])
-        reference = SharedIQRestorer({k: v for k, v in self.recipe["model"].items() if k != "periodic_innovation"})
+        model = SharedIQRestorer(dict(self.recipe["model"], periodic_innovation=True))
+        reference = SharedIQRestorer(self.recipe["model"])
         reference.load_state_dict(model.state_dict(), strict=True)
         for width in (256, 8192):
             native = torch.randn((2, 32), dtype=torch.complex64).repeat(1, width // 32)

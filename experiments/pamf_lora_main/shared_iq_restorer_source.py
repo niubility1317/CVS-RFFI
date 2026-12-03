@@ -1,4 +1,4 @@
-"""Compare periodic and ordinary temporal innovations on a fixed source panel."""
+"""Compare shared native Practical and prior synthetic training distributions."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -15,27 +15,29 @@ from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as prior
 from experiments.pamf_lora_main import unified_overlap_spectral_source as overlap
 from experiments.pamf_lora_main.shared_iq_recognizer import TEACHER_ID, training_recognizer
+from experiments.pamf_lora_main.shared_iq_practical import practical_pairs
 from experiments.pamf_lora_main.shared_iq_restorer import (
     SharedIQRestorer, channels, load_restorer, power,
 )
-from experiments.pamf_lora_main.shared_iq_restorer_train import disturbed_pairs, fit, partition
+from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r07"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r06"
 REFERENCE_COMMIT = "93f553b0000c2ea17c253a7702d5728abc5ea523"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (7,), "wisig": (2,)}
+GPUS = {"lora": (6,), "wisig": (5,)}
 WIDTH = {"lora": 8192, "wisig": 256}
+NATIVE_RF_HZ = {"lora": (1_000_000, 868_100_000), "wisig": (25_000_000, 2_462_000_000)}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
 VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "repeat_off", "reference_equal_edit",
+    "gain_off", "physics_off", "time_off", "coarse_off", "reference_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -104,9 +106,13 @@ def prepare(runtime, side):
         raise ValueError("Source adapter changed native complex IQ")
     physical = source_iq_tensor(raw, "cuda")
     clean = physical / power(physical).clamp_min(1e-12).sqrt()
-    print("SIMULATING_SHARED_SOURCE_U", side, len(ids), flush=True)
+    print("SIMULATING_SHARED_PRACTICAL_SOURCE_U", side, len(ids), flush=True)
     start = time.monotonic()
-    disturbed = disturbed_pairs(clean, assignment, cfg["disturbance"])
+    sample_hz, carrier_hz = NATIVE_RF_HZ[side]
+    session_ids = np.repeat(np.unique(receivers), sampling["fit_per_receiver"])
+    observed = practical_pairs(raw, ids, session_ids, assignment, sample_hz, carrier_hz,
+                               cfg["disturbance"], rt["release_root"])
+    disturbed = source_iq_tensor(observed)
     folder = root / side
     if not bool(clean.isfinite().all() & disturbed.isfinite().all()):
         raise FloatingPointError("Nonfinite source-IQ pairs")
@@ -160,7 +166,7 @@ def model_readouts(raw, models):
     factor = power(result.restored - raw).sqrt() / power(reference - raw).clamp_min(1e-16).sqrt()
     readouts = (reference, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
-                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "repeat")),
+                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse")),
                 raw + factor * (reference - raw))
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
@@ -210,12 +216,14 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "periodic_innovation"})
+    recipe = dict(cfg, disturbance=old["recipe"]["disturbance"], sampling=old["recipe"]["sampling"])
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the periodic innovation intervention")
+        raise ValueError("The frozen comparison differs outside the source-disturbance intervention")
+    if any(old["recipe"]["sampling"][key] != cfg["sampling"][key] for key in cfg["sampling"] if key != "rule"):
+        raise ValueError("The source sample selection differs from the frozen comparison")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

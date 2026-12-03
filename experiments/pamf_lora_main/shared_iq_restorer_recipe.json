@@ -8,8 +8,7 @@
     "temporal_limit": 0.12,
     "log_gain_limit": 0.22,
     "solve_strength": 0.55,
-    "output_edit_rms": 0.30,
-    "periodic_innovation": true
+    "output_edit_rms": 0.30
   },
   "optimizer": {
     "name": "AdamW",
@@ -36,7 +35,7 @@
     "selection_seed": 2026120313,
     "batch_seed": 2026120314,
     "disturbed_views_per_packet": 2,
-    "rule": "uniform receivers, uniform fit packets within receiver, uniform between two fixed distinct shared synthetic tiers, one low",
+    "rule": "uniform receivers and packets, uniform between two fixed distinct Practical scenarios, one low",
     "clean_pair_rule": "every sampled physical packet"
   },
   "teacher": {
@@ -48,11 +47,11 @@
   },
   "disturbance": {
     "seed": 2026120318,
-    "packet_block": 32,
-    "snr_db": [32, 23, 10, 20, 14, 4],
-    "spectral_log_ripple": [0.045, 0.09, 0.19, 0.11, 0.18, 0.28],
-    "echo_magnitude": [0.03, 0.065, 0.16, 0.075, 0.14, 0.25],
-    "phase_drift_rad_per_packet": [0.04, 0.12, 0.55, 0.15, 0.35, 1.0]
+    "receiver_seed": 2026120320,
+    "reference_snr_db": 30.0,
+    "workers": 4,
+    "scenes": ["practical_high", "practical_mid", "practical_low_suburban",
+               "practical_high_urban", "practical_mid_urban", "practical_low_urban"]
   },
   "source_screen": {
     "model_seed": 2026120312,

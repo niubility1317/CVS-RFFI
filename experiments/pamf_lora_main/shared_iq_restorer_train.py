@@ -31,34 +31,6 @@ def schedule_batch(rng, groups, count, batch):
     return rng.permutation(rows), rng.integers(0, 2, size=batch)
 
 
-def disturbed_pairs(clean, assignment, cfg):
-    """Apply the same complex-IQ channel in normalized frequency and packet-time units."""
-    result = clean.new_empty((2, *clean.shape))
-    device = clean.device
-    frequency = 2 * torch.pi * torch.fft.fftfreq(clean.shape[-1], device=device)
-    time_grid = torch.linspace(-.5, .5, clean.shape[-1], device=device)
-    for view, tiers in enumerate(assignment):
-        generator = torch.Generator(device=device).manual_seed(cfg["seed"] + view)
-        noise_generator = torch.Generator(device=device).manual_seed(cfg["seed"] + 2 + view)
-        for tier in range(len(cfg["snr_db"])):
-            positions = np.flatnonzero(tiers == tier).astype(np.int64, copy=False)
-            if not len(positions):
-                continue
-            for index in tensor(positions, device).split(cfg["packet_block"]):
-                native = clean[index]
-                random = torch.rand((5, len(index), 1), device=device, generator=generator)
-                ripple = cfg["spectral_log_ripple"][tier] * random[0] * (frequency + 2 * torch.pi * random[1]).cos()
-                shaped = torch.fft.ifft(torch.fft.fft(native) * ripple.exp())
-                echo = torch.polar(cfg["echo_magnitude"][tier] * random[2], 2 * torch.pi * random[3])
-                multipath = shaped + echo * shaped.roll(1, -1)
-                phase = cfg["phase_drift_rad_per_packet"][tier] * (2 * random[4] - 1) * time_grid
-                shifted = torch.polar(multipath.abs(), multipath.angle() + phase)
-                noise = torch.randn(native.shape, dtype=native.dtype, device=device, generator=noise_generator)
-                noise = noise * (power(shifted) / power(noise).clamp_min(1e-12)).sqrt()
-                result[view, index] = shifted + 10 ** (-cfg["snr_db"][tier] / 20) * noise
-    return result
-
-
 def phase_align(reference, value):
     cross = (value * reference.conj()).mean(-1, keepdim=True)
     unit = torch.where(cross.abs() > 1e-8, cross / cross.abs().clamp_min(1e-8), 1.)
