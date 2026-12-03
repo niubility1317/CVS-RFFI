@@ -1,4 +1,4 @@
-"""Compare a shared modulated receive action with the frozen stationary action."""
+"""Compare frequency-selective and uniform observation precision on both datasets."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -21,13 +21,13 @@ from experiments.pamf_lora_main.shared_iq_restorer import (
 from experiments.pamf_lora_main.shared_iq_restorer_train import fit, partition
 
 
-RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r09"
+RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r10"
 SOURCE_PANEL = "20261203-phase1-shared-iq-coupled-source-s2026120312-r08"
 REFERENCE_COMMIT = "d91527ae9d3924de1d10f51eeff0b78f77672428"
 MODULE = "experiments.pamf_lora_main.shared_iq_restorer_source"
 RECIPE = Path(__file__).with_name("shared_iq_restorer_recipe.json")
 ARMS = ("coupled",)
-GPUS = {"lora": (6,), "wisig": (2,)}
+GPUS = {"lora": (7,), "wisig": (5,)}
 WIDTH = {"lora": 8192, "wisig": 256}
 MICRO = {"lora": 5, "wisig": 20}
 MIN_FREE_MIB = {"lora": 4096, "wisig": 3072}
@@ -35,7 +35,7 @@ VIEWS = ("clean", "practical_low_suburban", "practical_low_urban")
 CONTROLS = ("raw", "full", "other", "half_strength_merge")
 READOUTS = (
     "reference", "coarse", "first", "second_proposal", "coupled",
-    "gain_off", "physics_off", "time_off", "coarse_off", "drift_off", "wide_off", "reference_equal_edit",
+    "gain_off", "physics_off", "time_off", "coarse_off", "precision_off", "reference_equal_edit",
 )
 MODES = (*CONTROLS, *READOUTS)
 TRANSPORT = ("proposal_rms", "after_cg_rms", "after_edit_cap_rms", "cg_signed_fraction", "deployed_signed_fraction")
@@ -158,7 +158,7 @@ def model_readouts(raw, models):
     factor = power(result.restored - raw).sqrt() / power(reference - raw).clamp_min(1e-16).sqrt()
     readouts = (reference, result.coarse, result.stages[0].restored,
                 result.stages[-1].before_solve, result.restored,
-                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "drift", "wide")),
+                *(full.restore(raw, omit=key).restored for key in ("gain", "physics", "temporal", "coarse", "precision")),
                 raw + factor * (reference - raw))
     transport = []
     raw_rms = power(raw).clamp_min(1e-12).sqrt().squeeze(1)
@@ -208,12 +208,12 @@ def load_frozen_reference(project, side, cfg):
         raise ValueError("Expected an independently scored source-only reference")
     folder = parent / side / "coupled"
     old = read(folder / "fit.json")
-    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "action_knots"})
+    recipe = dict(cfg, model={k: v for k, v in cfg["model"].items() if k != "observation_precision"})
     expected = dict(code_commit=REFERENCE_COMMIT, status="WEIGHTS_FROZEN", initialization="fresh",
                     arm="coupled", source_role="U_s", recipe=recipe, source_tx_reads=0, source_v_reads=0,
                     training_recognizer=TEACHER_ID[side], training_reference_checkpoint_reads=0, target_reads=0)
     if any(old.get(k) != v for k, v in expected.items()):
-        raise ValueError("The frozen comparison differs outside the receive-action intervention")
+        raise ValueError("The frozen comparison differs outside the observation-precision intervention")
     return load_restorer(folder / "model.pt", device="cuda")
 
 

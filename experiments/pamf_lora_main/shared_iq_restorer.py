@@ -173,13 +173,30 @@ class ModulatedActionEstimator(nn.Module):
                                torch.polar(log_amp.exp(), phase))
 
 
-def proximal(proposal, received, action, weight, steps):
+def observation_precision(received, bands, contrast):
+    """Give stronger weight to observable spectral energy at fixed mean precision."""
+    strength = torch.fft.fft(received, norm="ortho").abs().square()
+    pool = F.adaptive_avg_pool1d(strength.unsqueeze(1), bands)
+    floor = pool.kthvalue(max(1, bands // 4), dim=-1, keepdim=True).values
+    confidence = (1. - floor / pool.clamp_min(1e-12)).clamp(0., 1.)
+    native = F.interpolate(confidence, size=received.shape[-1], mode="nearest").squeeze(1)
+    return 1. + contrast * (native - native.mean(dim=-1, keepdim=True))
+
+
+def apply_precision(x, precision):
+    if precision is None:
+        return x
+    spectrum = torch.fft.fft(x, norm="ortho")
+    return torch.fft.ifft(spectrum * precision, norm="ortho")
+
+
+def proximal(proposal, received, action, weight, steps, precision=None):
     """Solve for a correction to the joint proposal under the same receive residual."""
-    r = weight * action.adjoint(received - action.apply(proposal))
+    r = weight * action.adjoint(apply_precision(received - action.apply(proposal), precision))
     direction, delta = r, torch.zeros_like(r)
     rr = power(r)
     for _ in range(steps):
-        hd = direction + weight * action.adjoint(action.apply(direction))
+        hd = direction + weight * action.adjoint(apply_precision(action.apply(direction), precision))
         alpha = rr / (direction.conj() * hd).real.mean(-1, keepdim=True).clamp_min(1e-14)
         delta = delta + alpha * direction
         r = r - alpha * hd
@@ -243,6 +260,9 @@ class SharedIQRestorer(nn.Module):
             # Relative receive energy makes the proximal strength independent of packet units.
             relative = power(action.apply(received)) / power(received).clamp_min(1e-12)
             weight = cfg["solve_strength"] / relative.clamp(.25, 4.)
+        precision = None
+        if use_solve and omit != "precision" and "observation_precision" in cfg:
+            precision = observation_precision(received, **cfg["observation_precision"])
         edit_limit = cfg.get("output_edit_rms")
         repeat = periodic_innovation(received) if cfg.get("periodic_innovation", False) and omit != "repeat" else None
         stages = []
@@ -257,13 +277,13 @@ class SharedIQRestorer(nn.Module):
             if self.spectral is not None and omit != "gain":
                 spectral = self.spectral[index](current, innovation)
             proposed = temporal if spectral is None else temporal + spectral
-            solved = proximal(proposed, received, action, weight, cfg["cg_steps"]) if use_solve else proposed
+            solved = proximal(proposed, received, action, weight, cfg["cg_steps"], precision) if use_solve else proposed
             current = solved
             if edit_limit is not None:
                 current = constrain_edit(received, current, edit_limit)
             solved_retained, retained = None, None
             if spectral is not None and transport:
-                baseline = proximal(temporal, received, action, weight, cfg["cg_steps"]) if use_solve else temporal
+                baseline = proximal(temporal, received, action, weight, cfg["cg_steps"], precision) if use_solve else temporal
                 solved_retained = (solved - baseline) * scale
                 if edit_limit is not None:
                     baseline = constrain_edit(received, baseline, edit_limit)

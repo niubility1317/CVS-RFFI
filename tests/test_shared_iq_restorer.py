@@ -10,7 +10,8 @@ import torch
 from experiments.cric_dura_comparison.io import read
 from experiments.pamf_lora_main.shared_iq_practical import practical_block
 from experiments.pamf_lora_main.shared_iq_restorer import (
-    ModulatedAction, ReceiveAction, SharedIQRestorer, channels, periodic_innovation, power, proximal,
+    ModulatedAction, ReceiveAction, SharedIQRestorer, apply_precision, channels, observation_precision,
+    periodic_innovation, power, proximal,
 )
 from experiments.pamf_lora_main.shared_iq_restorer_source import GPUS, MODES, RECIPE, VIEWS, overlap, prior, score_result
 from experiments.pamf_lora_main.shared_iq_restorer_source import smoke, source_iq_tensor
@@ -62,7 +63,7 @@ class SharedIQRestorationTest(unittest.TestCase):
 
     def test_modulated_action_ablation_is_finite_and_has_an_effect(self):
         torch.manual_seed(73)
-        model = SharedIQRestorer(self.recipe["model"])
+        model = SharedIQRestorer(dict(self.recipe["model"], action_knots=8))
         for width in (256, 8192):
             native = torch.randn((2, width), dtype=torch.complex64)
             full = model.restore(native).restored
@@ -70,6 +71,21 @@ class SharedIQRestorationTest(unittest.TestCase):
                 reduced = model.restore(native, omit=disabled).restored
                 self.assertTrue(bool(torch.isfinite(reduced).all()))
                 self.assertFalse(torch.equal(full, reduced))
+
+    def test_frequency_precision_normalization_and_weighted_proximal(self):
+        torch.manual_seed(65)
+        for width in (256, 8192):
+            x, y = (torch.randn((2, width), dtype=torch.complex64) for _ in range(2))
+            precision = observation_precision(y, 64, .90)
+            self.assertTrue(bool(((precision >= .10) & (precision <= 1.90)).all()))
+            torch.testing.assert_close(precision.mean(dim=-1), torch.ones(2))
+            torch.testing.assert_close((x.conj()*apply_precision(y, precision)).sum(-1),
+                                       (apply_precision(x, precision).conj()*y).sum(-1), atol=5e-5, rtol=2e-5)
+            a = ReceiveAction(torch.ones_like(x), torch.zeros_like(x), torch.zeros_like(x), torch.zeros_like(x))
+            solution = proximal(x, y, a, .55, 12, precision)
+            fp, fo = (torch.fft.fft(z, norm="ortho") for z in (x, y))
+            exact = torch.fft.ifft((fp+.55*precision*fo)/(1+.55*precision), norm="ortho")
+            torch.testing.assert_close(solution, exact, atol=5e-6, rtol=1e-5)
 
     def test_shared_distortion_and_edit_guard(self):
         local_code = Path(__file__).resolve().parents[1] / "code"
