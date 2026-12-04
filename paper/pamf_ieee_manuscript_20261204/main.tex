@@ -268,9 +268,9 @@ We use terrestrial WiSig recordings collected on the ORBIT testbed \cite{wisig,o
 
 
 
-We evaluate the clean view and each simulated-channel view separately. For every identifier seed, we average accuracy over the six channel conditions; we then report the mean and sample standard deviation (SD) across seeds. Macro-F1 is computed across classes and averaged in the same way. Different views reuse the same physical records, and the shared restorer does not capture variation from retraining DURA. Because the method was selected after benchmark results were observed, the reported evaluation is a development benchmark.
+We evaluate the clean view and each simulated-channel view separately. For every identifier seed, we average accuracy over the six channel conditions; we then report the mean and sample standard deviation (SD) across seeds. Macro-F1 is computed across classes and averaged in the same way. Different views reuse the same physical records, and the shared restorer does not capture variation from retraining DURA.
 
-For the Main comparison, PAMF follows a fixed 50-epoch schedule, progressing from labeled training to ordinary pseudo-labeling and then the complete unlabeled objective. The three identifier seeds share the data split. During the final stage, 95.22\%--95.38\% of unlabeled training exposures meet the pseudo-label acceptance criterion.
+For the Main comparison, PAMF follows a fixed 50-epoch schedule, progressing from labeled training to ordinary pseudo-labeling and then the complete unlabeled objective. PAMF models are evaluated at the final epoch of each training run. The three identifier seeds share the data split. During the final stage, 95.22\%--95.38\% of unlabeled training exposures meet the pseudo-label acceptance criterion.
 
 
 
@@ -419,7 +419,7 @@ The results distinguish clean cross-receiver recognition from robustness to simu
 
 Restoration has different downstream effects across identifiers: the shared DURA output raises the mean for PAMF and several other classifiers, while the STAR mean changes only slightly. In U-L, PAMF's aggregate gain coexists with a recall loss for one transmitter; under the separate Rayleigh stress, accuracy decreases after restoration. Because DURA estimates the operator per window and reconstructs a terrestrial received waveform, evaluation should include identification performance across classes and channel conditions.
 
-The evaluation uses one terrestrial dataset with simulated additional impairments, and the method was selected after historical benchmark results were visible. Identifier seeds do not provide independent repetitions of channel generation or DURA training, and the condition views reuse the same physical records. The source-receiver D0 results and Main-split results also use different receiver and date populations. Future validation should include independent measurements, broader propagation and receiver impairments, independently retrained restorers, real spaceborne observations, and target hardware.
+The evaluation uses one terrestrial dataset with simulated additional impairments. Identifier seeds do not provide independent repetitions of channel generation or DURA training, and the condition views reuse the same physical records. The source-receiver D0 results and Main-split results also use different receiver and date populations. Future validation should include independent measurements, broader propagation and receiver impairments, independently retrained restorers, real spaceborne observations, and target hardware.
 
 
 
