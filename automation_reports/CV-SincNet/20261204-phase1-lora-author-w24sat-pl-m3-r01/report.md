@@ -1,0 +1,36 @@
+# LoRa 论文网络加 W24 同源星地增强和 PL0.80
+
+- run_id：`20261204-phase1-lora-author-w24sat-pl-m3-r01`
+- group_id：`phase1-lora-author-w24-satellite-augmentation`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+Retain the author CIS and receiver-adversarial method plus PL0.80; add the exact W24 two-draw labeled-source Full satellite augmentation and CE.
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+- 训练时保留论文网络的 8192 点原始 IQ、CIS 谱图、RX 对抗目标、作者 AWGN 和 PL0.80；与上一轮相同为 96 轮监督加 16 轮 PL。
+- 只对有标签源 L 增加 W24 的星地信道：6 个 practical 场景、两组 draw、相同生成 seed 和样本对应关系，按 epoch 交替；每步加 0.5 倍星地 TX CE，标签平滑 0.01。真实源 smoke 会将重建结果与既有 W24 增强缓存抽样核对。
+- 本次沿用论文方法的每批 64 个有标签包、每轮 88 步，以匹配上一轮；W24 原版有标签采样为按 TX/RX 分层、通常每批 32 个包，因此星地数据抽样和每轮曝光量不同。
+- 所有 seed 从零训练；先按源 V 固定 pilot，并按预登记 20% 门槛决定扩展后，再访问目标。目标仍为前一轮 clean、15 个未见接收机、每台 2000 包。原目标 benchmark 与前一轮成绩已经公开，本次是相同数据的后续对比。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+- 独立 P0/P1 审查及星地 CE 标签平滑问题的定点复核通过；相关测试 15 项通过。N607 启动后先进行真实源数据和 W24 参考缓存核对，再生成只含源 L 的完整 8192 点星地视图缓存。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
