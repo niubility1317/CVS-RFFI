@@ -35,7 +35,7 @@ def publish(ssh_config, output, project, python):
     runtime = dict(run_id=RUN, code_commit=commit, python=python, project=project,
         release_root=release, run_root=run_root, context=context,
         full_data_root=f'{project}/data/raw_full_wisig_eq_20261029',
-        allowed_gpus=[3, 6, 7, 4, 1, 2, 0, 5], min_free_mib=7000)
+        allowed_gpus=[1], min_free_mib=10000)
     request = dict(runtime=runtime, sha256=digest, archive=f'{project}/releases/{archive.name}',
         command=[python, '-u', '-m', MODULE, 'dispatch', '--config', f'{release}/runtime.json'])
     (output / 'request.json').write_text(json.dumps(request, indent=2) + '\n', encoding='utf-8')

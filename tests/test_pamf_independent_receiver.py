@@ -44,6 +44,17 @@ class IndependentReceiverProtocolTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             run.reject_predictor_truth({'public_data': '/tmp/public', 'truth': '/tmp/truth'})
 
+    def test_gpu_capacity_counts_other_users_and_preserves_memory_headroom(self):
+        gpus = [(1, 'gpu1', 11525), (3, 'gpu3', 9999)]
+        processes = [('gpu1', 10), ('gpu1', 11), ('gpu1', 12), ('gpu1', 12)]
+        self.assertEqual(run.eligible_gpus(gpus, processes, [1, 3], 10000), [1])
+        processes.append(('gpu1', 13))
+        self.assertEqual(run.eligible_gpus(gpus, processes, [1, 3], 10000), [])
+
+    def test_smoke_config_is_preserved_when_smoke_result_is_written(self):
+        root = Path('/tmp/example')
+        self.assertNotEqual(run.config_path(root, 'smoke'), root / 'smoke.json')
+
     def test_star_is_frozen_for_the_project_state_integrity_check(self):
         import torch
         from experiments.pamf_channel_pl.restored_source import snapshot, unchanged

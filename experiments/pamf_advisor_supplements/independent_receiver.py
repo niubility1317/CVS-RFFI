@@ -13,7 +13,7 @@ import numpy as np
 
 from . import full_cohort as base
 
-RUN = '20261205-phase1-pamf-star-heldrx24-12-s2026092701-r01'
+RUN = '20261205-phase1-pamf-star-heldrx24-12-s2026092701-r02'
 MODULE = 'experiments.pamf_advisor_supplements.independent_receiver'
 RECEIVER = '24-12'
 SOURCE_RECEIVERS = ('1-19', '18-2', '19-2', '2-19', '3-19')
@@ -290,6 +290,15 @@ def score(c):
     print('HELDOUT_SCORED', len(rows), flush=True)
 
 
+def eligible_gpus(gpus, processes, choices, min_free):
+    ready = []
+    for index, uuid, free in gpus:
+        occupied = {pid for process_uuid, pid in processes if process_uuid == uuid}
+        if index in choices and free >= min_free and len(occupied) < 4:
+            ready.append(index)
+    return [index for index in choices if index in ready]
+
+
 def available(rt):
     from experiments.pamf_repl_completion.runner import processes as pending_workers
     output = subprocess.check_output(['nvidia-smi', '--query-gpu=index,uuid,memory.free', '--format=csv,noheader,nounits'], text=True)
@@ -298,7 +307,11 @@ def available(rt):
     processes = [(a.strip(), int(b)) for a, b in (line.split(',') for line in output.splitlines())]
     uuids = {index: uuid for index, uuid, _ in gpus}
     processes.extend((uuids[gpu], pid) for pid, gpu in pending_workers().items() if gpu in uuids)
-    return base.eligible_gpus(gpus, processes, {}, rt['allowed_gpus'], rt['min_free_mib'])
+    return eligible_gpus(gpus, processes, rt['allowed_gpus'], rt['min_free_mib'])
+
+
+def config_path(root, action):
+    return Path(root) / ('smoke-config.json' if action == 'smoke' else action + '.json')
 
 
 def dispatch(rt):
@@ -324,11 +337,11 @@ def dispatch(rt):
                       output_root=str(root / 'scores')),
     }
     for action, config in configs.items():
-        write_json(root / (action + '.json'), config)
+        write_json(config_path(root, action), config)
     state = dict(status='WAITING_FOR_SMOKE_GPU', pid=os.getpid(), code_commit=rt['code_commit'], jobs={})
     write_json(root / 'pipeline_state.json', state)
     def launch(action, gpu):
-        cmd = [rt['python'], '-u', '-m', MODULE, action, '--config', str(root / (action + '.json'))]
+        cmd = [rt['python'], '-u', '-m', MODULE, action, '--config', str(config_path(root, action))]
         env = dict(os.environ, PYTHONPATH=rt['release_root'], CUDA_VISIBLE_DEVICES='' if gpu is None else str(gpu),
                    OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
         log = root / 'logs' / (action + '.log')

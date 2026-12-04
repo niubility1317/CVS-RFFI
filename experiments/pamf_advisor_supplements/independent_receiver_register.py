@@ -16,6 +16,7 @@ def create(spec, project, python, workspace):
         kind='comparison', tags=['PAMF', 'STAR', 'DURA', 'heldout-receiver', 'Full-WiSig'],
         parent_run_ids=['20261027-phase1-pamf-repl-shuffled-views-m16-r02',
                         '20261125-phase1-star-pamf-main-practical-m3-r01'],
+        replaces_run_id='20261205-phase1-pamf-star-heldrx24-12-s2026092701-r01',
         authorization='2026-12-05 用户要求核实独立接收机或新会话并直接启动三种系统比较。')
     spec['code'].update(commit='Git HEAD at release; see runtime.json',
         checkout='codex/pamf-paper-full-cohort-20261204', environment=python, cwd=release)
@@ -44,7 +45,7 @@ def create(spec, project, python, workspace):
         provenance_verdict='All three frozen models use the established F0 source contract; target receiver is outside the four inventoried compact RX sets',
         selection_rule='Use the preregistered seed and fixed final checkpoints; no target-based selection or repeat')
     spec['execution'].update(host='N607', launch_owner='codex-heldout-rx24-12-20261205',
-        gpu_policy='At most one own worker/card and two total CUDA processes including other owners; >=7000 MiB free; one CPU scorer',
+        gpu_policy='GPU 1 only; at most one own worker and four total CUDA processes including other owners; >=10000 MiB free; one CPU scorer',
         remote_run_root=root, remote_log_root=f'{root}/logs', local_artifact_root=f'automation_reports/CV-SincNet/{RUN}',
         launch_command=command, stop_rule='Stop on source smoke, input contract, nonfinite IQ, prediction or independent scorer failure; preserve partial data')
     spec['expected_artifacts']=['smoke.json', 'data/complete.json', 'predictions/complete.json',
@@ -71,6 +72,7 @@ def create(spec, project, python, workspace):
         'All available records are used; old class 14-10 has only 21 packets across three days, so macro-per-TX accuracy is primary and per-class counts are required.',
         'Full PKL is read per receiver/date; only the six registered TX arrays are extracted. Public prediction data is shuffled and has opaque IDs; truth stays in the independent score input.',
         'The three systems receive the identical generated practical IQ per physical record; no target label or target result is used to update, select or retry a model.',
+        'The first run remained before source smoke and target access; this replacement changes only the preregistered resource policy.',
     ]
     return spec
 
