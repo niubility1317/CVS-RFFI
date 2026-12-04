@@ -21,7 +21,7 @@
     "20261127-phase1-star-b-practical-m57-r01"
   ],
   "replaces_run_id": null,
-  "authorization": "2026-12-04 user requests all comparisons with exactly the LoRa 52x126 spectrogram and WiSig STAR B; use N607 directly.",
+  "authorization": "2026-12-04 user requests all comparisons with exactly the LoRa 52x126 spectrogram and WiSig STAR B; use N607 directly. The user subsequently instructs starting the other methods concurrently because GPU memory is sufficient.",
   "code": {
     "commit": "Git commit in release runtime.json",
     "checkout": "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
@@ -90,7 +90,7 @@
   "execution": {
     "host": "N607",
     "launch_owner": "Codex LoRa CIS comparison owner",
-    "gpu_policy": "N607; <=3 run workers, <=1 per GPU; launch with >=8192 MiB free and fewer than 4 existing compute PIDs; 6 CPU source-U cache workers. Preserve other owners.",
+    "gpu_policy": "N607; resource-only dispatcher takeover permits up to 7 run workers and at most one per GPU, each launched only when at least 8192 MiB is free. The user explicitly requested starting the other methods with existing processes present. Preserve other owners and the existing active worker.",
     "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
     "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs",
     "local_artifact_root": "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204",
