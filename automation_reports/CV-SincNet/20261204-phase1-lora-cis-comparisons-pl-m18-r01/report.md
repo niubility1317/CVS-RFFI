@@ -28,6 +28,7 @@ RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input a
 - N607 真实源数据 smoke 中六个方法均完成一次训练更新和 checkpoint 读取，无目标及源 U TX 真值读取。控制器 PID `1457760`，首行 ResNet18 的训练 PID `1458187`、GPU 3，已观察到源 V 日志增长；STAR B 的 U 星地缓存已开始生成。实际后续状态见远端 `state.json` 和 `logs/`。
 - 独立 scorer 以无窗口后台 Python 进程运行；进程证据及日志分别为 `E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/scorer_process.json`、`scorer.log`。STAR B 的 25200 个源 U 星地视图已生成，缓存声明 `target_reads=0`、`U_truth_reads=0`。
 - 用户随后要求其他方法也启动，依据每卡实时空闲显存并行。资源调整只切换本 run 的队列控制器并接管正在运行的行，不重训或更改网络、数据、种子、预算、源域门槛与评分；每 GPU 最多一个本 run worker，启动时至少空闲 8192 MiB，其他 owner 保留。控制器恢复发布使用独立的 `20261204-phase1-lora-cis-parallel-control-r02` 根目录，训练、预测和评分仍属于本 run，worker 沿用原 `1ed82b61...` release。
+- 并行接管 VERIFIED：控制器 PID `1548835`；原 DRIFT worker PID `1543042` 继续在 GPU 3 运行，STAR B、SDG、IB-RFF 分别以 PID `1548938`、`1548939`、`1548940` 在 GPU 7、1、4 启动。接管记录显示未启动的 ResNet18 与 RIEI 额外种子均已移出队列，当前 requested seeds 只有 `2026092702`。新的后台 scorer PID 为 `32024`，按单种子矩阵汇总。
 
 ## 结果与覆盖
 
