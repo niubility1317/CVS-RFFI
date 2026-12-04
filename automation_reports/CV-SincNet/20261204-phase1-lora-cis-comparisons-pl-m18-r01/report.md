@@ -26,6 +26,7 @@ RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input a
 
 - 发布 commit `1ed82b61d8e6a11e67f034f2d0709cafd8475b54`；本地与远端分支一致，传输归档校验 VERIFIED、N607 编译 PASS。独立 P0/P1 审查及问题定点复核通过，本机定向测试 24 项通过。
 - N607 真实源数据 smoke 中六个方法均完成一次训练更新和 checkpoint 读取，无目标及源 U TX 真值读取。控制器 PID `1457760`，首行 ResNet18 的训练 PID `1458187`、GPU 3，已观察到源 V 日志增长；STAR B 的 U 星地缓存已开始生成。实际后续状态见远端 `state.json` 和 `logs/`。
+- 独立 scorer 以无窗口后台 Python 进程运行；进程证据及日志分别为 `E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/scorer_process.json`、`scorer.log`。STAR B 的 25200 个源 U 星地视图已生成，缓存声明 `target_reads=0`、`U_truth_reads=0`。
 
 ## 结果与覆盖
 
