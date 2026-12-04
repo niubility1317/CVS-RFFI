@@ -184,6 +184,18 @@ def _tensor_labels(labels, device):
     return torch.tensor([int(value) for value in labels], dtype=torch.long, device=device)
 
 
+def load_satellite_cache(path, labeled_count):
+    data = np.load(path, mmap_mode='r', allow_pickle=False)
+    if data.shape != (2, labeled_count, 8192) or data.dtype != np.complex64:
+        raise ValueError('The labeled satellite cache must contain two aligned native packet draws')
+    return data
+
+
+def satellite_classification_loss(model, iq, labels):
+    return 0.5 * F.cross_entropy(model(author_spectrogram(iq), return_rx=False), labels,
+                                 label_smoothing=0.01)
+
+
 def _author_noise(packets):
     """The author's per-packet uniform 0--49 dB AWGN augmentation."""
     snr = torch.rand(len(packets), device=packets.device) * 49.0
@@ -260,7 +272,7 @@ def smoke(config):
     print('SOURCE_SMOKE_PASS', 'L=2', 'U=2', 'accepted=', accepted, 'target_reads=0', flush=True)
 
 
-def train(config):
+def train(config, *, satellite_path=None):
     validate_train_config(config)
     _numerics()
     device = torch.device('cuda:0')
@@ -273,12 +285,18 @@ def train(config):
     source = _source(config['source_root'])
     x_l, y_l, rx_l = source['L_s']
     x_u = source['U_s'][0]
+    satellite = load_satellite_cache(satellite_path, len(x_l)) if satellite_path is not None else None
     valid = source['V']
     sample_v = _subset(valid[1], valid[2])
     all_v = np.arange(len(valid[0]))
     root = Path(config['run_root']) / 'F' / f'{variant}-{seed}'
     root.mkdir(parents=True, exist_ok=False)
-    _write(root / 'resolved_config.json', config)
+    resolved = dict(config, plain_pl_threshold=PL_THRESHOLD,
+                    satellite_source_role='L_s' if satellite is not None else None,
+                    satellite_cache=str(satellite_path) if satellite is not None else None,
+                    satellite_ce_weight=0.5 if satellite is not None else 0.0,
+                    satellite_label_smoothing=0.01 if satellite is not None else None)
+    _write(root / 'resolved_config.json', resolved)
     model = AuthorRA().to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.2, patience=10)
@@ -288,7 +306,7 @@ def train(config):
     with (root / 'epochs.jsonl').open('x', encoding='utf-8') as log:
         for epoch in range(1, EPOCHS + 1):
             model.train()
-            sums = np.zeros(3, dtype=np.float64)
+            sums = np.zeros(4, dtype=np.float64)
             seen_epoch = accepted_epoch = 0
             for _ in range(STEPS):
                 idx = rng.choice(len(x_l), 64, replace=False)
@@ -296,6 +314,10 @@ def train(config):
                 tx, receiver = model(author_spectrogram(iq))
                 tx_loss = F.cross_entropy(tx, _tensor_labels(y_l[idx], device))
                 rx_loss = F.cross_entropy(receiver, _tensor_labels(rx_l[idx], device))
+                sat_loss = tx_loss.new_zeros(())
+                if satellite is not None:
+                    sat_iq = _tensor_packets(satellite[(epoch - 1) % 2], idx, device)
+                    sat_loss = satellite_classification_loss(model, sat_iq, _tensor_labels(y_l[idx], device))
                 pl = tx_loss.new_zeros(())
                 if use_pl(epoch, variant):
                     idx_u = rng.choice(len(x_u), 16, replace=False)
@@ -308,13 +330,13 @@ def train(config):
                     pl, accepted = pseudo_label_loss(teacher, student, PL_THRESHOLD)
                     accepted_epoch += accepted
                     seen_epoch += len(idx_u)
-                loss = tx_loss + rx_loss + pl
+                loss = tx_loss + rx_loss + pl + sat_loss
                 if not torch.isfinite(loss):
                     raise FloatingPointError('Nonfinite author-method training loss')
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
-                sums += [tx_loss.item(), rx_loss.item(), pl.item()]
+                sums += [tx_loss.item(), rx_loss.item(), pl.item(), sat_loss.item()]
             accepted_u += accepted_epoch
             seen_u += seen_epoch
             val = _validate(model, valid, sample_v, device)
@@ -327,10 +349,13 @@ def train(config):
                     torch.save(dict(state_dict=model.state_dict(), seed=seed, variant=variant,
                                     epoch=epoch, validation=full,
                                     U_seen=seen_u, U_accepted=accepted_u,
+                                    satellite_batches=epoch * STEPS if satellite is not None else 0,
                                     target_reads=0, U_truth_reads=0), root / 'best.pt')
                     best = ranking
             entry = dict(epoch=epoch, steps=STEPS, L_tx=float(sums[0] / STEPS),
                          L_rx=float(sums[1] / STEPS), U_pl=float(sums[2] / STEPS),
+                         satellite_weighted_ce=float(sums[3] / STEPS),
+                         satellite_batches=STEPS if satellite is not None else 0,
                          U_seen=seen_epoch, U_accepted=accepted_epoch, validation_1200=val,
                          validation_full=full, lr=optimizer.param_groups[0]['lr'])
             log.write(json.dumps(entry, allow_nan=False) + '\n')
@@ -343,6 +368,8 @@ def train(config):
            validation=checkpoint['validation'], selected_U_seen=checkpoint['U_seen'],
            selected_U_accepted=checkpoint['U_accepted'], training_U_seen=seen_u,
            training_U_accepted=accepted_u,
+           selected_satellite_batches=checkpoint['satellite_batches'],
+           training_satellite_batches=EPOCHS * STEPS if satellite is not None else 0,
            target_reads=0, U_truth_reads=0, seconds=time.monotonic() - started,
            peak_gpu_bytes=torch.cuda.max_memory_allocated()))
 
