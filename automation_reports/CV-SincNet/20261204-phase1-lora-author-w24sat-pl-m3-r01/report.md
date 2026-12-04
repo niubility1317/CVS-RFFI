@@ -30,7 +30,7 @@ Retain the author CIS and receiver-adversarial method plus PL0.80; add the exact
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+seed 2026092702 已独立评分：clean 26085／30000＝86.9500%，Macro-F1 86.6726%；同 seed 未加星地增强的论文 PL0.80 为 84.5733%，提高 2.3767 个百分点。所选 E100 接受 1474／5632 次伪标签曝光；其余两个 seed 正在进行。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接
