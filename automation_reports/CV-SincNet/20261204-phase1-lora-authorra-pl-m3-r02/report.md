@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-authorra-pl-m3-r02`
 - group_id：`phase1-lora-receiver-agnostic-author-pl`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：QUEUED；N607 源域 smoke 通过，等待满足并发规则的 GPU。
+- 当前登记状态：REPLACED；源域 smoke 通过，等待阶段按用户要求结束，未开始训练或预测。
 
 ## 目的与对照
 
@@ -27,6 +27,7 @@ Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，配对原监督�
 - 独立审查及针对 checkpoint PL 接受量、环境兼容性两次各自问题的定点复核通过；PL/Sup 训练、预测与评分产物按 variant/seed 隔离。
 - N607 使用普通账户；训练排队时逐次检查当前显存与进程数，保留其他 owner 工作。目标标签档案由本机独立评分器在对应行全部预测固定后读取。
 - 2026-12-04 17:34（香港时间）远端控制器 PID 1219901，CWD 为 r02 release；smoke 完成并已观察到等待日志增长。本机独立评分进程已启动。读回：`E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/post_launch_readback.json`。
+- 用户要求直接在 N607 启动后，已核对并停止本 run 的等待控制器及本机评分等待进程；其余 owner 未触碰。按相同方法和矩阵以 r03 启动。
 
 ## 结果与覆盖
 
