@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-authorra-pl-m3-r03`
 - group_id：`phase1-lora-receiver-agnostic-author-pl`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：RUNNING；首个 PL 模型正在 N607 训练。
+- 当前登记状态：ANALYZED；三个种子、六个监督及 PL0.95 行均完成冻结预测和独立评分。
 
 ## 目的与对照
 
@@ -30,8 +30,11 @@ Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，配对原监督�
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+clean 单包准确率：监督版 seed 2026092701/02/03 分别为 79.9300%、81.9300%、78.4300%，均值 ± 样本标准差为 80.0967% ± 1.7559%。PL0.95 分别为 84.3600%、81.9167%、81.5500%，均值为 82.6089% ± 1.5275%。
+
+PL0.95 的三个所选 checkpoint 均接受 0 条伪标签；训练阶段的无标签前向及随机增强仍可能改变后续随机数序列。这个结果是阈值未激活的对照，不用于声称 PL 产生收益。实际接受伪标签的 PL0.80 新候选见 r04，同 seed 监督行复用本 run。
+
+每个模型均以 15 个未见接收机、每台 2000 包完成冻结预测和独立 truth-last 评分。完整结果见 `E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/readout_r03/summary.json`；跨 run 配对汇总见 `E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/combined_results.json`。
 
 ## 交接
 
