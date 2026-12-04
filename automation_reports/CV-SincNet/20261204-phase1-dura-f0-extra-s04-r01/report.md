@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-dura-f0-extra-s04-r01`
 - group_id：`phase1-dura-f0-replica-variance`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：QUEUED，等待 GPU 6 空闲显存达到登记门槛。
 
 ## 目的与对照
 
@@ -35,3 +35,7 @@
 完成冻结后，自动在 cross_rx 126000 条、cross_both 42000 条物理记录的 clean 和六 practical 视图生成恢复波形，连接三个固定 PAMF 模型种子，与原始及原 DURA 决策逐包配对。各 F/G 行的全部预测固定后独立 truth-last 评分；低分保留，不参与选模或重跑。
 
 仅使用 N607 GPU 6，最多一条本 run worker；其他 owner 的 CUDA 进程计入每卡最多三个总进程，仅当 GPU 6 实际空闲显存至少 16000 MiB 时派发。首步真实源检查点无 query 冒烟，失败或源合同、数值及合法预测出现技术错误时停止新派发。其他 owner 的进程与输出保持。
+
+## 队列读回
+
+2026 年 12 月 4 日 23:30（香港时间）**VERIFIED／QUEUED**。实际执行提交 `ab0608aea0371c0eb39ec6f6b6a6c3fccf986aa1`，归档核对与远端编译通过，控制器 PID 1894325；已独立核对命令和工作目录。GPU 6 当时空闲 12785 MiB，低于登记门槛；控制器等待容量，之后自动进行源域冒烟和训练。[队列读回](n607_launch_readback.json)

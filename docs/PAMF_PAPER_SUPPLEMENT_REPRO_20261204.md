@@ -13,7 +13,7 @@
 | 优化与检查点 | 主表登记 AdamW、基础学习率 0.0002，保留各段优化器重置和原学习率日程；固定最终 E50。源 V 不更新该次模型，也未用于从 E50 轨迹中挑选检查点。 | [主表注册矩阵](../automation_reports/CV-SincNet/20261027-phase1-pamf-paper-completion-m119-r03/experiment.json)、[三视图实验方案](PAMF_REPL_SHUFFLED_VIEWS_20261027.md) |
 | 同排列监督与普通 PL | 同排列监督保留有标签完整骨架；普通 PL 使用自然顺序、阈值 0.95 和权重 1。各自与完整 PAMF 的三个匹配识别器种子接同一原 DURA。 | [完整样本补充 run 的既有结果](../automation_reports/CV-SincNet/20261204-phase1-dura-full-cohort-m3-r01/report.md) |
 | 原 DURA | R69 两阶段、266951 参数；两次 prior、四次 CG；以源 IQ 配对误差＋0.05 倍多尺度谱误差＋从 1 降到 0.1 的对齐蒸馏训练，原 R65 父谱系成本另报。 | [DURA v1.0](DURA_V1.md) |
-| 新 DURA 重训 | 两个独立 G 种子，各从零完成八阶段、每阶段 E20／4940 更新；共用源 IQ 与既有信道实现，每个 G 配三个固定 PAMF。新谱系与原版历史 R69 的训练实现分别标注。 | [重训 run](../automation_reports/CV-SincNet/20261204-phase1-dura-f0-replicas-m2-r01/report.md) |
+| 新 DURA 重训 | 三个独立 G 种子，各从零完成八阶段、每阶段 E20／4940 更新；共用源 IQ 与既有信道实现，每个 G 配三个固定 PAMF。新谱系与原版历史 R69 的训练实现分别标注；目前一条在训练，两条等待资源。 | [前两条重训 run](../automation_reports/CV-SincNet/20261204-phase1-dura-f0-replicas-m2-r01/report.md)、[第三条重训 run](../automation_reports/CV-SincNet/20261204-phase1-dura-f0-extra-s04-r01/report.md) |
 | STAR B | 100 轮；L/U 批量 32／256；双 Adam 优化器学习率 0.001／0.01，warmup＋cosine；同 TX 跨 RX 对比权重 0.20、温度 0.15，后期真实标签 CE 系数 0.30。 | [STAR B 注册矩阵](../automation_reports/CV-SincNet/20261127-phase1-star-b-practical-m57-r01/experiment.json)、[实验报告](../automation_reports/CV-SincNet/20261127-phase1-star-b-practical-m57-r01/report.md) |
 
 低标注实验的标注成本应同时报告训练和验证标签。稿件所述 1% 设置为 630 条有标签训练记录及 27000 条有标签验证记录；投稿前逐行核对这些验证标签是否参与过历史超参数或架构选择。固定 E50 仅说明上述三视图 run 的 checkpoint 选择，历史实验的其他选择用途应按各自证据说明。
