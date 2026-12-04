@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-author-w24sat-pl-m3-r01`
 - group_id：`phase1-lora-author-w24-satellite-augmentation`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：RUNNING；源 L 星地缓存完成，首个 seed 已开始训练。
+- 当前登记状态：ANALYZED；三个 seed 已完成训练、预测与独立评分。
 
 ## 目的与对照
 
@@ -30,7 +30,15 @@ Retain the author CIS and receiver-adversarial method plus PL0.80; add the exact
 
 ## 结果与覆盖
 
-seed 2026092702 已独立评分：clean 26085／30000＝86.9500%，Macro-F1 86.6726%；同 seed 未加星地增强的论文 PL0.80 为 84.5733%，提高 2.3767 个百分点。所选 E100 接受 1474／5632 次伪标签曝光；其余两个 seed 正在进行。
+三个 seed 的 clean 预测均已冻结并独立评分，每个 seed 为 15 个未见接收机的 30000 包。seed 2026092701、02、03 准确率依次为 83.9400%、86.9500%、87.1867%；均值为 **86.0256% ± 1.8100%**，这里的离散度是三 seed 样本标准差。Macro-F1 均值为 85.6770% ± 2.0451%。
+
+| seed | clean 准确率 | 源 V 选中轮次 | 选中 checkpoint 的 PL 接受／曝光 |
+| --- | ---: | ---: | ---: |
+| 2026092701 | 83.9400% | 108 | 4602／16896 |
+| 2026092702 | 86.9500% | 100 | 1474／5632 |
+| 2026092703 | 87.1867% | 108 | 3769／16896 |
+
+同一数据划分下，未加星地增强的 LoRa 论文方法 PL0.80 三 seed 均值为 80.2867%；加入增强后均值提高 5.7389 个百分点。pilot seed 的源 V 扩种子判断在该方法任何目标访问前完成。三个 seed 的完整预测和评分见 `E:/type10-7/local_artifacts/lora_w24sat_20261204/readout/summary.json`。目标 benchmark 已在前序实验公开。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接

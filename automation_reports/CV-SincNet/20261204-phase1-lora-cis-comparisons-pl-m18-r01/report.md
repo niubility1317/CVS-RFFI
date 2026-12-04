@@ -1,0 +1,34 @@
+# LoRa 统一 52×126 谱图六方法三种子对比
+
+- run_id：`20261204-phase1-lora-cis-comparisons-pl-m18-r01`
+- group_id：`phase1-lora-cis-common-input-comparisons`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input and fixed LoRa receiver split.
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+- 六个候选分别为 ResNet18、RIEI、DRIFT-v2、IB-RFF、SDG 和 WiSig 的 STAR B。所有方法的外部输入均为论文方法相同的 `[1,52,126]` 信道无关谱图；既有一维网络按连续频率行无损重排为 `[2,3276]`，IB-RFF 每通道末尾补零 20 点。这是谱图输入适配结果。
+- 所有方法使用同一份 W24 两 draw 源 L 星地缓存；前五个候选的星地 CE 为 0.5、标签平滑 0.01，并在各阶段末 16 轮对源 U 使用普通 PL0.80。SDG 在原始 IQ 上先施加作者单项增强，再生成同一种谱图。
+- STAR B 保留 WiSig B 的固定教师、双置信门槛、干净与星地双 BN、跨接收机身份对比、损失权重、源 V 温度校准、E76–E100 EMA 和源 L BN 重估。其训练 batch 调整为 L16/U32；为双视图另生成仅含无标签源 U 的六场景星地缓存，按原 B 概率日程启用，L 与 U 均不暴露 U 的 TX 标签。
+- 每个候选先从 seed 2026092702 训练，达到源 V 20% 的固定门槛后自动排入 seed 2026092701、03；每个候选的决定在该候选目标预测之前固定。已完成 row 自动进行 clean 预测和独立评分；控制器不读取任何目标评分来决定其他候选。目标 benchmark 在前序研究中已经公开。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
