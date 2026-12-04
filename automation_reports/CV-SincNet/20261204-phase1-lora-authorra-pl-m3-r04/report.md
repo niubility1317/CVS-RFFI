@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-authorra-pl-m3-r04`
 - group_id：`phase1-lora-receiver-agnostic-author-pl`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：RUNNING；首个 PL0.80 模型正在 N607 训练。
 
 ## 目的与对照
 
@@ -26,6 +26,7 @@ Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，增加源域选�
 
 - r04 的专用入口、阈值、单 PL 行配置、与 r03 SUP 对照匹配关系及源域先决策流程已通过一次独立 P0/P1 审查；定向测试通过。
 - 用户在得知 GPU 资源繁忙后要求直接使用 N607；每卡最多启动本 run 的一条训练或预测进程，启动前核实空闲显存和进程容量。r03 健康运行保持。
+- 2026-12-04 18:09（香港时间）控制器 PID 1288660、训练进程 PID 1289388；已核实 CWD、训练配置、GPU 3、source-only smoke 和 epoch 日志增长。读回：`E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/post_launch_r04_readback.json`。
 
 ## 结果与覆盖
 
