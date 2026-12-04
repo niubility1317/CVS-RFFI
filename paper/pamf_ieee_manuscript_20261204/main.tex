@@ -315,34 +315,18 @@ Receiver split 2 & 51.75 & 54.57 & 56.56 & 60.66 & 68.72 & 75.26\\
 \end{figure*}
 
 \subsection{Comparison under Different Data Settings}
-On the Main split, PAMF achieves 88.29\% clean accuracy and 71.16\% mean accuracy over the six simulated conditions (Table~\ref{tab:main}). STAR is the strongest direct comparator by both measures, at 76.17\% and 68.14\%, respectively. PAMF's advantage thus changes from 12.12 percentage points (pp) on clean data to 3.02 pp on the six-condition mean. The three-seed standard deviations describe identifier training variability on this fixed benchmark.
-
-
-
-
-
-
-
-On the joint receiver/date holdout, direct PAMF reaches $82.80\%\pm0.93\%$ clean and $68.81\%\pm0.83\%$ six-condition accuracy. On the Main split, the supervised and ordinary-PL controls reach 85.94\% and 86.04\% clean accuracy, and 71.29\% and 71.05\% across the six conditions. Complete PAMF has a higher clean mean than both controls, while the three six-condition means remain close. Its training recipe also changes local path order, so the comparison describes the combined recipe.
-
-On the separate source-receiver/D0 population, which contains 30,000 records per condition, the direct six-condition means are 80.63\% for PAMF and 89.97\% for STAR. Their corresponding clean means are 95.92\% and 97.73\%. This earlier-date evaluation uses seen source receivers and shows that the ordering on unseen receivers does not extend to every test population.
+On the Main split, PAMF achieves 88.29\% clean accuracy and 71.16\% mean accuracy over the six simulated conditions (Table~\ref{tab:main}). STAR is the strongest direct comparator by both measures, at 76.17\% and 68.14\%, respectively. PAMF's advantage changes from 12.12 percentage points (pp) on clean data to 3.02 pp on the six-condition mean. The three-seed standard deviations describe identifier variability on this fixed benchmark.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{figures/seven_scenes.pdf}
 \caption{Main-split cross-receiver accuracy before and after DURA-LU. Points and error bars show mean and sample SD over three identifier seeds. Each scene uses 126,000 physical records; the same restorer is shared across seeds.}\label{fig:scenes}
 \end{figure}
 
-The condition-level results in Fig.~\ref{fig:conditions} reveal where the average changes. Among the direct paths, PAMF leads in the three suburban conditions and U-H, whereas STAR leads in U-M and U-L. At U-L, direct PAMF reaches 51.99\%, compared with 60.64\% for STAR. Adding DURA-LU raises PAMF's U-L accuracy to 68.57\%. Neither clean accuracy nor the six-condition mean alone describes these differences.
+The condition-level comparison in Fig.~\ref{fig:conditions} shows that the Main-split ranking changes with propagation. Among direct paths, PAMF leads in all three suburban conditions and U-H, whereas STAR leads in U-M and U-L. At U-L, PAMF reaches 51.99\% and STAR reaches 60.64\%. Thus the six-condition mean does not reveal every setting in which the compared identifiers differ.
 
-Table~\ref{tab:settings} extends the comparison across data settings. The four external methods use augmented ordinary-PL configurations; PAMF uses the complete recipe. The 1\% and 5\% rows describe the labeled fraction of source training records. The ten-class row has its own trained identifier, restorer, and data split. These settings examine different sources of variation rather than a single controlled intervention.
+The date holdouts separate date shift on seen receivers from joint receiver/date shift. On the joint receiver/date holdout, direct PAMF reaches $82.80\%\pm0.93\%$ clean and $68.81\%\pm0.83\%$ six-condition accuracy. On the earlier D0 recordings from seen source receivers, which contain 30,000 records per condition, the direct six-condition means are 80.63\% for PAMF and 89.97\% for STAR; clean means are 95.92\% and 97.73\%, respectively. Both populations use held-out D0 but differ in receiver identity. On seen receivers, STAR exceeds PAMF, reversing their Main-split ordering on D1--D3.
 
-
-
-
-
-The source-count curves show a rapid early improvement followed by a less uniform response. Direct PAMF increases from 46.18\% with one source receiver to 70.42\% with three, then changes to 69.67\% with four; at four sources, STAR reaches 67.14\%. With one source receiver, no cross-receiver unlabeled pairs are available. The DURA gain over direct PAMF is 7.60 pp at five sources and 3.03 pp at six. Source composition, sample budget, and the source-matched restorer change together, so the curves describe the tested settings rather than an isolated effect of receiver count.
-
-Fig.~\ref{fig:source_count} shows the source-count trends. Fig.~\ref{fig:scenes} and Fig.~\ref{fig:transfer} present paired restoration results on the Main split. Table~\ref{tab:settings} also reports receiver-repartition and label settings. Direct PAMF reaches 60.35\% and 68.72\% on the two receiver repartitions, and 69.86\% and 70.73\% with 1\% and 5\% of the source training records labeled. The 1\% setting uses 630 labeled training records and a separate set of 27,000 labeled validation records; the stated percentage therefore describes the training pool, not the total annotation budget. With ten classes, direct PAMF and SDG reach 62.09\% and 61.40\%, respectively, using the separate ten-class data and models.
+Table~\ref{tab:settings} extends the comparison to receiver partitions, label fractions, source-receiver counts, and a ten-class task. PAMF reaches 60.35\% and 68.72\% on the two receiver repartitions and 69.86\% and 70.73\% with 1\% and 5\% of source training records labeled. The 1\% setting contains 630 labeled training records and a separate set of 27,000 labeled validation records. The percentage therefore describes the training pool. The ten-class setting uses its own data and models; direct PAMF and SDG reach 62.09\% and 61.40\%, respectively.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{figures/report_restoration_transfer.pdf}
@@ -356,18 +340,16 @@ Fig.~\ref{fig:source_count} shows the source-count trends. Fig.~\ref{fig:scenes}
 \label{fig:architectures}
 \end{figure*}
 
-A separate 1\%-label experiment using an E20-calibrated recipe and E50 checkpoints reaches $70.33\%\pm0.35\%$ across the six conditions. Its training recipe differs from the 1\% row in Table~\ref{tab:settings}, and it also retains the labeled validation set.
+A separate 1\%-label experiment uses an E20-calibrated recipe and E50 checkpoints and reaches $70.33\%\pm0.35\%$ across the six conditions. Its training recipe differs from the 1\% row in Table~\ref{tab:settings}, and it also retains the labeled validation set.
 
+The source-count comparison uses a common set of six target receivers. Direct PAMF increases from 46.18\% with one source to 70.42\% with three, then reaches 69.67\% with four; at four sources, STAR reaches 67.14\%. With one source receiver, no cross-receiver unlabeled pairs are available. Source composition and sample budget change with source count, as does the matched restorer, so the curves in Fig.~\ref{fig:source_count} describe the tested settings rather than an isolated effect of receiver count. The five-source point reuses the Main-split models on six targets, whereas Table~\ref{tab:main} uses seven.
 
-
-
-
-
+Fig.~\ref{fig:scenes} and Fig.~\ref{fig:transfer} present the paired restoration results examined next.
 
 \subsection{Restoration and Channel Stress}
-Fig.~\ref{fig:scenes} pairs the same PAMF identifiers and physical records before and after Main-split DURA-LU. Clean accuracy changes from 88.29\% to 88.33\%. The six-condition mean rises from $71.16\%\pm0.41\%$ to $79.90\%\pm0.82\%$, a mean change of 8.74 pp. U-L changes from 51.99\% to 68.57\%, or 16.58 pp. The restored six-condition macro-F1 is $79.88\%\pm0.82\%$. The SD describes three identifier seeds sharing one restorer.
+Fig.~\ref{fig:scenes} pairs the same PAMF identifiers and physical records before and after Main-split DURA-LU. Clean accuracy changes from 88.29\% to 88.33\%, while the six-condition mean rises from $71.16\%\pm0.41\%$ to $79.90\%\pm0.82\%$, a gain of 8.74 pp. The largest gain is in U-L, from 51.99\% to 68.57\%. The restored six-condition macro-F1 is $79.88\%\pm0.82\%$. The SD describes three identifier seeds sharing one restorer.
 
-The aggregate U-L gain is uneven across transmitters (Table~\ref{tab:tx_recall}). Mean recall rises for five classes, including 6-15 from 53.93\% to 94.82\%, but falls for 8-20 from 80.87\% to 66.31\%. Even after restoration, recall for 14-7 is 41.60\%. For 8-20, mean precision and F1 nevertheless increase. Restoration can thus improve overall identification while changing the balance of class-specific errors.
+The aggregate U-L gain is uneven across transmitters. Mean recall rises for five classes, including 6-15 from 53.93\% to 94.82\% (Table~\ref{tab:tx_recall}), but falls for 8-20 from 80.87\% to 66.31\%. Even after restoration, recall for 14-7 is 41.60\%. For 8-20, mean precision and F1 nevertheless increase. Overall accuracy and class-level errors therefore give complementary views of the restoration route.
 
 \begin{table}[!t]
 \caption{Low-elevation urban cross-receiver recall by transmitter. Mean $\pm$ sample SD over three identifier seeds; 21,000 records per class and seed. The same DURA-LU restorer is used across seeds.}
@@ -384,24 +366,12 @@ Transmitter & Direct recall (\%) & DURA-LU recall (\%)\\ \midrule
 \bottomrule\end{tabular}
 \end{table}
 
+The same restored observations also allow comparison across frozen identifiers (Fig.~\ref{fig:transfer}). The six-condition mean rises from 55.63\% to 67.58\% for receiver-agnostic RFFI. For STAR, it changes from 68.14\% to 67.96\%. Compared with the PAMF gain above, these results show that a shared restorer can have different downstream effects across identifiers.
 
-
-A separate paired stress experiment uses one PAMF seed, one DURA, and 3,072 cross-receiver physical records per condition. For a new realization of the same six channel families, direct and restored means are 72.47\% and 80.96\%. Under a middle-elevation urban stress with 15-kHz residual-frequency-offset standard deviation, they are 45.08\% and 45.41\%. Under three-tap Rayleigh fading with sample delays $(0,2,7)$, mean powers $(0.65,0.25,0.10)$, and 14-dB additive-noise SNR, accuracy decreases from 37.30\% to 26.17\% after restoration. The latter observation motivates evaluating restoration against the range of receive conditions expected at deployment.
-
-
-
-The shared Main-split DURA-LU output allows the same restored observations to be evaluated by each frozen identifier (Fig.~\ref{fig:transfer}). The six-condition mean rises from 55.63\% to 67.58\% for receiver-agnostic RFFI and from 71.16\% to 79.90\% for PAMF. For STAR, it changes from 68.14\% to 67.96\%. This small mean change is descriptive; the shared restoration output has different downstream effects across identifiers.
-
-
-
-
-
-
-
-
+A separate stress experiment uses one PAMF seed, one DURA, and 3,072 paired cross-receiver physical records per condition. For a new realization of the same six channel families, direct and restored means are 72.47\% and 80.96\%. Under a middle-elevation urban stress with 15-kHz residual-frequency-offset standard deviation, they are 45.08\% and 45.41\%. Under three-tap Rayleigh fading with sample delays $(0,2,7)$, mean powers $(0.65,0.25,0.10)$, and 14-dB additive-noise SNR, accuracy decreases from 37.30\% to 26.17\% after restoration. This one-seed stress test complements the three-seed Main comparison and shows that restoration behavior depends on the channel.
 
 \subsection{Network Architecture Comparison}
-Fig.~\ref{fig:architectures} compares the three-view PAMF architecture with twelve generic networks under the same pure-CE, no-channel-augmentation setting. Each architecture is trained with eight model seeds and evaluated on 126,000 clean observations from unseen receivers. PAMF-CE reaches $82.05\%\pm1.08\%$ mean accuracy, compared with $75.05\%\pm1.19\%$ for ResNet-50-1D, the strongest generic comparator by mean accuracy. The figure also reports macro-F1, which summarizes performance across transmitter classes. These results examine architecture under this common training setting; they are separate from the semi-supervised Main comparison.
+Fig.~\ref{fig:architectures} compares the three-view PAMF architecture with twelve generic networks under the same pure-CE, no-channel-augmentation setting. Each architecture is trained for 200 epochs with eight model seeds and evaluated on 126,000 clean observations from unseen receivers. PAMF-CE reaches $82.05\%\pm1.08\%$ mean accuracy, compared with $75.05\%\pm1.19\%$ for ResNet-50-1D, the strongest generic comparator by mean accuracy. The figure also reports macro-F1, which summarizes performance across transmitter classes. These results use a different training budget and seed count from the 50-epoch ablations below.
 
 
 
@@ -441,10 +411,9 @@ PAMF & 43.48 & 42.73 & 71.29 & 71.05\\
 \bottomrule\end{tabular}
 \end{table}
 
+\newpage
 \subsection{Ablation Studies}
-PAMF-CE uses true-label cross-entropy without unlabeled training. PAMF-Sup uses the complete labeled objective, and PAMF-PL adds ordinary confidence-filtered pseudo-labeling. These controls use natural local order unless stated; complete PAMF additionally uses its receiver-aware unlabeled objective and fixed local permutation.
-Table~\ref{tab:factorial} separates augmentation from ordinary pseudo-labeling.
-The branch ablations isolate changes to the identifier within each training regime (Table~\ref{tab:ablation}). Removing the PA-inspired branch lowers the six-condition mean by 7.21 pp under CE and 6.78 pp under complete semi-supervised training; the loss occurs in every simulated condition. This consistent pattern supports the usefulness of the nonlinear-memory representation in the tested model.
+PAMF-CE uses true-label cross-entropy without unlabeled training. PAMF-Sup uses the complete labeled objective, and PAMF-PL adds ordinary confidence-filtered pseudo-labeling. These controls use natural local order unless stated; complete PAMF additionally uses its receiver-aware unlabeled objective and fixed local permutation. The branch ablations isolate changes to the identifier within each training regime (Table~\ref{tab:ablation}). Removing the PA-inspired branch lowers the six-condition mean by 7.21 pp under CE and 6.78 pp under complete semi-supervised training; the loss occurs in every simulated condition. This consistent pattern supports the usefulness of the nonlinear-memory representation in the tested model.
 
 The remaining deletions have smaller or regime-dependent effects. Removing the reference-response branch mainly reduces clean accuracy. Removing SIG-TIME lowers the six-condition mean by about 0.9 pp under CE and 3.8 pp under semi-supervised training, while also removing the path on which local permutation acts. The time-coordinate deletion slightly increases the semi-supervised six-condition mean. These comparisons characterize the tested branches rather than assigning observed features to individual physical transmitter mechanisms.
 
@@ -454,11 +423,11 @@ The remaining deletions have smaller or regime-dependent effects. Removing the r
 
 
 
-For PAMF, augmentation raises supervised six-condition accuracy from 43.48\% to 71.29\%; adding ordinary PL under augmentation changes it to 71.05\%. The response to augmentation varies across methods: the supervised RIEI mean decreases, while DRIFT, IB-RFF, and SDG improve. These comparisons use each method's registered objective and budget.
+Table~\ref{tab:factorial} separates channel augmentation from ordinary pseudo-labeling. For PAMF, augmentation raises supervised six-condition accuracy from 43.48\% to 71.29\%; adding ordinary PL under augmentation changes it to 71.05\%. Their clean means are 85.94\% and 86.04\%, respectively. The response to augmentation varies across methods: the supervised RIEI mean decreases, while DRIFT, IB-RFF, and SDG improve. These comparisons use each method's registered objective and budget.
 
 
 
-A separate supervised control uses the same fixed local permutation as complete PAMF. Its direct clean accuracy is $87.39\%\pm0.18\%$ and its six-condition mean is $72.53\%\pm0.40\%$. Complete PAMF reaches $88.29\%\pm1.06\%$ and $71.16\%\pm0.41\%$, respectively: its clean mean is higher, while the supervised control has the higher six-condition mean. These comparisons assess the complete unlabeled recipe; they do not isolate the effects of pairing, feature mixing, extrapolation, or gradient projection. DURA-L and DURA-LU use different source IQ permissions, so changing the restoration route alongside the identifier also changes the available source data.
+A separate supervised control uses the same fixed local permutation as complete PAMF. Its direct clean accuracy is $87.39\%\pm0.18\%$ and its six-condition mean is $72.53\%\pm0.40\%$. Complete PAMF reaches $88.29\%\pm1.06\%$ and $71.16\%\pm0.41\%$, respectively: its clean mean is higher, while the supervised control has the higher six-condition mean. These comparisons assess the complete unlabeled recipe; they do not isolate the effects of pairing, feature mixing, extrapolation, or gradient projection.
 
 \section{Discussion}
 The experiments show that clean cross-receiver accuracy and robustness under simulated channels are related but distinct outcomes. PAMF leads the direct Main-split comparison on the six-condition mean, yet STAR is stronger in the two lower-elevation urban conditions. Removing PAMF's nonlinear-memory branch lowers accuracy across all six conditions in both training regimes. The complete semi-supervised recipe has a higher clean mean than the ordinary-PL control, whereas their six-condition means are close.
