@@ -12,10 +12,13 @@ files = [root / name for name in (
     "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py", "build_report_figures.py",
     "verify_results.py", "verify_phase1_expansion.py", "verify_references.py", "package_project.py"
 )]
+excluded_figures = {"pamf_training.pdf", "pamf_architecture.pdf", "dura_architecture.pdf",
+                    "branch_scene_effects.pdf", "branch_scene_effects.png"}
 for folder, pattern in (("figures", "*.pdf"), ("figures", "*.png"),
                         ("figures", "*.svg"),
                         ("data", "*.csv"), ("evidence", "*.json"), ("evidence", "*.tex")):
-    files.extend(sorted((root / folder).glob(pattern)))
+    files.extend(sorted(path for path in (root / folder).glob(pattern)
+                        if folder != "figures" or path.name not in excluded_figures))
 missing = [str(path) for path in files if not path.is_file()]
 if missing:
     raise SystemExit("Missing package inputs: " + ", ".join(missing))

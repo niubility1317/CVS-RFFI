@@ -1,0 +1,31 @@
+﻿panel,panel_title,unit,category,series,estimate,sd,seed_n,test,n
+a,Cross-RX · Accuracy,percent,PAMF-CE (Three-view),,82.04791666666667,1.0829223874411904,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,PAMF-CE (Single-view),,82.25347222222221,0.39663236518239214,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,PAMF-CE w/o SIG-TIME,,81.51607142857142,1.4612442680317215,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,Complex ResNet-18-1D,,72.27698412698413,2.4095757181780715,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ResNet-50-1D,,75.04880952380952,1.1854839391708485,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ResNet-34-1D,,71.9296626984127,2.052480778328767,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,DenseNet-121-1D,,72.83412698412698,2.106609696353456,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ResNet-18-1D,,72.55853174603175,1.6544106518559032,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,VGG-16-BN-1D,,69.44603174603175,2.0387126787056995,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,BiLSTM (3 layers),,66.74484126984127,1.1542148691429759,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ConvNeXt-Tiny-1D,,64.94722222222222,0.856613908345561,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ResNet-18-2D,,64.63115079365079,3.0293073424201657,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,ResNet-50-2D,,64.9546626984127,2.4194718010583074,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,Complex ResNet-18-2D,,64.5735119047619,3.6908875234036134,8,cross_rx,126000
+a,Cross-RX · Accuracy,percent,Transformer (6 layers),,52.60297619047619,22.326380895828724,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,PAMF-CE (Three-view),,81.6900959274475,1.1171806549609777,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,PAMF-CE (Single-view),,81.94730468154884,0.4057728995780912,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,PAMF-CE w/o SIG-TIME,,81.31156184925634,1.4644686734200905,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,Complex ResNet-18-1D,,72.4482372641668,2.250015459837613,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ResNet-50-1D,,74.88440495411334,0.9873038642516708,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ResNet-34-1D,,71.91524214920919,2.3209837965617264,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,DenseNet-121-1D,,72.1784476550271,2.402172571938858,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ResNet-18-1D,,72.57228407568017,1.7191518255130147,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,VGG-16-BN-1D,,70.06845681802196,1.4535006208280832,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,BiLSTM (3 layers),,66.05068364124925,1.4678355546094246,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ConvNeXt-Tiny-1D,,63.70690328669575,0.9932818944956945,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ResNet-18-2D,,64.41337348016427,3.3610168450329025,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,ResNet-50-2D,,64.37583826832825,2.653722482247971,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,Complex ResNet-18-2D,,64.41854383936149,4.650703601231732,8,cross_rx,126000
+b,Cross-RX · Macro-F1,percent,Transformer (6 layers),,49.49035428711442,27.734533120734934,8,cross_rx,126000

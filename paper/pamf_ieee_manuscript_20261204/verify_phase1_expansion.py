@@ -46,23 +46,6 @@ for fields in rows('tab:factorial'):
         checks += 1
 assert checks == 92, checks
 
-architecture = pd.read_csv(root / 'data/phase1_architecture_e200.csv')
-aliases = {'BiLSTM, 3 layers': 'BiLSTM (3 layers)', 'Transformer, 6 layers': 'Transformer (6 layers)',
-           'PAMF-CE without SIG-TIME': 'PAMF-CE w/o SIG-TIME', 'PAMF-CE, single view': 'PAMF-CE (Single-view)',
-           'PAMF-CE, three views': 'PAMF-CE (Three-view)'}
-for fields in rows('tab:architectures'):
-    if len(fields) != 3 or fields[0] == 'Network':
-        continue
-    name = aliases.get(fields[0], fields[0])
-    match = architecture[(architecture.network == name) & (architecture.test == 'cross_both')]
-    assert len(match) == 1, (name, len(match))
-    mean, sd = map(float, re.findall(r'\d+\.\d+', fields[2]))
-    assert abs(float(fields[1]) - match.iloc[0].total_parameters / 1e6) < 0.00051, name
-    assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051, name
-    assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051, name
-    checks += 3
-assert checks == 137, checks
-
 transfer = pd.read_csv(root / 'data/star_b_method_columns.csv')
 transfer = transfer[(transfer.setting == 'F0') & (transfer.population == 'cross_rx') & (transfer.view == 'six_practical_mean')]
 transfer_names = {'RIEI + PL': 'RIEI', 'DRIFT + PL': 'DRIFT', 'IB-RFF + PL': 'IB-RFF',
@@ -77,7 +60,7 @@ for fields in rows('tab:transfer'):
         assert len(match) == 1
         assert abs(float(value) - match.iloc[0][name]) < 0.0051, (name, route, value)
         checks += 1
-assert checks == 151, checks
+assert checks == 106, checks
 
 conditions = pd.read_csv(root / 'data/star_b_method_columns.csv')
 conditions = conditions[(conditions.setting == 'F0') & (conditions.population == 'cross_rx') & (conditions.route == 'raw')]
@@ -91,7 +74,7 @@ for fields in rows('tab:conditions'):
         assert len(match) == 1
         assert abs(float(value) - match.iloc[0][name]) < 0.0051, (name, view, value)
         checks += 1
-assert checks == 193, checks
+assert checks == 148, checks
 
 classes = pd.read_csv(root / 'data/low_urban_per_class.csv')
 assert len(classes) == 36 and classes.true_count.eq(21000).all()
@@ -105,7 +88,7 @@ for fields in rows('tab:tx_recall'):
         assert abs(mean - match.recall_pct.mean()) < 0.00500001, (fields[0], route, mean)
         assert abs(sd - match.recall_pct.std(ddof=1)) < 0.00500001, (fields[0], route, sd)
         checks += 2
-assert checks == 217, checks
+assert checks == 172, checks
 
 data_settings = pd.read_csv(root / 'data/data_settings.csv')
 aliases = {'Receiver split 1 or 2': 'Receiver split 1', '1 source receiver': '1 source receivers',
@@ -128,7 +111,7 @@ for fields in rows('tab:data'):
     shown += [int(fields[5].replace(',', ''))]
     assert shown == expected, (name, shown, expected)
     checks += 6
-assert checks == 283, checks
+assert checks == 238, checks
 
 summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
 summary = summary[(summary.setting == 'F0') & (summary.population == 'cross_rx') & (summary.route == 'raw')]
@@ -147,7 +130,7 @@ for fields in rows('tab:main'):
     for x, y in zip(shown, actual):
         assert abs(x - y) < 0.0051, (name, x, y)
         checks += 1
-assert checks == 325, checks
+assert checks == 280, checks
 
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
@@ -166,5 +149,59 @@ for fields in rows('tab:ablation'):
         assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051
         assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051
         checks += 2
-assert checks == 365, checks
+assert checks == 320, checks
+
+# Verify displayed hardware receiver identifiers against both dataset mappings.
+mapping = pd.read_csv(root / 'data/receiver_id_mapping.csv')
+receiver_specs = {
+    r'Main / 1\% / 5\% labeled': ('Main split', 'ManySig', None),
+    'Receiver split 1': ('Receiver split 1', 'ManySig', None),
+    'Receiver split 2': ('Receiver split 2', 'ManySig', None),
+    '1 source receiver': ('1 source receivers', 'ManySig', None),
+    '2 source receivers': ('2 source receivers', 'ManySig', None),
+    '3 source receivers': ('3 source receivers', 'ManySig', None),
+    '4 source receivers': ('4 source receivers', 'ManySig', None),
+    '5 source, common targets': ('Main split', 'ManySig', 'common'),
+    '6 source receivers': ('6 source receivers', 'ManySig', None),
+    '10 classes (a)': ('10-class / 16-source-receiver split', 'ManyRx', 'first'),
+    '10 classes (b)': ('10-class / 16-source-receiver split', 'ManyRx', 'second'),
+}
+seen = set()
+for fields in rows('tab:rx_splits'):
+    if fields[0] == 'Setting':
+        continue
+    assert len(fields) == 4 and fields[0] in receiver_specs, fields
+    setting, dataset, part = receiver_specs[fields[0]]
+    row = data_settings.set_index('name').loc[setting]
+    source = ast.literal_eval(row.source_receivers)
+    target = ast.literal_eval(row.target_receivers)
+    if part == 'common':
+        target = target[:6]
+    elif part == 'first':
+        source, target = source[:8], target[:8]
+    elif part == 'second':
+        source, target = source[8:], target[8:]
+    labels = mapping[mapping.dataset == dataset].set_index('index').receiver_id
+    assert [x.strip() for x in fields[1].split(',')] == labels.loc[source].tolist(), fields[0]
+    assert [x.strip() for x in fields[2].split(',')] == labels.loc[target].tolist(), fields[0]
+    assert int(fields[3]) == int(row.classes), fields[0]
+    checks += 3
+    seen.add(fields[0])
+assert seen == set(receiver_specs)
+assert checks == 353, checks
+
+# The report figure contains the three-view PAMF and twelve generic networks.
+plot = pd.read_csv(root / 'data/report_architecture_crossrx.csv')
+seeds = pd.read_csv(root / 'data/report_architecture_crossrx_seeds.csv')
+excluded = {'PAMF-CE (Single-view)', 'PAMF-CE w/o SIG-TIME'}
+plot = plot[~plot.category.isin(excluded)]
+assert len(plot) == 26 and plot.seed_n.eq(8).all() and plot.n.eq(126000).all()
+assert plot.test.eq('cross_rx').all()
+for row in plot.itertuples(index=False):
+    values = seeds[(seeds.panel == row.panel) & (seeds.category == row.category)]
+    assert len(values) == 8 and values.model_seed.nunique() == 8, (row.panel, row.category)
+    assert abs(values.value.mean() - row.estimate) < 1e-9, (row.panel, row.category)
+    assert abs(values.value.std(ddof=1) - row.sd) < 1e-9, (row.panel, row.category)
+    checks += 2
+assert checks == 405, checks
 print(f'PASS: {checks} expanded table values matched formal summaries')

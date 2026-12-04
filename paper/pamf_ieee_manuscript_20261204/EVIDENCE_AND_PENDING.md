@@ -24,13 +24,15 @@
 | 结构消融表和逐景变化图：E50 纯 CE 与完整 SSL 两层结构消融 | 本工程 data/branch_summary.csv、data/branch_scenes.csv；筛选自 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/03_two_layer_structure_ablation.csv。基准分别为自然序 CE 全结构和固定重排完整 SSL 全结构；去 SIG-TIME 的 SSL 行没有可执行重排的路径。 |
 | PAMF 与 Main split DURA-LU 配对图 | data/scene_summary.csv；筛选自同一正式结果包的 tables/12_seven_scenes.csv，cross-RX、每景 126,000 条、三个识别器种子、一个共享恢复器。 |
 | Main split 低仰角城区逐发射机召回 | data/low_urban_per_class.csv，由正式结果包 tables/18_per_class_metrics.csv.gz 中完整方法、cross-RX、三种子和两条读出筛选得到36行；每类每种子21000条，同一恢复器。原始逐类召回和支持数均保留，表中SD按种子计算。 |
-| 八种子 E200 纯 CE 架构比较 | 三视图 PAMF：同一正式结果包的 tables/15_architecture_E200_summary.csv；Complex ResNet-18-1D 的 cross-RX 行：E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_ieee_draft_20261030_v4_polished/figures/data/fig02.csv，图表来源 Fig001A_network_cross_rx。与 E50 增强结构消融分开。 |
+| E200 纯 CE 架构比较 | 用户提供的域泛化报告 Fig. 10 原图；本工程 data/report_architecture_crossrx.csv 和 data/report_architecture_crossrx_seeds.csv 记录 cross-RX、clean、每种子126,000条的均值、SD及逐种子值。图中为三视图 PAMF 和12个通用架构，训练预算及数据口径与 E50 结构消融分开。 |
+| 接收机实际标识与划分 | data/data_settings.csv 中的零基索引，通过 data/receiver_id_mapping.csv 映射为 WiSig 接收机实际标识；两套映射分别来自 E:/type10-7/local_artifacts/phase1_pamf_dg_design_20261019/rx_day_metadata.json 和 E:/type10-7/local_artifacts/phase1_external_dg_20261019/manyrx_metadata.json。两套数据集的索引不得混用。 |
+| Practical 星地信道 | E:/type10-7/experiments/cvs_sixscene_eval/views.py、E:/type10-7/code/leo_practical/channel.py 和 residual.py。主评测为 post-sync、无新增均衡、25 MHz、2.45 GHz、600 km、30 dB 参考噪声；地面原接收 IQ 中的信道与噪声仍存在。 |
 | DURA 新随机实现、频偏和 Rayleigh 压力 | E:/type10-7/automation_reports/CV-SincNet/20261124-phase1-pamf-dura-advisor-s2026092701-r01/report.md、scores.csv；本工程 data/dura_stress_overall.csv。单识别器种子、单恢复器、每条件 3,072 条配对 cross-RX 样本；Rayleigh 的直接／恢复准确率分别为 37.30%／26.17%。 |
 | 1% 训练标签配置 | E:/type10-7/automation_reports/CV-SincNet/20261125-phase1-pamf-report-gap-sixscene-m18-r01/report.md、results.md、overall.csv；本工程 data/setting_profiles_per_seed.csv。该行使用单独的 E20 校准配方和既有 E50 检查点，验证集另有 27,000 条；六景先按每种子等权平均。 |
 | Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数，包括新增图表分析中的跨方法差值和源接收机数量比较。该检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对405项结果及接收机映射、报告架构图的逐种子统计；这两项检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
@@ -42,20 +44,19 @@
 |---|---|---|
 | figures/ground_to_space_overview.pdf、.svg | Fig. 1，星地场景总图 | 用户在「比较科研绘图工具」对话中选定的 A1 最新版，复用其可编辑 SVG 并转换为论文用 PDF。背景与设备插图是内嵌位图，文字、框图、波形和连线为矢量。卫星、海上路径和波形仅为场景示意；正式实验使用地面记录与模拟郊区／城区信道。 |
 | figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照当前三视图方法定义与层尺寸记录。SVG 原图与转换后的矢量 PDF 均随工程提供。 |
-| figures/pamf_training.pdf | Fig. 3，训练与推理 | 同目录 PAMF_C_training_inference.pdf；对照当前 SSL 配置和梯度实现。 |
-| figures/dura_network_selected.pdf、.svg | Fig. 4，DURA | 使用用户在「比较科研绘图工具」对话中明确指定的 DURA-B2-Compact-4x.svg；对照项目固定定义，仅按本轮要求移除图面版本标识。图中残差路径为示意，完整公式以正文为准。修改后的可编辑 SVG 与矢量 PDF 均随工程提供，原图保留。 |
-| figures/report_conditions.pdf | Fig. 5，逐景比较 | 参考用户报告《PAMF域泛化实验报告-r3.docx》Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |
-| figures/branch_scene_effects.pdf | Fig. 6，两层结构逐景变化 | data/branch_scenes.csv，由 build_figures.py 重绘；点为三种子均值之差，未绘制缺少逐种子来源支持的差值误差棒。 |
-| figures/seven_scenes.pdf | Fig. 7，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
-| figures/report_source_receivers.pdf | Fig. 8，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果；误差棒为三个识别器种子的样本 SD。五源采用 m5-natural 的共同六目标接收机口径。各设置恢复器身份见正式包 DURA_contract_audit.csv。 |
-| figures/report_restoration_transfer.pdf | Fig. 9，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，STAR 使用 B 组结果。 |
+| figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 使用用户在「比较科研绘图工具」对话中明确指定的 DURA-B2-Compact-4x.svg；图中残差路径为示意，完整公式以正文为准。 |
+| figures/report_conditions.pdf | Fig. 4，逐景比较 | 参考用户报告 Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |
+| figures/report_source_receivers.pdf | Fig. 5，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果。五源采用共同六目标接收机口径。 |
+| figures/seven_scenes.pdf | Fig. 6，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
+| figures/report_restoration_transfer.pdf | Fig. 7，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，STAR 使用 B 组结果。 |
+| figures/report_architecture_comparison.png | Fig. 8，网络架构对比 | 用户提供的域泛化报告 Fig. 10 原图，SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a；保留原图文字和图形，统计口径由配套逐种子数据核验。 |
 | 主比较表和分支消融表 | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
-新增实验图为矢量 PDF，原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。
+原报告的架构比较图以原始 PNG 使用；其余数值图为 PDF。原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。
 
 ## 参考文献核验
 
-references.bib 有 19 条引用，其中 16 条带 DOI。evidence/crossref_metadata.json 保存 16 条 DOI 的 Crossref 返回元数据；已对照作者、题名、出版物、年份、卷／期和页码。无 DOI 的 FixMatch、MixStyle 和 3GPP 条目分别对照其会议或标准组织原始页面。
+references.bib 有 22 条记录，其中 19 条带 DOI。evidence/crossref_metadata.json 保存19条 DOI 的 Crossref 返回元数据；新增跨接收机无源适应、少标签识别与类条件对齐文献对照出版方或作者原始页面。无 DOI 的 FixMatch、MixStyle 和 3GPP 条目分别对照其会议或标准组织原始页面。
 
 主要原始页面包括 [WiSig 及其数据集引用要求](https://cores.ee.ucla.edu/wisig/license/)、[RIEI 的 IEEE 记录](https://ieeexplore.ieee.org/document/10742098/)、[SDG 的 IEEE 记录](https://ieeexplore.ieee.org/document/10847785/)、[STAR-RFFI 的作者机构记录](https://research.unsw.edu.au/people/professor-wei-zhang/publications?type=journalarticles)、[FixMatch 会议页面](https://proceedings.neurips.cc/paper_files/paper/2020/hash/06964dce9addb1c5cb5d6e3d9838f733-Abstract.html)、[MixStyle 会议论文](https://openreview.net/forum?id=6xHJ37MVxxp)、[签名方法正式书章](https://link.springer.com/chapter/10.1007/978-3-031-97239-3_1)和 [3GPP TR 38.811](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3234)。签名方法书章的正式书籍年份为 2026，首次在线日期为 2025；STAR-RFFI 当前按 2026 early access 著录，尚无已核实的卷、期及最终页码，未用 Crossref 的 1-1 占位页码。
 
@@ -65,7 +66,7 @@ references.bib 有 19 条引用，其中 16 条带 DOI。evidence/crossref_metad
 
 1. **作者信息与投稿声明：** main.tex 作者位置保留占位；请以正式名单补充作者、单位、通讯作者、基金及其他期刊要求的信息。
 2. **当前纳入的正式结果：** Main split、两层消融、DURA 配对、压力测试和 STAR-B 57 行矩阵均有已完成的汇总。原报告中的 STAR 待评分位置已按完成后的只读结果更新。项目其他正在运行或未指定的实验未纳入本稿，也未因写作启动训练、预测或评分。
-3. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results 的 Computational Cost、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
+3. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
 4. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
 
 ## 已吸收的导师修改标准
