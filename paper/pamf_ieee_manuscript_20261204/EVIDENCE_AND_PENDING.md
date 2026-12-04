@@ -25,6 +25,7 @@
 | PAMF 与 Main split DURA-LU 配对图 | data/scene_summary.csv；筛选自同一正式结果包的 tables/12_seven_scenes.csv，cross-RX、每景 126,000 条、三个识别器种子、一个共享恢复器。 |
 | Main split 低仰角城区逐发射机召回 | data/low_urban_per_class.csv，由正式结果包 tables/18_per_class_metrics.csv.gz 中完整方法、cross-RX、三种子和两条读出筛选得到36行；每类每种子21000条，同一恢复器。原始逐类召回和支持数均保留，表中SD按种子计算。 |
 | E200 纯 CE 架构比较 | 用户提供的域泛化报告 Fig. 10 原图；本工程 data/report_architecture_crossrx.csv 和 data/report_architecture_crossrx_seeds.csv 记录 cross-RX、clean、每种子126,000条的均值、SD及逐种子值。图中为三视图 PAMF 和12个通用架构，训练预算及数据口径与 E50 结构消融分开。 |
+| 固定样本预算的源接收机对照 | 用户提供的域泛化报告 Table 22 及其设置说明；data/star_b_all_summary.csv 中 receivers1-group1 至 receivers6-group1 的 cross_rx、raw、six_practical_mean 结果。每组 L/U/V 分别为 1,080/10,800/1,080 条，1 至 5 个源接收机各有 3 个组合，6 个源接收机有 1 个组合；使用单个模型种子，在共同 6 个目标接收机上评价，按组合等权平均。 |
 | 接收机实际标识与划分 | data/data_settings.csv 中的零基索引，通过 data/receiver_id_mapping.csv 映射为 WiSig 接收机实际标识；两套映射分别来自 E:/type10-7/local_artifacts/phase1_pamf_dg_design_20261019/rx_day_metadata.json 和 E:/type10-7/local_artifacts/phase1_external_dg_20261019/manyrx_metadata.json。两套数据集的索引不得混用。 |
 | Practical 星地信道 | E:/type10-7/experiments/cvs_sixscene_eval/views.py、E:/type10-7/code/leo_practical/channel.py 和 residual.py。主评测为 post-sync、无新增均衡、25 MHz、2.45 GHz、600 km、30 dB 参考噪声；地面原接收 IQ 中的信道与噪声仍存在。 |
 | DURA 新随机实现、频偏和 Rayleigh 压力 | E:/type10-7/automation_reports/CV-SincNet/20261124-phase1-pamf-dura-advisor-s2026092701-r01/report.md、scores.csv；本工程 data/dura_stress_overall.csv。单识别器种子、单恢复器、每条件 3,072 条配对 cross-RX 样本；Rayleigh 的直接／恢复准确率分别为 37.30%／26.17%。 |
@@ -49,7 +50,7 @@
 | figures/report_source_receivers.pdf | Fig. 5，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果。五源采用共同六目标接收机口径。 |
 | figures/seven_scenes.pdf | Fig. 6，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
 | figures/report_restoration_transfer.pdf | Fig. 7，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，STAR 使用 B 组结果。 |
-| figures/report_architecture_comparison.png | Fig. 8，网络架构对比 | 用户提供的域泛化报告 Fig. 10 原图，SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a；保留原图文字和图形，统计口径由配套逐种子数据核验。 |
+| figures/report_architecture_comparison_en.pdf | Fig. 8，网络架构对比 | 基于用户提供的域泛化报告 Fig. 10 原图翻译文字标注，去除标题和一维名称后缀；保留原数据点、误差线及坐标。原图 SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a，统计口径由配套逐种子数据核验，改图脚本为 revise_figure_labels.py。 |
 | 主比较表和分支消融表 | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
 原报告的架构比较图以原始 PNG 使用；其余数值图为 PDF。原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。

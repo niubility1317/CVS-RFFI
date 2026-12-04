@@ -9,7 +9,8 @@ text += '\n' + (root / 'evidence/report_figure_source_tables.tex').read_text(enc
 
 def rows(label):
     tail = text.split(r'\label{' + label + '}', 1)[1].split(r'\end{tabular}', 1)[0]
-    return [line.split(r'\\', 1)[0].split(' & ') for line in tail.splitlines() if ' & ' in line and r'\\' in line]
+    result = [line.split(r'\\', 1)[0].split(' & ') for line in tail.splitlines() if ' & ' in line and r'\\' in line]
+    return [[re.sub(r'\\textbf\{([^{}]*)\}', r'\1', cell) for cell in fields] for fields in result]
 
 settings = pd.read_csv(root / 'data/phase1_cross_setting.csv')
 common = pd.read_csv(root / 'data/phase1_source_receiver_common6.csv')
@@ -78,17 +79,25 @@ assert checks == 148, checks
 
 classes = pd.read_csv(root / 'data/low_urban_per_class.csv')
 assert len(classes) == 36 and classes.true_count.eq(21000).all()
-for fields in rows('tab:tx_recall'):
-    if len(fields) != 3 or fields[0] == 'Transmitter':
-        continue
-    for route, value in zip(('raw', 'DURA-LU'), fields[1:]):
-        match = classes[(classes.transmitter == fields[0]) & (classes.readout == route)]
-        assert len(match) == 3 and match.model_seed.nunique() == 3
-        mean, sd = map(float, re.findall(r'\d+\.\d+', value))
-        assert abs(mean - match.recall_pct.mean()) < 0.00500001, (fields[0], route, mean)
-        assert abs(sd - match.recall_pct.std(ddof=1)) < 0.00500001, (fields[0], route, sd)
-        checks += 2
-assert checks == 172, checks
+passage = text.split('The aggregate U-L gain is uneven across transmitters.', 1)[1].split('\n\n', 1)[0]
+extracted = {}
+for tx in ('6-15', '8-20'):
+    found = re.search(re.escape(tx) + r' from (\d+\.\d+)\\% to (\d+\.\d+)\\%', passage)
+    assert found, tx
+    extracted[(tx, 'raw')], extracted[(tx, 'DURA-LU')] = map(float, found.groups())
+found = re.search(r'recall for 14-7 is (\d+\.\d+)\\%', passage)
+assert found
+extracted[('14-7', 'DURA-LU')] = float(found.group(1))
+for (tx, route), displayed in extracted.items():
+    match = classes[(classes.transmitter == tx) & (classes.readout == route)]
+    assert len(match) == 3 and match.model_seed.nunique() == 3
+    assert abs(displayed - match.recall_pct.mean()) < 0.00500001, (tx, route, displayed)
+    checks += 1
+means = classes.groupby(['transmitter', 'readout']).recall_pct.mean().unstack()
+assert (means['DURA-LU'] > means['raw']).sum() == 5
+assert 'five classes' in passage
+checks += 1
+assert checks == 154, checks
 
 data_settings = pd.read_csv(root / 'data/data_settings.csv')
 aliases = {'Receiver split 1 or 2': 'Receiver split 1', '1 source receiver': '1 source receivers',
@@ -97,6 +106,11 @@ aliases = {'Receiver split 1 or 2': 'Receiver split 1', '1 source receiver': '1 
 import ast
 for fields in rows('tab:data'):
     if len(fields) != 6 or fields[0] == 'Setting':
+        continue
+    if fields[0] == '1--6 sources, fixed budget':
+        # User-supplied PAMF domain-generalization report, Table 22 and its note.
+        assert fields[1:] == ['6', '1--6', '6', '1,080 / 10,800', '1,080'], fields
+        checks += 6
         continue
     name = aliases.get(fields[0].replace(r'\%', '%'), fields[0].replace(r'\%', '%'))
     match = data_settings[data_settings.name == name]
@@ -111,16 +125,19 @@ for fields in rows('tab:data'):
     shown += [int(fields[5].replace(',', ''))]
     assert shown == expected, (name, shown, expected)
     checks += 6
-assert checks == 238, checks
+assert checks == 226, checks
 
 summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
-summary = summary[(summary.setting == 'F0') & (summary.population == 'cross_rx') & (summary.route == 'raw')]
 for fields in rows('tab:main'):
     if len(fields) != 4 or fields[0] == 'Identifier':
         continue
     name = transfer_names.get(fields[0], fields[0])
-    clean = summary[(summary.method == name) & (summary['view'] == 'clean')]
-    six = summary[(summary.method == name) & (summary['view'] == 'six_practical_mean')]
+    route = 'DURA-LU' if name == 'PAMF+DURA' else 'raw'
+    if name == 'PAMF+DURA':
+        name = 'PAMF'
+    m = summary[(summary.setting == 'F0') & (summary.population == 'cross_rx') & (summary.route == route)]
+    clean = m[(m.method == name) & (m['view'] == 'clean')]
+    six = m[(m.method == name) & (m['view'] == 'six_practical_mean')]
     assert len(clean) == len(six) == 1, name
     actual = [clean.iloc[0].accuracy_mean, clean.iloc[0].accuracy_sd,
               six.iloc[0].accuracy_mean, six.iloc[0].accuracy_sd,
@@ -130,7 +147,7 @@ for fields in rows('tab:main'):
     for x, y in zip(shown, actual):
         assert abs(x - y) < 0.0051, (name, x, y)
         checks += 1
-assert checks == 280, checks
+assert checks == 274, checks
 
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
@@ -149,7 +166,7 @@ for fields in rows('tab:ablation'):
         assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051
         assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051
         checks += 2
-assert checks == 320, checks
+assert checks == 314, checks
 
 # Verify displayed hardware receiver identifiers against both dataset mappings.
 mapping = pd.read_csv(root / 'data/receiver_id_mapping.csv')
@@ -188,7 +205,7 @@ for fields in rows('tab:rx_splits'):
     checks += 3
     seen.add(fields[0])
 assert seen == set(receiver_specs)
-assert checks == 353, checks
+assert checks == 347, checks
 
 # The report figure contains the three-view PAMF and twelve generic networks.
 plot = pd.read_csv(root / 'data/report_architecture_crossrx.csv')
@@ -203,5 +220,27 @@ for row in plot.itertuples(index=False):
     assert abs(values.value.mean() - row.estimate) < 1e-9, (row.panel, row.category)
     assert abs(values.value.std(ddof=1) - row.sd) < 1e-9, (row.panel, row.category)
     checks += 2
-assert checks == 405, checks
+assert checks == 399, checks
+
+# The fixed-budget comparison is a single model seed per source combination.
+# Group counts and the common six-target evaluation size are checked per count.
+fixed = summary[(summary.setting.str.match(r'receivers[1-6]-group[1-3]$')) &
+                (summary.population == 'cross_rx') & (summary.route == 'raw') &
+                (summary['view'] == 'six_practical_mean')]
+fixed_passage = text.split('To examine receiver diversity under a fixed sample budget,', 1)[1].split('\n\n', 1)[0]
+for method in ('PAMF', 'STAR-RFFI B'):
+    for n in range(1, 7):
+        group = fixed[(fixed.method == method) & fixed.setting.str.startswith(f'receivers{n}-')]
+        assert len(group) == (1 if n == 6 else 3), (method, n, len(group))
+        assert group.setting.nunique() == len(group) and group.n.eq(1).all() and group['count'].eq(108000).all()
+        checks += 1
+    pattern = (r'PAMF rises from (\d+\.\d+)\\% with one source to (\d+\.\d+)\\% with six'
+               if method == 'PAMF' else r'STAR reaches (\d+\.\d+)\\% and (\d+\.\d+)\\%')
+    found = re.search(pattern, fixed_passage)
+    assert found, method
+    for n, displayed in zip((1, 6), map(float, found.groups())):
+        group = fixed[(fixed.method == method) & fixed.setting.str.startswith(f'receivers{n}-')]
+        assert abs(group.accuracy_mean.mean() - displayed) < 0.0051, (method, n)
+        checks += 1
+assert checks == 415, checks
 print(f'PASS: {checks} expanded table values matched formal summaries')
