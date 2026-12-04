@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-authorra-pl-m3-r01`
 - group_id：`phase1-lora-receiver-agnostic-author-pl`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：FAILED（远端真实源域 smoke 失败；无训练、目标预测或评分）
 
 ## 目的与对照
 
@@ -29,7 +29,7 @@ Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，配对原监督�
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+N607 运行环境实际为 PyTorch 2.1.0 与 NumPy 2.2.5，`torch.from_numpy` 在 smoke 时因二者接口兼容问题抛出 `TypeError`。未产生性能结果；原 run、日志及状态保留。使用独立 r02 复现，修复数组交接，数据、模型和训练配方保持。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接

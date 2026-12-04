@@ -115,7 +115,7 @@ class AuthorRA(nn.Module):
         return tx, rx
 
 
-RUN = '20261204-phase1-lora-authorra-pl-m3-r01'
+RUN = '20261204-phase1-lora-authorra-pl-m3-r02'
 PILOT = 2026092702
 EPOCHS = 112
 STEPS = 88
@@ -175,7 +175,12 @@ def _subset(y, rx):
 
 
 def _tensor_packets(packets, indices, device):
-    return torch.from_numpy(np.asarray(packets[indices]).copy()).to(device)
+    data = np.asarray(packets[indices]).copy()
+    return torch.frombuffer(data, dtype=torch.complex64).reshape(data.shape).to(device)
+
+
+def _tensor_labels(labels, device):
+    return torch.tensor([int(value) for value in labels], dtype=torch.long, device=device)
 
 
 def _author_noise(packets):
@@ -195,8 +200,8 @@ def _validate(model, rows, indices, device):
     tx_loss = rx_loss = 0.0
     for start in range(0, len(indices), 64):
         ids = indices[start:start + 64]
-        tx_label = torch.as_tensor(y[ids], dtype=torch.long, device=device)
-        rx_label = torch.as_tensor(rx[ids], dtype=torch.long, device=device)
+        tx_label = _tensor_labels(y[ids], device)
+        rx_label = _tensor_labels(rx[ids], device)
         tx, receiver = model(author_spectrogram(_tensor_packets(x, ids, device)))
         if not torch.isfinite(tx).all() or not torch.isfinite(receiver).all():
             raise FloatingPointError('Nonfinite source validation logits')
@@ -230,7 +235,7 @@ def smoke(config):
     labeled, y, rx = rows['L_s']
     source_u = rows['U_s'][0]
     tx, receiver = model(author_spectrogram(_tensor_packets(labeled, [0, 1], 'cpu')))
-    loss = F.cross_entropy(tx, torch.tensor(y[:2])) + F.cross_entropy(receiver, torch.tensor(rx[:2]))
+    loss = F.cross_entropy(tx, _tensor_labels(y[:2], 'cpu')) + F.cross_entropy(receiver, _tensor_labels(rx[:2], 'cpu'))
     with torch.no_grad():
         teacher = model(author_spectrogram(_tensor_packets(source_u, [0, 1], 'cpu')), return_rx=False)
     student = model(author_spectrogram(_tensor_packets(source_u, [0, 1], 'cpu')), return_rx=False)
@@ -288,8 +293,8 @@ def train(config):
                 idx = rng.choice(len(x_l), 64, replace=False)
                 iq = _author_noise(_tensor_packets(x_l, idx, device))
                 tx, receiver = model(author_spectrogram(iq))
-                tx_loss = F.cross_entropy(tx, torch.as_tensor(y_l[idx], dtype=torch.long, device=device))
-                rx_loss = F.cross_entropy(receiver, torch.as_tensor(rx_l[idx], dtype=torch.long, device=device))
+                tx_loss = F.cross_entropy(tx, _tensor_labels(y_l[idx], device))
+                rx_loss = F.cross_entropy(receiver, _tensor_labels(rx_l[idx], device))
                 pl = tx_loss.new_zeros(())
                 if use_pl(epoch, variant):
                     idx_u = rng.choice(len(x_u), 16, replace=False)
@@ -373,7 +378,7 @@ def predict(config):
             q = model(author_spectrogram(_tensor_packets(x, ids, 'cuda:0')), return_rx=False)
             if not torch.isfinite(q).all():
                 raise FloatingPointError('Nonfinite blind target prediction')
-            predicted.append(q.argmax(1).cpu().numpy().astype(np.int16))
+            predicted.append(np.asarray(q.argmax(1).cpu().tolist(), dtype=np.int16))
         np.save(out / f'{receiver}__clean__direct.npy', np.concatenate(predicted), allow_pickle=False)
         print('RA_AUTHOR_BLIND_PREDICTION', seed, receiver, LIMIT, flush=True)
     _write(out / 'complete.json', dict(status='PREDICTIONS_FROZEN', seed=seed, variant=variant,

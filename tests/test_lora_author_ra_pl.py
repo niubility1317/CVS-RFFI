@@ -56,6 +56,19 @@ def test_training_rejects_target_handles_and_unlabeled_tx_truth():
         adapter.validate_metadata('U_s', {'rx_i': np.array([0]), 'y': np.array([1])})
 
 
+def test_packet_transfer_supports_numpy_2_with_older_pytorch(monkeypatch):
+    adapter = module()
+    packets = np.arange(24, dtype=np.float32).astype(np.complex64).reshape(3, 8)
+
+    def unavailable_bridge(*args, **kwargs):
+        raise TypeError('NumPy C bridge unavailable')
+
+    monkeypatch.setattr(torch, 'from_numpy', unavailable_bridge)
+    result = adapter._tensor_packets(packets, [0, 2], 'cpu')
+    torch.testing.assert_close(result, torch.tensor([list(map(complex, packets[0])),
+                                                     list(map(complex, packets[2]))]))
+
+
 def test_w24_matched_schedule_starts_plain_pl_after_supervised_stage():
     adapter = module()
     assert not adapter.use_pl(96, 'pl')
