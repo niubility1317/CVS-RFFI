@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-author-w24sat-pl-m3-r01`
 - group_id：`phase1-lora-author-w24-satellite-augmentation`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：RUNNING；源 L 星地缓存完成，首个 seed 已开始训练。
 
 ## 目的与对照
 
@@ -25,6 +25,8 @@ Retain the author CIS and receiver-adversarial method plus PL0.80; add the exact
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
 - 独立 P0/P1 审查及星地 CE 标签平滑问题的定点复核通过；相关测试 15 项通过。N607 启动后先进行真实源数据和 W24 参考缓存核对，再生成只含源 L 的完整 8192 点星地视图缓存。
+- 2026-12-04 19:02（香港时间），独立核验 N607 控制器 PID 1388779、工作目录及缓存进程；两条源样本分别对应两次 draw，重建的 W24 输入与历史缓存相符。缓存生成日志持续增长。证据：`E:/type10-7/local_artifacts/lora_w24sat_20261204/launch_readback.json`。
+- 19:04 核验训练 worker PID 1392330，GPU 3；源 L 星地缓存已完成，训练日志增长。证据：`E:/type10-7/local_artifacts/lora_w24sat_20261204/training_readback.json`。
 
 ## 结果与覆盖
 
