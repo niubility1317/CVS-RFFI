@@ -141,3 +141,19 @@ def test_dispatch_freezes_both_pilot_sources_before_first_target_prediction(tmp_
     assert calls[1:first_predict] == [('train', adapter.PILOT, 'pl'), ('train', adapter.PILOT, 'sup')]
     assert len([row for row in calls if row[0] == 'predict']) == 6
     assert json.loads((root / 'state.json').read_text(encoding='utf-8'))['status'] == 'PREDICTIONS_FROZEN'
+
+
+def test_authorized_gpu_capacity_is_passed_to_scheduler(tmp_path, monkeypatch):
+    from experiments.pamf_lora_main import runner
+
+    adapter = module()
+    observed = {}
+
+    def available(gpus, max_compute_processes, min_free_mib):
+        observed.update(gpus=gpus, cap=max_compute_processes, free=min_free_mib)
+        return [6]
+
+    monkeypatch.setattr(runner, 'available', available)
+    assert adapter._wait_gpu({'allowed_gpus': [6], 'max_compute_processes': 4},
+                             tmp_path / 'state.json', 'train', [], [adapter.PILOT]) == 6
+    assert observed == {'gpus': [6], 'cap': 4, 'free': 8192}

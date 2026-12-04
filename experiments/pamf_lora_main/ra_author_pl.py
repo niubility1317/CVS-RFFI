@@ -115,7 +115,7 @@ class AuthorRA(nn.Module):
         return tx, rx
 
 
-RUN = '20261204-phase1-lora-authorra-pl-m3-r02'
+RUN = '20261204-phase1-lora-authorra-pl-m3-r03'
 PILOT = 2026092702
 EPOCHS = 112
 STEPS = 88
@@ -411,7 +411,8 @@ def _job(rt, kind, seed=None, gpu=None, variant=None):
 def _wait_gpu(rt, state, pending, completed, seeds):
     from .runner import available
     while True:
-        gpus = available(rt['allowed_gpus'], max_compute_processes=2, min_free_mib=8192)
+        gpus = available(rt['allowed_gpus'], max_compute_processes=rt['max_compute_processes'],
+                         min_free_mib=8192)
         if gpus:
             return gpus[0]
         _write(state, dict(status='WAITING_GPU', pending=pending,

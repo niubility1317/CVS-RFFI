@@ -31,7 +31,7 @@ def publish(repo, output, context, ssh_config):
               release_root=str(project / 'releases' / f'{RUN}-release'),
               run_root=str(project / 'runs' / RUN),
               source_root=str(native / 'source'), target_root=str(native / 'target'),
-              allowed_gpus=[2, 3, 6, 0, 1, 4, 7, 5])
+              allowed_gpus=[6, 4, 2, 7, 0, 1, 3, 5], max_compute_processes=4)
     release(repo, output, rt, ssh_config)
 
 
