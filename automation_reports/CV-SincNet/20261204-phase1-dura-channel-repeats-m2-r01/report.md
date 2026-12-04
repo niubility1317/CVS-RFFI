@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-dura-channel-repeats-m2-r01`
 - group_id：`phase1-dura-channel-realization-variance`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：RUNNING；源域冒烟已完成，两个预测种子等待 GPU 卡位。
 
 ## 目的与对照
 
@@ -41,3 +41,5 @@
 ## 队列读回
 
 2026 年 12 月 4 日 23:05（香港时间）读回 **VERIFIED / QUEUED**。执行提交 `e5c29efbe63299e80df6df0b06ea1af6a0f85853`，单次归档传输校验和远端编译通过；控制器 PID 1848755，状态为 `WAITING_FOR_SMOKE_GPU`。真实检查点冒烟和两组信道预测将在满足卡位及显存条件后自动启动；当前尚未产生本次预测或评分。[队列读回](n607_launch_readback.json)
+
+23:18 复核：源域真实检查点冒烟已通过；种子 2026120402、2026120403 的预测仍按原每卡总进程上限等待卡位。独立补充种子 2026120404、2026120405 另见 `20261204-phase1-dura-channel-extra-m2-r01`。
