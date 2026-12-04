@@ -155,7 +155,10 @@ class CacheView:
             raise ValueError('G source selector shape/kind differs')
         self.old = Path(cfg['old_action'])
         self.new = Path(cfg['new_cache'])
-        self.clean = [np.load(self.old / 'train/clean.npy', mmap_mode='r'), np.load(self.new / 'clean.npy', mmap_mode='r')]
+        self.clean = [
+            np.load(self.old / 'train/clean.npy', mmap_mode='r') if (self.kind == 0).any() else None,
+            np.load(self.new / 'clean.npy', mmap_mode='r') if (self.kind == 1).any() else None,
+        ]
         for kind,folder in ((0,self.old/'train'),(1,self.new)):
             take=self.kind==kind
             if not take.any():continue
