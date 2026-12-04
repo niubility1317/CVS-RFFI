@@ -11,6 +11,10 @@ from .f0_dura_replicas import RUN
 from .f0_dura_replicas_register import PROJECT,PYTHON,RELEASE,ROOT,CONTEXT
 from .full_cohort_publish import INSTALL
 
+WORKER_MODULE='experiments.pamf_advisor_supplements.f0_dura_replicas'
+ALLOWED_GPUS=[3,6,4,7,2,0,5,1]
+MIN_FREE_MIB=12000
+
 
 def publish(ssh_config,output):
     root=Path(__file__).resolve().parents[2]
@@ -27,9 +31,9 @@ def publish(ssh_config,output):
             if proc.wait():raise RuntimeError('git archive failed')
     with archive.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
     rt=dict(run_id=RUN,code_commit=commit,python=PYTHON,project=PROJECT,release_root=RELEASE,run_root=ROOT,
-            context=CONTEXT,allowed_gpus=[3,6,4,7,2,0,5,1],min_free_mib=12000)
+            context=CONTEXT,allowed_gpus=ALLOWED_GPUS,min_free_mib=MIN_FREE_MIB)
     request=dict(runtime=rt,sha256=digest,archive=f'{PROJECT}/releases/{archive.name}',
-        command=[PYTHON,'-u','-m','experiments.pamf_advisor_supplements.f0_dura_replicas','dispatch','--config',f'{RELEASE}/runtime.json'])
+        command=[PYTHON,'-u','-m',WORKER_MODULE,'dispatch','--config',f'{RELEASE}/runtime.json'])
     (output/'request.json').write_text(json.dumps(request,indent=2)+'\n',encoding='utf-8')
     auth=['-F',ssh_config,'-o','BatchMode=yes','-o','ConnectTimeout=10']
     subprocess.run(['ssh',*auth,'-T','N607','test ! -e '+shlex.quote(request['archive'])],check=True,timeout=20)

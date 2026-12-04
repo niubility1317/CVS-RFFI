@@ -14,6 +14,7 @@ from . import full_cohort as base
 
 RUN = '20261204-phase1-dura-f0-replicas-m2-r01'
 G_SEEDS = (2026092702, 2026092703)
+WORKER_MODULE = 'experiments.pamf_advisor_supplements.f0_dura_replicas'
 F_SEEDS = base.SEEDS
 TASKS, VIEWS = base.TASKS, base.VIEWS
 READOUTS = ('raw', 'DURA-original', 'DURA-retrained')
@@ -191,15 +192,18 @@ def dispatch(rt):
     state['jobs']={j['id']:dict(status='QUEUED') for j in jobs}
 
     def available():
+        from experiments.pamf_repl_completion.runner import processes as pending_workers
         output=subprocess.check_output(['nvidia-smi','--query-gpu=index,uuid,memory.free','--format=csv,noheader,nounits'],text=True)
         gpus=[(int(a),b.strip(),int(c)) for a,b,c in (line.split(',') for line in output.splitlines())]
         output=subprocess.check_output(['nvidia-smi','--query-compute-apps=gpu_uuid,pid','--format=csv,noheader,nounits'],text=True)
         processes=[(a.strip(),int(b)) for a,b in (line.split(',') for line in output.splitlines())]
+        uuids={index:uuid for index,uuid,_ in gpus}
+        processes.extend((uuids[gpu],pid) for pid,gpu in pending_workers().items() if gpu in uuids)
         own={v['gpu']:v['pid'] for _,v in active.values() if v['gpu'] is not None}
         return base.eligible_gpus(gpus,processes,own,rt['allowed_gpus'],rt['min_free_mib'])
 
     def launch(action,key,gpu,config):
-        cmd=[rt['python'],'-u','-m','experiments.pamf_advisor_supplements.f0_dura_replicas',action,'--config',str(config)]
+        cmd=[rt['python'],'-u','-m',WORKER_MODULE,action,'--config',str(config)]
         env=dict(os.environ,PYTHONPATH=rt['release_root'],CUDA_VISIBLE_DEVICES='' if gpu is None else str(gpu),
                  OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2')
         log=root/'logs'/f'{key}.log'
@@ -210,8 +214,11 @@ def dispatch(rt):
         return child,info
 
     state['status']='WAITING_FOR_SMOKE_GPU';base._write(root/'pipeline_state.json',state)
-    while not available():time.sleep(15)
-    p,item=launch('smoke','smoke',available()[0],root/'smoke.json.config')
+    while True:
+        ready = available()
+        if ready: break
+        time.sleep(15)
+    p,item=launch('smoke','smoke',ready[0],root/'smoke.json.config')
     rc=p.wait();ok=rc==0 and (root/'smoke.json').is_file() and base._read(root/'smoke.json')['status']=='PASS'
     item.update(status='COMPLETE' if ok else 'FAILED',exit_code=rc)
     if not ok:
