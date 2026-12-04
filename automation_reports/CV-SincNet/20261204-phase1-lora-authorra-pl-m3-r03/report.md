@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-authorra-pl-m3-r03`
 - group_id：`phase1-lora-receiver-agnostic-author-pl`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：RUNNING；首个 PL 模型正在 N607 训练。
 
 ## 目的与对照
 
@@ -24,8 +24,9 @@ Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，配对原监督�
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
 - r01 在 N607 源域 smoke 因 PyTorch 2.1 和 NumPy 2.2 直接转换报错而停止，未开始训练或访问目标。r02 使用缓冲区转换，通过真实源 smoke 后等待 GPU。
-- 用户获知 N607 各卡已有任务后要求“607直接启动”；r03 保留原方法与矩阵，每次只启动本 run 的一条 GPU 训练或预测进程，并在至少 8192 MiB 空闲和现存计算进程少于 4 条时启动。2026-12-04 17:42 左右 GPU 6 有约 16 GiB 空闲、其他 owner 3 条计算进程。任何其他任务保持原状。
+- 用户获知 N607 各卡已有任务后要求“607直接启动”；r03 保留原方法与矩阵，每次只启动本 run 的一条 GPU 训练或预测进程，并在至少 8192 MiB 空闲和现存计算进程少于 4 条时启动。候选列表原计划优先 GPU 6，但共用调度器按 GPU 编号选择符合条件的卡，首行实际选择 GPU 2。任何其他任务保持原状。
 - 独立审查与针对两项具体问题的定点复核通过；PL/Sup 训练、预测与评分产物按 variant/seed 隔离，目标真值由独立评分器在相应行冻结后读取。
+- 2026-12-04 17:55（香港时间）控制器 PID 1262156、训练进程 PID 1262397；已核实 CWD、训练配置、GPU 2、source-only smoke 和 epoch 日志增长。读回：`E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/post_launch_r03_readback.json`。
 
 ## 结果与覆盖
 
