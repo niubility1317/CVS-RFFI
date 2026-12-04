@@ -11,6 +11,8 @@ from .channel_realizations import RUN
 from .channel_realizations_register import PROJECT,PYTHON,RELEASE,ROOT,CONTEXT
 from .full_cohort_publish import INSTALL
 
+WORKER_MODULE='experiments.pamf_advisor_supplements.channel_realizations'
+
 
 def publish(ssh_config,output):
     root=Path(__file__).resolve().parents[2]
@@ -29,7 +31,7 @@ def publish(ssh_config,output):
     rt=dict(run_id=RUN,code_commit=commit,python=PYTHON,project=PROJECT,release_root=RELEASE,run_root=ROOT,
             context=CONTEXT,allowed_gpus=[3,6,4,7,2,0,5,1],min_free_mib=9000)
     request=dict(runtime=rt,sha256=digest,archive=f'{PROJECT}/releases/{archive.name}',
-        command=[PYTHON,'-u','-m','experiments.pamf_advisor_supplements.channel_realizations','dispatch','--config',f'{RELEASE}/runtime.json'])
+        command=[PYTHON,'-u','-m',WORKER_MODULE,'dispatch','--config',f'{RELEASE}/runtime.json'])
     (output/'request.json').write_text(json.dumps(request,indent=2)+'\n',encoding='utf-8')
     auth=['-F',ssh_config,'-o','BatchMode=yes','-o','ConnectTimeout=10']
     subprocess.run(['ssh',*auth,'-T','N607','test ! -e '+shlex.quote(request['archive'])],check=True,timeout=20)

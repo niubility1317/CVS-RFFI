@@ -13,6 +13,7 @@ from . import full_cohort as base
 
 RUN='20261204-phase1-dura-channel-repeats-m2-r01'
 SEEDS=(2026120402,2026120403)
+WORKER_MODULE='experiments.pamf_advisor_supplements.channel_realizations'
 TASKS=base.TASKS
 COUNT=3072
 PANEL_SEED=20261124
@@ -158,7 +159,7 @@ def dispatch(rt):
     def launch(action,seed,gpu):
         key='smoke' if action=='smoke' else f'{action}-{seed}'
         config=root/('smoke-config.json' if action=='smoke' else f'{action}-{seed}.json')
-        cmd=[rt['python'],'-u','-m','experiments.pamf_advisor_supplements.channel_realizations',action,'--config',str(config)]
+        cmd=[rt['python'],'-u','-m',WORKER_MODULE,action,'--config',str(config)]
         env=dict(os.environ,PYTHONPATH=rt['release_root'],CUDA_VISIBLE_DEVICES='' if gpu is None else str(gpu),
                  OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2')
         log=root/'logs'/(key+'.log')
@@ -167,8 +168,11 @@ def dispatch(rt):
         state['jobs'][key]=info;base._write(root/'pipeline_state.json',state)
         return p,info
     state['status']='WAITING_FOR_SMOKE_GPU';base._write(root/'pipeline_state.json',state)
-    while not available():time.sleep(15)
-    p,item=launch('smoke',None,available()[0]);rc=p.wait()
+    while True:
+        ready = available()
+        if ready: break
+        time.sleep(15)
+    p,item=launch('smoke',None,ready[0]);rc=p.wait()
     ok=rc==0 and (root/'smoke.json').is_file() and base._read(root/'smoke.json')['status']=='PASS'
     item.update(status='COMPLETE' if ok else 'FAILED',exit_code=rc)
     if not ok:state['status']='FAILED_NO_QUERY_SMOKE';base._write(root/'pipeline_state.json',state);return
