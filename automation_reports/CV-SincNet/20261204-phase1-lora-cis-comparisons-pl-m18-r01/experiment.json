@@ -2,7 +2,7 @@
   "schema": "experiment_record_v1",
   "run_id": "20261204-phase1-lora-cis-comparisons-pl-m18-r01",
   "group_id": "phase1-lora-cis-common-input-comparisons",
-  "display_name": "LoRa 统一 52×126 谱图六方法三种子对比",
+  "display_name": "LoRa 统一 52×126 谱图六方法单种子对比",
   "description": "RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input and fixed LoRa receiver split.",
   "kind": "comparison",
   "stage": "Phase1",
@@ -21,7 +21,7 @@
     "20261127-phase1-star-b-practical-m57-r01"
   ],
   "replaces_run_id": null,
-  "authorization": "2026-12-04 user requests all comparisons with exactly the LoRa 52x126 spectrogram and WiSig STAR B; use N607 directly. The user subsequently instructs starting the other methods concurrently because GPU memory is sufficient.",
+  "authorization": "2026-12-04 user requests all comparisons with exactly the LoRa 52x126 spectrogram and WiSig STAR B; use N607 directly. The user subsequently instructs starting the other methods concurrently because GPU memory is sufficient. The user then limited each comparison method to one seed.",
   "code": {
     "commit": "Git commit in release runtime.json",
     "checkout": "E:/codex/home/worktrees/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
@@ -85,12 +85,12 @@
     "sources": [],
     "contract_check_ref": "Source data roles and source-only satellite generator; no historical classifier weights used.",
     "provenance_verdict": "No inherited checkpoint; fixed W24 channel implementation and labeled-source view recipe only.",
-    "selection_rule": "RIEI, DRIFT, SDG, ResNet18 and IB-RFF final stage: highest full source V accuracy then lowest NLL among last 4 epochs; IB-RFF stage 1 selects lowest source V NLL among last 4 epochs; STAR B fixes E100 EMA and source-L BN. Each source pilot requires >=20% source V accuracy for its two additional seeds, before its own target access."
+    "selection_rule": "Final checkpoint is selected by the preregistered source-only rule. After a prior ResNet18 source-only expansion decision, the user changed the comparison to one seed, 2026092702, for each method; unstarted extra seeds are withdrawn."
   },
   "execution": {
     "host": "N607",
     "launch_owner": "Codex LoRa CIS comparison owner",
-    "gpu_policy": "N607; resource-only dispatcher takeover permits up to 7 run workers and at most one per GPU, each launched only when at least 8192 MiB is free. The user explicitly requested starting the other methods with existing processes present. Preserve other owners and the existing active worker.",
+    "gpu_policy": "N607; resource-only dispatcher takeover permits up to 5 run workers and at most one per GPU, each launched only when at least 8192 MiB is free. The user requested starting the other methods with existing processes present. Preserve other owners and the active worker.",
     "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01",
     "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs",
     "local_artifact_root": "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204",
@@ -126,7 +126,7 @@
     {
       "row_id": "resnet18-2026092702",
       "method": "resnet18 CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -156,73 +156,9 @@
       ]
     },
     {
-      "row_id": "resnet18-2026092701",
-      "method": "resnet18 CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "AdamW with cosine",
-      "lr": 0.0002,
-      "epochs": 50,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 50 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-resnet18-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-resnet18-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/resnet18-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-resnet18-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "resnet18-2026092703",
-      "method": "resnet18 CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "AdamW with cosine",
-      "lr": 0.0002,
-      "epochs": 50,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 50 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-resnet18-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-resnet18-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/resnet18-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/resnet18-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-resnet18-2026092703.json"
-      ]
-    },
-    {
       "row_id": "riei-2026092702",
       "method": "riei CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -252,73 +188,9 @@
       ]
     },
     {
-      "row_id": "riei-2026092701",
-      "method": "riei CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "two Adam optimizers, alternating",
-      "lr": 0.0001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-riei-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-riei-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/riei-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-riei-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "riei-2026092703",
-      "method": "riei CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "two Adam optimizers, alternating",
-      "lr": 0.0001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-riei-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-riei-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/riei-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/riei-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-riei-2026092703.json"
-      ]
-    },
-    {
       "row_id": "drift-2026092702",
       "method": "drift CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -348,73 +220,9 @@
       ]
     },
     {
-      "row_id": "drift-2026092701",
-      "method": "drift CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam",
-      "lr": 0.0001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-drift-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-drift-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/drift-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-drift-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "drift-2026092703",
-      "method": "drift CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam",
-      "lr": 0.0001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-drift-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-drift-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/drift-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/drift-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-drift-2026092703.json"
-      ]
-    },
-    {
       "row_id": "ibrff-2026092702",
       "method": "ibrff CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -444,73 +252,9 @@
       ]
     },
     {
-      "row_id": "ibrff-2026092701",
-      "method": "ibrff CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam, source V plateau schedule",
-      "lr": 0.001,
-      "epochs": 200,
-      "fl_rounds": null,
-      "budget_ref": "2 stage(s), 200 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-ibrff-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-ibrff-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/ibrff-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-ibrff-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "ibrff-2026092703",
-      "method": "ibrff CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam, source V plateau schedule",
-      "lr": 0.001,
-      "epochs": 200,
-      "fl_rounds": null,
-      "budget_ref": "2 stage(s), 200 epochs each; L batch 16; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-ibrff-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-ibrff-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/ibrff-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/ibrff-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-ibrff-2026092703.json"
-      ]
-    },
-    {
       "row_id": "sdg-2026092702",
       "method": "sdg CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -540,73 +284,9 @@
       ]
     },
     {
-      "row_id": "sdg-2026092701",
-      "method": "sdg CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam",
-      "lr": 0.001,
-      "epochs": 200,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 200 epochs each; L batch 8; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-sdg-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-sdg-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/sdg-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-sdg-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "sdg-2026092703",
-      "method": "sdg CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam",
-      "lr": 0.001,
-      "epochs": 200,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 200 epochs each; L batch 8; U batch equals L batch; PL0.80 final 16 epochs of each stage; W24 satellite CE .5 and smoothing .01.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-sdg-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-sdg-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/sdg-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/sdg-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-sdg-2026092703.json"
-      ]
-    },
-    {
       "row_id": "star_b-2026092702",
       "method": "star_b CIS-input adapted",
-      "purpose": "pilot",
+      "purpose": "single_seed_comparison",
       "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
       "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092702/resolved_config.json",
       "data_overrides": {},
@@ -633,70 +313,6 @@
         "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092702/complete.json",
         "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/star_b-2026092702/complete.json",
         "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-star_b-2026092702.json"
-      ]
-    },
-    {
-      "row_id": "star_b-2026092701",
-      "method": "star_b CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092701/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092701,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam model and Adam domain discriminator",
-      "lr": 0.001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch 32, STAR B original loss weights and schedules; L/U satellite active at .3/.6/.8 probability.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092701",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-star_b-2026092701.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-star_b-2026092701.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092701/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/star_b-2026092701/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-star_b-2026092701.json"
-      ]
-    },
-    {
-      "row_id": "star_b-2026092703",
-      "method": "star_b CIS-input adapted",
-      "purpose": "conditional_paired_seed",
-      "config_ref": "experiments/pamf_lora_main/cis_comparison_train.py",
-      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092703/resolved_config.json",
-      "data_overrides": {},
-      "seeds": {
-        "model": 2026092703,
-        "split": 392005,
-        "data": 392005,
-        "augmentation": 2026112548,
-        "support": null,
-        "evaluation": null
-      },
-      "seed_notes": "Split 392005; W24 satellite assignment 2026112548; model seed controls initialization and sampling; STAR B fixed sampler seeds retained.",
-      "k": null,
-      "scenario": "clean single-packet direct",
-      "optimizer": "Adam model and Adam domain discriminator",
-      "lr": 0.001,
-      "epochs": 100,
-      "fl_rounds": null,
-      "budget_ref": "1 stage(s), 100 epochs each; L batch 16; U batch 32, STAR B original loss weights and schedules; L/U satellite active at .3/.6/.8 probability.",
-      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092703",
-      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/logs/train-star_b-2026092703.log",
-      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.cis_comparison_run train /home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/configs/train-star_b-2026092703.json",
-      "expected_artifacts": [
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/F/star_b-2026092703/complete.json",
-        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261204-phase1-lora-cis-comparisons-pl-m18-r01/predictions/star_b-2026092703/complete.json",
-        "E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/scores-star_b-2026092703.json"
       ]
     }
   ],

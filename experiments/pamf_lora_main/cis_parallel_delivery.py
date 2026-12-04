@@ -20,7 +20,7 @@ def publish(repo, output, context, ssh_config):
               release_root=str(project / 'releases' / f'{RECOVERY_RUN}-release'),
               run_root=str(project / 'runs' / RECOVERY_RUN), original_runtime=str(previous),
               original_controller_pid=1457760, external_releases=[str(previous)],
-              allowed_gpus=[2, 3, 6, 4, 7, 0, 1, 5], max_workers=7)
+              allowed_gpus=[2, 3, 6, 4, 7, 0, 1, 5], max_workers=5)
     release(repo, output, rt, ssh_config)
 
 

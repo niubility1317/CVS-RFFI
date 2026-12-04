@@ -15,6 +15,13 @@ from .publish import release, release_commit
 from .ra_author_pl_delivery import receive_row, score_row
 
 
+def expected_seeds(state):
+    seeds = state.get('requested_seeds', [2026092701, 2026092702, 2026092703])
+    if not seeds or len(set(seeds)) != len(seeds) or any(seed not in (2026092701, 2026092702, 2026092703) for seed in seeds):
+        raise ValueError('Unexpected requested comparison seeds')
+    return sorted(seeds)
+
+
 def publish(repo, output, context, ssh_config):
     ctx = read(context)
     project = PurePosixPath(ctx['project'])
@@ -71,11 +78,12 @@ def watch_score(submit, ssh_config, dataset, output):
         if state['status'] == 'FAILED':
             raise RuntimeError(state['error'])
         if state['status'] in ('FINISHED', 'PARTIAL_FAILED'):
-            summary = dict(status='SCORED_COMPLETE', run_id=RUN, methods={}, failed=state.get('failed', {}),
-                           source_decisions=state.get('source_decisions', {}))
+            summary = dict(status='SCORED_COMPLETE' if state['status'] == 'FINISHED' else 'SCORED_PARTIAL',
+                           run_id=RUN, methods={}, failed=state.get('failed', {}),
+                           source_decisions=state.get('source_decisions', {}), requested_seeds=expected_seeds(state))
             for method in METHODS:
                 rows = [read(path) for path in sorted(output.glob(f'scores-{method}-*.json'))]
-                if len(rows) != 3:
+                if sorted(row['seed'] for row in rows) != summary['requested_seeds']:
                     summary['status'] = 'SCORED_PARTIAL'
                 if rows:
                     acc, f1 = [row['accuracy'] for row in rows], [row['macro_f1'] for row in rows]

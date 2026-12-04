@@ -110,6 +110,15 @@ def _priority(pending):
                         key=lambda item: (0 if item[0] == 'predict' else 1, rank[item[1]])))
 
 
+def _single_seed(pending):
+    """Cancel only queued extra-seed work; preserve completed/frozen predictions."""
+    kept, removed = [], []
+    for item in pending:
+        job = tuple(item)
+        (removed if job[0] == 'train' and int(job[2]) != original.PILOT else kept).append(job)
+    return _priority(kept), removed
+
+
 def dispatch(rt):
     root = Path(rt['run_root'])
     root.mkdir(parents=True, exist_ok=False)
@@ -118,10 +127,11 @@ def dispatch(rt):
         raise ValueError('Unexpected original CIS experiment')
     original_root = Path(old_rt['run_root'])
     takeover = _snapshot(rt['original_controller_pid'], old_rt)
+    pending, removed = _single_seed(takeover['pending'])
     base._write(root / 'takeover.json', dict(original_run=original.RUN,
                 previous_controller=rt['original_controller_pid'],
-                adopted=takeover['active'], pending=takeover['pending'], target_reads=0))
-    pending = _priority(takeover['pending'])
+                adopted=takeover['active'], pending=list(pending), removed_extra_seed_jobs=removed,
+                requested_seeds=[original.PILOT], target_reads=0))
     completed = list(takeover['completed'])
     failed = dict(takeover['failed'])
     decisions = dict(takeover['source_decisions'])
@@ -155,13 +165,10 @@ def dispatch(rt):
                     frozen = base._read(original_root / 'F' / row / 'complete.json')
                     if seed == original.PILOT:
                         val = frozen['validation']
-                        passed = val['accuracy'] >= original.SOURCE_FLOOR and not systemic_stop
                         decision = dict(pilot=seed, validation=val, threshold=original.SOURCE_FLOOR,
-                                        extra_seeds=list(original.EXTRA) if passed else [], target_reads=0)
+                                        extra_seeds=[], single_seed_by_user=True, target_reads=0)
                         decisions[method] = decision
                         base._write(original_root / 'source_decisions' / f'{method}.json', decision)
-                        if passed:
-                            pending.extend(('train', method, extra) for extra in original.EXTRA)
                     pending.appendleft(('predict', method, seed))
                 else:
                     completed.append(row)
@@ -177,11 +184,12 @@ def dispatch(rt):
                         failed=failed, source_decisions=decisions, pending=list(pending),
                         active={str(gpu): dict(kind=job[0], method=job[1], seed=job[2], pid=pid)
                                 for gpu, (_, job, pid) in active.items()}, u_cache=takeover['u_cache'],
-                        controller='parallel_takeover'), update=True)
+                        controller='parallel_takeover', requested_seeds=[original.PILOT]), update=True)
             time.sleep(15)
         base._write(original_root / 'state.json', dict(status='FINISHED' if not failed else 'PARTIAL_FAILED',
                     completed=completed, failed=failed, source_decisions=decisions,
-                    target_truth_read=False, controller='parallel_takeover'), update=True)
+                    target_truth_read=False, controller='parallel_takeover',
+                    requested_seeds=[original.PILOT]), update=True)
     except Exception as error:
         base._write(original_root / 'state.json', dict(status='FAILED', error=str(error),
                     completed=completed, failed=failed), update=True)
