@@ -17,8 +17,8 @@
 
 | 论文位置及口径 | 来源与核对要点 |
 |---|---|
-| 主比较：八种识别器，Main split，cross-RX，clean 和六景 | data/star_b_all_summary.csv 和 data/star_b_method_columns.csv，取 setting=F0、population=cross_rx、route=raw，每方法三个识别器种子。来源为 N607 runs/20261127-phase1-star-b-practical-m57-r01/tables/summary.csv 和 eight_method_columns.csv。STAR 原版与 B 配方分别保留。 |
-| STAR-RFFI B 的逐种子统计 | data/star_b_per_seed.csv，同一 N607 run 的 paired_star_per_seed.csv；verify_results.py 从三行逐种子值复算其六景均值和样本 SD。 |
+| 主比较：七种识别器，Main split，cross-RX，clean 和六景 | data/star_b_all_summary.csv 和 data/star_b_method_columns.csv，取 setting=F0、population=cross_rx、route=raw，每方法三个识别器种子。来源为 N607 runs/20261127-phase1-star-b-practical-m57-r01/tables/summary.csv 和 eight_method_columns.csv。论文显示的 STAR 对应源数据中的 `STAR-RFFI B` 配方。 |
+| STAR 的逐种子统计 | data/star_b_per_seed.csv，同一 N607 run 的 paired_star_per_seed.csv；verify_results.py 从 B 组三行逐种子值复算其六景均值和样本 SD。 |
 | STAR 补充矩阵状态 | **VERIFIED**：2026-12-04 只读取得 N607 的 tables/complete.json 与 paired_complete.json；见 evidence/star_b_complete.json 和 evidence/star_b_paired_complete.json。状态 ANALYZED，35 个设置、缺失行数 0、2,024 个配对单元。用户提供的 r3 报告中“37/57 行”为 2026-11-27 19:42 的较早快照。 |
 | Main split PAMF、Sup、PL、DURA 配对和双跨结果 | E:/type10-7/docs/reports/pamf_paper_results_20261028/report.md 第 3–4 节及 main_split_summary.csv；正式 run E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-paper-completion-m119-r03/report.md，最终记录为 369/369 阶段完成。 |
 | 结构消融表和逐景变化图：E50 纯 CE 与完整 SSL 两层结构消融 | 本工程 data/branch_summary.csv、data/branch_scenes.csv；筛选自 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/03_two_layer_structure_ablation.csv。基准分别为自然序 CE 全结构和固定重排完整 SSL 全结构；去 SIG-TIME 的 SSL 行没有可执行重排的路径。 |
@@ -30,7 +30,7 @@
 | Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 98 项表格与正文相关的数值、种子数和样本数，包括新增图表分析中的跨方法差值和源接收机数量比较。该检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数，包括新增图表分析中的跨方法差值和源接收机数量比较。该检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
@@ -44,11 +44,11 @@
 | figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照当前三视图方法定义与层尺寸记录。SVG 原图与转换后的矢量 PDF 均随工程提供。 |
 | figures/pamf_training.pdf | Fig. 3，训练与推理 | 同目录 PAMF_C_training_inference.pdf；对照当前 SSL 配置和梯度实现。 |
 | figures/dura_network_selected.pdf、.svg | Fig. 4，DURA | 使用用户在「比较科研绘图工具」对话中明确指定的 DURA-B2-Compact-4x.svg；对照项目固定定义，仅按本轮要求移除图面版本标识。图中残差路径为示意，完整公式以正文为准。修改后的可编辑 SVG 与矢量 PDF 均随工程提供，原图保留。 |
-| figures/report_conditions.pdf | Fig. 5，逐景比较 | 参考用户报告《PAMF域泛化实验报告-r3.docx》Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘，STAR 原版与完成后的 B 版本分开标示。 |
+| figures/report_conditions.pdf | Fig. 5，逐景比较 | 参考用户报告《PAMF域泛化实验报告-r3.docx》Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |
 | figures/branch_scene_effects.pdf | Fig. 6，两层结构逐景变化 | data/branch_scenes.csv，由 build_figures.py 重绘；点为三种子均值之差，未绘制缺少逐种子来源支持的差值误差棒。 |
 | figures/seven_scenes.pdf | Fig. 7，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
-| figures/report_source_receivers.pdf | Fig. 8，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，包括接收机无关方法、STAR 原版及完成后的 B 版本；误差棒为三个识别器种子的样本 SD。五源采用 m5-natural 的共同六目标接收机口径。各设置恢复器身份见正式包 DURA_contract_audit.csv。 |
-| figures/report_restoration_transfer.pdf | Fig. 9，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，并单独列出 STAR 原版与完成后的 B 版本。 |
+| figures/report_source_receivers.pdf | Fig. 8，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果；误差棒为三个识别器种子的样本 SD。五源采用 m5-natural 的共同六目标接收机口径。各设置恢复器身份见正式包 DURA_contract_audit.csv。 |
+| figures/report_restoration_transfer.pdf | Fig. 9，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，STAR 使用 B 组结果。 |
 | 主比较表和分支消融表 | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
 新增实验图为矢量 PDF，原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。

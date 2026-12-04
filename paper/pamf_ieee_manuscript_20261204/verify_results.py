@@ -29,7 +29,6 @@ expected = {
     "IB-RFF": (66.63, 2.29, 52.57, 2.17, 50.55, 2.07),
     "SDG": (74.32, 1.52, 65.30, 1.14, 65.11, 0.85),
     "Receiver-Agnostic RFFI": (69.19, 3.55, 55.63, 2.30, 55.47, 1.19),
-    "STAR-RFFI": (73.71, 1.43, 66.78, 2.32, 67.01, 2.36),
     "STAR-RFFI B": (76.17, 2.56, 68.14, 2.27, 68.42, 2.13),
     "PAMF": (88.29, 1.06, 71.16, 0.41, 70.97, 0.41),
 }
@@ -110,14 +109,9 @@ close("clean Main advantage", result("raw", "clean", "PAMF") - result("raw", "cl
 close("six-condition Main advantage", result("raw", "six_practical_mean", "PAMF") - result("raw", "six_practical_mean", "STAR-RFFI B"), 3.02)
 close("STAR B low urban direct", result("raw", "practical_low_urban", "STAR-RFFI B"), 60.64)
 for method, raw, restored in (("Receiver-Agnostic RFFI", 55.63, 67.58),
-                              ("STAR-RFFI", 66.78, 63.80),
                               ("STAR-RFFI B", 68.14, 67.96)):
     close(method + " direct six", result("raw", "six_practical_mean", method), raw)
     close(method + " restored six", result("DURA-LU", "six_practical_mean", method), restored)
-for view in ("practical_high", "practical_mid", "practical_low_suburban",
-             "practical_high_urban", "practical_mid_urban", "practical_low_urban"):
-    assert result("DURA-LU", view, "STAR-RFFI") < result("raw", view, "STAR-RFFI"), view
-
 source = summary[(summary.population == "cross_rx") & (summary.route == "raw") &
                  (summary["view"] == "six_practical_mean")]
 def source_result(setting, method):
@@ -128,7 +122,7 @@ def source_result(setting, method):
 for setting, method, expected in (("m1-natural", "PAMF", 46.18),
                                   ("m3-natural", "PAMF", 70.42),
                                   ("m4-natural", "PAMF", 69.67),
-                                  ("m4-natural", "STAR-RFFI", 68.72)):
+                                  ("m4-natural", "STAR-RFFI B", 67.14)):
     close(setting + " " + method, source_result(setting, method), expected)
 restore = pd.read_csv(data / "phase1_restoration_setting.csv")
 for n, setting, expected in ((5, "m5-natural (common receivers)", 7.60),

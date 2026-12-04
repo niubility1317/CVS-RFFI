@@ -66,7 +66,8 @@ assert checks == 137, checks
 transfer = pd.read_csv(root / 'data/star_b_method_columns.csv')
 transfer = transfer[(transfer.setting == 'F0') & (transfer.population == 'cross_rx') & (transfer.view == 'six_practical_mean')]
 transfer_names = {'RIEI + PL': 'RIEI', 'DRIFT + PL': 'DRIFT', 'IB-RFF + PL': 'IB-RFF',
-                  'SDG + PL': 'SDG', 'Receiver-agnostic RFFI': 'Receiver-Agnostic RFFI'}
+                  'SDG + PL': 'SDG', 'Receiver-agnostic RFFI': 'Receiver-Agnostic RFFI',
+                  'STAR': 'STAR-RFFI B'}
 for fields in rows('tab:transfer'):
     if len(fields) != 3 or fields[0] == 'Identifier':
         continue
@@ -76,7 +77,7 @@ for fields in rows('tab:transfer'):
         assert len(match) == 1
         assert abs(float(value) - match.iloc[0][name]) < 0.0051, (name, route, value)
         checks += 1
-assert checks == 153, checks
+assert checks == 151, checks
 
 conditions = pd.read_csv(root / 'data/star_b_method_columns.csv')
 conditions = conditions[(conditions.setting == 'F0') & (conditions.population == 'cross_rx') & (conditions.route == 'raw')]
@@ -90,7 +91,7 @@ for fields in rows('tab:conditions'):
         assert len(match) == 1
         assert abs(float(value) - match.iloc[0][name]) < 0.0051, (name, view, value)
         checks += 1
-assert checks == 201, checks
+assert checks == 193, checks
 
 classes = pd.read_csv(root / 'data/low_urban_per_class.csv')
 assert len(classes) == 36 and classes.true_count.eq(21000).all()
@@ -104,7 +105,7 @@ for fields in rows('tab:tx_recall'):
         assert abs(mean - match.recall_pct.mean()) < 0.00500001, (fields[0], route, mean)
         assert abs(sd - match.recall_pct.std(ddof=1)) < 0.00500001, (fields[0], route, sd)
         checks += 2
-assert checks == 225, checks
+assert checks == 217, checks
 
 data_settings = pd.read_csv(root / 'data/data_settings.csv')
 aliases = {'Receiver split 1 or 2': 'Receiver split 1', '1 source receiver': '1 source receivers',
@@ -127,7 +128,7 @@ for fields in rows('tab:data'):
     shown += [int(fields[5].replace(',', ''))]
     assert shown == expected, (name, shown, expected)
     checks += 6
-assert checks == 291, checks
+assert checks == 283, checks
 
 summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
 summary = summary[(summary.setting == 'F0') & (summary.population == 'cross_rx') & (summary.route == 'raw')]
@@ -146,7 +147,7 @@ for fields in rows('tab:main'):
     for x, y in zip(shown, actual):
         assert abs(x - y) < 0.0051, (name, x, y)
         checks += 1
-assert checks == 339, checks
+assert checks == 325, checks
 
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
@@ -165,5 +166,5 @@ for fields in rows('tab:ablation'):
         assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051
         assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051
         checks += 2
-assert checks == 379, checks
+assert checks == 365, checks
 print(f'PASS: {checks} expanded table values matched formal summaries')

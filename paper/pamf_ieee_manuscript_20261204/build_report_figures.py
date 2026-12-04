@@ -18,8 +18,7 @@ methods = [
     ('IB-RFF', 'IB-RFF + PL', '#9c755f', 'X', ':'),
     ('SDG', 'SDG + PL', '#59a14f', '^', '--'),
     ('Receiver-Agnostic RFFI', 'Receiver-agnostic', '#76b7b2', 'D', '--'),
-    ('STAR-RFFI', 'STAR-RFFI', '#f28e2b', 's', '--'),
-    ('STAR-RFFI B', 'STAR-RFFI B', '#e15759', 'o', '--'),
+    ('STAR-RFFI B', 'STAR', '#e15759', 'o', '--'),
     ('PAMF', 'PAMF', '#245aa8', 'o', '-'),
 ]
 scenes = ['clean', 'practical_high', 'practical_mid', 'practical_low_suburban',
