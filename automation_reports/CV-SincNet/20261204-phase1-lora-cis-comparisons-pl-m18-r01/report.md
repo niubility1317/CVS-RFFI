@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-cis-comparisons-pl-m18-r01`
 - group_id：`phase1-lora-cis-common-input-comparisons`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：RUNNING；N607 真实源 smoke 已通过，首行训练和 STAR 源 U 缓存正在运行。
 
 ## 目的与对照
 
@@ -23,6 +23,9 @@ RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input a
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+- 发布 commit `1ed82b61d8e6a11e67f034f2d0709cafd8475b54`；本地与远端分支一致，传输归档校验 VERIFIED、N607 编译 PASS。独立 P0/P1 审查及问题定点复核通过，本机定向测试 24 项通过。
+- N607 真实源数据 smoke 中六个方法均完成一次训练更新和 checkpoint 读取，无目标及源 U TX 真值读取。控制器 PID `1457760`，首行 ResNet18 的训练 PID `1458187`、GPU 3，已观察到源 V 日志增长；STAR B 的 U 星地缓存已开始生成。实际后续状态见远端 `state.json` 和 `logs/`。
 
 ## 结果与覆盖
 
