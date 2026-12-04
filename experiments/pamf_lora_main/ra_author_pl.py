@@ -121,6 +121,7 @@ EPOCHS = 112
 STEPS = 88
 PL_THRESHOLD = 0.95
 PILOT_SOURCE_ACCURACY = 0.20
+VARIANTS = ('pl', 'sup')
 
 
 def use_pl(epoch, variant):
@@ -401,7 +402,7 @@ def _job(rt, kind, seed=None, gpu=None, variant=None):
     log = root / 'logs' / f'{name}.log'
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open('x', encoding='utf-8') as stream:
-        child = subprocess.Popen([sys.executable, '-u', '-m', __spec__.name, kind, str(cfg)],
+        child = subprocess.Popen([sys.executable, '-u', '-m', rt['runner'], kind, str(cfg)],
                                  cwd=rt['release_root'], env=env, stdin=subprocess.DEVNULL,
                                  stdout=stream, stderr=subprocess.STDOUT)
     print('RA_AUTHOR_WORKER', kind, seed, child.pid, 'GPU', gpu, flush=True)
@@ -446,7 +447,7 @@ def dispatch(rt):
         index = 0
         while index < len(seeds):
             seed = seeds[index]
-            for variant in ('pl', 'sup'):
+            for variant in VARIANTS:
                 row = f'{variant}-{seed}'
                 gpu = _wait_gpu(rt, state, f'train-{row}', completed, seeds)
                 _write(state, dict(status='SOURCE_TRAINING', row=row, completed=completed, seeds=seeds), update=True)
@@ -456,12 +457,12 @@ def dispatch(rt):
                     _predict_row(rt, state, completed, seeds, seed, variant)
             if seed == PILOT:
                 validation = {variant: _read(root / 'F' / f'{variant}-{seed}' / 'complete.json')['validation']
-                              for variant in ('pl', 'sup')}
+                              for variant in VARIANTS}
                 extra = next_seeds(min(record['accuracy'] for record in validation.values()))
                 seeds.extend(extra)
                 _write(root / 'source_decision.json', dict(pilot=seed, validation=validation,
                        threshold=PILOT_SOURCE_ACCURACY, extra_seeds=list(extra), target_reads=0))
-                for variant in ('pl', 'sup'):
+                for variant in VARIANTS:
                     _predict_row(rt, state, completed, seeds, seed, variant)
             index += 1
         _write(state, dict(status='PREDICTIONS_FROZEN', completed=completed, seeds=seeds,

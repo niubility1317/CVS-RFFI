@@ -157,3 +157,11 @@ def test_authorized_gpu_capacity_is_passed_to_scheduler(tmp_path, monkeypatch):
     assert adapter._wait_gpu({'allowed_gpus': [6], 'max_compute_processes': 4},
                              tmp_path / 'state.json', 'train', [], [adapter.PILOT]) == 6
     assert observed == {'gpus': [6], 'cap': 4, 'free': 8192}
+
+
+def test_pl80_candidate_uses_a_single_pl_row_per_seed():
+    from experiments.pamf_lora_main import ra_author_pl80
+
+    assert ra_author_pl80.PL_THRESHOLD == 0.8
+    assert ra_author_pl80.VARIANTS == ('pl',)
+    assert ra_author_pl80.RUN.endswith('-r04')

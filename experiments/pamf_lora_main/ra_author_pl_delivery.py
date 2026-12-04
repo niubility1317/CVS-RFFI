@@ -21,15 +21,15 @@ from .ra_author_pl import PILOT, RUN
 from .scoring import macro_f1
 
 
-def publish(repo, output, context, ssh_config):
+def publish(repo, output, context, ssh_config, *, run_id=RUN,
+            runner='experiments.pamf_lora_main.ra_author_pl'):
     ctx = read(context)
     project = PurePosixPath(ctx['project'])
     native = project / 'releases' / f'{DATA_RUN}-release' / 'data'
     rt = dict(project=str(project), python=ctx['python'], frozen_sources={},
-              run_id=RUN, code_commit=release_commit(repo),
-              runner='experiments.pamf_lora_main.ra_author_pl',
-              release_root=str(project / 'releases' / f'{RUN}-release'),
-              run_root=str(project / 'runs' / RUN),
+              run_id=run_id, code_commit=release_commit(repo), runner=runner,
+              release_root=str(project / 'releases' / f'{run_id}-release'),
+              run_root=str(project / 'runs' / run_id),
               source_root=str(native / 'source'), target_root=str(native / 'target'),
               allowed_gpus=[6, 4, 2, 7, 0, 1, 3, 5], max_compute_processes=4)
     release(repo, output, rt, ssh_config)
@@ -72,7 +72,7 @@ def receive_row(connection, run_root, output, row_id):
     return row
 
 
-def score_row(folder, seed, variant, dataset, scratch):
+def score_row(folder, seed, variant, dataset, scratch, *, run_id=RUN):
     pred = frozen_row(folder, seed, variant)
     labels = []
     with zipfile.ZipFile(dataset / 'multiple_receiver_test.zip') as archive:
@@ -82,7 +82,7 @@ def score_row(folder, seed, variant, dataset, scratch):
     truth = np.concatenate(labels)
     correct = pred == truth
     by_rx = correct.reshape(len(TARGET), LIMIT).mean(axis=1)
-    return dict(status='SCORED_COMPLETE', run_id=RUN, seed=seed, variant=variant, truth_last=True,
+    return dict(status='SCORED_COMPLETE', run_id=run_id, seed=seed, variant=variant, truth_last=True,
                 n=len(truth), correct=int(correct.sum()), accuracy=float(correct.mean()),
                 macro_f1=macro_f1(truth, pred),
                 by_rx={rx: float(by_rx[index]) for index, rx in enumerate(TARGET)},
@@ -90,9 +90,9 @@ def score_row(folder, seed, variant, dataset, scratch):
                        for index, tx in enumerate(CLASSES)})
 
 
-def watch_score(submit, ssh_config, dataset, output):
+def watch_score(submit, ssh_config, dataset, output, *, run_id=RUN, variants=('pl', 'sup')):
     root = PurePosixPath(read(submit)['run_root'])
-    if not root.is_absolute() or root.name != RUN or root.parent.name != 'runs':
+    if not root.is_absolute() or root.name != run_id or root.parent.name != 'runs':
         raise ValueError('Unexpected author-method run root')
     if not (dataset / 'multiple_receiver_test.zip').is_file():
         raise FileNotFoundError('The separate local LoRa scoring archive is missing')
@@ -114,13 +114,13 @@ def watch_score(submit, ssh_config, dataset, output):
         for row_id in state.get('completed', []):
             variant, raw_seed = row_id.split('-', 1)
             seed = int(raw_seed)
-            if variant not in ('pl', 'sup') or seed not in (PILOT, 2026092701, 2026092703):
+            if variant not in variants or seed not in (PILOT, 2026092701, 2026092703):
                 raise ValueError('Unexpected scored row')
             score_file = output / f'scores-{row_id}.json'
             if score_file.exists():
                 continue
             row = receive_row(conn, root, output, row_id)
-            result = score_row(row, seed, variant, dataset, output)
+            result = score_row(row, seed, variant, dataset, output, run_id=run_id)
             write(score_file, result)
             print('RA_AUTHOR_SCORED', row_id, result['correct'], '/', result['n'], flush=True)
         if state['status'] == 'FAILED':
@@ -128,10 +128,11 @@ def watch_score(submit, ssh_config, dataset, output):
         if state['status'] == 'PREDICTIONS_FROZEN':
             seeds = state['seeds']
             scores = {variant: [read(output / f'scores-{variant}-{seed}.json') for seed in seeds]
-                      for variant in ('pl', 'sup')}
-            summary = dict(status='SCORED_COMPLETE', run_id=RUN, seeds=seeds, methods={},
-                           paired_accuracy_difference=[scores['pl'][i]['accuracy'] - scores['sup'][i]['accuracy']
-                                                       for i in range(len(seeds))])
+                      for variant in variants}
+            summary = dict(status='SCORED_COMPLETE', run_id=run_id, seeds=seeds, methods={})
+            if set(variants) == {'pl', 'sup'}:
+                summary['paired_accuracy_difference'] = [scores['pl'][i]['accuracy'] - scores['sup'][i]['accuracy']
+                                                         for i in range(len(seeds))]
             for variant, rows in scores.items():
                 accuracy = [score['accuracy'] for score in rows]
                 f1 = [score['macro_f1'] for score in rows]
