@@ -1,0 +1,56 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "SDG LoRa dataset version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-05 after results were reported",
+  "run_id": "20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+  "model_seed": 2026092702,
+  "input": {
+    "representation": "native unit-RMS I/Q",
+    "shape": [
+      2,
+      8192
+    ],
+    "sample_rate_hz": 1000000
+  },
+  "method": {
+    "backbone": "author MACNN",
+    "views": "author contrastive dual views, augmentation depths 1 and 0",
+    "supervised_contrast_weight": 1,
+    "adversarial_contrast_weight": 100
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size_labeled": 32,
+    "batch_size_unlabeled": 32,
+    "epochs": 200,
+    "source_satellite_ce_weight": 0.5,
+    "source_satellite_label_smoothing": 0.01,
+    "pl": "ordinary source-U PL",
+    "pl_confidence_threshold": 0.95,
+    "pl_loss_weight": 1,
+    "pl_last_epochs": 16
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/stage1.pt",
+    "source_selected_epoch": 190,
+    "selection": "best accuracy then lowest NLL on fixed 500 source-V samples among last 16 epochs"
+  },
+  "metrics": {
+    "source_l_accuracy": 0.925,
+    "source_v_accuracy": 0.8856666666666667,
+    "target_clean_accuracy": 0.8516666666666667,
+    "target_clean_macro_f1": 0.8510979137735368,
+    "target_packets": 30000,
+    "selected_pl_accepted": 217,
+    "selected_pl_exposed": 16800
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/resolved_config.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/readout/scores-sdg-2026092702.json"
+  },
+  "interpretation": "Single seed; target benchmark previously exposed. The user designation happened after the result was available. SDG weighted 0.1/10 is a separate adjusted experiment."
+}
