@@ -1,0 +1,84 @@
+"""Source-U diagnostic of local spectral noise direction and same-weight shutoff."""
+
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+
+from experiments.pamf_lora_main import observation_gain_clean_source as protocol
+from experiments.pamf_lora_main.observation_gain import load_observation_restorer
+from experiments.pamf_lora_main.observation_gain_train import simulate_packet
+
+
+@torch.no_grad()
+def diagnose(runtime, side):
+    rt, project, root, cfg = protocol.spec(runtime)
+    if rt["run_id"] != protocol.STFT_DIRECTION_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+        raise ValueError("Expected the frozen local-spectral source screen")
+    protocol.verify_weights(root, side, rt, cfg)
+    release_code = (Path(rt["release_root"]) / "code").resolve()
+    sys.path.insert(0, str(release_code))
+    from leo_practical import channel
+    if Path(channel.__file__).resolve().parents[1] != release_code:
+        raise ValueError("Expected the registered source simulator")
+    shared = protocol.shared
+    shared.prior.base.numerical_policy()
+    source, ids, _ = shared.source_access(rt, project, side)
+    reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+    with np.load(project / "runs" / protocol.FIT_REF / side / "source-selection.npz", allow_pickle=False) as selection:
+        held, fitted, receivers = (selection[key] for key in ("oracle_ids", "fit_ids", "oracle_rx"))
+    if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
+        raise ValueError("Expected disjoint source-U packets")
+    packets = protocol.original.packets(source, held, side)
+    paths = {name: root / side / name / "model.pt" for name in ("stft16_64", "stft32_128")}
+    paths["parent"] = project / "runs" / protocol.RELATIVE_NOISE_RUN / side / "rel025" / "model.pt"
+    models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
+    result = {}
+    for scene in ("practical_low_suburban", "practical_low_urban"):
+        flags = {name: {mode: [] for mode in ("raw", "learned", "local_off")} for name in models}
+        errors = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
+        for start in range(0, len(held), shared.MICRO[side]):
+            stop = start + shared.MICRO[side]
+            samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
+                                       *shared.NATIVE_RF_HZ[side], cfg["sampling"], split="oracle")
+                       for pos, (packet, row, rx) in enumerate(
+                           zip(packets[start:stop], held[start:stop], receivers[start:stop], strict=True), start)]
+            clean, _, observed, _, noise = zip(*samples, strict=True)
+            convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
+            clean, observed, noise = (convert(values) for values in (clean, observed, noise))
+            raw, true_noise = observed[:, 0], noise[:, 0]
+            reference = reader(clean).argmax(-1)
+            for name, model in models.items():
+                actual = model._restore(raw)
+                local = model.stage.spectral_direction
+                model.stage.spectral_direction = None
+                try:
+                    local_off = model._restore(raw)
+                finally:
+                    model.stage.spectral_direction = local
+                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored), strict=True):
+                    flags[name][mode].extend((reader(wave).argmax(-1) == reference).cpu().tolist())
+                shape = (raw.shape[0], 8, raw.shape[-1] // 8)
+                spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1).reshape(shape)
+                for mode, output in (("learned", actual), ("local_off", local_off)):
+                    residual = torch.fft.fftshift(torch.fft.fft(output.stages[0].noise - true_noise, norm="ortho"), dim=-1).reshape(shape)
+                    errors[name][mode].extend((residual.abs().square().mean(-1) /
+                                               spectrum.abs().square().mean(-1).clamp_min(1e-12)).cpu().tolist())
+        result[scene] = {}
+        for name, values in flags.items():
+            baseline = np.asarray(values["learned"], dtype=bool)
+            result[scene][name] = dict(noise_band_relative_mse_p50={mode: np.median(values, axis=0).tolist()
+                                                                    for mode, values in errors[name].items()},
+                readouts={mode: dict(matched=int(np.sum(matches)),
+                                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool), baseline))
+                          for mode, matches in values.items()})
+    return dict(status="SOURCE_U_STFT_PROBE_COMPLETE", side=side, packets=len(held),
+                gpu=os.environ.get("CUDA_VISIBLE_DEVICES"), source_truth_reads=0, target_reads=0,
+                training_updates=0, proxy="agreement_with_clean_frozen_reader", results=result)
+
+
+if __name__ == "__main__":
+    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2]), allow_nan=False))
