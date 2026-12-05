@@ -43,6 +43,7 @@ def diagnose(runtime, side):
         transports = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         wave_deltas = {name: [] for name in models}
         state_errors = {name: {mode: [] for mode in ("learned", "known_noise")} for name in models}
+        causal_rows = []
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -54,6 +55,7 @@ def diagnose(runtime, side):
             clean, aligned, observed, signal, noise = (convert(values) for values in (clean, aligned, observed, signal, noise))
             raw, true_noise = observed[:, 0], noise[:, 0]
             causal = torch.tensor([pos % 2 == 1 for pos in range(start, min(stop, len(held)))], device=raw.device)
+            causal_rows.extend(causal.cpu().tolist())
             output_reference = restoration_target(aligned, causal, observation_frame=True)
             reference = reader(clean).argmax(-1)
             for name, model in models.items():
@@ -86,6 +88,11 @@ def diagnose(runtime, side):
         result[scene] = {}
         for name, values in flags.items():
             baseline = np.asarray(values["learned"], dtype=bool)
+            strata = {}
+            for group, mask in (("no_delay", ~np.asarray(causal_rows)), ("causal_delay", np.asarray(causal_rows)),
+                                ("decision_match", baseline), ("decision_mismatch", ~baseline)):
+                strata[group] = dict(n=int(mask.sum()), errors={mode: np.median(np.asarray(rows)[mask], axis=0).tolist()
+                                                               for mode, rows in state_errors[name].items()} if mask.any() else {})
             result[scene][name] = dict(noise_band_relative_mse_p50={mode: np.median(values, axis=0).tolist()
                                                                     for mode, values in errors[name].items()},
                 local_on_off_wave_rms_ratio_p05_p50_p95=np.quantile(wave_deltas[name], [.05, .5, .95]).tolist(),
@@ -93,6 +100,7 @@ def diagnose(runtime, side):
                                      for mode, values in transports[name].items()},
                 source_relative_state_error_p50={mode: np.median(values, axis=0).tolist()
                                                  for mode, values in state_errors[name].items()},
+                source_state_error_strata=strata,
                 readouts={mode: dict(matched=int(np.sum(matches)),
                                      vs_learned=shared.count_delta(np.asarray(matches, dtype=bool), baseline))
                           for mode, matches in values.items()})
