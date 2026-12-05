@@ -25,6 +25,10 @@
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
+- N607 发布 commit `7b57d3e1bc21d74a957cb70293daf2dd5ee158cd`，本地 HEAD 与远端分支 OID 一致；归档传输 VERIFIED，远端编译 PASS。控制器 PID `3283358`、训练 PID `3283674`、GPU 5 的命令行和 CWD 已读回，训练日志已写入第 1 轮。
+- N607 实际 GPU smoke PASS：L 输入 `[16,2,256]`、U 输入 `[32,2,256]`，强制 32 个 PL 接受样本完成双视图更新及 checkpoint 回读，峰值 890501632 字节；正式阈值为 0.9，未读目标或源 U TX 真值。
+- 本地独立评分 worker PID `37272` 已启动，全部目标预测冻结后评分；命令与输出见 `E:/type10-7/local_artifacts/20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04/scorer_process.json`。
+
 ## 结果与覆盖
 
 尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
