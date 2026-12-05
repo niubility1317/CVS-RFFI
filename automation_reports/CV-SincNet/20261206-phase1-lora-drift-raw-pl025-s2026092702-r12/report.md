@@ -1,0 +1,35 @@
+# LoRa DRIFT 原公式 PL 权重平衡
+
+- run_id：`20261206-phase1-lora-drift-raw-pl025-s2026092702-r12`
+- group_id：`phase1-lora-drift-source-training-fix`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+维持原始特征分离和普通 PL，根据源域梯度量级降低 PL 权重。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+
+## 源域诊断与调整
+
+在已冻结 r09 源域 checkpoint 上，对 4 个源 L/U 批次检查编码器梯度：PL 梯度范数有 3 次超过 TX CE，四批均值分别为 22.70 与 15.48，且其中 3 次梯度余弦为负。该结论只描述 4 批诊断，不能外推为完整训练均值。为避免添加的 PL 压过原目标，本行将普通 PL 权重从 1 降为 0.25；阈值 0.6、原始负平方距离分离项及其 0.0002 权重、其他 DRIFT 机制、星地增强与 200 轮预算保持。
+
+本机真实源 L/U 及星地样本的 32 包全接受 PL smoke PASS，峰值显存 121082368 字节；正式阈值为 0.6。15 项相关定向测试与一次独立 P0/P1 审查通过。

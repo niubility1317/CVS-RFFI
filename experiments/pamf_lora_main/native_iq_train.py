@@ -98,6 +98,11 @@ def _scheduler(optimizer, method, config):
         patience=config.get("ibrff_lr_patience", 5), min_lr=config.get("ibrff_lr_min", 1e-6))
 
 
+def _riei_epoch_lr(base_lr, epoch, epochs, floor_ratio):
+    progress = (epoch - 1) / max(1, epochs - 1)
+    return base_lr * (floor_ratio + (1. - floor_ratio) * .5 * (1. + math.cos(math.pi * progress)))
+
+
 def train(config, device="cuda:0"):
     if config["method"] == "star_b":
         return train_star(config, device)
@@ -143,6 +148,11 @@ def train(config, device="cuda:0"):
         best = None
         with (root / f"epochs-stage{stage}.jsonl").open("x", encoding="utf-8") as log:
             for epoch in range(1, epochs + 1):
+                if method == "riei" and config.get("riei_cosine_schedule", False):
+                    epoch_lr = _riei_epoch_lr(lr, epoch, epochs, config["riei_lr_floor_ratio"])
+                    for optimizer in (opt, encoder):
+                        for group in optimizer.param_groups:
+                            group["lr"] = epoch_lr
                 order = rng.permutation(len(x))
                 losses = []
                 epoch_seen = epoch_accepted = 0

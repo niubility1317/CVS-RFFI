@@ -1,0 +1,35 @@
+# LoRa RIEI 余弦学习率和 200 轮
+
+- run_id：`20261206-phase1-lora-riei-cosine-e200-pl-s2026092702-r11`
+- group_id：`phase1-lora-riei-source-training-fix`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+依据源域训练曲线波动，在原交替优化上采用双优化器余弦学习率并延长训练。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+
+## 源域诊断与调整
+
+完整 100 轮日志中，RIEI 的源 L／V 在 PL 启用前已明显波动，例如第 70、71、72 轮分别为 58.8%／53.6%、44.0%／37.0%、70.8%／60.4%。在固定 500 条源 L/V 样本上，改用批统计得到 74.2%／58.8%，原运行统计为 73.0%／59.8%；简单重估 BN 也未改善。采用 200 轮及两个优化器同步余弦学习率，保留原 RIEI 交替损失、源星地 CE 和 PL。
+
+本机真实源 L/U 及星地样本的 32 包全接受 PL smoke PASS，峰值显存 315427840 字节；正式 PL 阈值为 0.95。15 项相关定向测试与一次独立 P0/P1 审查通过。
