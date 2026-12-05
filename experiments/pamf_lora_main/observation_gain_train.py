@@ -109,7 +109,7 @@ def objective(model, batch, weights):
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
     clean = batch["clean"]
     result = model._restore(observed, reference=reference)
-    identity = model._restore(clean)
+    identity = model._restore(clean, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
     costs = dict(
         reconstruction=relative_error(result.restored, reference),
@@ -118,6 +118,9 @@ def objective(model, batch, weights):
         timing=F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float())
         + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
+    if weights.get("clean_trajectory"):
+        # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
+        costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
     if result.variance is not None:

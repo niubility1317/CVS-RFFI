@@ -87,6 +87,24 @@ def test_bounded_fir_phase_and_timing_have_exact_adjoint():
         .7 * (action.apply(a) - b).abs().square()).sum()
 
 
+def test_clean_trajectory_penalizes_both_priors_without_changing_inference():
+    torch.manual_seed(58)
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.randn(2, 2, 256, dtype=torch.complex64) * .1
+    batch = dict(clean=clean, reference=clean, signal=clean, noise=noise,
+                 observed=clean[:, None] + noise, causal=torch.zeros(2, dtype=torch.bool))
+    model = ObservationGainRestorer(RECIPE["model"])
+    with torch.no_grad():
+        model.stage.prior.bias.fill_(.2)
+    total, base = objective(model, batch, RECIPE["loss"])
+    added, terms = objective(model, batch, dict(RECIPE["loss"], clean_trajectory=16.))
+    assert terms["clean_trajectory"] > 0
+    for key in base:
+        torch.testing.assert_close(terms[key], base[key])
+    torch.testing.assert_close(added - total, 16. * terms["clean_trajectory"])
+    torch.testing.assert_close(model(clean), model._restore(clean, capture=True).restored)
+
+
 @pytest.mark.parametrize("arm", ["observation_variance", "observation_repeat"])
 def test_parallel_observation_variants_get_supervised_gradients(arm):
     torch.manual_seed(56)
