@@ -10,10 +10,11 @@ from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation,
     source_phase_cycles,
     objective,
+    restoration_target,
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
 
 
@@ -157,3 +158,20 @@ def test_spectral_timing_adjoint_endpoints_and_phase_only_transform():
                                    extended.abs().square().sum(-1), atol=2e-3, rtol=2e-5)
         left.real.backward()
         assert torch.isfinite(gate.grad).all() and bool((gate.grad.abs() > 0).all())
+
+
+def test_output_frame_uses_the_same_timing_and_known_source_target():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    parent = ObservationGainRestorer(recipe_for(recipe, TRIALS[SPECTRAL_RUN]["spec1"])["model"])
+    framed = ObservationGainRestorer(recipe_for(recipe, TRIALS[FRAME_RUN]["frame4"])["model"])
+    framed.load_state_dict(parent.state_dict())
+    with torch.no_grad():
+        for length in (256, 8192):
+            x = torch.randn(2, length, dtype=torch.complex64)
+            scale = x.abs().square().mean(-1, keepdim=True).sqrt()
+            timing = parent.timing(x / scale)
+            torch.testing.assert_close(framed(x), timing.apply(parent(x)), atol=2e-5, rtol=2e-5)
+            causal = torch.tensor([False, True])
+            target = restoration_target(x, causal, True)
+            torch.testing.assert_close(target[0], x[0])
+            torch.testing.assert_close(target[1], delay_wave(x[1], 24))

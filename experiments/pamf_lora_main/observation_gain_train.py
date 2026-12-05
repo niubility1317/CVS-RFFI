@@ -126,6 +126,12 @@ def phase_cycles_from_rotation(rotation):
     return torch.angle(adjacent).mean(-1) * rotation.shape[-1] / (2 * math.pi)
 
 
+def restoration_target(reference, causal, observation_frame):
+    if observation_frame:
+        return torch.where(causal[:, None], delay_wave(reference, 24), reference)
+    return reference
+
+
 def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -139,7 +145,8 @@ def objective(model, batch, weights):
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
     timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
     costs = dict(
-        reconstruction=relative_error(result.restored, reference),
+        reconstruction=relative_error(result.restored, restoration_target(reference, causal,
+                                                                         model.config.get("observation_frame", False))),
         stage_pair=relative_error(reconstructed[:, 0], reconstructed[:, 1]),
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),

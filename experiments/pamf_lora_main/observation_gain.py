@@ -196,7 +196,8 @@ class ObservationGainRestorer(nn.Module):
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory))
         rotation = None if action is None else action.channel.rotation
-        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation)
+        restored = timing.apply(state) if cfg.get("observation_frame", False) else state
+        return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

@@ -29,6 +29,7 @@ TIMING_RUN = "20261206-phase1-timing-balance-lora-wisig-s2026120541-r22"
 BOUNDARY_RUN = "20261206-phase1-boundary-augmentation-lora-wisig-s2026120541-r24"
 CONTINUOUS_RUN = "20261206-phase1-continuous-timing-lora-wisig-s2026120541-r26"
 SPECTRAL_RUN = "20261206-phase1-spectral-timing-lora-wisig-s2026120541-r28"
+FRAME_RUN = "20261206-phase1-output-frame-lora-wisig-s2026120541-r30"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -93,6 +94,14 @@ TRIALS[SPECTRAL_RUN] = {
               "phase_frequency": .5, "tap_limit": .36, "spectral_timing": True,
               "timing_positive_weight": 3.},
 }
+TRIALS[FRAME_RUN] = {
+    "frame4": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+               "phase_frequency": .5, "tap_limit": .36, "spectral_timing": True,
+               "observation_frame": True, "clean_identity": 4.},
+    "frame16": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                "phase_frequency": .5, "tap_limit": .36, "spectral_timing": True,
+                "observation_frame": True, "clean_identity": 16.},
+}
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
 shared = original.shared
@@ -110,7 +119,7 @@ def spec(runtime):
 
 def recipe_for(cfg, trial):
     loss = {key: value for key, value in trial.items()
-            if key not in ("solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing")}
+            if key not in ("solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame")}
     model = dict(cfg["model"])
     if "solve_strength" in trial:
         model["solve_strength"] = trial["solve_strength"]
@@ -126,6 +135,8 @@ def recipe_for(cfg, trial):
         model["continuous_timing"] = trial["continuous_timing"]
     if "spectral_timing" in trial:
         model["spectral_timing"] = trial["spectral_timing"]
+    if "observation_frame" in trial:
+        model["observation_frame"] = trial["observation_frame"]
     return dict(cfg, model=model, loss=dict(cfg["loss"], **loss))
 
 
@@ -215,6 +226,8 @@ def train(runtime, side, arm):
           zero_packets=zero_packets,
           continuous_timing=cfg["model"].get("continuous_timing", False),
           spectral_timing=cfg["model"].get("spectral_timing", False),
+          observation_frame=cfg["model"].get("observation_frame", False),
+          clean_identity=cfg["loss"]["clean_identity"],
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), **evidence))
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
@@ -227,17 +240,17 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
-        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
             expected["clean_noise"] = trial["clean_noise"]
         if rt["run_id"] == SOLVE_RUN:
             expected["solve_strength"] = trial["solve_strength"]
-        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
+        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
             expected.update(phase_cycles=trial["phase_cycles"], phase_frequency=trial.get("phase_frequency", 0.))
         if rt["run_id"] == CONTEXT_RUN:
             expected["phase_context"] = trial["phase_context"]
         if rt["run_id"] == COORDINATE_RUN:
             expected.update(raw_coordinate=True, phase_context=trial.get("phase_context", "short"))
-        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
+        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
             expected["tap_limit"] = trial["tap_limit"]
         if rt["run_id"] == TIMING_RUN:
             expected["timing_positive_weight"] = trial["timing_positive_weight"]
@@ -246,8 +259,10 @@ def verify_weights(root, side, rt, cfg):
                             zero_packets=int(5 * cfg["sampling"]["fit_per_receiver"] * trial["zero_fraction"]))
         if rt["run_id"] == CONTINUOUS_RUN:
             expected.update(continuous_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
-        if rt["run_id"] == SPECTRAL_RUN:
+        if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN):
             expected.update(spectral_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
+        if rt["run_id"] == FRAME_RUN:
+            expected.update(observation_frame=True, clean_identity=trial["clean_identity"])
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
 
@@ -260,8 +275,9 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
-        parent_run, parent_arm = ((CONTINUOUS_RUN, "soft1") if rt["run_id"] == SPECTRAL_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
+        parent_run, parent_arm = ((SPECTRAL_RUN, "spec1") if rt["run_id"] == FRAME_RUN else
+                                  (CONTINUOUS_RUN, "soft1") if rt["run_id"] == SPECTRAL_RUN else
                                   (FIR_RUN, "fir36") if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN) else
                                   (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
@@ -289,8 +305,9 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
-        parent_run, parent_arm = ((CONTINUOUS_RUN, "soft1") if rt["run_id"] == SPECTRAL_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
+        parent_run, parent_arm = ((SPECTRAL_RUN, "spec1") if rt["run_id"] == FRAME_RUN else
+                                  (CONTINUOUS_RUN, "soft1") if rt["run_id"] == SPECTRAL_RUN else
                                   (FIR_RUN, "fir36") if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN) else
                                   (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
@@ -339,7 +356,8 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=(f"{CONTINUOUS_RUN}/soft1" if rt["run_id"] == SPECTRAL_RUN else
+          parent_reference=(f"{SPECTRAL_RUN}/spec1" if rt["run_id"] == FRAME_RUN else
+                            f"{CONTINUOUS_RUN}/soft1" if rt["run_id"] == SPECTRAL_RUN else
                             f"{FIR_RUN}/fir36" if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN) else
                             f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                             f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else
@@ -357,8 +375,9 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN):
-        expected["parent_reference"] = (f"{CONTINUOUS_RUN}/soft1" if rt["run_id"] == SPECTRAL_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN):
+        expected["parent_reference"] = (f"{SPECTRAL_RUN}/spec1" if rt["run_id"] == FRAME_RUN else
+                                         f"{CONTINUOUS_RUN}/soft1" if rt["run_id"] == SPECTRAL_RUN else
                                          f"{FIR_RUN}/fir36" if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN) else
                                          f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                          f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN)
