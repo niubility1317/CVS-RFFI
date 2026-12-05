@@ -1,0 +1,35 @@
+# LoRa SDG 8192 点作者批次 32 源域训练调整
+
+- run_id：`20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02`
+- group_id：`phase1-lora-sdg-8192-training-adjustment`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+保留当前 SDG 2×8192 原始 IQ、源端增强、PL、种子和源域预算，将批次从 4 调整为作者设置的 32，检查源 L/V 收敛。
+
+原 batch 4 在 13 轮时源 L／V 仍接近随机。对一组真实源样本的初始化梯度诊断中，batch 4 的第一层卷积分类 CE 梯度范数为 0.0179，100 倍对抗对比项为 1.0343；batch 8 的对应值为 0.0272 和 0.3179。该诊断仅显示一次初始批次的尺度差异，不单独证明低准确率的原因。保留原 run，另启相同模型种子的 batch 32 以核验训练。
+
+本版仍从零训练 200 轮，源 L／U batch 均为 32，使用 W24 源 L 两 draw 星地缓存、原 SDG 对比目标与 1／0 增强、最后 16 轮普通 PL0.95。每轮记录固定 500 源 L／V 的评估态准确率，最后 16 轮按源 V 选模，冻结后评估全部 2800 条源 L 和 12000 条源 V；预测与独立评分使用相同 15 台目标接收机的 30000 个 clean 包。批次变更同时改变每轮更新次数和对比批次组成。
+
+本机真实源数据 GPU smoke 在 32 条样本全部进入 PL 的情况下通过 checkpoint 回读，显存峰值 2945095168 字节。该 smoke 将阈值临时设为 0 来覆盖高占用分支；正式训练阈值保持 0.95。新候选一次独立 P0/P1 审查及该分支的定点复核均通过。原 batch 4 和其他健康任务继续。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
