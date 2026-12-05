@@ -3,7 +3,7 @@
 - run_id：`20261204-phase1-lora-cis-comparisons-pl-m18-r01`
 - group_id：`phase1-lora-cis-common-input-comparisons`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：RUNNING；N607 真实源 smoke 已通过，首行训练和 STAR 源 U 缓存正在运行。
+- 当前登记状态：ANALYZED；六个单种子模型的训练、冻结预测和独立评分均已完成。
 
 ## 目的与对照
 
@@ -32,10 +32,20 @@ RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input a
 
 ## 结果与覆盖
 
-ResNet18 seed `2026092702` 已完成独立 truth-last 评分：clean 准确率 22096／30000＝73.6533%，Macro-F1 73.2338%。源 V 为 10835／12000＝90.2917%，所选 E48 checkpoint 的 PL 接受 14333／39200 次无标签曝光。用户后来指定单种子，其他方法仍在运行。
+六种方法均使用模型 seed `2026092702`，每行冻结 15 台目标接收机、共 30000 包 clean 预测后独立评分。
 
-RIEI 同 seed 已完成独立评分：clean 准确率 24772／30000＝82.5733%，Macro-F1 82.2206%。源 V 为 11547／12000＝96.2250%，所选 E97 checkpoint 的 PL 接受 16406／36400 次无标签曝光。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+| 方法 | clean 准确率 | Macro-F1 | 完整源 V 准确率 | 所选 checkpoint 的 PL 接受／曝光 |
+| --- | ---: | ---: | ---: | ---: |
+| ResNet18 | 73.6533% | 73.2338% | 90.2917% | 14333／39200 |
+| RIEI | 82.5733% | 82.2206% | 96.2250% | 16406／36400 |
+| DRIFT-v2 | 73.6400% | 72.9093% | 86.5250% | 17233／44800 |
+| IB-RFF | 63.5600% | 62.8106% | 74.4750% | 16892／84000 |
+| SDG | 45.8733% | 43.5526% | 47.2333% | 64／42000 |
+| STAR B | 64.2967% | 62.3701% | 91.2250% | 80970／560000 |
+
+STAR B 的无标签曝光包含前 5 轮教师准备阶段；其余方法的曝光计数来自开启普通 PL 的轮次。SDG 的选中 checkpoint 仅接受 0.1524% 的无标签曝光。结果为本次固定 seed，目标 benchmark 已在前序研究中公开。
+
+LoRa 论文方法加 W24 源端增强和 PL0.80 在同 seed 的准确率为 86.9500%、Macro-F1 为 86.6726%；原 W24 在同 seed 为 95.2200%，使用其登记的多 chirp IQ 输入。详细评分见 `E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/summary.json` 和相同行文件。
 
 ## 交接
 
