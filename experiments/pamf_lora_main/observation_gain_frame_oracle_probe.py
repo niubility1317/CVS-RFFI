@@ -62,7 +62,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both", "estimated_action_frame", "true_action_frame", "consistent_action_frame", "consistent_both_action_frame")}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both", "estimated_action_frame", "true_action_frame", "consistent_action_frame", "consistent_both_action_frame", "aligned_reference", "noise_free_signal")}
                  for name in models}
         cosines = {name: [] for name in models}
         ratios = {name: [] for name in models}
@@ -72,15 +72,17 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                             for name in models}
         gate_sizes = {name: [] for name in models}
         repeat_sizes = {name: [] for name in models}
+        gauge_angles = []
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
                                        *shared.NATIVE_RF_HZ[side], cfg["sampling"], split="oracle", oracle=True)
                        for pos, (packet, row, rx) in enumerate(
                            zip(packets[start:stop], held[start:stop], receivers[start:stop], strict=True), start)]
-            clean, _, observed, _, noise, actions = zip(*samples, strict=True)
+            clean, aligned, observed, signal, noise, actions = zip(*samples, strict=True)
             convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
-            clean, observed, noise = (convert(values) for values in (clean, observed, noise))
+            clean, aligned, observed, signal, noise = (convert(values) for values in (clean, aligned, observed, signal, noise))
+            gauge_angles.extend(torch.angle((clean.conj() * aligned).mean(-1)).abs().cpu().tolist())
             raw, true_noise = observed[:, 0], noise[:, 0]
             repeat = periodic_innovation(raw / rms(raw)) * rms(raw)
             reference_decision = reader(clean).argmax(-1)
@@ -130,7 +132,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                          model._restore(raw, known_noise=predicted).restored,
                          model._restore(raw, known_noise=predicted * scale).restored, repeat_off,
                          consistent_action.restored, consistent_both.restored,
-                         estimated_frame, true_frame, action_frame, both_frame)
+                         estimated_frame, true_frame, action_frame, both_frame, aligned, signal)
                 for mode, wave in zip(flags[name], waves, strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
                 cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
@@ -155,6 +157,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                                                    for key, value in projected_errors[name].items()},
                 "repeat_coefficient_abs_mean_p50": float(np.median(gate_sizes[name])) if gate_sizes[name] else None,
                 "repeat_component_to_true_noise_rms_p50": float(np.median(repeat_sizes[name])) if repeat_sizes[name] else None,
+                "absolute_gauge_radians_p05_p50_p95": np.quantile(gauge_angles, [.05, .5, .95]).tolist(),
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
