@@ -118,7 +118,8 @@ class ObservationGainRestorer(nn.Module):
         if arm != "residual":
             self.fir = ShortActionEstimator(width, regularization=.2)
             zero_head(self.fir.net[-1])
-            self.phase = nn.Sequential(nn.Linear(8, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))
+            phase_features = 14 if config.get("phase_context") == "long" else 8
+            self.phase = nn.Sequential(nn.Linear(phase_features, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))
         # Initialize variant-specific layers after the shared weights for paired starts.
         self.variance = zero_head(nn.Linear(width, 1)) if arm == "observation_variance" else None
         if self.variance is not None:
@@ -127,8 +128,11 @@ class ObservationGainRestorer(nn.Module):
             self.stage.repeat_gate = zero_head(nn.Conv1d(width, 1, 3, padding=1))
 
     def receive_action(self, anchor, coarse, timing, repeat):
+        lags = (1, 4, 16)
+        if self.config.get("phase_context") == "long":
+            lags += tuple(anchor.shape[-1] // divisor for divisor in (32, 16, 8))
         local = [(anchor[:, lag:] * anchor[:, :-lag].conj()).sum(-1) / anchor.shape[-1]
-                 for lag in (1, 4, 16)]
+                 for lag in lags]
         moments = torch.stack(local, -1)
         parameters = self.phase(torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1))
         position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)

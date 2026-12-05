@@ -1,4 +1,6 @@
 import math
+import json
+from pathlib import Path
 
 import torch
 
@@ -6,6 +8,8 @@ from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation,
     source_phase_cycles,
 )
+from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import delay_wave
 
 
@@ -28,3 +32,16 @@ def test_source_phase_matches_model_coordinate_on_native_lengths():
         torch.testing.assert_close(inferred, slope[None], atol=2e-5, rtol=2e-5)
         inferred.sum().backward()
         torch.testing.assert_close(slope.grad, torch.tensor(1.), atol=2e-5, rtol=2e-5)
+
+
+def test_shared_long_context_accepts_both_native_lengths():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    for trial in TRIALS[CONTEXT_RUN].values():
+        cfg = recipe_for(recipe, trial)
+        model = ObservationGainRestorer(cfg["model"])
+        for length in (256, 8192):
+            value = torch.randn(2, length, dtype=torch.complex64)
+            rotation = model.receive_action(value, value, None, value * 0).channel.rotation
+            assert rotation.shape == value.shape
+            assert torch.isfinite(rotation).all()
+            assert model.phase[0].in_features == 14
