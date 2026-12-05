@@ -14,8 +14,21 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_action_fidelity_variants_change_only_source_action_loss_weight():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    first, second = (recipe_for(recipe, trial) for trial in TRIALS[ACTION_FIDELITY_RUN].values())
+    model = ObservationGainRestorer(first["model"])
+    clean = torch.randn(1, 256, dtype=torch.complex64)
+    noise = .1 * torch.randn(1, 2, 256, dtype=torch.complex64)
+    batch = dict(clean=clean, reference=clean, signal=clean * 1j,
+                 observed=clean[:, None] + noise, noise=noise, causal=torch.zeros(1, dtype=torch.bool))
+    low, costs = objective(model, batch, first["loss"])
+    high, _ = objective(model, batch, second["loss"])
+    torch.testing.assert_close(high - low, (3. - .9) * costs["action_fidelity"], atol=1e-5, rtol=1e-5)
 
 
 def test_local_spectral_direction_affects_noise_at_both_native_lengths():

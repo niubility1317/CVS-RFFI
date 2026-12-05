@@ -39,6 +39,7 @@ SPECTRAL_REPEAT_RUN = "20261206-phase1-spectral-repeat-lora-wisig-s2026120541-r4
 GLOBAL_PHASE_RUN = "20261206-phase1-global-phase-lora-wisig-s2026120541-r46"
 PHASE_SUPERVISION_RUN = "20261206-phase1-phase-supervision-lora-wisig-s2026120541-r48"
 STFT_DIRECTION_RUN = "20261206-phase1-local-spectral-noise-lora-wisig-s2026120541-r51"
+ACTION_FIDELITY_RUN = "20261206-phase1-action-fidelity-lora-wisig-s2026120541-r58"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -199,6 +200,16 @@ TRIALS[STFT_DIRECTION_RUN] = {
                    "observation_frame": True, "clean_identity": 256., "noise_direction": .5,
                    "noise_relative": .25, "stage_stft_windows": (32, 128)},
 }
+TRIALS[ACTION_FIDELITY_RUN] = {
+    "action09": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                 "phase_frequency": .5, "tap_limit": .36, "spectral_timing": True,
+                 "observation_frame": True, "clean_identity": 256., "noise_direction": .5,
+                 "noise_relative": .25, "stage_stft_windows": (32, 128), "action_fidelity": .9},
+    "action30": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                 "phase_frequency": .5, "tap_limit": .36, "spectral_timing": True,
+                 "observation_frame": True, "clean_identity": 256., "noise_direction": .5,
+                 "noise_relative": .25, "stage_stft_windows": (32, 128), "action_fidelity": 3.},
+}
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
 shared = original.shared
@@ -343,6 +354,7 @@ def train(runtime, side, arm):
           global_phase=cfg["model"].get("global_phase", False),
           global_phase_supervision=cfg["loss"].get("global_phase_supervision", 0.),
           stage_stft_windows=cfg["model"].get("stage_stft_windows"),
+          action_fidelity=cfg["loss"]["action_fidelity"],
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), **evidence))
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
@@ -355,17 +367,17 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
-        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected["clean_noise"] = trial["clean_noise"]
         if rt["run_id"] == SOLVE_RUN:
             expected["solve_strength"] = trial["solve_strength"]
-        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected.update(phase_cycles=trial["phase_cycles"], phase_frequency=trial.get("phase_frequency", 0.))
         if rt["run_id"] == CONTEXT_RUN:
             expected["phase_context"] = trial["phase_context"]
         if rt["run_id"] == COORDINATE_RUN:
             expected.update(raw_coordinate=True, phase_context=trial.get("phase_context", "short"))
-        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected["tap_limit"] = trial["tap_limit"]
         if rt["run_id"] == TIMING_RUN:
             expected["timing_positive_weight"] = trial["timing_positive_weight"]
@@ -374,15 +386,15 @@ def verify_weights(root, side, rt, cfg):
                             zero_packets=int(5 * cfg["sampling"]["fit_per_receiver"] * trial["zero_fraction"]))
         if rt["run_id"] == CONTINUOUS_RUN:
             expected.update(continuous_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
-        if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected.update(spectral_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
-        if rt["run_id"] in (FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected.update(observation_frame=True, clean_identity=trial["clean_identity"])
-        if rt["run_id"] in (FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected["noise_direction"] = trial["noise_direction"]
         if rt["run_id"] == NOISE_CONTEXT_RUN:
             expected["stage_context_dilation"] = trial["stage_context_dilation"]
-        if rt["run_id"] in (RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
+        if rt["run_id"] in (RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected["noise_relative"] = trial["noise_relative"]
         if rt["run_id"] == REPEAT_DIRECTION_RUN:
             expected["repeat_direction_limit"] = trial["repeat_direction_limit"]
@@ -392,8 +404,10 @@ def verify_weights(root, side, rt, cfg):
             expected.update(global_phase=True, raw_coordinate=trial.get("raw_coordinate", False))
         if rt["run_id"] == PHASE_SUPERVISION_RUN:
             expected["global_phase_supervision"] = trial["global_phase_supervision"]
-        if rt["run_id"] == STFT_DIRECTION_RUN:
+        if rt["run_id"] in (STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
             expected["stage_stft_windows"] = list(trial["stage_stft_windows"])
+        if rt["run_id"] == ACTION_FIDELITY_RUN:
+            expected["action_fidelity"] = trial["action_fidelity"]
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
 
@@ -406,8 +420,9 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
-        parent_run, parent_arm = ((GLOBAL_PHASE_RUN, "global_raw") if rt["run_id"] == PHASE_SUPERVISION_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
+        parent_run, parent_arm = ((STFT_DIRECTION_RUN, "stft32_128") if rt["run_id"] == ACTION_FIDELITY_RUN else
+                                  (GLOBAL_PHASE_RUN, "global_raw") if rt["run_id"] == PHASE_SUPERVISION_RUN else
                                   (RELATIVE_NOISE_RUN, "rel025") if rt["run_id"] in (REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, STFT_DIRECTION_RUN) else
                                   (FRAME_DIRECTION_RUN, "dir05") if rt["run_id"] in (NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN) else
                                   (CLEAN_FRAME_RUN, "frame256") if rt["run_id"] == FRAME_DIRECTION_RUN else
@@ -441,8 +456,9 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
-        parent_run, parent_arm = ((GLOBAL_PHASE_RUN, "global_raw") if rt["run_id"] == PHASE_SUPERVISION_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
+        parent_run, parent_arm = ((STFT_DIRECTION_RUN, "stft32_128") if rt["run_id"] == ACTION_FIDELITY_RUN else
+                                  (GLOBAL_PHASE_RUN, "global_raw") if rt["run_id"] == PHASE_SUPERVISION_RUN else
                                   (RELATIVE_NOISE_RUN, "rel025") if rt["run_id"] in (REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, STFT_DIRECTION_RUN) else
                                   (FRAME_DIRECTION_RUN, "dir05") if rt["run_id"] in (NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN) else
                                   (CLEAN_FRAME_RUN, "frame256") if rt["run_id"] == FRAME_DIRECTION_RUN else
@@ -497,7 +513,8 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=(f"{GLOBAL_PHASE_RUN}/global_raw" if rt["run_id"] == PHASE_SUPERVISION_RUN else
+          parent_reference=(f"{STFT_DIRECTION_RUN}/stft32_128" if rt["run_id"] == ACTION_FIDELITY_RUN else
+                            f"{GLOBAL_PHASE_RUN}/global_raw" if rt["run_id"] == PHASE_SUPERVISION_RUN else
                             f"{RELATIVE_NOISE_RUN}/rel025" if rt["run_id"] in (REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, STFT_DIRECTION_RUN) else
                             f"{FRAME_DIRECTION_RUN}/dir05" if rt["run_id"] in (NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN) else
                             f"{CLEAN_FRAME_RUN}/frame256" if rt["run_id"] == FRAME_DIRECTION_RUN else
@@ -521,8 +538,9 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN):
-        expected["parent_reference"] = (f"{GLOBAL_PHASE_RUN}/global_raw" if rt["run_id"] == PHASE_SUPERVISION_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN):
+        expected["parent_reference"] = (f"{STFT_DIRECTION_RUN}/stft32_128" if rt["run_id"] == ACTION_FIDELITY_RUN else
+                            f"{GLOBAL_PHASE_RUN}/global_raw" if rt["run_id"] == PHASE_SUPERVISION_RUN else
                             f"{RELATIVE_NOISE_RUN}/rel025" if rt["run_id"] in (REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, STFT_DIRECTION_RUN) else
                             f"{FRAME_DIRECTION_RUN}/dir05" if rt["run_id"] in (NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN) else
                             f"{CLEAN_FRAME_RUN}/frame256" if rt["run_id"] == FRAME_DIRECTION_RUN else
