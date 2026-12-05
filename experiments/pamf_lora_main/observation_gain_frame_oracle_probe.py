@@ -12,6 +12,19 @@ from experiments.pamf_lora_main import observation_gain_clean_source as protocol
 from experiments.pamf_lora_main.observation_gain import load_observation_restorer, rms
 from experiments.pamf_lora_main.observation_gain_source import OracleBatch
 from experiments.pamf_lora_main.observation_gain_train import simulate_packet
+from experiments.pamf_lora_main.shared_iq_restorer import periodic_innovation
+
+
+def band_projection_error(noise, predicted, proposal):
+    """Diagnostic lower bound for real per-band correction coefficients."""
+    shape = (noise.shape[0], 8, noise.shape[-1] // 8)
+    def bands(value):
+        return torch.fft.fftshift(torch.fft.fft(value, norm="ortho"), dim=-1).reshape(shape)
+    target, residual, direction = bands(noise), bands(noise - predicted), bands(proposal)
+    coefficient = (direction.conj() * residual).real.mean(-1, keepdim=True) / (
+        direction.abs().square().mean(-1, keepdim=True).clamp_min(1e-12))
+    return ((residual - coefficient * direction).abs().square().mean(-1) /
+            target.abs().square().mean(-1).clamp_min(1e-12))
 
 
 @torch.no_grad()
@@ -52,6 +65,8 @@ def diagnose(runtime, side, direction=False, relative=False):
         ratios = {name: [] for name in models}
         scales = {name: [] for name in models}
         band_errors = {name: [] for name in models}
+        projected_errors = {name: {direction: [] for direction in ("repeat", "innovation")}
+                            for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -62,10 +77,11 @@ def diagnose(runtime, side, direction=False, relative=False):
             convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
             clean, observed, noise = (convert(values) for values in (clean, observed, noise))
             raw, true_noise = observed[:, 0], noise[:, 0]
+            repeat = periodic_innovation(raw / rms(raw)) * rms(raw)
             reference_decision = reader(clean).argmax(-1)
             oracle = OracleBatch(actions)
             for name, model in models.items():
-                actual = model._restore(raw)
+                actual = model._restore(raw, capture=True)
                 predicted = actual.stages[0].noise
                 alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
                 scale = alignment / rms(predicted).square().clamp_min(1e-12)
@@ -86,6 +102,8 @@ def diagnose(runtime, side, direction=False, relative=False):
                 shape = (spectrum.shape[0], 8, spectrum.shape[-1] // 8)
                 band_errors[name].extend((error.reshape(shape).abs().square().mean(-1) /
                                           spectrum.reshape(shape).abs().square().mean(-1).clamp_min(1e-12)).cpu().tolist())
+                for direction, proposal in (("repeat", repeat), ("innovation", actual.stages[0].trajectory[0])):
+                    projected_errors[name][direction].extend(band_projection_error(true_noise, predicted, proposal).cpu().tolist())
         result[scene] = {}
         for name, values in flags.items():
             raw = np.asarray(values["raw"], dtype=bool)
@@ -93,6 +111,8 @@ def diagnose(runtime, side, direction=False, relative=False):
                 "noise_rms_ratio_p05_p50_p95": np.quantile(ratios[name], [.05, .5, .95]).tolist(),
                 "oracle_scale_p05_p50_p95": np.quantile(scales[name], [.05, .5, .95]).tolist(),
                 "noise_band_relative_mse_p50": np.median(band_errors[name], axis=0).tolist(),
+                "oracle_band_projected_mse_p50": {key: np.median(value, axis=0).tolist()
+                                                   for key, value in projected_errors[name].items()},
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
