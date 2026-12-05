@@ -30,9 +30,9 @@ def band_projection_error(noise, predicted, proposal):
 
 
 @torch.no_grad()
-def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, spectral=False, global_run=False):
+def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, spectral=False, global_run=False, phase_supervised=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    expected_run = (protocol.GLOBAL_PHASE_RUN if global_run else protocol.SPECTRAL_REPEAT_RUN if spectral else protocol.REPEAT_DIRECTION_RUN if repeat_run else protocol.RELATIVE_NOISE_RUN if relative else
+    expected_run = (protocol.PHASE_SUPERVISION_RUN if phase_supervised else protocol.GLOBAL_PHASE_RUN if global_run else protocol.SPECTRAL_REPEAT_RUN if spectral else protocol.REPEAT_DIRECTION_RUN if repeat_run else protocol.RELATIVE_NOISE_RUN if relative else
                     protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN)
     if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected frozen clean-frame source experiment")
@@ -51,10 +51,11 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    names = (("global_aligned", "global_raw") if global_run else ("spectral1", "spectral4") if spectral else ("repeat35", "repeat100") if repeat_run else ("rel025", "rel100") if relative else
+    names = (("phase05", "phase20") if phase_supervised else ("global_aligned", "global_raw") if global_run else ("spectral1", "spectral4") if spectral else ("repeat35", "repeat100") if repeat_run else ("rel025", "rel100") if relative else
              ("dir05", "dir20") if direction else ("frame64", "frame256"))
     paths = {name: root / side / name / "model.pt" for name in names}
-    parent_run, parent_name = ((protocol.RELATIVE_NOISE_RUN, "rel025") if repeat_run or spectral or global_run else
+    parent_run, parent_name = ((protocol.GLOBAL_PHASE_RUN, "global_raw") if phase_supervised else
+                               (protocol.RELATIVE_NOISE_RUN, "rel025") if repeat_run or spectral or global_run else
                                (protocol.FRAME_DIRECTION_RUN, "dir05") if relative else
                                (protocol.CLEAN_FRAME_RUN, "frame256") if direction
                                else (protocol.FRAME_RUN, "frame16"))
@@ -192,4 +193,5 @@ if __name__ == "__main__":
     mode = sys.argv[3] if len(sys.argv) > 3 else "frame"
     print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], direction=mode == "direction",
                               relative=mode == "relative", repeat_run=mode == "repeat",
-                              spectral=mode == "spectral", global_run=mode == "global"), allow_nan=False))
+                              spectral=mode == "spectral", global_run=mode == "global",
+                              phase_supervised=mode == "phase_supervised"), allow_nan=False))
