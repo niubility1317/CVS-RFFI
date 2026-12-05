@@ -77,7 +77,7 @@
   "permissions": {
     "regime": "source_only",
     "query_use": "frozen_prediction_only",
-    "external_method_exception": "Ordinary current-model source-U PL threshold .60 weight 1, final 16 epochs; user requests PL.",
+    "external_method_exception": "DRIFT uses ordinary source-U confidence PL threshold 0.6 and weight 0.25 in the last 16 epochs.",
     "claim_scope": "Single-seed LoRa transfer on previously exposed benchmark; selected source-only adjustments, with original method core retained."
   },
   "checkpoint": {
@@ -164,7 +164,8 @@
     "Source r09: the 500-source-L training accuracy was 60.8% at epoch175 before PL began, so reducing PL weight alone cannot explain the preceding slow convergence.",
     "The only change relative to concurrently preregistered r12 is Adam learning rate .0001 to .0002, preserving raw separation, ordinary PL0.6/0.25, source satellite augmentation and all native losses.",
     "An eight-batch source-L-only diagnostic of r09 found dropout-on 55.47% versus dropout-off 58.20% on 256 examples; limited sample and small difference do not identify dropout as the dominant cause.",
-    "Source-only reasoning fixes this comparison before any new candidate target prediction; previous target benchmark is already exposed."
+    "Source-only reasoning fixes this comparison before any new candidate target prediction; previous target benchmark is already exposed.",
+    "2026-12-06 metadata correction: permission summary previously said PL weight 1; pre-registered row budget and actual remote resolved config both specify 0.25. No training or artifact was changed."
   ],
   "registered_at": "2026-12-05T16:58:18+00:00"
 }

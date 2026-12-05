@@ -1,0 +1,37 @@
+# LoRa DRIFT 接收机分类权重对照
+
+- run_id：`20261206-phase1-lora-drift-rxce05-pl025-s2026092702-r16`
+- group_id：`phase1-lora-drift-source-training-fix`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+保留 DRIFT 全部原生损失，以源域梯度检查为依据，将接收机分类 CE 权重由 1 调为 0.5。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+
+## 源域依据与配方
+
+两组 DRIFT 完整源训练／验证分别为 59.64%／46.84% 和 56.39%／48.33%。在先前 r09 的 4 个源 L/U 批次中，编码器的身份 CE 梯度范数均值为 15.48，接收机 CE 为 14.96，其中两批方向余弦为负；该小样本结果只作为候选依据。
+
+本行与 r12 匹配，仅将接收机 CE 系数从 1 调至 0.5；保留接收机分支、身份 CE、对抗 GRL、接收机中心约束和原始分离损失，PL0.6／权重0.25 与星地增强不变。历史目标结果已暴露，配方由源域诊断决定。
+
+本机真实源 L/U 与星地数据的 32 包全接受 PL smoke PASS，峰值显存 121082880 字节；正式阈值 0.6。10 项定向检查通过。独立 P0/P1 审查通过；预登记 PL 摘要已修正并针对性复核。

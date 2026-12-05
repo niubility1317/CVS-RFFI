@@ -75,7 +75,7 @@
   "permissions": {
     "regime": "source_only",
     "query_use": "frozen_prediction_only",
-    "external_method_exception": "Ordinary current-model source-U PL threshold .60 weight 1, final 16 epochs; user requests PL.",
+    "external_method_exception": "DRIFT uses ordinary source-U confidence PL threshold 0.6 and weight 0.25 in the last 16 epochs.",
     "claim_scope": "Single-seed LoRa transfer on previously exposed benchmark; selected source-only adjustments, with original method core retained."
   },
   "checkpoint": {
@@ -162,7 +162,8 @@
     "Four source-only labeled/unlabeled mini-batches at the frozen r09 checkpoint: PL backbone-gradient norm exceeded TX CE in 3/4, mean 22.70 versus 15.48; three PL gradients had negative cosine with TX CE. The four batches are a limited diagnostic, not a full-trajectory estimate.",
     "Only the added ordinary PL weight changes from 1 to .25; raw negative squared separation, encoder, receiver/GRL terms, training budget, threshold and satellite augmentation remain unchanged.",
     "The last source V accuracy of the r09 200-epoch experiment remained low; this candidate tests whether the source-PL gradient imbalance contributes.",
-    "All new training starts from scratch with model seed 2026092702 and same validated source split; no old checkpoint is loaded. The target benchmark and prior method results were already exposed; all design changes above are based on source-only evidence."
+    "All new training starts from scratch with model seed 2026092702 and same validated source split; no old checkpoint is loaded. The target benchmark and prior method results were already exposed; all design changes above are based on source-only evidence.",
+    "2026-12-06 metadata correction: permission summary previously said PL weight 1; pre-registered row budget and actual remote resolved config both specify 0.25. No training or artifact was changed."
   ],
   "registered_at": "2026-12-05T16:48:49+00:00"
 }

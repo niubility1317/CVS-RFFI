@@ -108,3 +108,49 @@ def test_riei_moderate_decay_preserves_two_optimizer_partitions():
         assert raw.RUN == candidate.RUN
         assert raw.BUDGET == (100, 32, 1e-4, 1)
         assert train._optimizers is candidate.optimizers
+
+
+def test_drift_receiver_weight_scales_only_receiver_ce():
+    from experiments.pamf_lora_main import native_iq_drift_rxce05 as candidate
+
+    class Tiny(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.p = torch.nn.Parameter(torch.tensor(1.))
+        def forward(self, x):
+            return {"p": self.p}
+
+    def evaluate(weight):
+        model = Tiny()
+        opt = torch.optim.SGD(model.parameters(), lr=0.)
+        z = model.p * 0.
+        parts = {key: z for key in ("loss_ce_tx", "loss_grl", "loss_center",
+                                    "loss_mse", "z_tx_norm", "z_rx_norm")}
+        parts["loss_ce_rx"] = z + 2.
+        parts["loss"] = z + 4.
+        iq = torch.zeros(4, 2, 256)
+        labels = torch.zeros(4, dtype=torch.long)
+        with mock.patch.object(raw, "RX_CE_WEIGHT", weight), \
+             mock.patch.object(raw, "_component_batches", 0), \
+             mock.patch.object(raw, "_component_sums", {}), \
+             mock.patch("baselines.drift.losses.compute_drift_loss", return_value=parts), \
+             mock.patch.object(raw.models, "identity", return_value=torch.zeros(4, 10)+z):
+            value, accepted = raw.paper_step(model, "drift", iq, None, iq, labels, labels,
+                                             None, opt, None, 1, None)
+        assert accepted == 0
+        return value
+
+    assert abs((evaluate(1.) - evaluate(.5)) - 1.) < 1e-5
+    with mock.patch.object(raw, "RUN"), mock.patch.object(raw, "BUDGET"), \
+         mock.patch.object(raw, "SEPARATION_WEIGHT"), mock.patch.object(raw, "PL_WEIGHT"), \
+         mock.patch.object(raw, "RX_CE_WEIGHT"), mock.patch.object(train, "THRESHOLD"):
+        candidate.configure()
+        config = raw.job_config(runtime(), "train")
+        assert raw.BUDGET == (200, 32, .0001, 1)
+        assert config["drift_rx_ce_weight"] == .5
+        assert config["drift_lambda_mse"] == .0002
+        assert config["drift_lambda_grl"] == 1.
+        assert config["drift_lambda_center"] == .01
+        assert config["drift_pl_weight"] == .25
+        assert train.THRESHOLD == .6
+        assert "target_root" not in config

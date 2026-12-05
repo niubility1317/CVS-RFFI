@@ -22,12 +22,14 @@ BUDGET = (100, 32, .0001, 1)
 METHOD = "drift"
 SEPARATION_WEIGHT = .02
 PL_WEIGHT = 1.
+RX_CE_WEIGHT = 1.
 
 
 def job_config(runtime, kind):
     config = original.source_job_config(runtime, kind, METHOD)
     config.update(drift_separation="raw_negative_squared_distance_sum", drift_lambda_mse=SEPARATION_WEIGHT,
                   drift_lambda_center=.01, drift_lambda_grl=1., drift_pl_weight=PL_WEIGHT,
+                  drift_rx_ce_weight=RX_CE_WEIGHT,
                   gpu_memory_fraction=.125)
     return config
 
@@ -97,12 +99,13 @@ def paper_step(model, method, clean, augmented, satellite, labels, receivers, un
     sat = .5 * F.cross_entropy(models.identity(model, METHOD, satellite), labels, label_smoothing=.01)
     pl, accepted = (common._pseudo(model, METHOD, unlabeled) if unlabeled is not None
                     else (parts["loss"].new_zeros(()), 0))
-    loss = parts["loss"] + sat + PL_WEIGHT * pl
+    loss = parts["loss"] + (RX_CE_WEIGHT - 1.) * parts["loss_ce_rx"] + sat + PL_WEIGHT * pl
     if not torch.isfinite(loss):
         raise FloatingPointError("Nonfinite raw-DRIFT objective")
     loss.backward()
     optimizer.step()
     values = {"tx_ce": parts["loss_ce_tx"], "rx_ce": parts["loss_ce_rx"],
+              "rx_ce_weighted": RX_CE_WEIGHT * parts["loss_ce_rx"],
               "grl": parts["loss_grl"], "center_weighted": .01 * parts["loss_center"],
               "separation_weighted": SEPARATION_WEIGHT * parts["loss_mse"],
               "satellite_ce_weighted": sat, "pl_weighted": PL_WEIGHT * pl,
