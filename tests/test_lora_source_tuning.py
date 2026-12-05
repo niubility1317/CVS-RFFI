@@ -86,3 +86,25 @@ def test_drift_faster_lr_keeps_core_and_pl_configuration():
         assert config["drift_pl_weight"] == .25
         assert train.THRESHOLD == .6
         assert "target_root" not in config
+
+
+def test_riei_moderate_decay_preserves_two_optimizer_partitions():
+    from experiments.pamf_lora_main import native_iq_models as models
+    from experiments.pamf_lora_main import native_iq_riei_adamwd5e4 as candidate
+
+    model = models.build("riei", {})
+    heads, encoder = candidate.optimizers(model, "riei", 1e-4)
+    assert heads.defaults["weight_decay"] == encoder.defaults["weight_decay"] == 5e-4
+    assert {id(p) for g in heads.param_groups for p in g["params"]} == {id(p) for p in list(model.ec.parameters()) + list(model.rc.parameters())}
+    assert {id(p) for g in encoder.param_groups for p in g["params"]} == {id(p) for p in model.fed.parameters()}
+    config = candidate.job_config(runtime(), "train")
+    assert config["riei_adam_weight_decay"] == 5e-4
+    assert "target_root" not in config
+    with mock.patch.object(raw, "RUN"), mock.patch.object(raw, "METHOD"), \
+         mock.patch.object(raw, "BUDGET"), mock.patch.object(raw, "job_config"), \
+         mock.patch.object(raw, "smoke"), mock.patch.object(raw, "paper_step"), \
+         mock.patch.object(train, "_optimizers"):
+        candidate.configure()
+        assert raw.RUN == candidate.RUN
+        assert raw.BUDGET == (100, 32, 1e-4, 1)
+        assert train._optimizers is candidate.optimizers
