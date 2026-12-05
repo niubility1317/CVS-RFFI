@@ -7,6 +7,8 @@ import torch
 from baselines.drift.losses import compute_drift_loss
 from experiments.pamf_lora_main import native_iq_drift_raw as run
 from experiments.pamf_lora_main import native_iq_drift_raw_balanced as adjusted
+from experiments.pamf_lora_main import native_iq_drift_raw_pl060 as pl060
+from experiments.pamf_lora_main import native_iq_train as train
 from experiments.pamf_lora_main import native_iq_models as models
 
 
@@ -63,6 +65,18 @@ class RawDriftTest(unittest.TestCase):
             self.assertEqual(config["drift_lambda_center"], .01)
             self.assertEqual(config["drift_lambda_grl"], 1.)
             self.assertEqual(config["drift_separation"], "raw_negative_squared_distance_sum")
+
+    def test_source_calibrated_pl_candidate_preserves_raw_objective(self):
+        with mock.patch.object(run, "RUN"), mock.patch.object(run, "SEPARATION_WEIGHT"), \
+             mock.patch.object(run, "BUDGET"), mock.patch.object(train, "THRESHOLD"), \
+             mock.patch.object(run.common, "THRESHOLD"):
+            pl060.configure()
+            train.configure_common()
+            self.assertEqual(run.RUN, pl060.RUN)
+            self.assertEqual(run.SEPARATION_WEIGHT, .0002)
+            self.assertEqual(run.BUDGET, (200, 32, .0001, 1))
+            self.assertEqual(train.THRESHOLD, .6)
+            self.assertEqual(run.common.THRESHOLD, .6)
 
 
 if __name__ == "__main__":

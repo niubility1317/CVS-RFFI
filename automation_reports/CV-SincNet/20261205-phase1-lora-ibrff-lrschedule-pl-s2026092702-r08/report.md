@@ -31,3 +31,7 @@
 ## 训练调整与本地验证
 
 保留 IB-RFF FAN、原有两阶段与第二阶段 HSIC，源验证 plateau 的学习率日程调整为 factor 0.5、patience 10、最低学习率 0.00001；其余 2×256 输入、同 seed、星地 CE 和普通 PL 保持。源 L/U 与星地缓存 32 包本机 GPU smoke 覆盖第二阶段 HSIC、32 条 U 全接受及 checkpoint 回读，峰值显存 34527744 字节；正式 PL 阈值 0.95。独立 P0/P1 审查通过，14 项相关定向检查通过。目标 benchmark 此前已暴露。
+
+## N607 实际启动
+
+发布 commit `8ebd554bed89c414d8889661ebdfe5f7611d8cea`；归档传输 VERIFIED、远端编译 PASS。控制器 PID 3348424、训练 PID 3348750、GPU6；真实源 32 包第二阶段 HSIC 及全接受 PL smoke PASS，峰值显存 33724928 字节，日志已增长。独立无窗口 scorer PID 31908。
