@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from experiments.pamf_lora_main import observation_gain_clean_source as protocol
-from experiments.pamf_lora_main.observation_gain import load_observation_restorer
+from experiments.pamf_lora_main.observation_gain import load_observation_restorer, rms
 from experiments.pamf_lora_main.observation_gain_train import simulate_packet
 
 
@@ -40,6 +40,8 @@ def diagnose(runtime, side):
     for scene in ("practical_low_suburban", "practical_low_urban"):
         flags = {name: {mode: [] for mode in ("raw", "learned", "local_off")} for name in models}
         errors = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
+        transports = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
+        wave_deltas = {name: [] for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -52,18 +54,21 @@ def diagnose(runtime, side):
             raw, true_noise = observed[:, 0], noise[:, 0]
             reference = reader(clean).argmax(-1)
             for name, model in models.items():
-                actual = model._restore(raw)
+                actual = model._restore(raw, transport=True)
                 local = model.stage.spectral_direction
                 model.stage.spectral_direction = None
                 try:
-                    local_off = model._restore(raw)
+                    local_off = model._restore(raw, transport=True)
                 finally:
                     model.stage.spectral_direction = local
+                delta_rms = (actual.restored - local_off.restored).abs().square().mean(-1, keepdim=True).sqrt()
+                wave_deltas[name].extend((delta_rms / rms(raw))[:, 0].cpu().tolist())
                 for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored), strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference).cpu().tolist())
                 shape = (raw.shape[0], 8, raw.shape[-1] // 8)
                 spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1).reshape(shape)
                 for mode, output in (("learned", actual), ("local_off", local_off)):
+                    transports[name][mode].extend(torch.stack([stage.transport for stage in output.stages], dim=1).cpu().tolist())
                     residual = torch.fft.fftshift(torch.fft.fft(output.stages[0].noise - true_noise, norm="ortho"), dim=-1).reshape(shape)
                     errors[name][mode].extend((residual.abs().square().mean(-1) /
                                                spectrum.abs().square().mean(-1).clamp_min(1e-12)).cpu().tolist())
@@ -72,6 +77,9 @@ def diagnose(runtime, side):
             baseline = np.asarray(values["learned"], dtype=bool)
             result[scene][name] = dict(noise_band_relative_mse_p50={mode: np.median(values, axis=0).tolist()
                                                                     for mode, values in errors[name].items()},
+                local_on_off_wave_rms_ratio_p05_p50_p95=np.quantile(wave_deltas[name], [.05, .5, .95]).tolist(),
+                stage_transport_p50={mode: np.median(values, axis=0).tolist()
+                                     for mode, values in transports[name].items()},
                 readouts={mode: dict(matched=int(np.sum(matches)),
                                      vs_learned=shared.count_delta(np.asarray(matches, dtype=bool), baseline))
                           for mode, matches in values.items()})
