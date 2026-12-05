@@ -15,9 +15,10 @@ from experiments.pamf_lora_main.observation_gain_train import simulate_packet
 
 
 @torch.no_grad()
-def diagnose(runtime, side):
+def diagnose(runtime, side, direction=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    if rt["run_id"] != protocol.CLEAN_FRAME_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+    expected_run = protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN
+    if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected frozen clean-frame source experiment")
     protocol.verify_weights(root, side, rt, cfg)
     release_code = (Path(rt["release_root"]) / "code").resolve()
@@ -34,8 +35,11 @@ def diagnose(runtime, side):
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    paths = {name: root / side / name / "model.pt" for name in ("frame64", "frame256")}
-    paths["parent"] = project / "runs" / protocol.FRAME_RUN / side / "frame16" / "model.pt"
+    names = ("dir05", "dir20") if direction else ("frame64", "frame256")
+    paths = {name: root / side / name / "model.pt" for name in names}
+    parent_run, parent_name = ((protocol.CLEAN_FRAME_RUN, "frame256") if direction
+                               else (protocol.FRAME_RUN, "frame16"))
+    paths["parent"] = project / "runs" / parent_run / side / parent_name / "model.pt"
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
@@ -71,7 +75,9 @@ def diagnose(runtime, side):
             raw = np.asarray(values["raw"], dtype=bool)
             result[scene][name] = {"noise_cosine_p05_p50_p95": np.quantile(cosines[name], [.05, .5, .95]).tolist(),
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
-                    vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw))
+                    vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
+                    vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
+                                                 np.asarray(values["learned"], dtype=bool)))
                     for mode, matches in values.items()}}
     return dict(status="SOURCE_U_FRAME_ORACLE_COMPLETE", side=side, packets=len(held),
                 gpu=os.environ.get("CUDA_VISIBLE_DEVICES"), source_truth_reads=0, target_reads=0,
@@ -79,4 +85,4 @@ def diagnose(runtime, side):
 
 
 if __name__ == "__main__":
-    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2]), allow_nan=False))
+    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "direction"), allow_nan=False))
