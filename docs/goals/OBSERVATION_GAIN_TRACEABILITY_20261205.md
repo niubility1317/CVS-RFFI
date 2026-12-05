@@ -49,3 +49,18 @@ flowchart LR
 ## 首轮源筛查结果
 
 [r04 双侧独立评分](../../automation_reports/CV-SincNet/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/report.md)已完成。三个候选均未通过双侧晋级线，正式目标数据访问为零。实验用完整模型而无旧恢复器初始化。依据同权重先验和求解读出，下一轮只在训练中增加两次求解前先验的 Clean 保持损失，其余前向、预算、seed 和数据合同相同。
+
+## 按机制修复后的结果
+
+[逐阶段 Clean 先验试验](../../automation_reports/CV-SincNet/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/report.md)和[同权重 Clean 诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06/report.md)定位到先验编辑及虚假观测扰动。[Clean 扰动抑制试验](../../automation_reports/CV-SincNet/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07/report.md)将 LoRa 当前两阶段共享方法的 Clean 提至 91.50%、低城区提至 46.33%。同配方 WiSig 的 Clean 为 98.67%、低城区为 58.17%。两侧均未触发正式晋级。
+
+[方向与剂量反事实](../../automation_reports/CV-SincNet/20261206-diagnostic-noise-direction-dose-lora-wisig-s2026120541-r08/report.md)固定了完整学习路径各阶段的互补量。权重 64 时仅换真噪声方向，低城区 LoRa 和 WiSig 分别增加 6 和 2 个原 Clean 代理匹配。WiSig 使用完整真噪声只比直通多 1 个匹配，当前求解响应的收益仍有限。
+
+[可编辑前向图](../figures/shared-iq-restorer-forward.svg)对应基本观测端及 Clean 损失变体。两侧的权重独立，部署调用同一 `load_observation_restorer`。本地抽检已取回的四份权重通过原生长度、复数／双通道表示一致及 FP32 单包／批量容差。LoRa 的最大单包／批量绝对差是 2.38×10⁻⁴，WiSig 为 2.57×10⁻⁶。
+
+```python
+from experiments.pamf_lora_main.observation_gain import load_observation_restorer
+
+restorer = load_observation_restorer(checkpoint_path, device=received_iq.device)
+restored_iq = restorer(received_iq)
+```
