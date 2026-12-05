@@ -114,7 +114,8 @@ class ObservationGainRestorer(nn.Module):
         self.coarse = TemporalResidual(2, width, context_dilation=8)
         zero_head(self.coarse.net[-1])
         self.timing = TimingEstimator(config["timing_delay"], width,
-                                      continuous=config.get("continuous_timing", False))
+                                      continuous=config.get("continuous_timing", False),
+                                      spectral=config.get("spectral_timing", False))
         self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS)
         if arm != "residual":
             self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18))

@@ -338,14 +338,49 @@ class ContinuousPacketTiming(NamedTuple):
         return result
 
 
+class SpectralPacketTiming(NamedTuple):
+    """Reflect-extended fractional delay with phase-only spectrum and exact transpose."""
+    logit: torch.Tensor
+    gate: torch.Tensor
+    lag: int
+
+    def indices(self, size, device):
+        return reflected_indices(torch.arange(-self.lag, size + self.lag, device=device), size)
+
+    def transform(self, extended, sign):
+        frequency = torch.fft.fftfreq(extended.shape[-1], device=extended.device)[None, :]
+        angle = sign * 2. * torch.pi * frequency * self.gate * self.lag
+        phase = torch.polar(torch.ones_like(angle), angle)
+        return torch.fft.ifft(torch.fft.fft(extended, dim=-1) * phase, dim=-1)
+
+    def shift(self, value, sign):
+        size = value.shape[-1]
+        extended = value[..., self.indices(size, value.device)]
+        return self.transform(extended, sign)[..., self.lag:self.lag + size]
+
+    def advance(self, observed):
+        return self.shift(observed, 1.)
+
+    def apply(self, canonical):
+        return self.shift(canonical, -1.)
+
+    def adjoint(self, observed):
+        size = observed.shape[-1]
+        padded = F.pad(observed, (self.lag, self.lag))
+        extended = self.transform(padded, 1.)
+        index = self.indices(size, observed.device).expand_as(extended)
+        return torch.zeros_like(observed).scatter_add(-1, index, extended)
+
+
 class TimingEstimator(nn.Module):
-    def __init__(self, delay, width, timing_only_supervision=False, continuous=False):
+    def __init__(self, delay, width, timing_only_supervision=False, continuous=False, spectral=False):
         super().__init__()
         self.delay = delay
         self.timing_only_supervision = timing_only_supervision
         self.continuous = continuous
+        self.spectral = spectral
         self.net = nn.Sequential(nn.Linear(12, width), nn.SiLU(), small_head(nn.Linear(width, 1)))
-        nn.init.constant_(self.net[-1].bias, -7. if continuous else -1.2)
+        nn.init.constant_(self.net[-1].bias, -7. if (continuous or spectral) else -1.2)
 
     def forward(self, received):
         size = received.shape[-1]
@@ -364,6 +399,8 @@ class TimingEstimator(nn.Module):
         detail = (received[:, reflected_indices(t - 1, size)] - 2. * received
                   + received[:, reflected_indices(t + 1, size)])
         logit = self.net(torch.cat((coherence(received), coherence(detail)), dim=1))
+        if self.spectral:
+            return SpectralPacketTiming(logit, logit.sigmoid(), lag)
         if self.continuous:
             return ContinuousPacketTiming(logit, logit.sigmoid(), lag)
         # Evaluate one physical operator in both training and deployment.

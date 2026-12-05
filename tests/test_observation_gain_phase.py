@@ -13,8 +13,8 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, TRIALS, recipe_for
-from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, delay_wave
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
 
 
 def test_source_phase_matches_model_coordinate_on_native_lengths():
@@ -137,3 +137,23 @@ def test_fresh_continuous_restorer_starts_near_identity():
             restored = model(x)
             relative_edit = ((restored - x).abs().square().mean(-1) / x.abs().square().mean(-1)).sqrt()
             assert bool((relative_edit < .03).all())
+
+
+def test_spectral_timing_adjoint_endpoints_and_phase_only_transform():
+    for length in (256, 8192):
+        x = torch.randn(2, length, dtype=torch.complex64)
+        y = torch.randn(2, length, dtype=torch.complex64)
+        for fraction in (0., 1.):
+            timing = SpectralPacketTiming(torch.zeros(2, 1), torch.full((2, 1), fraction), 24)
+            expected = x if fraction == 0. else delay_wave(x, 24)
+            torch.testing.assert_close(timing.apply(x), expected, atol=1e-5, rtol=1e-5)
+        gate = torch.tensor([[.31], [.64]], requires_grad=True)
+        timing = SpectralPacketTiming(torch.zeros(2, 1), gate, 24)
+        left = (timing.apply(x).conj() * y).sum()
+        right = (x.conj() * timing.adjoint(y)).sum()
+        torch.testing.assert_close(left, right, atol=2e-4, rtol=2e-5)
+        extended = x[..., timing.indices(length, x.device)]
+        torch.testing.assert_close(timing.transform(extended, -1.).abs().square().sum(-1),
+                                   extended.abs().square().sum(-1), atol=2e-3, rtol=2e-5)
+        left.real.backward()
+        assert torch.isfinite(gate.grad).all() and bool((gate.grad.abs() > 0).all())
