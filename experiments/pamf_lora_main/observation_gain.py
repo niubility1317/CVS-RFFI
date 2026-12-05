@@ -51,12 +51,12 @@ class ReceiveAction(NamedTuple):
 
 
 class Stage(nn.Module):
-    def __init__(self, width, spectral_width, gain):
+    def __init__(self, width, spectral_width, gain, context_dilation=16):
         super().__init__()
         self.encoder = nn.Sequential(
             nn.Conv1d(8, width, 5, padding=2), nn.SiLU(),
             nn.Conv1d(width, width, 5, padding=6, dilation=3), nn.SiLU(),
-            nn.Conv1d(width, width, 3, padding=16, dilation=16), nn.SiLU(),
+            nn.Conv1d(width, width, 3, padding=context_dilation, dilation=context_dilation), nn.SiLU(),
         )
         self.prior = zero_head(nn.Conv1d(width, 2, 3, padding=1))
         self.direction = zero_head(nn.Conv1d(width, 2, 3, padding=1)) if gain else None
@@ -116,7 +116,8 @@ class ObservationGainRestorer(nn.Module):
         self.timing = TimingEstimator(config["timing_delay"], width,
                                       continuous=config.get("continuous_timing", False),
                                       spectral=config.get("spectral_timing", False))
-        self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS)
+        self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS,
+                           context_dilation=config.get("stage_context_dilation", 16))
         if arm != "residual":
             self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18))
             zero_head(self.fir.net[-1])

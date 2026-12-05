@@ -14,8 +14,19 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_noise_context_uses_same_parameter_count_and_native_lengths():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    models = [ObservationGainRestorer(recipe_for(recipe, trial)["model"]) for trial in TRIALS[NOISE_CONTEXT_RUN].values()]
+    assert [model.stage.encoder[4].dilation for model in models] == [(32,), (64,)]
+    assert len({sum(p.numel() for p in model.parameters()) for model in models}) == 1
+    for model in models:
+        for length in (256, 8192):
+            value = torch.randn(1, length, dtype=torch.complex64)
+            assert model(value).shape == value.shape
 
 
 def test_source_phase_matches_model_coordinate_on_native_lengths():
