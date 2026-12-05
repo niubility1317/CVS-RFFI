@@ -63,7 +63,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both", "estimated_action_frame", "true_action_frame", "consistent_action_frame", "consistent_both_action_frame", "aligned_reference", "noise_free_signal")}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both", "estimated_action_frame", "true_action_frame", "consistent_action_frame", "consistent_both_action_frame", "aligned_reference", "noise_free_signal", "known_global_phase")}
                  for name in models}
         cosines = {name: [] for name in models}
         ratios = {name: [] for name in models}
@@ -117,6 +117,17 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                     error = torch.angle(torch.polar(torch.ones_like(gauge), predicted_global - expected_global)).abs()
                     global_values[name].extend(predicted_global.abs().cpu().tolist())
                     global_errors[name].extend(error.cpu().tolist())
+                    def override_global(module, args, output):
+                        replaced = output.clone()
+                        replaced[:, 2] = torch.atanh((expected_global / torch.pi).clamp(-.999999, .999999))
+                        return replaced
+                    phase_override = model.phase[-1].register_forward_hook(override_global)
+                    try:
+                        known_global_phase = model._restore(raw).restored
+                    finally:
+                        phase_override.remove()
+                else:
+                    known_global_phase = actual.restored
                 model.stage.repeat_gate = None
                 try:
                     repeat_off = model._restore(raw).restored
@@ -145,7 +156,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                          model._restore(raw, known_noise=predicted).restored,
                          model._restore(raw, known_noise=predicted * scale).restored, repeat_off,
                          consistent_action.restored, consistent_both.restored,
-                         estimated_frame, true_frame, action_frame, both_frame, aligned, signal)
+                         estimated_frame, true_frame, action_frame, both_frame, aligned, signal, known_global_phase)
                 for mode, wave in zip(flags[name], waves, strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
                 cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
