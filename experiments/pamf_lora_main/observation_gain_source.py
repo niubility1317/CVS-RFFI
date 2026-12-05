@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path, PurePosixPath
+import shutil
 import subprocess
 import sys
 
@@ -21,7 +22,8 @@ from .observation_gain_train import SCENES, fit, fit_pairs, simulate_packet
 from .shared_iq_restorer import channels
 
 
-RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
+RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
+PAIRED_RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
 MODULE = "experiments.pamf_lora_main.observation_gain_source"
 RECIPE = Path(__file__).with_name("observation_gain_recipe.json")
 VIEWS = shared.VIEWS
@@ -42,18 +44,21 @@ def spec(runtime):
     project, root = Path(rt["project"]), Path(rt["run_root"])
     if rt["run_id"] != RUN or root != project / "runs" / RUN:
         raise ValueError("Expected the immutable registered source run")
+    if rt.get("pair_source_run") not in (None, PAIRED_RUN):
+        raise ValueError("Unexpected source U pair origin")
     return rt, project, root, read(RECIPE)
 
 
 def fit_on_device(runtime, side, arm):
-    rt, _, root, cfg = spec(runtime)
+    rt, project, root, cfg = spec(runtime)
     shared.prior.base.numerical_policy()
     folder = root / side / arm
     prep = read(root / side / "prepare.json")
-    if prep != preparation_contract(cfg):
+    if prep != preparation_contract(cfg, rt.get("pair_source_run")):
         raise ValueError("Expected the fixed source-U IQ and disturbance-only pairing contract")
     torch.cuda.reset_peak_memory_stats()
-    data = torch.load(root / side / "paired.pt", weights_only=True, map_location="cpu", mmap=True)
+    pair_folder = project / "runs" / rt["pair_source_run"] / side if rt.get("pair_source_run") else root / side
+    data = torch.load(str(pair_folder / "paired.pt"), weights_only=True, map_location="cpu", mmap=True)
     n = 5 * cfg["sampling"]["fit_per_receiver"]
     width = shared.WIDTH[side]
     expected = dict(clean=(n, width), reference=(n, width), signal=(n, width),
@@ -71,10 +76,13 @@ def fit_on_device(runtime, side, arm):
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
 
-def preparation_contract(cfg):
-    return dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_truth_reads=0, source_v_reads=0,
-                target_reads=0, recognizer_reads_for_fit=0, sampling=cfg["sampling"],
-                clean_reference="known_capture_offset_and_constant_phase", same_signal_and_agc=True)
+def preparation_contract(cfg, origin=None):
+    contract = dict(status="SOURCE_PAIRS_READY", source_role="U_s", source_truth_reads=0, source_v_reads=0,
+                    target_reads=0, recognizer_reads_for_fit=0, sampling=cfg["sampling"],
+                    clean_reference="known_capture_offset_and_constant_phase", same_signal_and_agc=True)
+    if origin is not None:
+        contract["pair_source_run"] = origin
+    return contract
 
 
 def packets(source, ids, side):
@@ -112,6 +120,22 @@ def prepare(runtime, side):
 
     slots = np.tile(np.arange(fit_count), len(receivers))
     scenes, causal = slots % len(SCENES), (slots // len(SCENES)) % 2 == 1
+    selection = dict(fit_ids=fit_ids, fit_rx=fit_rx, scenes=scenes, causal=causal, oracle_ids=held,
+                     oracle_rx=np.repeat(receivers, held_count))
+    origin = rt.get("pair_source_run")
+    if origin is not None:
+        donor = project / "runs" / origin / side
+        if read(donor / "prepare.json") != preparation_contract(cfg) or not (donor / "paired.pt").is_file():
+            raise ValueError("Reused IQ pairs differ from the preregistered source U contract")
+        with np.load(donor / "source-selection.npz", allow_pickle=False) as frozen:
+            if set(frozen.files) != set(selection) or any(not np.array_equal(frozen[key], value)
+                                                           for key, value in selection.items()):
+                raise ValueError("Reused pairs must match the registered physical ID, scene and timing matrix")
+        with (donor / "source-selection.npz").open("rb") as source_file, (folder / "source-selection.npz").open("xb") as dest:
+            shutil.copyfileobj(source_file, dest)
+        write(folder / "prepare.json", preparation_contract(cfg, origin))
+        print("SOURCE_PAIRS_REUSED", side, origin, len(fit_ids), flush=True)
+        return
     data = fit_pairs(packets(source, fit_ids, side), fit_ids, fit_rx, scenes, causal, shared.NATIVE_RF_HZ[side],
                      policy, rt["release_root"])
     data["causal"] = tensor(causal)
@@ -122,8 +146,7 @@ def prepare(runtime, side):
     with (folder / "paired.pt").open("xb") as stream:
         torch.save(data, stream)
     with (folder / "source-selection.npz").open("xb") as stream:
-        np.savez(stream, fit_ids=fit_ids, fit_rx=fit_rx, scenes=scenes, causal=causal, oracle_ids=held,
-                 oracle_rx=np.repeat(receivers, held_count))
+        np.savez(stream, **selection)
     write(folder / "prepare.json", preparation_contract(cfg))
     print("SOURCE_PAIRS_READY", side, len(fit_ids), flush=True)
 
@@ -454,7 +477,7 @@ def publish(repo, output, context, ssh_config):
     ctx = read(context)
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     project = PurePosixPath(rt["project"])
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo),
+    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), pair_source_run=ctx.get("pair_source_run"),
               release_root=str(project / "releases" / f"{RUN}-release"), run_root=str(project / "runs" / RUN))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
