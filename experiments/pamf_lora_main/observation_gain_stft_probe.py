@@ -38,11 +38,12 @@ def diagnose(runtime, side):
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "local_off", "known_noise")} for name in models}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "local_off", "known_noise", "known_timing")} for name in models}
         errors = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         transports = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         wave_deltas = {name: [] for name in models}
-        state_errors = {name: {mode: [] for mode in ("learned", "known_noise")} for name in models}
+        state_errors = {name: {mode: [] for mode in ("learned", "known_noise", "known_timing")} for name in models}
+        timing_gates = {name: [] for name in models}
         causal_rows = []
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
@@ -59,7 +60,13 @@ def diagnose(runtime, side):
             output_reference = restoration_target(aligned, causal, observation_frame=True)
             reference = reader(clean).argmax(-1)
             for name, model in models.items():
-                actual = model._restore(raw, transport=True, capture=True, reference=aligned)
+                captured_timing = []
+                hook = model.timing.register_forward_hook(lambda module, args, output: captured_timing.append(output))
+                try:
+                    actual = model._restore(raw, transport=True, capture=True, reference=aligned)
+                finally:
+                    hook.remove()
+                timing_gates[name].extend(captured_timing[0].gate[:, 0].cpu().tolist())
                 local = model.stage.spectral_direction
                 model.stage.spectral_direction = None
                 try:
@@ -67,7 +74,14 @@ def diagnose(runtime, side):
                 finally:
                     model.stage.spectral_direction = local
                 known_noise = model._restore(raw, known_noise=true_noise, capture=True, reference=aligned)
-                for mode, output in (("learned", actual), ("known_noise", known_noise)):
+                def override_timing(module, args, output):
+                    return output._replace(gate=causal.to(output.gate.dtype)[:, None])
+                timing_override = model.timing.register_forward_hook(override_timing)
+                try:
+                    known_timing = model._restore(raw, capture=True, reference=aligned)
+                finally:
+                    timing_override.remove()
+                for mode, output in (("learned", actual), ("known_noise", known_noise), ("known_timing", known_timing)):
                     waves = (output.coarse, output.stages[0].trajectory[1], output.stages[0].trajectory[2],
                              output.stages[1].trajectory[1], output.stages[1].trajectory[2])
                     ratios = [rms(wave - aligned) / rms(aligned) for wave in waves]
@@ -76,7 +90,8 @@ def diagnose(runtime, side):
                     state_errors[name][mode].extend(torch.cat(ratios, dim=-1).cpu().tolist())
                 delta_rms = (actual.restored - local_off.restored).abs().square().mean(-1, keepdim=True).sqrt()
                 wave_deltas[name].extend((delta_rms / rms(raw))[:, 0].cpu().tolist())
-                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored, known_noise.restored), strict=True):
+                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored,
+                                                    known_noise.restored, known_timing.restored), strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference).cpu().tolist())
                 shape = (raw.shape[0], 8, raw.shape[-1] // 8)
                 spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1).reshape(shape)
@@ -92,7 +107,8 @@ def diagnose(runtime, side):
             for group, mask in (("no_delay", ~np.asarray(causal_rows)), ("causal_delay", np.asarray(causal_rows)),
                                 ("decision_match", baseline), ("decision_mismatch", ~baseline)):
                 strata[group] = dict(n=int(mask.sum()), errors={mode: np.median(np.asarray(rows)[mask], axis=0).tolist()
-                                                               for mode, rows in state_errors[name].items()} if mask.any() else {})
+                                                               for mode, rows in state_errors[name].items()} if mask.any() else {},
+                                     timing_gate_p50=float(np.median(np.asarray(timing_gates[name])[mask])) if mask.any() else None)
             result[scene][name] = dict(noise_band_relative_mse_p50={mode: np.median(values, axis=0).tolist()
                                                                     for mode, values in errors[name].items()},
                 local_on_off_wave_rms_ratio_p05_p50_p95=np.quantile(wave_deltas[name], [.05, .5, .95]).tolist(),
