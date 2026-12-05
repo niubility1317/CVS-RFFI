@@ -62,7 +62,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both")}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off", "consistent_action", "consistent_both", "estimated_action_frame", "true_action_frame", "consistent_action_frame", "consistent_both_action_frame")}
                  for name in models}
         cosines = {name: [] for name in models}
         ratios = {name: [] for name in models}
@@ -88,10 +88,17 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
             oracle.channel = SimpleNamespace(rotation=None)
             for name, model in models.items():
                 captured = []
+                estimated_actions = []
+                original_action = model.receive_action
+                def record_action(*args):
+                    action = original_action(*args)
+                    estimated_actions.append(action)
+                    return action
                 gate = model.stage.repeat_gate
                 hook = gate.register_forward_hook(lambda module, args, output: captured.append(output)) if gate is not None else None
                 try:
-                    actual = model._restore(raw, capture=True)
+                    with patch.object(model, "receive_action", side_effect=record_action):
+                        actual = model._restore(raw, capture=True)
                 finally:
                     if hook is not None:
                         hook.remove()
@@ -106,8 +113,13 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                     repeat_sizes[name].extend((rms(coefficient * repeat) / rms(true_noise))[:, 0].cpu().tolist())
                 # Replace the same action in stage residuals and solves; timing/coarse/prior remain learned.
                 with patch.object(model, "receive_action", return_value=oracle):
-                    consistent_action = model._restore(raw).restored
-                    consistent_both = model._restore(raw, known_noise=true_noise).restored
+                    consistent_action = model._restore(raw, capture=True)
+                    consistent_both = model._restore(raw, known_noise=true_noise, capture=True)
+                level = rms(raw)
+                estimated_frame = estimated_actions[0].apply(actual.stages[-1].trajectory[2] / level) * level
+                true_frame = oracle.apply(actual.stages[-1].trajectory[2] / level) * level
+                action_frame = oracle.apply(consistent_action.stages[-1].trajectory[2] / level) * level
+                both_frame = oracle.apply(consistent_both.stages[-1].trajectory[2] / level) * level
                 predicted = actual.stages[0].noise
                 alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
                 scale = alignment / rms(predicted).square().clamp_min(1e-12)
@@ -117,7 +129,8 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                          model._restore(raw, known_noise=true_noise, known_action=oracle).restored,
                          model._restore(raw, known_noise=predicted).restored,
                          model._restore(raw, known_noise=predicted * scale).restored, repeat_off,
-                         consistent_action, consistent_both)
+                         consistent_action.restored, consistent_both.restored,
+                         estimated_frame, true_frame, action_frame, both_frame)
                 for mode, wave in zip(flags[name], waves, strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
                 cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
@@ -147,7 +160,11 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
                                                  np.asarray(values["learned"], dtype=bool)),
                     vs_stage0_reuse=shared.count_delta(np.asarray(matches, dtype=bool),
-                                                      np.asarray(values["stage0_reuse"], dtype=bool)))
+                                                      np.asarray(values["stage0_reuse"], dtype=bool)),
+                    vs_consistent_action=shared.count_delta(np.asarray(matches, dtype=bool),
+                                                           np.asarray(values["consistent_action"], dtype=bool)),
+                    vs_consistent_both=shared.count_delta(np.asarray(matches, dtype=bool),
+                                                         np.asarray(values["consistent_both"], dtype=bool)))
                     for mode, matches in values.items()}}
     return dict(status="SOURCE_U_FRAME_ORACLE_COMPLETE", side=side, packets=len(held),
                 gpu=os.environ.get("CUDA_VISIBLE_DEVICES"), source_truth_reads=0, target_reads=0,
