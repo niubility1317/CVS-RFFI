@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import torch
 import numpy as np
+import pytest
 
 from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation,
@@ -14,8 +15,34 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, TRIALS, child, expanded_selection, recipe_for, shared
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_expanded_source_lora_worker_enforces_pool_memory_before_launch(tmp_path):
+    runtime = tmp_path / "runtime.json"
+    runtime.write_text(json.dumps({"run_id": LARGE_SOURCE_RUN}))
+    with patch.object(shared, "free_memory", return_value={6: 8191}):
+        with pytest.raises(RuntimeError, match="8192 MiB"):
+            child(tmp_path, runtime, "train", "lora", "pool_base", 6)
+    assert not (tmp_path / "lora" / "pool_base" / "train.log").exists()
+
+
+def test_expanded_source_selection_is_receiver_balanced_and_excludes_holdout():
+    ids = np.arange(5 * 2600)
+    receivers = np.repeat(np.arange(5), 2600)
+    held = np.concatenate([ids[receivers == receiver][:12] for receiver in range(5)])
+    selected, rx, scenes, causal = expanded_selection(ids, receivers, held, 123)
+    assert len(selected) == len(np.unique(selected)) == 12800
+    assert np.intersect1d(selected, held).size == 0
+    assert np.array_equal(receivers[selected], rx)
+    assert np.array_equal(np.unique(rx, return_counts=True)[1], np.full(5, 2560))
+    assert len(scenes) == len(causal) == len(selected)
+    np.testing.assert_array_equal(selected, expanded_selection(ids, receivers, held, 123)[0])
+    with pytest.raises(ValueError):
+        expanded_selection(ids, receivers, np.array([-1]), 123)
+    with pytest.raises(ValueError):
+        expanded_selection(ids[:1000], receivers[:1000], np.array([], dtype=int), 123)
 
 
 def test_action_fidelity_variants_change_only_source_action_loss_weight():
