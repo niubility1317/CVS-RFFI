@@ -11,7 +11,7 @@ from .heldout_star_b import RUN, MODULE
 from .full_cohort_publish import INSTALL as BASE_INSTALL
 
 
-def publish(ssh_config, output, project, python):
+def publish(ssh_config, output, project, python, *, run=RUN, module=MODULE, min_free_mib=10000):
     repo = Path(__file__).resolve().parents[2]
     def git(*args):
         return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
@@ -20,7 +20,7 @@ def publish(ssh_config, output, project, python):
     if not remote or remote[0] != commit:
         raise ValueError('Release commit differs from upstream')
     output.mkdir(parents=True, exist_ok=False)
-    archive = output / (RUN + '-release.tar.gz')
+    archive = output / (run + '-release.tar.gz')
     with archive.open('xb') as target, gzip.GzipFile(fileobj=target, mode='wb', mtime=0) as zipped:
         from shutil import copyfileobj
         with subprocess.Popen(['git', '-C', str(repo), 'archive', '--format=tar', commit, '--',
@@ -30,13 +30,13 @@ def publish(ssh_config, output, project, python):
                 raise RuntimeError('Git archive failed')
     with archive.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-    release, root = f'{project}/releases/{RUN}-release', f'{project}/runs/{RUN}'
-    runtime = dict(run_id=RUN, code_commit=commit, python=python, project=project,
+    release, root = f'{project}/releases/{run}-release', f'{project}/runs/{run}'
+    runtime = dict(run_id=run, code_commit=commit, python=python, project=project,
         release_root=release, run_root=root,
         context=f'{project}/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json',
-        allowed_gpus=[5, 1, 3, 7, 6, 2, 0, 4], min_free_mib=10000)
+        allowed_gpus=[5, 1, 3, 7, 6, 2, 0, 4], min_free_mib=min_free_mib)
     request = dict(runtime=runtime, sha256=digest, archive=f'{project}/releases/{archive.name}',
-        command=[python, '-u', '-m', MODULE, 'dispatch', '--config', f'{release}/runtime.json'])
+        command=[python, '-u', '-m', module, 'dispatch', '--config', f'{release}/runtime.json'])
     (output / 'request.json').write_text(json.dumps(request, indent=2) + '\n', encoding='utf-8')
     auth = ['-F', ssh_config, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10']
     subprocess.run(['ssh', *auth, '-T', 'N607', 'test ! -e ' + shlex.quote(request['archive'])], check=True, timeout=20)
