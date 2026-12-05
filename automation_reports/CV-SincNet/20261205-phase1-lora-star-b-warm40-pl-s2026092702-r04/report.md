@@ -41,3 +41,7 @@
 ## 无窗口后台执行
 
 用户要求命令行不弹窗。已将本任务本地评分器以 CREATE_NO_WINDOW 恢复，当前 PID 10204；评分轮询与预测获取调用 Git OpenSSH 时同样显式使用 CREATE_NO_WINDOW。代码提交 5bbd86c500885102b22413a6deb15a9d47c95dff；原评分日志及已完成预测、结果保留。N607 训练进程持续运行。新进程证据：E:/type10-7/local_artifacts/20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04/scorer_no_window_process.json。
+
+## 方法一致性补充（2026-12-05）
+
+本行保留 STAR B 的双 BN、双置信度教师伪标签等组成，将教师冻结从第 5 轮推迟至第 40 轮，属于日程调整版；原第 5 轮教师版本单列。

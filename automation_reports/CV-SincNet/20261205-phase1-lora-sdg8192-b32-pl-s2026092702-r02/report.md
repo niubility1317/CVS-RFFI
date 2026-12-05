@@ -41,3 +41,7 @@
 ## 无窗口后台执行
 
 用户要求命令行不弹窗。已将本任务本地评分器以 CREATE_NO_WINDOW 恢复，当前 PID 34448；评分轮询与预测获取调用 Git OpenSSH 时同样显式使用 CREATE_NO_WINDOW。代码提交 5bbd86c500885102b22413a6deb15a9d47c95dff；原评分日志及已完成预测、结果保留。N607 训练进程持续运行。新进程证据：E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/scorer_no_window_process.json。
+
+## 方法一致性补充（2026-12-05）
+
+本行保留 SDG 作者的监督／对抗对比权重 1／100，作为本轮优先报告的原权重 SDG 迁移对照；0.1／10 调整权重的 r03 单列，实际结果不能静默替换本行。

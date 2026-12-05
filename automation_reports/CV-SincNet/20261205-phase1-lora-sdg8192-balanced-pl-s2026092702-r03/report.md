@@ -43,3 +43,7 @@
 ## 无窗口后台执行
 
 用户要求命令行不弹窗。已将本任务本地评分器以 CREATE_NO_WINDOW 恢复，当前 PID 24328；评分轮询与预测获取调用 Git OpenSSH 时同样显式使用 CREATE_NO_WINDOW。代码提交 5bbd86c500885102b22413a6deb15a9d47c95dff；原评分日志及已完成预测、结果保留。N607 训练进程持续运行。新进程证据：E:/type10-7/local_artifacts/20261205-phase1-lora-sdg8192-balanced-pl-s2026092702-r03/scorer_no_window_process.json。
+
+## 方法一致性补充（2026-12-05）
+
+本行将两项对比损失相对分类 CE 的权重整体降低十倍，是 SDG 训练调整版本；作者原权重 1／100 的 r02 单列。权重比保持并不意味着训练过程各损失的梯度贡献必然保持，结果按实际观测解释。

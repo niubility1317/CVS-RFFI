@@ -1,5 +1,6 @@
 """Release the committed LoRa experiment and its TX-blind target IQ to N607."""
 import argparse
+import os
 import hashlib
 import io
 import json
@@ -56,9 +57,21 @@ print(json.dumps(result))
 '''
 
 
+def _quiet_child_options():
+    return {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
+def _transfer_program(name):
+    if os.name == "nt":
+        tool = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/usr/bin" / (name + ".exe")
+        if tool.is_file():
+            return str(tool)
+    return name
+
+
 def release_commit(repo):
     def git(*args):
-        return subprocess.check_output(['git', '-C', str(repo), *args])
+        return subprocess.check_output(['git', '-C', str(repo), *args], **_quiet_child_options())
     commit = git('rev-parse', 'HEAD').decode().strip()
     branch = git('branch', '--show-current').decode().strip()
     if git('ls-remote', 'origin', f'refs/heads/{branch}').decode().split()[0] != commit:
@@ -72,7 +85,8 @@ def release(repo, output, rt, ssh_config, data=None,*,transfer_timeout=240,archi
     package = output / f"{rt['run_id']}-release.tar.gz"
     dirs = ('experiments', 'code', 'baselines', 'comparison_suite', *archive_extras)
     committed = subprocess.check_output(
-        ['git', '-C', str(repo), 'archive', '--format=tar', rt['code_commit'], '--', *dirs])
+        ['git', '-C', str(repo), 'archive', '--format=tar', rt['code_commit'], '--', *dirs],
+        **_quiet_child_options())
     with tarfile.open(fileobj=io.BytesIO(committed)) as source, tarfile.open(package, 'x:gz', compresslevel=3) as dest:
         for member in source:
             if member.isfile() and Path(member.name).suffix in ('.py', '.json', '.txt', '.yaml', '.yml', '.toml'):
@@ -89,10 +103,12 @@ def release(repo, output, rt, ssh_config, data=None,*,transfer_timeout=240,archi
             digest.update(block)
     connection = ['-F', str(ssh_config), '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10']
     # The verified ordinary account and immutable destination are used once.
-    subprocess.run(['scp', *connection, str(package), 'N607:'+remote], check=True, timeout=transfer_timeout)
+    subprocess.run([_transfer_program('scp'), *connection, str(package), 'N607:'+remote],
+                   check=True, timeout=transfer_timeout, **_quiet_child_options())
     script = RELEASE_CODE.replace('__PLAN__', repr(dict(runtime=rt, archive=remote, sha256=digest.hexdigest())))
-    result = subprocess.run(['ssh', *connection, '-T', 'N607', rt['python']+' -'],
-        input=script.encode('utf-8'), capture_output=True, timeout=max(120,transfer_timeout//2))
+    result = subprocess.run([_transfer_program('ssh'), *connection, '-T', 'N607', rt['python']+' -'],
+        input=script.encode('utf-8'), capture_output=True, timeout=max(120,transfer_timeout//2),
+        **_quiet_child_options())
     if result.returncode:
         raise RuntimeError(result.stderr.decode(errors='replace'))
     reply = json.loads(result.stdout)
