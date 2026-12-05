@@ -33,6 +33,11 @@
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
+- 2026-12-05 N607 发布代码 commit `6e761183afce406390cc735e9948d3cd4e0c83f4`；本地 HEAD 和远端分支 OID 一致，单次归档传输 VERIFIED，远端编译 PASS。不可覆盖 run 和 release 路径已核实。
+- 远端真实源 L/U 五方法 smoke、各模型更新及 checkpoint 回读通过；输入形状为 SDG `[4,2,8192]`，其余 `[4,2,256]`。独立检查控制器 PID `3241589`、CWD 和命令行后，五个训练 worker 已在 GPU 0–4 启动：RIEI `3242359`、SDG `3242360`、DRIFT `3242361`、IB-RFF `3242362`、STAR B `3242363`。已独立观察各 PID 的 GPU 分配和训练日志增长。
+- 本地独立评分 worker PID `6568` 已启动，命令、工作目录及日志见 `E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/scorer_process.json` 与 `scorer.log`；每个方法只有在对应 15 台目标接收机的预测冻结后才连接真值。
+- 首次训练读回时非 STAR 普通 PL 尚未到开启轮次，训练准确率和验证准确率仍在早期阶段；不能根据初始化阶段判断最终收敛。继续检查完整源曲线、已选 checkpoint 的 L/V 及 PL 曝光和接受率。
+
 ## 结果与覆盖
 
 尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
