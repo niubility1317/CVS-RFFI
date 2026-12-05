@@ -3,11 +3,13 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
+import time
 
 import numpy as np
 import torch
@@ -23,17 +25,22 @@ from .shared_iq_restorer import channels
 
 
 RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
+RECOVERY_RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
+FIT_COMMIT = "2133ad20d92f2ea916d5ecd7b9cc2cea6ce4c124"
 PAIRED_RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
 MODULE = "experiments.pamf_lora_main.observation_gain_source"
 RECIPE = Path(__file__).with_name("observation_gain_recipe.json")
 VIEWS = shared.VIEWS
 CONTROLS = (*shared.CONTROLS, "legacy_reference")
-READOUTS = (*ARMS, "gain_off", "fixed_rms", *(
+READOUTS = (*ARMS, "gain_off", "fixed_rms", "physics_off", "coarse", "stage1_prior", "stage1_solution",
+            "stage2_prior", *(
     f"{arm}_{suffix}" for arm in OBSERVATION_ARMS
     for suffix in ("equal_prior", "prior_equal", "equal_legacy", "legacy_equal")
 ))
 TRANSPORT = ("noise_rms", "normal_equation_rhs_edit_rms", "solved_edit_rms", "signed_retention")
 FIT_ORDER = (*OBSERVATION_ARMS, "residual", "physics", "prior")
+TRAJECTORY_CONTRASTS = ("gain_off", "physics_off")
+TRAJECTORY_COLUMNS = ("residual_delta_rms", "prior_delta_rms", "solution_delta_rms", "noise_delta_rms", "residual_cosine")
 read, write = shared.read, shared.write
 atomic = shared.window.training.write_atomic
 LEGACY_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r26"
@@ -42,15 +49,21 @@ LEGACY_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r26"
 def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt["project"]), Path(rt["run_root"])
-    if rt["run_id"] != RUN or root != project / "runs" / RUN:
+    run_id = rt["run_id"]
+    if run_id not in (RUN, RECOVERY_RUN) or root != project / "runs" / run_id:
         raise ValueError("Expected the immutable registered source run")
     if rt.get("pair_source_run") not in (None, PAIRED_RUN):
         raise ValueError("Unexpected source U pair origin")
+    expected_fit = RUN if run_id == RECOVERY_RUN else None
+    if rt.get("fit_source_run") != expected_fit:
+        raise ValueError("Unexpected source weight origin")
     return rt, project, root, read(RECIPE)
 
 
 def fit_on_device(runtime, side, arm):
     rt, project, root, cfg = spec(runtime)
+    if rt["run_id"] == RECOVERY_RUN:
+        raise ValueError("This recovery only reads frozen weights")
     shared.prior.base.numerical_policy()
     folder = root / side / arm
     prep = read(root / side / "prepare.json")
@@ -92,6 +105,8 @@ def packets(source, ids, side):
 @torch.no_grad()
 def prepare(runtime, side):
     rt, project, root, cfg = spec(runtime)
+    if rt["run_id"] == RECOVERY_RUN:
+        raise ValueError("This recovery only reads frozen weights")
     shared.prior.base.numerical_policy()
     folder = root / side
     source, ids, rx = shared.source_access(rt, project, side)
@@ -227,13 +242,36 @@ def held_out_oracle(rt, side, project, folder, model, reader, cfg):
     return report
 
 
+def fitted_side(rt, project, root, side):
+    origin = rt.get("fit_source_run")
+    if origin is not None:
+        return project / "runs" / origin / side, FIT_COMMIT
+    return root / side, rt["code_commit"]
+
+
+def trajectory_changes(raw, baseline, counterfactual):
+    scale = rms(raw)
+    statistics = []
+    for on, off in zip(baseline.stages, counterfactual.stages, strict=True):
+        magnitudes = [rms(left - right) / scale for left, right in zip(on.trajectory, off.trajectory, strict=True)]
+        other_noise = torch.zeros_like(on.noise) if off.noise is None else off.noise
+        difference = rms(on.noise - other_noise) / scale
+        a, b = on.trajectory[0], off.trajectory[0]
+        cosine = (a.conj() * b).real.mean(-1, keepdim=True) / (rms(a) * rms(b))
+        statistics.append(torch.cat((*magnitudes, difference, cosine.clamp(-1., 1.)), dim=-1))
+    return torch.stack(statistics)
+
+
 @torch.no_grad()
 def predict(runtime, side):
     rt, project, root, cfg = spec(runtime)
     shared.prior.base.numerical_policy()
     folder = root / side
-    frozen_fit(folder, rt["code_commit"], cfg)
-    models = {arm: load_observation_restorer(folder / arm / "model.pt", "cuda") for arm in ARMS}
+    fitted, fit_code = fitted_side(rt, project, root, side)
+    frozen_fit(fitted, fit_code, cfg)
+    models = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ARMS}
+    # The historical WiSig default head lives in its registered source release.
+    shared.source_access(rt, project, side)
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     ids, rx, day, archived, _ = shared.prior.previous.combined_controls(project, side)
     selected = shared.matched_source_v(project, side, ids, rx, cfg["source_screen"])
@@ -254,7 +292,7 @@ def predict(runtime, side):
     legacy = shared.load_frozen_reference(project, side, read(shared.RECIPE))
     indices = tensor(selected.astype(np.int64, copy=False), "cuda")
     cols = [shared.prior.REUSED.index(key) for key in shared.CONTROLS[1:]]
-    decisions, edits, transport = [], [], []
+    decisions, edits, transport, traces = [], [], [], []
     batch = shared.prior.stage.BATCH[side]
     for view_idx, scene in enumerate(VIEWS):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cuda")
@@ -263,12 +301,17 @@ def predict(runtime, side):
         witness = np.asarray(reader(frame.reference[indices[:batch]]).argmax(-1).tolist())
         if not np.array_equal(witness, archived[scene_idx, cols[0], selected[:batch]]):
             raise ValueError("Frozen original head differs from archived source control")
-        scene_decisions, scene_edits, scene_transport = [], [], []
+        scene_decisions, scene_edits, scene_transport, scene_traces = [], [], [], []
         for raw in observed.split(batch):
-            gain = {arm: models[arm]._restore(raw, transport=True) for arm in GAIN_ARMS}
+            gain = {arm: models[arm]._restore(raw, transport=True, capture=arm == "observation") for arm in GAIN_ARMS}
             base = models["observation"]
             fixed = base._restore(raw, gain_mode="fixed_rms").restored
-            off = base._restore(raw, gain_mode="off").restored
+            off = base._restore(raw, gain_mode="off", capture=True)
+            no_solve = base._restore(raw, physics_off=True, capture=True)
+            on = gain["observation"]
+            _, prior_one, solved_one = on.stages[0].trajectory
+            _, prior_two, _ = on.stages[1].trajectory
+            trace = torch.stack([trajectory_changes(raw, on, target) for target in (off, no_solve)])
             reference = legacy(raw)
             matched = []
             for arm in OBSERVATION_ARMS:
@@ -276,59 +319,65 @@ def predict(runtime, side):
                 matched.extend(equal_edit(raw, candidate, gain["prior"].restored))
                 matched.extend(equal_edit(raw, candidate, reference))
             waves = torch.stack((raw, models["residual"](raw), models["physics"](raw),
-                                 *(gain[arm].restored for arm in GAIN_ARMS), off, fixed, *matched))
+                                 *(gain[arm].restored for arm in GAIN_ARMS), off.restored, fixed, no_solve.restored,
+                                 on.coarse, prior_one, solved_one, prior_two, *matched))
             passed = torch.stack([torch.stack([stage.transport for stage in gain[arm].stages])
                                   for arm in GAIN_ARMS])
-            if not bool(waves.isfinite().all() & passed.isfinite().all()):
+            if not bool(waves.isfinite().all() & passed.isfinite().all() & trace.isfinite().all()):
                 raise FloatingPointError("Nonfinite frozen source-V prediction")
             scene_decisions.append(np.asarray(torch.stack([reader(wave).argmax(-1) for wave in waves]).tolist(), dtype=np.int16))
             scene_edits.append(np.asarray((rms(waves - raw) / rms(raw)).squeeze(-1).tolist(), dtype=np.float32))
             scene_transport.append(np.asarray(passed.tolist(), dtype=np.float32))
+            scene_traces.append(np.asarray(trace.tolist(), dtype=np.float32))
         pred = np.concatenate(scene_decisions, axis=-1)
         historical = archived[scene_idx, cols][:, selected]
         decisions.append(np.concatenate((pred[:1], historical, legacy_decision[view_idx:view_idx+1], pred[1:]), axis=0))
         edits.append(np.concatenate(scene_edits, axis=-1))
         transport.append(np.concatenate(scene_transport, axis=2))
+        traces.append(np.concatenate(scene_traces, axis=2))
         print("SOURCE_V_PREDICTED", side, scene, len(selected), flush=True)
-    oracle = held_out_oracle(rt, side, project, folder, models["observation"], reader, cfg)
+    oracle = held_out_oracle(rt, side, project, fitted, models["observation"], reader, cfg)
     write(folder / "oracle.json", oracle)
     with (folder / "predictions.npz").open("xb") as stream:
         np.savez(stream, ids=ids[selected], rx=rx[selected], day=day[selected], decisions=np.stack(decisions),
-                 edits=np.stack(edits), transport=np.stack(transport))
+                 edits=np.stack(edits), transport=np.stack(transport), trajectory=np.stack(traces))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", commit=rt["code_commit"],
-          source_role="V", source_truth_reads=0, target_reads=0, count=len(selected), views=list(VIEWS),
+          fit_commit=fit_code, fit_source_run=rt.get("fit_source_run"), source_role="V", source_truth_reads=0,
+          target_reads=0, count=len(selected), views=list(VIEWS),
           modes=list((*CONTROLS, *READOUTS)), transport=list(TRANSPORT), transport_arms=list(GAIN_ARMS),
-          batch1_latency=shared.benchmark(models["observation"], observed[:1])))
+          trajectory_contrasts=list(TRAJECTORY_CONTRASTS), trajectory_columns=list(TRAJECTORY_COLUMNS),
+          batch1_latency={arm: shared.benchmark(models[arm], observed[:1]) for arm in OBSERVATION_ARMS}))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)
 
 
-def frozen_predictions(folder, code, cfg):
+def frozen_predictions(folder, code, cfg, *, fitted=None, fit_code=None):
     from .unified_inherited_v_truth import CLASSES_PER_SIDE
 
-    frozen_fit(folder, code, cfg)
+    frozen_fit(fitted or folder, fit_code or code, cfg)
     proof = read(folder / "prediction.json")
     modes = (*CONTROLS, *READOUTS)
     expected = dict(status="PREDICTIONS_FROZEN", source_role="V", commit=code, source_truth_reads=0,
-                    target_reads=0, count=5 * cfg["source_screen"]["validation_per_receiver"],
+                    fit_commit=fit_code or code, target_reads=0, count=5 * cfg["source_screen"]["validation_per_receiver"],
                     views=list(VIEWS), modes=list(modes), transport_arms=list(GAIN_ARMS))
     if any(proof.get(key) != value for key, value in expected.items()):
         raise ValueError("Incomplete, incompatible or truth-exposed prediction")
     n = proof["count"]
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
-        ids, rx, day, decisions, edits, transport = (saved[key] for key in
-            ("ids", "rx", "day", "decisions", "edits", "transport"))
+        ids, rx, day, decisions, edits, transport, trajectory = (saved[key] for key in
+            ("ids", "rx", "day", "decisions", "edits", "transport", "trajectory"))
     if (ids.shape != (n,) or len(np.unique(ids)) != n or rx.shape != (n,) or day.shape != (n,)
             or len(np.unique(rx)) != 5 or np.any(np.unique(rx, return_counts=True)[1] != n // 5)
             or decisions.shape != (len(VIEWS), len(modes), n) or decisions.min() < 0
             or decisions.max() >= CLASSES_PER_SIDE[folder.name]
             or edits.shape != (len(VIEWS), 1 + len(READOUTS), n)
             or transport.shape != (len(VIEWS), len(GAIN_ARMS), 2, n, len(TRANSPORT))
-            or not np.isfinite(edits).all() or not np.isfinite(transport).all()):
+            or trajectory.shape != (len(VIEWS), len(TRAJECTORY_CONTRASTS), 2, n, len(TRAJECTORY_COLUMNS))
+            or not np.isfinite(edits).all() or not np.isfinite(transport).all() or not np.isfinite(trajectory).all()):
         raise ValueError("Invalid source V coverage or diagnostics")
-    return ids, rx, day, decisions, edits, transport
+    return ids, rx, day, decisions, edits, transport, trajectory
 
 
-def source_scores(truth, rx, day, decisions, edits, transport, cfg):
+def source_scores(truth, rx, day, decisions, edits, transport, trajectory, cfg):
     modes = (*CONTROLS, *READOUTS)
     screen = cfg["source_screen"]
     hit = dict(zip(modes, (decisions == truth).transpose(1, 0, 2), strict=True))
@@ -346,7 +395,7 @@ def source_scores(truth, rx, day, decisions, edits, transport, cfg):
         for name in modes:
             correct = hit[name][i]
             comparisons = {}
-            for ref in ("raw", strongest, "physics", "prior", "observation", "fixed_rms"):
+            for ref in ("raw", strongest, "physics", "prior", "observation", "fixed_rms", "gain_off", "physics_off"):
                 delta = correct.astype(np.int8) - hit[ref][i]
                 comparisons[ref] = dict(shared.count_delta(correct, hit[ref][i]),
                                         ci95_pp=np.quantile(delta[draws].mean(-1) * 100, [.025, .975]).tolist())
@@ -387,6 +436,7 @@ def source_scores(truth, rx, day, decisions, edits, transport, cfg):
                 harmed_raw_correct=harm_a, control_harmed_raw_correct=harm_b, passed=ci[0] > 0 and harm_a <= harm_b)
     return dict(count=len(truth), scenes=rows, screen=tests, subgroup_failures=failures,
                 gain_transport_p50_p95=np.quantile(transport, [.5, .95], axis=3).tolist(),
+                trajectory_p50_p95=np.quantile(trajectory, [.5, .95], axis=3).tolist(),
                 passes={arm: not failures[arm] and all(test["passed"] for test in tests[arm].values())
                         for arm in OBSERVATION_ARMS})
 
@@ -397,12 +447,20 @@ def score(runtime):
     rt, project, root, cfg = spec(runtime)
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("The independent CPU scorer must follow full prediction freeze")
-    sides = {side: frozen_predictions(root / side, rt["code_commit"], cfg) for side in shared.WIDTH}
-    for side, (ids, rx, day, decisions, edits, transport) in sides.items():
+    sides = read_frozen_sides(rt, project, root, cfg)
+    for side, (ids, rx, day, decisions, edits, transport, trajectory) in sides.items():
         truth = source_truth(project, side, ids, rx)
-        result = source_scores(truth, rx, day, decisions, edits, transport, cfg)
+        result = source_scores(truth, rx, day, decisions, edits, transport, trajectory, cfg)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0, **result))
         print("SOURCE_TRUTH_LAST_SCORED", side, result["passes"], flush=True)
+
+
+def read_frozen_sides(rt, project, root, cfg):
+    result = {}
+    for side in shared.WIDTH:
+        fitted, code = fitted_side(rt, project, root, side)
+        result[side] = frozen_predictions(root / side, rt["code_commit"], cfg, fitted=fitted, fit_code=code)
+    return result
 
 
 def child(root, runtime, command, side=None, arm=None, gpu=None):
@@ -440,11 +498,13 @@ def run_side(root, runtime, side, cards):
 
 
 def dispatch(runtime):
-    rt, _, root, cfg = spec(runtime)
+    rt, project, root, cfg = spec(runtime)
     gpus = rt["gpus"]
-    if (set(gpus) != set(shared.WIDTH) or any(not 2 <= len(cards) <= 3 for cards in gpus.values())
+    recovery = rt.get("fit_source_run") is not None
+    gpu_counts = (1,) if recovery else (2, 3)
+    if (set(gpus) != set(shared.WIDTH) or any(len(cards) not in gpu_counts for cards in gpus.values())
             or len({gpu for cards in gpus.values() for gpu in cards}) != sum(map(len, gpus.values()))):
-        raise ValueError("Expected two or three distinct registered GPUs per side")
+        raise ValueError("Expected distinct registered GPUs for the requested lifecycle")
     free = shared.free_memory()
     if any(free.get(gpu, 0) < shared.MIN_FREE_MIB[side] for side, cards in gpus.items() for gpu in cards):
         raise ValueError("Insufficient free GPU memory before dispatch")
@@ -452,14 +512,35 @@ def dispatch(runtime):
     atomic(root / "state.json", dict(status="RUNNING", gpu_assignments=gpus, target_reads=0))
     try:
         for side in gpus:
-            for arm in ARMS:
-                (root / side / arm).mkdir(parents=True)
+            (root / side).mkdir()
+            if not recovery:
+                for arm in ARMS:
+                    (root / side / arm).mkdir()
+
+        def execute_side(side, cards):
+            if not recovery:
+                run_side(root, runtime, side, cards)
+                return
+            fit_dir, fit_code = fitted_side(rt, project, root, side)
+            deadline = time.monotonic() + 3600.
+            while True:
+                if all((fit_dir / arm / "fit.json").is_file() for arm in ARMS):
+                    try:
+                        frozen_fit(fit_dir, fit_code, cfg)
+                        break
+                    except json.JSONDecodeError:
+                        # The parent may still be writing its final fit record.
+                        pass
+                if read(fit_dir.parent / "state.json")["status"] == "TECHNICAL_FAILURE" or time.monotonic() >= deadline:
+                    raise RuntimeError(f"Missing frozen training artifacts for {side} from the registered parent")
+                time.sleep(15.)
+            child(root, runtime, "predict", side, gpu=cards[0])
+
         with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs = [pool.submit(run_side, root, runtime, side, cards) for side, cards in gpus.items()]
+            jobs = [pool.submit(execute_side, side, cards) for side, cards in gpus.items()]
             for job in jobs:
                 job.result()
-        for side in gpus:
-            frozen_predictions(root / side, rt["code_commit"], cfg)
+        read_frozen_sides(rt, project, root, cfg)
         atomic(root / "state.json", dict(status="PREDICTIONS_FROZEN", target_reads=0))
         child(root, runtime, "score")
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
@@ -477,8 +558,10 @@ def publish(repo, output, context, ssh_config):
     ctx = read(context)
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     project = PurePosixPath(rt["project"])
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), pair_source_run=ctx.get("pair_source_run"),
-              release_root=str(project / "releases" / f"{RUN}-release"), run_root=str(project / "runs" / RUN))
+    run_id = RECOVERY_RUN if ctx.get("fit_source_run") == RUN else RUN
+    rt.update(run_id=run_id, runner=MODULE, code_commit=release_commit(repo), pair_source_run=ctx.get("pair_source_run"),
+              fit_source_run=ctx.get("fit_source_run"),
+              release_root=str(project / "releases" / f"{run_id}-release"), run_root=str(project / "runs" / run_id))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
 

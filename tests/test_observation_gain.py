@@ -48,6 +48,14 @@ def test_gain_changes_observation_rhs_and_fixed_dose():
         result = model._restore(raw, known_noise=noise, transport=True)
         expected = raw - noise * (1. - (1. / (1. + weight))**2)
         torch.testing.assert_close(result.restored, expected, atol=2e-6, rtol=2e-6)
+        on = model._restore(raw, known_noise=noise, capture=True)
+        bypass = model._restore(raw, known_noise=noise, capture=True, physics_off=True)
+        torch.testing.assert_close(bypass.restored, raw, atol=2e-6, rtol=2e-6)
+        first_on, first_off = on.stages[0].trajectory, bypass.stages[0].trajectory
+        torch.testing.assert_close(first_on[0], first_off[0])
+        torch.testing.assert_close(first_on[1], first_off[1])
+        assert not torch.allclose(first_on[2], first_off[2])
+        assert not torch.allclose(on.stages[1].trajectory[0], bypass.stages[1].trajectory[0])
         torch.testing.assert_close(model._restore(raw, gain_mode="off").restored, raw, atol=2e-6, rtol=2e-6)
         model.stage.direction.bias.fill_(.2)
         model.stage.gain[-1].weight.normal_()
@@ -135,7 +143,7 @@ def test_scorer_gates_truth_access_until_full_source_predictions(tmp_path, monke
     with pytest.raises(ValueError, match="must follow full prediction freeze"):
         runner.score(tmp_path / "runtime.json")
 
-    def missing_side(folder, *_args):
+    def missing_side(folder, *_args, **_kwargs):
         if folder.name == "wisig":
             raise ValueError("WiSig predictions not frozen")
         return None

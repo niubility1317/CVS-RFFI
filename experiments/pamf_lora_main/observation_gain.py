@@ -89,6 +89,7 @@ class StageRead(NamedTuple):
     direction: torch.Tensor | None
     noise: torch.Tensor | None
     transport: torch.Tensor | None
+    trajectory: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None
 
 
 class Restoration(NamedTuple):
@@ -136,7 +137,7 @@ class ObservationGainRestorer(nn.Module):
         return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation), timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
-                 known_noise=None, known_action=None):
+                 known_noise=None, known_action=None, capture=False, physics_off=False):
         cfg = self.config
         scale = rms(iq)
         observed = iq / scale
@@ -178,14 +179,15 @@ class ObservationGainRestorer(nn.Module):
                     measurement = observed - noise
                     if transport:
                         edit = -weight * solve_action.adjoint(apply_precision(noise, precision))
-            state = (proposal if solve_action is None else
+            state = (proposal if solve_action is None or physics_off else
                      proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], precision))
-            if transport and edit is not None:
+            if transport and edit is not None and not physics_off:
                 unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], precision)
                 delivered = state - unchanged
                 through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
+            trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
-                                    None if noise is None else noise * scale, through))
+                                    None if noise is None else noise * scale, through, trajectory))
         return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance)
 
     def forward(self, iq):
