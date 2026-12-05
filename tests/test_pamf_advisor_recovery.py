@@ -53,6 +53,21 @@ class RecoveryTest(unittest.TestCase):
         self.assertIsNone(recovery.pick_action(['train'], free_mib=12000))
         self.assertEqual(recovery.pick_action(['train'], free_mib=16000), 'train')
 
+    def test_adaptive_complete_score_reuses_original_row(self):
+        from experiments.pamf_advisor_supplements import adaptive_recovery
+        row = 'budget630-adaptive-s2026092702'
+        self.put(f'readouts/{row}/predictions/complete.json',
+                 {'status': 'ALL_PREDICTIONS_COMPLETE', 'run_id': adaptive_recovery.OLD_RUN,
+                  'row_id': row, 'truth_read': False, 'query_fit': False})
+        self.put(f'readouts/{row}/scores/complete.json',
+                 {'status': 'SCORED_COMPLETE', 'run_id': adaptive_recovery.OLD_RUN, 'row_id': row})
+        self.put(f'readouts/{row}/scores/scores.json',
+                 {'run_id': adaptive_recovery.OLD_RUN, 'row_id': row, 'truth_last': True,
+                  'target_feedback_forbidden': True, 'model_seed': 2026092702})
+        self.assertTrue(adaptive_recovery.scored(self.root, row, 2026092702))
+        with self.assertRaises(ValueError):
+            adaptive_recovery.scored(self.root, row, 2026092703)
+
 
 if __name__ == '__main__':
     unittest.main()
