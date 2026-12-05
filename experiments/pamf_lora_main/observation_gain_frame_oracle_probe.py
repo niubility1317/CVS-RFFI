@@ -28,9 +28,9 @@ def band_projection_error(noise, predicted, proposal):
 
 
 @torch.no_grad()
-def diagnose(runtime, side, direction=False, relative=False):
+def diagnose(runtime, side, direction=False, relative=False, repeat_run=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    expected_run = (protocol.RELATIVE_NOISE_RUN if relative else
+    expected_run = (protocol.REPEAT_DIRECTION_RUN if repeat_run else protocol.RELATIVE_NOISE_RUN if relative else
                     protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN)
     if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected frozen clean-frame source experiment")
@@ -49,17 +49,18 @@ def diagnose(runtime, side, direction=False, relative=False):
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    names = (("rel025", "rel100") if relative else
+    names = (("repeat35", "repeat100") if repeat_run else ("rel025", "rel100") if relative else
              ("dir05", "dir20") if direction else ("frame64", "frame256"))
     paths = {name: root / side / name / "model.pt" for name in names}
-    parent_run, parent_name = ((protocol.FRAME_DIRECTION_RUN, "dir05") if relative else
+    parent_run, parent_name = ((protocol.RELATIVE_NOISE_RUN, "rel025") if repeat_run else
+                               (protocol.FRAME_DIRECTION_RUN, "dir05") if relative else
                                (protocol.CLEAN_FRAME_RUN, "frame256") if direction
                                else (protocol.FRAME_RUN, "frame16"))
     paths["parent"] = project / "runs" / parent_run / side / parent_name / "model.pt"
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale")}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale", "repeat_off")}
                  for name in models}
         cosines = {name: [] for name in models}
         ratios = {name: [] for name in models}
@@ -67,6 +68,8 @@ def diagnose(runtime, side, direction=False, relative=False):
         band_errors = {name: [] for name in models}
         projected_errors = {name: {direction: [] for direction in ("repeat", "innovation")}
                             for name in models}
+        gate_sizes = {name: [] for name in models}
+        repeat_sizes = {name: [] for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -81,7 +84,23 @@ def diagnose(runtime, side, direction=False, relative=False):
             reference_decision = reader(clean).argmax(-1)
             oracle = OracleBatch(actions)
             for name, model in models.items():
-                actual = model._restore(raw, capture=True)
+                captured = []
+                gate = model.stage.repeat_gate
+                hook = gate.register_forward_hook(lambda module, args, output: captured.append(output)) if gate is not None else None
+                try:
+                    actual = model._restore(raw, capture=True)
+                finally:
+                    if hook is not None:
+                        hook.remove()
+                model.stage.repeat_gate = None
+                try:
+                    repeat_off = model._restore(raw).restored
+                finally:
+                    model.stage.repeat_gate = gate
+                if captured:
+                    coefficient = model.stage.repeat_limit * captured[0].squeeze(1).tanh()
+                    gate_sizes[name].extend(coefficient.abs().mean(-1).cpu().tolist())
+                    repeat_sizes[name].extend((rms(coefficient * repeat) / rms(true_noise))[:, 0].cpu().tolist())
                 predicted = actual.stages[0].noise
                 alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
                 scale = alignment / rms(predicted).square().clamp_min(1e-12)
@@ -90,7 +109,7 @@ def diagnose(runtime, side, direction=False, relative=False):
                          model._restore(raw, known_action=oracle).restored,
                          model._restore(raw, known_noise=true_noise, known_action=oracle).restored,
                          model._restore(raw, known_noise=predicted).restored,
-                         model._restore(raw, known_noise=predicted * scale).restored)
+                         model._restore(raw, known_noise=predicted * scale).restored, repeat_off)
                 for mode, wave in zip(flags[name], waves, strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
                 cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
@@ -113,6 +132,8 @@ def diagnose(runtime, side, direction=False, relative=False):
                 "noise_band_relative_mse_p50": np.median(band_errors[name], axis=0).tolist(),
                 "oracle_band_projected_mse_p50": {key: np.median(value, axis=0).tolist()
                                                    for key, value in projected_errors[name].items()},
+                "repeat_coefficient_abs_mean_p50": float(np.median(gate_sizes[name])) if gate_sizes[name] else None,
+                "repeat_component_to_true_noise_rms_p50": float(np.median(repeat_sizes[name])) if repeat_sizes[name] else None,
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
@@ -128,4 +149,4 @@ def diagnose(runtime, side, direction=False, relative=False):
 if __name__ == "__main__":
     mode = sys.argv[3] if len(sys.argv) > 3 else "frame"
     print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], direction=mode == "direction",
-                              relative=mode == "relative"), allow_nan=False))
+                              relative=mode == "relative", repeat_run=mode == "repeat"), allow_nan=False))
