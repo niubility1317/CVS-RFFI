@@ -14,8 +14,23 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_local_spectral_direction_affects_noise_at_both_native_lengths():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    for trial in TRIALS[STFT_DIRECTION_RUN].values():
+        model = ObservationGainRestorer(recipe_for(recipe, trial)["model"])
+        with torch.no_grad():
+            model.stage.spectral_direction.net[-1].bias[2] = .4
+        for length in (256, 8192):
+            residual = torch.randn(1, length, dtype=torch.complex64)
+            zero = torch.zeros_like(residual)
+            features = model.stage.features(zero, zero, residual, zero)
+            direction, estimate = model.stage.noise(features, zero, residual, "learned", zero)
+            assert direction.shape == estimate.shape == residual.shape
+            assert torch.isfinite(estimate).all() and direction.abs().mean() > 0
 
 
 def test_global_phase_supervision_points_toward_source_gauge():

@@ -9,7 +9,7 @@ import torch
 from torch import nn
 
 from .shared_iq_restorer import (
-    ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
+    LocalSpectralPrior, ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
     apply_precision, channels, observation_precision, periodic_innovation, power, proximal, unpack,
 )
 
@@ -65,6 +65,7 @@ class Stage(nn.Module):
         self.repeat_limit = .35
         self.spectral_repeat = None
         self.spectral_repeat_limit = 0.
+        self.spectral_direction = None
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
@@ -74,6 +75,8 @@ class Stage(nn.Module):
     def noise(self, features, received, residual, mode, repeat=None):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
+        if self.spectral_direction is not None:
+            direction = direction + .35 * self.spectral_direction(received, received - residual, residual)
         if self.repeat_gate is not None:
             direction = direction - self.repeat_limit * self.repeat_gate(features).squeeze(1).tanh() * repeat
         spectrum = torch.fft.fft(direction, norm="ortho")
@@ -148,6 +151,9 @@ class ObservationGainRestorer(nn.Module):
                 nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                 zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1)))
             self.stage.spectral_repeat_limit = config["repeat_spectral_limit"]
+        if config.get("stage_stft_windows") is not None:
+            self.stage.spectral_direction = LocalSpectralPrior(config["spectral_width"], config["stage_stft_windows"])
+            zero_head(self.stage.spectral_direction.net[-1])
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
