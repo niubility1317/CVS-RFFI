@@ -1,0 +1,82 @@
+"""Held-out source-U noise/action counterfactual for frozen output-frame models."""
+
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+
+from experiments.pamf_lora_main import observation_gain_clean_source as protocol
+from experiments.pamf_lora_main.observation_gain import load_observation_restorer, rms
+from experiments.pamf_lora_main.observation_gain_source import OracleBatch
+from experiments.pamf_lora_main.observation_gain_train import simulate_packet
+
+
+@torch.no_grad()
+def diagnose(runtime, side):
+    rt, project, root, cfg = protocol.spec(runtime)
+    if rt["run_id"] != protocol.CLEAN_FRAME_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+        raise ValueError("Expected frozen clean-frame source experiment")
+    protocol.verify_weights(root, side, rt, cfg)
+    release_code = (Path(rt["release_root"]) / "code").resolve()
+    sys.path.insert(0, str(release_code))
+    from leo_practical import channel
+    if Path(channel.__file__).resolve().parents[1] != release_code:
+        raise ValueError("Expected the registered source simulator")
+    shared = protocol.shared
+    shared.prior.base.numerical_policy()
+    source, ids, _ = shared.source_access(rt, project, side)
+    reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+    with np.load(project / "runs" / protocol.FIT_REF / side / "source-selection.npz", allow_pickle=False) as selected:
+        held, fitted, receivers = (selected[key] for key in ("oracle_ids", "fit_ids", "oracle_rx"))
+    if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
+        raise ValueError("Expected disjoint source-U packets")
+    packets = protocol.original.packets(source, held, side)
+    paths = {name: root / side / name / "model.pt" for name in ("frame64", "frame256")}
+    paths["parent"] = project / "runs" / protocol.FRAME_RUN / side / "frame16" / "model.pt"
+    models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
+    result = {}
+    for scene in ("practical_low_suburban", "practical_low_urban"):
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both")}
+                 for name in models}
+        cosines = {name: [] for name in models}
+        for start in range(0, len(held), shared.MICRO[side]):
+            stop = start + shared.MICRO[side]
+            samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
+                                       *shared.NATIVE_RF_HZ[side], cfg["sampling"], split="oracle", oracle=True)
+                       for pos, (packet, row, rx) in enumerate(
+                           zip(packets[start:stop], held[start:stop], receivers[start:stop], strict=True), start)]
+            clean, _, observed, _, noise, actions = zip(*samples, strict=True)
+            convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
+            clean, observed, noise = (convert(values) for values in (clean, observed, noise))
+            raw, true_noise = observed[:, 0], noise[:, 0]
+            reference_decision = reader(clean).argmax(-1)
+            oracle = OracleBatch(actions)
+            for name, model in models.items():
+                actual = model._restore(raw)
+                waves = (raw, actual.restored, model._restore(raw, gain_mode="off").restored,
+                         model._restore(raw, known_noise=true_noise).restored,
+                         model._restore(raw, known_action=oracle).restored,
+                         model._restore(raw, known_noise=true_noise, known_action=oracle).restored)
+                for mode, wave in zip(flags[name], waves, strict=True):
+                    flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
+                predicted = actual.stages[0].noise
+                alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
+                cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
+                cosines[name].extend(cosine[:, 0].cpu().tolist())
+        result[scene] = {}
+        for name, values in flags.items():
+            raw = np.asarray(values["raw"], dtype=bool)
+            result[scene][name] = {"noise_cosine_p05_p50_p95": np.quantile(cosines[name], [.05, .5, .95]).tolist(),
+                "readouts": {mode: dict(matched=int(np.sum(matches)),
+                    vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw))
+                    for mode, matches in values.items()}}
+    return dict(status="SOURCE_U_FRAME_ORACLE_COMPLETE", side=side, packets=len(held),
+                gpu=os.environ.get("CUDA_VISIBLE_DEVICES"), source_truth_reads=0, target_reads=0,
+                training_updates=0, proxy="agreement_with_clean_frozen_reader", results=result)
+
+
+if __name__ == "__main__":
+    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2]), allow_nan=False))
