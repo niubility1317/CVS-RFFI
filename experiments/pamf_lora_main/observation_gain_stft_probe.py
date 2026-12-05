@@ -38,7 +38,7 @@ def diagnose(runtime, side):
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "local_off")} for name in models}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "local_off", "known_noise")} for name in models}
         errors = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         transports = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         wave_deltas = {name: [] for name in models}
@@ -61,9 +61,10 @@ def diagnose(runtime, side):
                     local_off = model._restore(raw, transport=True)
                 finally:
                     model.stage.spectral_direction = local
+                known_noise = model._restore(raw, known_noise=true_noise).restored
                 delta_rms = (actual.restored - local_off.restored).abs().square().mean(-1, keepdim=True).sqrt()
                 wave_deltas[name].extend((delta_rms / rms(raw))[:, 0].cpu().tolist())
-                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored), strict=True):
+                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored, known_noise), strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference).cpu().tolist())
                 shape = (raw.shape[0], 8, raw.shape[-1] // 8)
                 spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1).reshape(shape)
