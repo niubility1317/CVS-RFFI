@@ -142,8 +142,9 @@ def predict(c):
     r.mkdir(exist_ok=False)
     contract = read(c["source_contract"])
     device = "cuda:0"
-    reader, _ = load_reader(c["source_output"], contract, dict(structure="full", signature_views=3,
-        permuted=True, learning_regime="ssl", model_seed=2026092701), device)
+    reader_row = c.get("paper_row", dict(structure="full", signature_views=3,
+        permuted=True, learning_regime="ssl", model_seed=2026092701))
+    reader, _ = load_reader(c["source_output"], contract, reader_row, device)
     g = load_G(c["g"], contract, device)
     methods = {TRAINED_SINGLE: g} if c.get("trained_single") else model_routes(g, device)
     before = [snapshot(module) for module in (g,reader)]
