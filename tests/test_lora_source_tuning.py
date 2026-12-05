@@ -5,6 +5,7 @@ import torch
 
 from experiments.pamf_lora_main import native_iq_drift_pl025 as drift
 from experiments.pamf_lora_main import native_iq_drift_raw as raw
+from experiments.pamf_lora_main import native_iq_drift_lr2 as drift_lr2
 from experiments.pamf_lora_main import native_iq_ibrff_adamwd as ib
 from experiments.pamf_lora_main import native_iq_riei_cosine as riei
 from experiments.pamf_lora_main import native_iq_train as train
@@ -67,6 +68,20 @@ def test_drift_pl_weight_changes_only_ordinary_pl_contribution():
          mock.patch.object(train, "THRESHOLD"):
         drift.configure()
         config = raw.job_config(runtime(), "train")
+        assert config["drift_lambda_mse"] == .0002
+        assert config["drift_pl_weight"] == .25
+        assert train.THRESHOLD == .6
+        assert "target_root" not in config
+
+
+def test_drift_faster_lr_keeps_core_and_pl_configuration():
+    with mock.patch.object(raw, "RUN"), mock.patch.object(raw, "BUDGET"), \
+         mock.patch.object(raw, "SEPARATION_WEIGHT"), mock.patch.object(raw, "PL_WEIGHT"), \
+         mock.patch.object(train, "THRESHOLD"):
+        drift_lr2.configure()
+        config = raw.job_config(runtime(), "train")
+        assert raw.RUN == drift_lr2.RUN
+        assert raw.BUDGET == (200, 32, .0002, 1)
         assert config["drift_lambda_mse"] == .0002
         assert config["drift_pl_weight"] == .25
         assert train.THRESHOLD == .6
