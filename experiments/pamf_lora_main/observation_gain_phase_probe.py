@@ -14,11 +14,13 @@ from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation, simulate_packet, source_phase_cycles,
 )
 
+CONTEXT_RUN = "20261206-phase1-phase-context-lora-wisig-s2026120541-r16"
+
 
 @torch.no_grad()
 def diagnose(runtime, side):
     rt, project, root, cfg = protocol.spec(runtime)
-    if rt["run_id"] != protocol.PHASE_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+    if rt["run_id"] not in (protocol.PHASE_RUN, CONTEXT_RUN) or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected independently scored, frozen phase-ablation weights")
     protocol.verify_weights(root, side, rt, cfg)
     shared = protocol.shared
@@ -34,11 +36,12 @@ def diagnose(runtime, side):
         held, fitted, rx = (frozen[key] for key in ("oracle_ids", "fit_ids", "oracle_rx"))
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
-    models = {name: load_observation_restorer(path, "cuda") for name, path in {
-        "phase0": root / side / "phase0" / "model.pt",
-        "phase05": root / side / "phase05" / "model.pt",
-        "parent": project / "runs" / protocol.NOISE_RUN / side / "noise64" / "model.pt",
-    }.items()}
+    names = ("phase0", "phase05") if rt["run_id"] == protocol.PHASE_RUN else ("context05", "context40")
+    parent_run, parent_arm = ((protocol.NOISE_RUN, "noise64") if rt["run_id"] == protocol.PHASE_RUN
+                              else (protocol.PHASE_RUN, "phase05"))
+    paths = {name: root / side / name / "model.pt" for name in names}
+    paths["parent"] = project / "runs" / parent_run / side / parent_arm / "model.pt"
+    models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     packets = protocol.original.packets(source, held, side)
     summary = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
