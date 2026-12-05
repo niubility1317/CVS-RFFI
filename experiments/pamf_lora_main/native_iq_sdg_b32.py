@@ -134,7 +134,7 @@ def main():
     config = base._read(args.runtime)
     if args.kind == "dispatch":
         return dispatch(config)
-    torch.cuda.set_per_process_memory_fraction(.25,0)
+    torch.cuda.set_per_process_memory_fraction(config.get("gpu_memory_fraction", .25),0)
     train.BUDGETS["sdg"] = BUDGET
     return {"smoke":smoke,"train":train.train,"predict":train.predict}[args.kind](config)
 

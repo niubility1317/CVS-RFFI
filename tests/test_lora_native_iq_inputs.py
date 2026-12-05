@@ -9,6 +9,7 @@ from experiments.pamf_lora_main.native_iq_run import source_job_config
 from experiments.pamf_lora_main import cis_comparison_train as common
 from experiments.pamf_lora_main import native_iq_train as native_train
 from experiments.pamf_lora_main import native_iq_sdg_b32 as sdg_b32
+from experiments.pamf_lora_main import native_iq_sdg_balanced as sdg_balanced
 from experiments.star_pamf_practical.training import encode_iq
 
 
@@ -88,3 +89,13 @@ def test_sdg_batch32_training_config_is_source_only():
     assert train["method"] == "sdg" and train["seed"] == 2026092702
     assert "target_root" not in train
     assert sdg_b32.job_config(runtime, "predict")["target_root"] == "/target"
+
+
+def test_sdg_balanced_training_config_has_no_target_handle():
+    runtime = {"run_id": "r3", "run_root": "/run", "code_commit": "c", "source_root": "/source",
+               "satellite_root": "/sat", "u_satellite_root": "/usat", "ibrff_model_root": "/ib",
+               "sdg_model_root": "/sdg", "target_root": "/target"}
+    train = sdg_balanced.job_config(runtime, "train")
+    validate_train_config(train)
+    assert train["method"] == "sdg" and train["seed"] == 2026092702
+    assert "target_root" not in train
