@@ -133,12 +133,13 @@ def objective(model, batch, weights):
     result = model._restore(observed, reference=reference)
     identity = model._restore(clean, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
+    timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
+    timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
     costs = dict(
         reconstruction=relative_error(result.restored, reference),
         stage_pair=relative_error(reconstructed[:, 0], reconstructed[:, 1]),
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
-        timing=F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float())
-        + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
+        timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.

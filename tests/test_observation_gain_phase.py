@@ -11,7 +11,7 @@ from experiments.pamf_lora_main.observation_gain_train import (
     objective,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import delay_wave
 
 
@@ -75,3 +75,21 @@ def test_fir_range_changes_only_the_bounded_tap_deviation():
     impulses = [torch.fft.ifft(model.fir(value, value).response) for model in models]
     identity = torch.zeros_like(impulses[0]); identity[:, 0] = 1
     torch.testing.assert_close(impulses[1] - identity, 2 * (impulses[0] - identity), atol=2e-6, rtol=2e-6)
+
+
+def test_timing_weight_only_increases_causal_observation_loss():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    baseline = recipe_for(recipe, TRIALS[FIR_RUN]["fir36"])
+    balanced = recipe_for(recipe, TRIALS[TIMING_RUN]["timing3"])
+    model = ObservationGainRestorer(baseline["model"])
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.randn(2, 2, 256, dtype=torch.complex64) * .1
+    batch = {"clean": clean, "reference": clean, "signal": clean,
+             "observed": clean[:, None] + noise, "noise": noise, "causal": torch.tensor([False, True])}
+    _, old_cost = objective(model, batch, baseline["loss"])
+    _, new_cost = objective(model, batch, balanced["loss"])
+    logits = model._restore(batch["observed"].flatten(0, 1), reference=clean.repeat_interleave(2, 0)).timing_logit[:, 0]
+    labels = batch["causal"].repeat_interleave(2)
+    per_example = torch.nn.functional.binary_cross_entropy_with_logits(logits, labels.float(), reduction="none")
+    expected = (2 * per_example * labels).mean()
+    torch.testing.assert_close(new_cost["timing"] - old_cost["timing"], expected)

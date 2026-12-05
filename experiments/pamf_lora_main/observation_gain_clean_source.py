@@ -25,6 +25,7 @@ PHASE_RUN = "20261206-phase1-phase-frequency-lora-wisig-s2026120541-r14"
 CONTEXT_RUN = "20261206-phase1-phase-context-lora-wisig-s2026120541-r16"
 COORDINATE_RUN = "20261206-phase1-raw-coordinate-lora-wisig-s2026120541-r18"
 FIR_RUN = "20261206-phase1-fir-range-lora-wisig-s2026120541-r20"
+TIMING_RUN = "20261206-phase1-timing-balance-lora-wisig-s2026120541-r22"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -62,6 +63,12 @@ TRIALS[FIR_RUN] = {
               "phase_frequency": .5, "tap_limit": .36},
     "fir72": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
               "phase_frequency": .5, "tap_limit": .72},
+}
+TRIALS[TIMING_RUN] = {
+    "timing3": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                "phase_frequency": .5, "tap_limit": .36, "timing_positive_weight": 3.},
+    "timing5": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                "phase_frequency": .5, "tap_limit": .36, "timing_positive_weight": 5.},
 }
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -144,6 +151,7 @@ def train(runtime, side, arm):
           phase_context=cfg["model"].get("phase_context", "short"),
           raw_coordinate=cfg["model"].get("raw_coordinate", False),
           tap_limit=cfg["model"].get("tap_limit", .18),
+          timing_positive_weight=cfg["loss"].get("timing_positive_weight", 1.),
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), **evidence))
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
@@ -156,18 +164,20 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
-        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN):
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
             expected["clean_noise"] = trial["clean_noise"]
         if rt["run_id"] == SOLVE_RUN:
             expected["solve_strength"] = trial["solve_strength"]
-        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN):
+        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
             expected.update(phase_cycles=trial["phase_cycles"], phase_frequency=trial.get("phase_frequency", 0.))
         if rt["run_id"] == CONTEXT_RUN:
             expected["phase_context"] = trial["phase_context"]
         if rt["run_id"] == COORDINATE_RUN:
             expected.update(raw_coordinate=True, phase_context=trial.get("phase_context", "short"))
-        if rt["run_id"] == FIR_RUN:
+        if rt["run_id"] in (FIR_RUN, TIMING_RUN):
             expected["tap_limit"] = trial["tap_limit"]
+        if rt["run_id"] == TIMING_RUN:
+            expected["timing_positive_weight"] = trial["timing_positive_weight"]
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
 
@@ -180,8 +190,9 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN):
-        parent_run, parent_arm = ((PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
+        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] == TIMING_RUN else
+                                  (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
         baseline_rt, _, baseline_root, baseline_cfg = spec(project / "releases" / f"{parent_run}-release" / "runtime.json")
         if read(baseline_root / "state.json")["status"] != "SOURCE_SCORED":
@@ -207,8 +218,9 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN):
-        parent_run, parent_arm = ((PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
+        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] == TIMING_RUN else
+                                  (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
         parent = project / "runs" / parent_run / side / parent_arm / "model.pt"
         reference["observation"] = load_observation_restorer(parent, "cuda")
@@ -255,7 +267,8 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=(f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
+          parent_reference=(f"{FIR_RUN}/fir36" if rt["run_id"] == TIMING_RUN else
+                            f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                             f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else
                             f"{RUN}/clean48" if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN) else f"{FIT_REF}/observation"),
           variants=list(arms), modes=list(READOUTS), count=len(ids),
@@ -271,8 +284,9 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN):
-        expected["parent_reference"] = (f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
+        expected["parent_reference"] = (f"{FIR_RUN}/fir36" if rt["run_id"] == TIMING_RUN else
+                                         f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                          f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN)
                                          else f"{RUN}/clean48")
     if any(proof.get(k) != v for k, v in expected.items()):
