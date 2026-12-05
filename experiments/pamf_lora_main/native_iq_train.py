@@ -16,7 +16,7 @@ from .native_iq_inputs import METHODS, iq_tensor
 
 
 BUDGETS = {"riei": (100, 32, .0001, 1), "drift": (100, 32, .0001, 1),
-           "ibrff": (200, 32, .001, 2), "sdg": (200, 4, .001, 1),
+           "ibrff": (200, 32, .001, 2), "sdg": (200, 32, .001, 1),
            "star_b": (100, 16, .001, 1)}
 SEED = 2026092702
 THRESHOLD = .95
@@ -90,6 +90,14 @@ def _optimizers(model, method, lr):
     return torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4 if method == "drift" else 0.), None
 
 
+def _scheduler(optimizer, method, config):
+    if method != "ibrff":
+        return None
+    return torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode="min", factor=config.get("ibrff_lr_factor", .1),
+        patience=config.get("ibrff_lr_patience", 5), min_lr=config.get("ibrff_lr_min", 1e-6))
+
+
 def train(config, device="cuda:0"):
     if config["method"] == "star_b":
         return train_star(config, device)
@@ -131,8 +139,7 @@ def train(config, device="cuda:0"):
             model.load_state_dict(parent["state_dict"], strict=True)
             trajectory_seen, trajectory_accepted = parent["U_seen"], parent["U_accepted"]
         opt, encoder = _optimizers(model, method, lr)
-        scheduler = (torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=.1,
-                     patience=5, min_lr=1e-6) if method == "ibrff" else None)
+        scheduler = _scheduler(opt, method, config)
         best = None
         with (root / f"epochs-stage{stage}.jsonl").open("x", encoding="utf-8") as log:
             for epoch in range(1, epochs + 1):

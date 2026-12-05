@@ -130,7 +130,7 @@ def _job(runtime, kind, gpu):
         child = subprocess.Popen([sys.executable,"-u","-m",runtime["runner"],kind,str(cfg)],
             cwd=runtime["release_root"],env=env,stdin=subprocess.DEVNULL,
             stdout=stream,stderr=subprocess.STDOUT)
-    print("DRIFT_RAW_JOB",kind,child.pid,"GPU",gpu,flush=True)
+    print("NATIVE_IQ_SINGLE_JOB",METHOD,kind,child.pid,"GPU",gpu,flush=True)
     return child
 
 
@@ -148,7 +148,7 @@ def _wait_gpu(runtime, state, step):
 def dispatch(runtime):
     root = Path(runtime["run_root"])
     if runtime["run_id"] != RUN or root.name != RUN or root.parent.name != "runs":
-        raise ValueError("Unexpected immutable DRIFT raw run root")
+        raise ValueError("Unexpected immutable native-IQ single-row run root")
     root.mkdir(parents=True, exist_ok=False)
     state = root / "state.json"
     try:
@@ -156,14 +156,14 @@ def dispatch(runtime):
         child = _job(runtime,"smoke",gpu)
         base._write(state,dict(status="SOURCE_SMOKE",gpu=gpu,pid=child.pid,seeds=[SEED],completed=[]),update=True)
         if child.wait():
-            raise RuntimeError("DRIFT raw actual-source GPU smoke failed")
+            raise RuntimeError("Native-IQ actual-source GPU smoke failed")
         for kind in ("train","predict"):
             gpu = _wait_gpu(runtime,state,kind)
             child = _job(runtime,kind,gpu)
             base._write(state,dict(status="RUNNING",step=kind,gpu=gpu,pid=child.pid,
                 seeds=[SEED],completed=[],target_truth_read=False),update=True)
             if child.wait():
-                raise RuntimeError(f"DRIFT raw {kind} worker failed")
+                raise RuntimeError(f"Native-IQ {kind} worker failed")
         base._write(state,dict(status="PREDICTIONS_FROZEN",seeds=[SEED],
             completed=[f"{METHOD}-{SEED}"],target_truth_read=False),update=True)
     except Exception as error:
