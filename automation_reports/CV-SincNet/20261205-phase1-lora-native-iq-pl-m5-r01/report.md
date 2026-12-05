@@ -1,0 +1,43 @@
+# LoRa 原生 IQ 单种子 PL 对比与 SDG 8192 点训练
+
+- run_id：`20261205-phase1-lora-native-iq-pl-m5-r01`
+- group_id：`phase1-lora-native-iq-input-comparisons`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+同一 LoRa 划分，SDG 接收完整 2×8192 IQ，RIEI、DRIFT-v2、IB-RFF 和 STAR B 使用原 2×256 IQ；用源端 L/V 调整训练并报告 PL。
+
+## 输入与训练方案
+
+- SDG 输入完整 8192 点、1 MHz 的双通道时域 IQ，样本按均功率归一化，作者双视图增强深度为主 1／辅 0，保留原 MACNN 和对比目标。每批 4 包、最多 200 轮。
+- RIEI、DRIFT-v2、IB-RFF 和 STAR B 使用第 4 个 chirp 中央 1 ms，经 32／125 多相重采样为 2×256 IQ；STAR B 使用原有 IQ＋FFT 的 2×2048 编码。RIEI／DRIFT／IB 分别训练 100、100、2×200 轮，每批 32 包；STAR B 保留 B 组 100 轮及 L16／U32。
+- 使用同一已验证物理划分，源 L 2800、源 U 25200、源 V 12000。复用先前 W24 源 L 两 draw 星地缓存，STAR B 再复用对应源 U 星地缓存。RIEI、DRIFT、IB、SDG 的星地 CE 权重 0.5；各阶段后 16 轮使用阈值 0.95、权重 1 的普通 PL。STAR B 保留 B 配方自带的教师与双置信度 PL、EMA 和双 BN。
+- 为处理历史源域过拟合，DRIFT 使用 dropout 0.2、weight decay 0.0001 和 20–40 dB 源 clean IQ 噪声；IB 延续先前源域诊断支持的 dropout 0.1。RIEI 使用 Adam 交替更新，SDG 延续源域诊断支持的主／辅 1／0 增强。上述属于明确记录的 LoRa 迁移与训练调整。
+- 每轮分别在固定分层 500 条源 L 和源 V 上以评估态计算准确率及 NLL；非 STAR 方法在每阶段末 16 轮按源 V 子集选模，IB 第一阶段选最低 NLL，末阶段选最高准确率、平局取最低 NLL。STAR B 采用原 B 的 E76–E100 EMA。冻结后评估完整源 L／V。训练率和验证率以真实日志为准，当前不预设结果。
+- 每方法只用模型种子 2026092702；目标为 15 台保留接收机、30000 个 clean 包，逐行冻结预测后独立 truth-last 评分。原目标 benchmark 曾在历史研究中暴露。
+
+## 发布前验证
+
+- 本地定向测试覆盖输入、源域权限与已接受 PL 的梯度。五方法均在真实源 L／U 和 W24 星地源样本上完成一次更新并回读检查点；SDG 额外以同数据划分的历史源域检查点在真实 2×8192 样本上完成无 query 前向。正式训练全部从零开始，不继承该检查点。
+- 一次独立 P0/P1 审查通过；独立核查原生 packet 与历史 2×256 的 L/U/V 物理 ID 顺序完全一致，真实样本转换最大差异小于 8×10⁻⁷。N607 远端 smoke 和实际资源情况以发布后读回为准。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
