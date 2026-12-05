@@ -10,6 +10,7 @@ from experiments.pamf_lora_main import cis_comparison_train as common
 from experiments.pamf_lora_main import native_iq_train as native_train
 from experiments.pamf_lora_main import native_iq_sdg_b32 as sdg_b32
 from experiments.pamf_lora_main import native_iq_sdg_balanced as sdg_balanced
+from experiments.pamf_lora_main import native_iq_star_warm as star_warm
 from experiments.star_pamf_practical.training import encode_iq
 
 
@@ -99,3 +100,14 @@ def test_sdg_balanced_training_config_has_no_target_handle():
     validate_train_config(train)
     assert train["method"] == "sdg" and train["seed"] == 2026092702
     assert "target_root" not in train
+
+
+def test_star_warmup_training_is_source_only():
+    runtime = {"run_id": "r4", "run_root": "/run", "code_commit": "c", "source_root": "/source",
+               "satellite_root": "/sat", "u_satellite_root": "/usat", "ibrff_model_root": "/ib",
+               "sdg_model_root": "/sdg", "target_root": "/target"}
+    train = star_warm.job_config(runtime, "train")
+    validate_train_config(train)
+    assert train["method"] == "star_b" and train["seed"] == 2026092702
+    assert "target_root" not in train
+    assert star_warm.job_config(runtime, "predict")["target_root"] == "/target"

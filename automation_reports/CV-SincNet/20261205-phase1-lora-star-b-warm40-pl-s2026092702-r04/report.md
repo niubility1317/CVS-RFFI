@@ -1,0 +1,35 @@
+# LoRa STAR B 教师预热与半监督 PL 调整
+
+- run_id：`20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04`
+- group_id：`phase1-lora-star-b-source-warmup`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+
+## 目的与对照
+
+原生 2×256 IQ／FFT 输入和 STAR B 机制不变；固定教师时刻改为 E40，标签 CE 衰减结束改为 E55。
+
+原 STAR B 单种子训练截至第 51 轮累计源 U 曝光 285600 次、PL 接受 0 次；教师在第 5 轮冻结，当时源验证准确率较低。该现象提示需要检查教师预热，但不能单凭零接受断定唯一原因。原 run 保持运行，本候选使用同一 2026092702 模型种子从零训练。
+
+保留 B 的 2×256 IQ、2×2048 IQ／FFT 编码、固定教师、0.9 双置信门槛、双 BN、跨 RX 身份对比、W24 源 L/U 星地缓存及 E76–E100 EMA。只将教师冻结从 E5 延后至 E40、标签 CE 衰减结束从 E20 延至 E55，PL 自 E41 按原机制参与；作为训练日程调整版与原版分别报告。共 100 轮，L16／U32，每轮记录源 L/V 准确率和无标签曝光／接受数量；冻结后评估完整源 L/V 并进行同划分目标预测和独立 truth-last 评分。
+
+本机真实源 L16／U32 GPU smoke 在 32 条 U 强制通过的情况下完成双视图 PL 更新及 checkpoint 回读，峰值 891550208 字节；强制接受只用于 smoke，正式阈值为 0.9。13 项定向测试及一次独立 P0/P1 审查通过；实际 N607 GPU smoke 和训练 PL 接受情况继续验证。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+## 结果与覆盖
+
+尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。

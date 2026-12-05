@@ -19,6 +19,7 @@ from . import ra_author_pl as base
 RUN = "20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02"
 SEED = 2026092702
 BUDGET = (200, 32, .001, 1)
+METHOD = "sdg"
 
 
 def job_config(runtime, kind):
@@ -74,7 +75,7 @@ def smoke(config):
 def _job(runtime, kind, gpu):
     root = Path(runtime["run_root"])
     config = job_config(runtime, kind)
-    name = f"{kind}-sdg-{SEED}"
+    name = f"{kind}-{METHOD}-{SEED}"
     cfg = root / "configs" / f"{name}.json"
     base._write(cfg, config)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), OMP_NUM_THREADS="2",
@@ -120,7 +121,7 @@ def dispatch(runtime):
             if child.wait():
                 raise RuntimeError(f"SDG batch-32 {kind} worker failed")
         base._write(state,dict(status="PREDICTIONS_FROZEN",seeds=[SEED],
-            completed=[f"sdg-{SEED}"],target_truth_read=False),update=True)
+            completed=[f"{METHOD}-{SEED}"],target_truth_read=False),update=True)
     except Exception as error:
         base._write(state,dict(status="FAILED",error=str(error),seeds=[SEED],completed=[]),update=True)
         raise
