@@ -14,7 +14,7 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
 
 
@@ -27,6 +27,20 @@ def test_noise_context_uses_same_parameter_count_and_native_lengths():
         for length in (256, 8192):
             value = torch.randn(1, length, dtype=torch.complex64)
             assert model(value).shape == value.shape
+
+
+def test_relative_noise_penalty_treats_packet_noise_scales_equally():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    cfg = recipe_for(recipe, TRIALS[RELATIVE_NOISE_RUN]["rel100"])
+    model = ObservationGainRestorer(cfg["model"])
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.ones(2, 2, 256, dtype=torch.complex64) * torch.tensor([.01, .3])[:, None, None]
+    batch = dict(clean=clean, reference=clean, signal=clean, observed=clean[:, None] + noise,
+                 noise=noise, causal=torch.zeros(2, dtype=torch.bool))
+    total, costs = objective(model, batch, cfg["loss"])
+    torch.testing.assert_close(costs["noise_relative"], torch.tensor(1.))
+    total.backward()
+    assert torch.isfinite(total)
 
 
 def test_source_phase_matches_model_coordinate_on_native_lengths():
