@@ -14,7 +14,7 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from . import observation_gain_source as original
 from .observation_gain import equal_edit, load_observation_restorer, rms
-from .observation_gain_train import fit
+from .observation_gain_train import fit, fit_pairs
 
 
 RUN = "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
@@ -26,6 +26,7 @@ CONTEXT_RUN = "20261206-phase1-phase-context-lora-wisig-s2026120541-r16"
 COORDINATE_RUN = "20261206-phase1-raw-coordinate-lora-wisig-s2026120541-r18"
 FIR_RUN = "20261206-phase1-fir-range-lora-wisig-s2026120541-r20"
 TIMING_RUN = "20261206-phase1-timing-balance-lora-wisig-s2026120541-r22"
+BOUNDARY_RUN = "20261206-phase1-boundary-augmentation-lora-wisig-s2026120541-r24"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -70,6 +71,12 @@ TRIALS[TIMING_RUN] = {
     "timing5": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
                 "phase_frequency": .5, "tap_limit": .36, "timing_positive_weight": 5.},
 }
+TRIALS[BOUNDARY_RUN] = {
+    "zero50": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+               "phase_frequency": .5, "tap_limit": .36, "zero_fraction": .5},
+    "zero100": {"clean_trajectory": 48., "clean_noise": 64., "phase_cycles": 8.,
+                "phase_frequency": .5, "tap_limit": .36, "zero_fraction": 1.},
+}
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
 shared = original.shared
@@ -87,7 +94,7 @@ def spec(runtime):
 
 def recipe_for(cfg, trial):
     loss = {key: value for key, value in trial.items()
-            if key not in ("solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit")}
+            if key not in ("solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction")}
     model = dict(cfg["model"])
     if "solve_strength" in trial:
         model["solve_strength"] = trial["solve_strength"]
@@ -122,6 +129,21 @@ def prepare(runtime, side):
         raise FloatingPointError("Invalid frozen source reader")
     if not source_pairs(project, side, cfg).is_file():
         raise FileNotFoundError("Missing verified source-U IQ pairs")
+    if rt["run_id"] == BOUNDARY_RUN:
+        with np.load(project / "runs" / FIT_REF / side / "source-selection.npz", allow_pickle=False) as selected:
+            fit_ids, fit_rx, scenes, causal = (selected[key] for key in ("fit_ids", "fit_rx", "scenes", "causal"))
+        if not np.isin(fit_ids, ids).all():
+            raise ValueError("Zero-context pairs must reuse the registered source-U physical packets")
+        data = fit_pairs(original.packets(source, fit_ids, side), fit_ids, fit_rx, scenes, causal,
+                         shared.NATIVE_RF_HZ[side], cfg["sampling"], rt["release_root"], zero_context=True)
+        data["causal"] = tensor(causal)
+        if not all(bool(value.isfinite().all()) for value in data.values()):
+            raise FloatingPointError("Nonfinite zero-context source-U pair")
+        torch.testing.assert_close(data["observed"], data["signal"][:, None, :] + data["noise"],
+                                   atol=3e-7, rtol=3e-7)
+        with (root / side / "paired_zero.pt").open("xb") as stream:
+            torch.save(data, stream)
+        print("ZERO_CONTEXT_SOURCE_PAIRS_READY", side, len(fit_ids), flush=True)
     write(root / side / "prepare.json", dict(status="READY", source_role="U_s", recognizer_reads_for_fit=0,
                                                source_v_reads=0, source_truth_reads=0, target_reads=0))
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -137,6 +159,23 @@ def train(runtime, side, arm):
     cfg = recipe_for(base, trial)
     pairs = torch.load(str(source_pairs(project, side, base)), weights_only=True, mmap=True, map_location="cpu")
     data = {key: value.cuda() for key, value in pairs.items()}
+    zero_packets = 0
+    if rt["run_id"] == BOUNDARY_RUN:
+        zero = torch.load(str(root / side / "paired_zero.pt"), weights_only=True, mmap=True, map_location="cpu")
+        if set(zero) != set(pairs) or any(zero[key].shape != pairs[key].shape for key in pairs):
+            raise ValueError("Zero-context source pairs must match the original packet layout")
+        if not torch.equal(zero["causal"], pairs["causal"]) or not torch.equal(zero["clean"], pairs["clean"]):
+            raise ValueError("Boundary variants must share physical clean packets and timing origins")
+        per_receiver = cfg["sampling"]["fit_per_receiver"]
+        slots = torch.arange(len(data["clean"]), device="cuda") % per_receiver
+        full = per_receiver - per_receiver % 24
+        half_mask = torch.where(slots < full, slots % 24 < 12, slots - full < (per_receiver - full) // 2)
+        mask = torch.ones_like(slots, dtype=torch.bool) if trial["zero_fraction"] == 1. else half_mask
+        zero_packets = int(mask.sum().item())
+        if zero_packets != len(slots) * trial["zero_fraction"]:
+            raise ValueError("Boundary mix must match the registered fraction")
+        for key in ("reference", "observed", "signal", "noise"):
+            data[key][mask] = zero[key].cuda()[mask]
     seed = cfg["source_screen"]["model_seed"]
     torch.cuda.reset_peak_memory_stats()
     net, evidence = fit("observation", cfg, data, 5, shared.MICRO[side], seed)
@@ -152,6 +191,8 @@ def train(runtime, side, arm):
           raw_coordinate=cfg["model"].get("raw_coordinate", False),
           tap_limit=cfg["model"].get("tap_limit", .18),
           timing_positive_weight=cfg["loss"].get("timing_positive_weight", 1.),
+          zero_fraction=trial.get("zero_fraction", 0.),
+          zero_packets=zero_packets,
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), **evidence))
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
@@ -164,20 +205,23 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
-        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
             expected["clean_noise"] = trial["clean_noise"]
         if rt["run_id"] == SOLVE_RUN:
             expected["solve_strength"] = trial["solve_strength"]
-        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
+        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
             expected.update(phase_cycles=trial["phase_cycles"], phase_frequency=trial.get("phase_frequency", 0.))
         if rt["run_id"] == CONTEXT_RUN:
             expected["phase_context"] = trial["phase_context"]
         if rt["run_id"] == COORDINATE_RUN:
             expected.update(raw_coordinate=True, phase_context=trial.get("phase_context", "short"))
-        if rt["run_id"] in (FIR_RUN, TIMING_RUN):
+        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
             expected["tap_limit"] = trial["tap_limit"]
         if rt["run_id"] == TIMING_RUN:
             expected["timing_positive_weight"] = trial["timing_positive_weight"]
+        if rt["run_id"] == BOUNDARY_RUN:
+            expected.update(zero_fraction=trial["zero_fraction"],
+                            zero_packets=int(5 * cfg["sampling"]["fit_per_receiver"] * trial["zero_fraction"]))
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
 
@@ -190,8 +234,8 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
-        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] == TIMING_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
+        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN) else
                                   (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
         baseline_rt, _, baseline_root, baseline_cfg = spec(project / "releases" / f"{parent_run}-release" / "runtime.json")
@@ -218,8 +262,8 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
-        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] == TIMING_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
+        parent_run, parent_arm = ((FIR_RUN, "fir36") if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN) else
                                   (PHASE_RUN, "phase05") if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                   (NOISE_RUN, "noise64") if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else (RUN, "clean48"))
         parent = project / "runs" / parent_run / side / parent_arm / "model.pt"
@@ -267,7 +311,7 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=(f"{FIR_RUN}/fir36" if rt["run_id"] == TIMING_RUN else
+          parent_reference=(f"{FIR_RUN}/fir36" if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN) else
                             f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                             f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else
                             f"{RUN}/clean48" if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN) else f"{FIT_REF}/observation"),
@@ -284,8 +328,8 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN):
-        expected["parent_reference"] = (f"{FIR_RUN}/fir36" if rt["run_id"] == TIMING_RUN else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN):
+        expected["parent_reference"] = (f"{FIR_RUN}/fir36" if rt["run_id"] in (TIMING_RUN, BOUNDARY_RUN) else
                                          f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                                          f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN)
                                          else f"{RUN}/clean48")

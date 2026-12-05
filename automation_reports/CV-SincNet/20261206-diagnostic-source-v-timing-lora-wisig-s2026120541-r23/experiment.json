@@ -1,0 +1,178 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Frozen source-V timing-gate readout",
+  "description": "Count the same frozen r22 and r20 timing gates on their respective 600 source-V observations in each of three scenes. Read no labels and do not train.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-timing-balance-lora-wisig-s2026120541-r22",
+    "20261206-diagnostic-known-timing-lora-wisig-s2026120541-r21"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "93f4feb889ffcb551f3b1f71a22cdc527bdfc679",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_source_timing_readout.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "not read",
+      "V": "600 frozen physical packets per dataset and three scenes, no labels"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Exact same source-V input IDs, RX, day, and cached observations as the frozen r22 source screen.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Frozen source-V IQ only, no source truth or target access.",
+    "external_method_exception": null,
+    "claim_scope": "Source-V descriptive timing gate counts only."
+  },
+  "checkpoint": {
+    "initialization": "Frozen r22 timing3/timing5 and r20 fir36; no training.",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/SIDE/ARM/model.pt",
+        "role": "Frozen same-dataset models, source-V no-label readout."
+      },
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-fir-range-lora-wisig-s2026120541-r20/SIDE/fir36/model.pt",
+        "role": "Frozen matching source-only parent."
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "No model selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU6, WiSig GPU0, one read-only worker each.",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23",
+    "launch_command": "Committed observation_gain_source_timing_readout.py over SSH stdin in r22 frozen release; LoRa GPU6 and WiSig GPU0.",
+    "stop_rule": "源U角色、固定权重、模拟作用或原生IQ合同异常立即终止，保留本地日志。"
+  },
+  "expected_artifacts": [
+    "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\lora\\timing-readout.json",
+    "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\wisig\\timing-readout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "timing gate causal selection counts by scene and receiver"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "capture_origin",
+      "action"
+    ],
+    "prediction_ref": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\SIDE\\noise-mechanisms.json",
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora-phase-estimate",
+      "method": "frozen_source_v_timing_gate",
+      "purpose": "Count causal gate selections on the frozen source-V packet views.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_source_timing_readout.py",
+      "resolved_config_ref": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\lora\\timing-readout.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_packets": 600,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "N607 lora GPU 6 python stdin with 20261206-phase1-timing-balance-lora-wisig-s2026120541-r22 runtime",
+      "output_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\lora",
+      "log_path": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\lora\\remote.log",
+      "expected_artifacts": [
+        "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\lora\\timing-readout.json"
+      ]
+    },
+    {
+      "row_id": "wisig-phase-estimate",
+      "method": "frozen_source_v_timing_gate",
+      "purpose": "Count causal gate selections on the frozen source-V packet views.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_source_timing_readout.py",
+      "resolved_config_ref": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\wisig\\timing-readout.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "physical_packets": 600,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "N607 wisig GPU 0 python stdin with 20261206-phase1-timing-balance-lora-wisig-s2026120541-r22 runtime",
+      "output_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\wisig",
+      "log_path": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\wisig\\remote.log",
+      "expected_artifacts": [
+        "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-v-timing-lora-wisig-s2026120541-r23\\wisig\\timing-readout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Read only the selected source-V received IQ; no TX truth, target, classifier or training.",
+    "Comparisons are descriptive; simulation origins are derived from frozen data-generation protocol and are not inference inputs."
+  ],
+  "registered_at": "2026-12-05T18:15:22+00:00"
+}

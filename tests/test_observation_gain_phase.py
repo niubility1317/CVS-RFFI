@@ -4,11 +4,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import torch
+import numpy as np
 
 from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation,
     source_phase_cycles,
     objective,
+    simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
 from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, TRIALS, recipe_for
@@ -93,3 +95,16 @@ def test_timing_weight_only_increases_causal_observation_loss():
     per_example = torch.nn.functional.binary_cross_entropy_with_logits(logits, labels.float(), reduction="none")
     expected = (2 * per_example * labels).mean()
     torch.testing.assert_close(new_cost["timing"] - old_cost["timing"], expected)
+
+
+def test_zero_context_retains_same_source_packet_and_noise_pair():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    rng = np.random.default_rng(7)
+    for length, sample_hz, carrier_hz in ((256, 25e6, 2462e6), (8192, 1e6, 915e6)):
+        raw = (rng.normal(size=length) + 1j * rng.normal(size=length)).astype(np.complex64)
+        args = (raw, 11, "source-rx", "practical_low_urban", True, sample_hz, carrier_hz, recipe["sampling"])
+        reflected = simulate_packet(*args)
+        zero = simulate_packet(*args, zero_context=True)
+        np.testing.assert_array_equal(reflected[0], zero[0])
+        np.testing.assert_allclose(zero[2], zero[3][None, :] + zero[4], rtol=1e-6, atol=1e-6)
+        assert np.linalg.norm(reflected[2] - zero[2]) > 0

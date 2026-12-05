@@ -24,7 +24,9 @@ SCENES = ("practical_high", "practical_mid", "practical_low_suburban",
 
 
 def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_hz, policy, *,
-                    split="fit", oracle=False):
+                    split="fit", oracle=False, zero_context=False):
+    if oracle and zero_context:
+        raise ValueError("Oracle action replay is defined only for reflected context")
     from leo_practical.channel import ChannelStream, Config, receiver_for_session, stable_seed
     from .fixed_action_noise import replace_noise
 
@@ -42,7 +44,8 @@ def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_
     keys = ("shared-observation-gain", split, scene, str(sample_id))
     stream = ChannelStream(cfg, stable_seed(policy["disturbance_seed"], *keys),
                            receiver_for_session(cfg, policy["receiver_seed"], str(receiver)))
-    original, meta, trace = stream.process(sample, return_traces=True, return_operator=True)
+    context = np.zeros(stream.history_size, dtype=sample.dtype) if zero_context else None
+    original, meta, trace = stream.process(sample, preceding_context=context, return_traces=True, return_operator=True)
     second, signal = replace_noise(original, meta, trace, np.random.default_rng(
         stable_seed(policy["noise_seed"], *keys)))
     start = 0 if causal else latency
@@ -77,20 +80,20 @@ def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_
     return raw, aligned, observed, signal, noise, action
 
 
-def simulate_block(packets, ids, receivers, scene_indices, causal, rf, policy):
+def simulate_block(packets, ids, receivers, scene_indices, causal, rf, policy, zero_context=False):
     return tuple(np.stack(column) for column in zip(*(
-        simulate_packet(packet, row, rx, SCENES[scene], delay, *rf, policy)
+        simulate_packet(packet, row, rx, SCENES[scene], delay, *rf, policy, zero_context=zero_context)
         for packet, row, rx, scene, delay in zip(packets, ids, receivers, scene_indices, causal, strict=True)
     ), strict=True))
 
 
-def fit_pairs(packets, ids, receivers, scenes, causal, rf, policy, release):
+def fit_pairs(packets, ids, receivers, scenes, causal, rf, policy, release, zero_context=False):
     previous = sys.path[:]
     try:
         sys.path[:0] = [str(release), str(Path(release) / "code")]
         with ProcessPoolExecutor(max_workers=policy["workers"], mp_context=multiprocessing.get_context("spawn")) as pool:
             pieces = [pool.submit(simulate_block, packets[a:a + 16], ids[a:a + 16], receivers[a:a + 16],
-                                  scenes[a:a + 16], causal[a:a + 16], rf, policy)
+                                  scenes[a:a + 16], causal[a:a + 16], rf, policy, zero_context)
                       for a in range(0, len(packets), 16)]
             columns = [future.result() for future in pieces]
     finally:
