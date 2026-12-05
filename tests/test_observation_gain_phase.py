@@ -14,8 +14,22 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_global_phase_supervision_points_toward_source_gauge():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    cfg = recipe_for(recipe, TRIALS[PHASE_SUPERVISION_RUN]["phase05"])
+    model = ObservationGainRestorer(cfg["model"])
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = .1 * torch.randn(2, 2, 256, dtype=torch.complex64)
+    batch = dict(clean=clean, reference=clean * 1j, signal=clean * 1j,
+                 observed=clean[:, None] + noise, noise=noise, causal=torch.zeros(2, dtype=torch.bool))
+    _, costs = objective(model, batch, cfg["loss"])
+    torch.testing.assert_close(costs["global_phase_supervision"], torch.tensor(1.), atol=1e-6, rtol=0)
+    costs["global_phase_supervision"].backward()
+    assert model.phase[-1].bias.grad[2] < 0
 
 
 def test_global_phase_action_represents_constant_rotation_at_both_lengths():

@@ -42,6 +42,7 @@ def zero_head(layer):
 class ReceiveAction(NamedTuple):
     fir: object
     rotation: torch.Tensor
+    global_phase: torch.Tensor | None = None
 
     def apply(self, value):
         return self.rotation * self.fir.apply(value)
@@ -109,6 +110,7 @@ class Restoration(NamedTuple):
     timing_logit: torch.Tensor
     variance: torch.Tensor | None
     phase_rotation: torch.Tensor | None
+    global_phase: torch.Tensor | None
 
 
 class ObservationGainRestorer(nn.Module):
@@ -159,10 +161,12 @@ class ObservationGainRestorer(nn.Module):
         components = parameters.tanh().split(1, -1)
         ramp, curve = components[:2]
         angle = 3.14 * self.config.get("phase_cycles", 2.) * ramp * position + 1.57 * curve * position.square()
+        global_phase = None
         if self.config.get("global_phase", False):
-            angle = angle + torch.pi * components[2]
+            global_phase = torch.pi * components[2]
+            angle = angle + global_phase
         rotation = torch.polar(torch.ones_like(angle), angle)
-        return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation), timing)
+        return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation, global_phase), timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False):
@@ -217,8 +221,9 @@ class ObservationGainRestorer(nn.Module):
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory))
         rotation = None if action is None else action.channel.rotation
+        global_phase = None if action is None else getattr(action.channel, "global_phase", None)
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
-        return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation)
+        return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation, global_phase)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

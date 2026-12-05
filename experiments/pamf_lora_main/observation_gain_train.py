@@ -159,6 +159,11 @@ def objective(model, batch, weights):
         predicted_cycles = phase_cycles_from_rotation(result.phase_rotation)
         costs["phase_frequency"] = F.smooth_l1_loss(predicted_cycles / model.config["phase_cycles"],
                                                      target_cycles / model.config["phase_cycles"])
+    if weights.get("global_phase_supervision"):
+        if result.global_phase is None or not model.config.get("raw_coordinate", False):
+            raise ValueError("Global phase supervision requires the raw source coordinate and a global phase head")
+        target_phase = torch.angle((clean.conj() * batch["reference"]).mean(-1)).repeat_interleave(2)
+        costs["global_phase_supervision"] = (1. - torch.cos(result.global_phase[:, 0] - target_phase)).mean()
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
     if result.variance is not None:
