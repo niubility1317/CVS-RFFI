@@ -11,7 +11,7 @@ from experiments.pamf_lora_main.observation_gain_train import (
     objective,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import delay_wave
 
 
@@ -62,3 +62,16 @@ def test_raw_coordinate_trains_action_against_same_packet_clean():
         loss, _ = objective(model, batch, cfg["loss"])
     torch.testing.assert_close(restore.call_args_list[0].kwargs["reference"], clean.repeat_interleave(2, 0))
     assert torch.isfinite(loss)
+
+
+def test_fir_range_changes_only_the_bounded_tap_deviation():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    models = [ObservationGainRestorer(recipe_for(recipe, trial)["model"]) for trial in TRIALS[FIR_RUN].values()]
+    models[1].load_state_dict(models[0].state_dict())
+    with torch.no_grad():
+        for model in models:
+            model.fir.net[-1].bias.fill_(.4)
+    value = torch.randn(2, 256, dtype=torch.complex64)
+    impulses = [torch.fft.ifft(model.fir(value, value).response) for model in models]
+    identity = torch.zeros_like(impulses[0]); identity[:, 0] = 1
+    torch.testing.assert_close(impulses[1] - identity, 2 * (impulses[0] - identity), atol=2e-6, rtol=2e-6)

@@ -116,7 +116,7 @@ class ObservationGainRestorer(nn.Module):
         self.timing = TimingEstimator(config["timing_delay"], width)
         self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS)
         if arm != "residual":
-            self.fir = ShortActionEstimator(width, regularization=.2)
+            self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18))
             zero_head(self.fir.net[-1])
             phase_features = 14 if config.get("phase_context") == "long" else 8
             self.phase = nn.Sequential(nn.Linear(phase_features, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))

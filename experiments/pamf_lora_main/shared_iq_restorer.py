@@ -253,11 +253,12 @@ class ShortReceiveAction(NamedTuple):
 class ShortActionEstimator(nn.Module):
     """Estimate a seven-tap stationary channel from the current packet."""
 
-    def __init__(self, width, regularization):
+    def __init__(self, width, regularization, tap_limit=.18):
         super().__init__()
         if not 0. < regularization <= 1.:
             raise ValueError("The inverse requires a positive bounded ridge")
         self.regularization = regularization
+        self.tap_limit = tap_limit
         self.net = nn.Sequential(nn.Linear(16, width), nn.SiLU(), small_head(nn.Linear(width, 14)))
 
     def forward(self, received, coarse):
@@ -267,7 +268,7 @@ class ShortActionEstimator(nn.Module):
         bands = F.adaptive_avg_pool1d(spectrum.abs().square().unsqueeze(1), 8)[:, 0].log1p()
         features = torch.cat((lags.real, lags.imag, bands, power(received - coarse), power(coarse)), dim=1)
         real, imag = self.net(features).tanh().chunk(2, dim=1)
-        impulse = torch.complex(real, imag) * .18
+        impulse = torch.complex(real, imag) * self.tap_limit
         center = torch.arange(-3, 4, device=received.device)
         impulse = impulse + (center == 0)
         padding = 12
