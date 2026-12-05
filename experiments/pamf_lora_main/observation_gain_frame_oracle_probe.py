@@ -43,9 +43,11 @@ def diagnose(runtime, side, direction=False):
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
-        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both")}
+        flags = {name: {mode: [] for mode in ("raw", "learned", "gain_off", "known_noise", "known_action", "both", "stage0_reuse", "oracle_scale")}
                  for name in models}
         cosines = {name: [] for name in models}
+        ratios = {name: [] for name in models}
+        scales = {name: [] for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -60,24 +62,33 @@ def diagnose(runtime, side, direction=False):
             oracle = OracleBatch(actions)
             for name, model in models.items():
                 actual = model._restore(raw)
+                predicted = actual.stages[0].noise
+                alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
+                scale = alignment / rms(predicted).square().clamp_min(1e-12)
                 waves = (raw, actual.restored, model._restore(raw, gain_mode="off").restored,
                          model._restore(raw, known_noise=true_noise).restored,
                          model._restore(raw, known_action=oracle).restored,
-                         model._restore(raw, known_noise=true_noise, known_action=oracle).restored)
+                         model._restore(raw, known_noise=true_noise, known_action=oracle).restored,
+                         model._restore(raw, known_noise=predicted).restored,
+                         model._restore(raw, known_noise=predicted * scale).restored)
                 for mode, wave in zip(flags[name], waves, strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference_decision).cpu().tolist())
-                predicted = actual.stages[0].noise
-                alignment = (predicted.conj() * true_noise).real.mean(-1, keepdim=True)
                 cosine = alignment / (rms(predicted) * rms(true_noise)).clamp_min(1e-12)
                 cosines[name].extend(cosine[:, 0].cpu().tolist())
+                ratios[name].extend((rms(predicted) / rms(true_noise))[:, 0].cpu().tolist())
+                scales[name].extend(scale[:, 0].cpu().tolist())
         result[scene] = {}
         for name, values in flags.items():
             raw = np.asarray(values["raw"], dtype=bool)
             result[scene][name] = {"noise_cosine_p05_p50_p95": np.quantile(cosines[name], [.05, .5, .95]).tolist(),
+                "noise_rms_ratio_p05_p50_p95": np.quantile(ratios[name], [.05, .5, .95]).tolist(),
+                "oracle_scale_p05_p50_p95": np.quantile(scales[name], [.05, .5, .95]).tolist(),
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
-                                                 np.asarray(values["learned"], dtype=bool)))
+                                                 np.asarray(values["learned"], dtype=bool)),
+                    vs_stage0_reuse=shared.count_delta(np.asarray(matches, dtype=bool),
+                                                      np.asarray(values["stage0_reuse"], dtype=bool)))
                     for mode, matches in values.items()}}
     return dict(status="SOURCE_U_FRAME_ORACLE_COMPLETE", side=side, packets=len(held),
                 gpu=os.environ.get("CUDA_VISIBLE_DEVICES"), source_truth_reads=0, target_reads=0,
