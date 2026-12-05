@@ -14,8 +14,19 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_global_phase_action_represents_constant_rotation_at_both_lengths():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    model = ObservationGainRestorer(recipe_for(recipe, TRIALS[GLOBAL_PHASE_RUN]["global_raw"])["model"])
+    with torch.no_grad():
+        model.phase[-1].bias[2] = torch.atanh(torch.tensor(.5))
+    for length in (256, 8192):
+        value = torch.randn(1, length, dtype=torch.complex64)
+        rotation = model.receive_action(value, value, None, torch.zeros_like(value)).channel.rotation
+        torch.testing.assert_close(rotation, torch.full_like(rotation, 1j), atol=2e-6, rtol=2e-6)
 
 
 def test_spectral_repeat_real_gain_reaches_observation_noise_estimate():

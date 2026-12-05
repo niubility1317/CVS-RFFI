@@ -131,7 +131,8 @@ class ObservationGainRestorer(nn.Module):
             self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18))
             zero_head(self.fir.net[-1])
             phase_features = 14 if config.get("phase_context") == "long" else 8
-            self.phase = nn.Sequential(nn.Linear(phase_features, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))
+            phase_outputs = 3 if config.get("global_phase", False) else 2
+            self.phase = nn.Sequential(nn.Linear(phase_features, width), nn.SiLU(), zero_head(nn.Linear(width, phase_outputs)))
         # Initialize variant-specific layers after the shared weights for paired starts.
         self.variance = zero_head(nn.Linear(width, 1)) if arm == "observation_variance" else None
         if self.variance is not None:
@@ -155,8 +156,11 @@ class ObservationGainRestorer(nn.Module):
         moments = torch.stack(local, -1)
         parameters = self.phase(torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1))
         position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)
-        ramp, curve = parameters.tanh().split(1, -1)
+        components = parameters.tanh().split(1, -1)
+        ramp, curve = components[:2]
         angle = 3.14 * self.config.get("phase_cycles", 2.) * ramp * position + 1.57 * curve * position.square()
+        if self.config.get("global_phase", False):
+            angle = angle + torch.pi * components[2]
         rotation = torch.polar(torch.ones_like(angle), angle)
         return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation), timing)
 
