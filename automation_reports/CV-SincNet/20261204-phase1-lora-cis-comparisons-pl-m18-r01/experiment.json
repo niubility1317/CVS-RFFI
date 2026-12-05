@@ -2,7 +2,7 @@
   "schema": "experiment_record_v1",
   "run_id": "20261204-phase1-lora-cis-comparisons-pl-m18-r01",
   "group_id": "phase1-lora-cis-common-input-comparisons",
-  "display_name": "LoRa 统一 52×126 谱图六方法单种子对比",
+  "display_name": "LoRa 统一 52×126 谱图五方法单种子对比及历史结构基线",
   "description": "RIEI, DRIFT, IB-RFF, SDG, ResNet18 and WiSig STAR B under the author CIS input and fixed LoRa receiver split.",
   "kind": "comparison",
   "stage": "Phase1",
@@ -317,6 +317,7 @@
     }
   ],
   "notes": [
+    "2026-12-05 user clarification: ResNet18 is a historical architecture baseline and is excluded from the current comparison methods. Its preregistration, training, predictions and scores remain preserved.",
     "Fixed split/data roles are inherited from the previous LoRa experiment.",
     "Two draws match W24 source L seed, scene order, physical waveform simulation and epoch alternation; 0.5 satellite CE and 0.01 label smoothing.",
     "Author 0-49 dB AWGN remains on clean L/U branches; no extra AWGN is added to satellite views.",
