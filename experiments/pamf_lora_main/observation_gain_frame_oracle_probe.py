@@ -15,9 +15,10 @@ from experiments.pamf_lora_main.observation_gain_train import simulate_packet
 
 
 @torch.no_grad()
-def diagnose(runtime, side, direction=False):
+def diagnose(runtime, side, direction=False, relative=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    expected_run = protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN
+    expected_run = (protocol.RELATIVE_NOISE_RUN if relative else
+                    protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN)
     if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected frozen clean-frame source experiment")
     protocol.verify_weights(root, side, rt, cfg)
@@ -35,9 +36,11 @@ def diagnose(runtime, side, direction=False):
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    names = ("dir05", "dir20") if direction else ("frame64", "frame256")
+    names = (("rel025", "rel100") if relative else
+             ("dir05", "dir20") if direction else ("frame64", "frame256"))
     paths = {name: root / side / name / "model.pt" for name in names}
-    parent_run, parent_name = ((protocol.CLEAN_FRAME_RUN, "frame256") if direction
+    parent_run, parent_name = ((protocol.FRAME_DIRECTION_RUN, "dir05") if relative else
+                               (protocol.CLEAN_FRAME_RUN, "frame256") if direction
                                else (protocol.FRAME_RUN, "frame16"))
     paths["parent"] = project / "runs" / parent_run / side / parent_name / "model.pt"
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
@@ -48,6 +51,7 @@ def diagnose(runtime, side, direction=False):
         cosines = {name: [] for name in models}
         ratios = {name: [] for name in models}
         scales = {name: [] for name in models}
+        band_errors = {name: [] for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
@@ -77,12 +81,18 @@ def diagnose(runtime, side, direction=False):
                 cosines[name].extend(cosine[:, 0].cpu().tolist())
                 ratios[name].extend((rms(predicted) / rms(true_noise))[:, 0].cpu().tolist())
                 scales[name].extend(scale[:, 0].cpu().tolist())
+                spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1)
+                error = torch.fft.fftshift(torch.fft.fft(predicted - true_noise, norm="ortho"), dim=-1)
+                shape = (spectrum.shape[0], 8, spectrum.shape[-1] // 8)
+                band_errors[name].extend((error.reshape(shape).abs().square().mean(-1) /
+                                          spectrum.reshape(shape).abs().square().mean(-1).clamp_min(1e-12)).cpu().tolist())
         result[scene] = {}
         for name, values in flags.items():
             raw = np.asarray(values["raw"], dtype=bool)
             result[scene][name] = {"noise_cosine_p05_p50_p95": np.quantile(cosines[name], [.05, .5, .95]).tolist(),
                 "noise_rms_ratio_p05_p50_p95": np.quantile(ratios[name], [.05, .5, .95]).tolist(),
                 "oracle_scale_p05_p50_p95": np.quantile(scales[name], [.05, .5, .95]).tolist(),
+                "noise_band_relative_mse_p50": np.median(band_errors[name], axis=0).tolist(),
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
@@ -96,4 +106,6 @@ def diagnose(runtime, side, direction=False):
 
 
 if __name__ == "__main__":
-    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "direction"), allow_nan=False))
+    mode = sys.argv[3] if len(sys.argv) > 3 else "frame"
+    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], direction=mode == "direction",
+                              relative=mode == "relative"), allow_nan=False))
