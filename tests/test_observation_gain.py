@@ -79,6 +79,26 @@ def test_bounded_fir_phase_and_timing_have_exact_adjoint():
         .7 * (action.apply(a) - b).abs().square()).sum()
 
 
+@pytest.mark.parametrize("arm", ["observation_variance", "observation_repeat"])
+def test_parallel_observation_variants_get_supervised_gradients(arm):
+    torch.manual_seed(56)
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.randn(2, 2, 256, dtype=torch.complex64) * .3
+    batch = dict(clean=clean, reference=clean, signal=clean, noise=noise,
+                 observed=clean[:, None] + noise, causal=torch.zeros(2, dtype=torch.bool))
+    torch.manual_seed(57)
+    model = ObservationGainRestorer(RECIPE["model"], arm)
+    torch.manual_seed(57)
+    base = ObservationGainRestorer(RECIPE["model"])
+    for name, initial in base.state_dict().items():
+        torch.testing.assert_close(model.state_dict()[name], initial)
+    total, terms = objective(model, batch, RECIPE["loss"])
+    total.backward()
+    head = model.variance if arm == "observation_variance" else model.stage.repeat_gate
+    assert head.weight.grad.isfinite().all() and bool(head.weight.grad.abs().sum() > 0)
+    assert ("variance" in terms) == (arm == "observation_variance")
+
+
 @pytest.mark.parametrize("size,rf,causal", [(256, (25e6, 2.462e9), True), (8192, (1e6, 868.1e6), False)])
 def test_same_signal_noise_coordinate_and_f_free_objective(size, rf, causal):
     rng = np.random.default_rng(4)
@@ -124,3 +144,38 @@ def test_scorer_gates_truth_access_until_full_source_predictions(tmp_path, monke
     monkeypatch.setattr(runner, "frozen_predictions", missing_side)
     with pytest.raises(ValueError, match="WiSig predictions not frozen"):
         runner.score(tmp_path / "runtime.json")
+
+
+def test_pair_and_batch_conversion_with_disabled_numpy_bridge(monkeypatch, tmp_path):
+    from concurrent.futures import Future
+    from experiments.pamf_lora_main import observation_gain_train as training
+
+    def unavailable(*_args, **_kwargs):
+        raise TypeError("expected np.ndarray (got numpy.ndarray)")
+
+    class Executor:
+        def __init__(self, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def submit(self, function, *args):
+            result = Future()
+            result.set_result(function(*args))
+            return result
+
+    monkeypatch.setattr(torch, "from_numpy", unavailable)
+    monkeypatch.setattr(training, "ProcessPoolExecutor", Executor)
+    raw = np.ones((2, 256), dtype=np.complex64)
+    policy = RECIPE["sampling"]
+    data = training.fit_pairs(raw, np.array([1, 2]), np.array([0, 1]), np.array([2, 5]), np.array([False, True]),
+                             (25e6, 2.462e9), policy, tmp_path)
+    assert data["observed"].shape == (2, 2, 256) and data["observed"].dtype == torch.complex64
+    data["causal"] = torch.tensor([False, True])
+    tiny = dict(RECIPE, optimizer=dict(RECIPE["optimizer"], steps=1, effective_batch=2))
+    model, report = training.fit("observation", tiny, data, 2, 2, 17)
+    assert report["noisy_exposures"] == 4 and torch.isfinite(model(data["clean"])).all()

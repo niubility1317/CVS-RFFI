@@ -11,20 +11,27 @@ import sys
 import numpy as np
 import torch
 
+from experiments.cric_dura_comparison.io import tensor
+
 from . import shared_iq_restorer_source as shared
-from .observation_gain import ARMS, ObservationGainRestorer, equal_edit, load_observation_restorer, rms
+from .observation_gain import (
+    ARMS, GAIN_ARMS, OBSERVATION_ARMS, ObservationGainRestorer, equal_edit, load_observation_restorer, rms,
+)
 from .observation_gain_train import SCENES, fit, fit_pairs, simulate_packet
 from .shared_iq_restorer import channels
 
 
-RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r01"
+RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
 MODULE = "experiments.pamf_lora_main.observation_gain_source"
 RECIPE = Path(__file__).with_name("observation_gain_recipe.json")
 VIEWS = shared.VIEWS
 CONTROLS = (*shared.CONTROLS, "legacy_reference")
-READOUTS = (*ARMS, "gain_off", "fixed_rms", "observation_equal", "prior_equal",
-            "observation_legacy_equal", "legacy_equal")
+READOUTS = (*ARMS, "gain_off", "fixed_rms", *(
+    f"{arm}_{suffix}" for arm in OBSERVATION_ARMS
+    for suffix in ("equal_prior", "prior_equal", "equal_legacy", "legacy_equal")
+))
 TRANSPORT = ("noise_rms", "normal_equation_rhs_edit_rms", "solved_edit_rms", "signed_retention")
+FIT_ORDER = (*OBSERVATION_ARMS, "residual", "physics", "prior")
 read, write = shared.read, shared.write
 atomic = shared.window.training.write_atomic
 LEGACY_RUN = "20261203-phase1-shared-iq-coupled-source-s2026120312-r26"
@@ -107,7 +114,7 @@ def prepare(runtime, side):
     scenes, causal = slots % len(SCENES), (slots // len(SCENES)) % 2 == 1
     data = fit_pairs(packets(source, fit_ids, side), fit_ids, fit_rx, scenes, causal, shared.NATIVE_RF_HZ[side],
                      policy, rt["release_root"])
-    data["causal"] = torch.from_numpy(causal)
+    data["causal"] = tensor(causal)
     if not all(bool(value.isfinite().all()) for value in data.values()):
         raise FloatingPointError("Nonfinite source-U pair")
     torch.testing.assert_close(data["observed"], data["signal"][:, None, :] + data["noise"],
@@ -143,10 +150,10 @@ class OracleBatch:
         self.actions = actions
 
     def _map(self, value, *, adjoint):
-        array = value.detach().cpu().numpy()
+        array = np.asarray(value.detach().tolist(), dtype=np.complex64)
         outputs = [action.adjoint_iq(iq) if adjoint else action(iq)
                    for action, iq in zip(self.actions, array, strict=True)]
-        return torch.from_numpy(np.asarray(outputs, dtype=np.complex64)).to(value.device)
+        return shared.source_iq_tensor(np.asarray(outputs, dtype=np.complex64), value.device)
 
     def apply(self, value):
         return self._map(value, adjoint=False)
@@ -171,7 +178,7 @@ def held_out_oracle(rt, side, project, folder, model, reader, cfg):
                                     *shared.NATIVE_RF_HZ[side], policy, split="oracle", oracle=True)
                     for i, (packet, row, receiver) in enumerate(
                         zip(originals[start:stop], ids[start:stop], rx[start:stop], strict=True), start)]
-            to_gpu = lambda values: torch.from_numpy(np.stack(values)).cuda()
+            to_gpu = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
             clean, _, received, _, noise, actions = zip(*data, strict=True)
             raw, truth_noise = to_gpu(received)[:, 0], to_gpu(noise)[:, 0]
             learned = model._restore(raw)
@@ -222,7 +229,7 @@ def predict(runtime, side):
             raise ValueError("Legacy source panel differs")
         legacy_decision = legacy_np["decisions"][:, legacy_meta["modes"].index("reference")]
     legacy = shared.load_frozen_reference(project, side, read(shared.RECIPE))
-    indices = torch.as_tensor(selected, device="cuda")
+    indices = tensor(selected.astype(np.int64, copy=False), "cuda")
     cols = [shared.prior.REUSED.index(key) for key in shared.CONTROLS[1:]]
     decisions, edits, transport = [], [], []
     batch = shared.prior.stage.BATCH[side]
@@ -230,26 +237,30 @@ def predict(runtime, side):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cuda")
         scene_idx = shared.prior.stage.VIEWS.index(scene)
         observed = frame.received[indices]
-        witness = reader(frame.reference[indices[:batch]]).argmax(-1).cpu().numpy()
+        witness = np.asarray(reader(frame.reference[indices[:batch]]).argmax(-1).tolist())
         if not np.array_equal(witness, archived[scene_idx, cols[0], selected[:batch]]):
             raise ValueError("Frozen original head differs from archived source control")
         scene_decisions, scene_edits, scene_transport = [], [], []
         for raw in observed.split(batch):
-            obs = models["observation"]._restore(raw, transport=True)
-            prior = models["prior"]._restore(raw, transport=True)
-            fixed = models["observation"]._restore(raw, gain_mode="fixed_rms")
-            off = models["observation"]._restore(raw, gain_mode="off")
-            obs_equal, prior_equal = equal_edit(raw, obs.restored, prior.restored)
-            legacy_equal = equal_edit(raw, obs.restored, legacy(raw))
-            waves = torch.stack((raw, models["residual"](raw), models["physics"](raw), prior.restored,
-                                 obs.restored, off.restored, fixed.restored, obs_equal, prior_equal, *legacy_equal))
-            passed = torch.stack([torch.stack([stage.transport for stage in row.stages])
-                                  for row in (prior, obs)])
+            gain = {arm: models[arm]._restore(raw, transport=True) for arm in GAIN_ARMS}
+            base = models["observation"]
+            fixed = base._restore(raw, gain_mode="fixed_rms").restored
+            off = base._restore(raw, gain_mode="off").restored
+            reference = legacy(raw)
+            matched = []
+            for arm in OBSERVATION_ARMS:
+                candidate = gain[arm].restored
+                matched.extend(equal_edit(raw, candidate, gain["prior"].restored))
+                matched.extend(equal_edit(raw, candidate, reference))
+            waves = torch.stack((raw, models["residual"](raw), models["physics"](raw),
+                                 *(gain[arm].restored for arm in GAIN_ARMS), off, fixed, *matched))
+            passed = torch.stack([torch.stack([stage.transport for stage in gain[arm].stages])
+                                  for arm in GAIN_ARMS])
             if not bool(waves.isfinite().all() & passed.isfinite().all()):
                 raise FloatingPointError("Nonfinite frozen source-V prediction")
-            scene_decisions.append(torch.stack([reader(wave).argmax(-1) for wave in waves]).cpu().numpy())
-            scene_edits.append((rms(waves - raw) / rms(raw)).squeeze(-1).cpu().numpy())
-            scene_transport.append(passed.cpu().numpy())
+            scene_decisions.append(np.asarray(torch.stack([reader(wave).argmax(-1) for wave in waves]).tolist(), dtype=np.int16))
+            scene_edits.append(np.asarray((rms(waves - raw) / rms(raw)).squeeze(-1).tolist(), dtype=np.float32))
+            scene_transport.append(np.asarray(passed.tolist(), dtype=np.float32))
         pred = np.concatenate(scene_decisions, axis=-1)
         historical = archived[scene_idx, cols][:, selected]
         decisions.append(np.concatenate((pred[:1], historical, legacy_decision[view_idx:view_idx+1], pred[1:]), axis=0))
@@ -263,7 +274,7 @@ def predict(runtime, side):
                  edits=np.stack(edits), transport=np.stack(transport))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", commit=rt["code_commit"],
           source_role="V", source_truth_reads=0, target_reads=0, count=len(selected), views=list(VIEWS),
-          modes=list((*CONTROLS, *READOUTS)), transport=list(TRANSPORT),
+          modes=list((*CONTROLS, *READOUTS)), transport=list(TRANSPORT), transport_arms=list(GAIN_ARMS),
           batch1_latency=shared.benchmark(models["observation"], observed[:1])))
     print("SOURCE_PREDICTIONS_FROZEN", side, flush=True)
 
@@ -276,7 +287,7 @@ def frozen_predictions(folder, code, cfg):
     modes = (*CONTROLS, *READOUTS)
     expected = dict(status="PREDICTIONS_FROZEN", source_role="V", commit=code, source_truth_reads=0,
                     target_reads=0, count=5 * cfg["source_screen"]["validation_per_receiver"],
-                    views=list(VIEWS), modes=list(modes))
+                    views=list(VIEWS), modes=list(modes), transport_arms=list(GAIN_ARMS))
     if any(proof.get(key) != value for key, value in expected.items()):
         raise ValueError("Incomplete, incompatible or truth-exposed prediction")
     n = proof["count"]
@@ -288,7 +299,7 @@ def frozen_predictions(folder, code, cfg):
             or decisions.shape != (len(VIEWS), len(modes), n) or decisions.min() < 0
             or decisions.max() >= CLASSES_PER_SIDE[folder.name]
             or edits.shape != (len(VIEWS), 1 + len(READOUTS), n)
-            or transport.shape != (len(VIEWS), 2, 2, n, len(TRANSPORT))
+            or transport.shape != (len(VIEWS), len(GAIN_ARMS), 2, n, len(TRANSPORT))
             or not np.isfinite(edits).all() or not np.isfinite(transport).all()):
         raise ValueError("Invalid source V coverage or diagnostics")
     return ids, rx, day, decisions, edits, transport
@@ -301,7 +312,9 @@ def source_scores(truth, rx, day, decisions, edits, transport, cfg):
     rng = np.random.default_rng(screen["bootstrap_seed"])
     groups = [np.flatnonzero(rx == receiver) for receiver in np.unique(rx)]
     draws = np.concatenate([rng.choice(group, (screen["draws"], len(group))) for group in groups], axis=-1)
-    rows, tests, failures = {}, {}, []
+    rows = {}
+    tests = {arm: {} for arm in OBSERVATION_ARMS}
+    failures = {arm: [] for arm in OBSERVATION_ARMS}
     strongest_controls = CONTROLS[:-1]
     common_misses = ~np.logical_or.reduce([hit[key] for key in strongest_controls[1:]])
     for i, scene in enumerate(VIEWS):
@@ -323,9 +336,9 @@ def source_scores(truth, rx, day, decisions, edits, transport, cfg):
                     delta = shared.count_delta(correct[mask], hit[ctrl][i, mask])
                     sliced[str(group)] = dict(count=int(mask.sum()), correct=int(correct[mask].sum()),
                                               control=ctrl, **delta)
-                    if (name == "observation" and kind != "day" and mask.sum() >= screen["subgroup_min_packets"]
+                    if (name in OBSERVATION_ARMS and kind != "day" and mask.sum() >= screen["subgroup_min_packets"]
                             and delta["delta_pp"] < -screen["subgroup_max_drop_pp"]):
-                        failures.append(dict(scene=scene, kind=kind, group=str(group), **sliced[str(group)]))
+                        failures[name].append(dict(scene=scene, kind=kind, group=str(group), **sliced[str(group)]))
             row[name] = dict(correct=int(correct.sum()), missed_by_old_controls=int(common_misses[i].sum()),
                              repaired_common_misses=int((correct & common_misses[i]).sum()),
                              paired=comparisons, **groups_by_kind)
@@ -333,21 +346,26 @@ def source_scores(truth, rx, day, decisions, edits, transport, cfg):
                 row[name]["relative_edit_rms_p50_p95"] = np.quantile(
                     edits[i, ("raw", *READOUTS).index(name)], [.5, .95]).tolist()
         bound = screen["clean_noninferiority_pp" if i == 0 else "low_view_noninferiority_pp"]
-        comparison = row["observation"]["paired"][strongest]
-        tests[scene] = dict(control=strongest, passed=comparison["delta_pp"] >= -bound, **comparison)
+        for arm in OBSERVATION_ARMS:
+            comparison = row[arm]["paired"][strongest]
+            tests[arm][scene] = dict(control=strongest, passed=comparison["delta_pp"] >= -bound, **comparison)
 
-    for candidate, reference in (("observation", "prior"), ("observation_equal", "prior_equal"),
-                                 ("observation", "half_strength_merge"), ("observation", "legacy_reference"),
-                                 ("observation_legacy_equal", "legacy_equal")):
-        a, b = hit[candidate][1:], hit[reference][1:]
-        delta = a.mean(0) - b.mean(0)
-        ci = np.quantile(delta[draws].mean(-1) * 100, [.025, .975]).tolist()
-        harm_a, harm_b = (int((hit["raw"][1:] & ~x).sum()) for x in (a, b))
-        tests[f"hard_{candidate}_vs_{reference}"] = dict(delta_pp=100 * float(delta.mean()), ci95_pp=ci,
-            harmed_raw_correct=harm_a, control_harmed_raw_correct=harm_b, passed=ci[0] > 0 and harm_a <= harm_b)
+    for arm in OBSERVATION_ARMS:
+        for candidate, reference in (
+            (arm, "prior"), (f"{arm}_equal_prior", f"{arm}_prior_equal"),
+            (arm, "half_strength_merge"), (arm, "legacy_reference"),
+            (f"{arm}_equal_legacy", f"{arm}_legacy_equal"),
+        ):
+            a, b = hit[candidate][1:], hit[reference][1:]
+            delta = a.mean(0) - b.mean(0)
+            ci = np.quantile(delta[draws].mean(-1) * 100, [.025, .975]).tolist()
+            harm_a, harm_b = (int((hit["raw"][1:] & ~x).sum()) for x in (a, b))
+            tests[arm][f"hard_{candidate}_vs_{reference}"] = dict(delta_pp=100 * float(delta.mean()), ci95_pp=ci,
+                harmed_raw_correct=harm_a, control_harmed_raw_correct=harm_b, passed=ci[0] > 0 and harm_a <= harm_b)
     return dict(count=len(truth), scenes=rows, screen=tests, subgroup_failures=failures,
                 gain_transport_p50_p95=np.quantile(transport, [.5, .95], axis=3).tolist(),
-                passes=not failures and all(test["passed"] for test in tests.values()))
+                passes={arm: not failures[arm] and all(test["passed"] for test in tests[arm].values())
+                        for arm in OBSERVATION_ARMS})
 
 
 def score(runtime):
@@ -391,8 +409,8 @@ def run_side(root, runtime, side, cards):
         for arm in arms:
             child(root, runtime, "fit", side, arm, gpu=gpu)
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        jobs = [pool.submit(two_arms, gpu, ARMS[i::2]) for i, gpu in enumerate(cards)]
+    with ThreadPoolExecutor(max_workers=len(cards)) as pool:
+        jobs = [pool.submit(two_arms, gpu, FIT_ORDER[i::len(cards)]) for i, gpu in enumerate(cards)]
         for job in jobs:
             job.result()
     child(root, runtime, "predict", side, gpu=cards[0])
@@ -401,9 +419,9 @@ def run_side(root, runtime, side, cards):
 def dispatch(runtime):
     rt, _, root, cfg = spec(runtime)
     gpus = rt["gpus"]
-    if (set(gpus) != set(shared.WIDTH) or any(len(cards) != 2 for cards in gpus.values())
-            or len({gpu for cards in gpus.values() for gpu in cards}) != 4):
-        raise ValueError("Expected two distinct registered GPUs per side")
+    if (set(gpus) != set(shared.WIDTH) or any(not 2 <= len(cards) <= 3 for cards in gpus.values())
+            or len({gpu for cards in gpus.values() for gpu in cards}) != sum(map(len, gpus.values()))):
+        raise ValueError("Expected two or three distinct registered GPUs per side")
     free = shared.free_memory()
     if any(free.get(gpu, 0) < shared.MIN_FREE_MIB[side] for side, cards in gpus.items() for gpu in cards):
         raise ValueError("Insufficient free GPU memory before dispatch")
@@ -425,7 +443,8 @@ def dispatch(runtime):
         atomic(root / "state.json", dict(status="TECHNICAL_FAILURE", reason=str(exc), target_reads=0))
         raise
     passes = {side: read(root / side / "source-scores.json")["passes"] for side in gpus}
-    atomic(root / "state.json", dict(status="SOURCE_SCORED", passes=passes, advance=all(passes.values()),
+    advance = [arm for arm in OBSERVATION_ARMS if all(side[arm] for side in passes.values())]
+    atomic(root / "state.json", dict(status="SOURCE_SCORED", passes=passes, advance=advance,
                                      truth_last=True, target_reads=0))
 
 

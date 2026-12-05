@@ -12,6 +12,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+from experiments.cric_dura_comparison.io import tensor
+
 from .observation_gain import ObservationGainRestorer
 from .shared_iq_restorer import delay_wave, power
 from .shared_iq_restorer_train import schedule_batch
@@ -94,7 +96,7 @@ def fit_pairs(packets, ids, receivers, scenes, causal, rf, policy, release):
     finally:
         sys.path[:] = previous
     names = ("clean", "reference", "observed", "signal", "noise")
-    return {name: torch.from_numpy(np.concatenate(values))
+    return {name: tensor(np.ascontiguousarray(np.concatenate(values)).view(np.float32)).view(torch.complex64)
             for name, values in zip(names, zip(*columns, strict=True), strict=True)}
 
 
@@ -118,6 +120,9 @@ def objective(model, batch, weights):
     )
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
+    if result.variance is not None:
+        ratio = (power(noise) / power(observed).clamp_min(1e-5)).clamp(0., 1.)
+        costs["variance"] = (result.variance.sqrt() - ratio.sqrt()).square().mean() + identity.variance.mean()
     if result.stages[0].noise is not None:
         denominator = power(observed).clamp_min(1e-5)
         costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
@@ -147,7 +152,7 @@ def fit(arm, recipe, data, groups, microbatch, seed):
         adam.param_groups[0]["lr"] = lo + .5 * (hi - lo) * (1. + math.cos(math.pi * progress))
         adam.zero_grad(set_to_none=True)
         totals = {}
-        for rows in torch.as_tensor(selected, device=device).split(microbatch):
+        for rows in tensor(selected.astype(np.int64, copy=False), device).split(microbatch):
             total, costs = objective(net, {key: value[rows] for key, value in data.items()}, recipe["loss"])
             (total * microbatch / batch).backward()
             for key, value in costs.items():

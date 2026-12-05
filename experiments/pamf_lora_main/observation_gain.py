@@ -14,8 +14,9 @@ from .shared_iq_restorer import (
 )
 
 
-ARMS = ("residual", "physics", "prior", "observation")
-GAIN_ARMS = ("prior", "observation")
+OBSERVATION_ARMS = ("observation", "observation_variance", "observation_repeat")
+GAIN_ARMS = ("prior", *OBSERVATION_ARMS)
+ARMS = ("residual", "physics", *GAIN_ARMS)
 
 
 def rms(value):
@@ -59,15 +60,18 @@ class Stage(nn.Module):
         )
         self.prior = zero_head(nn.Conv1d(width, 2, 3, padding=1))
         self.direction = zero_head(nn.Conv1d(width, 2, 3, padding=1)) if gain else None
+        self.repeat_gate = None
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
     def features(self, observed, projected, residual, repeat):
         return self.encoder(torch.cat([channels(wave) for wave in (observed, projected, residual, repeat)], dim=1))
 
-    def noise(self, features, received, residual, mode):
+    def noise(self, features, received, residual, mode, repeat=None):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
+        if self.repeat_gate is not None:
+            direction = direction - .35 * self.repeat_gate(features).squeeze(1).tanh() * repeat
         spectrum = torch.fft.fft(direction, norm="ortho")
         received_spectrum = torch.fft.fft(received, norm="ortho")
         residual_spectrum = torch.fft.fft(residual, norm="ortho")
@@ -93,6 +97,7 @@ class Restoration(NamedTuple):
     stages: tuple[StageRead, ...]
     signal_prediction: torch.Tensor | None
     timing_logit: torch.Tensor
+    variance: torch.Tensor | None
 
 
 class ObservationGainRestorer(nn.Module):
@@ -112,6 +117,12 @@ class ObservationGainRestorer(nn.Module):
             self.fir = ShortActionEstimator(width, regularization=.2)
             zero_head(self.fir.net[-1])
             self.phase = nn.Sequential(nn.Linear(8, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))
+        # Initialize variant-specific layers after the shared weights for paired starts.
+        self.variance = zero_head(nn.Linear(width, 1)) if arm == "observation_variance" else None
+        if self.variance is not None:
+            nn.init.constant_(self.variance.bias, -5.)
+        if arm == "observation_repeat":
+            self.stage.repeat_gate = zero_head(nn.Conv1d(width, 1, 3, padding=1))
 
     def receive_action(self, anchor, coarse, timing, repeat):
         local = [(anchor[:, lag:] * anchor[:, :-lag].conj()).sum(-1) / anchor.shape[-1]
@@ -140,20 +151,24 @@ class ObservationGainRestorer(nn.Module):
             solve_action = known_action
         else:
             solve_action = action
-        weight = cfg["solve_strength"]
+        base_weight = cfg["solve_strength"]
         precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
         state = coarse
         traces = []
+        variance = None
         for _ in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
             features = self.stage.features(observed, projected, innovation, repeat)
+            if self.variance is not None and variance is None:
+                variance = self.variance(features.mean(dim=-1)).sigmoid()
+            weight = base_weight if variance is None else base_weight / (1. + 4. * variance)
             prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
-                    direction, noise = self.stage.noise(features, observed, innovation, gain_mode)
+                    direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
                 else:
                     noise = known_noise / scale
                 if self.arm == "prior":
@@ -171,7 +186,7 @@ class ObservationGainRestorer(nn.Module):
                 through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through))
-        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit)
+        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

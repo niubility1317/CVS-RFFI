@@ -16,3 +16,4 @@
 | D9 | 源筛查 | 两侧各五个源 RX，Clean 与两个困难场景，源 V 独立评分 | observation_gain_source.py | implemented | 同包强参照、共同错包、RX/TX/日期与配对区间 |
 | D10 | 正式验收 | 双侧源筛查通过后三种子七景 truth-last，对应预注册非劣界 | 实验报告 | deferred | 取决于首轮双侧筛查 |
 | D11 | 后续可选 | 冻结识别器指导匹配消融 | 实验报告 | deferred | 报告指定首轮 F-free |
+| D12 | 用户补充并行发布 | 固定配方并行比较基本观测端、学习方差、相干方向三版，加三类对照 | observation_gain_source.py | implemented | 每侧 6 行，单次归档发布，三候选分别核对双侧晋级 |
