@@ -61,15 +61,17 @@ def smoke(config):
     temperature,calibration = train._star_calibrate(teacher,(v_x[:32],v_y[:32],v_rx[:32]),"cuda:0")
     if calibration["samples"] != 32:
         raise ValueError("STAR B source calibration smoke failed")
-    optimizer = torch.optim.Adam(list(model.parameters())+list(domain.parameters()),lr=.001)
+    optimizer, domain_optimizer = train._star_optimizers(model,domain,cfg,config)
     model.train()
     loss,accepted = star.objective(model,domain,(clean,sat,labels),
         (unlabeled,unlabeled_sat,u_receivers),teacher,temperature,41,cfg,labeled_receivers=receivers)
     if not torch.isfinite(loss) or int(accepted) != 32:
         raise ValueError("STAR B all-accepted PL smoke failed")
     optimizer.zero_grad(set_to_none=True)
+    domain_optimizer.zero_grad(set_to_none=True)
     loss.backward()
     optimizer.step()
+    domain_optimizer.step()
     root = Path(config["run_root"])/"smoke"
     root.mkdir(parents=True,exist_ok=False)
     checkpoint = root/"star_b.pt"

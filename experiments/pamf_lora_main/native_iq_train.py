@@ -238,6 +238,12 @@ def _star_view(clean, satellite, probability, rng):
     return torch.where(active[:, None, None], satellite, clean), int(active.sum())
 
 
+def _star_optimizers(model, discriminator, cfg, config):
+    return (torch.optim.Adam(model.parameters(), lr=cfg.lr_model,
+                             weight_decay=config.get("star_model_weight_decay", 0.)),
+            torch.optim.Adam(discriminator.parameters(), lr=cfg.lr_domain))
+
+
 def train_star(config, device):
     from copy import deepcopy
     from experiments.practical_full_2x2.cache import probability
@@ -270,8 +276,7 @@ def train_star(config, device):
         source_L_satellite="W24 two native draws", source_U_satellite="W24-family source-U draw"))
     model = models.build("star_b", config).to(device)
     discriminator = Domain_Classifier(5).to(device)
-    opt = torch.optim.Adam(model.parameters(), lr=cfg.lr_model)
-    domain_opt = torch.optim.Adam(discriminator.parameters(), lr=cfg.lr_domain)
+    opt, domain_opt = _star_optimizers(model, discriminator, cfg, config)
     sampler = common._star_sampler(y, rx, cfg.smooth_batch_seed)
     l_sample, v_sample = _subset(y, rx), _subset(data["V"][1], data["V"][2])
     teacher = average = None
