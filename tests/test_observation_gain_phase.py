@@ -14,7 +14,7 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
 
 
@@ -175,3 +175,16 @@ def test_output_frame_uses_the_same_timing_and_known_source_target():
             target = restoration_target(x, causal, True)
             torch.testing.assert_close(target[0], x[0])
             torch.testing.assert_close(target[1], delay_wave(x[1], 24))
+
+
+def test_stronger_clean_variants_change_only_identity_weight():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    parent = recipe_for(recipe, TRIALS[FRAME_RUN]["frame16"])
+    for trial in TRIALS[CLEAN_FRAME_RUN].values():
+        candidate = recipe_for(recipe, trial)
+        assert candidate["model"] == parent["model"]
+        assert candidate["optimizer"] == parent["optimizer"]
+        assert {k: v for k, v in candidate["loss"].items() if k != "clean_identity"} == {
+            k: v for k, v in parent["loss"].items() if k != "clean_identity"
+        }
+        assert candidate["loss"]["clean_identity"] in (64., 256.)
