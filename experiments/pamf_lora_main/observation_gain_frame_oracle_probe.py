@@ -30,9 +30,9 @@ def band_projection_error(noise, predicted, proposal):
 
 
 @torch.no_grad()
-def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, spectral=False):
+def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, spectral=False, global_run=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    expected_run = (protocol.SPECTRAL_REPEAT_RUN if spectral else protocol.REPEAT_DIRECTION_RUN if repeat_run else protocol.RELATIVE_NOISE_RUN if relative else
+    expected_run = (protocol.GLOBAL_PHASE_RUN if global_run else protocol.SPECTRAL_REPEAT_RUN if spectral else protocol.REPEAT_DIRECTION_RUN if repeat_run else protocol.RELATIVE_NOISE_RUN if relative else
                     protocol.FRAME_DIRECTION_RUN if direction else protocol.CLEAN_FRAME_RUN)
     if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected frozen clean-frame source experiment")
@@ -51,10 +51,10 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    names = (("spectral1", "spectral4") if spectral else ("repeat35", "repeat100") if repeat_run else ("rel025", "rel100") if relative else
+    names = (("global_aligned", "global_raw") if global_run else ("spectral1", "spectral4") if spectral else ("repeat35", "repeat100") if repeat_run else ("rel025", "rel100") if relative else
              ("dir05", "dir20") if direction else ("frame64", "frame256"))
     paths = {name: root / side / name / "model.pt" for name in names}
-    parent_run, parent_name = ((protocol.RELATIVE_NOISE_RUN, "rel025") if repeat_run or spectral else
+    parent_run, parent_name = ((protocol.RELATIVE_NOISE_RUN, "rel025") if repeat_run or spectral or global_run else
                                (protocol.FRAME_DIRECTION_RUN, "dir05") if relative else
                                (protocol.CLEAN_FRAME_RUN, "frame256") if direction
                                else (protocol.FRAME_RUN, "frame16"))
@@ -72,6 +72,8 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                             for name in models}
         gate_sizes = {name: [] for name in models}
         repeat_sizes = {name: [] for name in models}
+        global_errors = {name: [] for name in models}
+        global_values = {name: [] for name in models}
         gauge_angles = []
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
@@ -82,7 +84,8 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
             clean, aligned, observed, signal, noise, actions = zip(*samples, strict=True)
             convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
             clean, aligned, observed, signal, noise = (convert(values) for values in (clean, aligned, observed, signal, noise))
-            gauge_angles.extend(torch.angle((clean.conj() * aligned).mean(-1)).abs().cpu().tolist())
+            gauge = torch.angle((clean.conj() * aligned).mean(-1))
+            gauge_angles.extend(gauge.abs().cpu().tolist())
             raw, true_noise = observed[:, 0], noise[:, 0]
             repeat = periodic_innovation(raw / rms(raw)) * rms(raw)
             reference_decision = reader(clean).argmax(-1)
@@ -90,6 +93,7 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
             oracle.channel = SimpleNamespace(rotation=None)
             for name, model in models.items():
                 captured = []
+                phase_logits = []
                 estimated_actions = []
                 original_action = model.receive_action
                 def record_action(*args):
@@ -98,12 +102,20 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                     return action
                 gate = model.stage.repeat_gate
                 hook = gate.register_forward_hook(lambda module, args, output: captured.append(output)) if gate is not None else None
+                phase_hook = model.phase[-1].register_forward_hook(lambda module, args, output: phase_logits.append(output))
                 try:
                     with patch.object(model, "receive_action", side_effect=record_action):
                         actual = model._restore(raw, capture=True)
                 finally:
                     if hook is not None:
                         hook.remove()
+                    phase_hook.remove()
+                if model.config.get("global_phase", False):
+                    predicted_global = torch.pi * phase_logits[0][:, 2].tanh()
+                    expected_global = gauge if model.config.get("raw_coordinate", False) else torch.zeros_like(gauge)
+                    error = torch.angle(torch.polar(torch.ones_like(gauge), predicted_global - expected_global)).abs()
+                    global_values[name].extend(predicted_global.abs().cpu().tolist())
+                    global_errors[name].extend(error.cpu().tolist())
                 model.stage.repeat_gate = None
                 try:
                     repeat_off = model._restore(raw).restored
@@ -158,6 +170,8 @@ def diagnose(runtime, side, direction=False, relative=False, repeat_run=False, s
                 "repeat_coefficient_abs_mean_p50": float(np.median(gate_sizes[name])) if gate_sizes[name] else None,
                 "repeat_component_to_true_noise_rms_p50": float(np.median(repeat_sizes[name])) if repeat_sizes[name] else None,
                 "absolute_gauge_radians_p05_p50_p95": np.quantile(gauge_angles, [.05, .5, .95]).tolist(),
+                "global_phase_abs_radians_p05_p50_p95": np.quantile(global_values[name], [.05, .5, .95]).tolist() if global_values[name] else None,
+                "global_phase_gauge_error_radians_p05_p50_p95": np.quantile(global_errors[name], [.05, .5, .95]).tolist() if global_errors[name] else None,
                 "readouts": {mode: dict(matched=int(np.sum(matches)),
                     vs_raw=shared.count_delta(np.asarray(matches, dtype=bool), raw),
                     vs_learned=shared.count_delta(np.asarray(matches, dtype=bool),
@@ -178,4 +192,4 @@ if __name__ == "__main__":
     mode = sys.argv[3] if len(sys.argv) > 3 else "frame"
     print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], direction=mode == "direction",
                               relative=mode == "relative", repeat_run=mode == "repeat",
-                              spectral=mode == "spectral"), allow_nan=False))
+                              spectral=mode == "spectral", global_run=mode == "global"), allow_nan=False))
