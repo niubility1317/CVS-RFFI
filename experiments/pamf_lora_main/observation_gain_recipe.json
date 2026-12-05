@@ -1,0 +1,68 @@
+{
+  "model": {
+    "width": 20,
+    "spectral_width": 12,
+    "coarse_limit": 0.12,
+    "prior_limit": 0.24,
+    "timing_delay": 24,
+    "cg_steps": 2,
+    "solve_strength": 0.7,
+    "precision": {
+      "bands": 16,
+      "contrast": 0.6
+    }
+  },
+  "optimizer": {
+    "steps": 640,
+    "effective_batch": 20,
+    "learning_rate": 0.0008,
+    "min_learning_rate": 0.00008,
+    "weight_decay": 0.0001,
+    "gradient_clip": 1
+  },
+  "loss": {
+    "reconstruction": 1,
+    "stage_pair": 0.35,
+    "clean_identity": 4,
+    "noise": 1,
+    "direction": 0.25,
+    "clean_noise": 0.5,
+    "action_fidelity": 0.3,
+    "timing": 0.4
+  },
+  "sampling": {
+    "fit_per_receiver": 256,
+    "oracle_per_receiver": 12,
+    "selection_seed": 2026120542,
+    "batch_seed": 2026120543,
+    "disturbance_seed": 2026120544,
+    "receiver_seed": 2026120545,
+    "noise_seed": 2026120546,
+    "reference_snr_db": 30,
+    "workers": 4
+  },
+  "source_screen": {
+    "model_seed": 2026120541,
+    "validation_per_receiver": 120,
+    "validation_seed": 2026120319,
+    "draws": 1500,
+    "bootstrap_seed": 2026120315,
+    "clean_noninferiority_pp": 0.5,
+    "low_view_noninferiority_pp": 0.5,
+    "subgroup_max_drop_pp": 3,
+    "subgroup_min_packets": 50
+  },
+  "formal": {
+    "model_seeds": [
+      2026120541,
+      2026120316,
+      2026120317
+    ],
+    "clean_noninferiority_pp": 0.25,
+    "six_view_noninferiority_pp": 0.25,
+    "low_urban_noninferiority_pp": 0.5,
+    "single_view_max_drop_pp": 1,
+    "receiver_or_tx_max_drop_pp": 2,
+    "subgroup_min_packets": 100
+  }
+}

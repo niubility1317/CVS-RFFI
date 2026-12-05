@@ -1,0 +1,188 @@
+
+"""Two-stage native IQ restoration with matched prior and observation edits."""
+
+from __future__ import annotations
+
+from typing import NamedTuple
+
+import torch
+from torch import nn
+
+from .shared_iq_restorer import (
+    ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
+    apply_precision, channels, observation_precision, periodic_innovation, power, proximal, unpack,
+)
+
+
+ARMS = ("residual", "physics", "prior", "observation")
+GAIN_ARMS = ("prior", "observation")
+
+
+def rms(value):
+    return power(value).clamp_min(1e-12).sqrt()
+
+
+def real_fraction(value, direction):
+    return (direction.conj() * value).real.mean(-1, keepdim=True) / power(direction).clamp_min(1e-12)
+
+
+def equal_edit(raw, first, second):
+    first, second = first - raw, second - raw
+    common = torch.minimum(rms(first), rms(second))
+    return raw + first * (common / rms(first)), raw + second * (common / rms(second))
+
+
+def zero_head(layer):
+    nn.init.zeros_(layer.weight)
+    nn.init.zeros_(layer.bias)
+    return layer
+
+
+class ReceiveAction(NamedTuple):
+    fir: object
+    rotation: torch.Tensor
+
+    def apply(self, value):
+        return self.rotation * self.fir.apply(value)
+
+    def adjoint(self, value):
+        return self.fir.adjoint(self.rotation.conj() * value)
+
+
+class Stage(nn.Module):
+    def __init__(self, width, spectral_width, gain):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Conv1d(8, width, 5, padding=2), nn.SiLU(),
+            nn.Conv1d(width, width, 5, padding=6, dilation=3), nn.SiLU(),
+            nn.Conv1d(width, width, 3, padding=16, dilation=16), nn.SiLU(),
+        )
+        self.prior = zero_head(nn.Conv1d(width, 2, 3, padding=1))
+        self.direction = zero_head(nn.Conv1d(width, 2, 3, padding=1)) if gain else None
+        self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
+                                   zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
+
+    def features(self, observed, projected, residual, repeat):
+        return self.encoder(torch.cat([channels(wave) for wave in (observed, projected, residual, repeat)], dim=1))
+
+    def noise(self, features, received, residual, mode):
+        # A learned proposal selects a direction from the received residual and its context.
+        direction = unpack(self.direction(features).tanh()) * .35
+        spectrum = torch.fft.fft(direction, norm="ortho")
+        received_spectrum = torch.fft.fft(received, norm="ortho")
+        residual_spectrum = torch.fft.fft(residual, norm="ortho")
+        levels = torch.stack([wave.abs().log1p() for wave in (spectrum, received_spectrum, residual_spectrum)], 1)
+        gain = (self.gain(levels).squeeze(1) + .55).tanh()
+        estimate = torch.fft.ifft(gain * spectrum, norm="ortho")
+        if mode == "fixed_rms":
+            # Use one signed real coefficient per packet, at the learned estimate's RMS.
+            sign = torch.where(real_fraction(estimate, direction) < 0., -1., 1.)
+            estimate = direction * sign * rms(estimate) / rms(direction)
+        return direction, estimate
+
+
+class StageRead(NamedTuple):
+    direction: torch.Tensor | None
+    noise: torch.Tensor | None
+    transport: torch.Tensor | None
+
+
+class Restoration(NamedTuple):
+    restored: torch.Tensor
+    coarse: torch.Tensor
+    stages: tuple[StageRead, ...]
+    signal_prediction: torch.Tensor | None
+    timing_logit: torch.Tensor
+
+
+class ObservationGainRestorer(nn.Module):
+    """Use the same parameters at every length and accept native complex or I/Q input."""
+
+    def __init__(self, config, arm="observation"):
+        super().__init__()
+        if arm not in ARMS:
+            raise ValueError(f"Unknown arm {arm}")
+        self.arm, self.config = arm, dict(config)
+        width = config["width"]
+        self.coarse = TemporalResidual(2, width, context_dilation=8)
+        zero_head(self.coarse.net[-1])
+        self.timing = TimingEstimator(config["timing_delay"], width)
+        self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS)
+        if arm != "residual":
+            self.fir = ShortActionEstimator(width, regularization=.2)
+            zero_head(self.fir.net[-1])
+            self.phase = nn.Sequential(nn.Linear(8, width), nn.SiLU(), zero_head(nn.Linear(width, 2)))
+
+    def receive_action(self, anchor, coarse, timing, repeat):
+        local = [(anchor[:, lag:] * anchor[:, :-lag].conj()).sum(-1) / anchor.shape[-1]
+                 for lag in (1, 4, 16)]
+        moments = torch.stack(local, -1)
+        parameters = self.phase(torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1))
+        position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)
+        ramp, curve = parameters.tanh().split(1, -1)
+        angle = 6.28 * ramp * position + 1.57 * curve * position.square()
+        rotation = torch.polar(torch.ones_like(angle), angle)
+        return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation), timing)
+
+    def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
+                 known_noise=None, known_action=None):
+        cfg = self.config
+        scale = rms(iq)
+        observed = iq / scale
+        timing = self.timing(observed)
+        anchor = timing.advance(observed)
+        repeat = periodic_innovation(observed)
+        coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
+        action = None if self.arm == "residual" else self.receive_action(anchor, coarse, timing, repeat)
+        signal_prediction = action.apply(reference / scale) * scale if reference is not None and action else None
+        if known_action is not None:
+            # Replace only the solve operator. Later stages consume the updated state.
+            solve_action = known_action
+        else:
+            solve_action = action
+        weight = cfg["solve_strength"]
+        precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
+        state = coarse
+        traces = []
+        for _ in range(2):
+            projected = timing.apply(state) if action is None else action.apply(state)
+            innovation = observed - projected
+            features = self.stage.features(observed, projected, innovation, repeat)
+            prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+            proposal, measurement = prior, observed
+            direction = noise = edit = through = None
+            if self.arm in GAIN_ARMS and gain_mode != "off":
+                if known_noise is None:
+                    direction, noise = self.stage.noise(features, observed, innovation, gain_mode)
+                else:
+                    noise = known_noise / scale
+                if self.arm == "prior":
+                    edit = -action.adjoint(noise)
+                    proposal = prior + edit
+                else:
+                    measurement = observed - noise
+                    if transport:
+                        edit = -weight * solve_action.adjoint(apply_precision(noise, precision))
+            state = (proposal if solve_action is None else
+                     proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], precision))
+            if transport and edit is not None:
+                unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], precision)
+                delivered = state - unchanged
+                through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
+            traces.append(StageRead(None if direction is None else direction * scale,
+                                    None if noise is None else noise * scale, through))
+        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit)
+
+    def forward(self, iq):
+        complex_input = iq.is_complex()
+        if (complex_input and iq.ndim != 2) or (not complex_input and (iq.ndim != 3 or iq.shape[1] != 2)):
+            raise ValueError("Expected complex [B,T] or real [B,2,T] IQ")
+        wave = self._restore(iq if complex_input else unpack(iq)).restored
+        return wave if complex_input else channels(wave)
+
+
+def load_observation_restorer(path, device="cpu"):
+    payload = torch.load(path, weights_only=True, map_location=device)
+    model = ObservationGainRestorer(payload["recipe"]["model"], payload["arm"]).to(device)
+    model.load_state_dict(payload["state_dict"], strict=True)
+    return model.eval().requires_grad_(False)

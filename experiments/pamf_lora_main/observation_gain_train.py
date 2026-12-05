@@ -1,0 +1,164 @@
+
+"""Source-only training on fixed-action pairs with independently simulated receiver noise."""
+
+from concurrent.futures import ProcessPoolExecutor
+import math
+import multiprocessing
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from .observation_gain import ObservationGainRestorer
+from .shared_iq_restorer import delay_wave, power
+from .shared_iq_restorer_train import schedule_batch
+
+
+SCENES = ("practical_high", "practical_mid", "practical_low_suburban",
+          "practical_high_urban", "practical_mid_urban", "practical_low_urban")
+
+
+def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_hz, policy, *,
+                    split="fit", oracle=False):
+    from leo_practical.channel import ChannelStream, Config, receiver_for_session, stable_seed
+    from .fixed_action_noise import replace_noise
+
+    cfg = Config(fs_hz=sample_hz, fc_hz=carrier_hz, scenario=scene, processing_route="full",
+                 mode="post_sync", equalization_enabled=False, reference_snr_db=policy["reference_snr_db"],
+                 boundary="reflect")
+    latency = cfg.fractional_delay_half_length
+    if latency != 24:
+        raise ValueError("The native timing recipe requires the fixed 24-sample simulator latency")
+    level = np.sqrt(np.mean(np.abs(raw)**2))
+    if not np.isfinite(level) or level <= 0.:
+        raise ValueError("Expected a finite nonzero source IQ packet")
+    raw = raw / level
+    sample = np.pad(raw, (0, latency))
+    keys = ("shared-observation-gain", split, scene, str(sample_id))
+    stream = ChannelStream(cfg, stable_seed(policy["disturbance_seed"], *keys),
+                           receiver_for_session(cfg, policy["receiver_seed"], str(receiver)))
+    original, meta, trace = stream.process(sample, return_traces=True, return_operator=True)
+    second, signal = replace_noise(original, meta, trace, np.random.default_rng(
+        stable_seed(policy["noise_seed"], *keys)))
+    start = 0 if causal else latency
+    aperture = slice(start, start + len(raw))
+    observed = np.stack((original[aperture], second[aperture]))
+    signal = signal[aperture]
+    noise = observed - signal
+    # Work in the common capture lattice. Constant phase is a gauge in the supervised target.
+    canonical = np.pad(raw, (latency, 0), mode="reflect")[:len(raw)] if causal else raw
+    dot = np.vdot(canonical, signal)
+    phase = dot / abs(dot) if abs(dot) > 1e-8 else 1. + 0.j
+    aligned = (raw * phase).astype(np.complex64)
+    if not oracle:
+        return raw, aligned, observed, signal, noise
+
+    from scipy.sparse import csr_matrix
+    from .physical_inverse import ReplayAction, full_kernels
+
+    kernels = full_kernels(meta, trace)[aperture]
+    coordinates = np.arange(start, start + len(raw))[:, None] - np.arange(kernels.shape[-1])
+    reflect = np.pad(np.arange(len(sample)), (stream.history_size, 0), mode="reflect")
+    indices = reflect[coordinates + stream.history_size]
+    keep = (indices < len(raw)) & (kernels != 0)
+    propagation = csr_matrix((kernels[keep], (np.nonzero(keep)[0], indices[keep])),
+                             shape=(len(raw), len(raw)))
+    agc = 10. ** (meta["agc_gain_db"] / 20.)
+    # The oracle maps the same phase-aligned canonical coordinates as the fitted model.
+    action = ReplayAction(propagation,
+                          trace["operator_main"][aperture] * agc * phase.conjugate(),
+                          trace["operator_image"][aperture] * agc * phase)
+    np.testing.assert_allclose(action(aligned), signal, atol=2e-6, rtol=2e-5)
+    return raw, aligned, observed, signal, noise, action
+
+
+def simulate_block(packets, ids, receivers, scene_indices, causal, rf, policy):
+    return tuple(np.stack(column) for column in zip(*(
+        simulate_packet(packet, row, rx, SCENES[scene], delay, *rf, policy)
+        for packet, row, rx, scene, delay in zip(packets, ids, receivers, scene_indices, causal, strict=True)
+    ), strict=True))
+
+
+def fit_pairs(packets, ids, receivers, scenes, causal, rf, policy, release):
+    previous = sys.path[:]
+    try:
+        sys.path[:0] = [str(release), str(Path(release) / "code")]
+        with ProcessPoolExecutor(max_workers=policy["workers"], mp_context=multiprocessing.get_context("spawn")) as pool:
+            pieces = [pool.submit(simulate_block, packets[a:a + 16], ids[a:a + 16], receivers[a:a + 16],
+                                  scenes[a:a + 16], causal[a:a + 16], rf, policy)
+                      for a in range(0, len(packets), 16)]
+            columns = [future.result() for future in pieces]
+    finally:
+        sys.path[:] = previous
+    names = ("clean", "reference", "observed", "signal", "noise")
+    return {name: torch.from_numpy(np.concatenate(values))
+            for name, values in zip(names, zip(*columns, strict=True), strict=True)}
+
+
+def relative_error(prediction, reference, denominator=1.):
+    return (power(prediction - reference) / denominator).mean()
+
+
+def objective(model, batch, weights):
+    observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
+    reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
+    clean = batch["clean"]
+    result = model._restore(observed, reference=reference)
+    identity = model._restore(clean)
+    reconstructed = result.restored.reshape_as(batch["observed"])
+    costs = dict(
+        reconstruction=relative_error(result.restored, reference),
+        stage_pair=relative_error(reconstructed[:, 0], reconstructed[:, 1]),
+        clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
+        timing=F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float())
+        + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
+    )
+    if result.signal_prediction is not None:
+        costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
+    if result.stages[0].noise is not None:
+        denominator = power(observed).clamp_min(1e-5)
+        costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
+        costs["direction"] = sum(relative_error(stage.direction, noise, denominator) for stage in result.stages) / 2
+        costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
+    return sum(weights[key] * cost for key, cost in costs.items()), costs
+
+
+def fit(arm, recipe, data, groups, microbatch, seed):
+    torch.manual_seed(seed)
+    device = data["clean"].device
+    net = ObservationGainRestorer(recipe["model"], arm).to(device)
+    optimizer = recipe["optimizer"]
+    batch = optimizer["effective_batch"]
+    count = len(data["clean"]) // groups
+    if batch % microbatch or len(data["clean"]) != count * groups:
+        raise ValueError("Unbalanced training data or inconsistent microbatch")
+    adam = torch.optim.AdamW(net.parameters(), lr=optimizer["learning_rate"], weight_decay=optimizer["weight_decay"])
+    sampler = np.random.default_rng(recipe["sampling"]["batch_seed"])
+    sampled = np.zeros(len(data["clean"]), dtype=bool)
+    started = time.monotonic()
+    for step in range(optimizer["steps"]):
+        selected, _ = schedule_batch(sampler, groups, count, batch)
+        sampled[selected] = True
+        progress = step / max(1, optimizer["steps"] - 1)
+        lo, hi = optimizer["min_learning_rate"], optimizer["learning_rate"]
+        adam.param_groups[0]["lr"] = lo + .5 * (hi - lo) * (1. + math.cos(math.pi * progress))
+        adam.zero_grad(set_to_none=True)
+        totals = {}
+        for rows in torch.as_tensor(selected, device=device).split(microbatch):
+            total, costs = objective(net, {key: value[rows] for key, value in data.items()}, recipe["loss"])
+            (total * microbatch / batch).backward()
+            for key, value in costs.items():
+                totals[key] = totals.get(key, 0.) + value.detach() * microbatch / batch
+        torch.nn.utils.clip_grad_norm_(net.parameters(), optimizer["gradient_clip"], error_if_nonfinite=True)
+        adam.step()
+        if step == 0 or (step + 1) % 80 == 0 or step + 1 == optimizer["steps"]:
+            print("SOURCE_FIT", arm, step + 1, {key: round(float(value), 5) for key, value in totals.items()},
+                  flush=True)
+    return net.eval(), dict(steps=optimizer["steps"], physical_packets=int(sampled.sum()),
+                            distinct_noisy_views=2 * int(sampled.sum()),
+                            noisy_exposures=2 * batch * optimizer["steps"],
+                            parameter_count=sum(parameter.numel() for parameter in net.parameters()),
+                            elapsed_seconds=time.monotonic() - started)
