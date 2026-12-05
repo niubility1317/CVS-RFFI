@@ -99,6 +99,7 @@ class Restoration(NamedTuple):
     signal_prediction: torch.Tensor | None
     timing_logit: torch.Tensor
     variance: torch.Tensor | None
+    phase_rotation: torch.Tensor | None
 
 
 class ObservationGainRestorer(nn.Module):
@@ -132,7 +133,7 @@ class ObservationGainRestorer(nn.Module):
         parameters = self.phase(torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1))
         position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)
         ramp, curve = parameters.tanh().split(1, -1)
-        angle = 6.28 * ramp * position + 1.57 * curve * position.square()
+        angle = 3.14 * self.config.get("phase_cycles", 2.) * ramp * position + 1.57 * curve * position.square()
         rotation = torch.polar(torch.ones_like(angle), angle)
         return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation), timing)
 
@@ -188,7 +189,8 @@ class ObservationGainRestorer(nn.Module):
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory))
-        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance)
+        rotation = None if action is None else action.channel.rotation
+        return Restoration(state * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

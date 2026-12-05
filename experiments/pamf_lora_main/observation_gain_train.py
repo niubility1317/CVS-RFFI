@@ -104,6 +104,25 @@ def relative_error(prediction, reference, denominator=1.):
     return (power(prediction - reference) / denominator).mean()
 
 
+def source_phase_cycles(reference, signal, causal, max_cycles):
+    """Source-only reference frequency from a known simulated signal component."""
+    n = reference.shape[-1]
+    aligned = torch.where(causal[:, None], delay_wave(reference, 24), reference)
+    correlation = aligned.conj() * signal
+    prefix = torch.arange(n, device=reference.device)[None, :] < 24
+    correlation = correlation.masked_fill(causal[:, None] & prefix, 0)
+    frequencies = torch.fft.fftfreq(4 * n, device=reference.device) * n
+    indices = torch.nonzero(frequencies.abs() <= max_cycles).flatten()
+    spectrum = torch.fft.fft(correlation, n=4 * n).abs()
+    return frequencies[indices[spectrum[:, indices].argmax(dim=-1)]]
+
+
+def phase_cycles_from_rotation(rotation):
+    adjacent = rotation[:, 1:] * rotation[:, :-1].conj()
+    # Match the FFT target's cycles per N samples, including the last-to-first interval.
+    return torch.angle(adjacent).mean(-1) * rotation.shape[-1] / (2 * math.pi)
+
+
 def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -121,6 +140,11 @@ def objective(model, batch, weights):
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
         costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
+    if weights.get("phase_frequency"):
+        target_cycles = source_phase_cycles(reference, signal, causal, model.config["phase_cycles"])
+        predicted_cycles = phase_cycles_from_rotation(result.phase_rotation)
+        costs["phase_frequency"] = F.smooth_l1_loss(predicted_cycles / model.config["phase_cycles"],
+                                                     target_cycles / model.config["phase_cycles"])
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
     if result.variance is not None:
