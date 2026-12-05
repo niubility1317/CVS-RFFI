@@ -1,0 +1,251 @@
+{
+  "status": "ANALYZED",
+  "receiver": "24-12",
+  "model_seed": 2026092701,
+  "class_counts": {
+    "14-10": 21,
+    "14-7": 3907,
+    "20-15": 4721,
+    "20-19": 4030,
+    "6-15": 3430,
+    "8-20": 4107
+  },
+  "rows": [
+    {
+      "route": "PAMF",
+      "view": "clean",
+      "count": 20216,
+      "accuracy": 0.9596359319351009,
+      "macro_accuracy": 0.8346741617908432,
+      "macro_f1": 0.8543520733585818,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_high",
+      "count": 20216,
+      "accuracy": 0.846359319351009,
+      "macro_accuracy": 0.748356037365124,
+      "macro_f1": 0.7171817270181173,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_mid",
+      "count": 20216,
+      "accuracy": 0.8080233478432924,
+      "macro_accuracy": 0.7243936981029422,
+      "macro_f1": 0.6846085803401373,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_low_suburban",
+      "count": 20216,
+      "accuracy": 0.774584487534626,
+      "macro_accuracy": 0.6965021392957841,
+      "macro_f1": 0.6580941582837666,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_high_urban",
+      "count": 20216,
+      "accuracy": 0.810595567867036,
+      "macro_accuracy": 0.7253068948680367,
+      "macro_f1": 0.6873972555865797,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_mid_urban",
+      "count": 20216,
+      "accuracy": 0.6521072417886822,
+      "macro_accuracy": 0.591076874766602,
+      "macro_f1": 0.5656979684260496,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "practical_low_urban",
+      "count": 20216,
+      "accuracy": 0.5332409972299169,
+      "macro_accuracy": 0.4821052397097607,
+      "macro_f1": 0.4666340156121082,
+      "repairs": 0,
+      "damage": 0
+    },
+    {
+      "route": "PAMF",
+      "view": "six_practical_mean",
+      "count": 20216,
+      "accuracy": 0.7374851602690938,
+      "macro_accuracy": 0.6612901473513749,
+      "macro_f1": 0.6299356175444598
+    },
+    {
+      "route": "STAR",
+      "view": "clean",
+      "count": 20216,
+      "accuracy": 0.6406311832212109,
+      "macro_accuracy": 0.5906363168317211,
+      "macro_f1": 0.5589682068257565,
+      "repairs": 79,
+      "damage": 6528
+    },
+    {
+      "route": "STAR",
+      "view": "practical_high",
+      "count": 20216,
+      "accuracy": 0.625,
+      "macro_accuracy": 0.5776654346015709,
+      "macro_f1": 0.5426796520799303,
+      "repairs": 1409,
+      "damage": 5884
+    },
+    {
+      "route": "STAR",
+      "view": "practical_mid",
+      "count": 20216,
+      "accuracy": 0.619608231104076,
+      "macro_accuracy": 0.5576400786886312,
+      "macro_f1": 0.49606106624294805,
+      "repairs": 1660,
+      "damage": 5469
+    },
+    {
+      "route": "STAR",
+      "view": "practical_low_suburban",
+      "count": 20216,
+      "accuracy": 0.614216462208152,
+      "macro_accuracy": 0.5609200733058453,
+      "macro_f1": 0.48933995856947815,
+      "repairs": 1921,
+      "damage": 5163
+    },
+    {
+      "route": "STAR",
+      "view": "practical_high_urban",
+      "count": 20216,
+      "accuracy": 0.6218836565096952,
+      "macro_accuracy": 0.5829551256084992,
+      "macro_f1": 0.5241840165374594,
+      "repairs": 1835,
+      "damage": 5650
+    },
+    {
+      "route": "STAR",
+      "view": "practical_mid_urban",
+      "count": 20216,
+      "accuracy": 0.5997724574594381,
+      "macro_accuracy": 0.5401269106710819,
+      "macro_f1": 0.47935744497938987,
+      "repairs": 3404,
+      "damage": 4462
+    },
+    {
+      "route": "STAR",
+      "view": "practical_low_urban",
+      "count": 20216,
+      "accuracy": 0.5545112781954887,
+      "macro_accuracy": 0.4931632390279346,
+      "macro_f1": 0.45232070351951775,
+      "repairs": 4185,
+      "damage": 3755
+    },
+    {
+      "route": "STAR",
+      "view": "six_practical_mean",
+      "count": 20216,
+      "accuracy": 0.6058320142461416,
+      "macro_accuracy": 0.5520784769839272,
+      "macro_f1": 0.49732380698812056
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "clean",
+      "count": 20216,
+      "accuracy": 0.9606747130985358,
+      "macro_accuracy": 0.8275271373771607,
+      "macro_f1": 0.8435139641693431,
+      "repairs": 26,
+      "damage": 5
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_high",
+      "count": 20216,
+      "accuracy": 0.9192718638702018,
+      "macro_accuracy": 0.7870178518640415,
+      "macro_f1": 0.7940070886947757,
+      "repairs": 1970,
+      "damage": 496
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_mid",
+      "count": 20216,
+      "accuracy": 0.8869707162643451,
+      "macro_accuracy": 0.7527489497584728,
+      "macro_f1": 0.7484180825104486,
+      "repairs": 2482,
+      "damage": 886
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_low_suburban",
+      "count": 20216,
+      "accuracy": 0.8432924416303917,
+      "macro_accuracy": 0.7175075565601112,
+      "macro_f1": 0.7094867242262074,
+      "repairs": 2759,
+      "damage": 1370
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_high_urban",
+      "count": 20216,
+      "accuracy": 0.8967154728927582,
+      "macro_accuracy": 0.7682979310126568,
+      "macro_f1": 0.7646476745799214,
+      "repairs": 2511,
+      "damage": 770
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_mid_urban",
+      "count": 20216,
+      "accuracy": 0.7679066086268302,
+      "macro_accuracy": 0.6711139204748454,
+      "macro_f1": 0.6469234399909537,
+      "repairs": 4412,
+      "damage": 2071
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "practical_low_urban",
+      "count": 20216,
+      "accuracy": 0.6654135338345865,
+      "macro_accuracy": 0.6036596373315234,
+      "macro_f1": 0.5592751235996035,
+      "repairs": 5499,
+      "damage": 2827
+    },
+    {
+      "route": "PAMF_DURA",
+      "view": "six_practical_mean",
+      "count": 20216,
+      "accuracy": 0.8299284395198523,
+      "macro_accuracy": 0.7167243078336085,
+      "macro_f1": 0.7037930222669851
+    }
+  ],
+  "truth_last": true,
+  "target_feedback_forbidden": true
+}

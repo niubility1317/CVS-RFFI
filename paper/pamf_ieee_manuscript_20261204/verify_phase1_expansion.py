@@ -16,22 +16,50 @@ settings = pd.read_csv(root / 'data/phase1_cross_setting.csv')
 common = pd.read_csv(root / 'data/phase1_source_receiver_common6.csv')
 restored_settings = pd.read_csv(root / 'data/phase1_restoration_setting.csv')
 method_order = ['RIEI + PL', 'DRIFT + PL', 'IB-RFF + PL', 'SDG + PL', 'PAMF']
+star_summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
+star_summary = star_summary[(star_summary.method == 'STAR-RFFI B') &
+                            (star_summary.population == 'cross_rx') &
+                            (star_summary.route == 'raw') &
+                            (star_summary.view == 'six_practical_mean')]
+star_settings = {
+    'Main split': ('F0', 126000),
+    'Receiver split 1': ('F1_rx_repartition_r01', 126000),
+    'Receiver split 2': ('F2_rx_repartition_r01', 126000),
+    '1% labeled': ('label01', 126000),
+    '5% labeled': ('label05', 126000),
+    '10-class setting': ('ManyRx', 92597),
+    '1 source receiver': ('m1-natural', 108000),
+    '2 source receivers': ('m2-natural', 108000),
+    '3 source receivers': ('m3-natural', 108000),
+    '4 source receivers': ('m4-natural', 108000),
+    '5 source receivers': ('m5-natural (common receivers)', 108000),
+    '6 source receivers': ('m6-natural', 108000),
+}
+star_seen = set()
 checks = 0
 for fields in rows('tab:settings'):
-    if len(fields) != 7 or fields[0] == 'Setting':
+    if fields[0] == 'Setting':
         continue
+    assert len(fields) == 8, fields
     setting = fields[0].replace(r'\%', '%').replace('10 classes', '10-class setting')
     d = common if setting == '5 source receivers' else settings
-    for method, value in zip(method_order, fields[1:6]):
+    for method, value in zip(method_order, fields[1:5] + fields[6:7]):
         match = d[(d.data_setting == setting) & (d.method == method)]
         assert len(match) == 1, (setting, method, len(match))
         assert abs(float(value) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, method, value)
         checks += 1
+    star_setting, expected_count = star_settings[setting]
+    star = star_summary[star_summary.setting == star_setting]
+    assert len(star) == 1 and star.iloc[0]['n'] == 3 and star.iloc[0]['count'] == expected_count, setting
+    assert abs(float(fields[5]) - star.iloc[0].accuracy_mean) < 0.0051, (setting, fields[5])
+    assert setting not in star_seen, setting
+    star_seen.add(setting)
     match = restored_settings[restored_settings.data_setting == setting]
     assert len(match) == 1, (setting, len(match))
-    assert abs(float(fields[6]) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, fields[6])
+    assert abs(float(fields[7]) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, fields[7])
     checks += 1
 assert checks == 72, checks
+assert star_seen == set(star_settings), (star_seen, set(star_settings))
 
 factorial = pd.read_csv(root / 'data/phase1_factorial.csv')
 for fields in rows('tab:factorial'):
@@ -243,4 +271,4 @@ for method in ('PAMF', 'STAR-RFFI B'):
         assert abs(group.accuracy_mean.mean() - displayed) < 0.0051, (method, n)
         checks += 1
 assert checks == 415, checks
-print(f'PASS: {checks} expanded table values matched formal summaries')
+print(f'PASS: {checks} expanded checks and {len(star_seen)} STAR settings matched formal summaries')

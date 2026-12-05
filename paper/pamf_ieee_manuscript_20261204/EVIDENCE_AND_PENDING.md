@@ -29,11 +29,15 @@
 | 接收机实际标识与划分 | data/data_settings.csv 中的零基索引，通过 data/receiver_id_mapping.csv 映射为 WiSig 接收机实际标识；两套映射分别来自 E:/type10-7/local_artifacts/phase1_pamf_dg_design_20261019/rx_day_metadata.json 和 E:/type10-7/local_artifacts/phase1_external_dg_20261019/manyrx_metadata.json。两套数据集的索引不得混用。 |
 | Practical 星地信道 | E:/type10-7/experiments/cvs_sixscene_eval/views.py、E:/type10-7/code/leo_practical/channel.py 和 residual.py。主评测为 post-sync、无新增均衡、25 MHz、2.45 GHz、600 km、30 dB 参考噪声；地面原接收 IQ 中的信道与噪声仍存在。 |
 | DURA 新随机实现、频偏和 Rayleigh 压力 | E:/type10-7/automation_reports/CV-SincNet/20261124-phase1-pamf-dura-advisor-s2026092701-r01/report.md、scores.csv；本工程 data/dura_stress_overall.csv。单识别器种子、单恢复器、每条件 3,072 条配对 cross-RX 样本；Rayleigh 的直接／恢复准确率分别为 37.30%／26.17%。 |
+| DURA 结构与中间输出 | E:/type10-7/automation_reports/CV-SincNet/20261204-phase1-dura-full-cohort-m3-r01/report.md；本工程 evidence/supplement_dura_cohort_3seeds.json。两个目标人群、七个视图和三个识别器种子评分完成；cross-RX 每视图126,000条，三个识别器共用原恢复器。内部粗估计、单阶段和完整输出属于同一DURA；CoarseOnly为独立训练。 |
+| 匹配训练控制与恢复 | E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/07_U_permission.csv；本工程 evidence/supplement_permission.csv。同排列监督与完整PAMF共享固定排列，普通PL使用自然序；三种识别器共享用源L＋U波形训练的DURA-LU。 |
+| 同源留出RX 24-12 | E:/type10-7/automation_reports/CV-SincNet/20261205-phase1-pamf-star-heldrx24-12-s2026092701-r02/report.md、summary.json、scores.csv；本工程 evidence/supplement_heldrx24_summary.json、supplement_heldrx24_scores.csv。单识别器种子、单恢复器、20,216条记录；14-10类21条；逐TX宏准确率与样本加权准确率分列。报告中STAR为A组变体，论文遵照用户要求仅采用B组，因此此留出比较仅列PAMF及PAMF+DURA。 |
+| 四次新模拟实现 | E:/type10-7/automation_reports/CV-SincNet/20261204-phase1-dura-channel-repeats-m2-r01/report.md 和 20261204-phase1-dura-channel-extra-m2-r01/report.md；本工程 evidence/supplement_channel_02_03.json、supplement_channel_04_05.json。固定一个识别器、一个恢复器和每视图3,072条物理记录，改变模拟接收机配置及逐包信道；各次不是独立采集或独立模型训练。 |
 | 1% 训练标签配置 | E:/type10-7/automation_reports/CV-SincNet/20261125-phase1-pamf-report-gap-sixscene-m18-r01/report.md、results.md、overall.csv；本工程 data/setting_profiles_per_seed.csv。该行使用单独的 E20 校准配方和既有 E50 检查点，验证集另有 27,000 条；六景先按每种子等权平均。 |
 | Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对405项结果及接收机映射、报告架构图的逐种子统计；这两项检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对415项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
@@ -53,11 +57,11 @@
 | figures/report_architecture_comparison_en.pdf | Fig. 8，网络架构对比 | 基于用户提供的域泛化报告 Fig. 10 原图翻译文字标注，去除标题和一维名称后缀；保留原数据点、误差线及坐标。原图 SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a，统计口径由配套逐种子数据核验，改图脚本为 revise_figure_labels.py。 |
 | 主比较表和分支消融表 | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
-原报告的架构比较图以原始 PNG 使用；其余数值图为 PDF。原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。
+架构比较图以报告原图为基础翻译标注并导出PDF；其余数值图为PDF。原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。
 
 ## 参考文献核验
 
-references.bib 有 22 条记录，其中 19 条带 DOI。evidence/crossref_metadata.json 保存19条 DOI 的 Crossref 返回元数据；新增跨接收机无源适应、少标签识别与类条件对齐文献对照出版方或作者原始页面。无 DOI 的 FixMatch、MixStyle 和 3GPP 条目分别对照其会议或标准组织原始页面。
+references.bib 有23条文献记录，其中20条带DOI。evidence/crossref_metadata.json 保存原19条DOI的Crossref元数据；新增功放非线性记忆工作对照[IEEE论文摘要](https://xplorestaging.ieee.org/document/10430094/)及[IEEE Communications Society期刊目录](https://www.comsoc.org/system/files/2024-05/Publications_Contents_Digest_2024_Apr.pdf)。跨接收机无源适应、少标签识别与类条件对齐文献对照出版方或作者原始页面。无DOI的FixMatch、MixStyle和3GPP条目分别对照其会议或标准组织原始页面。
 
 主要原始页面包括 [WiSig 及其数据集引用要求](https://cores.ee.ucla.edu/wisig/license/)、[RIEI 的 IEEE 记录](https://ieeexplore.ieee.org/document/10742098/)、[SDG 的 IEEE 记录](https://ieeexplore.ieee.org/document/10847785/)、[STAR-RFFI 的作者机构记录](https://research.unsw.edu.au/people/professor-wei-zhang/publications?type=journalarticles)、[FixMatch 会议页面](https://proceedings.neurips.cc/paper_files/paper/2020/hash/06964dce9addb1c5cb5d6e3d9838f733-Abstract.html)、[MixStyle 会议论文](https://openreview.net/forum?id=6xHJ37MVxxp)、[签名方法正式书章](https://link.springer.com/chapter/10.1007/978-3-031-97239-3_1)和 [3GPP TR 38.811](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3234)。签名方法书章的正式书籍年份为 2026，首次在线日期为 2025；STAR-RFFI 当前按 2026 early access 著录，尚无已核实的卷、期及最终页码，未用 Crossref 的 1-1 占位页码。
 
@@ -69,6 +73,7 @@ references.bib 有 22 条记录，其中 19 条带 DOI。evidence/crossref_metad
 2. **当前纳入的正式结果：** Main split、两层消融、DURA 配对、压力测试和 STAR-B 57 行矩阵均有已完成的汇总。原报告中的 STAR 待评分位置已按完成后的只读结果更新。项目其他正在运行或未指定的实验未纳入本稿，也未因写作启动训练、预测或评分。
 3. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
 4. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
+5. **独立恢复器重训：** 2026-12-05 09:11（香港时间）远端只读核查：两条恢复器谱系已完成源训练，第一条仅有两个识别器配对行完成评分；六个配对行的完整汇总尚未生成。第三条谱系等待资源。未完成的配对汇总未写入论文；后续以正式产物读回为准。
 
 ## 已吸收的导师修改标准
 
