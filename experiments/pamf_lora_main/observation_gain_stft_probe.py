@@ -10,7 +10,7 @@ import torch
 
 from experiments.pamf_lora_main import observation_gain_clean_source as protocol
 from experiments.pamf_lora_main.observation_gain import load_observation_restorer, rms
-from experiments.pamf_lora_main.observation_gain_train import simulate_packet
+from experiments.pamf_lora_main.observation_gain_train import restoration_target, simulate_packet
 
 
 @torch.no_grad()
@@ -42,29 +42,39 @@ def diagnose(runtime, side):
         errors = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         transports = {name: {mode: [] for mode in ("learned", "local_off")} for name in models}
         wave_deltas = {name: [] for name in models}
+        state_errors = {name: {mode: [] for mode in ("learned", "known_noise")} for name in models}
         for start in range(0, len(held), shared.MICRO[side]):
             stop = start + shared.MICRO[side]
             samples = [simulate_packet(packet, row, rx, scene, pos % 2 == 1,
                                        *shared.NATIVE_RF_HZ[side], cfg["sampling"], split="oracle")
                        for pos, (packet, row, rx) in enumerate(
                            zip(packets[start:stop], held[start:stop], receivers[start:stop], strict=True), start)]
-            clean, _, observed, _, noise = zip(*samples, strict=True)
+            clean, aligned, observed, signal, noise = zip(*samples, strict=True)
             convert = lambda values: shared.source_iq_tensor(np.stack(values), "cuda")
-            clean, observed, noise = (convert(values) for values in (clean, observed, noise))
+            clean, aligned, observed, signal, noise = (convert(values) for values in (clean, aligned, observed, signal, noise))
             raw, true_noise = observed[:, 0], noise[:, 0]
+            causal = torch.tensor([pos % 2 == 1 for pos in range(start, min(stop, len(held)))], device=raw.device)
+            output_reference = restoration_target(aligned, causal, observation_frame=True)
             reference = reader(clean).argmax(-1)
             for name, model in models.items():
-                actual = model._restore(raw, transport=True)
+                actual = model._restore(raw, transport=True, capture=True, reference=aligned)
                 local = model.stage.spectral_direction
                 model.stage.spectral_direction = None
                 try:
                     local_off = model._restore(raw, transport=True)
                 finally:
                     model.stage.spectral_direction = local
-                known_noise = model._restore(raw, known_noise=true_noise).restored
+                known_noise = model._restore(raw, known_noise=true_noise, capture=True, reference=aligned)
+                for mode, output in (("learned", actual), ("known_noise", known_noise)):
+                    waves = (output.coarse, output.stages[0].trajectory[1], output.stages[0].trajectory[2],
+                             output.stages[1].trajectory[1], output.stages[1].trajectory[2])
+                    ratios = [rms(wave - aligned) / rms(aligned) for wave in waves]
+                    ratios += [rms(output.signal_prediction - signal) / rms(signal),
+                               rms(output.restored - output_reference) / rms(output_reference)]
+                    state_errors[name][mode].extend(torch.cat(ratios, dim=-1).cpu().tolist())
                 delta_rms = (actual.restored - local_off.restored).abs().square().mean(-1, keepdim=True).sqrt()
                 wave_deltas[name].extend((delta_rms / rms(raw))[:, 0].cpu().tolist())
-                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored, known_noise), strict=True):
+                for mode, wave in zip(flags[name], (raw, actual.restored, local_off.restored, known_noise.restored), strict=True):
                     flags[name][mode].extend((reader(wave).argmax(-1) == reference).cpu().tolist())
                 shape = (raw.shape[0], 8, raw.shape[-1] // 8)
                 spectrum = torch.fft.fftshift(torch.fft.fft(true_noise, norm="ortho"), dim=-1).reshape(shape)
@@ -81,6 +91,8 @@ def diagnose(runtime, side):
                 local_on_off_wave_rms_ratio_p05_p50_p95=np.quantile(wave_deltas[name], [.05, .5, .95]).tolist(),
                 stage_transport_p50={mode: np.median(values, axis=0).tolist()
                                      for mode, values in transports[name].items()},
+                source_relative_state_error_p50={mode: np.median(values, axis=0).tolist()
+                                                 for mode, values in state_errors[name].items()},
                 readouts={mode: dict(matched=int(np.sum(matches)),
                                      vs_learned=shared.count_delta(np.asarray(matches, dtype=bool), baseline))
                           for mode, matches in values.items()})
