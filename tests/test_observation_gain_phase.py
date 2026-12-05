@@ -15,17 +15,26 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, TRIALS, child, expanded_selection, recipe_for, shared
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, TRIALS, child, expanded_selection, recipe_for, shared
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
 
 
-def test_expanded_source_lora_worker_enforces_pool_memory_before_launch(tmp_path):
+@pytest.mark.parametrize("run", [LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN])
+def test_expanded_source_lora_worker_enforces_pool_memory_before_launch(tmp_path, run):
     runtime = tmp_path / "runtime.json"
-    runtime.write_text(json.dumps({"run_id": LARGE_SOURCE_RUN}))
+    runtime.write_text(json.dumps({"run_id": run}))
     with patch.object(shared, "free_memory", return_value={6: 8191}):
         with pytest.raises(RuntimeError, match="8192 MiB"):
             child(tmp_path, runtime, "train", "lora", "pool_base", 6)
     assert not (tmp_path / "lora" / "pool_base" / "train.log").exists()
+
+
+def test_expanded_schedule_changes_only_update_budget():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    first, second = (recipe_for(recipe, trial) for trial in TRIALS[LARGE_SCHEDULE_RUN].values())
+    assert first["model"] == second["model"] and first["loss"] == second["loss"]
+    assert first["optimizer"]["steps"] == 1280 and second["optimizer"]["steps"] == 2560
+    assert first["optimizer"]["effective_batch"] == second["optimizer"]["effective_batch"] == 20
 
 
 def test_expanded_source_selection_is_receiver_balanced_and_excludes_holdout():
