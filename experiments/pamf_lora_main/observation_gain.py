@@ -62,6 +62,8 @@ class Stage(nn.Module):
         self.direction = zero_head(nn.Conv1d(width, 2, 3, padding=1)) if gain else None
         self.repeat_gate = None
         self.repeat_limit = .35
+        self.spectral_repeat = None
+        self.spectral_repeat_limit = 0.
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
@@ -76,6 +78,12 @@ class Stage(nn.Module):
         spectrum = torch.fft.fft(direction, norm="ortho")
         received_spectrum = torch.fft.fft(received, norm="ortho")
         residual_spectrum = torch.fft.fft(residual, norm="ortho")
+        if self.spectral_repeat is not None:
+            repeat_spectrum = torch.fft.fft(repeat, norm="ortho")
+            context = torch.stack([wave.abs().log1p() for wave in
+                                   (repeat_spectrum, received_spectrum, residual_spectrum)], 1)
+            coefficient = self.spectral_repeat_limit * self.spectral_repeat(context).squeeze(1).tanh()
+            spectrum = spectrum - coefficient * repeat_spectrum
         levels = torch.stack([wave.abs().log1p() for wave in (spectrum, received_spectrum, residual_spectrum)], 1)
         gain = (self.gain(levels).squeeze(1) + .55).tanh()
         estimate = torch.fft.ifft(gain * spectrum, norm="ortho")
@@ -131,6 +139,12 @@ class ObservationGainRestorer(nn.Module):
         if arm == "observation_repeat" or config.get("repeat_direction_limit") is not None:
             self.stage.repeat_gate = zero_head(nn.Conv1d(width, 1, 3, padding=1))
             self.stage.repeat_limit = config.get("repeat_direction_limit", .35)
+        if config.get("repeat_spectral_limit") is not None:
+            spectral_width = config["spectral_width"]
+            self.stage.spectral_repeat = nn.Sequential(
+                nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
+                zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1)))
+            self.stage.spectral_repeat_limit = config["repeat_spectral_limit"]
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)

@@ -14,8 +14,23 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_spectral_repeat_real_gain_reaches_observation_noise_estimate():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    for trial in TRIALS[SPECTRAL_REPEAT_RUN].values():
+        model = ObservationGainRestorer(recipe_for(recipe, trial)["model"])
+        with torch.no_grad():
+            model.stage.spectral_repeat[-1].bias.fill_(.5)
+        for length in (256, 8192):
+            repeat = torch.randn(1, length, dtype=torch.complex64)
+            zero = torch.zeros_like(repeat)
+            features = model.stage.features(zero, zero, zero, repeat)
+            _, estimate = model.stage.noise(features, zero, zero, "learned", repeat)
+            expected = -trial["repeat_spectral_limit"] * torch.tanh(torch.tensor(.5)) * torch.tanh(torch.tensor(.55)) * repeat
+            torch.testing.assert_close(estimate, expected, atol=2e-6, rtol=2e-5)
 
 
 def test_repeat_direction_uses_bounded_real_coefficient_in_same_stage():
