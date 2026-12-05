@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 from experiments.pamf_advisor_supplements import contract_dura_completion as run
 
@@ -38,6 +40,36 @@ class ContractDuraTest(unittest.TestCase):
         self.assertEqual(run.select_scored([], {'endpoint': 1}, 'cross_both', 'raw', ['D0', 'D1']), [])
         with self.assertRaises(ValueError):
             run.select_scored([], {'endpoint': None}, 'cross_both', 'raw', ['D0', 'D1'])
+
+    def test_new_core_source_and_prediction_are_used_when_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            current=root/'core-run'
+            parent=root/'previous-run'
+            older=root/'older-run'
+            row='budget6300-ssl-s2026092702'
+            for folder in (current/'F'/row/'source', current/'readouts'/row/'predictions'):
+                folder.mkdir(parents=True)
+                (folder/'complete.json').write_text('{}',encoding='utf-8')
+            config=dict(row_id=row,model_seed=2026092702,current_root=str(current),
+                        parent_root=str(parent),previous_root=str(older),original_root=str(root/'original'))
+            pred,source,owner=run.ready_predict(config)
+            self.assertEqual(pred,current/'readouts'/row/'predictions')
+            self.assertEqual(source,current/'F'/row/'source')
+            self.assertEqual(owner,'core-run')
+
+    def test_narrow_scope_retains_only_budget_core(self):
+        from experiments.pamf_advisor_supplements import core_f_completion, core_dura_completion
+        rows=core_f_completion.rows()
+        self.assertEqual(len(rows),4)
+        self.assertEqual({(r['setting'],r['method'],r['model_seed']) for r in rows},
+                         {('budget6300',m,s) for m in ('ssl','star_b') for s in (2026092702,2026092703)})
+        self.assertEqual({r['setting'] for r in core_dura_completion.settings()},
+                         {'budget630','budget3150','budget6300'})
+
+    def test_missing_parent_state_waits_without_failing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(run.parent_status(Path(tmp)/'missing.json'))
 
 
 if __name__ == '__main__':

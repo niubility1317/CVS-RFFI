@@ -240,15 +240,17 @@ def restore(config):
 def ready_predict(config):
     name = config['row_id']
     parent, previous = Path(config['parent_root']), Path(config['previous_root'])
-    pred = next((p for p in (parent / 'readouts' / name / 'predictions', previous / 'readouts' / name / 'predictions')
-                 if (p / 'complete.json').is_file()), None)
+    current = Path(config['current_root']) if config.get('current_root') else None
+    roots = ([current] if current is not None else []) + [parent, previous]
+    pred = next((root / 'readouts' / name / 'predictions' for root in roots
+                 if (root / 'readouts' / name / 'predictions' / 'complete.json').is_file()), None)
     if config['model_seed'] == matrix.ORIGINAL_SEED:
         source = Path(config['original_root']) / 'F' / name / 'source'
         source_run = ADVISOR
     else:
-        source = next((p for p in (parent / 'F' / name / 'source', previous / 'F' / name / 'source')
-                       if (p / 'complete.json').is_file()), None)
-        source_run = PARENT_RUN if source and PARENT_RUN in source.parts else PREVIOUS_RUN
+        source = next((root / 'F' / name / 'source' for root in roots
+                       if (root / 'F' / name / 'source' / 'complete.json').is_file()), None)
+        source_run = source.parents[2].name if source else None
     return pred, source, source_run
 
 
@@ -268,8 +270,9 @@ def predict(config):
     if raw_path is None or source is None:
         raise ValueError('Matching classifier or raw prediction is not ready')
     raw_done = base._read(raw_path / 'complete.json')
+    allowed_runs = config.get('allowed_raw_runs', (PARENT_RUN, PREVIOUS_RUN))
     if (raw_done.get('status') != 'ALL_PREDICTIONS_COMPLETE' or raw_done.get('row_id') != config['row_id']
-            or raw_done.get('run_id') not in (PARENT_RUN, PREVIOUS_RUN) or raw_done.get('truth_read') is not False
+            or raw_done.get('run_id') not in allowed_runs or raw_done.get('truth_read') is not False
             or raw_done.get('query_fit') is not False or raw_done.get('views') != list(VIEWS)
             or raw_done.get('readouts') != ['raw']):
         raise ValueError('Raw predictions belong to a different frozen row')
@@ -315,6 +318,11 @@ def predict(config):
 
 def score(config):
     return matrix.score(config)
+
+
+def parent_status(path):
+    path=Path(path)
+    return base._read(path)['status'] if path.is_file() else None
 
 
 def select_scored(records, item, task, route, dates):
@@ -372,7 +380,7 @@ def analyze(runtime, root):
         with (out/name).open('x',encoding='utf-8',newline='') as stream:
             writer=csv.DictWriter(stream,fieldnames=list(data[0]))
             writer.writeheader(); writer.writerows(data)
-    base._write(out/'complete.json',dict(status='ANALYZED',settings=24,F_seeds=3,
+    base._write(out/'complete.json',dict(status='ANALYZED',settings=len(settings()),F_seeds=3,
         one_contract_matched_G_per_setting=True,truth_last=True,target_feedback_forbidden=True))
 
 
@@ -485,8 +493,8 @@ def dispatch(runtime):
                 return
             if all(s=='RESTORED' for s in g_stages.values()) and all(s=='SCORED' for s in f_stages.values()):
                 break
-            parent=base._read(Path(runtime['project'])/'runs'/PARENT_RUN/'pipeline_state.json')
-            if parent['status'] in ('FAILED','PARTIAL_TECHNICAL_FAILURE') and not active:
+            parent=parent_status(Path(runtime['project'])/'runs'/PARENT_RUN/'pipeline_state.json')
+            if parent in ('FAILED','PARTIAL_TECHNICAL_FAILURE') and not active:
                 state['status']='BLOCKED_PARENT'
                 base._write(state_path,state)
                 return
