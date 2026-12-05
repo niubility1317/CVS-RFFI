@@ -2,9 +2,12 @@
 import argparse
 from collections import Counter
 from dataclasses import replace
+from functools import lru_cache
+import importlib.util
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 
 import numpy as np
@@ -13,7 +16,7 @@ from . import full_cohort as base
 from . import independent_receiver as resources
 from . import plan as advisor_plan
 
-RUN = '20261205-phase1-pamf-star-b-advisor-m144-r01'
+RUN = '20261205-phase1-pamf-star-b-advisor-m144-r02'
 MODULE = 'experiments.pamf_advisor_supplements.three_seed_matrix'
 OLD_ADVISOR = advisor_plan.RUN
 OLD_B = '20261127-phase1-star-b-practical-m57-r01'
@@ -65,10 +68,35 @@ def check_prediction(config):
         raise ValueError('Unregistered method')
 
 
+@lru_cache(maxsize=1)
+def weak_modules():
+    # Load these two standalone files without occupying the historical F
+    # release's cvsrffi package namespace.
+    result = []
+    for name, filename in (('_advisor_weak_controls', 'training_controls.py'),
+                           ('_advisor_weak_channel', 'sat_channel.py')):
+        path = Path(__file__).resolve().parents[2] / 'code' / filename
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        result.append(module)
+    return result
+
+
+def weak_channel(x, scenario, generator):
+    import torch
+    controls, simulator = weak_modules()
+    kwargs = controls.sat_channel_config_for_scenario(scenario)
+    kwargs.update(fs_hz=25e6, fc_hz=2.462e9)
+    signal = torch.nan_to_num(x, nan=0., posinf=8., neginf=-8.).clamp(-8., 8.)
+    value, _, _ = simulator.apply_sat_gnd_channel_batch(signal, simulator.SatSimConfig(**kwargs),
+                                                         gen=generator, return_meta=False)
+    return value.to(device=x.device, dtype=x.dtype)
+
+
 def smoke(config):
     import torch
-    from types import SimpleNamespace
-    from cvsrffi.eval import apply_sat_channel_for_scenario
     from experiments.cric_dura_comparison.io import tensor
     from . import heldout_star_b
     heldout_star_b.smoke(config)
@@ -77,7 +105,7 @@ def smoke(config):
     with torch.inference_mode():
         for index, scenario in enumerate(WEAK):
             generator = torch.Generator(device='cuda:0').manual_seed(CHANNEL_SEED + index)
-            y, _ = apply_sat_channel_for_scenario(x, scenario, SimpleNamespace(), gen=generator)
+            y = weak_channel(x, scenario, generator)
             if y.shape != x.shape or not bool(torch.isfinite(y).all()):
                 raise FloatingPointError('Weak LEO source-only simulation failed')
             base.logits(pamf, y); resources.star_logits(star, y, scenario)
@@ -225,11 +253,9 @@ def reader(config):
 
 def predict(config):
     import torch
-    from types import SimpleNamespace
     from experiments.cric_dura_comparison.evaluation import handle
     from experiments.cric_dura_comparison.io import tensor
     from experiments.pamf_channel_pl.restored_source import snapshot, unchanged
-    from cvsrffi.eval import apply_sat_channel_for_scenario
     check_prediction(config)
     model, classify = reader(config)
     before = snapshot(model)
@@ -277,7 +303,7 @@ def predict(config):
                     selected = slice(start, start + 128) if positions is None else positions[start:start + 128]
                     x = tensor(np.ascontiguousarray(array[selected], dtype=np.float32), 'cuda:0')
                     if generator is not None:
-                        x, _ = apply_sat_channel_for_scenario(x, view, SimpleNamespace(), gen=generator)
+                        x = weak_channel(x, view, generator)
                     logits = classify(x, view)
                     if logits.shape != (len(x), len(config['classes'])) or not bool(torch.isfinite(logits).all()):
                         raise FloatingPointError('Invalid frozen logits')
@@ -378,7 +404,7 @@ def dispatch(runtime):
         key = action if name is None else f'{action}__{name}'
         config = root / 'configs' / ('smoke.json' if name is None else key + '.json')
         command = [runtime['python'], '-u', '-m', MODULE, action, '--config', str(config)]
-        env = dict(os.environ, PYTHONPATH=runtime['release_root'] + ':' + runtime['release_root'] + '/code',
+        env = dict(os.environ, PYTHONPATH=runtime['release_root'],
             CUDA_VISIBLE_DEVICES='' if gpu is None else str(gpu), OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
         log = root / 'logs' / (key + '.log')
         with log.open('x') as stream:

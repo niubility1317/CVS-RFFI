@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+import sys
+from types import SimpleNamespace
 
 from experiments.pamf_advisor_supplements import three_seed_matrix as run
 
@@ -28,6 +31,16 @@ class ThreeSeedMatrixProtocolTest(unittest.TestCase):
     def test_all_required_scenarios_are_registered(self):
         self.assertEqual(run.VIEWS[-3:], ('leo_clear_weak', 'leo_low_elev_weak', 'leo_rain_weak'))
         self.assertEqual(len(run.VIEWS), 10)
+
+    def test_weak_channel_matches_project_implementation(self):
+        import torch
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'code'))
+        from cvsrffi.eval import apply_sat_channel_for_scenario
+        x = torch.linspace(-1., 1., 2 * 2 * 256).reshape(2, 2, 256)
+        for name in run.WEAK:
+            a = run.weak_channel(x, name, torch.Generator().manual_seed(123))
+            b, _ = apply_sat_channel_for_scenario(x, name, SimpleNamespace(), gen=torch.Generator().manual_seed(123))
+            torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
 if __name__ == '__main__':
