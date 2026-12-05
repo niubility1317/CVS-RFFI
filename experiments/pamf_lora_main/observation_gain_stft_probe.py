@@ -14,9 +14,10 @@ from experiments.pamf_lora_main.observation_gain_train import restoration_target
 
 
 @torch.no_grad()
-def diagnose(runtime, side):
+def diagnose(runtime, side, action_run=False):
     rt, project, root, cfg = protocol.spec(runtime)
-    if rt["run_id"] != protocol.STFT_DIRECTION_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+    expected_run = protocol.ACTION_FIDELITY_RUN if action_run else protocol.STFT_DIRECTION_RUN
+    if rt["run_id"] != expected_run or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected the frozen local-spectral source screen")
     protocol.verify_weights(root, side, rt, cfg)
     release_code = (Path(rt["release_root"]) / "code").resolve()
@@ -33,8 +34,11 @@ def diagnose(runtime, side):
     if len(held) != 60 or not np.isin(held, ids).all() or np.intersect1d(held, fitted).size:
         raise ValueError("Expected disjoint source-U packets")
     packets = protocol.original.packets(source, held, side)
-    paths = {name: root / side / name / "model.pt" for name in ("stft16_64", "stft32_128")}
-    paths["parent"] = project / "runs" / protocol.RELATIVE_NOISE_RUN / side / "rel025" / "model.pt"
+    names = ("action09", "action30") if action_run else ("stft16_64", "stft32_128")
+    paths = {name: root / side / name / "model.pt" for name in names}
+    parent_run, parent_name = ((protocol.STFT_DIRECTION_RUN, "stft32_128") if action_run else
+                               (protocol.RELATIVE_NOISE_RUN, "rel025"))
+    paths["parent"] = project / "runs" / parent_run / side / parent_name / "model.pt"
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
     for scene in ("practical_low_suburban", "practical_low_urban"):
@@ -126,4 +130,4 @@ def diagnose(runtime, side):
 
 
 if __name__ == "__main__":
-    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2]), allow_nan=False))
+    print(json.dumps(diagnose(Path(sys.argv[1]), sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "action"), allow_nan=False))
