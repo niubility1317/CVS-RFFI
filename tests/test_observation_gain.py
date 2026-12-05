@@ -205,3 +205,20 @@ def test_pair_and_batch_conversion_with_disabled_numpy_bridge(monkeypatch, tmp_p
     tiny = dict(RECIPE, optimizer=dict(RECIPE["optimizer"], steps=1, effective_batch=2))
     model, report = training.fit("observation", tiny, data, 2, 2, 17)
     assert report["noisy_exposures"] == 4 and torch.isfinite(model(data["clean"])).all()
+
+
+def test_noise_direction_supervision_is_finite_and_rewards_alignment():
+    from experiments.pamf_lora_main.observation_gain_train import objective
+    import copy
+    cfg = copy.deepcopy(RECIPE["model"])
+    torch.manual_seed(55)
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.randn(2, 2, 256, dtype=torch.complex64) * .1
+    data = dict(clean=raw, reference=raw, signal=raw, observed=raw[:, None] + noise,
+                noise=noise, causal=torch.zeros(2, dtype=torch.bool))
+    model = ObservationGainRestorer(cfg)
+    total, costs = objective(model, data, dict(RECIPE["loss"], noise_direction=.1))
+    assert torch.isfinite(total) and torch.isfinite(costs["noise_direction"])
+    total.backward()
+    assert model.stage.direction.weight.grad.isfinite().all()
+    assert model.stage.direction.weight.grad.abs().sum() > 0

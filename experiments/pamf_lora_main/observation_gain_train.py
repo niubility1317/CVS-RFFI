@@ -131,6 +131,16 @@ def objective(model, batch, weights):
         costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
         costs["direction"] = sum(relative_error(stage.direction, noise, denominator) for stage in result.stages) / 2
         costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
+        if weights.get("noise_direction"):
+            # Compare complex direction separately from magnitude, with a smooth origin.
+            target_rms = power(noise).clamp_min(1e-12).sqrt()
+            scores = []
+            for stage in result.stages:
+                predicted_rms = (power(stage.noise) + 1e-4).sqrt()
+                alignment = (stage.noise.conj() * noise).real.mean(-1, keepdim=True)
+                scores.append((1. - alignment / (predicted_rms * target_rms)).mean())
+            costs["noise_direction"] = sum(scores) / len(scores)
+
     return sum(weights[key] * cost for key, cost in costs.items()), costs
 
 

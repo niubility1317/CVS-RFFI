@@ -19,6 +19,7 @@ from .observation_gain_train import fit
 
 RUN = "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
 NOISE_RUN = "20261206-phase1-clean-noise-lora-wisig-s2026120541-r07"
+DIRECTION_RUN = "20261206-phase1-noise-direction-lora-wisig-s2026120541-r09"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -26,6 +27,10 @@ TRIALS = {
     RUN: {"clean16": {"clean_trajectory": 16.}, "clean48": {"clean_trajectory": 48.}},
     NOISE_RUN: {"noise16": {"clean_trajectory": 48., "clean_noise": 16.},
                 "noise64": {"clean_trajectory": 48., "clean_noise": 64.}},
+}
+TRIALS[DIRECTION_RUN] = {
+    "direction01": {"clean_trajectory": 48., "clean_noise": 64., "noise_direction": .1},
+    "direction05": {"clean_trajectory": 48., "clean_noise": 64., "noise_direction": .5},
 }
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -103,7 +108,7 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
-        if rt["run_id"] == NOISE_RUN:
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN):
             expected["clean_noise"] = trial["clean_noise"]
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
@@ -117,7 +122,7 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] == NOISE_RUN:
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN):
         baseline_rt, _, baseline_root, baseline_cfg = spec(project / "releases" / f"{RUN}-release" / "runtime.json")
         if read(baseline_root / "state.json")["status"] != "SOURCE_SCORED":
             raise ValueError("The paired Clean48 baseline must have already frozen and scored")
@@ -142,7 +147,7 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] == NOISE_RUN:
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN):
         parent = project / "runs" / RUN / side / "clean48" / "model.pt"
         reference["observation"] = load_observation_restorer(parent, "cuda")
     legacy = shared.load_frozen_reference(project, side, read(shared.RECIPE))
@@ -188,7 +193,7 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=f"{RUN}/clean48" if rt["run_id"] == NOISE_RUN else f"{FIT_REF}/observation",
+          parent_reference=f"{RUN}/clean48" if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN) else f"{FIT_REF}/observation",
           variants=list(arms), modes=list(READOUTS), count=len(ids),
           latency={key: shared.benchmark(net, observed[:1]) for key, net in models.items()}))
 
@@ -202,7 +207,7 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] == NOISE_RUN:
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN):
         expected["parent_reference"] = f"{RUN}/clean48"
     if any(proof.get(k) != v for k, v in expected.items()):
         raise ValueError("Incomplete frozen source-V prediction record")
