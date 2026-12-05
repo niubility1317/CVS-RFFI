@@ -61,6 +61,7 @@ class Stage(nn.Module):
         self.prior = zero_head(nn.Conv1d(width, 2, 3, padding=1))
         self.direction = zero_head(nn.Conv1d(width, 2, 3, padding=1)) if gain else None
         self.repeat_gate = None
+        self.repeat_limit = .35
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
@@ -71,7 +72,7 @@ class Stage(nn.Module):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
         if self.repeat_gate is not None:
-            direction = direction - .35 * self.repeat_gate(features).squeeze(1).tanh() * repeat
+            direction = direction - self.repeat_limit * self.repeat_gate(features).squeeze(1).tanh() * repeat
         spectrum = torch.fft.fft(direction, norm="ortho")
         received_spectrum = torch.fft.fft(received, norm="ortho")
         residual_spectrum = torch.fft.fft(residual, norm="ortho")
@@ -127,8 +128,9 @@ class ObservationGainRestorer(nn.Module):
         self.variance = zero_head(nn.Linear(width, 1)) if arm == "observation_variance" else None
         if self.variance is not None:
             nn.init.constant_(self.variance.bias, -5.)
-        if arm == "observation_repeat":
+        if arm == "observation_repeat" or config.get("repeat_direction_limit") is not None:
             self.stage.repeat_gate = zero_head(nn.Conv1d(width, 1, 3, padding=1))
+            self.stage.repeat_limit = config.get("repeat_direction_limit", .35)
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)

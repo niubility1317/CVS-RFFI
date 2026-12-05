@@ -14,8 +14,24 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, SpectralPacketTiming, delay_wave
+
+
+def test_repeat_direction_uses_bounded_real_coefficient_in_same_stage():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    for trial in TRIALS[REPEAT_DIRECTION_RUN].values():
+        cfg = recipe_for(recipe, trial)
+        model = ObservationGainRestorer(cfg["model"])
+        with torch.no_grad():
+            model.stage.repeat_gate.bias.fill_(.5)
+        for length in (256, 8192):
+            repeat = torch.randn(1, length, dtype=torch.complex64)
+            zero = torch.zeros_like(repeat)
+            features = model.stage.features(zero, zero, zero, repeat)
+            direction, estimate = model.stage.noise(features, zero, zero, "learned", repeat)
+            torch.testing.assert_close(direction, -trial["repeat_direction_limit"] * torch.tanh(torch.tensor(.5)) * repeat)
+            assert torch.isfinite(estimate).all()
 
 
 def test_noise_context_uses_same_parameter_count_and_native_lengths():
