@@ -11,7 +11,7 @@ from .full_packet_publish import DATA_RUN
 from .native_iq_inputs import METHODS
 from .native_iq_run import RUN, SEED
 from .publish import release, release_commit
-from .ra_author_pl_delivery import receive_row, score_row
+from .ra_author_pl_delivery import _quiet_child_options, _ssh_program, receive_row, score_row
 
 
 def publish(repo, output, context, ssh_config):
@@ -43,12 +43,13 @@ def watch_score(submit, ssh_config, dataset, output):
     if not (dataset / "multiple_receiver_test.zip").is_file():
         raise FileNotFoundError("Separate local LoRa scoring archive is required")
     output.mkdir(parents=True, exist_ok=True)
-    connection = ["ssh", "-F", str(ssh_config), "-T", "-o", "BatchMode=yes",
+    connection = [_ssh_program(), "-F", str(ssh_config), "-T", "-o", "BatchMode=yes",
                   "-o", "ConnectTimeout=10", "N607"]
     errors = 0
     while True:
         try:
-            raw = subprocess.check_output([*connection, f"cat {shlex.quote(str(root))}/state.json"], timeout=20)
+            raw = subprocess.check_output([*connection, f"cat {shlex.quote(str(root))}/state.json"],
+                                          timeout=20, **_quiet_child_options())
             state = json.loads(raw.decode("utf-8"))
             errors = 0
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError):

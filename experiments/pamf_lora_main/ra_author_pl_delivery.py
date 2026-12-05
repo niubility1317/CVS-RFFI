@@ -2,6 +2,7 @@
 import argparse
 from io import BytesIO
 import json
+import os
 from pathlib import Path, PurePosixPath
 import shlex
 import statistics
@@ -19,6 +20,20 @@ from .full_packet_publish import DATA_RUN
 from .publish import release, release_commit
 from .ra_author_pl import PILOT, RUN
 from .scoring import macro_f1
+
+
+def _quiet_child_options():
+    return {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
+def _ssh_program():
+    # Windows OpenSSH can require a console on this host; Git's OpenSSH works
+    # with CREATE_NO_WINDOW and the same authorized N607 configuration.
+    if os.name == "nt":
+        git_ssh = Path(os.environ.get("ProgramFiles", "C:/Program Files"))/"Git/usr/bin/ssh.exe"
+        if git_ssh.is_file():
+            return str(git_ssh)
+    return "ssh"
 
 
 def publish(repo, output, context, ssh_config, *, run_id=RUN,
@@ -55,7 +70,8 @@ def receive_row(connection, run_root, output, row_id):
     if row.exists():
         return row
     root = shlex.quote(str(run_root))
-    raw = subprocess.check_output([*connection, f'tar -czf - -C {root} predictions/{row_id}'], timeout=120)
+    raw = subprocess.check_output([*connection, f'tar -czf - -C {root} predictions/{row_id}'],
+                                  timeout=120, **_quiet_child_options())
     with tarfile.open(fileobj=BytesIO(raw), mode='r:gz') as archive:
         for member in archive:
             name = PurePosixPath(member.name)
@@ -97,12 +113,13 @@ def watch_score(submit, ssh_config, dataset, output, *, run_id=RUN, variants=('p
     if not (dataset / 'multiple_receiver_test.zip').is_file():
         raise FileNotFoundError('The separate local LoRa scoring archive is missing')
     output.mkdir(parents=True, exist_ok=True)
-    conn = ['ssh', '-F', str(ssh_config), '-T', '-o', 'BatchMode=yes',
+    conn = [_ssh_program(), '-F', str(ssh_config), '-T', '-o', 'BatchMode=yes',
             '-o', 'ConnectTimeout=10', 'N607']
     errors = 0
     while True:
         try:
-            raw = subprocess.check_output([*conn, f'cat {shlex.quote(str(root))}/state.json'], timeout=20)
+            raw = subprocess.check_output([*conn, f'cat {shlex.quote(str(root))}/state.json'],
+                                          timeout=20, **_quiet_child_options())
             state = json.loads(raw.decode('utf-8'))
             errors = 0
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError):
