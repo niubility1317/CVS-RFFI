@@ -12,11 +12,13 @@ from experiments.cric_dura_comparison.io import tensor
 from experiments.pamf_lora_main import observation_gain_clean_source as protocol
 from experiments.pamf_lora_main.observation_gain import load_observation_restorer, rms
 
+BOUNDARY_RUN = "20261206-phase1-boundary-augmentation-lora-wisig-s2026120541-r24"
+
 
 @torch.no_grad()
 def diagnose(runtime, side):
     rt, project, root, cfg = protocol.spec(runtime)
-    if rt["run_id"] != protocol.TIMING_RUN or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
+    if rt["run_id"] not in (protocol.TIMING_RUN, BOUNDARY_RUN) or protocol.read(root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("Expected the frozen, independently scored timing experiment")
     protocol.verify_weights(root, side, rt, cfg)
     shared = protocol.shared
@@ -29,7 +31,8 @@ def diagnose(runtime, side):
     contract = shared.overlap.v_contract(rt, side, all_ids)
     cache = project / "runs" / shared.overlap.RUN / side / "source-v-branches"
     indices = tensor(selected.astype(np.int64, copy=False), "cpu")
-    paths = {name: root / side / name / "model.pt" for name in ("timing3", "timing5")}
+    names = ("timing3", "timing5") if rt["run_id"] == protocol.TIMING_RUN else ("zero50", "zero100")
+    paths = {name: root / side / name / "model.pt" for name in names}
     paths["parent"] = project / "runs" / protocol.FIR_RUN / side / "fir36" / "model.pt"
     models = {name: load_observation_restorer(path, "cuda") for name, path in paths.items()}
     result = {}
