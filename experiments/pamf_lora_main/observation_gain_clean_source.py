@@ -1,5 +1,5 @@
 
-"""Matched source retest of pre-solve Clean identity training, with unchanged inference."""
+"""Matched native IQ retests of Clean training constraints, with unchanged inference."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -18,10 +18,15 @@ from .observation_gain_train import fit
 
 
 RUN = "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
+NOISE_RUN = "20261206-phase1-clean-noise-lora-wisig-s2026120541-r07"
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
-ARMS = {"clean16": 16., "clean48": 48.}
+TRIALS = {
+    RUN: {"clean16": {"clean_trajectory": 16.}, "clean48": {"clean_trajectory": 48.}},
+    NOISE_RUN: {"noise16": {"clean_trajectory": 48., "clean_noise": 16.},
+                "noise64": {"clean_trajectory": 48., "clean_noise": 64.}},
+}
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
 shared = original.shared
@@ -31,13 +36,14 @@ read, write, atomic = original.read, original.write, original.atomic
 def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt["project"]), Path(rt["run_root"])
-    if rt["run_id"] != RUN or root != project / "runs" / RUN or rt["fit_ref"] != FIT_REF or rt["readout_ref"] != READOUT_REF:
+    run = rt["run_id"]
+    if run not in TRIALS or root != project / "runs" / run or rt["fit_ref"] != FIT_REF or rt["readout_ref"] != READOUT_REF:
         raise ValueError("Unexpected immutable Clean trajectory run or ancestry")
     return rt, project, root, read(original.RECIPE)
 
 
-def recipe_for(cfg, arm):
-    return dict(cfg, loss=dict(cfg["loss"], clean_trajectory=ARMS[arm]))
+def recipe_for(cfg, trial):
+    return dict(cfg, loss=dict(cfg["loss"], **trial))
 
 
 def source_pairs(project, side, cfg):
@@ -71,7 +77,8 @@ def train(runtime, side, arm):
                                                   source_v_reads=0, source_truth_reads=0, target_reads=0):
         raise ValueError("Expected the source-only prepared training inputs")
     shared.prior.base.numerical_policy()
-    cfg = recipe_for(base, arm)
+    trial = TRIALS[rt["run_id"]][arm]
+    cfg = recipe_for(base, trial)
     pairs = torch.load(str(source_pairs(project, side, base)), weights_only=True, mmap=True, map_location="cpu")
     data = {key: value.cuda() for key, value in pairs.items()}
     seed = cfg["source_screen"]["model_seed"]
@@ -82,24 +89,27 @@ def train(runtime, side, arm):
         torch.save(dict(arm="observation", recipe=cfg, state_dict=net.state_dict()), stream)
     write(folder / "fit.json", dict(status="WEIGHTS_FROZEN", code_commit=rt["code_commit"], variant=arm,
           source_role="U_s", recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
-          initialization="fresh", seed=seed, clean_trajectory=ARMS[arm],
+          initialization="fresh", seed=seed, clean_trajectory=trial["clean_trajectory"],
+          clean_noise=cfg["loss"]["clean_noise"],
           peak_allocated_bytes=torch.cuda.max_memory_allocated(), **evidence))
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
 
 def verify_weights(root, side, rt, cfg):
-    for arm in ARMS:
+    for arm, trial in TRIALS[rt["run_id"]].items():
         folder = root / side / arm
         proof = read(folder / "fit.json")
         expected = dict(status="WEIGHTS_FROZEN", code_commit=rt["code_commit"], variant=arm, source_role="U_s",
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
-                        clean_trajectory=ARMS[arm], steps=cfg["optimizer"]["steps"])
+                        clean_trajectory=trial["clean_trajectory"], steps=cfg["optimizer"]["steps"])
+        if rt["run_id"] == NOISE_RUN:
+            expected["clean_noise"] = trial["clean_noise"]
         if any(proof.get(key) != value for key, value in expected.items()) or not (folder / "model.pt").is_file():
             raise ValueError("Missing matching Clean trajectory weights")
 
 
-def original_predictions(project, side, cfg):
+def original_predictions(rt, project, side, cfg):
     score_root = project / "runs" / READOUT_REF
     if read(score_root / "state.json")["status"] != "SOURCE_SCORED":
         raise ValueError("The original independent, complete prediction frame is required")
@@ -107,6 +117,17 @@ def original_predictions(project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
+    if rt["run_id"] == NOISE_RUN:
+        baseline_rt, _, baseline_root, baseline_cfg = spec(project / "releases" / f"{RUN}-release" / "runtime.json")
+        if read(baseline_root / "state.json")["status"] != "SOURCE_SCORED":
+            raise ValueError("The paired Clean48 baseline must have already frozen and scored")
+        ids, rx, day, matched, _, _ = frozen(baseline_rt, project, baseline_root, baseline_cfg, side)
+        if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), watched[:3], strict=True)):
+            raise ValueError("The matched Clean48 baseline has a different source-V row ordering")
+        old = watched[3].copy()
+        modes = (*original.CONTROLS, *original.READOUTS)
+        old[:, modes.index("observation")] = matched[:, list(TRIALS[RUN]).index("clean48"), READOUTS.index("final")]
+        watched = (*watched[:3], old, *watched[4:])
     return watched
 
 
@@ -117,12 +138,16 @@ def predict(runtime, side):
     shared.prior.base.numerical_policy()
     shared.source_access(rt, project, side)
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
-    models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in ARMS}
+    arms = TRIALS[rt["run_id"]]
+    models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
+    if rt["run_id"] == NOISE_RUN:
+        parent = project / "runs" / RUN / side / "clean48" / "model.pt"
+        reference["observation"] = load_observation_restorer(parent, "cuda")
     legacy = shared.load_frozen_reference(project, side, read(shared.RECIPE))
     all_ids, _, _, _, _ = shared.prior.previous.combined_controls(project, side)
-    ids, rx, day, old, *_ = original_predictions(project, side, cfg)
+    ids, rx, day, old, *_ = original_predictions(rt, project, side, cfg)
     selected = np.flatnonzero(np.isin(all_ids, ids))
     if not np.array_equal(all_ids[selected], ids):
         raise ValueError("Must replay exactly the original source-V physical packet order")
@@ -163,7 +188,8 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          variants=list(ARMS), modes=list(READOUTS), count=len(ids),
+          parent_reference=f"{RUN}/clean48" if rt["run_id"] == NOISE_RUN else f"{FIT_REF}/observation",
+          variants=list(arms), modes=list(READOUTS), count=len(ids),
           latency={key: shared.benchmark(net, observed[:1]) for key, net in models.items()}))
 
 
@@ -171,24 +197,27 @@ def frozen(rt, project, root, cfg, side):
     verify_weights(root, side, rt, cfg)
     folder = root / side
     proof = read(folder / "prediction.json")
+    arms = TRIALS[rt["run_id"]]
     n = cfg["source_screen"]["validation_per_receiver"] * 5
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
-                    target_reads=0, cases=list(original.VIEWS), variants=list(ARMS), modes=list(READOUTS),
+                    target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
+    if rt["run_id"] == NOISE_RUN:
+        expected["parent_reference"] = f"{RUN}/clean48"
     if any(proof.get(k) != v for k, v in expected.items()):
         raise ValueError("Incomplete frozen source-V prediction record")
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
         ids, rx, day, decisions, edits = (saved[key] for key in ("ids", "rx", "day", "decisions", "edits"))
-    shape = (len(original.VIEWS), len(ARMS), len(READOUTS), n)
+    shape = (len(original.VIEWS), len(arms), len(READOUTS), n)
     if decisions.shape != shape or edits.shape != shape or not np.isfinite(edits).all():
         raise ValueError("Invalid coverage for paired readouts")
-    first_ids, first_rx, first_day, old, *_ = original_predictions(project, side, cfg)
+    first_ids, first_rx, first_day, old, *_ = original_predictions(rt, project, side, cfg)
     if any(not np.array_equal(new, before) for new, before in zip((ids, rx, day), (first_ids, first_rx, first_day), strict=True)):
         raise ValueError("Original panel identity differs")
     return ids, rx, day, decisions, edits, old
 
 
-def evaluate(truth, rx, day, decisions, edits, old, cfg):
+def evaluate(truth, rx, day, decisions, edits, old, cfg, arms):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -203,7 +232,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg):
         counts["ci95_pp"] = np.quantile(paired[draws].mean(1) * 100, [.025, .975]).tolist()
         return counts
 
-    for i, arm in enumerate(ARMS):
+    for i, arm in enumerate(arms):
         hits = dict(zip(READOUTS, (decisions[:, i] == truth).transpose(1, 0, 2), strict=True))
         final = hits["final"]
         scenes, screen_tests, failures = {}, {}, []
@@ -257,7 +286,8 @@ def score(runtime):
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
         truth = source_truth(project, side, ids, rx)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
-                                                      results=evaluate(truth, rx, day, decisions, edits, old, cfg)))
+                                                      results=evaluate(truth, rx, day, decisions, edits, old, cfg,
+                                                                       TRIALS[rt["run_id"]])))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):
@@ -283,20 +313,21 @@ def child(root, runtime, stage, side=None, arm=None, gpu=None):
 def dispatch(runtime):
     rt, project, root, cfg = spec(runtime)
     gpus = rt["gpus"]
-    if set(gpus) != set(shared.WIDTH) or any(len(cards) != len(ARMS) for cards in gpus.values()) or len({
+    arms = TRIALS[rt["run_id"]]
+    if set(gpus) != set(shared.WIDTH) or any(len(cards) != len(arms) for cards in gpus.values()) or len({
         card for cards in gpus.values() for card in cards
     }) != 4:
         raise ValueError("Expected two exclusive registered GPU slots per side for this run")
     root.mkdir()
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0, gpu_assignments=gpus))
     for side in gpus:
-        for arm in ARMS:
+        for arm in arms:
             (root / side / arm).mkdir(parents=True)
 
     def side_queue(side, cards):
         child(root, runtime, "prepare", side, gpu=cards[0])
         with ThreadPoolExecutor(max_workers=len(cards)) as pool:
-            jobs = [pool.submit(child, root, runtime, "train", side, arm, gpu) for arm, gpu in zip(ARMS, cards, strict=True)]
+            jobs = [pool.submit(child, root, runtime, "train", side, arm, gpu) for arm, gpu in zip(arms, cards, strict=True)]
             for job in jobs:
                 job.result()
         child(root, runtime, "predict", side, gpu=cards[0])
@@ -314,7 +345,7 @@ def dispatch(runtime):
         atomic(root / "state.json", dict(status="TECHNICAL_FAILURE", reason=str(exc), target_reads=0))
         raise
     results = {side: read(root / side / "source-scores.json")["results"] for side in gpus}
-    advance = [arm for arm in ARMS if all(rows[arm]["passed"] for rows in results.values())]
+    advance = [arm for arm in arms if all(rows[arm]["passed"] for rows in results.values())]
     atomic(root / "state.json", dict(status="SOURCE_SCORED", advance=advance, truth_last=True, target_reads=0))
 
 
@@ -324,8 +355,11 @@ def publish(repo, output, context, ssh_config):
     ctx = read(context)
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     p = PurePosixPath(rt["project"])
-    rt.update(run_id=RUN, code_commit=release_commit(repo), runner=MODULE, fit_ref=FIT_REF, readout_ref=READOUT_REF,
-              run_root=str(p / "runs" / RUN), release_root=str(p / "releases" / f"{RUN}-release"))
+    run = ctx.get("run_id", RUN)
+    if run not in TRIALS:
+        raise ValueError("Unknown Clean training recipe")
+    rt.update(run_id=run, code_commit=release_commit(repo), runner=MODULE, fit_ref=FIT_REF, readout_ref=READOUT_REF,
+              run_root=str(p / "runs" / run), release_root=str(p / "releases" / f"{run}-release"))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
 
@@ -342,7 +376,7 @@ def main():
             if action in ("prepare", "train", "predict"):
                 cli.add_argument("side", choices=tuple(shared.WIDTH))
             if action == "train":
-                cli.add_argument("arm", choices=tuple(ARMS))
+                cli.add_argument("arm", choices=tuple(arm for variants in TRIALS.values() for arm in variants))
     options = vars(parser.parse_args())
     action = options.pop("action")
     dict(dispatch=dispatch, prepare=prepare, train=train, predict=predict, score=score, publish=publish)[action](**options)
