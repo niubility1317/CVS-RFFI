@@ -307,13 +307,45 @@ class PacketTiming(NamedTuple):
         return observed + self.gate * (delayed - observed)
 
 
+class ContinuousPacketTiming(NamedTuple):
+    """One per-packet interpolated sample delay and its exact transpose."""
+    logit: torch.Tensor
+    gate: torch.Tensor
+    lag: int
+
+    def coordinates(self, size, device, sign):
+        position = torch.arange(size, device=device)[None, :] + sign * self.gate * self.lag
+        lower = position.floor()
+        fraction = position - lower
+        return (reflected_indices(lower.long(), size),
+                reflected_indices(lower.long() + 1, size), fraction)
+
+    def shift(self, value, sign):
+        first, second, fraction = self.coordinates(value.shape[-1], value.device, sign)
+        return value.gather(-1, first) * (1. - fraction) + value.gather(-1, second) * fraction
+
+    def advance(self, observed):
+        return self.shift(observed, 1.)
+
+    def apply(self, canonical):
+        return self.shift(canonical, -1.)
+
+    def adjoint(self, observed):
+        first, second, fraction = self.coordinates(observed.shape[-1], observed.device, -1.)
+        result = torch.zeros_like(observed)
+        result.scatter_add_(-1, first, observed * (1. - fraction))
+        result.scatter_add_(-1, second, observed * fraction)
+        return result
+
+
 class TimingEstimator(nn.Module):
-    def __init__(self, delay, width, timing_only_supervision=False):
+    def __init__(self, delay, width, timing_only_supervision=False, continuous=False):
         super().__init__()
         self.delay = delay
         self.timing_only_supervision = timing_only_supervision
+        self.continuous = continuous
         self.net = nn.Sequential(nn.Linear(12, width), nn.SiLU(), small_head(nn.Linear(width, 1)))
-        nn.init.constant_(self.net[-1].bias, -1.2)
+        nn.init.constant_(self.net[-1].bias, -7. if continuous else -1.2)
 
     def forward(self, received):
         size = received.shape[-1]
@@ -332,6 +364,8 @@ class TimingEstimator(nn.Module):
         detail = (received[:, reflected_indices(t - 1, size)] - 2. * received
                   + received[:, reflected_indices(t + 1, size)])
         logit = self.net(torch.cat((coherence(received), coherence(detail)), dim=1))
+        if self.continuous:
+            return ContinuousPacketTiming(logit, logit.sigmoid(), lag)
         # Evaluate one physical operator in both training and deployment.
         gate = (logit >= 0).to(logit.dtype)
         if not self.timing_only_supervision:

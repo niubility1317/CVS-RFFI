@@ -13,8 +13,8 @@ from experiments.pamf_lora_main.observation_gain_train import (
     simulate_packet,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, TRIALS, recipe_for
-from experiments.pamf_lora_main.shared_iq_restorer import delay_wave
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, CONTINUOUS_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.shared_iq_restorer import ContinuousPacketTiming, delay_wave
 
 
 def test_source_phase_matches_model_coordinate_on_native_lengths():
@@ -108,3 +108,32 @@ def test_zero_context_retains_same_source_packet_and_noise_pair():
         np.testing.assert_array_equal(reflected[0], zero[0])
         np.testing.assert_allclose(zero[2], zero[3][None, :] + zero[4], rtol=1e-6, atol=1e-6)
         assert np.linalg.norm(reflected[2] - zero[2]) > 0
+
+
+def test_continuous_timing_has_correct_endpoints_adjoint_and_gradient():
+    for length in (256, 8192):
+        x = torch.randn(2, length, dtype=torch.complex64)
+        y = torch.randn(2, length, dtype=torch.complex64)
+        for fraction in (0., 1.):
+            timing = ContinuousPacketTiming(torch.zeros(2, 1), torch.full((2, 1), fraction), 24)
+            expected = x if fraction == 0. else delay_wave(x, 24)
+            torch.testing.assert_close(timing.apply(x), expected)
+        gate = torch.tensor([[.31], [.64]], requires_grad=True)
+        timing = ContinuousPacketTiming(torch.zeros(2, 1), gate, 24)
+        left = (timing.apply(x).conj() * y).sum().real
+        right = (x.conj() * timing.adjoint(y)).sum().real
+        torch.testing.assert_close(left, right, atol=2e-4, rtol=2e-5)
+        left.backward()
+        assert torch.isfinite(gate.grad).all() and bool((gate.grad.abs() > 0).all())
+
+
+def test_fresh_continuous_restorer_starts_near_identity():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    torch.manual_seed(9)
+    model = ObservationGainRestorer(recipe_for(recipe, TRIALS[CONTINUOUS_RUN]["soft1"])["model"])
+    with torch.no_grad():
+        for length in (256, 8192):
+            x = torch.randn(2, length, dtype=torch.complex64)
+            restored = model(x)
+            relative_edit = ((restored - x).abs().square().mean(-1) / x.abs().square().mean(-1)).sqrt()
+            assert bool((relative_edit < .03).all())
