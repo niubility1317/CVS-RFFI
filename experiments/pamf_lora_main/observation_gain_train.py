@@ -127,6 +127,9 @@ def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
     clean = batch["clean"]
+    if model.config.get("raw_coordinate", False):
+        # The same source packet's original Clean phase is the output coordinate.
+        reference = clean.repeat_interleave(2, dim=0)
     result = model._restore(observed, reference=reference)
     identity = model._restore(clean, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])

@@ -1,15 +1,17 @@
 import math
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
 from experiments.pamf_lora_main.observation_gain_train import (
     phase_cycles_from_rotation,
     source_phase_cycles,
+    objective,
 )
 from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, TRIALS, recipe_for
+from experiments.pamf_lora_main.observation_gain_clean_source import CONTEXT_RUN, COORDINATE_RUN, TRIALS, recipe_for
 from experiments.pamf_lora_main.shared_iq_restorer import delay_wave
 
 
@@ -45,3 +47,18 @@ def test_shared_long_context_accepts_both_native_lengths():
             assert rotation.shape == value.shape
             assert torch.isfinite(rotation).all()
             assert model.phase[0].in_features == 14
+
+
+def test_raw_coordinate_trains_action_against_same_packet_clean():
+    recipe = json.loads((Path(__file__).parents[1] / "experiments/pamf_lora_main/observation_gain_recipe.json").read_text())
+    cfg = recipe_for(recipe, TRIALS[COORDINATE_RUN]["rawshort"])
+    model = ObservationGainRestorer(cfg["model"])
+    clean = torch.randn(2, 256, dtype=torch.complex64)
+    noise = torch.randn(2, 2, 256, dtype=torch.complex64) * .1
+    batch = {"clean": clean, "reference": clean * 1j, "signal": clean,
+             "observed": clean[:, None] + noise, "noise": noise, "causal": torch.zeros(2, dtype=torch.bool)}
+    original = model._restore
+    with patch.object(model, "_restore", wraps=original) as restore:
+        loss, _ = objective(model, batch, cfg["loss"])
+    torch.testing.assert_close(restore.call_args_list[0].kwargs["reference"], clean.repeat_interleave(2, 0))
+    assert torch.isfinite(loss)
