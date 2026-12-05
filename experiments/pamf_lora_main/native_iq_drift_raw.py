@@ -20,11 +20,12 @@ RUN = "20261205-phase1-lora-drift-raw-pl-s2026092702-r05"
 SEED = 2026092702
 BUDGET = (100, 32, .0001, 1)
 METHOD = "drift"
+SEPARATION_WEIGHT = .02
 
 
 def job_config(runtime, kind):
     config = original.source_job_config(runtime, kind, METHOD)
-    config.update(drift_separation="raw_negative_squared_distance_sum", drift_lambda_mse=.02,
+    config.update(drift_separation="raw_negative_squared_distance_sum", drift_lambda_mse=SEPARATION_WEIGHT,
                   drift_lambda_center=.01, drift_lambda_grl=1., gpu_memory_fraction=.125)
     return config
 
@@ -89,7 +90,7 @@ def paper_step(model, method, clean, augmented, satellite, labels, receivers, un
     optimizer.zero_grad(set_to_none=True)
     x = models.input_for(METHOD, clean)
     parts = compute_drift_loss(model(x), labels, receivers, lambda_grl=1., lambda_center=.01,
-        lambda_mse=.02, normalize_features_for_mse=False, mse_reduction="sum",
+        lambda_mse=SEPARATION_WEIGHT, normalize_features_for_mse=False, mse_reduction="sum",
         mse_cap=0., center_mode="batch")
     sat = .5 * F.cross_entropy(models.identity(model, METHOD, satellite), labels, label_smoothing=.01)
     pl, accepted = (common._pseudo(model, METHOD, unlabeled) if unlabeled is not None
@@ -101,7 +102,7 @@ def paper_step(model, method, clean, augmented, satellite, labels, receivers, un
     optimizer.step()
     values = {"tx_ce": parts["loss_ce_tx"], "rx_ce": parts["loss_ce_rx"],
               "grl": parts["loss_grl"], "center_weighted": .01 * parts["loss_center"],
-              "separation_weighted": .02 * parts["loss_mse"],
+              "separation_weighted": SEPARATION_WEIGHT * parts["loss_mse"],
               "satellite_ce_weighted": sat, "pl_weighted": pl,
               "z_tx_norm": parts["z_tx_norm"], "z_rx_norm": parts["z_rx_norm"]}
     for name, value in values.items():

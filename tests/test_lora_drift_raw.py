@@ -6,6 +6,7 @@ import torch
 
 from baselines.drift.losses import compute_drift_loss
 from experiments.pamf_lora_main import native_iq_drift_raw as run
+from experiments.pamf_lora_main import native_iq_drift_raw_balanced as adjusted
 from experiments.pamf_lora_main import native_iq_models as models
 
 
@@ -49,6 +50,19 @@ class RawDriftTest(unittest.TestCase):
         self.assertNotIn("target_root", config)
         self.assertEqual(config["drift_lambda_mse"], .02)
         self.assertEqual(config["drift_separation"], "raw_negative_squared_distance_sum")
+
+    def test_balanced_variant_only_changes_separation_weight(self):
+        fields = ("run_id", "run_root", "code_commit", "source_root", "satellite_root",
+                  "u_satellite_root", "ibrff_model_root", "sdg_model_root")
+        runtime = {field: field for field in fields}
+        with mock.patch.object(run, "RUN"), mock.patch.object(run, "SEPARATION_WEIGHT"):
+            adjusted.configure()
+            config = run.job_config(runtime, "train")
+            self.assertEqual(run.RUN, adjusted.RUN)
+            self.assertEqual(config["drift_lambda_mse"], .0002)
+            self.assertEqual(config["drift_lambda_center"], .01)
+            self.assertEqual(config["drift_lambda_grl"], 1.)
+            self.assertEqual(config["drift_separation"], "raw_negative_squared_distance_sum")
 
 
 if __name__ == "__main__":
