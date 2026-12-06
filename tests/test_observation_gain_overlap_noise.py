@@ -62,3 +62,14 @@ def test_overlap_streamed_update_if_gpu_available():
                   noise=noise,causal=torch.tensor([False,True,False,True]))
         _,evidence=fit('observation',recipe,data,1,1,17)
         assert evidence['stream_source'] and evidence['steps']==1
+
+
+def test_loss_prioritizes_signal_occupied_frequency():
+    length=256
+    t=torch.arange(length,dtype=torch.float32)
+    occupied=torch.polar(torch.ones(length),2*torch.pi*7*t/length)[None,:]
+    unoccupied=torch.polar(torch.ones(length),2*torch.pi*47*t/length)[None,:]
+    noise=torch.zeros(1,length,dtype=torch.complex64);noise[:,0]=1.
+    within=overlap_noise_error(noise+occupied/length**.5,noise,occupied)
+    outside=overlap_noise_error(noise+unoccupied/length**.5,noise,occupied)
+    assert within > 1000*outside
