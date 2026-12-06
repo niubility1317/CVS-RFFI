@@ -9,3 +9,26 @@ LoRa 原生 8192 点，WiSig 256 点；先执行同侧真实权重和默认头�
 ## 启动核验
 
 发布包校验与远端编译通过；控制器 PID 4145047、CWD 和命令已核实。两侧真实权重及默认头无查询冒烟通过，LoRa worker 4145077（GPU5）、WiSig worker 4145078（GPU2）；初始状态 RUNNING，target_reads=0。
+
+## 留出源 U 结果
+
+各侧每场景 60 个训练池外物理包。同一冻结模型中，列出学习前向、已知噪声、已知接收作用、二者同时已知时，与同包 Clean 的冻结 F 判决一致数。数值是无标签代理，非真实 TX 准确率；最终输出仍使用模型自身时移。
+
+| 数据集／场景／模型 | 学习 | 已知噪声 | 已知作用 | 已知作用与噪声 | 输出 NMSE 中位数：学习／已知作用 |
+|---|---:|---:|---:|---:|---|
+| lora / practical_low_suburban / r75_hard05 | 21 | 32 | 15 | 26 | 1.1340／0.2305 |
+| lora / practical_low_suburban / overlap025 | 22 | 32 | 16 | 29 | 1.1541／0.1611 |
+| lora / practical_low_suburban / overlap100 | 22 | 31 | 19 | 28 | 1.1662／0.0947 |
+| lora / practical_low_urban / r75_hard05 | 16 | 25 | 11 | 22 | 1.1919／0.3824 |
+| lora / practical_low_urban / overlap025 | 14 | 21 | 11 | 24 | 1.1940／0.3285 |
+| lora / practical_low_urban / overlap100 | 17 | 22 | 16 | 20 | 1.2248／0.2681 |
+| wisig / practical_low_suburban / r75_hard05 | 51 | 56 | 53 | 57 | 0.0102／0.0063 |
+| wisig / practical_low_suburban / overlap025 | 51 | 56 | 53 | 57 | 0.0103／0.0059 |
+| wisig / practical_low_suburban / overlap100 | 51 | 56 | 52 | 57 | 0.0103／0.0062 |
+| wisig / practical_low_urban / r75_hard05 | 36 | 36 | 32 | 37 | 0.3829／0.6317 |
+| wisig / practical_low_urban / overlap025 | 36 | 37 | 33 | 37 | 0.3832／0.5832 |
+| wisig / practical_low_urban / overlap100 | 37 | 37 | 33 | 35 | 0.3935／0.6342 |
+
+例如 LoRa 低城区 r83 overlap100 在已知作用下 NMSE 中位数从 1.2248 降至 0.2676，而一致数由 17 降至 16；WiSig 低城区该模型一致数从 37 降至 33。结果说明波形误差降低本身未建立身份判决收益，且已知作用并未稳定改善此留出面板。模拟作用替换保留了模型时移、先验和输出映射，不能将差异归因于单一模块；样本量各 60 包。逐包配对改一致／改不一致和全部 NMSE 见 known-action.json。
+
+两侧 COMPLETE，source_truth_reads=target_reads=0；已知噪声与已知作用均为模拟诊断，不用于部署。
