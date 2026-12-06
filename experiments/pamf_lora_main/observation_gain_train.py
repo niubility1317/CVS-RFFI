@@ -14,7 +14,7 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor
 
-from .observation_gain import ObservationGainRestorer
+from .observation_gain import ObservationGainRestorer, rms
 from .shared_iq_restorer import delay_wave, power
 from .shared_iq_restorer_train import schedule_batch
 
@@ -227,6 +227,55 @@ def clip_and_route_timing(all_parameters, timing_parameters, supervised, mode, l
     return conflict, bool(routed_norm > timing_limit)
 
 
+def fold_timing_normalization(linear, mean, std):
+    with torch.no_grad():
+        linear.weight.div_(std)
+        linear.bias.sub_(linear.weight @ mean)
+
+
+def pretrain_timing(net, data, device, steps):
+    """Fit the existing timing head on same-side simulated timing and clean IQ."""
+    captured = []
+    hook = net.timing.net.register_forward_pre_hook(lambda module, args: captured.append(args[0].detach()))
+    features, targets = [], []
+    try:
+        with torch.no_grad():
+            for start in range(0, len(data["clean"]), 64):
+                stop = min(start + 64, len(data["clean"]))
+                clean = data["clean"][start:stop].to(device)
+                observed = data["observed"][start:stop].to(device)
+                causal = data["causal"][start:stop].to(device, dtype=torch.float32)
+                for wave, label in ((observed[:, 0], causal), (observed[:, 1], causal),
+                                    (clean, torch.zeros_like(causal))):
+                    net.timing(wave / rms(wave))
+                    features.append(captured.pop())
+                    targets.append(label)
+    finally:
+        hook.remove()
+    x, labels = torch.cat(features), torch.cat(targets)
+    if x.shape != (3 * len(data["clean"]), 12) or not torch.isfinite(x).all():
+        raise ValueError("Invalid same-side source timing features")
+    if not bool((labels == 0).any() and (labels == 1).any()):
+        raise ValueError("Timing pretraining requires both simulated groups")
+    mean, std = x.mean(0), x.std(0).clamp_min(1e-4)
+    x = (x - mean) / std
+    optimizer = torch.optim.Adam(net.timing.net.parameters(), lr=.01)
+    for step in range(steps):
+        optimizer.zero_grad(set_to_none=True)
+        logits = net.timing.net(x).squeeze(-1)
+        loss = F.binary_cross_entropy_with_logits(logits, labels, pos_weight=labels.new_tensor(2.))
+        if not torch.isfinite(loss):
+            raise FloatingPointError("Nonfinite timing pretraining loss")
+        loss.backward()
+        optimizer.step()
+        if step == 0 or step + 1 == steps:
+            print("TIMING_PRETRAIN", step + 1, round(float(loss.detach()), 5), flush=True)
+    fold_timing_normalization(net.timing.net[0], mean, std)
+    return dict(timing_pretrain_steps=steps, timing_pretrain_physical_packets=len(data["clean"]),
+                timing_pretrain_feature_rows=len(labels), timing_pretrain_feature_exposures=len(labels) * steps,
+                timing_pretrain_positive_weight=2.)
+
+
 def fit(arm, recipe, data, groups, microbatch, seed):
     torch.manual_seed(seed)
     optimizer = recipe["optimizer"]
@@ -240,14 +289,21 @@ def fit(arm, recipe, data, groups, microbatch, seed):
     count = len(data["clean"]) // groups
     if batch % microbatch or len(data["clean"]) != count * groups:
         raise ValueError("Unbalanced training data or inconsistent microbatch")
+    started = time.monotonic()
+    timing_pretrain_steps = optimizer.get("timing_pretrain_steps", 0)
+    pretraining = pretrain_timing(net, data, device, timing_pretrain_steps) if timing_pretrain_steps else {}
+    timing_rule = optimizer.get("timing_gradient_rule")
+    if timing_rule == "frozen":
+        if not timing_pretrain_steps:
+            raise ValueError("Frozen timing requires the registered source pretraining")
+        net.timing.requires_grad_(False)
     adam = torch.optim.AdamW(net.parameters(), lr=optimizer["learning_rate"], weight_decay=optimizer["weight_decay"])
     sampler = np.random.default_rng(recipe["sampling"]["batch_seed"])
     sampled = np.zeros(len(data["clean"]), dtype=bool)
-    started = time.monotonic()
-    timing_rule = optimizer.get("timing_gradient_rule")
-    if timing_rule not in (None, "timing_only", "project_conflict"):
+    if timing_rule not in (None, "timing_only", "project_conflict", "frozen"):
         raise ValueError("Invalid timing gradient rule")
-    timing_params = tuple(net.timing.parameters()) if timing_rule else ()
+    routed = timing_rule in ("timing_only", "project_conflict")
+    timing_params = tuple(net.timing.parameters()) if routed else ()
     all_params = tuple(net.parameters())
     timing_conflicts = 0
     timing_caps = 0
@@ -265,7 +321,7 @@ def fit(arm, recipe, data, groups, microbatch, seed):
             if stream_source:
                 batch_data = {key: value.to(device) for key, value in batch_data.items()}
             total, costs = objective(net, batch_data, recipe["loss"])
-            if timing_rule:
+            if routed:
                 auxiliary = torch.autograd.grad(
                     costs["timing"] * recipe["loss"]["timing"] * microbatch / batch,
                     timing_params, retain_graph=True, allow_unused=True)
@@ -275,7 +331,7 @@ def fit(arm, recipe, data, groups, microbatch, seed):
             (total * microbatch / batch).backward()
             for key, value in costs.items():
                 totals[key] = totals.get(key, 0.) + value.detach() * microbatch / batch
-        if timing_rule:
+        if routed:
             conflict, capped = clip_and_route_timing(all_params, timing_params, timing_aux, timing_rule,
                                                      optimizer["gradient_clip"])
             timing_conflicts += int(conflict)
@@ -292,4 +348,4 @@ def fit(arm, recipe, data, groups, microbatch, seed):
                             parameter_count=sum(parameter.numel() for parameter in net.parameters()),
                             elapsed_seconds=time.monotonic() - started,
                             timing_gradient_rule=timing_rule, timing_gradient_conflict_steps=timing_conflicts,
-                            timing_gradient_capped_steps=timing_caps, stream_source=stream_source)
+                            timing_gradient_capped_steps=timing_caps, stream_source=stream_source, **pretraining)
