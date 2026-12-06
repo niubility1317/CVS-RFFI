@@ -14,7 +14,7 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor
 
-from .observation_gain import ObservationGainRestorer, rms
+from .observation_gain import ObservationGainRestorer, noise_dose_error, rms
 from .shared_iq_restorer import delay_wave, power
 from .shared_iq_restorer_train import schedule_batch
 
@@ -213,8 +213,10 @@ def objective(model, batch, weights, *, reader=None):
                              probe_adjoint=bool(weights.get("operator_probe_adjoint")))
     noise_supervision = noise if weights.get("normal_equation_noise") else None
     direction_supervision = noise if weights.get("projected_noise_direction") else None
+    dose_supervision = noise if weights.get("projected_noise_dose") else None
     result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
-                            direction_supervision=direction_supervision, **probe_options)
+                            direction_supervision=direction_supervision, dose_supervision=dose_supervision,
+                            **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
     identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
@@ -239,6 +241,8 @@ def objective(model, batch, weights, *, reader=None):
         costs["normal_equation_noise"] = result.normal_equation_noise_error
     if weights.get("projected_noise_direction"):
         costs["projected_noise_direction"] = result.projected_direction_error
+    if weights.get("projected_noise_dose"):
+        costs["projected_noise_dose"] = result.projected_dose_error
     if weights.get("clean_teacher"):
         if reader is None:
             raise ValueError("Teacher supervision requires the registered frozen source reader")
@@ -276,6 +280,10 @@ def objective(model, batch, weights, *, reader=None):
         costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
         costs["direction"] = sum(relative_error(stage.direction, noise, denominator) for stage in result.stages) / 2
         costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
+        if weights.get("noise_dose"):
+            scale = rms(observed)
+            costs["noise_dose"] = sum(noise_dose_error(stage.noise / scale, noise / scale)
+                                      for stage in result.stages) / 2
         if weights.get("noise_overlap"):
             costs["noise_overlap"] = sum(overlap_noise_error(stage.noise, noise, signal)
                                          for stage in result.stages) / 2

@@ -123,6 +123,7 @@ class Restoration(NamedTuple):
     probe_forward: torch.Tensor | None = None
     probe_adjoint: torch.Tensor | None = None
     projected_direction_error: torch.Tensor | None = None
+    projected_dose_error: torch.Tensor | None = None
 
 
 def frozen_noise_projection(action, precision):
@@ -154,6 +155,21 @@ def normal_equation_direction_error(estimate, reference, action, precision):
     alignment = (predicted.conj() * expected).real.mean(-1, keepdim=True)
     loss = 1. - alignment / (predicted_rms * target_power.clamp_min(1e-12).sqrt())
     return (loss * (target_power > 1e-12)).mean()
+
+
+def noise_dose_error(estimate, reference, action=None, precision=None):
+    """Fit only the nonnegative amplitude along the current noise direction."""
+    amplitude = torch.linalg.vector_norm(estimate, dim=-1, keepdim=True) / estimate.shape[-1]**.5
+    with torch.no_grad():
+        direction = estimate / amplitude.clamp_min(1e-12)
+        if action is not None:
+            frozen, precision = frozen_noise_projection(action, precision)
+            direction = frozen.adjoint(apply_precision(direction, precision))
+            reference = frozen.adjoint(apply_precision(reference, precision))
+        transfer = torch.linalg.vector_norm(direction, dim=-1, keepdim=True) / estimate.shape[-1]**.5
+        unit = direction / transfer.clamp_min(1e-12)
+        target = (unit.conj() * reference).real.mean(-1, keepdim=True).clamp_min(0.)
+    return (amplitude * transfer - target).square().mean()
 
 
 class ObservationGainRestorer(nn.Module):
@@ -232,11 +248,11 @@ class ObservationGainRestorer(nn.Module):
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
-                 action_probe=None, probe_adjoint=False, direction_supervision=None):
+                 action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
-        supervised = noise_supervision is not None or direction_supervision is not None
+        supervised = any(value is not None for value in (noise_supervision, direction_supervision, dose_supervision))
         if supervised and (self.arm not in OBSERVATION_ARMS or known_noise is not None
                            or known_action is not None or gain_mode != "learned" or physics_off):
             raise ValueError("Noise supervision requires the learned observation and solver path")
@@ -269,7 +285,7 @@ class ObservationGainRestorer(nn.Module):
         precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
         state = coarse
         traces = []
-        noise_errors, direction_errors = [], []
+        noise_errors, direction_errors, dose_errors = [], [], []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -300,6 +316,8 @@ class ObservationGainRestorer(nn.Module):
                         noise_errors.append(normal_equation_noise_error(noise, noise_supervision / scale, action, precision))
                     if direction_supervision is not None:
                         direction_errors.append(normal_equation_direction_error(noise, direction_supervision / scale, action, precision))
+                    if dose_supervision is not None:
+                        dose_errors.append(noise_dose_error(noise, dose_supervision / scale, action, precision))
                     if transport:
                         edit = -weight * solve_action.adjoint(apply_precision(noise, precision))
             state = (proposal if solve_action is None or physics_off else
@@ -318,9 +336,10 @@ class ObservationGainRestorer(nn.Module):
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
         noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
         direction_error = sum(direction_errors) / len(direction_errors) if direction_errors else None
+        dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error)
+                           direction_error, dose_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

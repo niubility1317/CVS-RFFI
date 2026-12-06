@@ -58,7 +58,8 @@ ACTION_SUPPORT_RUN = "20261206-phase1-shared-action-support-lora-wisig-s20261205
 GAIN_NORMALIZATION_RUN = "20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104"
 OPERATOR_PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
 PROJECTED_DIRECTION_RUN = "20261206-phase1-shared-projected-direction-lora-wisig-s2026120541-r107"
-PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN)
+CONDITIONAL_DOSE_RUN = "20261206-phase1-shared-conditional-dose-lora-wisig-s2026120541-r108"
+PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -327,6 +328,10 @@ TRIALS[PROJECTED_DIRECTION_RUN] = {
     "mixed_direction": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "noise_direction": .25,
                         "projected_noise_direction": .25},
 }
+TRIALS[CONDITIONAL_DOSE_RUN] = {
+    "observed_dose": {**TRIALS[PROJECTED_DIRECTION_RUN]["mixed_direction"], "noise": .5, "noise_dose": .5},
+    "projected_dose": {**TRIALS[PROJECTED_DIRECTION_RUN]["mixed_direction"], "noise": .5, "projected_noise_dose": .5},
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -523,7 +528,7 @@ def prepare(runtime, side):
         del reader, model, candidate
         torch.cuda.empty_cache()
         prepare_operator_probes(rt, source, ids, source_receivers, project, root / side, side, cfg)
-    if rt["run_id"] == PROJECTED_DIRECTION_RUN:
+    if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
         probe_pool = operator_probe_pool(rt["run_id"], project, root, side)
         if not (probe_pool / "operator-probes.pt").is_file():
             raise FileNotFoundError("Missing verified R105 operator probe cache")
@@ -634,6 +639,8 @@ def train(runtime, side, arm):
           operator_probe_forward_weight=cfg["loss"].get("operator_probe_forward", 0.),
           operator_probe_adjoint_weight=cfg["loss"].get("operator_probe_adjoint", 0.),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
+          noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
+          projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
           spectral_width=cfg["model"]["spectral_width"],
           timing_hard_threshold=cfg["model"].get("timing_hard_threshold"),
           source_pool_packets=len(data["clean"]),
@@ -720,8 +727,11 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] in PROBE_FAMILY:
             expected.update(operator_probe_forward_weight=trial["operator_probe_forward"],
                             operator_probe_adjoint_weight=trial.get("operator_probe_adjoint", 0.))
-        if rt["run_id"] == PROJECTED_DIRECTION_RUN:
+        if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
+        if rt["run_id"] == CONDITIONAL_DOSE_RUN:
+            expected.update(noise_weight=trial["noise"], noise_dose_weight=trial.get("noise_dose", 0.),
+                            projected_noise_dose_weight=trial.get("projected_noise_dose", 0.))
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -1051,11 +1061,12 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], forward[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], forward[1:]),
             }
-        if arm == "mixed_direction" and "projected_direction" in arms:
-            projected = decisions[:, list(arms).index("projected_direction"), READOUTS.index("final")] == truth
-            report[arm]["matched_projected_direction"] = {
-                "scenes": {scene: delta(final[j], projected[j]) for j, scene in enumerate(original.VIEWS)},
-                "hard": delta(final[1:], projected[1:]),
+        if arm in ("mixed_direction", "projected_dose"):
+            reference_arm = "projected_direction" if arm == "mixed_direction" else "observed_dose"
+            reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
+            report[arm][f"matched_{reference_arm}"] = {
+                "scenes": {scene: delta(final[j], reference[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(final[1:], reference[1:]),
             }
     return report
 
@@ -1070,7 +1081,8 @@ def score(runtime):
     matched_action = {}
     matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
                      OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain"),
-                     PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
+                     PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
+                     CONDITIONAL_DOSE_RUN: (PROJECTED_DIRECTION_RUN, "mixed_direction", "matched_r107_mixed_direction")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
