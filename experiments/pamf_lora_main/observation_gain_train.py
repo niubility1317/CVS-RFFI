@@ -216,8 +216,10 @@ def objective(model, batch, weights, *, reader=None):
     noise_supervision = noise if weights.get("normal_equation_noise") else None
     direction_supervision = noise if weights.get("projected_noise_direction") else None
     dose_supervision = noise if weights.get("projected_noise_dose") else None
+    source_signal = signal if weights.get("source_signal_solve") else None
     result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
+                            source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
                             **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
     identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
@@ -271,6 +273,9 @@ def objective(model, batch, weights, *, reader=None):
     if weights.get("operator_probe_solve"):
         probe = probe_options["action_probe"]
         costs["operator_probe_solve"] = relative_error(result.probe_solution, probe, power(probe).clamp_min(1e-5))
+    if weights.get("source_signal_solve"):
+        costs["source_signal_solve"] = relative_error(result.source_signal_solution, reference,
+                                                      power(reference).clamp_min(1e-5))
     if clean_reference is not None:
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")

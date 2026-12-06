@@ -127,6 +127,7 @@ class Restoration(NamedTuple):
     projected_direction_error: torch.Tensor | None = None
     projected_dose_error: torch.Tensor | None = None
     probe_solution: torch.Tensor | None = None
+    source_signal_solution: torch.Tensor | None = None
 
 
 def frozen_noise_projection(action, precision):
@@ -252,7 +253,7 @@ class ObservationGainRestorer(nn.Module):
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
-                 probe_observation=None):
+                 probe_observation=None, source_signal=None, detach_signal_prior=True):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -340,6 +341,15 @@ class ObservationGainRestorer(nn.Module):
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory))
+        source_signal_solution = None
+        if source_signal is not None:
+            if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
+                    or known_action is not None or known_noise is not None or gain_mode != "learned" or physics_off):
+                raise ValueError("The source signal solve requires the learned native observation path")
+            # Reuse the final proposal, but solve a separate source-only equation in canonical coordinates.
+            source_prior = prior.detach() if detach_signal_prior else prior
+            source_signal_solution = proximal(source_prior, source_signal / scale, action,
+                                              PROBE_SOLVE_STRENGTH, PROBE_SOLVE_STEPS, precision) * scale
         rotation = None if action is None else action.channel.rotation
         global_phase = None if action is None else getattr(action.channel, "global_phase", None)
         amplitude = None if action is None else getattr(action.channel, "receive_amplitude", None)
@@ -350,7 +360,7 @@ class ObservationGainRestorer(nn.Module):
         dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error, dose_error, probe_solution)
+                           direction_error, dose_error, probe_solution, source_signal_solution)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
