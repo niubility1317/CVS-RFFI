@@ -12,7 +12,7 @@ from torch.nn import functional as F
 
 from .shared_iq_restorer import (
     LocalSpectralPrior, ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
-    apply_precision, channels, observation_precision, periodic_innovation, power, proximal, unpack,
+    apply_precision, channels, observation_precision, periodic_innovation, power, proximal, solve_receive_increment, unpack,
 )
 
 
@@ -27,6 +27,10 @@ SOLVE_RELAXATION_BOUNDS = (.05, 1.5)
 PRECISION_GAIN_MODES = ("directional", "scalar")
 PRECISION_GAIN_LIMIT = 3.
 PRECISION_GAIN_INITIAL = .25
+JOINT_UPDATE_MODES = ("undamped", "fixed", "calibrated")
+JOINT_STABILITY_MIN = .25
+JOINT_STABILITY_FIXED = (1. + JOINT_STABILITY_MIN) / 2.
+JOINT_STABILITY_WINDOWS = 16
 
 
 def rms(value):
@@ -445,6 +449,32 @@ class PrecisionRead(NamedTuple):
     signal_projection: torch.Tensor
 
 
+def joint_local_inner(left, right):
+    product = (left.conj() * right).real.unsqueeze(1)
+    return F.adaptive_avg_pool1d(product, JOINT_STABILITY_WINDOWS)
+
+
+class JointStability(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(nn.Conv1d(4, 12, 3, padding=1), nn.SiLU(), zero_head(nn.Conv1d(12, 1, 1)))
+
+    def forward(self, proposal, physical, residual):
+        prior_power = joint_local_inner(proposal, proposal)
+        physical_power = joint_local_inner(physical, physical)
+        alignment = joint_local_inner(proposal, physical) / (prior_power * physical_power + 1e-8).sqrt()
+        energy = joint_local_inner(residual, residual)
+        features = torch.cat((prior_power.log1p(), physical_power.log1p(), alignment.clamp(-1., 1.), energy.log1p()), dim=1)
+        return JOINT_STABILITY_MIN + (1. - JOINT_STABILITY_MIN) * self.net(features).sigmoid()
+
+
+def joint_stability_error(fraction, update, target):
+    energy = joint_local_inner(update, update)
+    ideal = (joint_local_inner(update, target) / energy.clamp_min(1e-6)).clamp(JOINT_STABILITY_MIN, 1.)
+    usable = energy / (energy + 1e-4)
+    return (F.smooth_l1_loss(fraction, ideal, reduction="none", beta=.1) * usable).mean()
+
+
 class StageRead(NamedTuple):
     direction: torch.Tensor | None
     noise: torch.Tensor | None
@@ -458,6 +488,7 @@ class StageRead(NamedTuple):
     inphase_fallback: torch.Tensor | None = None
     solve_relaxation: torch.Tensor | None = None
     precision_gain: PrecisionRead | None = None
+    joint_stability: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -484,6 +515,7 @@ class Restoration(NamedTuple):
     timing: object | None = None
     solve_relaxation_error: torch.Tensor | None = None
     precision_gain_error: torch.Tensor | None = None
+    joint_stability_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -660,6 +692,10 @@ class ObservationGainRestorer(nn.Module):
         self.prior_activation = PRIOR_ACTIVATIONS[activation]
         self.precision_gain = (PrecisionGain(config.get("precision_gain_limit", PRECISION_GAIN_LIMIT))
                                if precision_mode is not None else None)
+        self.joint_update = config.get("joint_update")
+        if self.joint_update is not None and (self.joint_update not in JOINT_UPDATE_MODES or precision_mode != "directional"):
+            raise ValueError("Joint updates require the directional precision path")
+        self.joint_stability = JointStability() if self.joint_update == "calibrated" else None
         context = config.get("innovation_context")
         if precision_mode is not None:
             if (precision_mode not in PRECISION_GAIN_MODES or not self.innovation_at_solve
@@ -751,11 +787,17 @@ class ObservationGainRestorer(nn.Module):
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
-                 second_prior_transform=None):
+                 second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False):
         cfg = self.config
         precision_gain = self.precision_gain
         if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
             raise ValueError("Invalid precision-gain readout")
+        if joint_stability_target is not None and (
+            self.joint_stability is None or fixed_joint_stability or joint_stability_target.shape != iq.shape
+            or known_action is not None or known_noise is not None or gain_mode != "learned" or physics_off
+            or solve_gain_mode != "learned"
+        ):
+            raise ValueError("Joint stability calibration requires native matched source IQ")
         if gain_residual_space == "solve_direct" and (
             precision_gain is None or (gain_residual_target is not None and (context_off or known_action is not None))
         ):
@@ -850,7 +892,7 @@ class ObservationGainRestorer(nn.Module):
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
         gain_residual_errors, solve_direction_errors, relaxation_errors = [], [], []
-        precision_errors = []
+        precision_errors, stability_errors = [], []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -868,7 +910,7 @@ class ObservationGainRestorer(nn.Module):
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
-            solve_relaxation = precision_read = None
+            solve_relaxation = precision_read = stability_fraction = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -912,8 +954,10 @@ class ObservationGainRestorer(nn.Module):
                 learn_weight = adaptive and fixed_solve_weight is None
                 learn_relaxation = relax and fixed_solve_relaxation is None
                 residual = None
-                if apply_gain or learn_weight or learn_relaxation:
-                    prior_observation = solve_action.apply(proposal)
+                if apply_gain or learn_weight or learn_relaxation or self.joint_update is not None:
+                    origin = proposal if self.joint_update is None else state
+                    prior_observation = (projected if self.joint_update is not None and solve_action is action
+                                         else solve_action.apply(origin))
                     residual = measurement - prior_observation
                 if apply_gain and precision_gain is not None:
                     context_remainder = (context_residual if context_residual is not None else innovation) - noise
@@ -997,9 +1041,30 @@ class ObservationGainRestorer(nn.Module):
                 if solve_direction_target is not None:
                     solve_direction_errors.append(first_step_strength_error(
                         weight, residual, solve_direction_target / scale - proposal, solve_action, stage_precision))
-                solve_options = {} if residual is None else {"observation_residual": residual}
-                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
-                                 **solve_options)
+                if self.joint_update is None:
+                    solve_options = {} if residual is None else {"observation_residual": residual}
+                    state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
+                                     **solve_options)
+                else:
+                    physical = weight * solve_action.adjoint(apply_precision(residual, stage_precision))
+                    rhs = prior_edit + physical
+                    steps = cfg["cg_steps"]
+                    diagonal = None
+                    if fixed_joint_stability or self.joint_update == "fixed":
+                        stability_fraction = torch.full_like(scale, JOINT_STABILITY_FIXED)
+                        diagonal = stability_fraction.reciprocal() - 1.
+                    elif self.joint_stability is not None:
+                        local = self.joint_stability(prior_edit, physical, residual)
+                        stability_fraction = F.interpolate(local, size=state.size(-1), mode="linear",
+                                                           align_corners=False).squeeze(1)
+                        diagonal = stability_fraction.reciprocal() - 1.
+                        if joint_stability_target is not None:
+                            with torch.no_grad():
+                                undamped = solve_receive_increment(rhs, solve_action, weight, steps, stage_precision)
+                                intended = joint_stability_target / scale - state
+                            stability_errors.append(joint_stability_error(local, undamped, intended))
+                    state = state + solve_receive_increment(rhs, solve_action, weight, steps, stage_precision,
+                                                           diagonal=diagonal)
                 if relax:
                     delta = state - proposal
                     if learn_relaxation:
@@ -1027,7 +1092,8 @@ class ObservationGainRestorer(nn.Module):
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
-                                    inphase_dose_match, inphase_fallback, solve_relaxation, precision_read))
+                                    inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
+                                    stability_fraction))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -1049,10 +1115,11 @@ class ObservationGainRestorer(nn.Module):
         solve_error = sum(solve_direction_errors) / len(solve_direction_errors) if solve_direction_errors else None
         relaxation_error = sum(relaxation_errors) / len(relaxation_errors) if relaxation_errors else None
         precision_error = sum(precision_errors) / len(precision_errors) if precision_errors else None
+        stability_error = sum(stability_errors) / len(stability_errors) if stability_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
-                           context_signal, timing if capture else None, relaxation_error, precision_error)
+                           context_signal, timing if capture else None, relaxation_error, precision_error, stability_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

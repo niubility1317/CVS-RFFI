@@ -517,22 +517,30 @@ def apply_precision(x, precision):
     return torch.fft.ifft(spectrum * precision, norm="ortho")
 
 
-def proximal(proposal, received, action, weight, steps, precision=None, *, observation_residual=None):
-    """Solve for a correction to the joint proposal under the same receive residual."""
-    if observation_residual is None:
-        observation_residual = received - action.apply(proposal)
-    r = weight * action.adjoint(apply_precision(observation_residual, precision))
+def solve_receive_increment(rhs, action, weight, steps, precision=None, *, diagonal=None):
+    """Solve the real normal equation with optional extra nonnegative diagonal curvature."""
+    r = rhs
     direction, delta = r, torch.zeros_like(r)
     rr = power(r)
     for _ in range(steps):
         hd = direction + weight * action.adjoint(apply_precision(action.apply(direction), precision))
+        if diagonal is not None:
+            hd = hd + diagonal * direction
         alpha = rr / (direction.conj() * hd).real.mean(-1, keepdim=True).clamp_min(1e-14)
         delta = delta + alpha * direction
         r = r - alpha * hd
         next_rr = power(r)
         direction = r + (next_rr / rr.clamp_min(1e-14)) * direction
         rr = next_rr
-    return proposal + delta
+    return delta
+
+
+def proximal(proposal, received, action, weight, steps, precision=None, *, observation_residual=None):
+    """Solve for a correction to the joint proposal under the same receive residual."""
+    if observation_residual is None:
+        observation_residual = received - action.apply(proposal)
+    rhs = weight * action.adjoint(apply_precision(observation_residual, precision))
+    return proposal + solve_receive_increment(rhs, action, weight, steps, precision)
 
 
 class StageReadout(NamedTuple):
