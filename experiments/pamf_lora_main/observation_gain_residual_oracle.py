@@ -30,6 +30,7 @@ PRECISION_DIRECTION_RUN = "20261207-diagnostic-source-v-precision-directions-lor
 PRIOR_ACTION_RUN = "20261207-diagnostic-source-v-prior-action-lora-wisig-s2026120541-r136"
 ACTION_GAUGE_RUN = "20261207-diagnostic-source-v-action-gauge-lora-wisig-s2026120541-r137"
 STAGE_BALANCE_RUN = "20261207-diagnostic-source-v-stage-balance-lora-wisig-s2026120541-r139"
+BAND_DIRECTION_RUN = "20261207-diagnostic-source-v-band-direction-lora-wisig-s2026120541-r140"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -130,6 +131,16 @@ STAGE_BALANCE_CONTRASTS = (
 )
 
 
+BAND_MODES = ("raw", "learned", "off", "half_both", "context_bands", "observed_bands", "canonical_bands")
+BAND_CONTRASTS = (
+    ("half_both", "learned"),
+    *((mode, control) for mode in BAND_MODES[4:] for control in ("half_both", "learned", "strongest")),
+    ("observed_bands", "context_bands"), ("canonical_bands", "observed_bands"),
+)
+BAND_FRACTION = .5
+BAND_CONTRAST = .75
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -159,6 +170,8 @@ def diagnostic(run_id):
     if run_id == STAGE_BALANCE_RUN:
         return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", STAGE_BALANCE_MODES,
                           STAGE_BALANCE_CONTRASTS)
+    if run_id == BAND_DIRECTION_RUN:
+        return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", BAND_MODES, BAND_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -693,6 +706,92 @@ def stage_balance_readouts(model, raw, _noiseless, _reference):
     return rows, metrics
 
 
+def band_direction_update(update, support, dose_reference, bands):
+    """Redistribute a fixed half-step across FFT bands using a signed complex alignment."""
+    left, right = (torch.fft.fft(wave, norm="ortho").reshape(len(wave), bands, -1)
+                   for wave in (update, support))
+    numerator = (left.conj() * right).real.sum(-1, keepdim=True)
+    energy = left.abs().square().sum(-1, keepdim=True) * right.abs().square().sum(-1, keepdim=True)
+    alignment = (numerator / nonzero(energy.sqrt())).clamp(-1., 1.)
+    weighted = (left * (1. + BAND_CONTRAST * alignment)).flatten(1)
+    delta = torch.fft.ifft(weighted, norm="ortho")
+    size, available = packet_norm(dose_reference), packet_norm(delta)
+    fallback = available == 0.
+    directed = torch.where(fallback, dose_reference, delta * (size / nonzero(available)))
+    return directed, alignment.squeeze(-1), fallback
+
+
+def band_directed_restore(model, raw, frame, matched_steps, canonical=None):
+    scale = rms(raw)
+    bands = model.config["precision"]["bands"]
+    original_solve = restoration.proximal
+    solves = 0
+    edits = []
+
+    def direct(previous, update, action):
+        if canonical is None:
+            support = action.adjoint(frame - action.apply(previous))
+        else:
+            support = align_shape(canonical, previous) - previous
+        dose_reference = matched_steps[len(edits)]
+        direction, alignment, fallback = band_direction_update(update, support, dose_reference, bands)
+        edits.append((direction, dose_reference, alignment, fallback))
+        return direction
+
+    def hook(proposal, measurement, action, *args, **kwargs):
+        nonlocal solves
+        solves += 1
+        result = original_solve(proposal, measurement, action, *args, **kwargs)
+        return proposal + direct(proposal, result - proposal, action) if solves == 1 else result
+
+    with patch.object(restoration, "proximal", side_effect=hook):
+        result = model._restore(raw, capture=True, second_prior_transform=direct)
+    if solves != 2 or len(edits) != 2:
+        raise ValueError("Expected two live stages and two directional updates")
+    proof = {}
+    trajectory = tuple(stage.trajectory for stage in result.stages)
+    actual = (trajectory[0][2] - trajectory[0][1], trajectory[1][1] - trajectory[0][2])
+    for i, ((proposed, dose_reference, align, fallback), written) in enumerate(zip(edits, actual, strict=True), 1):
+        reference = nonzero(packet_norm(raw))
+        expected = packet_norm(dose_reference) * scale
+        dose_match = (packet_norm(written) - expected).abs() / reference < 5e-6
+        wave_match = packet_norm(written - proposed * scale) / reference < 5e-6
+        if not bool((dose_match & wave_match).all()):
+            raise ValueError("The live update did not preserve the matched half dose")
+        proof[f"stage{i}_dose_match"] = (dose_match & wave_match).flatten().tolist()
+        proof[f"stage{i}_fallback_dose_count"] = fallback.flatten().tolist()
+        proof[f"stage{i}_relative_redirect"] = (packet_norm(written - dose_reference * scale)
+                                                  / reference).flatten().tolist()
+        proof[f"stage{i}_band_alignment"] = align.mean(-1).tolist()
+    return result, proof
+
+
+def band_direction_readouts(model, raw, noiseless, reference):
+    cfg = model.config
+    if (cfg.get("precision_gain") != "directional" or cfg.get("precision_gain_limit") != .25
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected frozen bounded directional R138")
+    learned = model._restore(raw)
+    off = model._restore(raw, solve_gain_mode="off")
+    scalar, _, _ = balanced_stage_restore(model, raw, BAND_FRACTION, BAND_FRACTION)
+    scale = rms(raw)
+    first, second = (item.trajectory for item in scalar.stages)
+    matched_steps = ((first[2] - first[1]) / scale, (second[1] - first[2]) / scale)
+    observed_signal = model.signal_context(raw) / scale
+    options = (
+        ("context_bands", observed_signal, None),
+        ("observed_bands", noiseless / scale, None),
+        ("canonical_bands", None, reference.canonical / scale),
+    )
+    metrics = {}
+    waves = [raw, learned.restored, off.restored, scalar.restored]
+    for name, frame, canonical in options:
+        result, proof = band_directed_restore(model, raw, frame, matched_steps, canonical)
+        waves.append(result.restored)
+        metrics.update({f"{name}_{key}": values for key, values in proof.items()})
+    return waves, metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -718,7 +817,8 @@ def predict(runtime, side):
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
                  PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
-                 ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts}.get(
+                 ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts,
+                 BAND_DIRECTION_RUN: band_direction_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -741,7 +841,7 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN)
+    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN)
     noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda",
                                       include_canonical=full_reference)
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
@@ -810,7 +910,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN, BAND_DIRECTION_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
@@ -827,6 +927,8 @@ def expected(rt):
                         direct_disturbance="frozen_estimate_or_exact_source_simulation")
     if rt["run_id"] == STAGE_BALANCE_RUN:
         evidence["stage_balance_fractions"] = {mode: list(pair) for mode, pair in STAGE_BALANCE_ARMS.items()}
+    if rt["run_id"] == BAND_DIRECTION_RUN:
+        evidence.update(bands=16, accepted_fraction=BAND_FRACTION, signed_band_contrast=BAND_CONTRAST)
     return evidence
 
 
