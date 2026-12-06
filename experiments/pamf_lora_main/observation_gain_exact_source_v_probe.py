@@ -11,6 +11,7 @@ import sys
 import numpy as np
 import torch
 
+from experiments.cric_dura_comparison.io import tensor
 from . import observation_gain_clean_source as protocol
 from .observation_gain import load_observation_restorer, rms
 
