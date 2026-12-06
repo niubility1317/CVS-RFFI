@@ -132,6 +132,16 @@ def restoration_target(reference, causal, observation_frame):
     return reference
 
 
+def overlap_noise_error(estimate, noise, signal):
+    """Weight noise error toward frequency bins occupied by the simulated signal."""
+    signal_power = torch.fft.fft(signal, dim=-1, norm="ortho").abs().square()
+    weight = signal_power / (signal_power + signal_power.mean(-1, keepdim=True)).clamp_min(1e-12)
+    expected = torch.fft.fft(noise, dim=-1, norm="ortho")
+    predicted = torch.fft.fft(estimate, dim=-1, norm="ortho")
+    denominator = (weight * expected.abs().square()).sum(-1).clamp_min(1e-12)
+    return ((weight * (predicted - expected).abs().square()).sum(-1) / denominator).mean()
+
+
 def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -174,6 +184,9 @@ def objective(model, batch, weights):
         costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
         costs["direction"] = sum(relative_error(stage.direction, noise, denominator) for stage in result.stages) / 2
         costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
+        if weights.get("noise_overlap"):
+            costs["noise_overlap"] = sum(overlap_noise_error(stage.noise, noise, signal)
+                                         for stage in result.stages) / 2
         if weights.get("noise_relative"):
             noise_power = power(noise).clamp_min(1e-8)
             costs["noise_relative"] = sum(relative_error(stage.noise, noise, noise_power)
