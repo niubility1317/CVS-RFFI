@@ -491,6 +491,8 @@ def train(runtime, side, arm):
     if rt["run_id"] == TEACHER_RUN:
         from .shared_iq_recognizer import TEACHER_ID, training_recognizer
 
+        # Each spawned fit process activates its own registered reader archive.
+        shared.source_access(rt, project, side)
         fit_options["reader"] = training_recognizer(rt, side)
         training_reader = TEACHER_ID[side]
     net, evidence = fit("observation", cfg, data, 5, shared.MICRO[side], seed, **fit_options)
