@@ -120,3 +120,5 @@ R108 保留 R107 混合方向损失，把一半复数误差改为固定当前方
 R110 复用 R109 已冻结的 WiSig 判决，修复并补齐 LoRa 原生受扰探针。两侧与 R101 的物理 ID、RX、日期一致。低城区固定真实附加噪声，完整精确算子把求解权重／步数由 0.7／2 提到 12／12，使 LoRa 从 69 到 106、WiSig 从 85 到 115，均为 120 包。压力设置将传播卷积核平稳化后两侧净差均为 0；去镜像时 LoRa 净增 1、WiSig 判决逐包相同。WiSig 在相同压力条件下，精确算子较学习算子净增 25 包。下一轮优先定位接收主响应的估计误差与求解的相互作用。见 [R110 算子与求解诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/report.md)。
 
 R111 把 R105 的直接伴随探针改为求解探针，比较主恢复观测权重 0.7 和 3，同时保持 CG2。相对 R105，权重 0.7 在 LoRa／WiSig 两困难景净少 5／3 包，权重 3 净少 29／1 包。权重 3 相对 0.7 在 LoRa 净少 24 包、WiSig 净增 2 包。双侧未晋级。见 [R111 双侧逐景独立评分](../../automation_reports/CV-SincNet/20261206-phase1-shared-solver-probe-lora-wisig-s2026120541-r111/report.md)。
+
+R112 固定 R110 同包、真噪声和 12/CG12，校准学习算子的输出侧相位、时移与复数滤波。WiSig 低城区短滤波联合从 90 到 104／120，净增 14 包，配对区间 +4.17 至 +19.17 个百分点；LoRa 从 101 到 56。两侧留出探针相对误差均下降，识别效用分化。见 [R112 固定主响应分解](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-response-calibration-lora-wisig-s2026120541-r112/report.md)。
