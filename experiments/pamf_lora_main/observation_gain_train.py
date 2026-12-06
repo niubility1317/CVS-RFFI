@@ -190,6 +190,16 @@ def clean_teacher_loss(reader, restored, clean_probabilities):
     return (cost * active.to(cost.dtype)).mean()
 
 
+def receive_amplitude_loss(result, identity, signal, gain_limit):
+    if (result.receive_amplitude is None or identity.receive_amplitude is None
+            or result.signal_prediction is None or result.response_normalizer is None):
+        raise ValueError("Receive amplitude supervision requires a normalized receive action")
+    # Detach the shape response when deriving the scalar that fits the known simulated observation.
+    shape = result.signal_prediction.detach() / result.receive_amplitude.detach()
+    target = (rms(signal) / rms(shape)).clamp(1. / gain_limit, gain_limit)
+    return (result.receive_amplitude.log() - target.log()).square().mean() + identity.receive_amplitude.log().square().mean()
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -246,6 +256,8 @@ def objective(model, batch, weights, *, reader=None):
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")
         costs["clean_action"] = relative_error(identity.signal_prediction, clean, power(clean).clamp_min(1e-5))
+    if weights.get("receive_amplitude"):
+        costs["receive_amplitude"] = receive_amplitude_loss(result, identity, signal, model.config.get("action_gain_limit"))
     if result.variance is not None:
         ratio = (power(noise) / power(observed).clamp_min(1e-5)).clamp(0., 1.)
         costs["variance"] = (result.variance.sqrt() - ratio.sqrt()).square().mean() + identity.variance.mean()

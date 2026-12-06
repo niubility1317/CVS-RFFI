@@ -55,6 +55,8 @@ LOCAL_STRUCTURE_RUN = "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92
 NORMAL_EQUATION_RUN = "20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95"
 TEACHER_RUN = "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98"
 ACTION_SUPPORT_RUN = "20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103"
+GAIN_NORMALIZATION_RUN = "20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104"
+ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -305,6 +307,12 @@ TRIALS[ACTION_SUPPORT_RUN] = {
 TRIALS[ACTION_SUPPORT_RUN]["bounded_noise"] = {
     **TRIALS[ACTION_SUPPORT_RUN]["gain_delay"], "bound_noise_by_innovation": True,
 }
+TRIALS[GAIN_NORMALIZATION_RUN] = {
+    "normalized_gain": {**TRIALS[ACTION_SUPPORT_RUN]["gain_delay"], "normalize_receive_response": True},
+}
+TRIALS[GAIN_NORMALIZATION_RUN]["supervised_gain"] = {
+    **TRIALS[GAIN_NORMALIZATION_RUN]["normalized_gain"], "receive_amplitude": 1.,
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -322,7 +330,7 @@ def spec(runtime):
 
 
 def recipe_for(cfg, trial):
-    action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation")
+    action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "normalize_receive_response")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -407,8 +415,8 @@ def prepare(runtime, side):
     logits = reader(restored)
     if logits.shape != (2, shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]) or not bool(logits.isfinite().all()):
         raise FloatingPointError("Invalid frozen source reader")
-    if rt["run_id"] == ACTION_SUPPORT_RUN:
-        for arm, trial in TRIALS[ACTION_SUPPORT_RUN].items():
+    if rt["run_id"] in ACTION_FAMILY:
+        for arm, trial in TRIALS[rt["run_id"]].items():
             candidate = ObservationGainRestorer(recipe_for(cfg, trial)["model"]).cuda().eval()
             recovered = candidate(raw)
             decision = reader(recovered)
@@ -430,7 +438,7 @@ def prepare(runtime, side):
         print("FROZEN_SOURCE_TEACHER_GRADIENT_SMOKE_PASS", side, flush=True)
     if not source_pairs(project, side, cfg).is_file():
         raise FileNotFoundError("Missing verified source-U IQ pairs")
-    if rt["run_id"] in (LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+    if rt["run_id"] in (LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
         pool_root = project / "runs" / LARGE_SOURCE_RUN
         if (read(pool_root / "state.json")["status"] != "SOURCE_SCORED" or
                 not (pool_root / side / "expanded_pairs.pt").is_file()):
@@ -481,10 +489,10 @@ def train(runtime, side, arm):
     trial = TRIALS[rt["run_id"]][arm]
     cfg = recipe_for(base, trial)
     pair_path = (root / side / "expanded_pairs.pt" if rt["run_id"] == LARGE_SOURCE_RUN else
-                 project / "runs" / LARGE_SOURCE_RUN / side / "expanded_pairs.pt" if rt["run_id"] in (LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+                 project / "runs" / LARGE_SOURCE_RUN / side / "expanded_pairs.pt" if rt["run_id"] in (LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
                  source_pairs(project, side, base))
     pairs = torch.load(str(pair_path), weights_only=True, mmap=True, map_location="cpu")
-    data = (dict(pairs) if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+    data = (dict(pairs) if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
             {key: value.cuda() for key, value in pairs.items()})
     zero_packets = 0
     if rt["run_id"] == BOUNDARY_RUN:
@@ -555,6 +563,8 @@ def train(runtime, side, arm):
           action_gain_limit=cfg["model"].get("action_gain_limit"),
           bound_noise_by_innovation=cfg["model"].get("bound_noise_by_innovation", False),
           clean_action_weight=cfg["loss"].get("clean_action", 0.), cg_steps=cfg["model"]["cg_steps"],
+          normalize_receive_response=cfg["model"].get("normalize_receive_response", False),
+          receive_amplitude_weight=cfg["loss"].get("receive_amplitude", 0.),
           spectral_width=cfg["model"]["spectral_width"],
           timing_hard_threshold=cfg["model"].get("timing_hard_threshold"),
           source_pool_packets=len(data["clean"]),
@@ -570,17 +580,17 @@ def verify_weights(root, side, rt, cfg):
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=trial.get("steps", cfg["optimizer"]["steps"]))
-        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["clean_noise"] = trial["clean_noise"]
         if rt["run_id"] == SOLVE_RUN:
             expected["solve_strength"] = trial["solve_strength"]
-        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected.update(phase_cycles=trial["phase_cycles"], phase_frequency=trial.get("phase_frequency", 0.))
         if rt["run_id"] == CONTEXT_RUN:
             expected["phase_context"] = trial["phase_context"]
         if rt["run_id"] == COORDINATE_RUN:
             expected.update(raw_coordinate=True, phase_context=trial.get("phase_context", "short"))
-        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["tap_limit"] = trial["tap_limit"]
         if rt["run_id"] == TIMING_RUN:
             expected["timing_positive_weight"] = trial["timing_positive_weight"]
@@ -589,15 +599,15 @@ def verify_weights(root, side, rt, cfg):
                             zero_packets=int(5 * cfg["sampling"]["fit_per_receiver"] * trial["zero_fraction"]))
         if rt["run_id"] == CONTINUOUS_RUN:
             expected.update(continuous_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
-        if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected.update(spectral_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
-        if rt["run_id"] in (FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected.update(observation_frame=True, clean_identity=trial["clean_identity"])
-        if rt["run_id"] in (FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["noise_direction"] = trial["noise_direction"]
         if rt["run_id"] == NOISE_CONTEXT_RUN:
             expected["stage_context_dilation"] = trial["stage_context_dilation"]
-        if rt["run_id"] in (RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["noise_relative"] = trial["noise_relative"]
         if rt["run_id"] == REPEAT_DIRECTION_RUN:
             expected["repeat_direction_limit"] = trial["repeat_direction_limit"]
@@ -607,35 +617,37 @@ def verify_weights(root, side, rt, cfg):
             expected.update(global_phase=True, raw_coordinate=trial.get("raw_coordinate", False))
         if rt["run_id"] == PHASE_SUPERVISION_RUN:
             expected["global_phase_supervision"] = trial["global_phase_supervision"]
-        if rt["run_id"] in (STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["stage_stft_windows"] = list(trial["stage_stft_windows"])
-        if rt["run_id"] in (ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["action_fidelity"] = trial["action_fidelity"]
-        if rt["run_id"] in (LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["source_pool_packets"] = 5 * LARGE_SOURCE_PER_RECEIVER
         if rt["run_id"] == SPECTRAL_CAPACITY_RUN:
             expected["spectral_width"] = trial["spectral_width"]
-        if rt["run_id"] in (TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["timing_loss_weight"] = trial["timing"]
-        if rt["run_id"] in (TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["timing_gradient_rule"] = trial["timing_gradient_rule"]
-        if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected.update(timing_hard_threshold=trial["timing_hard_threshold"], stream_source=True)
-        if rt["run_id"] in (OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["noise_overlap_weight"] = trial["noise_overlap"]
         if rt["run_id"] == OUTSIDE_NOISE_RUN:
             expected["noise_outside_weight"] = trial["noise_outside"]
         if rt["run_id"] == TEMPORAL_STRUCTURE_RUN:
             expected["temporal_bilinear_weight"] = trial["temporal_bilinear"]
-        if rt["run_id"] in (LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
+        if rt["run_id"] in (LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["local_waveform_weight"] = trial["local_waveform"]
         if rt["run_id"] == NORMAL_EQUATION_RUN:
             expected["normal_equation_noise_weight"] = trial["normal_equation_noise"]
-        if rt["run_id"] == ACTION_SUPPORT_RUN:
+        if rt["run_id"] in ACTION_FAMILY:
             expected.update(action_half_width=trial["action_half_width"], action_gain_limit=trial["action_gain_limit"],
                             bound_noise_by_innovation=trial.get("bound_noise_by_innovation", False),
                             clean_action_weight=trial["clean_action"], cg_steps=cfg["model"]["cg_steps"],
                             solve_strength=cfg["model"]["solve_strength"])
+        if rt["run_id"] == GAIN_NORMALIZATION_RUN:
+            expected.update(normalize_receive_response=True, receive_amplitude_weight=trial.get("receive_amplitude", 0.))
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -665,8 +677,8 @@ def original_predictions(rt, project, side, cfg):
     code = read(prediction_root / "prediction.json")["commit"]
     fitted = project / "runs" / FIT_REF / side
     watched = original.frozen_predictions(prediction_root, code, cfg, fitted=fitted, fit_code=original.FIT_COMMIT)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
-        parent_run, parent_arm = ((LOCAL_STRUCTURE_RUN, "local025") if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
+        parent_run, parent_arm = ((LOCAL_STRUCTURE_RUN, "local025") if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
                                   (OVERLAP_NOISE_RUN, "overlap100") if rt["run_id"] in (OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN) else
                                   (HARD_TIMING_RUN, "hard05") if rt["run_id"] == OVERLAP_NOISE_RUN else
                                   (TIMING_GRADIENT_RUN, "project_conflict") if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN) else
@@ -701,7 +713,10 @@ def action_evidence(result, observed):
     scale = rms(observed)
     metrics = {f"stage_{i}_noise_rms_ratio": (rms(stage.noise) / scale).flatten()
                for i, stage in enumerate(result.stages, 1)}
-    metrics["receiver_amplitude"] = result.phase_rotation.abs().mean(-1)
+    metrics["receiver_amplitude"] = (result.phase_rotation.abs().mean(-1) if result.receive_amplitude is None
+                                     else result.receive_amplitude.flatten())
+    if result.response_normalizer is not None:
+        metrics["response_normalizer"] = result.response_normalizer.flatten()
     if result.signal_prediction is not None:
         metrics["clean_projection_rms_ratio"] = (rms(result.signal_prediction - observed) / scale).flatten()
     return metrics
@@ -718,8 +733,8 @@ def predict(runtime, side):
     models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
-        parent_run, parent_arm = ((LOCAL_STRUCTURE_RUN, "local025") if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
+        parent_run, parent_arm = ((LOCAL_STRUCTURE_RUN, "local025") if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
                                   (OVERLAP_NOISE_RUN, "overlap100") if rt["run_id"] in (OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN) else
                                   (HARD_TIMING_RUN, "hard05") if rt["run_id"] == OVERLAP_NOISE_RUN else
                                   (TIMING_GRADIENT_RUN, "project_conflict") if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN) else
@@ -750,7 +765,7 @@ def predict(runtime, side):
     cache = project / "runs" / shared.overlap.RUN / side / "source-v-branches"
     mode_names = (*original.CONTROLS, *original.READOUTS)
     decided, edits = [], []
-    action_diagnostics = {} if rt["run_id"] == ACTION_SUPPORT_RUN else None
+    action_diagnostics = {} if rt["run_id"] in ACTION_FAMILY else None
     batch = shared.prior.stage.BATCH[side]
     for i, scene in enumerate(original.VIEWS):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cuda")
@@ -799,7 +814,7 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decided), edits=np.stack(edits))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
           source_truth_reads=0, target_reads=0, reference_run=READOUT_REF, cases=list(original.VIEWS),
-          parent_reference=(f"{LOCAL_STRUCTURE_RUN}/local025" if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+          parent_reference=(f"{LOCAL_STRUCTURE_RUN}/local025" if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
                             f"{OVERLAP_NOISE_RUN}/overlap100" if rt["run_id"] in (OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN) else
                             f"{HARD_TIMING_RUN}/hard05" if rt["run_id"] == OVERLAP_NOISE_RUN else
                             f"{TIMING_GRADIENT_RUN}/project_conflict" if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN) else
@@ -832,8 +847,8 @@ def frozen(rt, project, root, cfg, side):
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
                     target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
                     reference_run=READOUT_REF)
-    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN):
-        expected["parent_reference"] = (f"{LOCAL_STRUCTURE_RUN}/local025" if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, ACTION_SUPPORT_RUN) else
+    if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
+        expected["parent_reference"] = (f"{LOCAL_STRUCTURE_RUN}/local025" if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
                             f"{OVERLAP_NOISE_RUN}/overlap100" if rt["run_id"] in (OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN) else
                             f"{HARD_TIMING_RUN}/hard05" if rt["run_id"] == OVERLAP_NOISE_RUN else
                             f"{TIMING_GRADIENT_RUN}/project_conflict" if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN) else
@@ -865,7 +880,7 @@ def frozen(rt, project, root, cfg, side):
     return ids, rx, day, decisions, edits, old
 
 
-def evaluate(truth, rx, day, decisions, edits, old, cfg, arms):
+def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -927,6 +942,18 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms):
                 "scenes": {scene: delta(final[j], aligned[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], aligned[1:]),
             }
+        if matched_action is not None:
+            matched = matched_action == truth
+            report[arm]["matched_r103_gain_delay"] = {
+                "scenes": {scene: delta(final[j], matched[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(final[1:], matched[1:]),
+            }
+        if arm == "supervised_gain" and "normalized_gain" in arms:
+            normalized = decisions[:, list(arms).index("normalized_gain"), READOUTS.index("final")] == truth
+            report[arm]["matched_normalized_gain"] = {
+                "scenes": {scene: delta(final[j], normalized[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(final[1:], normalized[1:]),
+            }
     return report
 
 
@@ -937,11 +964,23 @@ def score(runtime):
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Score only after independent, complete frozen source predictions")
     matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
+    matched_action = {}
+    if rt["run_id"] == GAIN_NORMALIZATION_RUN:
+        parent_rt, _, parent_root, parent_cfg = spec(project / "releases" / f"{ACTION_SUPPORT_RUN}-release" / "runtime.json")
+        state = read(parent_root / "state.json")
+        if (state.get("status"), state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
+            raise ValueError("The preregistered R103 comparison requires a completed source-only R103")
+        for side, matrix in matrices.items():
+            parent = frozen(parent_rt, project, parent_root, parent_cfg, side)
+            if any(not np.array_equal(a, b) for a, b in zip(matrix[:3], parent[:3], strict=True)):
+                raise ValueError("The R103 control must use the same source V packet order")
+            matched_action[side] = parent[3][:, list(TRIALS[ACTION_SUPPORT_RUN]).index("gain_delay"), READOUTS.index("final")]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
         truth = source_truth(project, side, ids, rx)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
                                                       results=evaluate(truth, rx, day, decisions, edits, old, cfg,
-                                                                       TRIALS[rt["run_id"]])))
+                                                                       TRIALS[rt["run_id"]],
+                                                                       matched_action=matched_action.get(side))))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):

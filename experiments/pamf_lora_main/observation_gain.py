@@ -44,6 +44,8 @@ class ReceiveAction(NamedTuple):
     fir: object
     rotation: torch.Tensor
     global_phase: torch.Tensor | None = None
+    receive_amplitude: torch.Tensor | None = None
+    response_normalizer: torch.Tensor | None = None
 
     def apply(self, value):
         return self.rotation * self.fir.apply(value)
@@ -116,6 +118,8 @@ class Restoration(NamedTuple):
     phase_rotation: torch.Tensor | None
     global_phase: torch.Tensor | None
     normal_equation_noise_error: torch.Tensor | None = None
+    receive_amplitude: torch.Tensor | None = None
+    response_normalizer: torch.Tensor | None = None
 
 
 def normal_equation_noise_error(estimate, reference, action, precision):
@@ -173,6 +177,8 @@ class ObservationGainRestorer(nn.Module):
             zero_head(self.stage.spectral_direction.net[-1])
         self.receive_gain = (zero_head(nn.Linear(phase_features, 1))
                              if arm != "residual" and config.get("action_gain_limit") else None)
+        if config.get("normalize_receive_response") and self.receive_gain is None:
+            raise ValueError("Response normalization requires the separate receive amplitude head")
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -192,10 +198,17 @@ class ObservationGainRestorer(nn.Module):
             global_phase = torch.pi * components[2]
             angle = angle + global_phase
         rotation = torch.polar(torch.ones_like(angle), angle)
+        fir = self.fir(anchor, coarse)
+        amplitude = normalizer = None
         if self.receive_gain is not None:
             amplitude = (log(self.config["action_gain_limit"]) * self.receive_gain(features).tanh()).exp()
-            rotation = amplitude * rotation
-        return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation, global_phase), timing)
+            if self.config.get("normalize_receive_response"):
+                # Assign packet-level scale to the amplitude head, including FIR and timing edge effects.
+                shape = TimedReceiveAction(ReceiveAction(fir, rotation), timing)
+                normalizer = (rms(shape.apply(anchor)) / rms(anchor)).clamp_min(.125)
+            rotation = amplitude * rotation if normalizer is None else (amplitude / normalizer) * rotation
+        channel = ReceiveAction(fir, rotation, global_phase, amplitude, normalizer)
+        return TimedReceiveAction(channel, timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None):
@@ -266,10 +279,12 @@ class ObservationGainRestorer(nn.Module):
                                     None if noise is None else noise * scale, through, trajectory))
         rotation = None if action is None else action.channel.rotation
         global_phase = None if action is None else getattr(action.channel, "global_phase", None)
+        amplitude = None if action is None else getattr(action.channel, "receive_amplitude", None)
+        normalizer = None if action is None else getattr(action.channel, "response_normalizer", None)
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
         noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
-                           rotation, global_phase, noise_error)
+                           rotation, global_phase, noise_error, amplitude, normalizer)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
