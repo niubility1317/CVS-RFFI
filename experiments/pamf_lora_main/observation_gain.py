@@ -114,6 +114,21 @@ class Restoration(NamedTuple):
     variance: torch.Tensor | None
     phase_rotation: torch.Tensor | None
     global_phase: torch.Tensor | None
+    normal_equation_noise_error: torch.Tensor | None = None
+
+
+def normal_equation_noise_error(estimate, reference, action, precision):
+    """Compare the noise terms entering the normal equation, at fixed A and W."""
+    channel, timing = action.channel, action.timing
+    frozen = TimedReceiveAction(
+        channel._replace(fir=channel.fir._replace(response=channel.fir.response.detach()),
+                         rotation=channel.rotation.detach()),
+        timing._replace(gate=timing.gate.detach()),
+    )
+    precision = precision.detach() if precision is not None else None
+    expected = frozen.adjoint(apply_precision(reference, precision))
+    error = frozen.adjoint(apply_precision(estimate - reference, precision))
+    return (power(error) / power(expected).clamp_min(1e-8)).mean()
 
 
 class ObservationGainRestorer(nn.Module):
@@ -175,8 +190,11 @@ class ObservationGainRestorer(nn.Module):
         return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation, global_phase), timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
-                 known_noise=None, known_action=None, capture=False, physics_off=False):
+                 known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None):
         cfg = self.config
+        if noise_supervision is not None and (self.arm not in OBSERVATION_ARMS or known_noise is not None
+                                               or known_action is not None or gain_mode != "learned" or physics_off):
+            raise ValueError("Noise supervision requires the learned observation and solver path")
         scale = rms(iq)
         observed = iq / scale
         timing = self.timing(observed)
@@ -199,6 +217,7 @@ class ObservationGainRestorer(nn.Module):
         precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
         state = coarse
         traces = []
+        noise_errors = []
         variance = None
         for _ in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -220,6 +239,8 @@ class ObservationGainRestorer(nn.Module):
                     proposal = prior + edit
                 else:
                     measurement = observed - noise
+                    if noise_supervision is not None:
+                        noise_errors.append(normal_equation_noise_error(noise, noise_supervision / scale, action, precision))
                     if transport:
                         edit = -weight * solve_action.adjoint(apply_precision(noise, precision))
             state = (proposal if solve_action is None or physics_off else
@@ -234,7 +255,9 @@ class ObservationGainRestorer(nn.Module):
         rotation = None if action is None else action.channel.rotation
         global_phase = None if action is None else getattr(action.channel, "global_phase", None)
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
-        return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance, rotation, global_phase)
+        noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
+        return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
+                           rotation, global_phase, noise_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

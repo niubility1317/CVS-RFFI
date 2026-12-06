@@ -183,7 +183,10 @@ def objective(model, batch, weights):
     if model.config.get("raw_coordinate", False):
         # The same source packet's original Clean phase is the output coordinate.
         reference = clean.repeat_interleave(2, dim=0)
-    result = model._restore(observed, reference=reference)
+    if weights.get("normal_equation_noise"):
+        result = model._restore(observed, reference=reference, noise_supervision=noise)
+    else:
+        result = model._restore(observed, reference=reference)
     identity = model._restore(clean, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
@@ -203,6 +206,8 @@ def objective(model, batch, weights):
         target = restoration_target(reference, causal, model.config.get("observation_frame", False))
         costs["local_waveform"] = (local_waveform_error(result.restored, target) +
                                    local_waveform_error(identity.restored, clean))
+    if weights.get("normal_equation_noise"):
+        costs["normal_equation_noise"] = result.normal_equation_noise_error
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
         costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
