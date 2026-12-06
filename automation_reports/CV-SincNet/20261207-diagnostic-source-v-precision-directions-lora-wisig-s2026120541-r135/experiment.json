@@ -1,0 +1,190 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "定向实增益的同衰减扰动方向诊断",
+  "description": "固定两侧 R134 定向版，在 20% 与 70% 的实际衰减下逐包替换已知源仿真剩余噪声方向。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-weights",
+    "matched-solver",
+    "precision-gain",
+    "known-direction",
+    "equal-attenuation"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-precision-gain-lora-wisig-s2026120541-r134",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101",
+    "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026120541-r133"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "ee316ffec7a3129368e8ae001191ae54b8c7362e",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-precision-gain-lora-wisig-s2026120541-r134/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "沿用 R101 五个源 RX 各 24 包的平衡面板。与 R134 的直通、学习版和关停增益判决逐包核对。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧各自固定 R134 directional，无训练。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-precision-gain-lora-wisig-s2026120541-r134/SIDE/directional/model.pt",
+        "role": "各自合法源 U 从零训练并独立评分完成的固定诊断权重。"
+      }
+    ],
+    "contract_check_ref": "R134 双侧源域独立评分完成，目标读取为零。双侧固定权重和判决实际可读。",
+    "provenance_verdict": "VERIFIED。R134 各自源 U 从零训练，识别器和目标读取为零。冻结同侧原默认头和同包源观测。",
+    "selection_rule": "以 20% 与 70% 实际精度衰减比较估计和已知源剩余方向，各预登记模式都重算两个阶段。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU2（余 10476 MiB），WiSig GPU7（余 20225 MiB），各侧一个预测 worker。保留其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135-release/runtime.json",
+    "stop_rule": "真实权重无目标 smoke、原生格式、同包原观测及原冻结判决、有限值或权限检查失败即技术停止。两侧证据完整后才独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "正确数、配对改对和误改、RX 分层的配对 95% 区间和逐 RX 样本数。",
+      "每个阶段的实际衰减、源仿真剩余噪声真实投影、实际 CG 写回量。等衰减比较限制为两种读出、两个阶段均匹配的物理包。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "attenuation",
+      "direction",
+      "receiver"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-precision-direction",
+      "method": "source_precision_direction",
+      "purpose": "固定两阶段 .7/CG4，比较 20% 与 70% 的估计／已知方向。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R134 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-precision-direction",
+      "method": "source_precision_direction",
+      "purpose": "固定两阶段 .7/CG4，比较 20% 与 70% 的估计／已知方向。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R134 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "用同包合法源仿真噪声减去当前估计噪声构成已知方向，只替换观测精度模板。已知分支不会直接扣除仿真噪声，也不会读取识别真值。",
+    "零模板退回原观测精度。冻结分包掩码，等剂量统计使用两臂两个阶段同时实现预定衰减的物理包。"
+  ],
+  "registered_at": "2026-12-06T20:21:36+00:00"
+}
