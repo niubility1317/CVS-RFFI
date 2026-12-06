@@ -156,9 +156,11 @@ def fit_registered(runtime, side, project, root, cfg):
     seed = cfg["source_screen"]["model_seed"]
     for mode in ARMS:
         result, evidence = train_gain(mode, clean, data, seed)
-        with (folder / f"{mode}.pt").open("xb") as stream:
+        row = folder / mode
+        row.mkdir()
+        with (row / "model.pt").open("xb") as stream:
             torch.save(dict(mode=mode, state_dict=result.state_dict()), stream)
-        protocol.write(folder / f"{mode}-fit.json", dict(status="WEIGHTS_FROZEN", seed=seed, mode=mode,
+        protocol.write(row / "fit.json", dict(status="WEIGHTS_FROZEN", seed=seed, mode=mode,
                        code_commit=runtime["code_commit"], initialization="fresh", effective_batch=BATCH,
                        recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0, **evidence))
 
@@ -166,12 +168,13 @@ def fit_registered(runtime, side, project, root, cfg):
 def load_models(folder, code_commit, device):
     models = {}
     for mode in ARMS:
-        proof = protocol.read(folder / f"{mode}-fit.json")
+        row = folder / mode
+        proof = protocol.read(row / "fit.json")
         if ((proof["status"], proof["code_commit"], proof["mode"], proof["steps"], proof["initialization"])
                 != ("WEIGHTS_FROZEN", code_commit, mode, STEPS, "fresh")
                 or any(proof[key] != 0 for key in ("recognizer_reads", "source_v_reads", "source_truth_reads", "target_reads"))):
             raise ValueError("Simulator-assisted recovery requires same-side freshly frozen source-U weights")
-        state = torch.load(folder / f"{mode}.pt", weights_only=True, map_location=device)
+        state = torch.load(row / "model.pt", weights_only=True, map_location=device)
         if state["mode"] != mode:
             raise ValueError("Inverse gain checkpoint mode mismatch")
         model = InverseGain(mode).to(device)
