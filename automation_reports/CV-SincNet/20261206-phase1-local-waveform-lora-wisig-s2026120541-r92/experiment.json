@@ -50,10 +50,10 @@
       "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
       "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
     },
-    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "train_ratio": "Own-side source U: 2560 packets per each of 5 source receivers, 12800 physical packets in training pool per dataset; separate dataset pools. 60 held-out source U packets are not used for training.",
     "capsule_id": null,
     "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
-    "validation_ref": "Same 600 source-V packets per dataset, three scenes; r30 frame16 is matched Clean weight-16 parent.",
+    "validation_ref": "600 fixed own-side source-V packets in each of Clean, practical low suburban and practical low urban; matched r83 overlap100 source comparison.",
     "support_query_ref": null,
     "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
   },
