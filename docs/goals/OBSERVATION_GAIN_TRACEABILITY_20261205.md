@@ -92,4 +92,8 @@ R94 将第一阶段的噪声写回置零后，第二阶段低城区残差变化�
 
 R96 用同包同侧 R92 算子评价训练池外的噪声修正。低城区第二阶段的相对反投影误差中位数，LoRa 从 0.2707 降到 0.2531 和 0.2223，WiSig 从 0.7252 升到 0.7336 和 0.7340。两侧的源 V 识别均未获得可靠提升，说明这一训练约束尚未建立跨数据集共通的识别收益。[R96 留出包结果](../../automation_reports/CV-SincNet/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/report.md)
 
+R97 固定现有扰动方向，用模拟真噪声分别拟合单个有界实系数和八个有界分频带系数。WiSig 低城区中，R92 第二阶段反投影误差中位数从 0.725 降至 0.697 和 0.689，冻结识别器的同包 Clean 判决一致性均为 37／60。完整模拟真噪声仍为 37／60，与原受扰的 38／60 接近。LoRa 低城区中，R95 较强监督版的判决一致性从 14／60 提至 16／60，换成同反投影剂量的真噪声方向后为 19／60，完整模拟噪声为 22／60。两侧尚未显示单靠系数重估可弥补识别差距。[R97 固定方向与剂量诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/report.md)
+
+R98 是独立授权的识别器指导消融。保留 R92 `local025` 的网络结构、源包与训练日程，各侧从零训练。用该侧冻结识别器输出原始 Clean 包的软标签，置信度至少 0.95 时才对两条受扰恢复波形施加 KL。两版指导损失权重为 0.25 和 1.0。LoRa 使用 W24 E104 原默认头，WiSig 使用 Tri-SIG-TIME SSL F0 原默认头。固定识别器仅参与本消融的源 U 指导及后续评分，主线 F-free 结果保留原有定义。[R98 协议与运行记录](../../automation_reports/CV-SincNet/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/report.md)
+
 R65 实际覆盖 LoRa 30,000 包和 WiSig 168,000 包，各含 Clean 与六类 Practical，所有预测固定后独立评分。三种子正式矩阵仍未触发。逐景与分组见 [R65 单种子正式报告](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/report.md) 和 [分组对照表](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/subgroup_comparison.csv)。
