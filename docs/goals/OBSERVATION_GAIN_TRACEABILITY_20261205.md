@@ -106,3 +106,5 @@ R101 从 exact R100 的每侧 600 个源 V 中按五个 RX 各抽 24 包。精�
 R102 固定 R92 权重并复用 R101 源 V。精确算子和扰动并用时，从观测权重 0.7／CG2 调为 12／CG12，两侧低城区净增加 37/33 包。相同调整在部署条件下仅 −2/+1 包，且 LoRa Clean 少 7 包。精确扰动恢复 LoRa Clean。下一轮优先修正接收算子的延时与幅度覆盖及 Clean 虚假扰动。见 [R102 源域求解消融](../../automation_reports/CV-SincNet/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/report.md)。
 
 R103 各侧分别从零训练共享 33 抽头接收算子版本和带观测扰动预算版本。LoRa 低于 R92，WiSig 两困难景配对区间跨零，双侧均未晋级。LoRa bounded_noise 的 Clean 幅度中位数 1.141、完整接收前投影误差中位数 0.435%，暴露幅度头和滤波响应的比例补偿。后续优先归一化滤波响应，并用合法源 U 仿真信号直接监督整体幅度。见 [R103 双侧源域结果](../../automation_reports/CV-SincNet/20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103/report.md)。
+
+R104 对当包复合接收响应做 RMS 归一化，仅训练损失区分两版。只归一化使 LoRa Clean 幅度中位数从 1.139 到 0.991、正确数从 567 到 580／600，但低城区从 293 到 264／600。加入同侧仿真无附加噪声幅度监督未挽回困难两景；WiSig 两版对 R103 困难两景仅净增 2/1 包。双侧未晋级。下一轮用已知源作用对独立复数 IQ 探针的响应来约束估计形状。见 [R104 源域评分与共同前向](../../automation_reports/CV-SincNet/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/report.md)。
