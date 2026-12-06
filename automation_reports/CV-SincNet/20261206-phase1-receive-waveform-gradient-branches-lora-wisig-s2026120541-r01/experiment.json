@@ -1,0 +1,552 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01",
+  "group_id": "phase1-receive-waveform-failure-localization",
+  "display_name": "共同预训练后分叉定位共享恢复器的梯度损伤",
+  "description": "完成 A 后启动。每侧独立源 U 共同预训练 320 步，固定五种分叉；各分叉追加 960 步，固定 19 检查点。两侧预测全部固定后独立评分。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "wisig",
+    "dura",
+    "real_gain",
+    "source_V"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01",
+    "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02",
+    "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户提供的 2026-12-06 后续设计附件 51bd1732，要求执行 A 和受控重训 B。",
+  "code": {
+    "commit": "1bf4129dc491d33e1e54587e4b426e2336cc95ad",
+    "checkout": "codex/shared-receive-waveform-20261206",
+    "environment": "N607 普通用户 CVS-RFFI 环境，FP32/TF32 off",
+    "cwd": "${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full + WiSig Main，分侧本域训练",
+    "version": "复用 r02 的 U_s IQ 及 R118 的 R100 同包 V 面板",
+    "representation": {
+      "lora": "8192 complex FP32, 1 MS/s",
+      "wisig": "256 complex FP32, 25 MS/s"
+    },
+    "contract_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_DIAGNOSTICS_20261206.md",
+    "physical_ids_ref": "${PROJECT}/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03/<side>/predictions.npz；R02 固定源 U 和预留 U",
+    "label_map_ref": "各侧冻结原 W24 E104／Tri-SIG-TIME SSL 默认头与原源 V truth-last 映射",
+    "source_receivers": {
+      "lora": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wisig": [
+        1,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "target_receivers": [],
+    "source_days": [
+      "沿用原 LoRa Full 与 WiSig Main 合同，LoRa 日期缺项沿用原记录"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "本侧原冻结识别合同。LoRa 10 类、WiSig 6 类。训练输入不读取 TX 真值",
+    "roles": {
+      "L_s": "0",
+      "U_s": "每侧 1280 训练，60 预留 U 无标签；跨臂完全匹配",
+      "V": "每侧 600 固定源物理包，120 包精确干预子集"
+    },
+    "train_ratio": "仅本侧已登记 U_s 子样本",
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": null,
+    "support_query_ref": null,
+    "leo_config_ref": null
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none_in_source_screen",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 源域机制诊断，无目标接触"
+  },
+  "checkpoint": {
+    "initialization": "pretrain from scratch before common step320 fork",
+    "sources": [],
+    "contract_check_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_20261206.md",
+    "provenance_verdict": "各侧从零，源 U 固定，前 320 步共享，五分叉用同一权重、AdamW 和采样序列。",
+    "selection_rule": "全部检查点事前固定 0/80/160/320、640/960/1280；正式晋级用最终步的原双侧科学条件。",
+    "source_history": null
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本对话 Codex",
+    "gpu_policy": "每卡最多一个本任务 GPU worker，开工前实际检查容量。{'lora': [7, 0, 3, 6, 2], 'wisig': [4, 1, 5]}",
+    "remote_run_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01",
+    "remote_log_root": "${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/controller.log",
+    "local_artifact_root": "E:\\type10-7\\automation_releases\\20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01",
+    "launch_command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run dispatch ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json",
+    "stop_rule": "协议、同包坐标/历史重放错配、输出冲突、模型或合法预测无法完成。保留历史与其他进程。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "<side>/<group>/step-*.pt",
+    "<side>/<group>/losses.jsonl",
+    "<side>/<group>/fit.json",
+    "<side>/branch-predictions.npz",
+    "<side>/branch-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数、改对、误改、配对区间",
+      "波形 NMSE、编辑 RMS、类别分布"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "source_scoring",
+      "seed"
+    ],
+    "prediction_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/<side>/branch-predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.receive_waveform_branch_run score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-pretrain",
+      "method": "pretrain",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/pretrain/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 7
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "共同预训练 320 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/pretrain",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/pretrain/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora pretrain",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-front",
+      "method": "front",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/front/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 7
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/front",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/front/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora front",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-frozen",
+      "method": "frozen",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/frozen/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/frozen",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/frozen/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora frozen",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-joint",
+      "method": "joint",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/joint/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 3
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/joint",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/joint/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora joint",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-legacy",
+      "method": "legacy",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/legacy/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 6
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/legacy",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/legacy/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora legacy",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-spectral",
+      "method": "spectral",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/spectral/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 2
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/spectral",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/spectral/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json lora spectral",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-pretrain",
+      "method": "pretrain",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/pretrain/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 4
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "共同预训练 320 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/pretrain",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/pretrain/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig pretrain",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-front",
+      "method": "front",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/front/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 4
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/front",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/front/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig front",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-frozen",
+      "method": "frozen",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/frozen/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 1
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/frozen",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/frozen/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig frozen",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-joint",
+      "method": "joint",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/joint/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 5
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/joint",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/joint/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig joint",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-legacy",
+      "method": "legacy",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/legacy/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 4
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/legacy",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/legacy/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig legacy",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-spectral",
+      "method": "spectral",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_branch_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/spectral/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 1
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加相同的 960 步",
+      "output_root": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/spectral",
+      "log_path": "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/spectral/fit.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_branch_run fit ${PROJECT}/releases/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01-release/runtime.json wisig spectral",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "本次不读取目标。源 V 为已曝光既有面板。",
+    "B2 固定 W=1、旧时域精度损失、修正频域精度损失。B1 与固定 W=1 的 B2 只差前端梯度。"
+  ],
+  "registered_at": "2026-12-06T15:23:43+00:00"
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01",
+  "group_id": "phase1-receive-waveform-failure-localization",
+  "display_name": "共享接收波形的冻结先验／增益／全轨迹干预",
+  "description": "A1–A4。仅复用冻结权重，Clean 600 包恒等，三景各 120 包诊断，R101 同包独立反演，源域独立评分。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "wisig",
+    "dura",
+    "real_gain",
+    "source_V"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03",
+    "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户提供的 2026-12-06 后续设计附件 51bd1732，要求执行 A 和受控重训 B。",
+  "code": {
+    "commit": "e27a963a21f358937980e16b68c2913f8bc6547c",
+    "checkout": "codex/shared-receive-waveform-20261206",
+    "environment": "N607 普通用户 CVS-RFFI 环境，FP32/TF32 off",
+    "cwd": "${PROJECT}/releases/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full + WiSig Main，分侧本域训练",
+    "version": "复用 r02 的 U_s IQ 及 R118 的 R100 同包 V 面板",
+    "representation": {
+      "lora": "8192 complex FP32, 1 MS/s",
+      "wisig": "256 complex FP32, 25 MS/s"
+    },
+    "contract_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_DIAGNOSTICS_20261206.md",
+    "physical_ids_ref": "${PROJECT}/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03/<side>/predictions.npz；R02 固定源 U 和预留 U",
+    "label_map_ref": "各侧冻结原 W24 E104／Tri-SIG-TIME SSL 默认头与原源 V truth-last 映射",
+    "source_receivers": {
+      "lora": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wisig": [
+        1,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "target_receivers": [],
+    "source_days": [
+      "沿用原 LoRa Full 与 WiSig Main 合同，LoRa 日期缺项沿用原记录"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "本侧原冻结识别合同。LoRa 10 类、WiSig 6 类。训练输入不读取 TX 真值",
+    "roles": {
+      "L_s": "0",
+      "U_s": "仅真实权重 source-U 冒烟",
+      "V": "每侧 600 固定源物理包，120 包精确干预子集"
+    },
+    "train_ratio": "仅本侧已登记 U_s 子样本",
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": null,
+    "support_query_ref": null,
+    "leo_config_ref": null
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none_in_source_screen",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 源域机制诊断，无目标接触"
+  },
+  "checkpoint": {
+    "initialization": "freeze r02 one_way/two_way/refined",
+    "sources": [
+      "${PROJECT}/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02"
+    ],
+    "contract_check_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_20261206.md",
+    "provenance_verdict": "同侧源 U 签发的原固定 r02 权重，无 V/目标训练或识别器指导",
+    "selection_rule": "固定 r02 最终权重，对照 R101 和 r03 数值重放",
+    "source_history": "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本对话 Codex",
+    "gpu_policy": "每卡最多一个本任务 GPU worker，开工前实际检查容量。{'lora': 7, 'wisig': 6}",
+    "remote_run_root": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01",
+    "remote_log_root": "${PROJECT}/releases/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01-release/controller.log",
+    "local_artifact_root": "E:\\type10-7\\automation_releases\\20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01",
+    "launch_command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_diagnostics dispatch ${PROJECT}/releases/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01-release/runtime.json",
+    "stop_rule": "协议、同包坐标/历史重放错配、输出冲突、模型或合法预测无法完成。保留历史与其他进程。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "<side>/predictions.npz",
+    "<side>/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数、改对、误改、配对区间",
+      "波形 NMSE、编辑 RMS、类别分布"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "source_scoring",
+      "seed"
+    ],
+    "prediction_ref": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/<side>/predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.receive_waveform_diagnostics score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-predict",
+      "method": "predict",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_diagnostics.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/lora/prediction.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 7
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "冻结、零训练",
+      "output_root": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/lora",
+      "log_path": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/lora/predict.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_diagnostics predict ${PROJECT}/releases/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-predict",
+      "method": "predict",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_diagnostics.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/wisig/prediction.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 6
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "冻结、零训练",
+      "output_root": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/wisig",
+      "log_path": "${PROJECT}/runs/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01/wisig/predict.log",
+      "command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_diagnostics predict ${PROJECT}/releases/20261206-diagnostic-receive-waveform-trajectories-lora-wisig-s2026120541-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "predictions.npz",
+        "prediction.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "本次不读取目标。源 V 为已曝光既有面板。"
+  ],
+  "registered_at": "2026-12-06T15:20:28+00:00"
+}
