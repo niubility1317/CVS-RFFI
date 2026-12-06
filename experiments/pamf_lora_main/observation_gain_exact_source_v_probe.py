@@ -62,7 +62,7 @@ def split_received(observation, metadata, trace):
     return signal
 
 
-def replay_lora(packet, receiver, row, scene):
+def replay_lora(packet, receiver, row, scene, *, with_action=False):
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
     from .packet_physics import CONTEXT, channel, hardware
 
@@ -71,28 +71,34 @@ def replay_lora(packet, receiver, row, scene):
     latency = cfg.fractional_delay_half_length
     seed = stable_seed(2026112207, LORA_NAMESPACE, scene, receiver, str(int(row)))
     stream = ChannelStream(cfg, seed, hardware(scene, f"{LORA_NAMESPACE}/{receiver}"))
+    trace_options = {"return_operator": True} if with_action else {}
     full, meta, trace = stream.process(np.pad(normalized, (0, latency)),
-                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype), return_traces=True)
+                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype),
+                                      return_traces=True, **trace_options)
     if meta["boundary"] != "provided_context" or meta["channel_equalization_applied"]:
         raise ValueError("LoRa replay must use registered zero external context without EQ")
     aperture = slice(latency, latency + len(packet))
-    return full[aperture], split_received(full, meta, trace)[aperture]
+    output = full[aperture], split_received(full, meta, trace)[aperture]
+    return (*output, normalized, aperture, 0, meta, trace) if with_action else output
 
 
-def replay_wisig(packet, receiver, day, physical_id, scene, simulator):
+def replay_wisig(packet, receiver, day, physical_id, scene, simulator, *, with_action=False):
     # Same Config and draw0 namespace as the archived paired Full validation producer.
     cfg = simulator.Config(fs_hz=25e6, fc_hz=2462e6, scenario=scene, processing_route="full",
                            mode="post_sync", equalization_enabled=False, reference_snr_db=30., boundary="reflect")
     session = f"rx{receiver}:day{day}:eq1"
     hardware = simulator.receiver_for_session(cfg, 2026101902, session)
     seed = simulator.stable_seed(2026101901, "restoration/validation/draw0", scene, str(physical_id))
-    received, meta, trace = simulator.ChannelStream(cfg, seed, hardware).process(packet, return_traces=True)
+    stream = simulator.ChannelStream(cfg, seed, hardware)
+    trace_options = {"return_operator": True} if with_action else {}
+    received, meta, trace = stream.process(packet, return_traces=True, **trace_options)
     if meta["channel_equalization_applied"]:
         raise ValueError("WiSig replay must use registered no-EQ input")
-    return received, split_received(received, meta, trace)
+    output = received, split_received(received, meta, trace)
+    return (*output, packet, slice(0, len(packet)), stream.history_size, meta, trace) if with_action else output
 
 
-def replay_inputs(project, side, ids, rx, day):
+def replay_inputs(project, side, ids, rx, day, *, with_action=False):
     from . import unified_inherited_v_truth as validation
 
     if side == "lora":
@@ -105,7 +111,7 @@ def replay_inputs(project, side, ids, rx, day):
             if not np.array_equal(rx, np.asarray(validation.SOURCE)[saved["rx_i"][rows]]):
                 raise ValueError("Replay source receivers differ from the frozen LoRa panel")
         clean = native(root, "V", cfg["counts"]["V"])[rows]
-        return clean, lambda i, scene: replay_lora(clean[i], rx[i], rows[i], scene)
+        return clean, lambda i, scene: replay_lora(clean[i], rx[i], rows[i], scene, with_action=with_action)
     _, root = validation.wisig_config(project)
     rows = validation.aligned_rows(ids, validation.load_array(root, "physical_ids"))
     if (not np.array_equal(rx, validation.load_array(root, "rx")[rows])
@@ -114,8 +120,11 @@ def replay_inputs(project, side, ids, rx, day):
         raise ValueError("Replay input must match the frozen WiSig source roles, receivers and days")
     values = validation.load_array(root, "clean")[rows]
     clean = values[:, 0] + 1j * values[:, 1]
-    simulator = archive_channel(project / "releases" / WISIG_GENERATOR / "code" / "leo_practical" / "channel.py")
-    return clean, lambda i, scene: replay_wisig(clean[i], rx[i], day[i], ids[i], scene, simulator)
+    if with_action:
+        from leo_practical import channel as simulator
+    else:
+        simulator = archive_channel(project / "releases" / WISIG_GENERATOR / "code" / "leo_practical" / "channel.py")
+    return clean, lambda i, scene: replay_wisig(clean[i], rx[i], day[i], ids[i], scene, simulator, with_action=with_action)
 
 
 @torch.no_grad()
@@ -253,8 +262,8 @@ def score(runtime):
               exact_observed_replay=True, physical_packets=len(ids), results=results))
 
 
-def child(runtime, root, stage, side=None, gpu=None):
-    argv = [sys.executable, "-u", "-m", MODULE, stage, str(runtime)]
+def child(runtime, root, stage, side=None, gpu=None, *, module=MODULE):
+    argv = [sys.executable, "-u", "-m", module, stage, str(runtime)]
     folder = root
     if side is not None:
         argv.append(side)
