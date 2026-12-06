@@ -23,7 +23,7 @@ from .shared_receive_waveform import (
 from .shared_receive_waveform_train import SEED, STEPS, fit
 
 
-RUN = "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01"
+RUN = "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02"
 MODULE = "experiments.pamf_lora_main.shared_receive_waveform_run"
 PAIR_RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
 replay = exact.replay
@@ -68,7 +68,7 @@ def pairs(project, side):
             or any(proof[k] != 0 for k in ("source_truth_reads", "source_v_reads", "target_reads",
                                           "recognizer_reads_for_fit")) or not proof["same_signal_and_agc"]):
         raise ValueError("Only registered source-U disturbance pairs may be reused")
-    data = torch.load(parent / "paired.pt", weights_only=True, map_location="cpu", mmap=True)
+    data = torch.load(str(parent / "paired.pt"), weights_only=True, map_location="cpu", mmap=True)
     return parent, proof, data
 
 
@@ -121,7 +121,7 @@ def train(runtime, side, arm):
     prepared = read(root / side / "prepare.json")
     if prepared["status"] != "SOURCE_PAIRS_READY" or prepared["count"] != len(data["clean"]):
         raise ValueError("Expected completed source-only pairing")
-    alternate = torch.load(root / side / "alternate.pt", weights_only=True, map_location="cpu", mmap=True)
+    alternate = torch.load(str(root / side / "alternate.pt"), weights_only=True, map_location="cpu", mmap=True)
     torch.cuda.reset_peak_memory_stats()
     model, metrics = fit(arm, SEED, data, alternate, MICROBATCH[side])
     out = root / side / arm
