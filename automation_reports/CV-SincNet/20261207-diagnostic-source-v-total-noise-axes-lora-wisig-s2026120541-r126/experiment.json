@@ -1,0 +1,192 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "联合扰动估计的方向与剂量诊断",
+  "description": "固定 R125 同侧联合求解监督版、原生输入和 .7/CG4，在完整扰动上检验部分方向／剂量补足与精确上界。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-weights",
+    "exact-disturbance",
+    "matched-solver",
+    "direction",
+    "dose"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101",
+    "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s2026120541-r124",
+    "20261206-diagnostic-source-v-noise-axes-lora-wisig-s2026120541-r106"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "77046728746ea8d29a4f944a4caa53c3781caa3d",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "沿用 R101 五个源 RX 各 24 包的平衡面板。与 R125 的直通、学习版和关停判决逐包核对。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧各自固定 R125 delivered_total，无训练。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125/SIDE/delivered_total/model.pt",
+        "role": "各自合法源 U 从零训练并独立评分完成的固定诊断权重。"
+      }
+    ],
+    "contract_check_ref": "R125 双侧源域独立评分完成，目标读取为零。双侧固定权重和判决实际可读。",
+    "provenance_verdict": "VERIFIED。R125 各自源 U 从零训练，识别器和目标读取为零。冻结同侧原默认头和同包源观测。",
+    "selection_rule": "固定 .7/CG4。替换完整扰动的方向或剂量，记录等量和等方向，另测 25% 单位方向插值和 50% 剂量补足。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU2（余 10856 MiB），WiSig GPU7（余 22285 MiB），各侧一个预测 worker。保留其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126-release/runtime.json",
+    "stop_rule": "真实权重无目标 smoke、原生格式、同包原观测及原冻结判决、有限值或权限检查失败即技术停止。两侧证据完整后才独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "正确数、配对改对和误改、RX 分层的配对 95% 区间和逐 RX 样本数。",
+      "逐阶段完整剂量、与源已知扰动的余弦、剩余扰动及实际求解更新。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "noise_direction",
+      "noise_dose",
+      "receiver"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-total-noise-axes",
+      "method": "source_total_noise_axes",
+      "purpose": "固定两阶段 .7/CG4，比较完整扰动方向、剂量和部分补足。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R125 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-total-noise-axes",
+      "method": "source_total_noise_axes",
+      "purpose": "固定两阶段 .7/CG4，比较完整扰动方向、剂量和部分补足。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R125 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "精确噪声替换两阶段的完整学习观测扰动，直接扰动头和追加实增益一起替换。精确接收作用同时进入学习残差与物理求解。",
+    "每侧使用相同的三景实验矩阵、原生物理包和冻结识别头。重放精确噪声只用于机制诊断。",
+    "等剂量方向按当前冻结轨迹记录的两阶段真实总剂量注入。方向可用性与实际剂量同时报告。配对区间按 RX 重抽样。"
+  ],
+  "registered_at": "2026-12-06T16:14:59+00:00"
+}
