@@ -5,7 +5,7 @@ import torch
 
 from experiments.pamf_lora_main import observation_gain as restoration
 from experiments.pamf_lora_main.observation_gain_clean_source import (
-    CONTEXT_SIGNAL_RUN, DELIVERED_GAIN_RUN, GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TF_GAIN_RUN, TRIALS,
+    CONTEXT_SCALE_RUN, CONTEXT_SIGNAL_RUN, DELIVERED_GAIN_RUN, GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TF_GAIN_RUN, TRIALS,
     readouts, recipe_for,
 )
 from experiments.pamf_lora_main.observation_gain_train import objective
@@ -192,3 +192,43 @@ def test_context_prediction_trains_with_source_pairs_and_reaches_actual_solve():
         assert not torch.allclose(on.stages[0].trajectory[-1], off.stages[0].trajectory[-1])
         assert not torch.allclose(on.restored, off.restored)
     assert readouts(CONTEXT_SIGNAL_RUN)[-3:] == ("solve_gain_off", "solve_gain_fixed_rms", "context_off")
+
+
+
+@pytest.mark.parametrize("mode,length", (("blind", 8192), ("center", 256)))
+@torch.no_grad()
+def test_causal_context_scale_equivariance_through_full_restorer(mode, length):
+    torch.manual_seed(128)
+    arm = f"context_{mode}"
+    cfg = recipe_for(RECIPE, TRIALS[CONTEXT_SCALE_RUN][arm])
+    previous = recipe_for(RECIPE, TRIALS[CONTEXT_SIGNAL_RUN][arm])
+    assert cfg == {**previous, "model": {**previous["model"], "context_signal_scale": "causal_rms"}}
+    model = restoration.ObservationGainRestorer(cfg["model"])
+    model.signal_context.combine.weight.fill_(.16)
+    model.stage.context_gate.bias.fill_(.45)
+    iq = torch.randn(1, length, dtype=torch.complex64)
+    pred = model._restore(iq)
+    for factor in (.012, .023, 3.):
+        other = model._restore(factor * iq)
+        torch.testing.assert_close(other.context_signal / factor, pred.context_signal, rtol=2e-5, atol=2e-6)
+        torch.testing.assert_close(other.restored / factor, pred.restored, rtol=2e-5, atol=2e-6)
+    zeros = model._restore(torch.zeros_like(iq))
+    assert zeros.context_signal.count_nonzero() == 0
+    assert zeros.restored.count_nonzero() == 0
+    assert readouts(CONTEXT_SCALE_RUN) == readouts(CONTEXT_SIGNAL_RUN)
+
+
+@pytest.mark.parametrize("length,index", ((256, 0), (256, 37), (8192, 8191)))
+@torch.no_grad()
+def test_local_scale_does_not_leak_blind_sample_through_neighbour_features(length, index):
+    torch.manual_seed(2128)
+    cfg = recipe_for(RECIPE, TRIALS[CONTEXT_SCALE_RUN]["context_blind"])
+    model = restoration.ObservationGainRestorer(cfg["model"])
+    model.signal_context.combine.weight.fill_(.17)
+    raw = torch.randn(1, length, dtype=torch.complex64)
+    change = raw.clone()
+    change[:, index] *= -18j
+    a = model._restore(raw).context_signal
+    b = model._restore(change).context_signal
+    torch.testing.assert_close(a[:, index], b[:, index], rtol=0, atol=0)
+    assert not torch.allclose(a, b)

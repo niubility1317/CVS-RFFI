@@ -192,9 +192,10 @@ class ResidualSolveStrength(nn.Module):
 class PacketSignalContext(nn.Module):
     """Predict the coherent received signal from local packet context."""
 
-    def __init__(self, mode, width=12):
+    def __init__(self, mode, width=12, *, local_scale=False):
         super().__init__()
         self.exclude_center = mode == "blind"
+        self.local_scale = local_scale
         layers = []
         for dilation in (1, 2, 4, 8):
             layers.extend((nn.ConstantPad1d((2 * dilation, 0), 0.),
@@ -203,14 +204,30 @@ class PacketSignalContext(nn.Module):
         self.encoder = nn.Sequential(*layers)
         self.combine = zero_head(nn.Conv1d(2 * width, 2, 1))
 
-    def forward(self, observed):
-        iq = channels(observed)
-        left, right = self.encoder(torch.cat((iq, iq.flip(-1)))).chunk(2)
+    def align(self, directional):
+        left, right = directional.chunk(2)
         right = right.flip(-1)
         if self.exclude_center:
             left = F.pad(left[..., :-1], (1, 0))
             right = F.pad(right[..., 1:], (0, 1))
-        return unpack(self.combine(torch.cat((left, right), dim=1)))
+        return left, right
+
+    def forward(self, observed):
+        iq = channels(observed)
+        directional = torch.cat((iq, iq.flip(-1)))
+        if self.local_scale:
+            # Normalize each one-sided input from the same causal direction.
+            # Alignment then excludes the held-out sample from both scale estimates.
+            power = directional.square().sum(dim=1, keepdim=True)
+            power = F.avg_pool1d(F.pad(power, (30, 0)), 31, stride=1)
+            scale = power.sqrt()
+            directional = directional / torch.where(scale > 0., scale, torch.ones_like(scale))
+        features = self.align(self.encoder(directional))
+        signal = unpack(self.combine(torch.cat(features, dim=1)))
+        if self.local_scale:
+            left, right = self.align(power)
+            signal = signal * ((left + right).squeeze(1) * .5).sqrt()
+        return signal
 
 
 class Stage(nn.Module):
@@ -487,7 +504,10 @@ class ObservationGainRestorer(nn.Module):
         if context_mode is not None:
             if context_mode not in ("blind", "center") or arm not in OBSERVATION_ARMS or not self.innovation_at_solve:
                 raise ValueError("Signal context requires the learned observation-solver path")
-            self.signal_context = PacketSignalContext(context_mode)
+            scale_mode = config.get("context_signal_scale", "native")
+            if scale_mode not in ("native", "causal_rms"):
+                raise ValueError("Unknown signal context scale")
+            self.signal_context = PacketSignalContext(context_mode, local_scale=scale_mode == "causal_rms")
             self.stage.context_gate = zero_head(nn.Conv1d(width, 1, 1))
 
     def receive_action(self, anchor, coarse, timing, repeat):

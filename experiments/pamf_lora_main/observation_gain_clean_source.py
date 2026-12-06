@@ -70,8 +70,9 @@ ADAPTIVE_SOLVE_RUN = "20261206-phase1-shared-adaptive-solve-lora-wisig-s20261205
 TF_GAIN_RUN = "20261206-phase1-shared-tf-direction-lora-wisig-s2026120541-r123"
 DELIVERED_GAIN_RUN = "20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125"
 CONTEXT_SIGNAL_RUN = "20261207-phase1-shared-context-disturbance-lora-wisig-s2026120541-r127"
+CONTEXT_SCALE_RUN = "20261207-phase1-shared-context-scale-lora-wisig-s2026120541-r128"
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
-                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN)
+                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -401,6 +402,9 @@ TRIALS[CONTEXT_SIGNAL_RUN] = {
                         "context_signal_mode": mode, "context_signal": .375}
     for mode in ("blind", "center")
 }
+TRIALS[CONTEXT_SCALE_RUN] = {
+    arm: {**trial, "context_signal_scale": "causal_rms"} for arm, trial in TRIALS[CONTEXT_SIGNAL_RUN].items()
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -420,7 +424,7 @@ def readouts(run):
         return READOUTS + SOLVE_GAIN_READOUTS + tuple(FIXED_SOLVE_READOUTS)
     if run == TF_GAIN_RUN:
         return READOUTS + SOLVE_GAIN_READOUTS + (INPHASE_READOUT,)
-    if run == CONTEXT_SIGNAL_RUN:
+    if run in (CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
         return READOUTS + SOLVE_GAIN_READOUTS + (CONTEXT_OFF_READOUT,)
     return READOUTS + SOLVE_GAIN_READOUTS if run in SOLVE_GAIN_FAMILY else READOUTS
 
@@ -437,7 +441,7 @@ def spec(runtime):
 def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "cg_steps", "adaptive_solve_strength",
                       "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve",
-                      "innovation_context", "context_signal_mode")
+                      "innovation_context", "context_signal_mode", "context_signal_scale")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -737,6 +741,7 @@ def train(runtime, side, arm):
           innovation_context=cfg["model"].get("innovation_context"),
           context_signal_mode=cfg["model"].get("context_signal_mode"),
           context_signal_weight=cfg["loss"].get("context_signal", 0.),
+          context_signal_scale=cfg["model"].get("context_signal_scale", "native"),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
           gain_residual_space=cfg["loss"].get("gain_residual_space"),
           operator_normal_gram_weight=cfg["loss"].get("operator_normal_gram", 0.),
@@ -843,17 +848,19 @@ def verify_weights(root, side, rt, cfg):
             expected["innovation_gain_window"] = trial["innovation_gain_window"]
         if rt["run_id"] in SOLVE_GAIN_FAMILY:
             expected["innovation_at_solve"] = True
-        if rt["run_id"] in (GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN):
+        if rt["run_id"] in (GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
             expected.update(gain_residual_weight=trial["gain_residual"],
                             gain_residual_space=trial["gain_residual_space"])
-        if rt["run_id"] in (SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN):
+        if rt["run_id"] in (SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
             expected["operator_normal_gram_weight"] = trial["operator_normal_gram"]
         if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
             expected.update(adaptive_solve_strength=True, solve_direction_weight=trial["solve_direction"])
-        if rt["run_id"] in (TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN):
+        if rt["run_id"] in (TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
             expected["innovation_context"] = trial["innovation_context"]
-        if rt["run_id"] == CONTEXT_SIGNAL_RUN:
+        if rt["run_id"] in (CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
             expected.update(context_signal_mode=trial["context_signal_mode"], context_signal_weight=trial["context_signal"])
+        if rt["run_id"] == CONTEXT_SCALE_RUN:
+            expected["context_signal_scale"] = trial["context_signal_scale"]
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -1078,7 +1085,7 @@ def predict(runtime, side):
                 if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
                     wave_set += tuple(model._restore(raw, fixed_solve_weight=weight).restored
                                       for weight in FIXED_SOLVE_READOUTS.values())
-                if rt["run_id"] == CONTEXT_SIGNAL_RUN:
+                if rt["run_id"] in (CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN):
                     wave_set += (model._restore(raw, context_off=True).restored,)
                 if rt["run_id"] == TF_GAIN_RUN:
                     inphase = (model._restore(raw, solve_gain_mode=INPHASE_READOUT)
@@ -1301,7 +1308,8 @@ def score(runtime):
                      ADAPTIVE_SOLVE_RUN: (SOLVE_GRAM_RUN, "gram_base", "matched_r120_base"),
                      TF_GAIN_RUN: (SOLVE_GRAM_RUN, "gram_base", "matched_r120_base"),
                      DELIVERED_GAIN_RUN: (TF_GAIN_RUN, "tf_real", "matched_r123_real"),
-                     CONTEXT_SIGNAL_RUN: (DELIVERED_GAIN_RUN, "delivered_total", "matched_r125_total")}
+                     CONTEXT_SIGNAL_RUN: (DELIVERED_GAIN_RUN, "delivered_total", "matched_r125_total"),
+                     CONTEXT_SCALE_RUN: (CONTEXT_SIGNAL_RUN, None, "matched_r127_same")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
