@@ -1,0 +1,309 @@
+"""Separate residual-gain capacity, disturbance, and receive action on frozen source packets."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path, PurePosixPath
+import sys
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from . import observation_gain_exact_source_v_action as exact
+from .observation_gain import load_observation_restorer, rms
+from .observation_gain_action_components import oracle_batch
+from .observation_gain_noise_axes import nonzero, packet_norm
+
+replay = exact.replay
+protocol = replay.protocol
+read, write, atomic, shared = replay.read, replay.write, replay.atomic, replay.shared
+
+RUN = "20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119"
+MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
+PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
+MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
+         "exact_noise", "exact_action_noise", "strong_exact_noise", "strong_exact_action_noise")
+CONTRASTS = (
+    ("learned", "raw"), ("learned", "off"), ("learned", "strongest"),
+    ("oracle_real", "learned"), ("oracle_real_capped", "learned"),
+    ("exact_direction_equal", "oracle_real_capped"), ("exact_direction_equal", "learned"),
+    ("exact_noise", "exact_direction_equal"), ("exact_noise", "learned"),
+    ("exact_action_noise", "exact_noise"), ("strong_exact_noise", "exact_noise"),
+    ("strong_exact_action_noise", "exact_action_noise"), ("strong_exact_action_noise", "strong_exact_noise"),
+    ("strong_exact_action_noise", "strongest"),
+)
+
+
+def spec(runtime):
+    rt = read(runtime)
+    project = Path(rt["project"])
+    root = project / "runs" / RUN
+    if (rt["run_id"] != RUN or Path(rt["run_root"]) != root
+            or Path(rt["release_root"]) != project / "releases" / f"{RUN}-release"):
+        raise ValueError("Expected the registered immutable source residual-oracle run")
+    parent_rt, _, parent, cfg = protocol.spec(project / "releases" / f"{PARENT}-release" / "runtime.json")
+    state = read(parent / "state.json")
+    if (state["status"], state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
+        raise ValueError("Expected frozen and independently scored R118 source predictions")
+    return rt, project, root, parent_rt, parent, cfg
+
+
+def real_residual_projection(residual, target, window):
+    """Project each window bin onto its real residual direction with the R118 gain bound."""
+    n_fft = len(window)
+    spectra = torch.stft(torch.cat((residual, target)), n_fft, hop_length=n_fft // 2, window=window,
+                         pad_mode="constant", normalized=True, onesided=False, return_complex=True)
+    basis, desired = spectra.chunk(2)
+    gain = (basis.conj() * desired).real / basis.abs().square().clamp_min(1e-12)
+    return torch.istft(gain.clamp(-.35, .35) * basis, n_fft, hop_length=n_fft // 2, window=window,
+                       normalized=True, onesided=False, length=residual.shape[-1], return_complex=True)
+
+
+def solver_readouts(model, raw, noiseless, oracle):
+    cfg = model.config
+    if not model.innovation_at_solve or cfg.get("innovation_gain_window") != 128:
+        raise ValueError("Expected the frozen R118 framed solver gain")
+    if (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 2):
+        raise ValueError("Expected the registered R118 solve budget")
+    gain = model.stage.innovation_gain
+    scale = rms(raw)
+    signal = noiseless / scale
+    true_noise = raw - noiseless
+    out = dict(learned=model._restore(raw, capture=True),
+               off=model._restore(raw, solve_gain_mode="off", capture=True))
+    doses = tuple(packet_norm(stage.innovation_edit / scale) for stage in out["learned"].stages)
+
+    for mode in ("oracle_real", "oracle_real_capped", "exact_direction_equal"):
+        budgets = iter(doses)
+
+        def propose(measurement, residual):
+            budget = next(budgets)
+            target = signal - measurement
+            if mode == "exact_direction_equal":
+                return target * (budget / nonzero(packet_norm(target)))
+            edit = real_residual_projection(residual, target, gain.window)
+            if mode == "oracle_real_capped":
+                edit = edit * (budget / nonzero(packet_norm(edit))).clamp(max=1.)
+            return edit
+
+        with patch.object(gain, "forward", side_effect=propose):
+            out[mode] = model._restore(raw, capture=True)
+
+    out["exact_noise"] = model._restore(raw, known_noise=true_noise, capture=True)
+    with patch.object(model, "receive_action", return_value=oracle):
+        out["exact_action_noise"] = model._restore(raw, known_noise=true_noise, capture=True)
+    try:
+        cfg.update(solve_strength=12., cg_steps=12)
+        out["strong_exact_noise"] = model._restore(raw, known_noise=true_noise, capture=True)
+        with patch.object(model, "receive_action", return_value=oracle):
+            out["strong_exact_action_noise"] = model._restore(raw, known_noise=true_noise, capture=True)
+    finally:
+        cfg.update(solve_strength=.7, cg_steps=2)
+
+    metrics = {}
+    for mode, item in out.items():
+        for j, stage in enumerate(item.stages, 1):
+            _, prior, solved = stage.trajectory
+            metrics[f"{mode}_stage{j}_update_ratio"] = (rms(solved - prior) / scale).flatten().tolist()
+            if stage.innovation_edit is not None:
+                remaining = true_noise - stage.noise
+                applied = stage.innovation_edit
+                metrics[f"{mode}_stage{j}_remaining_after_ratio"] = (rms(remaining - applied) / scale).flatten().tolist()
+                metrics[f"{mode}_stage{j}_gain_ratio"] = (rms(applied) / scale).flatten().tolist()
+                if mode.endswith("capped") or mode.endswith("equal"):
+                    actual = packet_norm(applied / scale)
+                    metrics[f"{mode}_stage{j}_dose_match"] = torch.isclose(
+                        actual, doses[j - 1], atol=1e-7, rtol=1e-4).flatten().tolist()
+    return [raw, *(out[mode].restored for mode in MODES[1:])], metrics
+
+
+def traced_batch(clean, raw, scene, render, device):
+    parts = [exact.traced_packet(clean_i, raw_i, scene, trace)
+             for clean_i, raw_i, trace in zip(clean, raw, render, strict=True)]
+    signals, actions, _, errors = zip(*parts, strict=True)
+    signal = shared.source_iq_tensor(np.asarray(signals, dtype=np.complex64), device)
+    return signal, oracle_batch(actions), list(errors)
+
+
+@torch.no_grad()
+def predict(runtime, side):
+    rt, project, root, parent_rt, parent, cfg = spec(runtime)
+    release_code = (Path(rt["release_root"]) / "code").resolve()
+    sys.path.insert(0, str(release_code))
+    from leo_practical import channel
+
+    if Path(channel.__file__).resolve().parents[1] != release_code:
+        raise ValueError("Receiver replay requires the registered current simulator")
+    shared.prior.base.numerical_policy()
+    protocol.verify_weights(parent, side, parent_rt, cfg)
+    source, source_ids, _ = shared.source_access(rt, project, side)
+    model = load_observation_restorer(parent / side / ARM / "model.pt", "cuda")
+    reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+    classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
+
+    def classify(wave):
+        logits = reader(wave)
+        if logits.shape != (len(wave), classes) or not bool(logits.isfinite().all()):
+            raise FloatingPointError("Invalid frozen source logits")
+        return logits.argmax(-1).tolist()
+
+    smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
+    clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
+    noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda")
+    for wave in solver_readouts(model, smoke, noiseless, oracle)[0]:
+        classify(wave)
+    print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
+
+    ids, rx, day, old, _, controls = protocol.frozen(parent_rt, project, parent, cfg, side)
+    subset = exact.panel(rx)
+    ids, rx, day = ids[subset], rx[subset], day[subset]
+    arm = list(protocol.TRIALS[PARENT]).index(ARM)
+    clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
+    all_ids, *_ = shared.prior.previous.combined_controls(project, side)
+    rows = np.flatnonzero(np.isin(all_ids, ids))
+    if not np.array_equal(all_ids[rows], ids):
+        raise ValueError("The probe must preserve the registered source panel order")
+    indices = replay.tensor(rows, "cpu")
+    contract = shared.overlap.v_contract(rt, side, all_ids)
+    cache = project / "runs" / shared.overlap.RUN / side / "source-v-branches"
+    batches, diagnostics = [], {}
+    batch_size = shared.prior.stage.BATCH[side]
+    for j, scene in enumerate(exact.VIEWS):
+        frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cpu")
+        observed = frame.received[indices]
+        outputs, stats = [], {}
+        for start in range(0, len(ids), batch_size):
+            stop = min(start + batch_size, len(ids))
+            raw = observed[start:stop]
+            trace = (lambda i=i: render(i, scene) for i in range(start, stop))
+            received = np.asarray(raw.tolist(), dtype=np.complex64)
+            noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda")
+            waves, summary = solver_readouts(model, raw.cuda(), noiseless, oracle)
+            outputs.append([classify(wave) for wave in waves])
+            summary["operator_relative_trace_error"] = errors
+            for key, values in summary.items():
+                stats.setdefault(key, []).extend(values)
+        decided = np.concatenate(outputs, axis=-1).astype(np.int16)
+        for column, reference in zip(decided[:3], (controls[j, protocol.original.CONTROLS.index("raw"), subset],
+                old[j, arm, protocol.readouts(PARENT).index("final"), subset],
+                old[j, arm, protocol.readouts(PARENT).index("solve_gain_off"), subset]), strict=True):
+            if not np.array_equal(column, reference):
+                raise ValueError("Raw, learned, or gain-off decisions differ from frozen R118")
+        if not all(np.isfinite(value).all() for value in stats.values()):
+            raise FloatingPointError("Nonfinite residual diagnostic")
+        diagnostics[scene] = {key: int(np.sum(values)) if key.endswith("_dose_match")
+                              else np.quantile(values, [.1, .5, .9]).tolist() for key, values in stats.items()}
+        batches.append(decided)
+        print("SOURCE_RESIDUAL_ORACLE_PREDICTED", side, scene, len(ids), flush=True)
+    folder = root / side
+    with (folder / "predictions.npz").open("xb") as stream:
+        np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(batches))
+    write(folder / "prediction.json", dict(**expected(rt), diagnostics=diagnostics))
+
+
+def expected(rt):
+    return dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"], parent=PARENT,
+                arm=ARM, cases=list(exact.VIEWS), modes=list(MODES), exact_observed_replay=True,
+                source_truth_reads=0, target_reads=0)
+
+
+def frozen(rt, root, side):
+    folder = root / side
+    proof = read(folder / "prediction.json")
+    if any(proof.get(key) != value for key, value in expected(rt).items()):
+        raise ValueError("Incomplete frozen source residual-oracle metadata")
+    with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
+        ids, rx, day, decisions = (saved[k] for k in ("ids", "rx", "day", "decisions"))
+    if decisions.shape != (len(exact.VIEWS), len(MODES), exact.COUNT):
+        raise ValueError("Incomplete frozen residual-oracle decisions")
+    return ids, rx, day, decisions
+
+
+def score(runtime):
+    from .unified_inherited_v_truth import source_truth
+
+    rt, project, root, parent_rt, parent, cfg = spec(runtime)
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
+        raise ValueError("Source truth requires both frozen prediction panels")
+    matrices = {side: frozen(rt, root, side) for side in shared.WIDTH}
+    for side, (ids, rx, day, decisions) in matrices.items():
+        prior = protocol.frozen(parent_rt, project, parent, cfg, side)
+        subset = exact.panel(prior[1])
+        if any(not np.array_equal(a, b[subset]) for a, b in zip((ids, rx, day), prior[:3], strict=True)):
+            raise ValueError("Frozen diagnostic physical IDs differ from the registered balanced panel")
+        truth = source_truth(project, side, ids, rx)
+        screen = cfg["source_screen"]
+        rng = np.random.default_rng(screen["bootstrap_seed"])
+        cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
+        draws = np.concatenate([rng.choice(cell, (screen["draws"], len(cell))) for cell in cells], axis=1)
+        results = {}
+        for j, scene in enumerate(exact.VIEWS):
+            hits = dict(zip(MODES, decisions[j] == truth, strict=True))
+            references = {key: prior[-1][j, i, subset] == truth
+                          for i, key in enumerate(protocol.original.CONTROLS[:-1])}
+            strongest = max(references, key=lambda key: references[key].sum())
+            hits["strongest"] = references[strongest]
+            contrasts = {}
+            for first, second in CONTRASTS:
+                a, b = hits[first], hits[second]
+                paired = a.astype(np.int8) - b.astype(np.int8)
+                contrasts[f"{first}_vs_{second}"] = dict(**shared.count_delta(a, b),
+                    ci95_pp=np.quantile(paired[draws].mean(axis=-1) * 100, [.025, .975]).tolist())
+            results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
+                contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
+                                        for cell in cells})
+        write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
+              physical_packets=len(ids), results=results))
+
+
+def dispatch(runtime):
+    rt, _, root, *_ = spec(runtime)
+    if set(rt["gpus"]) != set(shared.WIDTH) or len(set(rt["gpus"].values())) != 2:
+        raise ValueError("The two source panels require distinct registered GPUs")
+    root.mkdir()
+    for side in shared.WIDTH:
+        (root / side).mkdir()
+    atomic(root / "state.json", dict(status="RUNNING", target_reads=0))
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = [pool.submit(replay.child, runtime, root, "predict", side, gpu, module=MODULE)
+                    for side, gpu in rt["gpus"].items()]
+            for job in jobs:
+                job.result()
+        for side in shared.WIDTH:
+            frozen(rt, root, side)
+        atomic(root / "state.json", dict(status="PREDICTIONS_FROZEN", target_reads=0))
+        replay.child(runtime, root, "score", module=MODULE)
+    except (OSError, ValueError, RuntimeError, AssertionError) as exc:
+        atomic(root / "state.json", dict(status="TECHNICAL_FAILURE", reason=str(exc), target_reads=0))
+        raise
+    atomic(root / "state.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0))
+
+
+def publish(repo, output, context, ssh_config):
+    from .publish import release, release_commit
+
+    ctx = read(context)
+    rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
+    project = PurePosixPath(rt["project"])
+    rt.update(run_id=RUN, code_commit=release_commit(repo), runner=MODULE,
+              run_root=str(project / "runs" / RUN), release_root=str(project / "releases" / f"{RUN}-release"))
+    release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    for action in ("dispatch", "predict", "score", "publish"):
+        command = sub.add_parser(action)
+        if action == "publish":
+            for option in ("repo", "output", "context", "ssh-config"):
+                command.add_argument("--" + option, type=Path, required=True)
+        else:
+            command.add_argument("runtime", type=Path)
+            if action == "predict":
+                command.add_argument("side", choices=tuple(shared.WIDTH))
+    options = vars(parser.parse_args())
+    action = options.pop("action")
+    dict(dispatch=dispatch, predict=predict, score=score, publish=publish)[action](**options)
