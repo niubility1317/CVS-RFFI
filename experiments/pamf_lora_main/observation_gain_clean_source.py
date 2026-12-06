@@ -56,7 +56,8 @@ NORMAL_EQUATION_RUN = "20261206-phase1-normal-equation-noise-lora-wisig-s2026120
 TEACHER_RUN = "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98"
 ACTION_SUPPORT_RUN = "20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103"
 GAIN_NORMALIZATION_RUN = "20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104"
-ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN)
+OPERATOR_PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
+ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, OPERATOR_PROBE_RUN)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -313,6 +314,11 @@ TRIALS[GAIN_NORMALIZATION_RUN] = {
 TRIALS[GAIN_NORMALIZATION_RUN]["supervised_gain"] = {
     **TRIALS[GAIN_NORMALIZATION_RUN]["normalized_gain"], "receive_amplitude": 1.,
 }
+TRIALS[OPERATOR_PROBE_RUN] = {
+    "forward_probe": {**TRIALS[GAIN_NORMALIZATION_RUN]["normalized_gain"], "operator_probe_forward": .75},
+    "forward_adjoint": {**TRIALS[GAIN_NORMALIZATION_RUN]["normalized_gain"], "operator_probe_forward": .375,
+                        "operator_probe_adjoint": .375},
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -382,6 +388,25 @@ def source_pairs(project, side, cfg):
     if read(ref / "prepare.json") != original.preparation_contract(cfg, original.PAIRED_RUN):
         raise ValueError("Expected the original verified source-U IQ and simulation contract")
     return project / "runs" / original.PAIRED_RUN / side / "paired.pt"
+
+
+def prepare_operator_probes(rt, source, ids, source_receivers, project, folder, side, cfg):
+    from .observation_gain_probe_training import PROBE_SEED, build_probes
+
+    pool = project / "runs" / LARGE_SOURCE_RUN / side
+    with np.load(pool / "expanded_selection.npz", allow_pickle=False) as selected:
+        fit, rx, scenes, causal = (selected[k] for k in ("fit_ids", "fit_rx", "scenes", "causal"))
+    legal = dict(zip(ids.tolist(), source_receivers.tolist(), strict=True))
+    if (len(fit) != 5 * LARGE_SOURCE_PER_RECEIVER or len(np.unique(fit)) != len(fit)
+            or any(legal.get(pid) != receiver for pid, receiver in zip(fit.tolist(), rx.tolist(), strict=True))):
+        raise ValueError("Probes must reuse the registered same-side source-U IDs and receiver order")
+    cache = torch.load(str(pool / "expanded_pairs.pt"), weights_only=True, mmap=True, map_location="cpu")
+    if len(cache["clean"]) != len(fit) or cache["causal"].tolist() != causal.tolist():
+        raise ValueError("Probe timing differs from the original source-U selection")
+    build_probes(original.packets(source, fit, side), fit, rx, scenes, causal, shared.NATIVE_RF_HZ[side],
+                 cfg["sampling"], rt["release_root"], cache, folder / "operator-probes.pt")
+    write(folder / "probe-prepare.json", dict(status="READY", source_role="U_s", exact_waveform_replay=True,
+          count=len(fit), seed=PROBE_SEED, source_pool=LARGE_SOURCE_RUN, target_reads=0))
 
 
 def expanded_selection(ids, source_receivers, held, seed):
@@ -475,6 +500,11 @@ def prepare(runtime, side):
         with (root / side / "paired_zero.pt").open("xb") as stream:
             torch.save(data, stream)
         print("ZERO_CONTEXT_SOURCE_PAIRS_READY", side, len(fit_ids), flush=True)
+    if rt["run_id"] == OPERATOR_PROBE_RUN:
+        print("SOURCE_ACTION_PROBE_SMOKE_PASS", side, flush=True)
+        del reader, model, candidate
+        torch.cuda.empty_cache()
+        prepare_operator_probes(rt, source, ids, source_receivers, project, root / side, side, cfg)
     write(root / side / "prepare.json", dict(status="READY", source_role="U_s", recognizer_reads_for_fit=0,
                                                source_v_reads=0, source_truth_reads=0, target_reads=0))
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -494,6 +524,20 @@ def train(runtime, side, arm):
     pairs = torch.load(str(pair_path), weights_only=True, mmap=True, map_location="cpu")
     data = (dict(pairs) if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
             {key: value.cuda() for key, value in pairs.items()})
+    if rt["run_id"] == OPERATOR_PROBE_RUN:
+        from .observation_gain_probe_training import PROBE_KEYS, PROBE_SEED
+
+        folder = root / side
+        proof = dict(status="READY", source_role="U_s", exact_waveform_replay=True, count=len(pairs["clean"]),
+                     seed=PROBE_SEED, source_pool=LARGE_SOURCE_RUN, target_reads=0)
+        if read(folder / "probe-prepare.json") != proof:
+            raise ValueError("Expected the verified same-side action probes")
+        probes = torch.load(str(folder / "operator-probes.pt"), weights_only=True, mmap=True, map_location="cpu")
+        if set(probes) != set(PROBE_KEYS) or any(value.shape != pairs["clean"].shape for value in probes.values()):
+            raise ValueError("The action targets must preserve the native physical packet layout")
+        data.update(probes)
+        if not trial.get("operator_probe_adjoint"):
+            data.pop("probe_adjoint_target")
     zero_packets = 0
     if rt["run_id"] == BOUNDARY_RUN:
         zero = torch.load(str(root / side / "paired_zero.pt"), weights_only=True, mmap=True, map_location="cpu")
@@ -565,6 +609,8 @@ def train(runtime, side, arm):
           clean_action_weight=cfg["loss"].get("clean_action", 0.), cg_steps=cfg["model"]["cg_steps"],
           normalize_receive_response=cfg["model"].get("normalize_receive_response", False),
           receive_amplitude_weight=cfg["loss"].get("receive_amplitude", 0.),
+          operator_probe_forward_weight=cfg["loss"].get("operator_probe_forward", 0.),
+          operator_probe_adjoint_weight=cfg["loss"].get("operator_probe_adjoint", 0.),
           spectral_width=cfg["model"]["spectral_width"],
           timing_hard_threshold=cfg["model"].get("timing_hard_threshold"),
           source_pool_packets=len(data["clean"]),
@@ -646,8 +692,11 @@ def verify_weights(root, side, rt, cfg):
                             bound_noise_by_innovation=trial.get("bound_noise_by_innovation", False),
                             clean_action_weight=trial["clean_action"], cg_steps=cfg["model"]["cg_steps"],
                             solve_strength=cfg["model"]["solve_strength"])
-        if rt["run_id"] == GAIN_NORMALIZATION_RUN:
+        if rt["run_id"] in (GAIN_NORMALIZATION_RUN, OPERATOR_PROBE_RUN):
             expected.update(normalize_receive_response=True, receive_amplitude_weight=trial.get("receive_amplitude", 0.))
+        if rt["run_id"] == OPERATOR_PROBE_RUN:
+            expected.update(operator_probe_forward_weight=trial["operator_probe_forward"],
+                            operator_probe_adjoint_weight=trial.get("operator_probe_adjoint", 0.))
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -709,10 +758,16 @@ def original_predictions(rt, project, side, cfg):
     return watched
 
 
-def action_evidence(result, observed):
+def action_evidence(result, observed, simulated_noise=None):
     scale = rms(observed)
     metrics = {f"stage_{i}_noise_rms_ratio": (rms(stage.noise) / scale).flatten()
                for i, stage in enumerate(result.stages, 1)}
+    if simulated_noise is not None:
+        reference_rms = rms(simulated_noise)
+        for i, stage in enumerate(result.stages, 1):
+            inner = (stage.noise.conj() * simulated_noise).real.mean(-1, keepdim=True)
+            metrics[f"stage_{i}_noise_cosine"] = (inner / (rms(stage.noise) * reference_rms)).flatten()
+        metrics["simulated_noise_rms_ratio"] = (reference_rms / scale).flatten()
     metrics["receiver_amplitude"] = (result.phase_rotation.abs().mean(-1) if result.receive_amplitude is None
                                      else result.receive_amplitude.flatten())
     if result.response_normalizer is not None:
@@ -766,6 +821,10 @@ def predict(runtime, side):
     mode_names = (*original.CONTROLS, *original.READOUTS)
     decided, edits = [], []
     action_diagnostics = {} if rt["run_id"] in ACTION_FAMILY else None
+    if rt["run_id"] == OPERATOR_PROBE_RUN:
+        from .observation_gain_exact_source_v_probe import replay_inputs
+
+        _, replay_received = replay_inputs(project, side, ids, rx, day)
     batch = shared.prior.stage.BATCH[side]
     for i, scene in enumerate(original.VIEWS):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cuda")
@@ -775,12 +834,19 @@ def predict(runtime, side):
             raise ValueError("Frozen input or original head differs from the first screen")
         by_view, edit_view = [], []
         action_batch = {arm: {} for arm in ("r92", *models)} if action_diagnostics is not None else None
-        for raw in observed.split(batch):
+        true_noise = None
+        if rt["run_id"] == OPERATOR_PROBE_RUN and scene != "clean":
+            received, signal = map(np.stack, zip(*(replay_received(j, scene) for j in range(len(ids))), strict=True))
+            if not torch.equal(shared.source_iq_tensor(received, "cuda"), observed):
+                raise ValueError("Noise-direction audit requires the identical frozen received source V waveform")
+            true_noise = observed - shared.source_iq_tensor(signal, "cuda")
+        noise_batches = true_noise.split(batch) if true_noise is not None else (None,) * ((len(observed) + batch - 1) // batch)
+        for raw, noise_truth in zip(observed.split(batch), noise_batches, strict=True):
             prior = reference["prior"](raw)
             clean_reference = raw if action_batch is not None and scene == "clean" else None
             if action_batch is not None:
                 matched = reference["observation"]._restore(raw, reference=clean_reference)
-                for key, values in action_evidence(matched, raw).items():
+                for key, values in action_evidence(matched, raw, noise_truth).items():
                     action_batch["r92"].setdefault(key, []).extend(values.tolist())
                 base = matched.restored
             else:
@@ -790,7 +856,7 @@ def predict(runtime, side):
             for arm, model in models.items():
                 run = model._restore(raw, capture=True, reference=clean_reference)
                 if action_batch is not None:
-                    for key, values in action_evidence(run, raw).items():
+                    for key, values in action_evidence(run, raw, noise_truth).items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_sets.append(torch.stack((run.restored, run.stages[0].trajectory[1],
                                               *equal_edit(raw, run.restored, base),
@@ -880,7 +946,7 @@ def frozen(rt, project, root, cfg, side):
     return ids, rx, day, decisions, edits, old
 
 
-def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None):
+def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None, matched_key=None):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -944,7 +1010,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             }
         if matched_action is not None:
             matched = matched_action == truth
-            report[arm]["matched_r103_gain_delay"] = {
+            report[arm][matched_key] = {
                 "scenes": {scene: delta(final[j], matched[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], matched[1:]),
             }
@@ -953,6 +1019,12 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             report[arm]["matched_normalized_gain"] = {
                 "scenes": {scene: delta(final[j], normalized[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], normalized[1:]),
+            }
+        if arm == "forward_adjoint" and "forward_probe" in arms:
+            forward = decisions[:, list(arms).index("forward_probe"), READOUTS.index("final")] == truth
+            report[arm]["matched_forward_probe"] = {
+                "scenes": {scene: delta(final[j], forward[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(final[1:], forward[1:]),
             }
     return report
 
@@ -965,22 +1037,26 @@ def score(runtime):
         raise ValueError("Score only after independent, complete frozen source predictions")
     matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
     matched_action = {}
-    if rt["run_id"] == GAIN_NORMALIZATION_RUN:
-        parent_rt, _, parent_root, parent_cfg = spec(project / "releases" / f"{ACTION_SUPPORT_RUN}-release" / "runtime.json")
+    matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
+                     OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain")}
+    matched_key = None
+    if rt["run_id"] in matched_specs:
+        matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
+        parent_rt, _, parent_root, parent_cfg = spec(project / "releases" / f"{matched_run}-release" / "runtime.json")
         state = read(parent_root / "state.json")
         if (state.get("status"), state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
-            raise ValueError("The preregistered R103 comparison requires a completed source-only R103")
+            raise ValueError("The preregistered action comparison requires the completed source-only matched run")
         for side, matrix in matrices.items():
             parent = frozen(parent_rt, project, parent_root, parent_cfg, side)
             if any(not np.array_equal(a, b) for a, b in zip(matrix[:3], parent[:3], strict=True)):
-                raise ValueError("The R103 control must use the same source V packet order")
-            matched_action[side] = parent[3][:, list(TRIALS[ACTION_SUPPORT_RUN]).index("gain_delay"), READOUTS.index("final")]
+                raise ValueError("The matched control must use the same source V packet order")
+            matched_action[side] = parent[3][:, list(TRIALS[matched_run]).index(matched_arm), READOUTS.index("final")]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
         truth = source_truth(project, side, ids, rx)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
                                                       results=evaluate(truth, rx, day, decisions, edits, old, cfg,
                                                                        TRIALS[rt["run_id"]],
-                                                                       matched_action=matched_action.get(side))))
+                                                                       matched_action=matched_action.get(side), matched_key=matched_key)))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):

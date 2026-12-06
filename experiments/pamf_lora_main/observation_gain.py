@@ -120,6 +120,8 @@ class Restoration(NamedTuple):
     normal_equation_noise_error: torch.Tensor | None = None
     receive_amplitude: torch.Tensor | None = None
     response_normalizer: torch.Tensor | None = None
+    probe_forward: torch.Tensor | None = None
+    probe_adjoint: torch.Tensor | None = None
 
 
 def normal_equation_noise_error(estimate, reference, action, precision):
@@ -211,7 +213,8 @@ class ObservationGainRestorer(nn.Module):
         return TimedReceiveAction(channel, timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
-                 known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None):
+                 known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
+                 action_probe=None, probe_adjoint=False):
         cfg = self.config
         if noise_supervision is not None and (self.arm not in OBSERVATION_ARMS or known_noise is not None
                                                or known_action is not None or gain_mode != "learned" or physics_off):
@@ -229,6 +232,13 @@ class ObservationGainRestorer(nn.Module):
         coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
         action = None if self.arm == "residual" else self.receive_action(anchor, coarse, timing, repeat)
         signal_prediction = action.apply(reference / scale) * scale if reference is not None and action else None
+        probe_forward = probe_reverse = None
+        if action_probe is not None:
+            if action is None or action_probe.shape != iq.shape:
+                raise ValueError("Action probes require the same native coordinates as the input and receive action")
+            probe_forward = action.apply(action_probe)
+            if probe_adjoint:
+                probe_reverse = action.adjoint(action_probe)
         if known_action is not None:
             # Replace only the solve operator. Later stages consume the updated state.
             solve_action = known_action
@@ -284,7 +294,7 @@ class ObservationGainRestorer(nn.Module):
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
         noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
-                           rotation, global_phase, noise_error, amplitude, normalizer)
+                           rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

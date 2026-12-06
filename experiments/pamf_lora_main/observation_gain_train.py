@@ -207,10 +207,12 @@ def objective(model, batch, weights, *, reader=None):
     if model.config.get("raw_coordinate", False):
         # The same source packet's original Clean phase is the output coordinate.
         reference = clean.repeat_interleave(2, dim=0)
-    if weights.get("normal_equation_noise"):
-        result = model._restore(observed, reference=reference, noise_supervision=noise)
-    else:
-        result = model._restore(observed, reference=reference)
+    probe_options = {}
+    if weights.get("operator_probe_forward"):
+        probe_options = dict(action_probe=batch["action_probe"].repeat_interleave(2, dim=0),
+                             probe_adjoint=bool(weights.get("operator_probe_adjoint")))
+    noise_supervision = noise if weights.get("normal_equation_noise") else None
+    result = model._restore(observed, reference=reference, noise_supervision=noise_supervision, **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
     identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
@@ -252,6 +254,10 @@ def objective(model, batch, weights, *, reader=None):
         costs["global_phase_supervision"] = (1. - torch.cos(result.global_phase[:, 0] - target_phase)).mean()
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
+    for name, prediction in (("forward", result.probe_forward), ("adjoint", result.probe_adjoint)):
+        if prediction is not None:
+            target = batch[f"probe_{name}_target"].repeat_interleave(2, dim=0)
+            costs[f"operator_probe_{name}"] = relative_error(prediction, target, power(target).clamp_min(1e-5))
     if clean_reference is not None:
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")
