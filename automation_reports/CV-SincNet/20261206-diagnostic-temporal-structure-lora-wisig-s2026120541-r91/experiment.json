@@ -21,7 +21,7 @@
   "replaces_run_id": null,
   "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
   "code": {
-    "commit": "bcd3946fdf0074060ab7cdd638e9f8646821088c",
+    "commit": "806ef413656b421b4ef186162f1735130ec4dec6",
     "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
     "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
     "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-temporal-structure-lora-wisig-s2026120541-r91-release",
@@ -74,7 +74,7 @@
       }
     ],
     "contract_check_ref": "r90 and r83 independently trained from scratch on own-side r60 source U, source V split and default head match; verify r90 SOURCE_SCORED and zero target reads at launch.",
-    "provenance_verdict": "Pending r90 source freeze and scoring, then verify same-side source-only weights.",
+    "provenance_verdict": "VERIFIED r90/r83 SOURCE_SCORED with target_reads=0, same-side matching weights.",
     "selection_rule": "Both fixed r90 versions and same-side r83 overlap100 baseline; predeclared before r90 source results."
   },
   "execution": {

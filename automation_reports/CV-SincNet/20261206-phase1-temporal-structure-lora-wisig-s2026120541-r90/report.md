@@ -9,3 +9,16 @@
 ## 启动核验
 
 发布包校验和远端编译通过；控制器 PID 4167585、CWD 与命令已核实。两侧真实权重无查询冒烟通过；LoRa PID 4167936／4167935（GPU1／6），WiSig PID 4167943／4167945（GPU0／3）；当前 RUNNING、target_reads=0。
+
+## Source evaluation results
+
+Each side: 600 source-V packets in each of clean, low suburban, low urban. All predictions frozen before independent truth-last scoring; target reads: 0. One model seed.
+
+| Dataset | Variant | Clean % | Low suburban % | Low urban % | Hard vs r83 parent pp [95% CI] | Equal-edit vs parent pp [95% CI] | Train seconds | Peak MiB |
+|---|---|---:|---:|---:|---|---|---:|---:|
+| lora | temporal025 | 96.67 | 75.67 | 48.00 | -0.17 [-1.08, 0.75] | -0.08 [-0.92, 0.75] | 895.8 | 706.8 |
+| lora | temporal100 | 95.50 | 75.83 | 48.00 | -0.08 [-1.58, 1.17] | -0.17 [-1.50, 1.00] | 875.6 | 706.8 |
+| wisig | temporal025 | 98.50 | 90.33 | 58.33 | -0.75 [-1.92, 0.42] | -0.50 [-1.67, 0.58] | 211.8 | 107.5 |
+| wisig | temporal100 | 98.67 | 90.33 | 58.67 | -0.58 [-1.75, 0.54] | -0.33 [-1.50, 0.71] | 229.2 | 107.5 |
+
+Both arms failed the preregistered dual-side source gate, including strong-control and paired improvement conditions. Hard comparison uses 1,200 paired observations per side; confidence intervals are paired and should not be read as independent seeds. No candidate advances to target evaluation. Both F-free trainings use fresh, separate per-dataset weights and native LoRa 8192 / WiSig 256 IQ.
