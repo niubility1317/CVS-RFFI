@@ -27,6 +27,7 @@ TOTAL_AXES_RUN = "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026
 DELIVERED_AXIS_RUN = "20261207-diagnostic-source-v-delivered-direction-lora-wisig-s2026120541-r131"
 RECEIVER_DOSE_RUN = "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026120541-r133"
 PRECISION_DIRECTION_RUN = "20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135"
+PRIOR_ACTION_RUN = "20261207-diagnostic-source-v-prior-action-lora-wisig-s2026120541-r136"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -98,6 +99,17 @@ PRECISION_DIRECTION_CONTRASTS = (
 )
 
 
+PRIOR_FRACTION = .25
+PRIOR_ACTION_MODES = ("raw", "learned", "off", "stage1", "prior", "equal_prior", "partial_prior",
+                      "partial_unsolved", "exact_action", "partial_both", "aligned_clean")
+PRIOR_ACTION_CONTRASTS = (
+    ("learned", "off"), ("prior", "stage1"), ("off", "prior"),
+    ("equal_prior", "off"), ("partial_prior", "off"), ("partial_unsolved", "prior"),
+    ("partial_prior", "partial_unsolved"), ("exact_action", "off"), ("partial_both", "partial_prior"),
+    ("partial_both", "exact_action"), ("partial_both", "strongest"), ("aligned_clean", "off"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -120,6 +132,8 @@ def diagnostic(run_id):
     if run_id == PRECISION_DIRECTION_RUN:
         return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", PRECISION_DIRECTION_MODES,
                           PRECISION_DIRECTION_CONTRASTS)
+    if run_id == PRIOR_ACTION_RUN:
+        return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", PRIOR_ACTION_MODES, PRIOR_ACTION_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -467,18 +481,81 @@ def precision_direction_readouts(model, raw, noiseless, _oracle):
     return [raw, *(outputs[mode].restored for mode in PRECISION_DIRECTION_MODES[1:])], metrics
 
 
+class PriorReference(NamedTuple):
+    canonical: torch.Tensor
+    action: object
+
+
+def prior_action_readouts(model, raw, noiseless, reference):
+    """Change the second-stage prior and operator independently at fixed measurement."""
+    cfg = model.config
+    if (cfg.get("precision_gain") != "directional" or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
+            or not cfg.get("observation_frame")):
+        raise ValueError("Expected the frozen R134 directional model in observation coordinates")
+    learned = model._restore(raw)
+    original = restoration.proximal
+    with patch.object(restoration, "proximal", wraps=original) as captured:
+        off = model._restore(raw, solve_gain_mode="off", capture=True)
+    if captured.call_count != 2 or captured.call_args.kwargs:
+        raise ValueError("Expected the two unmodified observation equations with gain off")
+    proposal, measurement, estimated, weight, iterations, precision = captured.call_args.args
+    scale = rms(raw)
+    stage1 = off.stages[0].trajectory[-1] / scale
+    original_output = off.stages[-1].trajectory[-1] / scale
+    canonical = reference.canonical / scale
+    target = align_shape(canonical, proposal)
+    gap = target - stage1
+    dose = packet_norm(proposal - stage1)
+    matched_prior = stage1 + torch.where(packet_norm(gap) > 0.,
+                                         gap * (dose / nonzero(packet_norm(gap))), proposal - stage1)
+    partial = torch.lerp(proposal, target, PRIOR_FRACTION)
+    exact = reference.action
+
+    def solve(prior, action):
+        return original(prior, measurement, action, weight, iterations, precision)
+
+    modes = {
+        "stage1": stage1, "prior": proposal, "equal_prior": solve(matched_prior, estimated),
+        "partial_prior": solve(partial, estimated), "partial_unsolved": partial,
+        "exact_action": solve(proposal, exact), "partial_both": solve(partial, exact),
+        "aligned_clean": target,
+    }
+    output = {name: off.timing.apply(state) * scale for name, state in modes.items()}
+    normalizer = nonzero(packet_norm(raw / scale))
+    metrics = {
+        "native_canonical_action_error": (packet_norm(exact.apply(canonical) - noiseless / scale)
+                                          / nonzero(packet_norm(noiseless / scale))).flatten().tolist(),
+        "prior_equal_edit_dose_match": torch.isclose(packet_norm(matched_prior - stage1), dose,
+                                                     atol=1e-6, rtol=1e-4).flatten().tolist(),
+        "learned_prior_edit_rms": (dose / normalizer).flatten().tolist(),
+        "partial_prior_edit_rms": (packet_norm(partial - proposal) / normalizer).flatten().tolist(),
+    }
+    for name, state in {"off": original_output, **modes}.items():
+        metrics[f"{name}_reference_gap"] = (packet_norm(state - target) / normalizer).flatten().tolist()
+    starts = {"off": proposal, "equal_prior": matched_prior, "partial_prior": partial,
+              "exact_action": proposal, "partial_both": partial}
+    for name, prior in starts.items():
+        state = original_output if name == "off" else modes[name]
+        metrics[f"{name}_solve_rms"] = (packet_norm(state - prior) / normalizer).flatten().tolist()
+    return [raw, learned.restored, off.restored, *(output[mode] for mode in PRIOR_ACTION_MODES[3:])], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
             - hits["exact_noise"] + hits["learned"])
 
 
-def traced_batch(clean, raw, scene, render, device):
+def traced_batch(clean, raw, scene, render, device, *, include_canonical=False):
     parts = [exact.traced_packet(clean_i, raw_i, scene, trace)
              for clean_i, raw_i, trace in zip(clean, raw, render, strict=True)]
-    signals, actions, _, errors = zip(*parts, strict=True)
+    signals, actions, canonical, errors = zip(*parts, strict=True)
     signal = shared.source_iq_tensor(np.asarray(signals, dtype=np.complex64), device)
-    return signal, oracle_batch(actions), list(errors)
+    operator = oracle_batch(actions)
+    if include_canonical:
+        waveform = shared.source_iq_tensor(np.asarray(canonical, dtype=np.complex64), device)
+        operator = PriorReference(waveform, operator)
+    return signal, operator, list(errors)
 
 
 @torch.no_grad()
@@ -487,7 +564,7 @@ def predict(runtime, side):
     plan = diagnostic(rt["run_id"])
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
-                 PRECISION_DIRECTION_RUN: precision_direction_readouts}.get(
+                 PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -510,7 +587,9 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda")
+    full_reference = rt["run_id"] == PRIOR_ACTION_RUN
+    noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda",
+                                      include_canonical=full_reference)
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -538,7 +617,8 @@ def predict(runtime, side):
             raw = observed[start:stop]
             trace = (lambda i=i: render(i, scene) for i in range(start, stop))
             received = np.asarray(raw.tolist(), dtype=np.complex64)
-            noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda")
+            noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda",
+                                                       include_canonical=full_reference)
             reference = (shared.source_iq_tensor(np.asarray(clean[start:stop], dtype=np.complex64), "cuda")
                          if rt["run_id"] == DELIVERED_AXIS_RUN else noiseless)
             waves, summary = readouts(model, raw.cuda(), reference, oracle)
@@ -576,7 +656,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
@@ -585,6 +665,9 @@ def expected(rt):
     if rt["run_id"] == PRECISION_DIRECTION_RUN:
         evidence["precision_fractions"] = {mode: value for mode, (_, value) in PRECISION_DIRECTIONS.items()}
         evidence["fixed_dose_coverage"] = "prediction_mask_requiring_both_stages"
+    if rt["run_id"] == PRIOR_ACTION_RUN:
+        evidence.update(stage=2, prior_fraction=PRIOR_FRACTION, direct_disturbance="frozen_estimate",
+                        reference="physical_canonical_shape_at_learned_prior_phase_and_scale")
     return evidence
 
 
@@ -664,9 +747,13 @@ def score(runtime):
                         hits[first], hits[second], dose_by_mode[first], dose_by_mode[second],
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
-            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN):
-                values = (factorial_interaction(hits) if rt["run_id"] == FACTORIAL_RUN else
-                          hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"])
+            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN):
+                if rt["run_id"] == FACTORIAL_RUN:
+                    values = factorial_interaction(hits)
+                elif rt["run_id"] == RECEIVER_DOSE_RUN:
+                    values = hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"]
+                else:
+                    values = hits["partial_both"].astype(np.int8) - hits["partial_prior"] - hits["exact_action"] + hits["off"]
                 results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
                     ci95_pp=np.quantile(values[draws].mean(axis=-1) * 100, [.025, .975]).tolist(),
                     rx={str(rx[cell[0]]): {"n": len(cell), "net": int(values[cell].sum())} for cell in cells})
