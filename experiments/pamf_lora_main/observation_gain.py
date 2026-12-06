@@ -216,6 +216,8 @@ class ObservationGainRestorer(nn.Module):
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
                  action_probe=None, probe_adjoint=False):
         cfg = self.config
+        if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
+            raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
         if noise_supervision is not None and (self.arm not in OBSERVATION_ARMS or known_noise is not None
                                                or known_action is not None or gain_mode != "learned" or physics_off):
             raise ValueError("Noise supervision requires the learned observation and solver path")
@@ -250,7 +252,7 @@ class ObservationGainRestorer(nn.Module):
         traces = []
         noise_errors = []
         variance = None
-        for _ in range(2):
+        for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
             features = self.stage.features(observed, projected, innovation, repeat)
@@ -268,7 +270,8 @@ class ObservationGainRestorer(nn.Module):
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
                         noise = noise * (budget / rms(noise)).clamp(max=1.)
                 else:
-                    noise = known_noise / scale
+                    injected = known_noise[index] if isinstance(known_noise, tuple) else known_noise
+                    noise = injected / scale
                 if self.arm == "prior":
                     edit = -action.adjoint(noise)
                     proposal = prior + edit
