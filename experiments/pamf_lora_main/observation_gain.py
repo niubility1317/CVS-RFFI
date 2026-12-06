@@ -77,8 +77,11 @@ class InnovationGain(nn.Module):
         gain = self.net(levels.flatten(0, -3)).reshape_as(residual.real)
         return .35 * gain.tanh()
 
-    def forward(self, received, residual, received_spectrum, residual_spectrum):
+    def forward(self, received, residual, received_spectrum=None, residual_spectrum=None):
         if self.window is None:
+            if received_spectrum is None:
+                received_spectrum = torch.fft.fft(received, norm="ortho")
+                residual_spectrum = torch.fft.fft(residual, norm="ortho")
             projected = received_spectrum - residual_spectrum
             gain = self.coefficient(residual_spectrum, projected)
             return torch.fft.ifft(gain * residual_spectrum, norm="ortho")
@@ -119,7 +122,7 @@ class Stage(nn.Module):
         direction, estimate, _ = self.estimate_noise(features, received, residual, mode, repeat)
         return direction, estimate
 
-    def estimate_noise(self, features, received, residual, mode, repeat=None):
+    def estimate_noise(self, features, received, residual, mode, repeat=None, *, use_innovation=True):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
         if self.spectral_direction is not None:
@@ -139,7 +142,7 @@ class Stage(nn.Module):
         gain = (self.gain(levels).squeeze(1) + .55).tanh()
         estimate = torch.fft.ifft(gain * spectrum, norm="ortho")
         innovation_edit = None
-        if self.innovation_gain is not None:
+        if use_innovation and self.innovation_gain is not None:
             innovation_edit = self.innovation_gain(received, residual, received_spectrum, residual_spectrum)
             estimate = estimate + innovation_edit
         if mode == "fixed_rms":
@@ -301,10 +304,13 @@ class ObservationGainRestorer(nn.Module):
         if config.get("band_reliability") and arm not in OBSERVATION_ARMS:
             raise ValueError("Band reliability requires the observation restoration path")
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
+        self.innovation_at_solve = config.get("innovation_at_solve", False)
         if "innovation_gain_window" in config:
             if arm not in OBSERVATION_ARMS:
                 raise ValueError("Direct residual gain requires the observation restoration path")
             self.stage.innovation_gain = InnovationGain(config["innovation_gain_window"])
+        elif self.innovation_at_solve:
+            raise ValueError("Residual gain in the solver requires an innovation gain window")
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -339,7 +345,7 @@ class ObservationGainRestorer(nn.Module):
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
-                 probe_observation=None, source_signal=None, detach_signal_prior=True):
+                 probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned"):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -403,7 +409,8 @@ class ObservationGainRestorer(nn.Module):
                         direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
                     else:
                         direction, noise, innovation_edit = self.stage.estimate_noise(
-                            features, observed, innovation, gain_mode, repeat)
+                            features, observed, innovation, gain_mode, repeat,
+                            use_innovation=not self.innovation_at_solve)
                     if cfg.get("bound_noise_by_innovation", False):
                         # Bound the correction by the observed residual in the same coordinates.
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
@@ -432,12 +439,29 @@ class ObservationGainRestorer(nn.Module):
                         dose_errors.append(noise_dose_error(noise, dose_supervision / scale, action, stage_precision))
                     if transport:
                         edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
-            state = (proposal if solve_action is None or physics_off else
-                     proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision))
+            if solve_action is None or physics_off:
+                state = proposal
+            elif (self.innovation_at_solve and gain_mode == "learned"
+                  and solve_gain_mode != "off" and known_noise is None):
+                # Apply signed real gain to the same prior residual used to build the normal-equation RHS.
+                residual = measurement - solve_action.apply(proposal)
+                correction = self.stage.innovation_gain(measurement, residual)
+                if solve_gain_mode == "fixed_rms":
+                    sign = torch.where(real_fraction(correction, residual) < 0., -1., 1.)
+                    correction = sign * power(correction).sqrt() / rms(residual) * residual
+                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
+                                 observation_residual=residual + correction)
+                # Keep diagnostics in the signed noise-subtraction convention of the first implementation.
+                innovation_edit = -correction
+                if transport:
+                    edit = edit + weight * solve_action.adjoint(apply_precision(correction, stage_precision))
+            else:
+                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision)
             if transport and edit is not None and not physics_off:
                 unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], stage_precision)
                 delivered = state - unchanged
-                through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
+                effective = noise + innovation_edit if self.innovation_at_solve and innovation_edit is not None else noise
+                through = torch.cat((rms(effective), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,

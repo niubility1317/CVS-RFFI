@@ -513,9 +513,11 @@ def apply_precision(x, precision):
     return torch.fft.ifft(spectrum * precision, norm="ortho")
 
 
-def proximal(proposal, received, action, weight, steps, precision=None):
+def proximal(proposal, received, action, weight, steps, precision=None, *, observation_residual=None):
     """Solve for a correction to the joint proposal under the same receive residual."""
-    r = weight * action.adjoint(apply_precision(received - action.apply(proposal), precision))
+    if observation_residual is None:
+        observation_residual = received - action.apply(proposal)
+    r = weight * action.adjoint(apply_precision(observation_residual, precision))
     direction, delta = r, torch.zeros_like(r)
     rr = power(r)
     for _ in range(steps):

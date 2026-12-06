@@ -63,8 +63,9 @@ SOLVER_PROBE_RUN = "20261206-phase1-shared-solver-probe-lora-wisig-s2026120541-r
 SOURCE_SIGNAL_SOLVE_RUN = "20261206-phase1-shared-source-signal-solve-lora-wisig-s2026120541-r114"
 SPECTRAL_RELIABILITY_RUN = "20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115"
 INNOVATION_GAIN_RUN = "20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116"
+PROXIMAL_GAIN_RUN = "20261206-phase1-shared-proximal-gain-lora-wisig-s2026120541-r117"
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
-                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN)
+                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, PROXIMAL_GAIN_RUN)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -362,11 +363,19 @@ TRIALS[INNOVATION_GAIN_RUN] = {
     "global_innovation": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "innovation_gain_window": 0},
     "framed_innovation": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "innovation_gain_window": 128},
 }
+TRIALS[PROXIMAL_GAIN_RUN] = {
+    arm: {**trial, "innovation_at_solve": True} for arm, trial in TRIALS[INNOVATION_GAIN_RUN].items()
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
+SOLVE_GAIN_READOUTS = ("solve_gain_off", "solve_gain_fixed_rms")
 shared = original.shared
 read, write, atomic = original.read, original.write, original.atomic
+
+
+def readouts(run):
+    return READOUTS + SOLVE_GAIN_READOUTS if run == PROXIMAL_GAIN_RUN else READOUTS
 
 
 def spec(runtime):
@@ -380,7 +389,7 @@ def spec(runtime):
 
 def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation",
-                      "normalize_receive_response", "band_reliability", "innovation_gain_window")
+                      "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -676,6 +685,7 @@ def train(runtime, side, arm):
           band_precision_weight=cfg["loss"].get("band_precision", 0.),
           band_precision_target=cfg["loss"].get("band_precision_target"),
           innovation_gain_window=cfg["model"].get("innovation_gain_window"),
+          innovation_at_solve=cfg["model"].get("innovation_at_solve", False),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
           projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
@@ -773,8 +783,10 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == SPECTRAL_RELIABILITY_RUN:
             expected.update(band_reliability=True, band_precision_weight=trial["band_precision"],
                             band_precision_target=trial["band_precision_target"])
-        if rt["run_id"] == INNOVATION_GAIN_RUN:
+        if rt["run_id"] in (INNOVATION_GAIN_RUN, PROXIMAL_GAIN_RUN):
             expected["innovation_gain_window"] = trial["innovation_gain_window"]
+        if rt["run_id"] == PROXIMAL_GAIN_RUN:
+            expected["innovation_at_solve"] = True
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -856,6 +868,9 @@ def action_evidence(result, observed, simulated_noise=None):
         if innovation_edit is not None:
             edit_rms = rms(innovation_edit)
             metrics[f"stage_{i}_innovation_edit_rms_ratio"] = (edit_rms / scale).flatten()
+            if stage.trajectory is not None:
+                prior, solved = stage.trajectory[1:]
+                metrics[f"stage_{i}_solve_update_rms_ratio"] = (rms(solved - prior) / scale).flatten()
             if simulated_noise is not None:
                 inner = (innovation_edit.conj() * simulated_noise).real.mean(-1, keepdim=True)
                 metrics[f"stage_{i}_innovation_edit_noise_cosine"] = (inner / (edit_rms * reference_rms)).flatten()
@@ -957,10 +972,12 @@ def predict(runtime, side):
                 if action_batch is not None:
                     for key, values in action_evidence(run, raw, noise_truth).items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
-                wave_sets.append(torch.stack((run.restored, run.stages[0].trajectory[1],
-                                              *equal_edit(raw, run.restored, base),
-                                              *equal_edit(raw, run.restored, prior),
-                                              *equal_edit(raw, run.restored, legacy_wave))))
+                wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
+                            *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
+                if rt["run_id"] == PROXIMAL_GAIN_RUN:
+                    wave_set += tuple(model._restore(raw, solve_gain_mode=mode).restored
+                                      for mode in ("off", "fixed_rms"))
+                wave_sets.append(torch.stack(wave_set))
             waves = torch.stack(wave_sets)
             if not bool(waves.isfinite().all()):
                 raise FloatingPointError("Nonfinite candidate prediction")
@@ -998,7 +1015,7 @@ def predict(runtime, side):
                             f"{PHASE_RUN}/phase05" if rt["run_id"] in (CONTEXT_RUN, COORDINATE_RUN, FIR_RUN) else
                             f"{NOISE_RUN}/noise64" if rt["run_id"] in (SOLVE_RUN, PHASE_RUN) else
                             f"{RUN}/clean48" if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN) else f"{FIT_REF}/observation"),
-          variants=list(arms), modes=list(READOUTS), count=len(ids),
+          variants=list(arms), modes=list(readouts(rt["run_id"])), count=len(ids),
           **({"action_diagnostics_p10_p50_p90": action_diagnostics} if action_diagnostics is not None else {}),
           latency={key: shared.benchmark(net, observed[:1]) for key, net in models.items()}))
 
@@ -1010,7 +1027,7 @@ def frozen(rt, project, root, cfg, side):
     arms = TRIALS[rt["run_id"]]
     n = cfg["source_screen"]["validation_per_receiver"] * 5
     expected = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=n, source_truth_reads=0,
-                    target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(READOUTS),
+                    target_reads=0, cases=list(original.VIEWS), variants=list(arms), modes=list(readouts(rt["run_id"])),
                     reference_run=READOUT_REF)
     if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
         expected["parent_reference"] = (f"{LOCAL_STRUCTURE_RUN}/local025" if rt["run_id"] in (NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
@@ -1036,7 +1053,7 @@ def frozen(rt, project, root, cfg, side):
         raise ValueError("Incomplete frozen source-V prediction record")
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
         ids, rx, day, decisions, edits = (saved[key] for key in ("ids", "rx", "day", "decisions", "edits"))
-    shape = (len(original.VIEWS), len(arms), len(READOUTS), n)
+    shape = (len(original.VIEWS), len(arms), len(readouts(rt["run_id"])), n)
     if decisions.shape != shape or edits.shape != shape or not np.isfinite(edits).all():
         raise ValueError("Invalid coverage for paired readouts")
     first_ids, first_rx, first_day, old, *_ = original_predictions(rt, project, side, cfg)
@@ -1045,7 +1062,8 @@ def frozen(rt, project, root, cfg, side):
     return ids, rx, day, decisions, edits, old
 
 
-def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None, matched_key=None):
+def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None, matched_key=None,
+             modes=READOUTS):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -1061,7 +1079,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
         return counts
 
     for i, arm in enumerate(arms):
-        hits = dict(zip(READOUTS, (decisions[:, i] == truth).transpose(1, 0, 2), strict=True))
+        hits = dict(zip(modes, (decisions[:, i] == truth).transpose(1, 0, 2), strict=True))
         final = hits["final"]
         scenes, screen_tests, failures = {}, {}, []
         for j, scene in enumerate(original.VIEWS):
@@ -1107,8 +1125,14 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], aligned[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], aligned[1:]),
             }
+        for name in SOLVE_GAIN_READOUTS:
+            if name in hits:
+                report[arm][f"vs_{name}"] = {
+                    "scenes": {scene: delta(final[j], hits[name][j]) for j, scene in enumerate(original.VIEWS)},
+                    "hard": delta(final[1:], hits[name][1:]),
+                }
         if matched_action is not None:
-            matched = matched_action == truth
+            matched = matched_action[arm] == truth
             report[arm][matched_key] = {
                 "scenes": {scene: delta(final[j], matched[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], matched[1:]),
@@ -1153,7 +1177,8 @@ def score(runtime):
                      SOLVER_PROBE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      SOURCE_SIGNAL_SOLVE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      SPECTRAL_RELIABILITY_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
-                     INNOVATION_GAIN_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
+                     INNOVATION_GAIN_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
+                     PROXIMAL_GAIN_RUN: (INNOVATION_GAIN_RUN, None, "matched_r116_same_transform")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
@@ -1165,13 +1190,16 @@ def score(runtime):
             parent = frozen(parent_rt, project, parent_root, parent_cfg, side)
             if any(not np.array_equal(a, b) for a, b in zip(matrix[:3], parent[:3], strict=True)):
                 raise ValueError("The matched control must use the same source V packet order")
-            matched_action[side] = parent[3][:, list(TRIALS[matched_run]).index(matched_arm), READOUTS.index("final")]
+            parent_arms = list(TRIALS[matched_run])
+            matched_action[side] = {arm: parent[3][:, parent_arms.index(matched_arm or arm), READOUTS.index("final")]
+                                    for arm in TRIALS[rt["run_id"]]}
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
         truth = source_truth(project, side, ids, rx)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
                                                       results=evaluate(truth, rx, day, decisions, edits, old, cfg,
                                                                        TRIALS[rt["run_id"]],
-                                                                       matched_action=matched_action.get(side), matched_key=matched_key)))
+                                                                       matched_action=matched_action.get(side),
+                                                                       matched_key=matched_key, modes=readouts(rt["run_id"]))))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):
