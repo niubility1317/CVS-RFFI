@@ -124,7 +124,7 @@ def train(config, device="cuda:0"):
     root = Path(config["run_root"]) / "F" / f"{method}-{seed}"
     root.mkdir(parents=True, exist_ok=False)
     base._write(root / "resolved_config.json", dict(config, epochs_per_stage=epochs, stages=stages,
-        batch_size=batch, lr=lr, input_shape=[2, 8192 if method == "sdg" else 256],
+        batch_size=batch, lr=lr, input_shape=[2, config.get("input_samples", 8192 if method == "sdg" else 256)],
         pl_threshold=THRESHOLD, pl_last_epochs=16, satellite_weight=.5,
         satellite_label_smoothing=.01, validation_subset_per_tx_rx=10,
         source_selection="minimum subset NLL for intermediate stage; maximum subset accuracy then NLL for final stage; last 16 epochs",
@@ -282,7 +282,8 @@ def train_star(config, device):
     root = Path(config["run_root"]) / "F" / f"star_b-{seed}"
     root.mkdir(parents=True, exist_ok=False)
     base._write(root / "resolved_config.json", dict(config, recipe=asdict(cfg), initialization="scratch",
-        input_shape=[2, 256], native_star_encoding=[2, 2048], validation_subset_per_tx_rx=10,
+        input_shape=[2, config.get("input_samples", 256)],
+        native_star_encoding=[2, config.get("star_encoding_samples", 2048)], validation_subset_per_tx_rx=10,
         source_L_satellite="W24 two native draws", source_U_satellite="W24-family source-U draw"))
     model = models.build("star_b", config).to(device)
     discriminator = Domain_Classifier(5).to(device)
