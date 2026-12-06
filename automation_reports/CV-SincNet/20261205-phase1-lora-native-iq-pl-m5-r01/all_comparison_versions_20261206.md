@@ -24,7 +24,7 @@
 | [DRIFT：原分离项·调权](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E99 | 43.43% | 38.46% | 39.53% |
 | [DRIFT：原分离项·原权重](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-pl-s2026092702-r05/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E85 | 11.61% | 10.11% | 9.86% |
 | [DRIFT：原分离项·调权·200轮](E:/type10-7/local_artifacts/20261205-phase1-lora-drift-raw-pl060-e200-s2026092702-r09/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E193 | 58.29% | 46.30% | 47.84% |
-| [DRIFT：原生输入初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E89 | 55.36% | 47.27% | 49.04% |
+| [DRIFT：归一化分离调整初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-drift-2026092702.json) | 2×256 | 0.95 | 100／E89 | 55.36% | 47.27% | 49.04% |
 | [DRIFT：8192·旧阈值版](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/readout/scores-drift-2026092702.json) | 2×8192 | 0.60 | 200／E190 | 91.29% | 86.89% | 85.06% |
 | [DRIFT：8192·现正式版](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl095-s2026092702-r02/readout/scores-drift-2026092702.json) | 2×8192 | 0.95 | 200／E196 | 91.79% | 86.24% | 85.16% |
 | [DRIFT：原分离项·学习率2e-4](E:/type10-7/local_artifacts/20261206-phase1-lora-drift-raw-lr2-pl025-s2026092702-r14/readout/scores-drift-2026092702.json) | 2×256 | 0.60 | 200／E199 | 56.39% | 48.33% | 49.76% |
