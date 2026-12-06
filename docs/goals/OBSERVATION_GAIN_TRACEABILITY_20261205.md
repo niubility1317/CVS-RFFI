@@ -132,3 +132,5 @@ R115 两阶段使用同一 16 带方差头重估平均为 1 的观测精度。�
 R116 将有符号实增益直接作用于当前状态的物理残差。全包版对 R105 困难两景净增 LoRa 8 包、WiSig 0 包，分窗版净变 +2／−5 包，四组区间均跨零。LoRa 全包版 Clean 560／600。两版均未晋级。见 [R116 双侧逐景与物理残差实增益诊断](../../automation_reports/CV-SincNet/20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116/report.md)。
 
 R117 将实增益置于 DURA 法方程的先验残差右端。同权重关停相比，分窗版在 LoRa 困难两景净增 18 包（95% 区间 +0.33 至 +2.75 个百分点），WiSig 净少 5 包。WiSig 分窗较等剂量固定增益净增 6 包，仍低于关停。两版均未晋级。见 [R117 双侧逐景与同权重消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-proximal-gain-lora-wisig-s2026120541-r117/report.md)。
+
+R118 对分窗增益增加剩余扰动监督。伴随域较观测域在 LoRa／WiSig 困难两景净增 13／2 包，仅 LoRa 配对区间下界大于零。相对原 R117 分窗净增 3／1 包，区间均跨零。低城区余噪声下降，但两版均未晋级。见 [R118 双侧逐景与余扰动监督](../../automation_reports/CV-SincNet/20261206-phase1-shared-gain-residual-lora-wisig-s2026120541-r118/report.md)。
