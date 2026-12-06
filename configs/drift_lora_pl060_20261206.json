@@ -1,0 +1,78 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "DRIFT LoRa formal comparison version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-06 after results were reported",
+  "formal_comparison": false,
+  "run_id": "20261206-phase1-lora-drift-full8192-pl-s2026092702-r01",
+  "model_seed": 2026092702,
+  "code_commit": "10843fdff7de211828a35377618db080e5aa7abf",
+  "input": {
+    "representation": "native unit-RMS I/Q",
+    "shape": [
+      2,
+      8192
+    ],
+    "sample_rate_hz": 1000000
+  },
+  "method": {
+    "backbone": "DRIFT 1-D encoder and original jointly trained heads",
+    "receiver_ce_weight": 0.5,
+    "grl_weight": 1,
+    "receiver_center_weight": 0.01,
+    "separation": "raw negative squared distance, sum reduction",
+    "separation_weight": 0.0002,
+    "dropout": 0.2
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "batch_size_labeled": 32,
+    "batch_size_unlabeled": 32,
+    "epochs": 200,
+    "source_satellite_ce_weight": 0.5,
+    "source_satellite_label_smoothing": 0.01,
+    "clean_awgn_db": [
+      20,
+      40
+    ],
+    "pl": "ordinary source-U PL",
+    "pl_confidence_threshold": 0.6,
+    "pl_loss_weight": 0.25,
+    "pl_last_epochs": 16
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/F/drift-2026092702/stage1.pt",
+    "source_selected_stage": 1,
+    "source_selected_epoch": 190,
+    "selection": "best accuracy then lowest NLL on fixed 500 source-V samples among the final 16 epochs of the final stage"
+  },
+  "metrics": {
+    "source_l_accuracy": 0.9128571428571428,
+    "source_l_correct": 2556,
+    "source_l_n": 2800,
+    "source_v_accuracy": 0.8689166666666667,
+    "source_v_correct": 10427,
+    "source_v_n": 12000,
+    "target_clean_accuracy": 0.8506,
+    "target_clean_correct": 25518,
+    "target_clean_n": 30000,
+    "target_clean_macro_f1": 0.8509668614943473,
+    "target_receivers": 15,
+    "training_pl_accepted": 39682,
+    "training_pl_exposed": 44800,
+    "training_pl_acceptance": 0.8857589285714286,
+    "selected_pl_accepted": 14771,
+    "selected_pl_exposed": 16800
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/F/drift-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/F/drift-2026092702/complete.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261206-phase1-lora-drift-full8192-pl-s2026092702-r01/readout/scores-drift-2026092702.json"
+  },
+  "interpretation": "Single seed; target benchmark previously exposed. User designated this comparison version after scores were available. Source-only selection was used for the frozen checkpoint. RX classification weight 0.5 is the adjusted DRIFT variant; the corresponding 2×256 parent showed weaker receiver discrimination. Historical version; superseded by user-requested PL 0.95 pending run.",
+  "status": "HISTORICAL_PL_060"
+}
