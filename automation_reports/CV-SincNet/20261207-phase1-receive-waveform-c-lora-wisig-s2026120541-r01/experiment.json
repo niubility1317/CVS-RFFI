@@ -1,0 +1,245 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01",
+  "group_id": "phase1-receive-waveform-c",
+  "display_name": "LoRa 增益撤回与 WiSig 残差约束先验",
+  "description": "LoRa 固定同一 B0 粗方向，比较剂量下界 0.5 和 0。WiSig 固定同一前端，比较原自由先验和零残差恒等的受约束先验。两侧独立源域评分及原门槛通过后才进入目标三种子七景。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "wisig",
+    "dura",
+    "real_gain",
+    "source_V"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01",
+    "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02",
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户 2026-12-07 明确要求完成 C 并在 N607 运行验证",
+  "code": {
+    "commit": "c21ce162d1869739552126b3eab4999906500860",
+    "checkout": "codex/shared-receive-waveform-20261206",
+    "environment": "N607 普通用户 CVS-RFFI 环境，FP32，TF32 off",
+    "cwd": "${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full + WiSig Main，分侧本域训练",
+    "version": "复用 r02 的 U_s IQ 及 R118 的 R100 同包 V 面板",
+    "representation": {
+      "lora": "8192 complex FP32, 1 MS/s",
+      "wisig": "256 complex FP32, 25 MS/s"
+    },
+    "contract_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_C_20261207.md",
+    "physical_ids_ref": "${PROJECT}/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03/<side>/predictions.npz；R02 固定源 U 和预留 U",
+    "label_map_ref": "各侧冻结原 W24 E104／Tri-SIG-TIME SSL 默认头与原源 V truth-last 映射",
+    "source_receivers": {
+      "lora": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wisig": [
+        1,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "target_receivers": [],
+    "source_days": [
+      "沿用原 LoRa Full 与 WiSig Main 合同，LoRa 日期缺项沿用原记录"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "本侧原冻结识别合同。LoRa 10 类、WiSig 6 类。训练输入不读取 TX 真值",
+    "roles": {
+      "L_s": "0",
+      "U_s": "各侧原 1,280 个源 U 物理包，隐藏 TX",
+      "V": "各侧原 600 个同包源 V，Clean、低郊区、低城区"
+    },
+    "train_ratio": "仅本侧已登记 U_s 子样本",
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": null,
+    "support_query_ref": null,
+    "leo_config_ref": null
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none_in_source_screen",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 源域机制诊断，无目标接触"
+  },
+  "checkpoint": {
+    "initialization": "LoRa 固定前序 B0 粗方向；WiSig 从 B 同侧第320步继续",
+    "sources": [
+      "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/lora/front/step-1280.pt",
+      "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/pretrain/step-0320.pt",
+      "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/pretrain/training-state-0320.pt",
+      "${PROJECT}/runs/20261206-phase1-receive-waveform-gradient-branches-lora-wisig-s2026120541-r01/wisig/frozen/step-1280.pt"
+    ],
+    "contract_check_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_C_20261207.md",
+    "provenance_verdict": "源 B 矩阵固定后独立评分，目标读取量为0。权重由该侧原源 U 拟合，从零起始且无识别器指导。",
+    "selection_rule": "事前固定 LoRa withdraw 与 WiSig constrained 为晋级候选。原双侧源门槛。",
+    "source_history": null
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本对话 Codex",
+    "gpu_policy": "N607 LoRa GPU0/6，WiSig GPU2。每卡最多一条当前任务进程，验证剩余显存。",
+    "remote_run_root": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01",
+    "remote_log_root": "${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release/controller.log",
+    "local_artifact_root": "E:\\type10-7\\automation_releases\\20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01",
+    "launch_command": "CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_c_run dispatch ${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release/runtime.json",
+    "stop_rule": "协议、权重继承错配、原判决无法复现、零剂量或零残差恒等失败、非有限值、产物冲突或系统技术故障。保留其他任务。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "<side>/<arm>/fit.json",
+    "<side>/predictions.npz",
+    "<side>/prediction.json",
+    "<side>/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "各场景正确数",
+      "同包净纠错与95%区间",
+      "Clean/中心RMS",
+      "剂量0比例",
+      "历史纠错保留",
+      "RX/TX 分组"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "source_scoring",
+      "seed"
+    ],
+    "prediction_ref": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/<side>/predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.receive_waveform_c_run score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-bounded",
+      "method": "bounded",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_c_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/bounded/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加 960 步剂量校准，B0 粗方向冻结",
+      "output_root": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/bounded",
+      "log_path": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/bounded/fit.log",
+      "command": "CUDA_VISIBLE_DEVICES=0 CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_c_run fit ${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release/runtime.json lora bounded",
+      "expected_artifacts": [
+        "fit.json",
+        "losses.jsonl",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "lora-withdraw",
+      "method": "withdraw",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_c_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/withdraw/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 6
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "追加 960 步剂量校准，B0 粗方向冻结",
+      "output_root": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/withdraw",
+      "log_path": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/lora/withdraw/fit.log",
+      "command": "CUDA_VISIBLE_DEVICES=6 CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_c_run fit ${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release/runtime.json lora withdraw",
+      "expected_artifacts": [
+        "fit.json",
+        "losses.jsonl",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "wisig-constrained",
+      "method": "constrained",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/receive_waveform_c_run.py",
+      "resolved_config_ref": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/wisig/constrained/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 2
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "原 B1 同第 320 步模型、优化器和采样，追加 960 步",
+      "output_root": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/wisig/constrained",
+      "log_path": "${PROJECT}/runs/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01/wisig/constrained/fit.log",
+      "command": "CUDA_VISIBLE_DEVICES=2 CVS-RFFI-python -u -m experiments.pamf_lora_main.receive_waveform_c_run fit ${PROJECT}/releases/20261207-phase1-receive-waveform-c-lora-wisig-s2026120541-r01-release/runtime.json wisig constrained",
+      "expected_artifacts": [
+        "fit.json",
+        "losses.jsonl",
+        "step-1280.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "旧源 V 已曝光。目标预测和后续训练只由两侧同一原门槛触发。",
+    "WiSig 自由先验和 LoRa B0 对照复用前序 B 的同包预测，并做同头重放核对。"
+  ],
+  "registered_at": "2026-12-06T23:40:05+00:00"
+}
