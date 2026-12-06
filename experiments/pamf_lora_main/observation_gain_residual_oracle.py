@@ -12,7 +12,7 @@ import numpy as np
 import torch
 
 from . import observation_gain_exact_source_v_action as exact
-from .observation_gain import load_observation_restorer, rms
+from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
 
@@ -23,6 +23,7 @@ read, write, atomic, shared = replay.read, replay.write, replay.atomic, replay.s
 RUN = "20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119"
 FACTORIAL_RUN = "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s2026120541-r124"
 TOTAL_AXES_RUN = "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126"
+DELIVERED_AXIS_RUN = "20261207-diagnostic-source-v-delivered-direction-lora-wisig-s2026120541-r131"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -57,6 +58,16 @@ TOTAL_CONTRASTS = (
 )
 
 
+DELIVERED_MODES = ("raw", "learned", "off", "second_prior", "second_full", "learned_direction_best_dose",
+                   "known_direction_same_dose", "known_direction_full_dose")
+DELIVERED_CONTRASTS = (
+    ("learned", "raw"), ("learned", "off"), ("second_prior", "learned"), ("second_full", "learned"),
+    ("learned_direction_best_dose", "learned"), ("known_direction_same_dose", "learned"),
+    ("known_direction_full_dose", "known_direction_same_dose"), ("known_direction_full_dose", "second_full"),
+    ("known_direction_full_dose", "learned"), ("known_direction_full_dose", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -71,6 +82,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.TF_GAIN_RUN, "tf_real", FACTORIAL_MODES, FACTORIAL_CONTRASTS)
     if run_id == TOTAL_AXES_RUN:
         return Diagnostic(protocol.DELIVERED_GAIN_RUN, "delivered_total", TOTAL_MODES, TOTAL_CONTRASTS)
+    if run_id == DELIVERED_AXIS_RUN:
+        return Diagnostic(protocol.RELAXATION_RUN, "guided_step", DELIVERED_MODES, DELIVERED_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -244,6 +257,56 @@ def total_axis_readouts(model, raw, noiseless, _oracle):
     return [raw, learned.restored, off.restored, *(row.restored for row in rows)], metrics
 
 
+def align_shape(reference, anchor):
+    """Use reference waveform shape at the current prior's RMS and global phase."""
+    coherence = (reference.conj() * anchor).sum(-1, keepdim=True)
+    phase = torch.where(coherence.abs() > 0., coherence / nonzero(coherence.abs()), torch.ones_like(coherence))
+    return reference * phase * (packet_norm(anchor) / nonzero(packet_norm(reference)))
+
+
+def delivered_axis_readouts(model, raw, reference, _oracle):
+    cfg = model.config
+    if (not cfg.get("solve_relaxation") or not cfg.get("observation_frame", False)
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected a R130 finite solve with relaxation in the observation frame")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    prior, solved = (learned.timing.apply(state) for state in learned.stages[-1].trajectory[1:])
+    used_step = solved - prior
+    alpha = learned.stages[-1].solve_relaxation
+    # The head applies a positive scalar in the same frame as the captured CG update.
+    full = used_step / alpha
+    target = align_shape(learned.timing.apply(reference), prior) - prior
+    magnitude = packet_norm(full)
+    target_norm = packet_norm(target)
+    direction = target / nonzero(target_norm)
+    unit = full / nonzero(magnitude)
+    # The allowed best dose cannot change the original CG direction or timing.
+    best_dose = ((target.conj() * unit).real.sum(dim=-1, keepdim=True) / nonzero(magnitude)).clamp(
+        *SOLVE_RELAXATION_BOUNDS)
+    same_dose = direction * packet_norm(used_step)
+    full_dose = direction * magnitude
+    raw_norm = nonzero(packet_norm(raw))
+
+    def normalized(value):
+        return (packet_norm(value) / raw_norm).flatten().tolist()
+
+    metrics = {
+        "finite_step_rms_ratio": normalized(full),
+        "accepted_step_rms_ratio": normalized(used_step),
+        "aligned_reference_gap_rms_ratio": normalized(target),
+        "exact_same_dose_count": torch.isclose(packet_norm(same_dose), packet_norm(used_step),
+                                               rtol=1e-4, atol=1e-7).flatten().tolist(),
+        "exact_full_dose_count": torch.isclose(packet_norm(full_dose), magnitude,
+                                               rtol=1e-4, atol=1e-7).flatten().tolist(),
+        "learned_direction_cosine": (unit.conj() * direction).real.sum(-1).clamp(-1., 1.).tolist(),
+        "learned_best_step_amount": best_dose.flatten().tolist(),
+        "learned_step_amount": alpha.flatten().tolist(),
+    }
+    return [raw, learned.restored, off.restored, prior, prior + full, prior + best_dose * full,
+            prior + same_dose, prior + full_dose], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -262,8 +325,8 @@ def traced_batch(clean, raw, scene, render, device):
 def predict(runtime, side):
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
     plan = diagnostic(rt["run_id"])
-    readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts}.get(
-        rt["run_id"], solver_readouts)
+    readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
+                DELIVERED_AXIS_RUN: delivered_axis_readouts}.get(rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -314,7 +377,9 @@ def predict(runtime, side):
             trace = (lambda i=i: render(i, scene) for i in range(start, stop))
             received = np.asarray(raw.tolist(), dtype=np.complex64)
             noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda")
-            waves, summary = readouts(model, raw.cuda(), noiseless, oracle)
+            reference = (shared.source_iq_tensor(np.asarray(clean[start:stop], dtype=np.complex64), "cuda")
+                         if rt["run_id"] == DELIVERED_AXIS_RUN else noiseless)
+            waves, summary = readouts(model, raw.cuda(), reference, oracle)
             outputs.append([classify(wave) for wave in waves])
             summary["operator_relative_trace_error"] = errors
             for key, values in summary.items():
@@ -327,7 +392,7 @@ def predict(runtime, side):
                 raise ValueError("Raw, learned, or gain-off decisions differ from the frozen parent")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
-        diagnostics[scene] = {key: int(np.sum(values)) if key.endswith("_dose_match")
+        diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
                               else np.quantile(values, [.1, .5, .9]).tolist() for key, values in stats.items()}
         batches.append(decided)
         print("SOURCE_RESIDUAL_ORACLE_PREDICTED", side, scene, len(ids), flush=True)
@@ -342,8 +407,10 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
+    if rt["run_id"] == DELIVERED_AXIS_RUN:
+        evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
     return evidence
 
 

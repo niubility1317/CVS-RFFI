@@ -134,3 +134,42 @@ def test_total_axes_include_both_disturbance_heads_at_the_original_solve():
         torch.testing.assert_close(torch.tensor(m[f"partial_direction_stage{j}_rms_ratio"]), expected.flatten())
         torch.testing.assert_close(torch.tensor(m[f"exact_dose_stage{j}_rms_ratio"]),
                                    (probe.packet_norm(known) / probe.packet_norm(raw)).flatten())
+
+
+
+def test_aligned_shape_preserves_prior_rms_and_phase_when_the_shapes_match():
+    reference = torch.randn(3, 256, dtype=torch.complex64)
+    scale = torch.polar(torch.tensor([.17, 3., 1.]), torch.tensor([.7, -.4, 1.4]))[:, None]
+    prior = reference * scale
+    torch.testing.assert_close(probe.align_shape(reference, prior), prior)
+    torch.testing.assert_close(probe.align_shape(torch.zeros_like(reference), prior), torch.zeros_like(prior))
+
+
+@torch.no_grad()
+def test_delivered_axes_hold_stage_one_and_match_actual_waveform_doses():
+    torch.manual_seed(131)
+    plan = probe.diagnostic(probe.DELIVERED_AXIS_RUN)
+    cfg = probe.protocol.recipe_for(RECIPE, probe.protocol.TRIALS[plan.parent][plan.arm])
+    model = ObservationGainRestorer(cfg["model"])
+    model.solve_relaxation_head.net[-1].bias.fill_(-1.)
+    model.timing.net[-1].bias.fill_(5.)
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    reference = .77 * raw + .25 * torch.randn_like(raw)
+    waves, info = probe.delivered_axis_readouts(model, raw, reference, None)
+    rows = dict(zip(plan.modes, waves, strict=True))
+    learned = model._restore(raw, capture=True)
+    torch.testing.assert_close(rows["learned"], learned.restored, rtol=0, atol=0)
+    first_alpha = float(learned.stages[0].solve_relaxation[0, 0])
+    full = model._restore(raw, fixed_solve_relaxation=(first_alpha, 1.))
+    torch.testing.assert_close(rows["second_full"], full.restored, atol=2e-6, rtol=2e-6)
+    prior = rows["second_prior"]
+    learned_dose = probe.packet_norm(rows["learned"] - prior)
+    full_dose = probe.packet_norm(rows["second_full"] - prior)
+    torch.testing.assert_close(probe.packet_norm(rows["known_direction_same_dose"] - prior), learned_dose)
+    torch.testing.assert_close(probe.packet_norm(rows["known_direction_full_dose"] - prior), full_dose)
+    assert all(info["exact_same_dose_count"])
+    assert all(info["exact_full_dose_count"])
+    assert all(.05 <= x <= 1.5 for x in info["learned_best_step_amount"])
+    same_prior = learned.stages[1].trajectory[-2]
+    _, no_step = probe.delivered_axis_readouts(model, raw, same_prior, None)
+    torch.testing.assert_close(torch.tensor(no_step["learned_best_step_amount"]), torch.full((2,), .05))
