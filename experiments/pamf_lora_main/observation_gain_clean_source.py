@@ -64,8 +64,10 @@ SOURCE_SIGNAL_SOLVE_RUN = "20261206-phase1-shared-source-signal-solve-lora-wisig
 SPECTRAL_RELIABILITY_RUN = "20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115"
 INNOVATION_GAIN_RUN = "20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116"
 PROXIMAL_GAIN_RUN = "20261206-phase1-shared-proximal-gain-lora-wisig-s2026120541-r117"
+GAIN_RESIDUAL_RUN = "20261206-phase1-shared-gain-residual-lora-wisig-s2026120541-r118"
+SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
-                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, PROXIMAL_GAIN_RUN)
+                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -366,6 +368,11 @@ TRIALS[INNOVATION_GAIN_RUN] = {
 TRIALS[PROXIMAL_GAIN_RUN] = {
     arm: {**trial, "innovation_at_solve": True} for arm, trial in TRIALS[INNOVATION_GAIN_RUN].items()
 }
+TRIALS[GAIN_RESIDUAL_RUN] = {
+    f"rhs_{space}": {**TRIALS[PROXIMAL_GAIN_RUN]["framed_innovation"],
+                     "gain_residual": .375, "gain_residual_space": space}
+    for space in ("observation", "adjoint")
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -375,7 +382,7 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
-    return READOUTS + SOLVE_GAIN_READOUTS if run == PROXIMAL_GAIN_RUN else READOUTS
+    return READOUTS + SOLVE_GAIN_READOUTS if run in SOLVE_GAIN_FAMILY else READOUTS
 
 
 def spec(runtime):
@@ -686,6 +693,8 @@ def train(runtime, side, arm):
           band_precision_target=cfg["loss"].get("band_precision_target"),
           innovation_gain_window=cfg["model"].get("innovation_gain_window"),
           innovation_at_solve=cfg["model"].get("innovation_at_solve", False),
+          gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
+          gain_residual_space=cfg["loss"].get("gain_residual_space"),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
           projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
@@ -783,10 +792,13 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == SPECTRAL_RELIABILITY_RUN:
             expected.update(band_reliability=True, band_precision_weight=trial["band_precision"],
                             band_precision_target=trial["band_precision_target"])
-        if rt["run_id"] in (INNOVATION_GAIN_RUN, PROXIMAL_GAIN_RUN):
+        if rt["run_id"] in (INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY):
             expected["innovation_gain_window"] = trial["innovation_gain_window"]
-        if rt["run_id"] == PROXIMAL_GAIN_RUN:
+        if rt["run_id"] in SOLVE_GAIN_FAMILY:
             expected["innovation_at_solve"] = True
+        if rt["run_id"] == GAIN_RESIDUAL_RUN:
+            expected.update(gain_residual_weight=trial["gain_residual"],
+                            gain_residual_space=trial["gain_residual_space"])
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -853,7 +865,7 @@ def original_predictions(rt, project, side, cfg):
     return watched
 
 
-def action_evidence(result, observed, simulated_noise=None):
+def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False):
     scale = rms(observed)
     metrics = {f"stage_{i}_noise_rms_ratio": (rms(stage.noise) / scale).flatten()
                for i, stage in enumerate(result.stages, 1)}
@@ -874,6 +886,11 @@ def action_evidence(result, observed, simulated_noise=None):
             if simulated_noise is not None:
                 inner = (innovation_edit.conj() * simulated_noise).real.mean(-1, keepdim=True)
                 metrics[f"stage_{i}_innovation_edit_noise_cosine"] = (inner / (edit_rms * reference_rms)).flatten()
+                if solve_gain:
+                    before = simulated_noise - stage.noise
+                    after = before - innovation_edit
+                    metrics[f"stage_{i}_remaining_noise_before_ratio"] = (rms(before) / scale).flatten()
+                    metrics[f"stage_{i}_remaining_noise_after_ratio"] = (rms(after) / scale).flatten()
         predicted = getattr(stage, "log_band_variance", None)
         if predicted is None:
             continue
@@ -970,11 +987,11 @@ def predict(runtime, side):
             for arm, model in models.items():
                 run = model._restore(raw, capture=True, reference=clean_reference)
                 if action_batch is not None:
-                    for key, values in action_evidence(run, raw, noise_truth).items():
+                    for key, values in action_evidence(run, raw, noise_truth, solve_gain=model.innovation_at_solve).items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] == PROXIMAL_GAIN_RUN:
+                if rt["run_id"] in SOLVE_GAIN_FAMILY:
                     wave_set += tuple(model._restore(raw, solve_gain_mode=mode).restored
                                       for mode in ("off", "fixed_rms"))
                 wave_sets.append(torch.stack(wave_set))
@@ -1151,7 +1168,8 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             }
         matched_arms = {"mixed_direction": "projected_direction", "projected_dose": "observed_dose",
                         "stronger_probe": "fixed_probe", "joint_prior": "detached_prior",
-                        "remaining_band": "injected_band", "framed_innovation": "global_innovation"}
+                        "remaining_band": "injected_band", "framed_innovation": "global_innovation",
+                        "rhs_adjoint": "rhs_observation"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1178,7 +1196,8 @@ def score(runtime):
                      SOURCE_SIGNAL_SOLVE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      SPECTRAL_RELIABILITY_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      INNOVATION_GAIN_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
-                     PROXIMAL_GAIN_RUN: (INNOVATION_GAIN_RUN, None, "matched_r116_same_transform")}
+                     PROXIMAL_GAIN_RUN: (INNOVATION_GAIN_RUN, None, "matched_r116_same_transform"),
+                     GAIN_RESIDUAL_RUN: (PROXIMAL_GAIN_RUN, "framed_innovation", "matched_r117_framed")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]

@@ -180,6 +180,7 @@ class Restoration(NamedTuple):
     projected_dose_error: torch.Tensor | None = None
     probe_solution: torch.Tensor | None = None
     source_signal_solution: torch.Tensor | None = None
+    gain_residual_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -223,12 +224,12 @@ def frozen_noise_projection(action, precision):
     return frozen, precision
 
 
-def normal_equation_noise_error(estimate, reference, action, precision):
+def normal_equation_noise_error(estimate, reference, action, precision, *, minimum_power=1e-8):
     """Compare the noise terms entering the normal equation, at fixed A and W."""
     frozen, precision = frozen_noise_projection(action, precision)
     expected = frozen.adjoint(apply_precision(reference, precision))
     error = frozen.adjoint(apply_precision(estimate - reference, precision))
-    return (power(error) / power(expected).clamp_min(1e-8)).mean()
+    return (power(error) / power(expected).clamp_min(minimum_power)).mean()
 
 
 def normal_equation_direction_error(estimate, reference, action, precision):
@@ -345,7 +346,8 @@ class ObservationGainRestorer(nn.Module):
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
-                 probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned"):
+                 probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
+                 gain_residual_target=None, gain_residual_space="observation"):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -353,6 +355,13 @@ class ObservationGainRestorer(nn.Module):
         if supervised and (self.arm not in OBSERVATION_ARMS or known_noise is not None
                            or known_action is not None or gain_mode != "learned" or physics_off):
             raise ValueError("Noise supervision requires the learned observation and solver path")
+        if gain_residual_target is not None and (
+            not self.innovation_at_solve or gain_residual_target.shape != iq.shape
+            or gain_residual_space not in ("observation", "adjoint")
+            or known_noise is not None or known_action is not None or physics_off
+            or gain_mode != "learned" or solve_gain_mode != "learned"
+        ):
+            raise ValueError("Gain supervision requires a matched native signal and the learned solve gain")
         scale = rms(iq)
         observed = iq / scale
         timing = self.timing(observed)
@@ -390,6 +399,7 @@ class ObservationGainRestorer(nn.Module):
         state = coarse
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
+        gain_residual_errors = []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -446,6 +456,16 @@ class ObservationGainRestorer(nn.Module):
                 # Apply signed real gain to the same prior residual used to build the normal-equation RHS.
                 residual = measurement - solve_action.apply(proposal)
                 correction = self.stage.innovation_gain(measurement, residual)
+                if gain_residual_target is not None:
+                    # Teach the gain to correct the remaining observation error at fixed model inputs.
+                    target = (gain_residual_target / scale - measurement).detach()
+                    isolated = self.stage.innovation_gain(measurement.detach(), residual.detach())
+                    if gain_residual_space == "adjoint":
+                        error = normal_equation_noise_error(
+                            isolated, target, solve_action, stage_precision, minimum_power=.01)
+                    else:
+                        error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
+                    gain_residual_errors.append(error)
                 if solve_gain_mode == "fixed_rms":
                     sign = torch.where(real_fraction(correction, residual) < 0., -1., 1.)
                     correction = sign * power(correction).sqrt() / rms(residual) * residual
@@ -483,9 +503,10 @@ class ObservationGainRestorer(nn.Module):
         noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
         direction_error = sum(direction_errors) / len(direction_errors) if direction_errors else None
         dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
+        gain_error = sum(gain_residual_errors) / len(gain_residual_errors) if gain_residual_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error, dose_error, probe_solution, source_signal_solution)
+                           direction_error, dose_error, probe_solution, source_signal_solution, gain_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

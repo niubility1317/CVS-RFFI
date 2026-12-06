@@ -217,6 +217,8 @@ def objective(model, batch, weights, *, reader=None):
     direction_supervision = noise if weights.get("projected_noise_direction") else None
     dose_supervision = noise if weights.get("projected_noise_dose") else None
     source_signal = signal if weights.get("source_signal_solve") else None
+    if weights.get("gain_residual"):
+        probe_options.update(gain_residual_target=signal, gain_residual_space=weights["gain_residual_space"])
     result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
@@ -276,6 +278,8 @@ def objective(model, batch, weights, *, reader=None):
     if weights.get("source_signal_solve"):
         costs["source_signal_solve"] = relative_error(result.source_signal_solution, reference,
                                                       power(reference).clamp_min(1e-5))
+    if weights.get("gain_residual"):
+        costs["gain_residual"] = result.gain_residual_error
     if weights.get("band_precision"):
         mode = weights["band_precision_target"]
         if mode not in ("injected", "remaining"):
