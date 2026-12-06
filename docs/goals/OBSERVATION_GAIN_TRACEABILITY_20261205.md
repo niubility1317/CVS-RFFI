@@ -100,3 +100,5 @@ R98 是独立授权的识别器指导消融。保留 R92 `local025` 的网络结
 R98 的 0.25 版在 LoRa 源 V Clean 增加 7 个正确预测（+1.17 个百分点，95% 区间 [−0.17，+2.67]），两侧困难场景未出现可靠提升，均未达各自强对照。R99 各侧另抽 120 个训练池外物理包。LoRa 0.25 版保持了 120／120 个原 Clean 判决，匹配的 R92 为 116／120。低郊区同包 Clean 判决一致性从 112 升至 123／240，与直接识别受扰波形的计数相同。LoRa 低城区和 WiSig 两景都未观察到可靠的判决提升。指导训练的收益集中在 LoRa 的识别器保持与部分代理指标，尚未缩小双侧困难场景对强基线的差距。[R99 独立留出诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-clean-teacher-holdout-lora-wisig-s2026120541-r99/report.md)
 
 R65 实际覆盖 LoRa 30,000 包和 WiSig 168,000 包，各含 Clean 与六类 Practical，所有预测固定后独立评分。三种子正式矩阵仍未触发。逐景与分组见 [R65 单种子正式报告](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/report.md) 和 [分组对照表](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/subgroup_comparison.csv)。
+
+R101 从 exact R100 的每侧 600 个源 V 中按五个 RX 各抽 24 包。精确接收算子进入原两阶段的残差和求解。低城区联合替换后，LoRa/WiSig 为 69/83 个正确包，直接使用同噪声与算子的独立正则反演均为 118／120。末端改用规范坐标仅使两侧各少 2 包。保留附加噪声时，独立反演仅各净修好 5 包。下一轮隔离求解预算与先验正则，保留两侧原生形状及源 V 同包评测。参见 [R101 源域精确算子报告](../../automation_reports/CV-SincNet/20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101/report.md)。
