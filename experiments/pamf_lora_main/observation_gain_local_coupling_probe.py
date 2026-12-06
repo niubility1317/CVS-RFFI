@@ -34,7 +34,9 @@ def spec(runtime):
         raise ValueError("Expected the immutable source coupling diagnostic")
     parent = project / "releases" / f"{PARENT}-release" / "runtime.json"
     parent_rt, _, parent_root, cfg = protocol.spec(parent)
-    if parent_rt["run_id"] != PARENT or read(parent_root / "state.json").get("status") != "SOURCE_SCORED" or read(parent_root / "state.json").get("target_reads") != 0:
+    parent_state = read(parent_root / "state.json")
+    if (parent_rt["run_id"] != PARENT or parent_state.get("status") != "SOURCE_SCORED"
+            or parent_state.get("target_reads") != 0):
         raise ValueError("Expected the frozen source-only parent")
     return rt, project, root, parent_rt, parent_root, cfg
 
@@ -96,7 +98,10 @@ def predict(runtime, side):
             raise FloatingPointError("Invalid frozen-reader scores")
         if any(not bool(value.isfinite().all()) for value in (*waves, transport, trajectory)):
             raise FloatingPointError("Nonfinite source diagnostics")
-        return torch.stack(logits).argmax(-1).cpu().numpy(), transport.cpu().numpy(), trajectory.cpu().numpy()
+        # The registered N607 torch/NumPy versions do not support the tensor bridge.
+        return (np.asarray(torch.stack(logits).argmax(-1).tolist(), dtype=np.int16),
+                np.asarray(transport.tolist(), dtype=np.float32),
+                np.asarray(trajectory.tolist(), dtype=np.float32))
 
     for model in models:
         assess(smoke, model)
