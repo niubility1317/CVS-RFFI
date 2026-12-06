@@ -34,7 +34,7 @@ def run_id(arm):
 
 
 def source_runtime(project, arm):
-    rt_path = project / "releases" / (source.RUN + "-release") / "runtime.json"
+    rt_path = project / "releases" / (source.RECOVERY_RUN + "-release") / "runtime.json"
     rt, _, root = source.spec(rt_path)
     state = read(root / "state.json")
     if (state.get("status") != "SOURCE_SCORED" or state.get("truth_last") is not True
@@ -46,7 +46,7 @@ def source_runtime(project, arm):
 
 def train_seed(rt, side):
     project = Path(rt["project"])
-    prior = source_runtime(project, rt["arm"])
+    prior = source.weight_origin(source_runtime(project, rt["arm"]))
     _, _, data = source.pairs(project, side)
     alt_path = Path(prior["run_root"]) / side / "alternate.pt"
     alternate = torch.load(str(alt_path), weights_only=True, map_location="cpu", mmap=True)
@@ -65,7 +65,8 @@ def train_seed(rt, side):
 
 def checkpoint(rt, dataset):
     prior = source_runtime(Path(rt["project"]), rt["arm"])
-    location = prior if rt["seed"] == source.SEED else dict(rt, run_root=str(Path(rt["run_root"]) / "fit"))
+    location = source.weight_origin(prior) if rt["seed"] == source.SEED else dict(
+        rt, run_root=str(Path(rt["run_root"]) / "fit"))
     return source.load_model(location, dataset, rt["arm"], seed=rt["seed"])
 
 
@@ -171,7 +172,7 @@ def dispatch(runtime):
         for seed in SEEDS:
             row = root / f"s{seed}"
             row.mkdir()
-            trial = dict(rt, seed=seed, candidate=f"{source.RUN}/{rt['arm']}/s{seed}", run_root=str(row))
+            trial = dict(rt, seed=seed, candidate=f"{source.RECOVERY_RUN}/{rt['arm']}/s{seed}", run_root=str(row))
             config = row / "runtime.json"
             write(config, trial)
             runtimes.append(config)
@@ -204,7 +205,7 @@ def publish(repo, output, context, ssh_config):
     releases, runs = project / "releases", project / "runs"
     exposure = project / "local_artifacts" / "shared_exposed_complementarity_20261129" / "formal_exposure.json"
     name = run_id(rt["arm"])
-    required = (runs / source.RUN, releases / (source.RUN + "-release"), runs / prediction.BASELINE,
+    required = (runs / source.RECOVERY_RUN, releases / (source.RECOVERY_RUN + "-release"), runs / prediction.BASELINE,
                 releases / "20261122-phase1-lora-full-aligned-data-r01-release" / "data" / "target",
                 runs / "20261123-phase1-wisig-r69-paired-main-m6-r01", exposure)
     rt.update(run_id=name, runner=MODULE, code_commit=release_commit(repo), cpu_workers=2,

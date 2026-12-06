@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import time
 
 import numpy as np
 import torch
@@ -24,6 +25,8 @@ from .shared_receive_waveform_train import SEED, STEPS, fit
 
 
 RUN = "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r02"
+RECOVERY_RUN = "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03"
+FIT_COMMIT = "5fbebfed8186d4d35428f87d66860a04cd35badb"
 MODULE = "experiments.pamf_lora_main.shared_receive_waveform_run"
 PAIR_RUN = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
 replay = exact.replay
@@ -45,11 +48,21 @@ PREDICTION_BATCH = {"lora": 8, "wisig": 32}
 def spec(runtime):
     rt = read(runtime)
     project = Path(rt["project"])
-    root = project / "runs" / RUN
-    if (rt["run_id"] != RUN or Path(rt["run_root"]) != root
-            or Path(rt["release_root"]) != project / "releases" / (RUN + "-release")):
+    name = rt["run_id"]
+    root = project / "runs" / name
+    if (name not in (RUN, RECOVERY_RUN) or Path(rt["run_root"]) != root
+            or Path(rt["release_root"]) != project / "releases" / (name + "-release")):
         raise ValueError("Expected the registered immutable source run")
     return rt, project, root
+
+
+def weight_origin(rt):
+    if rt["run_id"] == RUN:
+        return rt
+    parent, _, _ = spec(Path(rt["project"]) / "releases" / (RUN + "-release") / "runtime.json")
+    if (parent["run_id"], parent["code_commit"]) != (RUN, FIT_COMMIT):
+        raise ValueError("Recovery requires the exact original same-side source-U training release")
+    return parent
 
 
 def simulator(rt):
@@ -75,6 +88,8 @@ def pairs(project, side):
 @torch.no_grad()
 def prepare(runtime, side):
     rt, project, root = spec(runtime)
+    if rt["run_id"] != RUN:
+        raise ValueError("Prediction recovery does not prepare new training data")
     simulator(rt)
     shared.prior.base.numerical_policy()
     parent, proof, data = pairs(project, side)
@@ -116,6 +131,8 @@ def prepare(runtime, side):
 
 def train(runtime, side, arm):
     rt, project, root = spec(runtime)
+    if rt["run_id"] != RUN:
+        raise ValueError("Prediction recovery does not refit weights")
     shared.prior.base.numerical_policy()
     _, _, data = pairs(project, side)
     prepared = read(root / side / "prepare.json")
@@ -224,7 +241,8 @@ def predict(runtime, side):
     rt, project, root = spec(runtime)
     simulator(rt)
     shared.prior.base.numerical_policy()
-    models = {arm: load_model(rt, side, arm) for arm in ARMS}
+    fit_rt = weight_origin(rt)
+    models = {arm: load_model(fit_rt, side, arm) for arm in ARMS}
     shared.source_access(rt, project, side)
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     ids, rx, day, controls, _ = source_panel(project, side)
@@ -235,6 +253,13 @@ def predict(runtime, side):
             raise FloatingPointError("Invalid source V frozen recognition output")
         return logits.argmax(-1).tolist()
 
+    if rt["run_id"] == RECOVERY_RUN:
+        _, _, training_pair = pairs(project, side)
+        smoke = training_pair["clean"][:2].cuda()
+        for model in models.values():
+            classify(model(smoke))
+        print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
+
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     rows = np.flatnonzero(np.isin(all_ids, ids))
     if not np.array_equal(all_ids[rows], ids):
@@ -243,6 +268,7 @@ def predict(runtime, side):
     contract = shared.overlap.v_contract(rt, side, all_ids)
     cache = project / "runs" / shared.overlap.RUN / side / "source-v-branches"
     subset = exact.panel(rx)
+    subset_indices = tensor(subset.astype(np.int64, copy=False))
     clean, renderer = replay.replay_inputs(project, side, ids[subset], rx[subset], day[subset], with_action=True)
     decisions, diagnostics, summary = [], [], {}
     for index, scene in enumerate(VIEWS):
@@ -258,7 +284,7 @@ def predict(runtime, side):
         cases, metrics = [], {}
         for start in range(0, len(subset), batch):
             stop = min(start + batch, len(subset))
-            y = observed[subset[start:stop]]
+            y = observed.index_select(0, subset_indices[start:stop])
             traces = (exact.traced_packet(clean[j], np.asarray(row.tolist(), dtype=np.complex64),
                                           scene, lambda j=j: renderer(j, scene))
                       for j, row in enumerate(y, start))
@@ -281,6 +307,7 @@ def predict(runtime, side):
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(decisions),
                  diagnostic_rows=subset, diagnostics=np.stack(diagnostics), timing=timing)
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"],
+          fit_run=fit_rt["run_id"], fit_commit=fit_rt["code_commit"],
           count=len(ids), views=list(VIEWS), modes=list((*CONTROLS, *READOUTS)), diagnostic_modes=list(DIAG),
           diagnostic_count=len(subset), source_truth_reads=0, target_reads=0, waveform_metrics=summary))
 
@@ -312,6 +339,8 @@ def frozen(rt, side):
     required = dict(status="PREDICTIONS_FROZEN", code_commit=rt["code_commit"], count=600,
                     views=list(VIEWS), modes=list((*CONTROLS, *READOUTS)), diagnostic_modes=list(DIAG),
                     diagnostic_count=120, target_reads=0, source_truth_reads=0)
+    if rt["run_id"] == RECOVERY_RUN:
+        required.update(fit_run=RUN, fit_commit=FIT_COMMIT)
     if any(proof.get(key) != value for key, value in required.items()):
         raise ValueError("Missing frozen full source and diagnostic prediction coverage")
     with np.load(folder / "predictions.npz", allow_pickle=False) as data:
@@ -428,29 +457,45 @@ def child(root, runtime, command, *, side=None, arm=None, gpu=None):
 def dispatch(runtime):
     rt, project, root = spec(runtime)
     cards = rt["gpus"]
+    recovering = rt["run_id"] == RECOVERY_RUN
+    slots = 1 if recovering else len(ARMS)
     free = shared.free_memory()
-    if (set(cards) != set(shared.WIDTH) or any(len(gpus) != len(ARMS) for gpus in cards.values())
-            or len(set(sum(cards.values(), []))) != 2 * len(ARMS)
+    if (set(cards) != set(shared.WIDTH) or any(len(gpus) != slots for gpus in cards.values())
+            or len(set(sum(cards.values(), []))) != 2 * slots
             or any(free.get(gpu, 0) < MIN_FREE_MIB[side] for side, gpus in cards.items() for gpu in gpus)):
-        raise ValueError("Each registered arm requires its own GPU slot with adequate memory")
+        raise ValueError("Each registered worker requires adequate memory on its assigned GPU")
     root.mkdir()
     state = root / "state.json"
     atomic(state, dict(status="RUNNING", gpus=cards, target_reads=0))
     for side in cards:
-        for arm in ARMS:
-            (root / side / arm).mkdir(parents=True)
+        (root / side).mkdir()
+        if not recovering:
+            for arm in ARMS:
+                (root / side / arm).mkdir()
 
     def each_side(side):
         gpus = cards[side]
-        child(root, runtime, "prepare", side=side, gpu=gpus[0])
-        with ThreadPoolExecutor(max_workers=len(ARMS)) as pool:
-            jobs = [pool.submit(child, root, runtime, "train", side=side, arm=arm, gpu=gpu)
-                    for arm, gpu in zip(ARMS, gpus, strict=True)]
-            for job in jobs:
-                job.result()
+        if not recovering:
+            child(root, runtime, "prepare", side=side, gpu=gpus[0])
+            with ThreadPoolExecutor(max_workers=len(ARMS)) as pool:
+                jobs = [pool.submit(child, root, runtime, "train", side=side, arm=arm, gpu=gpu)
+                        for arm, gpu in zip(ARMS, gpus, strict=True)]
+                for job in jobs:
+                    job.result()
         child(root, runtime, "predict", side=side, gpu=gpus[0])
 
     try:
+        if recovering:
+            original = Path(weight_origin(rt)["run_root"])
+            deadline = time.monotonic() + 3600.
+            atomic(state, dict(status="WAIT_ORIGINAL_FROZEN_FITS", target_reads=0, fit_run=RUN))
+            while read(original / "state.json")["status"] == "RUNNING" and time.monotonic() < deadline:
+                time.sleep(15.)
+            terminal = read(original / "state.json")
+            if (terminal["status"] != "TECHNICAL_FAILURE" or terminal["target_reads"] != 0
+                    or not all((original / side / arm / "fit.json").is_file() for side in cards for arm in ARMS)):
+                raise ValueError("Recovery requires the terminal original attempt and all six frozen fits")
+            atomic(state, dict(status="RUNNING", gpus=cards, target_reads=0, fit_run=RUN))
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(each_side, cards))
         for side in cards:
@@ -472,10 +517,11 @@ def publish(repo, output, context, ssh_config):
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     project = PurePosixPath(rt["project"])
     releases, runs = project / "releases", project / "runs"
-    rt.update(run_id=RUN, runner=MODULE, code_commit=release_commit(repo), run_root=str(runs / RUN),
-              release_root=str(releases / (RUN + "-release")),
+    rt.update(run_id=RECOVERY_RUN, runner=MODULE, code_commit=release_commit(repo), run_root=str(runs / RECOVERY_RUN),
+              release_root=str(releases / (RECOVERY_RUN + "-release")),
               external_releases=list(map(str, (runs / PAIR_RUN, runs / PANEL_RUN,
-                                              releases / (PANEL_RUN + "-release")))))
+                                              releases / (PANEL_RUN + "-release"), runs / RUN,
+                                              releases / (RUN + "-release")))))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
 
