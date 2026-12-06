@@ -23,6 +23,7 @@ PROBE_SOLVE_STRENGTH = 3.
 PROBE_SOLVE_STEPS = 2
 BAND_LOG_VARIANCE_LIMIT = 1.25
 SOLVE_STRENGTH_BOUNDS = (.15, 3.)
+SOLVE_RELAXATION_BOUNDS = (.05, 1.5)
 
 
 def rms(value):
@@ -189,6 +190,38 @@ class ResidualSolveStrength(nn.Module):
         return self.lower + (self.upper - self.lower) * (self.net(features) + self.offset).sigmoid()
 
 
+class SolveRelaxation(nn.Module):
+    """Scale the completed CG update from its observed effect."""
+
+    def __init__(self):
+        super().__init__()
+        self.lower, self.upper = SOLVE_RELAXATION_BOUNDS
+        self.offset = log((1. - self.lower) / (self.upper - 1.))
+        self.net = nn.Sequential(nn.Linear(6, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
+
+    def forward(self, residual, update, action, noise):
+        with torch.no_grad():
+            projected = action.apply(update)
+            before = rms(residual)
+            after = rms(residual - projected)
+            projected_rms = rms(projected)
+            alignment = (residual.conj() * projected).real.mean(-1, keepdim=True) / (before * projected_rms)
+            levels = (before.log1p(), rms(update).log1p(), projected_rms.log1p(), rms(noise).log1p(),
+                      (before - after) / before, alignment)
+        return self.lower + (self.upper - self.lower) * (self.net(torch.cat(levels, dim=1)) + self.offset).sigmoid()
+
+
+def solve_relaxation_error(amount, update, proposal, target, timing):
+    """Project the source reconstruction target onto the completed CG direction."""
+    with torch.no_grad():
+        if timing is not None:
+            update, proposal = timing.apply(update), timing.apply(proposal)
+        energy = power(update)
+        target_amount = real_fraction(target - proposal, update).clamp(*SOLVE_RELAXATION_BOUNDS)
+        reliability = energy / (energy + 1e-4)
+    return (reliability * (amount - target_amount).square()).mean()
+
+
 class PacketSignalContext(nn.Module):
     """Predict the coherent received signal from local packet context."""
 
@@ -303,6 +336,7 @@ class StageRead(NamedTuple):
     quadrature_edit: torch.Tensor | None = None
     inphase_dose_match: torch.Tensor | None = None
     inphase_fallback: torch.Tensor | None = None
+    solve_relaxation: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -327,6 +361,7 @@ class Restoration(NamedTuple):
     solve_direction_error: torch.Tensor | None = None
     context_signal: torch.Tensor | None = None
     timing: object | None = None
+    solve_relaxation_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -500,6 +535,10 @@ class ObservationGainRestorer(nn.Module):
         if adaptive and (not self.innovation_at_solve or self.variance is not None):
             raise ValueError("Adaptive solve strength requires the residual-gain solver")
         self.solve_strength_head = ResidualSolveStrength(config["solve_strength"]) if adaptive else None
+        relax = config.get("solve_relaxation", False)
+        if relax and (not self.innovation_at_solve or adaptive or self.variance is not None):
+            raise ValueError("CG relaxation requires a fixed-strength observation solve")
+        self.solve_relaxation_head = SolveRelaxation() if relax else None
         context_mode = config.get("context_signal_mode")
         self.signal_context = None
         if context_mode is not None:
@@ -546,7 +585,8 @@ class ObservationGainRestorer(nn.Module):
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
-                 fixed_solve_weight=None, context_off=False):
+                 fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
+                 fixed_solve_relaxation=None):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -579,6 +619,19 @@ class ObservationGainRestorer(nn.Module):
             or gain_mode != "learned" or solve_gain_mode != "learned"
         ):
             raise ValueError("Solve direction supervision requires the learned native observation path")
+        relax = self.solve_relaxation_head is not None
+        if fixed_solve_relaxation is not None and (
+            not relax or len(fixed_solve_relaxation) != 2
+            or any(not SOLVE_RELAXATION_BOUNDS[0] <= step <= SOLVE_RELAXATION_BOUNDS[1]
+                   for step in fixed_solve_relaxation)
+        ):
+            raise ValueError("Fixed relaxation requires two coefficients within the trained interval")
+        if solve_relaxation_target is not None and (
+            not relax or solve_relaxation_target.shape != iq.shape or fixed_solve_relaxation is not None
+            or known_noise is not None or known_action is not None or physics_off
+            or gain_mode != "learned" or solve_gain_mode != "learned"
+        ):
+            raise ValueError("Relaxation supervision requires the learned native observation solve")
         scale = rms(iq)
         observed = iq / scale
         # The packet RMS contains the held-out sample, so the context predictor uses native IQ.
@@ -621,7 +674,7 @@ class ObservationGainRestorer(nn.Module):
         state = coarse
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
-        gain_residual_errors, solve_direction_errors = [], []
+        gain_residual_errors, solve_direction_errors, relaxation_errors = [], [], []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -634,6 +687,7 @@ class ObservationGainRestorer(nn.Module):
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
+            solve_relaxation = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -675,8 +729,9 @@ class ObservationGainRestorer(nn.Module):
                 apply_gain = (self.innovation_at_solve and gain_mode == "learned"
                               and solve_gain_mode != "off" and known_noise is None)
                 learn_weight = adaptive and fixed_solve_weight is None
+                learn_relaxation = relax and fixed_solve_relaxation is None
                 residual = None
-                if apply_gain or learn_weight:
+                if apply_gain or learn_weight or learn_relaxation:
                     prior_observation = solve_action.apply(proposal)
                     residual = measurement - prior_observation
                 if apply_gain:
@@ -738,6 +793,19 @@ class ObservationGainRestorer(nn.Module):
                 solve_options = {} if residual is None else {"observation_residual": residual}
                 state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
                                  **solve_options)
+                if relax:
+                    delta = state - proposal
+                    if learn_relaxation:
+                        solve_relaxation = self.solve_relaxation_head(residual, delta, solve_action,
+                                                                      observed - measurement)
+                    else:
+                        solve_relaxation = torch.full_like(scale, fixed_solve_relaxation[index])
+                    if solve_relaxation_target is not None:
+                        relaxation_errors.append(solve_relaxation_error(
+                            solve_relaxation, delta, proposal, solve_relaxation_target / scale,
+                            timing if cfg.get("observation_frame", False) else None))
+                    if learn_relaxation or fixed_solve_relaxation[index] != 1.:
+                        state = proposal + solve_relaxation * delta
                 if transport and noise is not None and self.arm != "prior":
                     edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
                     if apply_gain:
@@ -752,7 +820,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
-                                    inphase_dose_match, inphase_fallback))
+                                    inphase_dose_match, inphase_fallback, solve_relaxation))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -772,10 +840,11 @@ class ObservationGainRestorer(nn.Module):
         dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
         gain_error = sum(gain_residual_errors) / len(gain_residual_errors) if gain_residual_errors else None
         solve_error = sum(solve_direction_errors) / len(solve_direction_errors) if solve_direction_errors else None
+        relaxation_error = sum(relaxation_errors) / len(relaxation_errors) if relaxation_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
-                           context_signal, timing if capture else None)
+                           context_signal, timing if capture else None, relaxation_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

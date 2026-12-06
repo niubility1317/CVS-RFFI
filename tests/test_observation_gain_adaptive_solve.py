@@ -5,7 +5,7 @@ import torch
 
 from experiments.pamf_lora_main import observation_gain as restoration
 from experiments.pamf_lora_main.observation_gain_clean_source import (
-    ADAPTIVE_SOLVE_RUN, SOLVE_GRAM_RUN, TRIALS, readouts, recipe_for,
+    ADAPTIVE_SOLVE_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, SOLVE_GRAM_RUN, TRIALS, readouts, recipe_for,
 )
 from experiments.pamf_lora_main.observation_gain_train import objective
 from test_observation_gain_projected_direction import RECIPE
@@ -91,3 +91,71 @@ def test_auxiliary_only_updates_the_new_head_while_the_training_objective_accept
         else:
             assert "solve_direction" not in terms
     assert readouts(ADAPTIVE_SOLVE_RUN)[-2:] == ("fixed_weak_solve", "fixed_strong_solve")
+
+
+
+def test_relaxation_is_measured_on_the_completed_step_and_has_bounded_target():
+    class Shift:
+        def apply(self, wave):
+            return wave.roll(3, dims=-1)
+
+    update = torch.randn(3, 256, dtype=torch.complex64, requires_grad=True)
+    proposal = torch.randn_like(update, requires_grad=True)
+    alphas = torch.tensor([.35, -.8, 3.5])[:, None]
+    timing = Shift()
+    target = timing.apply(proposal.detach() + alphas * update.detach()).requires_grad_()
+    optimal = alphas.clamp(*restoration.SOLVE_RELAXATION_BOUNDS)
+    torch.testing.assert_close(restoration.solve_relaxation_error(optimal, update, proposal, target, timing),
+                               torch.tensor(0.), atol=1e-12, rtol=0.)
+    amounts = torch.full((3, 1), 1., requires_grad=True)
+    loss = restoration.solve_relaxation_error(amounts, update, proposal, target, timing)
+    loss.backward()
+    assert amounts.grad[:, 0].sign().tolist() == [1., 1., -1.]
+    assert update.grad is proposal.grad is target.grad is None
+
+
+def test_postsolve_relaxation_fixed_readouts_preserve_full_and_half_paths():
+    torch.manual_seed(130)
+    cfg = recipe_for(RECIPE, TRIALS[RELAXATION_RUN]["guided_step"])
+    unguided = recipe_for(RECIPE, TRIALS[RELAXATION_RUN]["learned_step"])
+    assert cfg["model"] == unguided["model"]
+    assert cfg["loss"] == {**unguided["loss"], "solve_relaxation_target": .375}
+    base = recipe_for(RECIPE, TRIALS[CONTEXT_SCALE_RUN]["context_blind"])
+    control = restoration.ObservationGainRestorer(base["model"])
+    model = restoration.ObservationGainRestorer(cfg["model"])
+    model_state = model.state_dict()
+    control.load_state_dict({key: model_state[key] for key in control.state_dict()})
+    raw = torch.randn(2, 256, dtype=torch.complex64, requires_grad=True)
+    with torch.no_grad():
+        full = model._restore(raw, fixed_solve_relaxation=(1., 1.), capture=True)
+        half = model._restore(raw, fixed_solve_relaxation=(1., .5), capture=True)
+        torch.testing.assert_close(full.restored, control(raw), rtol=0, atol=0)
+        torch.testing.assert_close(half.stages[1].trajectory[1], full.stages[1].trajectory[1], rtol=0, atol=0)
+        _, proposal, solved = full.stages[1].trajectory
+        torch.testing.assert_close(half.restored, full.timing.apply(torch.lerp(proposal, solved, .5)))
+    target = (.8 * raw.detach()).requires_grad_()
+    guide = model._restore(raw, solve_relaxation_target=target)
+    torch.testing.assert_close(guide.stages[0].solve_relaxation, torch.ones(2, 1))
+    guide.solve_relaxation_error.backward()
+    assert target.grad is None and raw.grad is None
+    assert model.solve_relaxation_head.net[-1].weight.grad.abs().max() > 0
+    assert all(parameter.grad is None for name, parameter in model.named_parameters()
+               if not name.startswith("solve_relaxation_head."))
+    assert readouts(RELAXATION_RUN)[-3:] == ("context_off", "fixed_full_step", "fixed_second_half_step")
+
+
+def test_source_objective_trains_step_guidance_and_preserves_cg_budget():
+    torch.manual_seed(1930)
+    cfg = recipe_for(RECIPE, TRIALS[RELAXATION_RUN]["guided_step"])
+    model = restoration.ObservationGainRestorer(cfg["model"])
+    clean, probe = (torch.randn(2, 256, dtype=torch.complex64) for _ in range(2))
+    err = .25 * torch.randn(2, 2, 256, dtype=torch.complex64)
+    signal = .81 * clean
+    batch = dict(clean=clean, reference=clean, signal=signal, observed=signal[:, None] + err, noise=err,
+                 causal=torch.tensor([False, True]), action_probe=probe,
+                 probe_forward_target=probe, probe_adjoint_target=probe)
+    total, losses = objective(model, batch, cfg["loss"])
+    assert total.isfinite() and losses["solve_relaxation_target"].isfinite()
+    total.backward()
+    assert all(p.grad is None or p.grad.isfinite().all() for p in model.parameters())
+    assert (model.config["solve_strength"], model.config["cg_steps"]) == (.7, 4)
