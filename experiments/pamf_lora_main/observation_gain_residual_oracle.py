@@ -35,6 +35,7 @@ COMPLEX_PRIOR_RUN = "20261207-diagnostic-source-v-complex-prior-lora-wisig-s2026
 PRIOR_COMPONENT_RUN = "20261207-diagnostic-source-v-prior-components-lora-wisig-s2026120541-r143"
 PRIOR_SOLVE_OVERLAP_RUN = "20261207-diagnostic-source-v-prior-solve-overlap-lora-wisig-s2026120541-r144"
 JOINT_OBSERVATION_RUN = "20261207-diagnostic-source-v-joint-observation-evidence-lora-wisig-s2026120541-r146"
+SIMULATOR_ASSISTED_RUN = "20261207-diagnostic-source-v-simulator-assisted-lora-wisig-s2026120541-r147"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -179,6 +180,13 @@ JOINT_OBSERVATION_CONTRASTS = (
     ("consistent_full", "consistent_equal"), ("consistent_equal", "learned"), ("target_equal", "learned"),
     ("consistent_equal", "strongest"), ("target_equal", "strongest"),
 )
+SIMULATOR_ASSISTED_MODES = ("raw", "learned", "off", "native_timing", "solve_only", "sim_joint", "sim_joint_off",
+                            "sim_power_joint", "sim_inverse")
+SIMULATOR_ASSISTED_CONTRASTS = (
+    ("native_timing", "learned"), ("solve_only", "native_timing"), ("sim_joint", "learned"), ("sim_joint", "solve_only"),
+    ("sim_joint", "sim_joint_off"), ("sim_power_joint", "sim_joint"), ("sim_inverse", "sim_joint"),
+    ("sim_inverse", "raw"), *((arm, "strongest") for arm in SIMULATOR_ASSISTED_MODES[3:]),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -220,6 +228,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_SOLVE_MODES, PRIOR_SOLVE_CONTRASTS)
     if run_id == JOINT_OBSERVATION_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", JOINT_OBSERVATION_MODES, JOINT_OBSERVATION_CONTRASTS)
+    if run_id == SIMULATOR_ASSISTED_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_ASSISTED_MODES, SIMULATOR_ASSISTED_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1052,6 +1062,87 @@ def joint_observation_readouts(model, raw, noiseless, reference):
     return output, metrics
 
 
+class SimulatorReceiveMetadata(NamedTuple):
+    action: object
+    expected_noise_power: torch.Tensor
+
+
+def simulator_noise_power(metadata, trace, aperture):
+    """Post-AGC expectation for proper complex noise, using only applied coefficients."""
+    variance = metadata["added_noise_variance_reference"] * 10. ** (metadata["agc_gain_db"] / 10.)
+    main, image = trace["operator_main"][aperture], trace["operator_image"][aperture]
+    return float(variance * (np.abs(main) ** 2 + np.abs(image) ** 2).mean())
+
+
+def simulator_metadata_batch(clean, raw, scene, render, device):
+    actions, powers, errors = [], [], []
+    for clean_i, raw_i, render_i in zip(clean, raw, render, strict=True):
+        if scene == "clean":
+            _, action, _, error = exact.traced_packet(clean_i, raw_i, scene, render_i)
+            expected_power = 0.
+        else:
+            recorded = render_i()
+            _, action, _, error = exact.traced_packet(clean_i, raw_i, scene, lambda: recorded)
+            _, _, _, aperture, _, metadata, trace = recorded
+            expected_power = simulator_noise_power(metadata, trace, aperture)
+        actions.append(action)
+        powers.append(expected_power)
+        errors.append(error)
+    power_tensor = torch.as_tensor(powers, device=device, dtype=torch.float32)[:, None]
+    return None, SimulatorReceiveMetadata(oracle_batch(actions), power_tensor), errors
+
+
+def simulator_assisted_readouts(model, raw, _unused, metadata):
+    """Use the applied receive operator and expected noise power, without the noise realization."""
+    cfg = model.config
+    if (cfg.get("joint_update") != "calibrated" or cfg.get("precision_gain") != "directional"
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4) or not cfg.get("observation_frame")):
+        raise ValueError("Expected the frozen R145 calibrated joint update")
+    action, noise_power = metadata
+    if noise_power.shape != (len(raw), 1) or not bool((torch.isfinite(noise_power) & (noise_power >= 0.)).all()):
+        raise ValueError("Expected a finite nonnegative nominal noise power per packet")
+    learned = model._restore(raw)
+    off = model._restore(raw, solve_gain_mode="off")
+    scale = rms(raw)
+    normalized_noise = noise_power / scale.square()
+    precision = restoration.observation_precision(raw / scale, **cfg["precision"])
+    reliability = (1. + normalized_noise).reciprocal()
+    original_timing = model.timing.forward
+
+    def simulator_timing(observed):
+        frame = original_timing(observed)
+        # The supplied operator maps the native source time grid directly into the observed grid.
+        return frame._replace(gate=torch.zeros_like(frame.gate))
+
+    with patch.object(model.timing, "forward", side_effect=simulator_timing):
+        native_timing = model._restore(raw, capture=True)
+        solve_only = model._restore(raw, known_action=action, capture=True)
+        with patch.object(model, "receive_action", return_value=action):
+            joint = model._restore(raw, capture=True)
+            joint_off = model._restore(raw, solve_gain_mode="off")
+            with patch.object(restoration, "observation_precision", return_value=precision * reliability):
+                joint_power = model._restore(raw, capture=True)
+
+    weight = (normalized_noise + .05).reciprocal()
+    inverse = restoration.solve_receive_increment(weight * action.adjoint(raw / scale), action, weight, 12) * scale
+    actual_innovation = joint.stages[0].trajectory[0]
+    expected_innovation = raw - action.apply(joint.coarse)
+    innovation_error = precise_prior_norm(actual_innovation - expected_innovation) / nonzero(precise_prior_norm(raw))
+    if (not bool((innovation_error < 5e-6).all())
+            or any(bool(result.timing.gate.any()) for result in (native_timing, solve_only, joint, joint_power))):
+        raise ValueError("Declared simulator operator or native timing did not enter the first stage")
+    metrics = {
+        "normalized_nominal_noise_power": normalized_noise.flatten().tolist(),
+        "nominal_reliability": reliability.flatten().tolist(),
+        "first_innovation_replay_error": innovation_error.flatten().tolist(),
+    }
+    for name, result in (("sim_joint", joint), ("sim_power_joint", joint_power)):
+        for i, stage in enumerate(result.stages, 1):
+            metrics[f"{name}_stage_{i}_attenuation"] = stage.precision_gain.fraction.flatten().tolist()
+    return [raw, learned.restored, off.restored, native_timing.restored, solve_only.restored, joint.restored, joint_off.restored,
+            joint_power.restored, inverse], metrics
+
+
 def complex_prior_readouts(model, raw, _noiseless, _reference):
     cfg = model.config
     if (cfg.get("precision_gain") != "directional" or cfg.get("precision_gain_limit") != .25
@@ -1123,7 +1214,8 @@ def predict(runtime, side):
                  BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts,
                  PRIOR_COMPONENT_RUN: component_prior_readouts,
                  PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts,
-                 JOINT_OBSERVATION_RUN: joint_observation_readouts}.get(
+                 JOINT_OBSERVATION_RUN: joint_observation_readouts,
+                 SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -1147,8 +1239,13 @@ def predict(runtime, side):
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
     full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
-    noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda",
-                                      include_canonical=full_reference)
+
+    def diagnostic_batch(clean, received, scene, render):
+        if rt["run_id"] == SIMULATOR_ASSISTED_RUN:
+            return simulator_metadata_batch(clean, received, scene, render, "cuda")
+        return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference)
+
+    noiseless, oracle, _ = diagnostic_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke))
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -1176,8 +1273,7 @@ def predict(runtime, side):
             raw = observed[start:stop]
             trace = (lambda i=i: render(i, scene) for i in range(start, stop))
             received = np.asarray(raw.tolist(), dtype=np.complex64)
-            noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda",
-                                                       include_canonical=full_reference)
+            noiseless, oracle, errors = diagnostic_batch(clean[start:stop], received, scene, trace)
             reference = (shared.source_iq_tensor(np.asarray(clean[start:stop], dtype=np.complex64), "cuda")
                          if rt["run_id"] == DELIVERED_AXIS_RUN else noiseless)
             waves, summary = readouts(model, raw.cuda(), reference, oracle)
@@ -1248,6 +1344,10 @@ def expected(rt):
         evidence.update(solve_strength=.7, cg_steps=4, stage=2,
                         match="same_packet_learned_delivered_joint_increment",
                         gauge="stage1_solved_rms_and_complex_phase", precision_and_diagonal="frozen_second_stage")
+    if rt["run_id"] == SIMULATOR_ASSISTED_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4, metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        native_timing_for_simulator_action=True, auxiliary_inverse_cg_steps=12,
+                        exact_noise_inputs=0, clean_reference_inputs=0)
     return evidence
 
 
