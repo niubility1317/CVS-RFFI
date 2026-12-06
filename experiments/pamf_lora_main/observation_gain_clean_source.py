@@ -62,8 +62,9 @@ CONDITIONAL_DOSE_RUN = "20261206-phase1-shared-conditional-dose-lora-wisig-s2026
 SOLVER_PROBE_RUN = "20261206-phase1-shared-solver-probe-lora-wisig-s2026120541-r111"
 SOURCE_SIGNAL_SOLVE_RUN = "20261206-phase1-shared-source-signal-solve-lora-wisig-s2026120541-r114"
 SPECTRAL_RELIABILITY_RUN = "20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115"
+INNOVATION_GAIN_RUN = "20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116"
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
-                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN)
+                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -357,6 +358,10 @@ TRIALS[SPECTRAL_RELIABILITY_RUN] = {
 TRIALS[SPECTRAL_RELIABILITY_RUN]["remaining_band"] = {
     **TRIALS[SPECTRAL_RELIABILITY_RUN]["injected_band"], "band_precision_target": "remaining",
 }
+TRIALS[INNOVATION_GAIN_RUN] = {
+    "global_innovation": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "innovation_gain_window": 0},
+    "framed_innovation": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "innovation_gain_window": 128},
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -375,7 +380,7 @@ def spec(runtime):
 
 def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation",
-                      "normalize_receive_response", "band_reliability")
+                      "normalize_receive_response", "band_reliability", "innovation_gain_window")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -670,6 +675,7 @@ def train(runtime, side, arm):
           band_reliability=cfg["model"].get("band_reliability", False),
           band_precision_weight=cfg["loss"].get("band_precision", 0.),
           band_precision_target=cfg["loss"].get("band_precision_target"),
+          innovation_gain_window=cfg["model"].get("innovation_gain_window"),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
           projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
@@ -767,6 +773,8 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == SPECTRAL_RELIABILITY_RUN:
             expected.update(band_reliability=True, band_precision_weight=trial["band_precision"],
                             band_precision_target=trial["band_precision_target"])
+        if rt["run_id"] == INNOVATION_GAIN_RUN:
+            expected["innovation_gain_window"] = trial["innovation_gain_window"]
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -844,6 +852,13 @@ def action_evidence(result, observed, simulated_noise=None):
             metrics[f"stage_{i}_noise_cosine"] = (inner / (rms(stage.noise) * reference_rms)).flatten()
         metrics["simulated_noise_rms_ratio"] = (reference_rms / scale).flatten()
     for i, stage in enumerate(result.stages, 1):
+        innovation_edit = getattr(stage, "innovation_edit", None)
+        if innovation_edit is not None:
+            edit_rms = rms(innovation_edit)
+            metrics[f"stage_{i}_innovation_edit_rms_ratio"] = (edit_rms / scale).flatten()
+            if simulated_noise is not None:
+                inner = (innovation_edit.conj() * simulated_noise).real.mean(-1, keepdim=True)
+                metrics[f"stage_{i}_innovation_edit_noise_cosine"] = (inner / (edit_rms * reference_rms)).flatten()
         predicted = getattr(stage, "log_band_variance", None)
         if predicted is None:
             continue
@@ -1112,7 +1127,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             }
         matched_arms = {"mixed_direction": "projected_direction", "projected_dose": "observed_dose",
                         "stronger_probe": "fixed_probe", "joint_prior": "detached_prior",
-                        "remaining_band": "injected_band"}
+                        "remaining_band": "injected_band", "framed_innovation": "global_innovation"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1137,7 +1152,8 @@ def score(runtime):
                      CONDITIONAL_DOSE_RUN: (PROJECTED_DIRECTION_RUN, "mixed_direction", "matched_r107_mixed_direction"),
                      SOLVER_PROBE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      SOURCE_SIGNAL_SOLVE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
-                     SPECTRAL_RELIABILITY_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
+                     SPECTRAL_RELIABILITY_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
+                     INNOVATION_GAIN_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]

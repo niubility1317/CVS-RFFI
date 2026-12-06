@@ -58,6 +58,41 @@ class ReceiveAction(NamedTuple):
         return self.fir.adjoint(self.rotation.conj() * value)
 
 
+class InnovationGain(nn.Module):
+    """Apply a signed real gain directly to the current physical residual."""
+
+    def __init__(self, window_size):
+        super().__init__()
+        self.window_size = window_size
+        window = torch.hann_window(window_size) if window_size else None
+        self.register_buffer("window", window, persistent=False)
+        self.net = nn.Sequential(nn.Conv1d(4, 8, 5, padding=2), nn.SiLU(),
+                                 zero_head(nn.Conv1d(8, 1, 3, padding=1)))
+
+    def coefficient(self, residual, projected):
+        cross = residual * projected.conj()
+        coherence = cross / (residual.abs() * projected.abs()).clamp_min(1e-5)
+        levels = torch.stack((residual.abs().log1p(), projected.abs().log1p(),
+                              coherence.real, coherence.imag), dim=-2)
+        gain = self.net(levels.flatten(0, -3)).reshape_as(residual.real)
+        return .35 * gain.tanh()
+
+    def forward(self, received, residual, received_spectrum, residual_spectrum):
+        if self.window is None:
+            projected = received_spectrum - residual_spectrum
+            gain = self.coefficient(residual_spectrum, projected)
+            return torch.fft.ifft(gain * residual_spectrum, norm="ortho")
+        hop = self.window_size // 2
+        waves = torch.cat((residual, received - residual), dim=0)
+        spectra = torch.stft(waves, self.window_size, hop_length=hop, window=self.window,
+                             pad_mode="constant", normalized=True, onesided=False, return_complex=True)
+        innovation, projected = spectra.transpose(-2, -1).chunk(2, dim=0)
+        gain = self.coefficient(innovation, projected)
+        return torch.istft((gain * innovation).transpose(-2, -1), self.window_size, hop_length=hop,
+                           window=self.window, normalized=True, onesided=False,
+                           length=residual.shape[-1], return_complex=True)
+
+
 class Stage(nn.Module):
     def __init__(self, width, spectral_width, gain, context_dilation=16):
         super().__init__()
@@ -73,6 +108,7 @@ class Stage(nn.Module):
         self.spectral_repeat = None
         self.spectral_repeat_limit = 0.
         self.spectral_direction = None
+        self.innovation_gain = None
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
@@ -80,6 +116,10 @@ class Stage(nn.Module):
         return self.encoder(torch.cat([channels(wave) for wave in (observed, projected, residual, repeat)], dim=1))
 
     def noise(self, features, received, residual, mode, repeat=None):
+        direction, estimate, _ = self.estimate_noise(features, received, residual, mode, repeat)
+        return direction, estimate
+
+    def estimate_noise(self, features, received, residual, mode, repeat=None):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
         if self.spectral_direction is not None:
@@ -98,11 +138,16 @@ class Stage(nn.Module):
         levels = torch.stack([wave.abs().log1p() for wave in (spectrum, received_spectrum, residual_spectrum)], 1)
         gain = (self.gain(levels).squeeze(1) + .55).tanh()
         estimate = torch.fft.ifft(gain * spectrum, norm="ortho")
+        innovation_edit = None
+        if self.innovation_gain is not None:
+            innovation_edit = self.innovation_gain(received, residual, received_spectrum, residual_spectrum)
+            estimate = estimate + innovation_edit
         if mode == "fixed_rms":
             # Use one signed real coefficient per packet, at the learned estimate's RMS.
             sign = torch.where(real_fraction(estimate, direction) < 0., -1., 1.)
             estimate = direction * sign * rms(estimate) / rms(direction)
-        return direction, estimate
+            innovation_edit = None
+        return direction, estimate, innovation_edit
 
 
 class StageRead(NamedTuple):
@@ -111,6 +156,7 @@ class StageRead(NamedTuple):
     transport: torch.Tensor | None
     trajectory: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None
     log_band_variance: torch.Tensor | None = None
+    innovation_edit: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -255,6 +301,10 @@ class ObservationGainRestorer(nn.Module):
         if config.get("band_reliability") and arm not in OBSERVATION_ARMS:
             raise ValueError("Band reliability requires the observation restoration path")
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
+        if "innovation_gain_window" in config:
+            if arm not in OBSERVATION_ARMS:
+                raise ValueError("Direct residual gain requires the observation restoration path")
+            self.stage.innovation_gain = InnovationGain(config["innovation_gain_window"])
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -345,14 +395,22 @@ class ObservationGainRestorer(nn.Module):
             prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
+            innovation_edit = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
-                    direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
+                    if self.stage.innovation_gain is None:
+                        direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
+                    else:
+                        direction, noise, innovation_edit = self.stage.estimate_noise(
+                            features, observed, innovation, gain_mode, repeat)
                     if cfg.get("bound_noise_by_innovation", False):
                         # Bound the correction by the observed residual in the same coordinates.
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
-                        noise = noise * (budget / rms(noise)).clamp(max=1.)
+                        multiplier = (budget / rms(noise)).clamp(max=1.)
+                        noise = noise * multiplier
+                        if innovation_edit is not None:
+                            innovation_edit = innovation_edit * multiplier
                 else:
                     injected = known_noise[index] if isinstance(known_noise, tuple) else known_noise
                     noise = injected / scale
@@ -382,7 +440,8 @@ class ObservationGainRestorer(nn.Module):
                 through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
-                                    None if noise is None else noise * scale, through, trajectory, log_band_variance))
+                                    None if noise is None else noise * scale, through, trajectory, log_band_variance,
+                                    None if innovation_edit is None else innovation_edit * scale))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
