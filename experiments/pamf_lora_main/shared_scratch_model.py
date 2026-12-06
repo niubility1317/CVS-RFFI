@@ -17,10 +17,10 @@ from experiments.pamf_uncertainty_restore.models import weighted_map
 class PacketActionEstimator(nn.Module):
     """DURA's packet-level action estimator for both registered lengths."""
 
-    def __init__(self):
+    def __init__(self, widths=(32, 64, 96, 128)):
         super().__init__()
-        self.core = Core(incoming=4, outgoing=4)
-        self.global_head = nn.Linear(128, 129)
+        self.core = Core(incoming=4, outgoing=4, widths=widths)
+        self.global_head = nn.Linear(widths[-1], 129)
         nn.init.zeros_(self.global_head.weight)
         nn.init.zeros_(self.global_head.bias)
         impulse = torch.zeros(64)
