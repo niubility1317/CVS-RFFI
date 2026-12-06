@@ -86,7 +86,10 @@ R27 的两侧同坐标读出沿用同一源 V 面板。低城区中，关闭相�
 | R92 局部波形损失，权重 0.25／1.0 | 困难两景相对同侧匹配父版 +0.50／+0.67 个百分点 | 0.00／+0.08 个百分点 | 双侧均未触发晋级 |
 | R94 冻结 R92 两版权重，关闭求解 | 困难两景 −3.25／−3.50 个百分点，配对区间均为负 | 0.00／+0.25 个百分点，配对区间均跨零 | 求解对 LoRa 有净识别贡献 |
 | R94 固定实系数与学习频率增益，匹配最终编辑 RMS | 固定系数相对学习增益 −0.50／−0.58 个百分点 | −0.08／−0.17 个百分点 | 四组配对区间均跨零 |
+| R95 两种反投影监督权重，困难两景相对同侧 R92 `local025` | −0.42／−0.17 个百分点 | 0.00／−0.17 个百分点 | 四组配对区间均跨零，均未晋级 |
 
-R94 将第一阶段的噪声写回置零后，第二阶段低城区残差变化的中位数约为 LoRa 原 IQ RMS 的 15.8% 至 16.3%，WiSig 为 8.55%。同一批输入和冻结权重验证了两条原生长度路径上均出现阶段间作用。学到的频率剂量尚无可靠的双侧净纠错证据。后续 R95 将训练监督施加到每阶段求解实际使用的加权伴随项，使用本侧源 U 的模拟真噪声与同一接收算子和精度。主恢复器各自重新从零训练，模型前向仍沿用上图。[R94 逐阶段结果](../../automation_reports/CV-SincNet/20261206-diagnostic-local-coupling-lora-wisig-s2026120541-r94/report.md) · [R95 实验登记](../../automation_reports/CV-SincNet/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/report.md)
+R94 将第一阶段的噪声写回置零后，第二阶段低城区残差变化的中位数约为 LoRa 原 IQ RMS 的 15.8% 至 16.3%，WiSig 为 8.55%。同一批输入和冻结权重验证了两条原生长度路径上均出现阶段间作用。学到的频率剂量尚无可靠的双侧净纠错证据。R95 将训练监督施加到每阶段求解实际使用的加权伴随项，使用本侧源 U 的模拟真噪声与同一接收算子和精度。主恢复器各自重新从零训练，模型前向仍沿用上图。[R94 逐阶段结果](../../automation_reports/CV-SincNet/20261206-diagnostic-local-coupling-lora-wisig-s2026120541-r94/report.md) · [R95 源域结果](../../automation_reports/CV-SincNet/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/report.md)
+
+R96 用同包同侧 R92 算子评价训练池外的噪声修正。低城区第二阶段的相对反投影误差中位数，LoRa 从 0.2707 降到 0.2531 和 0.2223，WiSig 从 0.7252 升到 0.7336 和 0.7340。两侧的源 V 识别均未获得可靠提升，说明这一训练约束尚未建立跨数据集共通的识别收益。[R96 留出包结果](../../automation_reports/CV-SincNet/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/report.md)
 
 R65 实际覆盖 LoRa 30,000 包和 WiSig 168,000 包，各含 Clean 与六类 Practical，所有预测固定后独立评分。三种子正式矩阵仍未触发。逐景与分组见 [R65 单种子正式报告](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/report.md) 和 [分组对照表](../../automation_reports/CV-SincNet/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/subgroup_comparison.csv)。

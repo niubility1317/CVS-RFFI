@@ -21,7 +21,7 @@
   "replaces_run_id": null,
   "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
   "code": {
-    "commit": "11449461223caf0891808d416c31408cadf0ea83",
+    "commit": "51ed5ed66429849f2b42ba39144d1fdba7a90543",
     "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
     "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
     "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96-release",
@@ -74,7 +74,7 @@
       }
     ],
     "contract_check_ref": "Same r60 own-side train IDs and r95/r92 source-only provenance. Training outputs must be frozen first.",
-    "provenance_verdict": "PENDING r95 source-scored state; verify before launch.",
+    "provenance_verdict": "VERIFIED r95/r92 source scored with no target reads and authenticated same-side frozen source weights.",
     "selection_rule": "Both variants, one matched baseline, no subset selection by scores."
   },
   "execution": {

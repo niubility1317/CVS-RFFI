@@ -37,3 +37,16 @@ Remote preflight observed unused roots, matching source-scored r92/r94, and GPU 
 ## Verified launch
 
 Transfer SHA VERIFIED, remote compile PASS; controller PID 40126 in preregistered CWD. Both real checkpoint no-query smokes PASS. LoRa workers 40310/40311 on GPUs 1/6 recorded 1144 MiB each. WiSig workers 40328/40327 on GPUs 3/7 recorded 470 MiB each. All four logs recorded finite first-step loss. Target reads: 0.
+
+## Dual-side source results
+
+Both sides and variants completed 1,280 updates and froze predictions on all three source views before independent scoring. Each side used 600 physical packets per view, with 1,200 paired hard-view observations per arm. Target reads were zero.
+
+| Side | Variant | Clean % | Low suburban % | Low urban % | Hard vs r92 pp [95% CI] | Equal edit vs r92 pp [95% CI] | Hard vs strong control pp [95% CI] | Seconds | B1 P50 / P95 ms |
+|---|---|---:|---:|---:|---|---|---|---:|---|
+| lora | adjoint025 | 96.33 | 75.50 | 48.67 | -0.42 [-1.25, +0.50] | -0.50 [-1.33, +0.33] | -12.58 [-15.58, -9.58] | 911.4 | 21.24 / 34.96 |
+| lora | adjoint100 | 95.67 | 75.83 | 48.83 | -0.17 [-1.67, +1.33] | -0.50 [-2.00, +1.00] | -12.33 [-15.25, -9.58] | 871.9 | 22.90 / 36.59 |
+| wisig | adjoint025 | 98.50 | 90.17 | 60.00 | +0.00 [-0.50, +0.42] | -0.08 [-0.58, +0.33] | -15.67 [-18.00, -13.37] | 236.0 | 30.91 / 37.29 |
+| wisig | adjoint100 | 98.50 | 90.00 | 59.83 | -0.17 [-0.67, +0.25] | -0.08 [-0.50, +0.33] | -15.83 [-18.08, -13.42] | 255.8 | 24.22 / 40.57 |
+
+No arm passed the existing source gate. All hard matched-parent and equal-edit intervals include zero. Both LoRa arms reduced Clean accuracy relative to r92 local025 (97.00%). Every row used 11,095 distinct own-side source-U physical packets from its 12,800-packet pool, with zero reads of F, source V, truth, or target during training. Each model has 11,764 parameters. B1 measurements were obtained in the scheduled shared GPU environment; they do not establish an architectural latency change. The new auxiliary loss is inactive in inference.
