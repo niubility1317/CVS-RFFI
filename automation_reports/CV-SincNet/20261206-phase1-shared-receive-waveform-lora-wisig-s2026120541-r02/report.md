@@ -33,3 +33,7 @@ N607 **VERIFIED**。执行提交 `5fbebfed8186d4d35428f87d66860a04cd35badb` 已�
 独立 P1 审查发现，按观测旋转地面参考会使真算子替换同时改变坐标。实现统一以同一未旋转的地面 IQ 为监督，并以定向回归核实。其余结构改动与晋级规则见 [设计溯源](../../../docs/goals/SHARED_RECEIVE_WAVEFORM_20261206.md)。
 
 记录已完成、当前run/commit、证据路径、阻塞与下一步；恢复先查原run，不重复启动。
+
+## 训练完成与预测故障
+
+六条训练已按每条 1,280 步预算冻结，训练和冒烟均 **VERIFIED**。r02 源域预测 **FAILED**，两侧产生相同的 `RuntimeError: Could not infer dtype of numpy.int64`。位置为 PyTorch 2.1 索引源 V 诊断子集。原控制器已退出，r02 未评分且目标读取数为 0。复用原权重的后续预测与评分见 [r03 报告](../20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03/report.md)。

@@ -5,13 +5,13 @@
 | ID | 设计位置 | 验收 | 实现落点 | 状态 |
 |---|---|---|---|---|
 | D1 | 三 1–2 | 原生多尺度粗恢复保留局部与全包信息，重复统计由 IQ 推断 | shared_receive_waveform.py | verified，本地双长度前向 |
-| D2 | 三 2、五 2 | 同一粗输出的零增益、固定 −0.5、等编辑 RMS、学习和源真值最优增益 | shared_receive_waveform.py、shared_receive_waveform_run.py | implemented，本地验证有界投影 |
+| D2 | 三 2、五 2 | 同一粗输出的零增益、固定 −0.5、等编辑 RMS、学习和源真值最优增益 | shared_receive_waveform.py、shared_receive_waveform_run.py | verified，完成同包读出与源真值干预 |
 | D3 | 三 2 | 复 FIR、主／镜像响应、真实伴随、正精度与两阶段 CG2 | shared_receive_waveform.py | verified，本地双长度实内积检验 |
 | D4 | 三 3 | 固定算子的有界增益交替更新和一次受限算子细化 | shared_receive_waveform.py | verified，本地检验增益最优值和反传 |
-| D5 | 四 | 本侧源 U 的 Clean、固定作用独立噪声、改变作用无新噪声及完整 practical，先分工监督再联合 | shared_receive_waveform_train.py | implemented，本地验证四类配对 |
-| D6 | 五 1、三 3 | 同源包替换学得／精确的 s 与 A，固定先验和求解，记录解释误差与增益传递 | shared_receive_waveform_run.py | implemented，待源 V 验证 |
-| D7 | 五 3–4 | 同预算单向、双向、双向加细化，双侧源通过后才三种子全量七景 | shared_receive_waveform_run.py、shared_receive_waveform_formal.py、实验登记 | implemented，目标全量由双侧源 V 评分触发 |
-| D8 | 五 4 | 七景强对照、共同错误、分组和同包区间，WiSig 14-7 低郊区单列 | shared_receive_waveform_formal.py | implemented，待合规晋级后执行 |
+| D5 | 四 | 本侧源 U 的 Clean、固定作用独立噪声、改变作用无新噪声及完整 practical，先分工监督再联合 | shared_receive_waveform_train.py | verified，r02 六条训练按固定预算冻结 |
+| D6 | 五 1、三 3 | 同源包替换学得／精确的 s 与 A，固定先验和求解，记录解释误差与增益传递 | shared_receive_waveform_run.py | verified，r03 完成双侧各 120 包的精确干预和时延对照 |
+| D7 | 五 3–4 | 同预算单向、双向、双向加细化，双侧源通过后才三种子全量七景 | shared_receive_waveform_run.py、shared_receive_waveform_formal.py、实验登记 | verified，固定源矩阵完整且所有变体未晋级 |
+| D8 | 五 4 | 七景强对照、共同错误、分组和同包区间，WiSig 14-7 低郊区单列 | shared_receive_waveform_formal.py | deferred，目标确认入口已实现并做条件测试，源评分未触发目标执行 |
 
 保持两侧独立的训练数据与冻结默认识别头。历史 R117 的消融及 R100–R102 的精确干预仅作对照。固定基准已经曝光。跨数据集直接迁移属于附件列出的附加问题。
 
@@ -20,3 +20,5 @@
 源域筛选使用 Clean、低郊区和低城区各 600 个物理包，精确算子诊断取各 120 个。相对固定源对照，三个场景各最多下降 0.5 个百分点，至少 50 包的 RX 或 TX 子组最多下降 3 个百分点。两困难场景合并后要求相对直通的配对 95% 区间下界大于零，且误改原直通正确包的数量至多等于每景最强原对照。三种候选逐一执行同一规则，达到双侧条件后才进入三种子确认。
 
 目标全量确认复用 LoRa Full 30,000 包和 WiSig Main 168,000 包的固定七景观测及两侧冻结默认头。晋级的每种结构保留首个权重并重新初始化另外两个模型种子。三种子的两侧七景均固定后再读真值。六景区间按接收机分层，同一物理包的六景共同抽样。沿用 Clean／六景均值 0.25 个百分点和低城区 0.5 个百分点非劣上限，并报告每景、RX、TX 和既有开发子集排除结果。
+
+双侧源域独立评分完成。LoRa 的粗方向和反演均损失身份判别信息。WiSig 的双向反馈与算子细化在低城区未给出显著净纠错。两个数据集的三种结构全部未达到晋级条件，目标读取数为 0。[正式登记的源域验证报告](../../automation_reports/CV-SincNet/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r03/report.md)
