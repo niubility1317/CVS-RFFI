@@ -32,6 +32,7 @@ ACTION_GAUGE_RUN = "20261207-diagnostic-source-v-action-gauge-lora-wisig-s202612
 STAGE_BALANCE_RUN = "20261207-diagnostic-source-v-stage-balance-lora-wisig-s2026120541-r139"
 BAND_DIRECTION_RUN = "20261207-diagnostic-source-v-band-direction-lora-wisig-s2026120541-r140"
 COMPLEX_PRIOR_RUN = "20261207-diagnostic-source-v-complex-prior-lora-wisig-s2026120541-r141"
+PRIOR_COMPONENT_RUN = "20261207-diagnostic-source-v-prior-components-lora-wisig-s2026120541-r143"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -147,6 +148,19 @@ COMPLEX_PRIOR_CONTRASTS = (
     *((mode, "learned") for mode in COMPLEX_PRIOR_MODES[3:]),
     ("radial", "clipped_complex"), ("radial_matched", "radial"), ("radial_matched", "strongest"),
 )
+PRIOR_COMPONENT_ARMS = ("scalar_half", "amplitude_weighted", "tangent_weighted")
+PRIOR_COMPONENT_MODES = ("raw", "learned", "off", "first_solved", "baseline_prior",
+                         *PRIOR_COMPONENT_ARMS, *(f"{arm}_prior" for arm in PRIOR_COMPONENT_ARMS))
+PRIOR_COMPONENT_CONTRASTS = (
+    ("baseline_prior", "first_solved"), ("learned", "baseline_prior"), ("scalar_half", "learned"),
+    ("amplitude_weighted", "scalar_half"), ("tangent_weighted", "scalar_half"),
+    ("amplitude_weighted", "tangent_weighted"),
+    *((f"{arm}_prior", "first_solved") for arm in PRIOR_COMPONENT_ARMS),
+    *((arm, f"{arm}_prior") for arm in PRIOR_COMPONENT_ARMS),
+)
+PRIOR_COMPONENT_FLOOR = .5
+PRIOR_COMPONENT_FRACTION = .5
+PRIOR_COMPONENT_ATTENUATION = .25
 
 
 class Diagnostic(NamedTuple):
@@ -182,6 +196,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", BAND_MODES, BAND_CONTRASTS)
     if run_id == COMPLEX_PRIOR_RUN:
         return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", COMPLEX_PRIOR_MODES, COMPLEX_PRIOR_CONTRASTS)
+    if run_id == PRIOR_COMPONENT_RUN:
+        return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_COMPONENT_MODES, PRIOR_COMPONENT_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -806,6 +822,61 @@ def precise_prior_norm(wave):
     return wave.abs().square().sum(-1, keepdim=True, dtype=torch.float64).sqrt().to(wave.real.dtype)
 
 
+def prior_components(state, edit):
+    """Resolve the edit along and across the current latent carrier where its phase is usable."""
+    size = state.abs()
+    supported = size >= PRIOR_COMPONENT_FLOOR
+    carrier = torch.where(supported, state / size.clamp_min(PRIOR_COMPONENT_FLOOR), 0.)
+    amplitude = carrier * (carrier.conj() * edit).real
+    tangent = torch.where(supported, edit - amplitude, 0.)
+    return supported, amplitude, tangent
+
+
+def component_prior_readouts(model, raw, _noiseless, _reference):
+    cfg = model.config
+    if (cfg.get("prior_activation") != "radial" or cfg.get("precision_gain") != "directional"
+            or cfg.get("precision_gain_limit") != .25 or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
+            or not cfg.get("observation_frame")):
+        raise ValueError("Expected the frozen R142 radial observation-frame recipe")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    first = learned.stages[0].trajectory[2]
+    full = learned.stages[1].trajectory[1] - first
+    raw_norm = nonzero(precise_prior_norm(raw))
+    expected_norm = PRIOR_COMPONENT_FRACTION * precise_prior_norm(full)
+    metrics = {}
+    finals, priors = [], []
+    for mode in PRIOR_COMPONENT_ARMS:
+        def transform(state, edit, _action):
+            supported, amplitude, tangent = prior_components(state, edit)
+            if mode == "scalar_half":
+                total = nonzero(precise_prior_norm(edit))
+                metrics["stage2_carrier_support"] = supported.float().mean(-1).tolist()
+                metrics["stage2_amplitude_energy"] = (precise_prior_norm(amplitude) / total).square().flatten().tolist()
+                metrics["stage2_tangent_energy"] = (precise_prior_norm(tangent) / total).square().flatten().tolist()
+                return PRIOR_COMPONENT_FRACTION * edit
+            weak = tangent if mode == "amplitude_weighted" else amplitude
+            direction = edit - (1. - PRIOR_COMPONENT_ATTENUATION) * weak
+            dose = PRIOR_COMPONENT_FRACTION * precise_prior_norm(edit)
+            return direction * (dose / nonzero(precise_prior_norm(direction)))
+
+        result = model._restore(raw, capture=True, second_prior_transform=transform)
+        if any(not torch.equal(a, b) for a, b in zip(learned.stages[0].trajectory, result.stages[0].trajectory,
+                                                   strict=True)):
+            raise ValueError("The second prior intervention changed the first stage")
+        _, prior, final = result.stages[1].trajectory
+        dose = precise_prior_norm(prior - first)
+        matched = (dose - expected_norm).abs() <= 5e-6 * raw_norm
+        if not bool(matched.all()):
+            raise ValueError(f"{mode} did not match the actual second prior dose")
+        metrics[f"{mode}_dose_match"] = matched.flatten().tolist()
+        metrics[f"{mode}_solve_displacement"] = (precise_prior_norm(final - prior) / raw_norm).flatten().tolist()
+        finals.append(result.restored)
+        priors.append(result.timing.apply(prior))
+    return [raw, learned.restored, off.restored, learned.timing.apply(first),
+            learned.timing.apply(learned.stages[1].trajectory[1]), *finals, *priors], metrics
+
+
 def prior_activation_restore(model, raw, mode, matched_deltas=()):
     """Change the actual complex prior before the receiver residual and CG are formed."""
     readings = []
@@ -903,7 +974,8 @@ def predict(runtime, side):
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
                  PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
                  ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts,
-                 BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts}.get(
+                 BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts,
+                 PRIOR_COMPONENT_RUN: component_prior_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -1016,6 +1088,10 @@ def expected(rt):
         evidence.update(bands=16, accepted_fraction=BAND_FRACTION, signed_band_contrast=BAND_CONTRAST)
     if rt["run_id"] == COMPLEX_PRIOR_RUN:
         evidence.update(activation_peak_limit=1., matched_prior_norm="same_packet_in_both_stages")
+    if rt["run_id"] == PRIOR_COMPONENT_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4, stage=2, carrier_floor=PRIOR_COMPONENT_FLOOR,
+                        prior_fraction=PRIOR_COMPONENT_FRACTION, attenuated_component=PRIOR_COMPONENT_ATTENUATION,
+                        matched_prior_norm="same_packet_actual_second_prior", first_stage_unchanged=True)
     return evidence
 
 
