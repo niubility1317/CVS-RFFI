@@ -136,3 +136,7 @@ R117 将实增益置于 DURA 法方程的先验残差右端。同权重关停相
 R118 对分窗增益增加剩余扰动监督。伴随域较观测域在 LoRa／WiSig 困难两景净增 13／2 包，仅 LoRa 配对区间下界大于零。相对原 R117 分窗净增 3／1 包，区间均跨零。低城区余噪声下降，但两版均未晋级。见 [R118 双侧逐景与余扰动监督](../../automation_reports/CV-SincNet/20261206-phase1-shared-gain-residual-lora-wisig-s2026120541-r118/report.md)。
 
 R119 在双方各 120 个相同源 V 包上固定 R118 伴随域权重。低城区有界实投影相对学习版净增 LoRa／WiSig 3／1 包，等剂量真实方向净增 5／1 包，原预算直接换精确噪声两侧都净增 11 包。压力预算固定真噪声后，用真算子比学习算子净增 22／25 包，得到 108／116 个正确包。LoRa Clean 在学习算子下随压力预算从 112 降到 98 包，换精确算子可回至 118。见 [R119 方向、剂量和接收作用诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119/report.md)。
+
+R120 在 R118 上校准带权正规算子的两个能量和交叉项，各阶段 CG4。强档相对 R118 困难两景净变 LoRa +3、WiSig 0 包，区间均跨零。固定强档权重，观测权重 3.0 相对 0.7 的 LoRa 低城区净增 15 包，Clean 净少 9 包。两档均未晋级。见 [R120 加权校准与求解强度消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-solver-gram-lora-wisig-s2026120541-r120/report.md)。
+
+R121 在训练池外的配对源 IQ 上复核 R120。低城区基础档的二维加权 Gram 损失均值相对 R118 在 LoRa 由 4.2768 降至 0.3283、WiSig 由 0.5318 降至 0.3339，配对差值区间均低于零，均值主要受尾部影响。较强档 WiSig 的区间跨零。该校准尚未带来双侧稳定识别收益。见 [R121 不读取标签的算子测量](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-solver-gram-lora-wisig-s2026120541-r121/report.md)。
