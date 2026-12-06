@@ -78,3 +78,18 @@ def test_scorer_refuses_source_truth_before_predictions(tmp_path, monkeypatch):
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
     with pytest.raises(ValueError, match="both frozen"):
         run.score(None)
+
+
+def test_formal_gate_checks_both_source_datasets(tmp_path, monkeypatch):
+    from experiments.pamf_lora_main import shared_receive_waveform_formal as formal
+
+    proof = {"status": "SOURCE_SCORED", "truth_last": True, "target_reads": 0,
+             "advance": ["one_way"], "passes": {"lora": {"one_way": True}, "wisig": {"one_way": False}}}
+    formal.write(tmp_path / "state.json", proof)
+    rt = {"run_root": str(tmp_path)}
+    monkeypatch.setattr(formal.source, "spec", lambda _: (rt, tmp_path, tmp_path))
+    with pytest.raises(ValueError, match="both datasets"):
+        formal.source_runtime(tmp_path, "one_way")
+    proof["passes"]["wisig"]["one_way"] = True
+    formal.write(tmp_path / "state.json", proof, exclusive=False)
+    assert formal.source_runtime(tmp_path, "one_way") == rt

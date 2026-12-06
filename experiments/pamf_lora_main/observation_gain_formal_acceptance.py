@@ -11,10 +11,10 @@ CANDIDATE = "fusion"
 CONTROLS = {"lora": "real_gain", "wisig": "dura_v1"}
 
 
-def assess(score, limits):
+def assess(score, limits, *, source=SOURCE, seed=2026120541):
     dataset = score.get("dataset")
     if (dataset not in CONTROLS or score.get("status") != "ANALYZED" or
-            score.get("truth_last") is not True or score.get("candidate") != SOURCE):
+            score.get("truth_last") is not True or score.get("candidate") != source):
         raise ValueError("Expected the independently scored frozen R65 formal matrix")
     control = CONTROLS[dataset]
     summary = score["results"]["all_registered"]
@@ -51,7 +51,7 @@ def assess(score, limits):
                 if a - b < -limits["receiver_or_tx_max_drop_pp"]:
                     failures.append(dict(kind=kind, group=group, count=result["count"], view=view,
                                          difference_pp=a-b))
-    return dict(dataset=dataset, seed=2026120541, candidate=CANDIDATE, strong_control=control,
+    return dict(dataset=dataset, seed=seed, candidate=CANDIDATE, strong_control=control,
                 noninferiority_uses="point estimates", strict_superiority_uses="paired 95% lower bound > 0",
                 views=rows, subgroup_failures=failures,
                 meets_noninferiority=all(row["meets"] for row in rows.values()) and not failures,

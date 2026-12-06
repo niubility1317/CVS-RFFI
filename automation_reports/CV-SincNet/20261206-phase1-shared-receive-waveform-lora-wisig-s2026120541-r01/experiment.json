@@ -1,0 +1,344 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01",
+  "group_id": "phase1-shared-receive-waveform",
+  "display_name": "共享无新增噪声接收波形与双向 DURA 源域验证",
+  "description": "同一原生结构分别在 LoRa 与 WiSig 源 U 从零训练，比较同预算单向、双向、双向加受限算子细化。源 V 冻结后执行增益、噪声、算子和延迟的同包干预。双侧通过才扩为三种子目标七景。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "wisig",
+    "dura",
+    "real_gain",
+    "source_V"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02",
+    "20261206-phase1-shared-gain-residual-lora-wisig-s2026120541-r118"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-06 用户要求按附件实现并进行正式实验验证",
+  "code": {
+    "commit": "1b37560c595574f192bbcc163a298719522fabb8",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-receive-waveform-20261206\\CVS-RFFI-repo",
+    "environment": "N607 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python, FP32, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa Full + WiSig Main，分侧本域训练",
+    "version": "复用 r02 的 U_s IQ 及 R118 的 R100 同包 V 面板",
+    "representation": {
+      "lora": "8192 complex FP32, 1 MS/s",
+      "wisig": "256 complex FP32, 25 MS/s"
+    },
+    "contract_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_20261206.md；/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/<side>/prepare.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/<side>/source-selection.npz；/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-gain-residual-lora-wisig-s2026120541-r118/<side>/predictions.npz",
+    "label_map_ref": "各侧冻结原 W24 E104／Tri-SIG-TIME SSL 默认头与原源 V truth-last 映射",
+    "source_receivers": {
+      "lora": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "wisig": [
+        1,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "target_receivers": [],
+    "source_days": [
+      "沿用原 LoRa Full 与 WiSig Main 合同，LoRa 日期缺项沿用原记录"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "本侧原冻结识别合同。LoRa 10 类、WiSig 6 类。训练输入不读取 TX 真值",
+    "roles": {
+      "L_s": "0",
+      "U_s": "每侧五 RX × 256 物理包",
+      "V": "每侧五 RX × 120 固定检测包，120 包诊断子集"
+    },
+    "train_ratio": "仅本侧已登记 U_s 子样本",
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": null,
+    "support_query_ref": null,
+    "leo_config_ref": null
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none_in_source_screen",
+    "external_method_exception": null,
+    "claim_scope": "源域波形恢复机制和预测验证"
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [],
+    "contract_check_ref": "docs/goals/SHARED_RECEIVE_WAVEFORM_20261206.md",
+    "provenance_verdict": "恢复器从零；原冻结识别器仅作源 U 冒烟及 V 预测",
+    "selection_rule": "固定 1280 步最后权重。双侧达到预先冻结的分景、分组和纠错标准才晋级。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本对话 Codex",
+    "gpu_policy": "每张已登记 GPU 最多一条本任务 worker，其他任务照常。{'lora': [7, 3, 2], 'wisig': [1, 6, 0]}",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/controller.log；/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/<side>/<arm>/train.log",
+    "local_artifact_root": "E:\\type10-7\\automation_releases\\20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json",
+    "stop_rule": "协议、输入/坐标错误、输出碰撞、无法执行或不能完成合法预测时，只处理本 run。健康训练按固定预算执行。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "<side>/prepare.json",
+    "<side>/<arm>/model.pt",
+    "<side>/<arm>/fit.json",
+    "<side>/predictions.npz",
+    "<side>/prediction.json",
+    "<side>/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "正确包数",
+      "改对/改错",
+      "同包95%区间",
+      "波形NMSE",
+      "增益反馈量"
+    ],
+    "dimensions": [
+      "side",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "source_scoring",
+      "seed"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/<side>/predictions.npz",
+    "scorer_ref": "experiments.pamf_lora_main.shared_receive_waveform_run score"
+  },
+  "rows": [
+    {
+      "row_id": "lora-one-way-s2026120541",
+      "method": "one_way",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/one_way/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 7
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/one_way",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/one_way/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=7 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json lora one_way",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    },
+    {
+      "row_id": "lora-two-way-s2026120541",
+      "method": "two_way",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/two_way/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 3
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/two_way",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/two_way/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=3 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json lora two_way",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    },
+    {
+      "row_id": "lora-refined-s2026120541",
+      "method": "refined",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/refined/fit.json",
+      "data_overrides": {
+        "side": "lora",
+        "gpu": 2
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/refined",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/lora/refined/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=2 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json lora refined",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    },
+    {
+      "row_id": "wisig-one-way-s2026120541",
+      "method": "one_way",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/one_way/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 1
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/one_way",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/one_way/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=1 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json wisig one_way",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    },
+    {
+      "row_id": "wisig-two-way-s2026120541",
+      "method": "two_way",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/two_way/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 6
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/two_way",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/two_way/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=6 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json wisig two_way",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    },
+    {
+      "row_id": "wisig-refined-s2026120541",
+      "method": "refined",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/shared_receive_waveform_train.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/refined/fit.json",
+      "data_overrides": {
+        "side": "wisig",
+        "gpu": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": null,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120319
+      },
+      "seed_notes": "无 support。数据样本选择、batch seed 与原划分分别保留。原影响和噪声 seeds 2026120544/45/46，替代作用 2026120752/53/54，诊断 panel 继承 R101。",
+      "k": null,
+      "scenario": "V Clean + practical_low_suburban + practical_low_urban",
+      "optimizer": "AdamW",
+      "lr": "0.0008→0.00008 cosine",
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "320 分工预训练 + 960 联合训练，20 物理包/步，两个 CG2 阶段",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/refined",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01/wisig/refined/train.log",
+      "command": "CUDA_VISIBLE_DEVICES=0 /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_receive_waveform_run train /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-phase1-shared-receive-waveform-lora-wisig-s2026120541-r01-release/runtime.json wisig refined",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "train.log"
+      ]
+    }
+  ],
+  "notes": [
+    "固定源 V 面板已有历史曝光。本次评分不访问任何目标数据。",
+    "训练矩阵内参数、监督与预算匹配。"
+  ],
+  "registered_at": "2026-12-06T14:06:22+00:00"
+}
