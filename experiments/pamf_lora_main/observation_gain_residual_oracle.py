@@ -13,7 +13,7 @@ import torch
 
 from . import observation_gain as restoration
 from . import observation_gain_exact_source_v_action as exact
-from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, rms
+from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
 
@@ -800,12 +800,6 @@ def band_direction_readouts(model, raw, noiseless, reference):
         waves.append(result.restored)
         metrics.update({f"{name}_{key}": values for key, values in proof.items()})
     return waves, metrics
-
-
-def radial_prior_activation(logits):
-    radius = logits.abs()
-    amount = radius.tanh() / radius.clamp_min(1e-12)
-    return logits * torch.where(radius > 1e-12, amount, 1.)
 
 
 def precise_prior_norm(wave):

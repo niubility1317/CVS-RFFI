@@ -75,8 +75,9 @@ RELAXATION_RUN = "20261207-phase1-shared-solver-relaxation-lora-wisig-s202612054
 RECEIVER_CONTEXT_RUN = "20261207-phase1-shared-receiver-context-lora-wisig-s2026120541-r132"
 PRECISION_GAIN_RUN = "20261207-phase1-shared-precision-gain-lora-wisig-s2026120541-r134"
 CANONICAL_PRIOR_RUN = "20261207-phase1-shared-canonical-prior-lora-wisig-s2026120541-r138"
+BOUNDED_ACTIVATION_RUN = "20261207-phase1-shared-bounded-activation-lora-wisig-s2026120541-r142"
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
-                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN, PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN)
+                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN, PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -427,6 +428,10 @@ TRIALS[CANONICAL_PRIOR_RUN] = {
     name: {**TRIALS[PRECISION_GAIN_RUN]["directional"], "precision_gain_limit": .25, "canonical_prior": strength}
     for name, strength in (("bounded_control", 0.), ("canonical_prior", .75))
 }
+TRIALS[BOUNDED_ACTIVATION_RUN] = {
+    mode: {**TRIALS[CANONICAL_PRIOR_RUN]["canonical_prior"], "prior_activation": mode}
+    for mode in ("radial", "cartesian")
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -444,7 +449,7 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
-    if run == CANONICAL_PRIOR_RUN:
+    if run in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN):
         return READOUTS + PRECISION_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS
     if run == PRECISION_GAIN_RUN:
         return READOUTS + PRECISION_GAIN_READOUTS
@@ -475,7 +480,7 @@ def spec(runtime):
 def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "cg_steps", "adaptive_solve_strength",
                       "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve",
-                      "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context", "precision_gain", "precision_gain_limit")
+                      "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context", "precision_gain", "precision_gain_limit", "prior_activation")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -780,6 +785,7 @@ def train(runtime, side, arm):
           precision_gain=cfg["model"].get("precision_gain"),
           precision_gain_limit=cfg["model"].get("precision_gain_limit"),
           canonical_prior_weight=cfg["loss"].get("canonical_prior", 0.),
+          prior_activation=cfg["model"].get("prior_activation", "complex"),
           precision_calibration=cfg["loss"].get("precision_calibration", 0.),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
           gain_residual_space=cfg["loss"].get("gain_residual_space"),
@@ -909,7 +915,7 @@ def verify_weights(root, side, rt, cfg):
         if "precision_gain" in trial:
             expected.update(precision_gain=trial["precision_gain"],
                             precision_calibration=trial["precision_calibration"])
-        if rt["run_id"] == CANONICAL_PRIOR_RUN:
+        if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN):
             expected.update(precision_gain_limit=trial["precision_gain_limit"],
                             canonical_prior_weight=trial["canonical_prior"])
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
@@ -917,6 +923,8 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
             expected.update(noise_weight=trial["noise"], noise_dose_weight=trial.get("noise_dose", 0.),
                             projected_noise_dose_weight=trial.get("projected_noise_dose", 0.))
+        if rt["run_id"] == BOUNDED_ACTIVATION_RUN:
+            expected["prior_activation"] = trial["prior_activation"]
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -1142,7 +1150,7 @@ def predict(runtime, side):
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] in (PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN):
+                if rt["run_id"] in (PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN):
                     off = model._restore(raw, solve_gain_mode="off", capture=True)
                     for i, (learned, disabled) in enumerate(zip(run.stages, off.stages, strict=True), 1):
                         for position, label in ((0, "innovation"), (2, "output")):
@@ -1151,9 +1159,17 @@ def predict(runtime, side):
                             action_batch[arm].setdefault(f"stage_{i}_off_{label}_rms_ratio", []).extend(value.tolist())
                     wave_set += (off.restored, *(model._restore(raw, solve_gain_mode=mode).restored
                                                  for mode in PRECISION_GAIN_READOUTS[1:]))
-                    if rt["run_id"] == CANONICAL_PRIOR_RUN:
+                    if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN):
                         wave_set += tuple(run.timing.apply(state) for state in (
                             run.coarse, run.stages[0].trajectory[2], run.stages[1].trajectory[1]))
+                    if rt["run_id"] == BOUNDED_ACTIVATION_RUN:
+                        state = run.coarse
+                        denom = rms(raw).flatten() * model.config["prior_limit"]
+                        for j, stage in enumerate(run.stages, 1):
+                            _, proposal, next_state = stage.trajectory
+                            peak = (proposal - state).abs().amax(-1) / denom
+                            action_batch[arm].setdefault(f"stage_{j}_prior_peak", []).extend(peak.tolist())
+                            state = next_state
                 elif rt["run_id"] in SOLVE_GAIN_FAMILY:
                     wave_set += tuple(model._restore(raw, solve_gain_mode=mode).restored
                                       for mode in ("off", "fixed_rms"))
@@ -1366,7 +1382,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "guided_strength": "learned_strength", "tf_complex": "tf_real",
                         "delivered_total": "delivered_gain", "context_blind": "context_center",
                         "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude", "directional": "scalar",
-                        "canonical_prior": "bounded_control"}
+                        "canonical_prior": "bounded_control", "radial": "cartesian"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1404,7 +1420,8 @@ def score(runtime):
                      RELAXATION_RUN: (CONTEXT_SCALE_RUN, "context_blind", "matched_r128_blind"),
                      RECEIVER_CONTEXT_RUN: (CONTEXT_SCALE_RUN, "context_blind", "matched_r128_blind"),
                      PRECISION_GAIN_RUN: (RECEIVER_CONTEXT_RUN, "receiver_coherent", "matched_r132_coherent"),
-                     CANONICAL_PRIOR_RUN: (PRECISION_GAIN_RUN, "directional", "matched_r134_directional")}
+                     CANONICAL_PRIOR_RUN: (PRECISION_GAIN_RUN, "directional", "matched_r134_directional"),
+                     BOUNDED_ACTIVATION_RUN: (CANONICAL_PRIOR_RUN, "canonical_prior", "matched_r138_canonical")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]

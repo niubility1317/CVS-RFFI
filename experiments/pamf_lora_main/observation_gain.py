@@ -592,6 +592,20 @@ def noise_dose_error(estimate, reference, action=None, precision=None):
     return (amplitude * transfer - target).square().mean()
 
 
+def radial_prior_activation(logits):
+    radius = logits.abs()
+    amount = radius.tanh() / radius.clamp_min(1e-12)
+    return logits * torch.where(radius > 1e-12, amount, 1.)
+
+
+def cartesian_prior_activation(logits):
+    bounded = torch.complex(logits.real.tanh(), logits.imag.tanh())
+    return bounded / bounded.abs().clamp_min(1.)
+
+
+PRIOR_ACTIVATIONS = {"complex": torch.tanh, "radial": radial_prior_activation, "cartesian": cartesian_prior_activation}
+
+
 class ObservationGainRestorer(nn.Module):
     """Use the same parameters at every length and accept native complex or I/Q input."""
 
@@ -640,6 +654,10 @@ class ObservationGainRestorer(nn.Module):
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
         self.innovation_at_solve = config.get("innovation_at_solve", False)
         precision_mode = config.get("precision_gain")
+        activation = config.get("prior_activation", "complex")
+        if activation not in PRIOR_ACTIVATIONS:
+            raise ValueError(f"Unknown two-stage prior activation: {activation}")
+        self.prior_activation = PRIOR_ACTIVATIONS[activation]
         self.precision_gain = (PrecisionGain(config.get("precision_gain_limit", PRECISION_GAIN_LIMIT))
                                if precision_mode is not None else None)
         context = config.get("innovation_context")
@@ -689,7 +707,8 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Receive context requires the observation restoration path")
 
     def prior_delta(self, features, timing):
-        return self.config["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+        logits = unpack(self.stage.prior(features))
+        return self.config["prior_limit"] * timing.advance(self.prior_activation(logits))
 
     def receive_action(self, anchor, coarse, timing, repeat, *, context_off=False):
         lags = (1, 4, 16)
