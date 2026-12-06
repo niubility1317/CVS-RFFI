@@ -38,3 +38,30 @@ def test_actual_second_prior_matches_dose_and_retains_first_stage(length):
         assert not torch.allclose(results[arm], results[f"{arm}_prior"])
     assert not torch.allclose(results["amplitude_weighted_prior"], results["tangent_weighted_prior"])
     assert not torch.allclose(results["amplitude_weighted"], results["tangent_weighted"])
+
+
+def test_physical_overlap_distinguishes_duplicate_and_cancelling_edits():
+    correction = torch.tensor([[2 + 2j, 0], [2 + 2j, 0], [0, 0]], dtype=torch.complex64)
+    edit = torch.tensor([[3 + 1j, 1], [-3 - 1j, 1], [3, -1]], dtype=torch.complex64)
+    unit, coordinate = probe.prior_solve_overlap(edit, correction)
+    assert (coordinate[:, 0].sign() == torch.tensor([1., -1., 0.])).all()
+    torch.testing.assert_close(probe.precise_prior_norm(unit)[:, 0], torch.tensor([1., 1., 0.]))
+    remainder = edit - unit * coordinate
+    torch.testing.assert_close((unit.conj() * remainder).sum(-1).real, torch.zeros(3))
+
+
+@pytest.mark.parametrize("length", (256, 8192))
+@torch.no_grad()
+def test_physics_axis_is_the_actual_second_solve_and_arms_match_dose(length):
+    torch.manual_seed(144)
+    raw = .031 * torch.randn(2, length, dtype=torch.complex64)
+    model = gain.ObservationGainRestorer(config("radial")["model"]).eval()
+    model.stage.prior.bias.copy_(torch.tensor([-.19, .81]))
+    waves, metrics = probe.prior_solve_overlap_readouts(model, raw, None, None)
+    results = dict(zip(probe.PRIOR_SOLVE_MODES, waves, strict=True))
+    expected = model._restore(raw, second_prior_fraction=0.).restored
+    torch.testing.assert_close(results["physics_only"], expected, atol=0, rtol=0)
+    assert not torch.allclose(results["first_solved"], results["physics_only"])
+    assert not torch.allclose(results["dampen_aligned"], results["dampen_opposing"])
+    for mode in probe.PRIOR_SOLVE_MODES[5:]:
+        assert all(metrics[f"{mode}_dose_match"])

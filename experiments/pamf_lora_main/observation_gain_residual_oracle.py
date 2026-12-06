@@ -33,6 +33,7 @@ STAGE_BALANCE_RUN = "20261207-diagnostic-source-v-stage-balance-lora-wisig-s2026
 BAND_DIRECTION_RUN = "20261207-diagnostic-source-v-band-direction-lora-wisig-s2026120541-r140"
 COMPLEX_PRIOR_RUN = "20261207-diagnostic-source-v-complex-prior-lora-wisig-s2026120541-r141"
 PRIOR_COMPONENT_RUN = "20261207-diagnostic-source-v-prior-components-lora-wisig-s2026120541-r143"
+PRIOR_SOLVE_OVERLAP_RUN = "20261207-diagnostic-source-v-prior-solve-overlap-lora-wisig-s2026120541-r144"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -161,6 +162,14 @@ PRIOR_COMPONENT_CONTRASTS = (
 PRIOR_COMPONENT_FLOOR = .5
 PRIOR_COMPONENT_FRACTION = .5
 PRIOR_COMPONENT_ATTENUATION = .25
+PRIOR_SOLVE_MODES = ("raw", "learned", "off", "first_solved", "physics_only", "scalar_half",
+                     "dampen_aligned", "dampen_opposing")
+PRIOR_SOLVE_CONTRASTS = (
+    ("physics_only", "first_solved"), ("physics_only", "learned"), ("scalar_half", "physics_only"),
+    ("dampen_aligned", "scalar_half"), ("dampen_opposing", "scalar_half"), ("dampen_aligned", "dampen_opposing"),
+    ("physics_only", "strongest"), ("dampen_aligned", "physics_only"), ("dampen_opposing", "physics_only"),
+)
+PRIOR_SOLVE_MIN_RMS = 1e-5
 
 
 class Diagnostic(NamedTuple):
@@ -198,6 +207,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", COMPLEX_PRIOR_MODES, COMPLEX_PRIOR_CONTRASTS)
     if run_id == PRIOR_COMPONENT_RUN:
         return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_COMPONENT_MODES, PRIOR_COMPONENT_CONTRASTS)
+    if run_id == PRIOR_SOLVE_OVERLAP_RUN:
+        return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_SOLVE_MODES, PRIOR_SOLVE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -877,6 +888,59 @@ def component_prior_readouts(model, raw, _noiseless, _reference):
             learned.timing.apply(learned.stages[1].trajectory[1]), *finals, *priors], metrics
 
 
+def prior_solve_overlap(edit, correction):
+    size = precise_prior_norm(correction)
+    usable = size >= (PRIOR_SOLVE_MIN_RMS * correction.size(-1) ** .5)
+    unit = torch.where(usable, correction / nonzero(size), 0.)
+    coordinate = (unit.conj() * edit).real.sum(-1, keepdim=True, dtype=torch.float64).to(edit.real.dtype)
+    return unit, coordinate
+
+
+def prior_solve_overlap_readouts(model, raw, _noiseless, _reference):
+    cfg = model.config
+    if (cfg.get("prior_activation") != "radial" or cfg.get("precision_gain") != "directional"
+            or cfg.get("precision_gain_limit") != .25 or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
+            or not cfg.get("observation_frame")):
+        raise ValueError("Expected the frozen R142 radial observation-frame recipe")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    physics = model._restore(raw, capture=True, second_prior_fraction=0.)
+    first = learned.stages[0].trajectory[2]
+    if not torch.equal(first, physics.stages[1].trajectory[1]):
+        raise ValueError("Physics baseline does not start at the first solved state")
+    scale = rms(raw)
+    correction = (physics.stages[1].trajectory[2] - first) / scale
+    original_edit = (learned.stages[1].trajectory[1] - first) / scale
+    raw_norm = nonzero(precise_prior_norm(raw))
+    metrics = {"physics_only_displacement": (precise_prior_norm(correction * scale) / raw_norm).flatten().tolist()}
+    output = [raw, learned.restored, off.restored, learned.timing.apply(first), physics.restored]
+    for mode in PRIOR_SOLVE_MODES[5:]:
+        def transform(_state, edit, _action):
+            unit, coordinate = prior_solve_overlap(edit, correction)
+            norm = precise_prior_norm(edit)
+            if mode == "scalar_half":
+                metrics["prior_solve_alignment"] = (coordinate / nonzero(norm)).flatten().tolist()
+                metrics["positive_overlap_dose_count"] = (coordinate > 0.).flatten().tolist()
+                metrics["negative_overlap_dose_count"] = (coordinate < 0.).flatten().tolist()
+                return PRIOR_COMPONENT_FRACTION * edit
+            weak = coordinate.clamp_min(0.) if mode == "dampen_aligned" else coordinate.clamp_max(0.)
+            direction = edit - (1. - PRIOR_COMPONENT_ATTENUATION) * weak * unit
+            return direction * (PRIOR_COMPONENT_FRACTION * norm / nonzero(precise_prior_norm(direction)))
+
+        result = model._restore(raw, capture=True, second_prior_transform=transform)
+        if any(not torch.equal(a, b) for a, b in zip(learned.stages[0].trajectory, result.stages[0].trajectory,
+                                                   strict=True)):
+            raise ValueError("Prior and physics overlap arm changed the first stage")
+        written = result.stages[1].trajectory[1] - first
+        wanted = PRIOR_COMPONENT_FRACTION * precise_prior_norm(original_edit * scale)
+        matched = (precise_prior_norm(written) - wanted).abs() <= 5e-6 * raw_norm
+        if not bool(matched.all()):
+            raise ValueError(f"{mode} did not match the actual second prior dose")
+        metrics[f"{mode}_dose_match"] = matched.flatten().tolist()
+        output.append(result.restored)
+    return output, metrics
+
+
 def prior_activation_restore(model, raw, mode, matched_deltas=()):
     """Change the actual complex prior before the receiver residual and CG are formed."""
     readings = []
@@ -975,7 +1039,8 @@ def predict(runtime, side):
                  PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
                  ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts,
                  BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts,
-                 PRIOR_COMPONENT_RUN: component_prior_readouts}.get(
+                 PRIOR_COMPONENT_RUN: component_prior_readouts,
+                 PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -1092,6 +1157,10 @@ def expected(rt):
         evidence.update(solve_strength=.7, cg_steps=4, stage=2, carrier_floor=PRIOR_COMPONENT_FLOOR,
                         prior_fraction=PRIOR_COMPONENT_FRACTION, attenuated_component=PRIOR_COMPONENT_ATTENUATION,
                         matched_prior_norm="same_packet_actual_second_prior", first_stage_unchanged=True)
+    if rt["run_id"] == PRIOR_SOLVE_OVERLAP_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4, stage=2, prior_fraction=PRIOR_COMPONENT_FRACTION,
+                        overlap_attenuation=PRIOR_COMPONENT_ATTENUATION, first_stage_unchanged=True,
+                        correction_frame="latent_second_solve_without_second_prior", min_rms=PRIOR_SOLVE_MIN_RMS)
     return evidence
 
 
