@@ -160,6 +160,22 @@ def temporal_bilinear_error(estimate, reference):
     return sum(terms) / len(terms)
 
 
+def local_waveform_error(estimate, reference):
+    """Relative complex error on fixed local blocks with a packet-power floor."""
+    if estimate.shape != reference.shape or estimate.ndim != 2 or not estimate.is_complex():
+        raise ValueError("Expected matched complex [batch,time] IQ")
+    if estimate.shape[-1] % 128:
+        raise ValueError("Expected a packet length divisible by 128")
+    packet_power = reference.abs().square().mean(-1, keepdim=True).clamp_min(1e-12)
+    errors = []
+    for length in (32, 128):
+        target = reference.unflatten(-1, (-1, length))
+        delta = (estimate - reference).unflatten(-1, (-1, length))
+        denominator = target.abs().square().mean(-1).clamp_min(packet_power * .1)
+        errors.append((delta.abs().square().mean(-1) / denominator).mean())
+    return sum(errors) / len(errors)
+
+
 def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -183,6 +199,10 @@ def objective(model, batch, weights):
         target = restoration_target(reference, causal, model.config.get("observation_frame", False))
         costs["temporal_bilinear"] = (temporal_bilinear_error(result.restored, target) +
                                       temporal_bilinear_error(identity.restored, clean))
+    if weights.get("local_waveform"):
+        target = restoration_target(reference, causal, model.config.get("observation_frame", False))
+        costs["local_waveform"] = (local_waveform_error(result.restored, target) +
+                                   local_waveform_error(identity.restored, clean))
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
         costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
