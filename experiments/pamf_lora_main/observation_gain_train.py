@@ -144,6 +144,22 @@ def overlap_noise_error(estimate, noise, signal, *, complement=False):
     return ((weight * (predicted - expected).abs().square()).sum(-1) / denominator).mean()
 
 
+def temporal_bilinear_error(estimate, reference):
+    """Preserve short-lag complex products without fixing a global phase."""
+    if estimate.shape != reference.shape or estimate.ndim != 2 or not estimate.is_complex():
+        raise ValueError("Expected matched complex [batch,time] IQ")
+    if estimate.shape[-1] <= 4:
+        raise ValueError("Expected at least five IQ samples")
+    terms = []
+    for lag in (1, 4):
+        predicted = estimate[:, lag:] * estimate[:, :-lag].conj()
+        target = reference[:, lag:] * reference[:, :-lag].conj()
+        numerator = (predicted - target).abs().square().mean(-1)
+        denominator = target.abs().square().mean(-1).clamp_min(1e-12)
+        terms.append((numerator / denominator).mean())
+    return sum(terms) / len(terms)
+
+
 def objective(model, batch, weights):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -163,6 +179,10 @@ def objective(model, batch, weights):
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
+    if weights.get("temporal_bilinear"):
+        target = restoration_target(reference, causal, model.config.get("observation_frame", False))
+        costs["temporal_bilinear"] = (temporal_bilinear_error(result.restored, target) +
+                                      temporal_bilinear_error(identity.restored, clean))
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
         costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
