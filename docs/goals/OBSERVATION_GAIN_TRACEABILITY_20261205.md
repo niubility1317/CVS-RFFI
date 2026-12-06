@@ -116,3 +116,5 @@ R106 两侧均完整重放冻结 R105 的原始 600 包。低城区原求解条�
 R107 在观测反投影坐标监督共享扰动方向。WiSig 全投影版相对 R105 的第一阶段方向余弦从 0.522 到 0.574，困难两景仍净少 11 包；混合版在 LoRa／WiSig 的配对区间均跨零。各侧 R107 均未晋级。见 [R107 两侧独立评分](../../automation_reports/CV-SincNet/20261206-phase1-shared-projected-direction-lora-wisig-s2026120541-r107/report.md)。
 
 R108 保留 R107 混合方向损失，把一半复数误差改为固定当前方向的幅度约束。相对 R107，观测坐标与反投影坐标在 LoRa 困难两景净增 2／0 包，在 WiSig 净变化 −7／−1 包，四个配对区间均跨零。两侧未晋级。下一轮优先定位算子估计与求解的耦合。见 [R108 双侧源域评分和分组](../../automation_reports/CV-SincNet/20261206-phase1-shared-conditional-dose-lora-wisig-s2026120541-r108/report.md)。
+
+R110 复用 R109 已冻结的 WiSig 判决，修复并补齐 LoRa 原生受扰探针。两侧与 R101 的物理 ID、RX、日期一致。低城区固定真实附加噪声，完整精确算子把求解权重／步数由 0.7／2 提到 12／12，使 LoRa 从 69 到 106、WiSig 从 85 到 115，均为 120 包。压力设置将传播卷积核平稳化后两侧净差均为 0；去镜像时 LoRa 净增 1、WiSig 判决逐包相同。WiSig 在相同压力条件下，精确算子较学习算子净增 25 包。下一轮优先定位接收主响应的估计误差与求解的相互作用。见 [R110 算子与求解诊断](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/report.md)。
