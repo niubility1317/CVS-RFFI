@@ -6,8 +6,10 @@ import numpy as np
 import pytest
 import torch
 
-from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer
-from experiments.pamf_lora_main.observation_gain_clean_source import OPERATOR_PROBE_RUN, TRIALS, action_evidence, recipe_for
+from experiments.pamf_lora_main.observation_gain import ObservationGainRestorer, ReceiverContext
+from experiments.pamf_lora_main.observation_gain_clean_source import (
+    CONTEXT_SCALE_RUN, OPERATOR_PROBE_RUN, RECEIVER_CONTEXT_RUN, TRIALS, action_evidence, readouts, recipe_for,
+)
 from experiments.pamf_lora_main.observation_gain_probe_training import PROBE_KEYS, build_probes, probe_packet
 from experiments.pamf_lora_main.observation_gain_train import SCENES, simulate_packet, fit
 
@@ -83,3 +85,54 @@ def test_joint_probe_targets_train_both_native_shapes_without_a_reader(length):
     model, proof = fit("observation", recipe, pairs, 1, 1, 17)
     assert isinstance(model, ObservationGainRestorer) and proof["steps"] == 1
     assert proof["stream_source"] and model(clean.cuda()).shape == clean.shape
+
+
+
+@pytest.mark.parametrize("length", (256, 8192))
+def test_receiver_context_separates_relative_phase_from_magnitude(length):
+    torch.manual_seed(132)
+    observed = torch.randn(2, length, dtype=torch.complex64)
+    coarse = torch.randn_like(observed)
+    phase = torch.polar(torch.ones(2, 1), torch.tensor([[.3], [1.2]]))
+    for mode in ("magnitude", "coherent"):
+        context = ReceiverContext(20, 8, mode)
+        ref = context.band_features(observed, coarse, 8)
+        torch.testing.assert_close(context.band_features(phase * observed, phase * coarse, 8), ref)
+        phase_change = context.band_features(phase * observed, coarse, 8)
+        if mode == "magnitude":
+            torch.testing.assert_close(phase_change, ref)
+        else:
+            assert not torch.allclose(phase_change, ref)
+        fir, rotation = context(observed, coarse)
+        assert fir.shape == (2, 16) and rotation.shape == (2, 8)
+        assert torch.count_nonzero(fir) == torch.count_nonzero(rotation) == 0
+
+
+def test_context_reaches_receive_action_and_keeps_its_transpose_and_alternative_reads():
+    torch.manual_seed(2132)
+    base = recipe_for(RECIPE, TRIALS[CONTEXT_SCALE_RUN]["context_blind"])
+    cfg = recipe_for(RECIPE, TRIALS[RECEIVER_CONTEXT_RUN]["receiver_coherent"])
+    other = recipe_for(RECIPE, TRIALS[RECEIVER_CONTEXT_RUN]["receiver_magnitude"])
+    assert cfg["loss"] == base["loss"] == other["loss"]
+    assert cfg["model"] == {**other["model"], "receiver_context": "coherent"}
+    control = ObservationGainRestorer(base["model"])
+    model = ObservationGainRestorer(cfg["model"])
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    with torch.no_grad():
+        for param in (model.fir.net[-1].weight, model.phase[-1].weight):
+            param.uniform_(-.1, .1)
+        model_weights = model.state_dict()
+        control.load_state_dict({key: model_weights[key] for key in control.state_dict()})
+        torch.testing.assert_close(model(raw), control(raw), rtol=0, atol=0)
+        model.receiver_context.net[-1].bias.fill_(.26)
+        active = model(raw)
+        bypass = model._restore(raw, receiver_context_off=True).restored
+        assert not torch.allclose(active, bypass)
+        torch.testing.assert_close(bypass, control(raw), rtol=0, atol=0)
+        timing = model.timing(raw)
+        action = model.receive_action(raw, .8 * raw, timing, 1j * raw)
+        sample, probe = torch.randn_like(raw), torch.randn_like(raw)
+        v = (action.apply(sample).conj() * probe).real.sum(dim=-1)
+        u = (sample.conj() * action.adjoint(probe)).real.sum(dim=-1)
+        torch.testing.assert_close(v, u, atol=1e-5, rtol=1e-5)
+    assert readouts(RECEIVER_CONTEXT_RUN)[-2:] == ("context_off", "receiver_context_off")

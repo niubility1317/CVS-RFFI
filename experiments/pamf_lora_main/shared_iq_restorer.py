@@ -263,12 +263,14 @@ class ShortActionEstimator(nn.Module):
         self.net = nn.Sequential(nn.Linear(16, width), nn.SiLU(),
                                  small_head(nn.Linear(width, 2 * (2 * half_width + 1))))
 
-    def forward(self, received, coarse):
+    def forward(self, received, coarse, feature_offset=None):
         lags = torch.stack([(received[:, k:] * received[:, :-k].conj()).sum(-1) / received.shape[-1]
                             for k in (1, 2, 3)], dim=1)
         spectrum = torch.fft.fftshift(torch.fft.fft(received, norm="ortho"), dim=-1)
         bands = F.adaptive_avg_pool1d(spectrum.abs().square().unsqueeze(1), 8)[:, 0].log1p()
         features = torch.cat((lags.real, lags.imag, bands, power(received - coarse), power(coarse)), dim=1)
+        if feature_offset is not None:
+            features = features + feature_offset
         real, imag = self.net(features).tanh().chunk(2, dim=1)
         center = torch.arange(-self.half_width, self.half_width + 1, device=received.device)
         impulse = torch.complex(real, imag) * self.tap_limit

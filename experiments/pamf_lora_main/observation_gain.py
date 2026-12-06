@@ -222,6 +222,40 @@ def solve_relaxation_error(amount, update, proposal, target, timing):
     return (reliability * (amount - target_amount).square()).mean()
 
 
+class ReceiverContext(nn.Module):
+    """Condition the shared receive action on time and frequency relationships."""
+
+    def __init__(self, width, phase_features, mode):
+        super().__init__()
+        if mode not in ("magnitude", "coherent"):
+            raise ValueError("Unknown receive context")
+        self.mode = mode
+        self.phase_features = phase_features
+        self.net = nn.Sequential(nn.Linear(4 * (8 + 16), width), nn.SiLU(),
+                                 zero_head(nn.Linear(width, 16 + phase_features)))
+
+    def band_features(self, observed, coarse, bands):
+        cross = observed * coarse.conj()
+        grouped = F.adaptive_avg_pool1d(
+            torch.stack((observed.abs().square(), coarse.abs().square(), cross.real, cross.imag), dim=1), bands)
+        obs_power, coarse_power, real, imag = grouped.unbind(dim=1)
+        denominator = (obs_power * coarse_power).clamp_min(1e-10).sqrt()
+        obs_level, coarse_level = obs_power.log1p(), coarse_power.log1p()
+        if self.mode == "coherent":
+            relationship = real / denominator, imag / denominator
+        else:
+            relationship = torch.complex(real, imag).abs() / denominator, obs_level - coarse_level
+        return torch.stack((obs_level, coarse_level, *relationship), dim=1).flatten(1)
+
+    def forward(self, observed, coarse):
+        spectrum = torch.fft.fftshift(torch.fft.fft(torch.cat((observed, coarse)), norm="ortho"), dim=-1)
+        observed_spectrum, coarse_spectrum = spectrum.chunk(2)
+        time_features = self.band_features(observed, coarse, 8)
+        spectral_features = self.band_features(observed_spectrum, coarse_spectrum, 16)
+        corrections = self.net(torch.cat((time_features, spectral_features), dim=1)).tanh()
+        return corrections.split((16, self.phase_features), dim=1)
+
+
 class PacketSignalContext(nn.Module):
     """Predict the coherent received signal from local packet context."""
 
@@ -549,8 +583,13 @@ class ObservationGainRestorer(nn.Module):
                 raise ValueError("Unknown signal context scale")
             self.signal_context = PacketSignalContext(context_mode, local_scale=scale_mode == "causal_rms")
             self.stage.context_gate = zero_head(nn.Conv1d(width, 1, 1))
+        receiver_context = config.get("receiver_context")
+        self.receiver_context = (ReceiverContext(width, phase_features, receiver_context)
+                                 if receiver_context is not None and arm in OBSERVATION_ARMS else None)
+        if receiver_context is not None and self.receiver_context is None:
+            raise ValueError("Receive context requires the observation restoration path")
 
-    def receive_action(self, anchor, coarse, timing, repeat):
+    def receive_action(self, anchor, coarse, timing, repeat, *, context_off=False):
         lags = (1, 4, 16)
         if self.config.get("phase_context") == "long":
             lags += tuple(anchor.shape[-1] // divisor for divisor in (32, 16, 8))
@@ -558,6 +597,10 @@ class ObservationGainRestorer(nn.Module):
                  for lag in lags]
         moments = torch.stack(local, -1)
         features = torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1)
+        fir_offset = None
+        if self.receiver_context is not None and not context_off:
+            fir_offset, phase_offset = self.receiver_context(anchor, coarse)
+            features = features + phase_offset
         parameters = self.phase(features)
         position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)
         components = parameters.tanh().split(1, -1)
@@ -568,7 +611,7 @@ class ObservationGainRestorer(nn.Module):
             global_phase = torch.pi * components[2]
             angle = angle + global_phase
         rotation = torch.polar(torch.ones_like(angle), angle)
-        fir = self.fir(anchor, coarse)
+        fir = self.fir(anchor, coarse, fir_offset)
         amplitude = normalizer = None
         if self.receive_gain is not None:
             amplitude = (log(self.config["action_gain_limit"]) * self.receive_gain(features).tanh()).exp()
@@ -586,7 +629,7 @@ class ObservationGainRestorer(nn.Module):
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
-                 fixed_solve_relaxation=None):
+                 fixed_solve_relaxation=None, receiver_context_off=False):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -648,7 +691,10 @@ class ObservationGainRestorer(nn.Module):
         anchor = timing.advance(observed)
         repeat = periodic_innovation(observed)
         coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
-        action = None if self.arm == "residual" else self.receive_action(anchor, coarse, timing, repeat)
+        action = None
+        if self.arm != "residual":
+            receiver_options = {"context_off": True} if receiver_context_off else {}
+            action = self.receive_action(anchor, coarse, timing, repeat, **receiver_options)
         signal_prediction = action.apply(reference / scale) * scale if reference is not None and action else None
         probe_forward = probe_reverse = None
         if action_probe is not None:
