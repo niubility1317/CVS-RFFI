@@ -16,6 +16,7 @@ from . import observation_gain_exact_source_v_action as exact
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
+from .simulator_inversion import expected_noise_power as simulator_noise_power
 
 replay = exact.replay
 protocol = replay.protocol
@@ -36,6 +37,7 @@ PRIOR_COMPONENT_RUN = "20261207-diagnostic-source-v-prior-components-lora-wisig-
 PRIOR_SOLVE_OVERLAP_RUN = "20261207-diagnostic-source-v-prior-solve-overlap-lora-wisig-s2026120541-r144"
 JOINT_OBSERVATION_RUN = "20261207-diagnostic-source-v-joint-observation-evidence-lora-wisig-s2026120541-r146"
 SIMULATOR_ASSISTED_RUN = "20261207-diagnostic-source-v-simulator-assisted-lora-wisig-s2026120541-r147"
+INVERSE_GAIN_RUN = "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -187,6 +189,12 @@ SIMULATOR_ASSISTED_CONTRASTS = (
     ("sim_joint", "sim_joint_off"), ("sim_power_joint", "sim_joint"), ("sim_inverse", "sim_joint"),
     ("sim_inverse", "raw"), *((arm, "strongest") for arm in SIMULATOR_ASSISTED_MODES[3:]),
 )
+INVERSE_GAIN_MODES = ("raw", "learned", "off", "inverse", "inverse_fixed", "inverse_conditional")
+INVERSE_GAIN_CONTRASTS = (
+    ("inverse", "raw"), ("inverse_fixed", "inverse"), ("inverse_conditional", "inverse"),
+    ("inverse_conditional", "inverse_fixed"), ("inverse_conditional", "learned"),
+    *((arm, ref) for arm in INVERSE_GAIN_MODES[3:] for ref in ("strongest", "primary_control", "other_control")),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -230,6 +238,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", JOINT_OBSERVATION_MODES, JOINT_OBSERVATION_CONTRASTS)
     if run_id == SIMULATOR_ASSISTED_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_ASSISTED_MODES, SIMULATOR_ASSISTED_CONTRASTS)
+    if run_id == INVERSE_GAIN_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", INVERSE_GAIN_MODES, INVERSE_GAIN_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1067,13 +1077,6 @@ class SimulatorReceiveMetadata(NamedTuple):
     expected_noise_power: torch.Tensor
 
 
-def simulator_noise_power(metadata, trace, aperture):
-    """Post-AGC expectation for proper complex noise, using only applied coefficients."""
-    variance = metadata["added_noise_variance_reference"] * 10. ** (metadata["agc_gain_db"] / 10.)
-    main, image = trace["operator_main"][aperture], trace["operator_image"][aperture]
-    return float(variance * (np.abs(main) ** 2 + np.abs(image) ** 2).mean())
-
-
 def simulator_metadata_batch(clean, raw, scene, render, device):
     actions, powers, errors = [], [], []
     for clean_i, raw_i, render_i in zip(clean, raw, render, strict=True):
@@ -1141,6 +1144,43 @@ def simulator_assisted_readouts(model, raw, _unused, metadata):
             metrics[f"{name}_stage_{i}_attenuation"] = stage.precision_gain.fraction.flatten().tolist()
     return [raw, learned.restored, off.restored, native_timing.restored, solve_only.restored, joint.restored, joint_off.restored,
             joint_power.restored, inverse], metrics
+
+
+def inverse_gain_readouts(model, raw, _unused, metadata, *, gains):
+    from time import perf_counter
+
+    from .simulator_inversion import inverse_evidence
+
+    base = [raw, model(raw), model._restore(raw, solve_gain_mode="off").restored]
+    observed = np.asarray(raw.tolist(), dtype=np.complex64)
+    stats, elapsed = [], []
+    for action, received, variance in zip(metadata.action.actions, observed,
+                                          metadata.expected_noise_power.flatten().tolist(), strict=True):
+        start = perf_counter()
+        stats.append(inverse_evidence(action, received, variance))
+        elapsed.append(1000. * (perf_counter() - start))
+    front_values, directions, features = (np.stack(values) for values in zip(*stats, strict=True))
+    front = replay.tensor(front_values.view(np.float32), raw.device).view(torch.complex64)
+    direction = replay.tensor(directions.view(np.float32), raw.device).view(torch.complex64)
+    features = replay.tensor(features, raw.device)
+    metrics = {"cpu_inverse_and_band_basis_ms": elapsed}
+    output = [*base, front]
+    for name, gain in gains.items():
+        restored = gain(front, direction, features)
+        coefficients = gain.coefficients(features)
+        metrics[f"{name}_gain_mean"] = coefficients.mean(-1).tolist()
+        metrics[f"{name}_gain_max_abs"] = coefficients.abs().amax(-1).tolist()
+        metrics[f"{name}_relative_edit"] = ((restored - front).abs().square().mean(-1).sqrt() / rms(raw).flatten()).tolist()
+        output.append(restored)
+    return output, metrics
+
+
+def diagnostic_subset(rt, rx):
+    if rt["run_id"] == INVERSE_GAIN_RUN:
+        if len(rx) != 600 or len(np.unique(rx)) != 5 or not np.all(np.unique(rx, return_counts=True)[1] == 120):
+            raise ValueError("The simulator-assisted fit requires the full balanced source V panel")
+        return np.arange(len(rx))
+    return exact.panel(rx)
 
 
 def complex_prior_readouts(model, raw, _noiseless, _reference):
@@ -1227,6 +1267,11 @@ def predict(runtime, side):
     protocol.verify_weights(parent, side, parent_rt, cfg)
     source, source_ids, _ = shared.source_access(rt, project, side)
     model = load_observation_restorer(parent / side / plan.arm / "model.pt", "cuda")
+    if rt["run_id"] == INVERSE_GAIN_RUN:
+        from functools import partial
+        from .simulator_inversion_source import load_models
+
+        readouts = partial(inverse_gain_readouts, gains=load_models(root / side, rt["code_commit"], "cuda"))
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
 
@@ -1241,7 +1286,7 @@ def predict(runtime, side):
     full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
-        if rt["run_id"] == SIMULATOR_ASSISTED_RUN:
+        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, INVERSE_GAIN_RUN):
             return simulator_metadata_batch(clean, received, scene, render, "cuda")
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference)
 
@@ -1251,7 +1296,7 @@ def predict(runtime, side):
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
     ids, rx, day, old, _, controls = protocol.frozen(parent_rt, project, parent, cfg, side)
-    subset = exact.panel(rx)
+    subset = diagnostic_subset(rt, rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
     arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
     clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
@@ -1308,7 +1353,8 @@ def predict(runtime, side):
 
 def expected(rt):
     plan = diagnostic(rt["run_id"])
-    evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
+    count = 600 if rt["run_id"] == INVERSE_GAIN_RUN else exact.COUNT
+    evidence = dict(status="PREDICTIONS_FROZEN", count=count, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
     if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN, BAND_DIRECTION_RUN, COMPLEX_PRIOR_RUN):
@@ -1348,6 +1394,10 @@ def expected(rt):
         evidence.update(solve_strength=.7, cg_steps=4, metadata_inputs=["applied_receive_action", "nominal_noise_power"],
                         native_timing_for_simulator_action=True, auxiliary_inverse_cg_steps=12,
                         exact_noise_inputs=0, clean_reference_inputs=0)
+    if rt["run_id"] == INVERSE_GAIN_RUN:
+        evidence.update(metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        inverse="exact_real_banded_ridge", native_timing_for_simulator_action=True,
+                        exact_noise_inputs=0, clean_reference_inputs=0)
     return evidence
 
 
@@ -1362,7 +1412,7 @@ def frozen(rt, root, side):
             mask = saved["known_dose_mask"]
             if mask.shape != (len(exact.VIEWS), len(PRECISION_DIRECTIONS), exact.COUNT) or mask.dtype != np.bool_:
                 raise ValueError("Incomplete both-stage dose mask")
-    if decisions.shape != (len(exact.VIEWS), len(proof["modes"]), exact.COUNT):
+    if decisions.shape != (len(exact.VIEWS), len(proof["modes"]), proof["count"]):
         raise ValueError("Incomplete frozen residual-oracle decisions")
     return ids, rx, day, decisions
 
@@ -1394,7 +1444,7 @@ def score(runtime):
             with np.load(root / side / "predictions.npz", allow_pickle=False) as saved:
                 dose_masks = saved["known_dose_mask"]
         prior = protocol.frozen(parent_rt, project, parent, cfg, side)
-        subset = exact.panel(prior[1])
+        subset = diagnostic_subset(rt, prior[1])
         if any(not np.array_equal(a, b[subset]) for a, b in zip((ids, rx, day), prior[:3], strict=True)):
             raise ValueError("Frozen diagnostic physical IDs differ from the registered balanced panel")
         truth = source_truth(project, side, ids, rx)
@@ -1409,6 +1459,8 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
+            if rt["run_id"] == INVERSE_GAIN_RUN:
+                hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
                 a, b = hits[first], hits[second]
@@ -1418,6 +1470,22 @@ def score(runtime):
             results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
                 contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
                                         for cell in cells})
+            if rt["run_id"] == INVERSE_GAIN_RUN:
+                common_wrong = ~(references["full"] | references["other"])
+                groups = {}
+                for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
+                    groups[kind] = {}
+                    for label in np.unique(labels):
+                        mask = labels == label
+                        strongest_group = max(references, key=lambda key: int(references[key][mask].sum()))
+                        groups[kind][str(label)] = dict(
+                            n=int(mask.sum()), control=strongest_group,
+                            modes={key: shared.count_delta(value[mask], references[strongest_group][mask])
+                                   for key, value in hits.items()},
+                        )
+                results[scene].update(groups=groups, common_wrong_n=int(common_wrong.sum()),
+                                      common_wrong_repaired={key: int((value & common_wrong).sum())
+                                                             for key, value in hits.items()})
             if dose_masks is not None:
                 dose_by_mode = dict(zip(PRECISION_DIRECTIONS, dose_masks[j], strict=True))
                 matched = {}
@@ -1445,6 +1513,31 @@ def score(runtime):
               physical_packets=len(ids), results=results))
 
 
+def fit_inverse(runtime, side):
+    from .simulator_inversion_source import fit_registered, identity_evidence
+    from .simulator_inversion import InverseGain, band_masks
+
+    rt, project, root, _, parent, cfg = spec(runtime)
+    if rt["run_id"] != INVERSE_GAIN_RUN:
+        raise ValueError("Inverse-gain training is limited to the registered simulator input experiment")
+    shared.prior.base.numerical_policy()
+    with torch.no_grad():
+        source, ids, _ = shared.source_access(rt, project, side)
+        packet = shared.source_iq_tensor(protocol.original.packets(source, ids[:2], side), "cuda")
+        frozen_model = load_observation_restorer(parent / side / "calibrated" / "model.pt", "cuda").eval()
+        reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+        baseline = reader(frozen_model(packet))
+        masks = replay.tensor(band_masks(packet.shape[-1]), packet.device).unsqueeze(0)
+        restored = InverseGain("conditional").cuda().eval()(*identity_evidence(packet, masks))
+        if (restored.shape != packet.shape or not bool(restored.isfinite().all())
+                or not bool(baseline.isfinite().all()) or not bool(reader(restored).isfinite().all())):
+            raise FloatingPointError("Simulator-inverse native no-query smoke failed")
+    print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
+    del frozen_model, reader
+    torch.cuda.empty_cache()
+    fit_registered(rt, side, project, root, cfg)
+
+
 def dispatch(runtime):
     rt, _, root, *_ = spec(runtime)
     if set(rt["gpus"]) != set(shared.WIDTH) or len(set(rt["gpus"].values())) != 2:
@@ -1453,10 +1546,15 @@ def dispatch(runtime):
     for side in shared.WIDTH:
         (root / side).mkdir()
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0))
+
+    def prepare_predict(side, gpu):
+        if rt["run_id"] == INVERSE_GAIN_RUN:
+            replay.child(runtime, root, "fit_inverse", side, gpu, module=MODULE)
+        replay.child(runtime, root, "predict", side, gpu, module=MODULE)
+
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs = [pool.submit(replay.child, runtime, root, "predict", side, gpu, module=MODULE)
-                    for side, gpu in rt["gpus"].items()]
+            jobs = [pool.submit(prepare_predict, side, gpu) for side, gpu in rt["gpus"].items()]
             for job in jobs:
                 job.result()
         for side in shared.WIDTH:
@@ -1485,15 +1583,15 @@ def publish(repo, output, context, ssh_config):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    for action in ("dispatch", "predict", "score", "publish"):
+    for action in ("dispatch", "fit_inverse", "predict", "score", "publish"):
         command = sub.add_parser(action)
         if action == "publish":
             for option in ("repo", "output", "context", "ssh-config"):
                 command.add_argument("--" + option, type=Path, required=True)
         else:
             command.add_argument("runtime", type=Path)
-            if action == "predict":
+            if action in ("fit_inverse", "predict"):
                 command.add_argument("side", choices=tuple(shared.WIDTH))
     options = vars(parser.parse_args())
     action = options.pop("action")
-    dict(dispatch=dispatch, predict=predict, score=score, publish=publish)[action](**options)
+    dict(dispatch=dispatch, fit_inverse=fit_inverse, predict=predict, score=score, publish=publish)[action](**options)

@@ -24,9 +24,11 @@ SCENES = ("practical_high", "practical_mid", "practical_low_suburban",
 
 
 def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_hz, policy, *,
-                    split="fit", oracle=False, zero_context=False):
+                    split="fit", oracle=False, zero_context=False, native_metadata=False):
     if oracle and zero_context:
         raise ValueError("Oracle action replay is defined only for reflected context")
+    if native_metadata and not oracle:
+        raise ValueError("Native simulator metadata requires the action trace")
     from leo_practical.channel import ChannelStream, Config, receiver_for_session, stable_seed
     from .fixed_action_noise import replace_noise
 
@@ -72,6 +74,14 @@ def simulate_packet(raw, sample_id, receiver, scene, causal, sample_hz, carrier_
     propagation = csr_matrix((kernels[keep], (np.nonzero(keep)[0], indices[keep])),
                              shape=(len(raw), len(raw)))
     agc = 10. ** (meta["agc_gain_db"] / 20.)
+    if native_metadata:
+        from .simulator_inversion import expected_noise_power
+
+        action = ReplayAction(propagation, trace["operator_main"][aperture] * agc,
+                              trace["operator_image"][aperture] * agc)
+        np.testing.assert_allclose(action(raw), signal, atol=2e-6, rtol=2e-5)
+        return raw, aligned, observed, signal, noise, action, expected_noise_power(meta, trace, aperture)
+
     # The oracle maps the same phase-aligned canonical coordinates as the fitted model.
     action = ReplayAction(propagation,
                           trace["operator_main"][aperture] * agc * phase.conjugate(),
