@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Held-out source-U local waveform diagnostic",
+  "description": "Before r92 source results, preregister evaluation on 60 own-side held-out source-U packets and two simulated views, using r92 local025/local100 and matched r83 overlap100 frozen weights. Measure local 32/128-block waveform error, clean decision preservation, and agreement with clean frozen-reader prediction as unlabeled proxy. No source truth, target or training.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-phase1-overlap-noise-lora-wisig-s2026120541-r83"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "c35a28c09a9cdaa18fea814a778d52cd7b3628f8",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_local_waveform_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "60 own-side source-U packets, oracle_ids disjoint from r60 fit_ids; simulated signals/noise, no TX labels",
+      "V": "not read"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "60 own-side physically held-out legal source-U packets, split oracle; 2 simulated scenes.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Heldout own-side source U only, clean frozen classifier decision as no-label proxy and simulated known noise as oracle; no source V, TX truth or target.",
+    "external_method_exception": null,
+    "claim_scope": "No-label clean decision agreement and waveform NMSE on heldout source simulation; not TX recognition accuracy or target performance."
+  },
+  "checkpoint": {
+    "initialization": "Own-side frozen r92 local025/local100 and r83 overlap100; diagnostic only.",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-overlap-noise-lora-wisig-s2026120541-r83/SIDE/overlap100/model.pt",
+        "role": "Matched own-side source-only baseline."
+      },
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/ARM/model.pt",
+        "role": "Own-side frozen local025/100 models."
+      }
+    ],
+    "contract_check_ref": "r92 and r83 own-side source U, same source V split and frozen reader; r92 weights must be frozen and source-scored before launch.",
+    "provenance_verdict": "PENDING r92 completion; verify own-side r92/r83 SOURCE_SCORED and target_reads=0 before launch.",
+    "selection_rule": "Both fixed r92 variants and same-side r83 overlap100; registered before r92 source scoring."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "Proposed LoRa GPU5 and WiSig GPU2, one worker per GPU, verify actual capacity and other owners before launch.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_local_waveform_probe dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93-release/runtime.json",
+    "stop_rule": "Stop on source contract mismatch, numerical failure, missing frozen prediction, or truth access before both predictions fixed; preserve artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/lora/local-diagnostic.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/wisig/local-diagnostic.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Local block error median and paired receiver-stratified 95% bootstrap CI vs matched r83, Clean decision preservation, same-packet Clean decision agreement proxy, NMSE and known-simulated-noise counterfactual."
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "model",
+      "frequency_band"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/SIDE/local-diagnostic.json",
+    "scorer_ref": "No TX/source V truth; agreement with own-side frozen default F on same clean packet is an unlabeled proxy."
+  },
+  "rows": [
+    {
+      "row_id": "lora-local-diagnostic",
+      "method": "heldout_local_waveform_diagnostic",
+      "purpose": "Held-out own-side source-U local waveform error and frozen-reader clean-decision agreement proxy.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_local_waveform_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/lora/local-diagnostic.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 5,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_local_waveform_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/lora/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/lora/local-diagnostic.json"
+      ]
+    },
+    {
+      "row_id": "wisig-local-diagnostic",
+      "method": "heldout_local_waveform_diagnostic",
+      "purpose": "Held-out own-side source-U local waveform error and frozen-reader clean-decision agreement proxy.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_local_waveform_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/wisig/local-diagnostic.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_local_waveform_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/wisig/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93/wisig/local-diagnostic.json"
+      ]
+    }
+  ],
+  "notes": [
+    "60 own-side source U physical IDs verified disjoint from r60 actual training selection.",
+    "Local block error matches training formula with 32/128 blocks and packet-power floor; clean path uses original Clean.",
+    "Frozen F clean decision agreement is an unlabeled proxy, not TX accuracy; simulated known noise is diagnostic only.",
+    "No target, TX truth, source V, or training. Registered before r92 source scoring."
+  ],
+  "registered_at": "2026-12-06T05:16:23+00:00"
+}
