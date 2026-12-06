@@ -173,3 +173,28 @@ def test_delivered_axes_hold_stage_one_and_match_actual_waveform_doses():
     same_prior = learned.stages[1].trajectory[-2]
     _, no_step = probe.delivered_axis_readouts(model, raw, same_prior, None)
     torch.testing.assert_close(torch.tensor(no_step["learned_best_step_amount"]), torch.full((2,), .05))
+
+
+@pytest.mark.parametrize("length", (256, 8192))
+@torch.no_grad()
+def test_receiver_dose_controls_scale_live_updates_without_changing_the_frozen_model(length):
+    torch.manual_seed(133)
+    plan = probe.diagnostic(probe.RECEIVER_DOSE_RUN)
+    cfg = probe.protocol.recipe_for(RECIPE, probe.protocol.TRIALS[plan.parent][plan.arm])
+    model = ObservationGainRestorer(cfg["model"])
+    model.stage.innovation_gain.net[-1].bias.fill_(-.25)
+    model.stage.direction.bias.fill_(.20)
+    raw = torch.randn(1, length, dtype=torch.complex64)
+    original = model._restore(raw, capture=True)
+    gain = probe.fractional_receiver_restore(model, raw, .5, 1.)
+    solve = probe.fractional_receiver_restore(model, raw, 1., .5)
+    both = probe.fractional_receiver_restore(model, raw, .5, .5)
+    prior, full = original.stages[0].trajectory[1:]
+    gain_prior, gain_full = gain.stages[0].trajectory[1:]
+    torch.testing.assert_close(gain.stages[0].innovation_edit, .5 * original.stages[0].innovation_edit)
+    torch.testing.assert_close(gain.stages[0].noise, original.stages[0].noise, rtol=0, atol=0)
+    torch.testing.assert_close(solve.stages[0].trajectory[2], torch.lerp(prior, full, .5))
+    torch.testing.assert_close(both.stages[0].trajectory[2], torch.lerp(gain_prior, gain_full, .5))
+    assert not torch.allclose(solve.stages[1].trajectory[1], original.stages[1].trajectory[1])
+    torch.testing.assert_close(model(raw), original.restored, atol=0, rtol=0)
+    assert not torch.allclose(both.restored, original.restored)

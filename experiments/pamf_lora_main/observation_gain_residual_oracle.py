@@ -11,6 +11,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
+from . import observation_gain as restoration
 from . import observation_gain_exact_source_v_action as exact
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, rms
 from .observation_gain_action_components import oracle_batch
@@ -24,6 +25,7 @@ RUN = "20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119"
 FACTORIAL_RUN = "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s2026120541-r124"
 TOTAL_AXES_RUN = "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126"
 DELIVERED_AXIS_RUN = "20261207-diagnostic-source-v-delivered-direction-lora-wisig-s2026120541-r131"
+RECEIVER_DOSE_RUN = "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026120541-r133"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -68,6 +70,20 @@ DELIVERED_CONTRASTS = (
 )
 
 
+RECEIVER_DOSE_ARMS = {
+    "half_gain": (.5, 1.),
+    "half_solve": (1., .5),
+    "half_both": (.5, .5),
+    "quarter_solve": (1., .25),
+}
+RECEIVER_DOSE_MODES = ("raw", "learned", "off", *RECEIVER_DOSE_ARMS, "receiver_off")
+RECEIVER_DOSE_CONTRASTS = (
+    ("learned", "raw"), ("learned", "off"), ("learned", "receiver_off"),
+    *((arm, "learned") for arm in RECEIVER_DOSE_ARMS),
+    ("half_both", "half_gain"), ("half_both", "half_solve"), ("half_both", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -84,6 +100,9 @@ def diagnostic(run_id):
         return Diagnostic(protocol.DELIVERED_GAIN_RUN, "delivered_total", TOTAL_MODES, TOTAL_CONTRASTS)
     if run_id == DELIVERED_AXIS_RUN:
         return Diagnostic(protocol.RELAXATION_RUN, "guided_step", DELIVERED_MODES, DELIVERED_CONTRASTS)
+    if run_id == RECEIVER_DOSE_RUN:
+        return Diagnostic(protocol.RECEIVER_CONTEXT_RUN, "receiver_coherent", RECEIVER_DOSE_MODES,
+                          RECEIVER_DOSE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -307,6 +326,63 @@ def delivered_axis_readouts(model, raw, reference, _oracle):
             prior + same_dose, prior + full_dose], metrics
 
 
+def fractional_receiver_restore(model, raw, gain_factor, solve_factor):
+    """Scale the added residual gain and accepted CG update in each live stage."""
+    gain_head = model.stage.innovation_gain
+    original_gain = gain_head.forward
+    original_solve = restoration.proximal
+    count = 0
+
+    def scaled_gain(*args, **kwargs):
+        return gain_factor * original_gain(*args, **kwargs)
+
+    def scaled_solve(proposal, *args, **kwargs):
+        nonlocal count
+        count += 1
+        full = original_solve(proposal, *args, **kwargs)
+        return full if solve_factor == 1. else torch.lerp(proposal, full, solve_factor)
+
+    with patch.object(gain_head, "forward", side_effect=scaled_gain), patch.object(
+        restoration, "proximal", side_effect=scaled_solve
+    ):
+        result = model._restore(raw, capture=True)
+    if count != 2:
+        raise RuntimeError("Receiver dose intervention must run both physical solves")
+    return result
+
+
+def receiver_dose_readouts(model, raw, noiseless, _oracle):
+    cfg = model.config
+    if (cfg.get("receiver_context") != "coherent" or cfg.get("solve_relaxation")
+            or cfg.get("innovation_context") != "time_frequency_real"
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected the R132 coherent receive context with fixed 0.7/CG4")
+    outputs = {
+        "learned": model._restore(raw, capture=True),
+        "off": model._restore(raw, solve_gain_mode="off", capture=True),
+    }
+    for mode, (gain, step) in RECEIVER_DOSE_ARMS.items():
+        outputs[mode] = fractional_receiver_restore(model, raw, gain, step)
+    outputs["receiver_off"] = model._restore(raw, receiver_context_off=True, capture=True)
+    true = raw - noiseless
+    level = rms(raw)
+    metrics = {}
+    for mode, row in outputs.items():
+        for stage_id, stage in enumerate(row.stages, 1):
+            _, prior, solved = stage.trajectory
+            extra = stage.innovation_edit if stage.innovation_edit is not None else torch.zeros_like(raw)
+            estimates = {
+                "direct_rms_ratio": stage.noise,
+                "gain_rms_ratio": extra,
+                "noise_before_gain_ratio": true - stage.noise,
+                "noise_after_gain_ratio": true - stage.noise - extra,
+                "update_rms_ratio": solved - prior,
+            }
+            for key, wave in estimates.items():
+                metrics[f"{mode}_stage{stage_id}_{key}"] = (rms(wave) / level).flatten().tolist()
+    return [raw, *(outputs[mode].restored for mode in RECEIVER_DOSE_MODES[1:])], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -326,7 +402,8 @@ def predict(runtime, side):
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
     plan = diagnostic(rt["run_id"])
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
-                DELIVERED_AXIS_RUN: delivered_axis_readouts}.get(rt["run_id"], solver_readouts)
+                DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts}.get(
+        rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -407,10 +484,12 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
+    if rt["run_id"] == RECEIVER_DOSE_RUN:
+        evidence["gain_solve_doses"] = {key: list(factors) for key, factors in RECEIVER_DOSE_ARMS.items()}
     return evidence
 
 
@@ -460,8 +539,9 @@ def score(runtime):
             results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
                 contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
                                         for cell in cells})
-            if rt["run_id"] == FACTORIAL_RUN:
-                values = factorial_interaction(hits)
+            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN):
+                values = (factorial_interaction(hits) if rt["run_id"] == FACTORIAL_RUN else
+                          hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"])
                 results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
                     ci95_pp=np.quantile(values[draws].mean(axis=-1) * 100, [.025, .975]).tolist(),
                     rx={str(rx[cell[0]]): {"n": len(cell), "net": int(values[cell].sum())} for cell in cells})
