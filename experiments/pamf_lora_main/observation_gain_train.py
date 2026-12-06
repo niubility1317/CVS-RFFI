@@ -176,7 +176,21 @@ def local_waveform_error(estimate, reference):
     return sum(errors) / len(errors)
 
 
-def objective(model, batch, weights):
+TEACHER_CONFIDENCE = .95
+
+
+def clean_teacher_loss(reader, restored, clean_probabilities):
+    """Match the source-only Clean distribution for confident packets."""
+    target = clean_probabilities.repeat_interleave(2, dim=0)
+    active = target.amax(-1) >= TEACHER_CONFIDENCE
+    logits = reader(restored)
+    if logits.shape != target.shape:
+        raise ValueError("Restored teacher logits must match the cached source labels")
+    cost = F.kl_div(logits.log_softmax(-1), target, reduction="none").sum(-1)
+    return (cost * active.to(cost.dtype)).mean()
+
+
+def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
     clean = batch["clean"]
@@ -208,6 +222,10 @@ def objective(model, batch, weights):
                                    local_waveform_error(identity.restored, clean))
     if weights.get("normal_equation_noise"):
         costs["normal_equation_noise"] = result.normal_equation_noise_error
+    if weights.get("clean_teacher"):
+        if reader is None:
+            raise ValueError("Teacher supervision requires the registered frozen source reader")
+        costs["clean_teacher"] = clean_teacher_loss(reader, result.restored, batch["clean_teacher_probabilities"])
     if weights.get("clean_trajectory"):
         # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
         costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
@@ -339,7 +357,7 @@ def pretrain_timing(net, data, device, steps):
                 timing_pretrain_positive_weight=2.)
 
 
-def fit(arm, recipe, data, groups, microbatch, seed):
+def fit(arm, recipe, data, groups, microbatch, seed, *, reader=None):
     torch.manual_seed(seed)
     optimizer = recipe["optimizer"]
     stream_source = optimizer.get("stream_source", False)
@@ -353,6 +371,27 @@ def fit(arm, recipe, data, groups, microbatch, seed):
     if batch % microbatch or len(data["clean"]) != count * groups:
         raise ValueError("Unbalanced training data or inconsistent microbatch")
     started = time.monotonic()
+    guided = bool(recipe["loss"].get("clean_teacher"))
+    if guided != (reader is not None):
+        raise ValueError("The frozen source reader must match the registered loss")
+    teacher_evidence = {}
+    teacher_active = None
+    teacher_exposures = 0
+    if guided:
+        with torch.no_grad():
+            probabilities = torch.cat([
+                reader(rows.to(device)).softmax(-1).to(data_device)
+                for rows in data["clean"].split(microbatch)
+            ])
+        if probabilities.ndim != 2 or probabilities.shape[0] != len(data["clean"]) or not bool(probabilities.isfinite().all()):
+            raise FloatingPointError("Invalid source-U teacher probabilities")
+        teacher_active = np.asarray((probabilities.amax(-1) >= TEACHER_CONFIDENCE).tolist(), dtype=bool)
+        if not teacher_active.any():
+            raise ValueError("No own-side source-U packet meets the registered confidence")
+        data = dict(data, clean_teacher_probabilities=probabilities)
+        teacher_evidence = dict(teacher_clean_forward_packets=len(probabilities),
+                                teacher_qualified_source_packets=int(teacher_active.sum()),
+                                teacher_cache_seconds=time.monotonic() - started)
     timing_pretrain_steps = optimizer.get("timing_pretrain_steps", 0)
     pretraining = pretrain_timing(net, data, device, timing_pretrain_steps) if timing_pretrain_steps else {}
     timing_rule = optimizer.get("timing_gradient_rule")
@@ -373,6 +412,8 @@ def fit(arm, recipe, data, groups, microbatch, seed):
     for step in range(optimizer["steps"]):
         selected, _ = schedule_batch(sampler, groups, count, batch)
         sampled[selected] = True
+        if guided:
+            teacher_exposures += 2 * int(teacher_active[selected].sum())
         progress = step / max(1, optimizer["steps"] - 1)
         lo, hi = optimizer["min_learning_rate"], optimizer["learning_rate"]
         adam.param_groups[0]["lr"] = lo + .5 * (hi - lo) * (1. + math.cos(math.pi * progress))
@@ -383,7 +424,7 @@ def fit(arm, recipe, data, groups, microbatch, seed):
             batch_data = {key: value[rows] for key, value in data.items()}
             if stream_source:
                 batch_data = {key: value.to(device) for key, value in batch_data.items()}
-            total, costs = objective(net, batch_data, recipe["loss"])
+            total, costs = objective(net, batch_data, recipe["loss"], reader=reader)
             if routed:
                 auxiliary = torch.autograd.grad(
                     costs["timing"] * recipe["loss"]["timing"] * microbatch / batch,
@@ -405,10 +446,15 @@ def fit(arm, recipe, data, groups, microbatch, seed):
         if step == 0 or (step + 1) % 80 == 0 or step + 1 == optimizer["steps"]:
             print("SOURCE_FIT", arm, step + 1, {key: round(float(value), 5) for key, value in totals.items()},
                   flush=True)
+    if guided:
+        teacher_evidence.update(teacher_qualified_noisy_exposures=teacher_exposures,
+                                teacher_qualified_distinct_packets=int((teacher_active & sampled).sum()),
+                                teacher_restored_forward_packets=2 * batch * optimizer["steps"])
     return net.eval(), dict(steps=optimizer["steps"], physical_packets=int(sampled.sum()),
                             distinct_noisy_views=2 * int(sampled.sum()),
                             noisy_exposures=2 * batch * optimizer["steps"],
                             parameter_count=sum(parameter.numel() for parameter in net.parameters()),
                             elapsed_seconds=time.monotonic() - started,
                             timing_gradient_rule=timing_rule, timing_gradient_conflict_steps=timing_conflicts,
-                            timing_gradient_capped_steps=timing_caps, stream_source=stream_source, **pretraining)
+                            timing_gradient_capped_steps=timing_caps, stream_source=stream_source,
+                            **pretraining, **teacher_evidence)
