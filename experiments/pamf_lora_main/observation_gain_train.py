@@ -254,6 +254,11 @@ def objective(model, batch, weights, *, reader=None):
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
+    if weights.get("context_signal"):
+        costs["context_signal"] = .5 * (
+            relative_error(result.context_signal, signal, power(observed).clamp_min(1e-5))
+            + relative_error(identity.context_signal, clean)
+        )
     if weights.get("temporal_bilinear"):
         target = restoration_target(reference, causal, model.config.get("observation_frame", False))
         costs["temporal_bilinear"] = (temporal_bilinear_error(result.restored, target) +

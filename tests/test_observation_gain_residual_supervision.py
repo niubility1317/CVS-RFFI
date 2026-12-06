@@ -5,7 +5,8 @@ import torch
 
 from experiments.pamf_lora_main import observation_gain as restoration
 from experiments.pamf_lora_main.observation_gain_clean_source import (
-    DELIVERED_GAIN_RUN, GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TF_GAIN_RUN, TRIALS, readouts, recipe_for,
+    CONTEXT_SIGNAL_RUN, DELIVERED_GAIN_RUN, GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TF_GAIN_RUN, TRIALS,
+    readouts, recipe_for,
 )
 from experiments.pamf_lora_main.observation_gain_train import objective
 from test_observation_gain_projected_direction import RECIPE
@@ -125,3 +126,69 @@ def test_delivered_disturbance_claim_matches_forward_and_routes_gradients(scope,
     assert any(name.startswith("stage.innovation_gain.") for name in learned)
     assert any(name.startswith("stage.direction.") for name in learned) == (scope == "total")
     assert any(name.startswith("stage.gain.") for name in learned) == (scope == "total")
+
+
+
+@pytest.mark.parametrize("length,index", ((256, 0), (256, 37), (8192, 8191)))
+@torch.no_grad()
+def test_blind_context_holds_at_interior_and_native_packet_edges(length, index):
+    torch.manual_seed(127)
+    blind = restoration.PacketSignalContext("blind")
+    center = restoration.PacketSignalContext("center")
+    blind.combine.weight.fill_(.2)
+    center.load_state_dict(blind.state_dict())
+    original = torch.randn(1, length, dtype=torch.complex64)
+    edited = original.clone()
+    edited[:, index] += 2. - 3j
+    torch.testing.assert_close(blind(original)[:, index], blind(edited)[:, index], rtol=0, atol=0)
+    assert not torch.allclose(center(original)[:, index], center(edited)[:, index])
+    assert not torch.allclose(blind(original), blind(edited))
+
+    # The native model must not leak the held-out sample through its packet normalization.
+    for mode in ("blind", "center"):
+        cfg = recipe_for(RECIPE, TRIALS[CONTEXT_SIGNAL_RUN][f"context_{mode}"])
+        model = restoration.ObservationGainRestorer(cfg["model"])
+        model.signal_context.load_state_dict(blind.state_dict())
+        before = model._restore(original).context_signal
+        after = model._restore(edited).context_signal
+        if mode == "blind":
+            torch.testing.assert_close(before[:, index], after[:, index], rtol=0, atol=0)
+        else:
+            assert not torch.allclose(before[:, index], after[:, index])
+
+
+def test_context_prediction_trains_with_source_pairs_and_reaches_actual_solve():
+    torch.manual_seed(1127)
+    trial = TRIALS[CONTEXT_SIGNAL_RUN]["context_blind"]
+    cfg = recipe_for(RECIPE, trial)
+    other = recipe_for(RECIPE, TRIALS[CONTEXT_SIGNAL_RUN]["context_center"])
+    assert cfg["loss"] == other["loss"]
+    assert cfg["model"] == {**other["model"], "context_signal_mode": "blind"}
+    model = restoration.ObservationGainRestorer(cfg["model"])
+    with torch.no_grad():
+        model.stage.context_gate.bias.fill_(.5)
+        model.signal_context.combine.weight.fill_(.07)
+    clean, probe = (torch.randn(2, 256, dtype=torch.complex64) for _ in range(2))
+    noise = .36 * torch.randn(2, 2, 256, dtype=torch.complex64)
+    signal = .8 * clean
+    observed = signal[:, None] + noise
+    batch = dict(clean=clean, reference=clean, signal=signal, observed=observed, noise=noise,
+                 causal=torch.tensor([False, True]), action_probe=probe,
+                 probe_forward_target=probe, probe_adjoint_target=probe)
+    total, terms = objective(model, batch, cfg["loss"])
+    assert torch.isfinite(terms["context_signal"])
+    assert torch.isfinite(terms["gain_residual"])
+    total.backward()
+    assert model.signal_context.combine.weight.grad.abs().max() > 0.
+    assert model.stage.context_gate.weight.grad.abs().max() > 0.
+    assert all(p.grad is None or p.grad.isfinite().all() for p in model.parameters())
+    with torch.no_grad():
+        native = observed.flatten(0, 1)
+        on = model._restore(native, capture=True)
+        off = model._restore(native, capture=True, context_off=True)
+        assert on.restored.shape == native.shape
+        assert off.context_signal is None
+        assert not torch.allclose(on.stages[0].noise, off.stages[0].noise)
+        assert not torch.allclose(on.stages[0].trajectory[-1], off.stages[0].trajectory[-1])
+        assert not torch.allclose(on.restored, off.restored)
+    assert readouts(CONTEXT_SIGNAL_RUN)[-3:] == ("solve_gain_off", "solve_gain_fixed_rms", "context_off")

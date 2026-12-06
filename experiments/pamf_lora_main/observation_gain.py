@@ -189,6 +189,30 @@ class ResidualSolveStrength(nn.Module):
         return self.lower + (self.upper - self.lower) * (self.net(features) + self.offset).sigmoid()
 
 
+class PacketSignalContext(nn.Module):
+    """Predict the coherent received signal from local packet context."""
+
+    def __init__(self, mode, width=12):
+        super().__init__()
+        self.exclude_center = mode == "blind"
+        layers = []
+        for dilation in (1, 2, 4, 8):
+            layers.extend((nn.ConstantPad1d((2 * dilation, 0), 0.),
+                           nn.Conv1d(2 if dilation == 1 else width, width, 3, dilation=dilation),
+                           nn.SiLU()))
+        self.encoder = nn.Sequential(*layers)
+        self.combine = zero_head(nn.Conv1d(2 * width, 2, 1))
+
+    def forward(self, observed):
+        iq = channels(observed)
+        left, right = self.encoder(torch.cat((iq, iq.flip(-1)))).chunk(2)
+        right = right.flip(-1)
+        if self.exclude_center:
+            left = F.pad(left[..., :-1], (1, 0))
+            right = F.pad(right[..., 1:], (0, 1))
+        return unpack(self.combine(torch.cat((left, right), dim=1)))
+
+
 class Stage(nn.Module):
     def __init__(self, width, spectral_width, gain, context_dilation=16):
         super().__init__()
@@ -205,6 +229,7 @@ class Stage(nn.Module):
         self.spectral_repeat_limit = 0.
         self.spectral_direction = None
         self.innovation_gain = None
+        self.context_gate = None
         self.gain = (nn.Sequential(nn.Conv1d(3, spectral_width, 5, padding=2), nn.SiLU(),
                                    zero_head(nn.Conv1d(spectral_width, 1, 3, padding=1))) if gain else None)
 
@@ -215,9 +240,13 @@ class Stage(nn.Module):
         direction, estimate, _ = self.estimate_noise(features, received, residual, mode, repeat)
         return direction, estimate
 
-    def estimate_noise(self, features, received, residual, mode, repeat=None, *, use_innovation=True):
+    def estimate_noise(self, features, received, residual, mode, repeat=None, *, use_innovation=True,
+                       context_residual=None):
         # A learned proposal selects a direction from the received residual and its context.
         direction = unpack(self.direction(features).tanh()) * .35
+        if context_residual is not None:
+            gate = .75 * self.context_gate(features).squeeze(1).tanh()
+            direction = direction + gate * context_residual
         if self.spectral_direction is not None:
             direction = direction + .35 * self.spectral_direction(received, received - residual, residual)
         if self.repeat_gate is not None:
@@ -279,6 +308,7 @@ class Restoration(NamedTuple):
     source_signal_solution: torch.Tensor | None = None
     gain_residual_error: torch.Tensor | None = None
     solve_direction_error: torch.Tensor | None = None
+    context_signal: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -452,6 +482,13 @@ class ObservationGainRestorer(nn.Module):
         if adaptive and (not self.innovation_at_solve or self.variance is not None):
             raise ValueError("Adaptive solve strength requires the residual-gain solver")
         self.solve_strength_head = ResidualSolveStrength(config["solve_strength"]) if adaptive else None
+        context_mode = config.get("context_signal_mode")
+        self.signal_context = None
+        if context_mode is not None:
+            if context_mode not in ("blind", "center") or arm not in OBSERVATION_ARMS or not self.innovation_at_solve:
+                raise ValueError("Signal context requires the learned observation-solver path")
+            self.signal_context = PacketSignalContext(context_mode)
+            self.stage.context_gate = zero_head(nn.Conv1d(width, 1, 1))
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -488,7 +525,7 @@ class ObservationGainRestorer(nn.Module):
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
-                 fixed_solve_weight=None):
+                 fixed_solve_weight=None, context_off=False):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -523,6 +560,11 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Solve direction supervision requires the learned native observation path")
         scale = rms(iq)
         observed = iq / scale
+        # The packet RMS contains the held-out sample, so the context predictor uses native IQ.
+        context_signal = (self.signal_context(iq.detach())
+                          if self.signal_context is not None and not context_off else None)
+        normalized_context = context_signal / scale.detach() if context_signal is not None else None
+        context_residual = observed - normalized_context if normalized_context is not None else None
         timing = self.timing(observed)
         threshold = cfg.get("timing_hard_threshold")
         if threshold is not None:
@@ -579,7 +621,7 @@ class ObservationGainRestorer(nn.Module):
                     else:
                         direction, noise, innovation_edit = self.stage.estimate_noise(
                             features, observed, innovation, gain_mode, repeat,
-                            use_innovation=not self.innovation_at_solve)
+                            use_innovation=not self.innovation_at_solve, context_residual=context_residual)
                     if cfg.get("bound_noise_by_innovation", False):
                         # Bound the correction by the observed residual in the same coordinates.
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
@@ -638,7 +680,8 @@ class ObservationGainRestorer(nn.Module):
                                                            repeat.detach())
                             _, aux_noise, _ = self.stage.estimate_noise(
                                 detached, fixed_observed, fixed_innovation, gain_mode, repeat.detach(),
-                                use_innovation=False)
+                                use_innovation=False,
+                                context_residual=None if normalized_context is None else fixed_observed - normalized_context)
                             baseline_residual = fixed_observed - prior_observation.detach()
                             aux_gain = gain_head(fixed_observed - aux_noise, baseline_residual - aux_noise)
                             error = delivered_disturbance_error(
@@ -710,7 +753,8 @@ class ObservationGainRestorer(nn.Module):
         solve_error = sum(solve_direction_errors) / len(solve_direction_errors) if solve_direction_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error)
+                           direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
+                           context_signal)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
