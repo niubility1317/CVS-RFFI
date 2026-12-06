@@ -1,0 +1,182 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Common-operator held-out projected noise diagnostic",
+  "description": "Compare r95 and r92 local025 stage noise estimates using the same own-side r92 action, observation precision and input scale on 60 physically held-out source U packets per side. Measure projected noise error, signed dose, residual signal leakage and clean-decision proxy for two simulated views.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "11449461223caf0891808d416c31408cadf0ea83",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_normal_equation_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "60 own-side source-U packets, oracle_ids disjoint from r60 fit_ids; simulated signals/noise, no TX labels",
+      "V": "not read"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "60 own-side physically held-out legal source-U packets, split oracle; 2 simulated scenes.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Heldout own-side source U only, clean frozen classifier decision as no-label proxy and simulated known noise as oracle; no source V, TX truth or target.",
+    "external_method_exception": null,
+    "claim_scope": "No-label clean decision agreement and waveform NMSE on heldout source simulation; not TX recognition accuracy or target performance."
+  },
+  "checkpoint": {
+    "initialization": "No training, frozen own-side r92 local025 and r95 adjoint025/adjoint100.",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Matched training baseline, shared diagnostic action A on the same individual packet."
+      },
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/SIDE/ARM/model.pt",
+        "role": "Fixed two own-side candidates."
+      }
+    ],
+    "contract_check_ref": "Same r60 own-side train IDs and r95/r92 source-only provenance. Training outputs must be frozen first.",
+    "provenance_verdict": "PENDING r95 source-scored state; verify before launch.",
+    "selection_rule": "Both variants, one matched baseline, no subset selection by scores."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "Proposed LoRa GPU5, WiSig GPU2, one worker per GPU. Verify free memory at launch.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_normal_equation_probe dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96-release/runtime.json",
+    "stop_rule": "Stop on source contract mismatch, numerical failure, missing frozen prediction, or truth access before both predictions fixed; preserve artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/lora/normal-equation.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/wisig/normal-equation.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Stage-wise projected noise relative error median, signed noise dose, coherent signal leakage, paired receiver-stratified 95% bootstrap intervals and clean-reader agreement."
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "model",
+      "frequency_band"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/SIDE/normal-equation.json",
+    "scorer_ref": "No TX/source V truth; agreement with own-side frozen default F on same clean packet is an unlabeled proxy."
+  },
+  "rows": [
+    {
+      "row_id": "lora-normal-equation-probe",
+      "method": "heldout_normal_equation",
+      "purpose": "Measure shared diagnostic projection on distinct own-side held-out source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_normal_equation_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/lora/normal-equation.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 5,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_normal_equation_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/lora/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/lora/normal-equation.json"
+      ]
+    },
+    {
+      "row_id": "wisig-normal-equation-probe",
+      "method": "heldout_normal_equation",
+      "purpose": "Measure shared diagnostic projection on distinct own-side held-out source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_normal_equation_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/wisig/normal-equation.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_normal_equation_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/wisig/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96/wisig/normal-equation.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The same r92 local025 weighted adjoint is used across all stage noise predictions and both simulation reference components in a packet. Candidate restoration still uses its own learned forward.",
+    "60 held-out physical IDs per side proven disjoint from the actual r60 training pool. Two simulated hard scenes, first fixed noisy view. Independent same-packet bootstrap stratified by source receiver.",
+    "No source V, TX truth, target or training. Clean F decision agreement is a proxy. Preregistered before r95 source scoring."
+  ],
+  "registered_at": "2026-12-06T05:50:58+00:00"
+}
