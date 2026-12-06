@@ -169,6 +169,10 @@ class SharedReceiveWaveform(nn.Module):
         phase = torch.polar(1. + .05 * change[:, -2:-1], .125 * change[:, -1:])
         return BoundedReceiveAction(action.kernel + delta, action.main * phase, action.image)
 
+    def prior_proposal(self, observed, signal, waveform, action, projected, precision):
+        return waveform + unpack(self.prior(torch.cat(tuple(
+            channels(z) for z in (observed, signal, waveform, action.adjoint(signal - projected))), 1)))
+
     def stages(self, observed, state):
         q, basis, g0, signal, action, precision = state
         gain, waveform = g0, signal
@@ -181,8 +185,7 @@ class SharedReceiveWaveform(nn.Module):
                     projected = action.apply(waveform)
                 gain = gain_projection(basis, projected - q, g0, precision, RHO)
                 signal = render_gain(q, basis, gain)
-            prior = waveform + unpack(self.prior(torch.cat(tuple(
-                channels(z) for z in (observed, signal, waveform, action.adjoint(signal - projected))), 1)))
+            prior = self.prior_proposal(observed, signal, waveform, action, projected, precision)
             waveform = proximal(prior, signal, action, SOLVE_STRENGTH, CG_STEPS, precision)
             results.append(StageReadout(signal, waveform, prior, action, gain, action.apply(waveform)))
         return tuple(results)

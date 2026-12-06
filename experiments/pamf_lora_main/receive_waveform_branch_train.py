@@ -193,13 +193,13 @@ def pretrain(data, alternate, microbatch, output, *, device="cuda"):
     return proof
 
 
-def fork(group, data, alternate, microbatch, pretrain_root, output, *, device="cuda"):
+def fork(group, data, alternate, microbatch, pretrain_root, output, *, device="cuda", model_factory=None):
     """Continue every branch from the same checkpoint, AdamW and batch generator."""
     device = torch.device(device)
     origin = torch.load(_optimizer_state(pretrain_root), map_location="cpu", weights_only=True)
     if origin["step"] != PRETRAIN or origin["seen"].numel() != len(data["clean"]):
         raise ValueError("Expected the common pretrain state for this source panel")
-    model = SharedReceiveWaveform("one_way").to(device)
+    model = (SharedReceiveWaveform("one_way") if model_factory is None else model_factory()).to(device)
     model.load_state_dict(torch.load(_weights(pretrain_root, PRETRAIN), map_location=device, weights_only=True))
     optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=.0001)
     optimizer.load_state_dict(origin["optimizer"])
