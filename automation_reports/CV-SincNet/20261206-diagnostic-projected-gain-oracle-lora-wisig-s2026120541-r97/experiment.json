@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Held-out projected real gain and direction intervention",
+  "description": "Keep each frozen own-side model and physical operator; compare learned edit, fitted signed scalar, fitted 8 band coefficients, simulator true direction at matched projected RMS, and full simulator noise. No truth or target.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+    "20261206-diagnostic-normal-equation-lora-wisig-s2026120541-r96"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "b39d0c670d7368318db5699a8738e783b244cfaa",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_projected_oracle_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "60 own-side source-U packets, oracle_ids disjoint from r60 fit_ids; simulated signals/noise, no TX labels",
+      "V": "not read"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same 60 same-side source-U packets disjoint from actual r60 training pool; held-out simulator low suburban and low urban, fixed first noisy view.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Heldout own-side source U only, clean frozen classifier decision as no-label proxy and simulated known noise as oracle; no source V, TX truth or target.",
+    "external_method_exception": null,
+    "claim_scope": "No-label clean decision agreement and waveform NMSE on heldout source simulation; not TX recognition accuracy or target performance."
+  },
+  "checkpoint": {
+    "initialization": "No new training. Both r95 arms and r92 local025 use own-side checkpoints.",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Matched training baseline, shared diagnostic action A on the same individual packet."
+      },
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/SIDE/ARM/model.pt",
+        "role": "Fixed two own-side candidates."
+      }
+    ],
+    "contract_check_ref": "r92/r95 source scored, same own-side r60 source pool, matching source identifiers. r96 evidence set the diagnostic question.",
+    "provenance_verdict": "VERIFIED r92/r95/r60 source-scored states and zero target access.",
+    "selection_rule": "All three predetermined same-side models and five listed readouts with the same cases on both sides."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU5 and WiSig GPU2, one worker per card. Verified free 5586 MiB and 10722 MiB.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_projected_oracle_probe dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97-release/runtime.json",
+    "stop_rule": "Stop on source contract mismatch, numerical failure, missing frozen prediction, or truth access before both predictions fixed; preserve artifacts."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/lora/projected-gain-oracle.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/wisig/projected-gain-oracle.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Stage-wise projected noise error, RMS relative to true noise, same-state error change, clean-reader agreement and paired receiver-stratified CIs."
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "model",
+      "frequency_band"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/SIDE/projected-gain-oracle.json",
+    "scorer_ref": "No TX/source V truth; agreement with own-side frozen default F on same clean packet is an unlabeled proxy."
+  },
+  "rows": [
+    {
+      "row_id": "lora-projected-gain-oracle",
+      "method": "heldout_projected_gain_oracle",
+      "purpose": "Compare bounded gain recalibration and equal-projected-RMS direction replacement on current independent weights.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_projected_oracle_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/lora/projected-gain-oracle.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 5,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_projected_oracle_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/lora/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/lora/projected-gain-oracle.json"
+      ]
+    },
+    {
+      "row_id": "wisig-projected-gain-oracle",
+      "method": "heldout_projected_gain_oracle",
+      "purpose": "Compare bounded gain recalibration and equal-projected-RMS direction replacement on current independent weights.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_projected_oracle_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/wisig/projected-gain-oracle.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "physical_packets": 60,
+        "source_truth_reads": 0,
+        "target_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed same-side source-U heldout packets and known simulated disturbances.",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_projected_oracle_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/wisig/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97/wisig/projected-gain-oracle.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Scalar is exact clipped real least squares; eight disjoint FFT bands use 16 coordinate sweeps from scalar solution, not a certified global optimum.",
+    "A*W is the actual normalized packet operator of each model; stage 2 recomputes features after the intervened first solve. The true-direction arm matches the original estimate RMS in projection at that stage state.",
+    "Only held-out source U IQ and simulated known noise. Frozen reader agreement with Clean is an unlabeled proxy. No truth, source V, target, or training."
+  ],
+  "registered_at": "2026-12-06T06:12:43+00:00"
+}
