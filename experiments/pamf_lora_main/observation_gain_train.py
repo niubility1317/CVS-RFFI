@@ -15,7 +15,7 @@ from torch.nn import functional as F
 from experiments.cric_dura_comparison.io import tensor
 
 from .observation_gain import ObservationGainRestorer, noise_dose_error, relative_band_log_variance, rms
-from .shared_iq_restorer import delay_wave, power
+from .shared_iq_restorer import delay_wave, observation_precision, power
 from .shared_iq_restorer_train import schedule_batch
 
 
@@ -105,6 +105,21 @@ def fit_pairs(packets, ids, receivers, scenes, causal, rf, policy, release, zero
 
 def relative_error(prediction, reference, denominator=1.):
     return (power(prediction - reference) / denominator).mean()
+
+
+def weighted_probe_gram(responses, basis_rms, precision):
+    """Real normal-operator matrix on the canonical packet and synthetic probe."""
+    spectra = torch.fft.fft(responses / basis_rms, norm="ortho")
+    weighted = spectra * precision[:, None, :].sqrt()
+    return (weighted.conj() @ weighted.transpose(-2, -1)).real / responses.shape[-1]
+
+
+def normal_gram_error(estimated, target, basis_rms, precision):
+    expected = weighted_probe_gram(target.detach(), basis_rms.detach(), precision.detach())
+    actual = weighted_probe_gram(estimated, basis_rms.detach(), precision.detach())
+    energy = expected.diagonal(dim1=-2, dim2=-1)
+    scale = (energy.unsqueeze(-1) * energy.unsqueeze(-2)).clamp_min(.01)
+    return ((actual - expected).square() / scale).mean()
 
 
 def source_phase_cycles(reference, signal, causal, max_cycles):
@@ -272,6 +287,13 @@ def objective(model, batch, weights, *, reader=None):
         if prediction is not None:
             target = batch[f"probe_{name}_target"].repeat_interleave(2, dim=0)
             costs[f"operator_probe_{name}"] = relative_error(prediction, target, power(target).clamp_min(1e-5))
+    if weights.get("operator_normal_gram"):
+        estimated = torch.stack((result.signal_prediction, result.probe_forward), dim=1)
+        target = torch.stack((signal, batch["probe_forward_target"].repeat_interleave(2, dim=0)), dim=1)
+        basis_rms = torch.stack((rms(reference), rms(probe_options["action_probe"])), dim=1)
+        normalized = observed / rms(observed)
+        precision = observation_precision(normalized, **model.config["precision"])
+        costs["operator_normal_gram"] = normal_gram_error(estimated, target, basis_rms, precision)
     if weights.get("operator_probe_solve"):
         probe = probe_options["action_probe"]
         costs["operator_probe_solve"] = relative_error(result.probe_solution, probe, power(probe).clamp_min(1e-5))
