@@ -20,7 +20,7 @@
   "replaces_run_id": null,
   "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
   "code": {
-    "commit": "b3a3addb761be3fb9469dbf8e3736bd4f43c9d6c",
+    "commit": "f108d8d6ca71a7c7c6444cdb5ff1980c64ddc88d",
     "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
     "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
     "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-clean-teacher-holdout-lora-wisig-s2026120541-r99-release",
@@ -73,7 +73,7 @@
       }
     ],
     "contract_check_ref": "r92/r98 fit only own-side r60 U, verified freeze. Never load cross-side weights.",
-    "provenance_verdict": "PENDING r98 final source-scored. Reconcile R98 state before remote launch.",
+    "provenance_verdict": "VERIFIED r98/r92 same-side frozen source scores and zero target reads.",
     "selection_rule": "Both preselected r98 versions and R92, fixed training confidence and new held-out panel; preregistered before r98 source scoring."
   },
   "execution": {
