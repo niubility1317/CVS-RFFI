@@ -39,6 +39,20 @@ def equal_edit(raw, first, second):
     return raw + first * (common / rms(first)), raw + second * (common / rms(second))
 
 
+def equal_inphase_edit(full, parallel, residual):
+    """Match the packet dose using the residual when the learned parallel part vanishes."""
+    norm = torch.linalg.vector_norm
+    full_norm = norm(full, dim=-1, keepdim=True)
+    parallel_norm = norm(parallel, dim=-1, keepdim=True)
+    fallback = (full_norm > 0.) & (parallel_norm <= 1e-6 * full_norm)
+    direction = torch.where(fallback, residual, parallel)
+    direction_norm = norm(direction, dim=-1, keepdim=True)
+    denominator = torch.where(direction_norm > 0., direction_norm, torch.ones_like(direction_norm))
+    edit = direction * (full_norm / denominator)
+    matched = torch.isclose(norm(edit, dim=-1, keepdim=True), full_norm, rtol=1e-4, atol=1e-7)
+    return edit, matched, fallback
+
+
 def zero_head(layer):
     nn.init.zeros_(layer.weight)
     nn.init.zeros_(layer.bias)
@@ -95,6 +109,60 @@ class InnovationGain(nn.Module):
         return torch.istft((gain * innovation).transpose(-2, -1), self.window_size, hop_length=hop,
                            window=self.window, normalized=True, onesided=False,
                            length=residual.shape[-1], return_complex=True)
+
+
+class TimeFrequencyInnovationGain(nn.Module):
+    """Estimate bounded parallel and optional orthogonal edits in the solver's observation frame."""
+
+    def __init__(self, window_size, quadrature):
+        super().__init__()
+        if not window_size or window_size % 2:
+            raise ValueError("Time-frequency gain requires a positive even window")
+        self.window_size = window_size
+        self.quadrature = quadrature
+        self.register_buffer("window", torch.hann_window(window_size), persistent=False)
+        self.net = nn.Sequential(
+            nn.Conv2d(7, 12, (3, 5), padding=(1, 2)), nn.SiLU(),
+            nn.Conv2d(12, 12, (3, 5), padding=(2, 4), dilation=2, groups=12), nn.SiLU(),
+            nn.Conv2d(12, 12, 1), nn.SiLU(),
+            zero_head(nn.Conv2d(12, 2 if quadrature else 1, 1)),
+        )
+
+    def coefficients(self, residual, projected):
+        previous = F.pad(residual[:, :-1, :], (0, 0, 1, 0))
+        relation = residual * projected.conj() / (residual.abs() * projected.abs()).clamp_min(1e-5)
+        temporal = residual * previous.conj() / (residual.abs() * previous.abs()).clamp_min(1e-5)
+        levels = (residual.abs().log1p(), projected.abs().log1p(), (residual + projected).abs().log1p())
+        features = torch.stack((*levels, relation.real, relation.imag, temporal.real, temporal.imag), dim=1)
+        coeff = self.net(features).tanh()
+        if self.quadrature:
+            gain = torch.complex(coeff[:, 0], coeff[:, 1])
+            return .35 * gain / gain.abs().clamp_min(1.)
+        return .35 * coeff.squeeze(1)
+
+    def spectrum_and_gain(self, received, residual):
+        size = self.window_size
+        waves = torch.cat((residual, received - residual), dim=0)
+        spectra = torch.stft(waves, size, hop_length=size // 2, window=self.window, pad_mode="constant",
+                             normalized=True, onesided=False, return_complex=True)
+        innovation, projected = torch.fft.fftshift(spectra, dim=-2).transpose(-2, -1).chunk(2)
+        return innovation, self.coefficients(innovation, projected)
+
+    def synthesis(self, spectrum, length):
+        size = self.window_size
+        spectrum = torch.fft.ifftshift(spectrum.transpose(-2, -1), dim=-2)
+        return torch.istft(spectrum, size, hop_length=size // 2, window=self.window,
+                           normalized=True, onesided=False, length=length, return_complex=True)
+
+    def forward(self, received, residual):
+        spectrum, gain = self.spectrum_and_gain(received, residual)
+        return self.synthesis(gain * spectrum, residual.shape[-1])
+
+    def components(self, received, residual, *, inphase=False):
+        spectrum, gain = self.spectrum_and_gain(received, residual)
+        part = gain.real if inphase else 1j * gain.imag
+        length = residual.shape[-1]
+        return self.synthesis(gain * spectrum, length), self.synthesis(part * spectrum, length)
 
 
 class ResidualSolveStrength(nn.Module):
@@ -186,6 +254,9 @@ class StageRead(NamedTuple):
     log_band_variance: torch.Tensor | None = None
     innovation_edit: torch.Tensor | None = None
     solve_weight: torch.Tensor | None = None
+    quadrature_edit: torch.Tensor | None = None
+    inphase_dose_match: torch.Tensor | None = None
+    inphase_fallback: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -350,7 +421,15 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Band reliability requires the observation restoration path")
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
         self.innovation_at_solve = config.get("innovation_at_solve", False)
-        if "innovation_gain_window" in config:
+        context = config.get("innovation_context")
+        if context is not None:
+            if context not in ("time_frequency_real", "time_frequency_complex") or not self.innovation_at_solve:
+                raise ValueError("Time-frequency gain belongs to the observation solver residual")
+            if arm not in OBSERVATION_ARMS:
+                raise ValueError("Time-frequency gain requires the observation restoration path")
+            self.stage.innovation_gain = TimeFrequencyInnovationGain(
+                config["innovation_gain_window"], quadrature=context == "time_frequency_complex")
+        elif "innovation_gain_window" in config:
             if arm not in OBSERVATION_ARMS:
                 raise ValueError("Direct residual gain requires the observation restoration path")
             self.stage.innovation_gain = InnovationGain(config["innovation_gain_window"])
@@ -412,6 +491,10 @@ class ObservationGainRestorer(nn.Module):
         ):
             raise ValueError("Gain supervision requires a matched native signal and the learned solve gain")
         adaptive = self.solve_strength_head is not None
+        gain_head = self.stage.innovation_gain
+        quadrature_head = isinstance(gain_head, TimeFrequencyInnovationGain) and gain_head.quadrature
+        if solve_gain_mode == "inphase_equal" and not quadrature_head:
+            raise ValueError("The equal-dose in-phase intervention requires the quadrature estimator")
         if fixed_solve_weight is not None and (
             not adaptive or not SOLVE_STRENGTH_BOUNDS[0] <= fixed_solve_weight <= SOLVE_STRENGTH_BOUNDS[1]
         ):
@@ -471,7 +554,7 @@ class ObservationGainRestorer(nn.Module):
             prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
-            innovation_edit = solve_weight = None
+            innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -518,11 +601,20 @@ class ObservationGainRestorer(nn.Module):
                     prior_observation = solve_action.apply(proposal)
                     residual = measurement - prior_observation
                 if apply_gain:
-                    correction = self.stage.innovation_gain(measurement, residual)
+                    if quadrature_head and (capture or solve_gain_mode == "inphase_equal"):
+                        inphase = solve_gain_mode == "inphase_equal"
+                        correction, component = gain_head.components(measurement, residual, inphase=inphase)
+                        if inphase:
+                            correction, inphase_dose_match, inphase_fallback = equal_inphase_edit(
+                                correction, component, residual)
+                        elif solve_gain_mode == "learned":
+                            quadrature_edit = -component
+                    else:
+                        correction = gain_head(measurement, residual)
                     if gain_residual_target is not None:
                         # Teach the gain to correct remaining observation error at fixed model inputs.
                         target = (gain_residual_target / scale - measurement).detach()
-                        isolated = self.stage.innovation_gain(measurement.detach(), residual.detach())
+                        isolated = gain_head(measurement.detach(), residual.detach())
                         if gain_residual_space == "adjoint":
                             error = normal_equation_noise_error(
                                 isolated, target, solve_action, stage_precision, minimum_power=.01)
@@ -557,7 +649,9 @@ class ObservationGainRestorer(nn.Module):
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,
-                                    None if innovation_edit is None else innovation_edit * scale, solve_weight))
+                                    None if innovation_edit is None else innovation_edit * scale, solve_weight,
+                                    None if quadrature_edit is None else quadrature_edit * scale,
+                                    inphase_dose_match, inphase_fallback))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
