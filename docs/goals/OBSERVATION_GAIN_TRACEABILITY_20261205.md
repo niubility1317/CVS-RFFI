@@ -144,3 +144,5 @@ R121 在训练池外的配对源 IQ 上复核 R120。低城区基础档的二维
 R122 两版在每阶段预测 0.15 至 3.0 的观测权重，在同权重下完成固定 0.7/3.0 反事实。低城区第一阶段中位数为 LoRa 0.153／0.155、WiSig 0.176／0.194。WiSig 两版困难两景较固定 0.7 均净少 10 包，有辅助版较 R120 再净少 7 包。两版均未晋级。见 [R122 自适应求解与固定剂量消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-adaptive-solve-lora-wisig-s2026120541-r122/report.md)。
 
 R123 D7／D9。等量同相对照在六个数据集与场景组合的两个阶段均为 600／600 包等量且无回退。引入正交后，LoRa 低郊区净少 6 包，WiSig 三景逐包正误一致。两版未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-tf-direction-lora-wisig-s2026120541-r123/report.md)。
+
+R125 D7／D9。训练端用实际四步 CG 的解校准时频增益或完整扰动项，两侧各 1,280 步。LoRa 联合版较同权重关停净增 14 包，WiSig 净少 2 包。两版均未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125/report.md)。
