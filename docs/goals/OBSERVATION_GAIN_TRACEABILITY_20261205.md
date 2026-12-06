@@ -146,3 +146,5 @@ R122 两版在每阶段预测 0.15 至 3.0 的观测权重，在同权重下完�
 R123 D7／D9。等量同相对照在六个数据集与场景组合的两个阶段均为 600／600 包等量且无回退。引入正交后，LoRa 低郊区净少 6 包，WiSig 三景逐包正误一致。两版未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-tf-direction-lora-wisig-s2026120541-r123/report.md)。
 
 R125 D7／D9。训练端用实际四步 CG 的解校准时频增益或完整扰动项，两侧各 1,280 步。LoRa 联合版较同权重关停净增 14 包，WiSig 净少 2 包。两版均未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125/report.md)。
+
+R127 D7／D9。上下文残差作为真实扰动提议进入实增益与求解。同权重关停定位 LoRa Clean 的大部分误改与上下文路径有关。只读源域幅度复核发现训练 Clean RMS 1.000，相同 LoRa 合同的源 V Clean 中位 RMS 0.0232。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-context-disturbance-lora-wisig-s2026120541-r127/report.md)。
