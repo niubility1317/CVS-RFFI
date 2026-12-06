@@ -140,3 +140,5 @@ R119 在双方各 120 个相同源 V 包上固定 R118 伴随域权重。低城�
 R120 在 R118 上校准带权正规算子的两个能量和交叉项，各阶段 CG4。强档相对 R118 困难两景净变 LoRa +3、WiSig 0 包，区间均跨零。固定强档权重，观测权重 3.0 相对 0.7 的 LoRa 低城区净增 15 包，Clean 净少 9 包。两档均未晋级。见 [R120 加权校准与求解强度消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-solver-gram-lora-wisig-s2026120541-r120/report.md)。
 
 R121 在训练池外的配对源 IQ 上复核 R120。低城区基础档的二维加权 Gram 损失均值相对 R118 在 LoRa 由 4.2768 降至 0.3283、WiSig 由 0.5318 降至 0.3339，配对差值区间均低于零，均值主要受尾部影响。较强档 WiSig 的区间跨零。该校准尚未带来双侧稳定识别收益。见 [R121 不读取标签的算子测量](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-solver-gram-lora-wisig-s2026120541-r121/report.md)。
+
+R122 两版在每阶段预测 0.15 至 3.0 的观测权重，在同权重下完成固定 0.7/3.0 反事实。低城区第一阶段中位数为 LoRa 0.153／0.155、WiSig 0.176／0.194。WiSig 两版困难两景较固定 0.7 均净少 10 包，有辅助版较 R120 再净少 7 包。两版均未晋级。见 [R122 自适应求解与固定剂量消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-adaptive-solve-lora-wisig-s2026120541-r122/report.md)。
