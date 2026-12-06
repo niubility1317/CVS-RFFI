@@ -253,3 +253,7 @@ x_{k+1}=p_k+\alpha_k\Delta_k,\qquad 0.05 \leq \alpha_k \leq 1.5.
 ### R130 源域识别与实际采用量
 
 LoRa Clean 由 R128 盲点版的 568／600 升至无指导 590、指导 589，仍距最强对照 594 少 4／5 包。两版 WiSig Clean 592／591。困难两景相对 R128 同侧盲点版，LoRa 净增 1／2 包，WiSig 各净增 7 包，配对区间均跨零。LoRa 低城区实际步长中位数约 0.075／0.092。WiSig 无指导版约 0.172／0.173，指导版约 0.506／0.507。两侧的 Clean 与困难场景采用量接近。步长收缩保护了部分 Clean，但困难场景强对照差距继续存在，原模型保持冻结，新版停在源筛查。[R130 逐场景、配对步长读出](../../automation_reports/CV-SincNet/20261207-phase1-shared-solver-relaxation-lora-wisig-s2026120541-r130/report.md)
+
+## R131 输出空间方向与剂量
+
+R131 冻结 R130 指导版第一阶段和第二先验。在同包实际定时坐标，低城区等原量换对齐 Clean 方向使 LoRa 净增 2 包、WiSig 净少 4 包。LoRa 原方向在允许范围内的最优步也只净增 2 包。两侧低城区第二先验到对齐参考的差为实收 RMS 的 125.45%／123.90%，原 CG 完整步仅为 14.02%／4.87%。在固定轨迹上调整最后一步的方向和剂量，仍缺少双侧困难包收益证据。结合 R110 的接收算子证据，接下来校准两阶段共用的观测物理映射。[R131 同包等量归因](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-delivered-direction-lora-wisig-s2026120541-r131/report.md)
