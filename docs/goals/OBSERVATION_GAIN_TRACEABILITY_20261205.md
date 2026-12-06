@@ -152,3 +152,5 @@ R127 D7／D9。上下文残差作为真实扰动提议进入实增益与求解�
 R128 D7／D9。同步局部 RMS 保持盲点样本隔离，Clean 幅度复核验证 LoRa 的缩放差归至 8e−8 以下。LoRa Clean 相对 R127 回升 333／383 包，两侧仍未通过强对照晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-context-scale-lora-wisig-s2026120541-r128/report.md)。
 
 R130 D7／D9。固定 0.7 的正规方程和四步 CG，学习完成更新的写回步长；LoRa Clean 回升 22／21 包，低城区系数中位数 0.075／0.092。跨域困难两景相对 R128 的区间均跨零，双侧未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-solver-relaxation-lora-wisig-s2026120541-r130/report.md)。
+
+R132 D7／D9。时频相干改变共用接收算子，WiSig 同权重接收条件净增 18 包，LoRa 同权重低城区净少 25 包。两侧方向收益分化，保留源域负结果。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-receiver-context-lora-wisig-s2026120541-r132/report.md)。
