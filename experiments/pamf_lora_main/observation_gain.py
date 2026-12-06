@@ -326,6 +326,7 @@ class Restoration(NamedTuple):
     gain_residual_error: torch.Tensor | None = None
     solve_direction_error: torch.Tensor | None = None
     context_signal: torch.Tensor | None = None
+    timing: object | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -774,7 +775,7 @@ class ObservationGainRestorer(nn.Module):
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
-                           context_signal)
+                           context_signal, timing if capture else None)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
