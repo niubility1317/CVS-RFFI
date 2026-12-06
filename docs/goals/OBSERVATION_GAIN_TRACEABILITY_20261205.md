@@ -114,3 +114,5 @@ R105 各侧本地仿真 12,800 个原源 U 对逐点重放后加入独立复数�
 R106 两侧均完整重放冻结 R105 的原始 600 包。低城区原求解条件下，真实方向在等 RMS 时使 LoRa/WiSig 从 286/365 到 320/382；仅真剂量为 287/364，联合为 371/408。压力求解中联合为 506/422，WiSig 仍低于强对照 511。匹配反事实支持优先监督求解实际看到的扰动方向。见 [R106 逐景方向与剂量反事实](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-noise-axes-lora-wisig-s2026120541-r106/report.md)。
 
 R107 在观测反投影坐标监督共享扰动方向。WiSig 全投影版相对 R105 的第一阶段方向余弦从 0.522 到 0.574，困难两景仍净少 11 包；混合版在 LoRa／WiSig 的配对区间均跨零。各侧 R107 均未晋级。见 [R107 两侧独立评分](../../automation_reports/CV-SincNet/20261206-phase1-shared-projected-direction-lora-wisig-s2026120541-r107/report.md)。
+
+R108 保留 R107 混合方向损失，把一半复数误差改为固定当前方向的幅度约束。相对 R107，观测坐标与反投影坐标在 LoRa 困难两景净增 2／0 包，在 WiSig 净变化 −7／−1 包，四个配对区间均跨零。两侧未晋级。下一轮优先定位算子估计与求解的耦合。见 [R108 双侧源域评分和分组](../../automation_reports/CV-SincNet/20261206-phase1-shared-conditional-dose-lora-wisig-s2026120541-r108/report.md)。
