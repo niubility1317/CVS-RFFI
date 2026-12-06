@@ -3,7 +3,7 @@
 - run_id：`20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01`
 - group_id：`phase1-lora-full8192-best-source-train`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：ANALYZED（用户指定为 LoRa 正式对比版本）
 
 ## 目的与对照
 
@@ -21,8 +21,11 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+冻结权重：源训练 2800/2800（100.00%），源验证 11163/12000（93.03%）；目标 clean 独立 truth-last 评分 24921/30000（83.07%），macro-F1 82.84%。最终阶段按源验证固定第 194 轮。
+
+完整训练 PL 接受／曝光 78199/89600（87.28%）；所选 checkpoint 轨迹接受／曝光 26763/30800。U TX 真值与目标真值在训练时均未读取。
+
+2026-12-06 用户在成绩公布后将本行指定为 IB-RFF 的 LoRa 正式对比版本；定义见 `configs/ibrff_lora_current.json`。单种子，历史目标成绩已暴露。
 
 ## 交接
 

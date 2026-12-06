@@ -3,7 +3,7 @@
 - run_id：`20261206-phase1-lora-drift-full8192-pl-s2026092702-r01`
 - group_id：`phase1-lora-full8192-best-source-train`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：ANALYZED（用户指定为 LoRa 正式对比版本）
 
 ## 目的与对照
 
@@ -21,8 +21,11 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
-源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+冻结权重：源训练 2556/2800（91.29%），源验证 10427/12000（86.89%）；目标 clean 独立 truth-last 评分 25518/30000（85.06%），macro-F1 85.10%。最终阶段按源验证固定第 190 轮。
+
+完整训练 PL 接受／曝光 39682/44800（88.58%）；所选 checkpoint 轨迹接受／曝光 14771/16800。U TX 真值与目标真值在训练时均未读取。
+
+2026-12-06 用户在成绩公布后将本行指定为 DRIFT 的 LoRa 正式对比版本；定义见 `configs/drift_lora_current.json`。单种子，历史目标成绩已暴露。
 
 ## 交接
 

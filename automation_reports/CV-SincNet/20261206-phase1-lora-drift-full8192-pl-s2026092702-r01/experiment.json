@@ -163,7 +163,8 @@
     "Training is scratch on the same source/target physical split, 2×8192 full-packet IQ; source L/U labels and target truth permissions are unchanged.",
     "The prior optimizer, schedules, losses, source satellite augmentation and PL are retained; no previous model checkpoint is loaded.",
     "Local real-source accepted-PL and checkpoint smoke passed; peak allocated GPU bytes 2219938816.",
-    "The selected RX CE weight 0.5 is retained because the user requested the highest source-L recipe; the previous source receiver-branch degradation is a known limitation."
+    "The selected RX CE weight 0.5 is retained because the user requested the highest source-L recipe; the previous source receiver-branch degradation is a known limitation.",
+    "User designated this frozen, scored run as the formal DRIFT LoRa comparison version on 2026-12-06, after results were reported."
   ],
   "registered_at": "2026-12-06T01:23:06+00:00"
 }

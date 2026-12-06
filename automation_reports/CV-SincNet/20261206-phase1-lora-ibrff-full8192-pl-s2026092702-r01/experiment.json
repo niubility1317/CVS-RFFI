@@ -162,7 +162,8 @@
     "Training is scratch on the same source/target physical split, 2×8192 full-packet IQ; source L/U labels and target truth permissions are unchanged.",
     "The prior optimizer, schedules, losses, source satellite augmentation and PL are retained; no previous model checkpoint is loaded.",
     "Local real-source accepted-PL and checkpoint smoke passed; peak allocated GPU bytes 588741632.",
-    "FAN uses seq_len=8192 with the same 32-point patch rule, SAF, FAF, DSCNN and HSIC; token count increases to 511."
+    "FAN uses seq_len=8192 with the same 32-point patch rule, SAF, FAF, DSCNN and HSIC; token count increases to 511.",
+    "User designated this frozen, scored run as the formal IB-RFF LoRa comparison version on 2026-12-06, after results were reported."
   ],
   "registered_at": "2026-12-06T01:23:06+00:00"
 }

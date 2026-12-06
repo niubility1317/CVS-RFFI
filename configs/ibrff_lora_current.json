@@ -1,0 +1,83 @@
+{
+  "schema": "comparison_method_definition_v1",
+  "name": "IB-RFF LoRa formal comparison version",
+  "scope": "LoRa dataset, established lora_rx5_main_v1:392005 split only",
+  "selected_by": "User designation on 2026-12-06 after results were reported",
+  "formal_comparison": true,
+  "run_id": "20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01",
+  "model_seed": 2026092702,
+  "code_commit": "10843fdff7de211828a35377618db080e5aa7abf",
+  "input": {
+    "representation": "native unit-RMS I/Q",
+    "shape": [
+      2,
+      8192
+    ],
+    "sample_rate_hz": 1000000
+  },
+  "method": {
+    "backbone": "author FAN",
+    "sequence_length": 8192,
+    "patch_size": 32,
+    "patch_stride": 16,
+    "num_patches": 511,
+    "signal_adaptive_filter": true,
+    "feature_adaptive_filter": true,
+    "bottleneck": "DSCNN",
+    "stage2_hsic_weight": 0.04
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 0,
+    "batch_size_labeled": 32,
+    "batch_size_unlabeled": 32,
+    "stages": 2,
+    "epochs_per_stage": 200,
+    "lr_scheduler": {
+      "type": "ReduceLROnPlateau",
+      "factor": 0.5,
+      "patience": 10,
+      "min_lr": 0.00001,
+      "enabled_from_epoch": 25
+    },
+    "source_satellite_ce_weight": 0.5,
+    "source_satellite_label_smoothing": 0.01,
+    "pl": "ordinary source-U PL",
+    "pl_confidence_threshold": 0.95,
+    "pl_loss_weight": 1,
+    "pl_last_epochs_per_stage": 16
+  },
+  "checkpoint": {
+    "path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/stage2.pt",
+    "source_selected_stage": 2,
+    "source_selected_epoch": 194,
+    "selection": "best accuracy then lowest NLL on fixed 500 source-V samples among the final 16 epochs of the final stage"
+  },
+  "metrics": {
+    "source_l_accuracy": 1,
+    "source_l_correct": 2800,
+    "source_l_n": 2800,
+    "source_v_accuracy": 0.93025,
+    "source_v_correct": 11163,
+    "source_v_n": 12000,
+    "target_clean_accuracy": 0.8307,
+    "target_clean_correct": 24921,
+    "target_clean_n": 30000,
+    "target_clean_macro_f1": 0.8284364424966378,
+    "target_receivers": 15,
+    "training_pl_accepted": 78199,
+    "training_pl_exposed": 89600,
+    "training_pl_acceptance": 0.8727566964285715,
+    "selected_pl_accepted": 26763,
+    "selected_pl_exposed": 30800
+  },
+  "evidence": {
+    "experiment_report": "automation_reports/CV-SincNet/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/report.md",
+    "resolved_config": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/resolved_config.json",
+    "source_complete": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/F/ibrff-2026092702/complete.json",
+    "independent_truth_last_score": "E:/type10-7/local_artifacts/20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01/readout/scores-ibrff-2026092702.json"
+  },
+  "interpretation": "Single seed; target benchmark previously exposed. User designated this comparison version after scores were available. Source-only selection was used for the frozen checkpoint."
+}
