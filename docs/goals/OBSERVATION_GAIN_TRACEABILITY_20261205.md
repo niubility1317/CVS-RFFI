@@ -128,3 +128,5 @@ R113 沿用 R112 的同包真噪声、冻结权重和 12/CG12。LoRa 增加线�
 R114 用本侧仿真无附加噪声观测辅助求解，规范源 IQ 作为目标，主恢复两版均为 0.7/CG2。LoRa 联合先验版 Clean 相对 R105 净增 9 包且无新增误判，困难两景两版均净少 1 包；WiSig 截断先验在困难两景净增 6 包，区间跨零。双侧均未晋级。见 [R114 真实源信号双侧评分](../../automation_reports/CV-SincNet/20261206-phase1-shared-source-signal-solve-lora-wisig-s2026120541-r114/report.md)。
 
 R115 两阶段使用同一 16 带方差头重估平均为 1 的观测精度。相比用注入噪声监督，余噪声目标让 WiSig 第二阶段分频带 MAE 从 0.506 到 0.349，困难两景却净少 4 包，LoRa 净差 0。相对 R105 两版均无可靠增益，两侧均未晋级。见 [R115 双侧逐景与频带诊断](../../automation_reports/CV-SincNet/20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115/report.md)。
+
+R116 将有符号实增益直接作用于当前状态的物理残差。全包版对 R105 困难两景净增 LoRa 8 包、WiSig 0 包，分窗版净变 +2／−5 包，四组区间均跨零。LoRa 全包版 Clean 560／600。两版均未晋级。见 [R116 双侧逐景与物理残差实增益诊断](../../automation_reports/CV-SincNet/20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116/report.md)。
