@@ -1,0 +1,176 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Separate source-U timing-feature separability probes",
+  "description": "Per dataset, independently stratify 12800 own source-U physical packets into 80/20 train/holdout by receiver, scene and known simulated timing. Extract existing 12 timing features; fit diagnostic linear and 20-unit MLP to simulated timing only and evaluate holdout. No recognizer, TX truth, source V or target data.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-diagnostic-balanced-timing-lora-wisig-s2026120541-r68",
+    "20261206-phase1-balanced-timing-lora-wisig-s2026120541-r67",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "87abb34804d984c57f550736acc98a3a5ef5eef6",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_timing_separability_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-source-lora-wisig-s2026120541-r60/SIDE/expanded_selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "not read",
+      "V": "600 frozen physical packets per dataset and three scenes, no labels"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Exact r28 source-V IDs, RX/day and received IQ; 600 packets per side, three views.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source U IQ and simulated 0/24 timing labels only; no source V, TX truth or target access.",
+    "external_method_exception": null,
+    "claim_scope": "Diagnostic timing feature separability, no restorer training, recognition or target performance claim."
+  },
+  "checkpoint": {
+    "initialization": "The same-side frozen r67 timing4 network is used solely to extract 12 fixed hand-crafted timing features and to compare its logits. Fresh diagnostic linear/MLP heads train only on new U training split; never enter restoration.",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-balanced-timing-lora-wisig-s2026120541-r67/SIDE/timing4/model.pt",
+        "role": "Same-side frozen timing feature computation and joint-model reference; trained on U pool before this diagnostic split."
+      }
+    ],
+    "contract_check_ref": "Both same-side models trained from scratch only on their respective r60 source-U pool, r67 SOURCE_SCORED with zero target reads.",
+    "provenance_verdict": "Verified same-side source-only checkpoint, inference only; diagnostic timing probes trained separately.",
+    "selection_rule": "Two fixed probes evaluated on a deterministic disjoint U holdout; no V/target feedback."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "CPU only; one separate process per dataset, 2 CPU threads each; no GPU worker.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_separability_probe dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69-release/runtime.json",
+    "stop_rule": "Stop on source contract mismatch, feature/label misalignment, overlapping physical IDs or numerical failure; preserve outputs."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/lora/separability.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/wisig/separability.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Heldout simulated 0/24 timing sensitivity, specificity, balanced accuracy, BCE and median absolute lag error for linear and MLP probes; existing frozen network reference."
+    ],
+    "dimensions": [
+      "dataset",
+      "diagnostic model",
+      "source-U physical holdout"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/SIDE/separability.json",
+    "scorer_ref": "Known source-U simulator timing labels only; no TX truth or target score."
+  },
+  "rows": [
+    {
+      "row_id": "lora-timing-separability",
+      "method": "source_timing_feature_probe",
+      "purpose": "Probe per-packet timing feature identifiability using isolated source-U physical holdout.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_timing_separability_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/lora/separability.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "physical_packets": 12800,
+        "truth_reads": 0,
+        "training": "Diagnostic timing heads only; no restorer training.",
+        "source_v_reads": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_separability_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/lora/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/lora/separability.json"
+      ]
+    },
+    {
+      "row_id": "wisig-timing-separability",
+      "method": "source_timing_feature_probe",
+      "purpose": "Probe per-packet timing feature identifiability using isolated source-U physical holdout.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_timing_separability_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/wisig/separability.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "physical_packets": 12800,
+        "truth_reads": 0,
+        "training": "Diagnostic timing heads only; no restorer training.",
+        "source_v_reads": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_separability_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/wisig/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-timing-separability-lora-wisig-s2026120541-r69/wisig/separability.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Separate datasets and same-side U physical packets, no data mixing. Train/holdout disjoint by physical ID within each side; stratify receiver, scene and simulated timing.",
+    "Frozen r67 model trained by sampling the whole U pool before this split; its row is training-exposed. Only new linear and MLP diagnostic heads use strictly disjoint holdout.",
+    "Fit feature scaling using U training split only. Timing probes are diagnostic and never plugged into restoration; no classifier F, TX truth, source V or target access."
+  ],
+  "registered_at": "2026-12-06T01:04:17+00:00"
+}

@@ -191,6 +191,42 @@ def objective(model, batch, weights):
     return sum(weights[key] * cost for key, cost in costs.items()), costs
 
 
+def route_timing_gradients(parameters, supervised, mode):
+    """Preserve supervised timing gradients under competing restoration losses."""
+    if mode not in ("timing_only", "project_conflict"):
+        raise ValueError("Unknown timing gradient rule")
+    pairs = [(p, g) for p, g in zip(parameters, supervised, strict=True) if g is not None]
+    if not pairs or any(p.grad is None for p, _ in pairs):
+        raise ValueError("Timing gradients must exist for the shared timing estimator")
+    dot = sum((g * (p.grad - g)).sum() for p, g in pairs)
+    norm = sum(g.square().sum() for _, g in pairs).clamp_min(1e-20)
+    conflict = bool(dot.detach() < 0)
+    correction = float((-dot / norm).clamp_min(0).detach())
+    with torch.no_grad():
+        for p, g in pairs:
+            if mode == "timing_only":
+                p.grad.copy_(g)
+            elif conflict:
+                p.grad.add_(g, alpha=correction)
+    return conflict
+
+
+def clip_and_route_timing(all_parameters, timing_parameters, supervised, mode, limit):
+    """Keep the baseline global clip on other parameters, then cap the routed timing block."""
+    total = torch.nn.utils.clip_grad_norm_(all_parameters, limit, error_if_nonfinite=True)
+    coefficient = (limit / (total + 1e-6)).clamp(max=1.)
+    auxiliary = [g * coefficient for g in supervised]
+    timing_ids = {id(p) for p in timing_parameters}
+    other_norm_sq = sum(p.grad.square().sum() for p in all_parameters
+                        if id(p) not in timing_ids and p.grad is not None)
+    if not torch.is_tensor(other_norm_sq):
+        other_norm_sq = total.new_tensor(other_norm_sq)
+    timing_limit = (total.new_tensor(limit).square() - other_norm_sq).clamp_min(0).sqrt()
+    conflict = route_timing_gradients(timing_parameters, auxiliary, mode)
+    routed_norm = torch.nn.utils.clip_grad_norm_(timing_parameters, timing_limit, error_if_nonfinite=True)
+    return conflict, bool(routed_norm > timing_limit)
+
+
 def fit(arm, recipe, data, groups, microbatch, seed):
     torch.manual_seed(seed)
     device = data["clean"].device
@@ -204,6 +240,13 @@ def fit(arm, recipe, data, groups, microbatch, seed):
     sampler = np.random.default_rng(recipe["sampling"]["batch_seed"])
     sampled = np.zeros(len(data["clean"]), dtype=bool)
     started = time.monotonic()
+    timing_rule = optimizer.get("timing_gradient_rule")
+    if timing_rule not in (None, "timing_only", "project_conflict"):
+        raise ValueError("Invalid timing gradient rule")
+    timing_params = tuple(net.timing.parameters()) if timing_rule else ()
+    all_params = tuple(net.parameters())
+    timing_conflicts = 0
+    timing_caps = 0
     for step in range(optimizer["steps"]):
         selected, _ = schedule_batch(sampler, groups, count, batch)
         sampled[selected] = True
@@ -212,12 +255,26 @@ def fit(arm, recipe, data, groups, microbatch, seed):
         adam.param_groups[0]["lr"] = lo + .5 * (hi - lo) * (1. + math.cos(math.pi * progress))
         adam.zero_grad(set_to_none=True)
         totals = {}
+        timing_aux = [torch.zeros_like(p) for p in timing_params]
         for rows in tensor(selected.astype(np.int64, copy=False), device).split(microbatch):
             total, costs = objective(net, {key: value[rows] for key, value in data.items()}, recipe["loss"])
+            if timing_rule:
+                auxiliary = torch.autograd.grad(
+                    costs["timing"] * recipe["loss"]["timing"] * microbatch / batch,
+                    timing_params, retain_graph=True, allow_unused=True)
+                for accumulator, gradient in zip(timing_aux, auxiliary, strict=True):
+                    if gradient is not None:
+                        accumulator.add_(gradient.detach())
             (total * microbatch / batch).backward()
             for key, value in costs.items():
                 totals[key] = totals.get(key, 0.) + value.detach() * microbatch / batch
-        torch.nn.utils.clip_grad_norm_(net.parameters(), optimizer["gradient_clip"], error_if_nonfinite=True)
+        if timing_rule:
+            conflict, capped = clip_and_route_timing(all_params, timing_params, timing_aux, timing_rule,
+                                                     optimizer["gradient_clip"])
+            timing_conflicts += int(conflict)
+            timing_caps += int(capped)
+        else:
+            torch.nn.utils.clip_grad_norm_(all_params, optimizer["gradient_clip"], error_if_nonfinite=True)
         adam.step()
         if step == 0 or (step + 1) % 80 == 0 or step + 1 == optimizer["steps"]:
             print("SOURCE_FIT", arm, step + 1, {key: round(float(value), 5) for key, value in totals.items()},
@@ -226,4 +283,6 @@ def fit(arm, recipe, data, groups, microbatch, seed):
                             distinct_noisy_views=2 * int(sampled.sum()),
                             noisy_exposures=2 * batch * optimizer["steps"],
                             parameter_count=sum(parameter.numel() for parameter in net.parameters()),
-                            elapsed_seconds=time.monotonic() - started)
+                            elapsed_seconds=time.monotonic() - started,
+                            timing_gradient_rule=timing_rule, timing_gradient_conflict_steps=timing_conflicts,
+                            timing_gradient_capped_steps=timing_caps)
