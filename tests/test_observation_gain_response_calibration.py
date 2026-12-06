@@ -52,3 +52,24 @@ def test_filter_adds_shape_beyond_gain_and_delay_and_preserves_the_adjoint():
     lhs = (shape.apply(fit).conj() * held).sum().real
     rhs = (fit.conj() * shape.adjoint(held)).sum().real
     torch.testing.assert_close(lhs, rhs, atol=5e-5, rtol=1e-5)
+
+
+@pytest.mark.parametrize("length", (256, 8192))
+def test_windowed_ramp_keeps_delay_evidence_when_phase_rotates(length):
+    rng = torch.Generator().manual_seed(13)
+    fit, held = (run.qpsk(2, length, "cpu", rng) for _ in range(2))
+    offsets = (17, -24)
+    cycles = torch.tensor([5.5, -6.25])
+    phase = 2 * torch.pi * cycles[:, None] * torch.arange(length) / length
+    rotation = torch.polar(torch.ones_like(phase), phase)
+
+    def exact(p):
+        delayed = torch.stack([shift(row, offset) for row, offset in zip(p, offsets, strict=True)])
+        return rotation * (.86 * delayed + .11j * shift(delayed, -2))
+
+    corrected, delay, drift = run.drift_calibrate(IdentityAction(), fit, exact(fit), run.TIMING_WINDOWS)
+    assert tuple(delay) == offsets and drift == cycles.tolist()
+    torch.testing.assert_close(corrected.apply(held), exact(held), atol=.001, rtol=.001)
+    lhs = (corrected.apply(fit).conj() * held).sum().real
+    rhs = (fit.conj() * corrected.adjoint(held)).sum().real
+    torch.testing.assert_close(lhs, rhs, atol=5e-4, rtol=1e-5)

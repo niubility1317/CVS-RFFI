@@ -17,9 +17,12 @@ from .observation_gain import load_observation_restorer
 from .shared_iq_restorer import ShortReceiveAction
 
 RUN = "20261206-diagnostic-source-v-response-calibration-lora-wisig-s2026120541-r112"
+DRIFT_RUN = "20261206-diagnostic-source-v-response-drift-lora-wisig-s2026120541-r113"
 MODULE = "experiments.pamf_lora_main.observation_gain_response_calibration"
 MODES = ("learned", "phase", "gain_phase", "delay", "gain_delay", "fir", "exact")
+DRIFT_MODES = ("learned", "fir", "ramp_fir", "windowed_ramp_fir", "exact")
 MAX_SHIFT, HALF_FIR, RIDGE, PROBE_SEED = 48, 4, .001, 2026120717
+TIMING_WINDOWS, MAX_DRIFT_CYCLES, DRIFT_OVERSAMPLE = 8, 32, 4
 read, write, atomic, shared = parent.read, parent.write, parent.atomic, parent.shared
 exact, axes = parent.exact, parent.axes
 
@@ -39,15 +42,36 @@ class CorrectedAction(NamedTuple):
         return self.action.adjoint(self.correction.adjoint(value))
 
 
+class RotatedAction(NamedTuple):
+    action: CorrectedAction
+    rotation: torch.Tensor
+
+    @property
+    def channel(self):
+        return self.action.channel
+
+    def apply(self, value):
+        return self.rotation * self.action.apply(value)
+
+    def adjoint(self, value):
+        return self.action.adjoint(self.rotation.conj() * value)
+
+
 def scalar_fit(estimate, target):
     return (estimate.conj() * target).sum(-1, keepdim=True) / estimate.abs().square().sum(-1, keepdim=True).clamp_min(1e-10)
 
 
-def shifted_fit(estimate, target):
+def shifted_fit(estimate, target, window_count=1):
     windows = F.pad(estimate, (MAX_SHIFT, MAX_SHIFT)).unfold(-1, 2 * MAX_SHIFT + 1, 1)
     cross = (windows.conj() * target.unsqueeze(-1)).sum(-2)
     energy = windows.abs().square().sum(-2).clamp_min(1e-10)
-    index = (cross.abs().square() / energy).argmax(-1, keepdim=True)
+    score = cross.abs().square() / energy
+    if window_count > 1:
+        samples = zip(windows.tensor_split(window_count, dim=-2), target.tensor_split(window_count, dim=-1), strict=True)
+        # Sum local match energies; opposite phases across windows cannot cancel the timing evidence.
+        score = sum((portion.conj() * signal.unsqueeze(-1)).sum(-2).abs().square()
+                    / portion.abs().square().sum(-2).clamp_min(1e-10) for portion, signal in samples)
+    index = score.argmax(-1, keepdim=True)
     shifted = windows.gather(-1, index[:, None].expand(-1, estimate.shape[-1], -1)).squeeze(-1)
     return MAX_SHIFT - index, shifted, cross.gather(-1, index) / energy.gather(-1, index)
 
@@ -93,7 +117,30 @@ def calibrate(action, estimate, target):
     return operations, stats
 
 
-def pressure_readouts(model, raw, noiseless, oracle, fit_probe, held_probe):
+def drift_rotation(estimate, target):
+    length = estimate.shape[-1]
+    width = DRIFT_OVERSAMPLE * length
+    limit = MAX_DRIFT_CYCLES * DRIFT_OVERSAMPLE
+    offsets = torch.arange(-limit, limit + 1, device=estimate.device)
+    spectrum = torch.fft.fft(estimate.conj() * target, n=width)
+    offset = offsets[spectrum[:, offsets.remainder(width)].abs().argmax(-1)]
+    positions = torch.arange(length, device=estimate.device)
+    phase = 2. * torch.pi * offset[:, None] * positions / width
+    return torch.polar(torch.ones_like(phase), phase), offset / DRIFT_OVERSAMPLE
+
+
+def drift_calibrate(action, estimate, target, window_count):
+    delay, shifted, _ = shifted_fit(estimate, target, window_count)
+    rotation, cycles = drift_rotation(shifted, target)
+    unrotated = target * rotation.conj()
+    gain = scalar_fit(shifted, unrotated)
+    delayed = CorrectedAction(action, make_filter(torch.ones_like(gain), delay, estimate.shape[-1]))
+    taps = ridge_taps(shifted, unrotated, gain)
+    composite = CorrectedAction(delayed, make_filter(taps, torch.zeros_like(delay), estimate.shape[-1]))
+    return RotatedAction(composite, rotation), delay.flatten().tolist(), cycles.tolist()
+
+
+def pressure_readouts(model, raw, noiseless, oracle, fit_probe, held_probe, *, drift=False):
     noise = raw - noiseless
     cfg = model.config
     original = cfg["solve_strength"], cfg["cg_steps"]
@@ -110,7 +157,15 @@ def pressure_readouts(model, raw, noiseless, oracle, fit_probe, held_probe):
     try:
         with patch.object(model, "receive_action", new=capture):
             result = [model._restore(raw, known_noise=noise).restored]
-        corrected, stats = calibrate(learned, learned.apply(fit_probe), oracle.apply(fit_probe))
+        estimate, oracle_fit = learned.apply(fit_probe), oracle.apply(fit_probe)
+        corrected, stats = calibrate(learned, estimate, oracle_fit)
+        if drift:
+            corrected = {"fir": corrected["fir"]}
+            for mode, windows in (("ramp_fir", 1), ("windowed_ramp_fir", TIMING_WINDOWS)):
+                action, delay, cycles = drift_calibrate(learned, estimate, oracle_fit, windows)
+                corrected[mode] = action
+                stats[f"{mode}_delay_samples"] = delay
+                stats[f"{mode}_cycles"] = cycles
         operators = {"learned": learned, **corrected, "exact": oracle}
         target = oracle.apply(held_probe)
         denominator = target.abs().square().mean(-1).clamp_min(1e-10)
@@ -128,9 +183,10 @@ def pressure_readouts(model, raw, noiseless, oracle, fit_probe, held_probe):
 def spec(runtime):
     rt = read(runtime)
     project = Path(rt["project"])
-    root = project / "runs" / RUN
-    if (rt["run_id"] != RUN or Path(rt["run_root"]) != root
-            or Path(rt["release_root"]) != project / "releases" / f"{RUN}-release"):
+    run = rt["run_id"]
+    root = project / "runs" / run
+    if (run not in (RUN, DRIFT_RUN) or Path(rt["run_root"]) != root
+            or Path(rt["release_root"]) != project / "releases" / f"{run}-release"):
         raise ValueError("Expected the immutable source response calibration")
     parent_rt, _, parent_root, prior = parent.spec(project / "releases" / f"{parent.RUN}-release" / "runtime.json")
     if read(parent_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
@@ -174,13 +230,23 @@ def predict(runtime, side):
     smoke_np = np.asarray(smoke.tolist(), dtype=np.complex64)
     y, _, operators = parent.prepare_batch(smoke_np, smoke_np, "clean", (None,) * len(smoke), "cuda")
     rng = torch.Generator(device="cuda").manual_seed(PROBE_SEED + 1)
+    drift = rt["run_id"] == DRIFT_RUN
+    modes = DRIFT_MODES if drift else MODES
     waves, _ = pressure_readouts(model, smoke, y, operators[-1], qpsk(*smoke.shape, smoke.device, rng),
-                                 qpsk(*smoke.shape, smoke.device, rng))
+                                 qpsk(*smoke.shape, smoke.device, rng), drift=drift)
     for wave in waves:
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
     ids, rx, day, previous = matched_panel(project, parent_rt, parent_root, side)
+    if drift:
+        reference_root = project / "runs" / RUN
+        reference_rt = read(project / "releases" / f"{RUN}-release" / "runtime.json")
+        if read(reference_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
+            raise ValueError("The archived R112 calibration must be complete")
+        r112 = frozen(reference_rt, reference_root, side)
+        if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), r112[:3], strict=True)):
+            raise ValueError("The R112 calibration must use the same packet order")
     clean, render = exact.replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     rows = np.flatnonzero(np.isin(all_ids, ids))
@@ -203,14 +269,17 @@ def predict(runtime, side):
             raw = observed[begin:end]
             y, _, operators = parent.prepare_batch(clean[begin:end], np.asarray(raw.tolist(), dtype=np.complex64),
                     scene, (lambda i=i: render(i, scene) for i in range(begin, end)), "cuda")
-            result, stats = pressure_readouts(model, raw.cuda(), y, operators[-1], fit[begin:end], held[begin:end])
+            result, stats = pressure_readouts(model, raw.cuda(), y, operators[-1], fit[begin:end], held[begin:end],
+                                             drift=drift)
             chunks.append([classify(wave) for wave in result])
             for key, values in stats.items():
                 metrics.setdefault(key, []).extend(values)
         decisions = np.concatenate(chunks, axis=-1).astype(np.int16)
         for mode in ("learned", "exact"):
-            if not np.array_equal(decisions[MODES.index(mode)], previous[index, parent.MODES.index(f"strong_{mode}")]):
+            if not np.array_equal(decisions[modes.index(mode)], previous[index, parent.MODES.index(f"strong_{mode}")]):
                 raise ValueError(f"R110 {mode} strong decisions did not exactly replay")
+        if drift and not np.array_equal(decisions[modes.index("fir")], r112[3][index, MODES.index("fir")]):
+            raise ValueError("The unchanged R112 FIR prediction did not exactly replay")
         if not all(np.isfinite(values).all() for values in metrics.values()):
             raise FloatingPointError("Nonfinite diagnostic correction")
         diagnostics[scene] = {key: np.quantile(values, [.1, .5, .9]).tolist() for key, values in metrics.items()}
@@ -220,21 +289,22 @@ def predict(runtime, side):
     with (folder / "predictions.npz").open("xb") as stream:
         np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(matrix))
     write(folder / "prediction.json", dict(status="PREDICTIONS_FROZEN", count=exact.COUNT,
-          code_commit=rt["code_commit"], modes=list(MODES), cases=list(exact.VIEWS),
+          code_commit=rt["code_commit"], modes=list(modes), cases=list(exact.VIEWS),
           exact_observed_replay=True, source_truth_reads=0, target_reads=0, diagnostics=diagnostics))
 
 
 def frozen(rt, root, side):
     folder = root / side
     proof = read(folder / "prediction.json")
+    modes = DRIFT_MODES if rt["run_id"] == DRIFT_RUN else MODES
     expected = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
-                    modes=list(MODES), cases=list(exact.VIEWS), exact_observed_replay=True,
+                    modes=list(modes), cases=list(exact.VIEWS), exact_observed_replay=True,
                     source_truth_reads=0, target_reads=0)
     if any(proof.get(k) != v for k, v in expected.items()):
         raise ValueError("Incomplete frozen source response matrix")
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
         ids, rx, day, decisions = (saved[key] for key in ("ids", "rx", "day", "decisions"))
-    if decisions.shape != (len(exact.VIEWS), len(MODES), exact.COUNT):
+    if decisions.shape != (len(exact.VIEWS), len(modes), exact.COUNT):
         raise ValueError("Invalid source response predictions")
     return ids, rx, day, decisions
 
@@ -247,10 +317,14 @@ def score(runtime):
         raise ValueError("Independent scoring requires both source panels to freeze")
     matrices = {side: frozen(rt, root, side) for side in shared.WIDTH}
     cfg = prior[-1]["source_screen"]
-    pairs = [(mode, "learned") for mode in MODES[1:]] + [
-        ("gain_phase", "phase"), ("gain_delay", "gain_phase"), ("gain_delay", "delay"),
-        ("fir", "gain_delay"), ("exact", "fir"),
-    ]
+    drift = rt["run_id"] == DRIFT_RUN
+    modes = DRIFT_MODES if drift else MODES
+    pairs = [(mode, "learned") for mode in modes[1:]]
+    if drift:
+        pairs += [("ramp_fir", "fir"), ("windowed_ramp_fir", "ramp_fir"), ("exact", "windowed_ramp_fir")]
+    else:
+        pairs += [("gain_phase", "phase"), ("gain_delay", "gain_phase"), ("gain_delay", "delay"),
+                  ("fir", "gain_delay"), ("exact", "fir")]
     for side, (ids, rx, day, decisions) in matrices.items():
         old = matched_panel(project, parent_rt, parent_root, side)
         if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), old[:3], strict=True)):
@@ -261,7 +335,7 @@ def score(runtime):
         draws = np.concatenate([rng.choice(cell, (cfg["draws"], len(cell))) for cell in cells], axis=1)
         results = {}
         for index, scene in enumerate(exact.VIEWS):
-            hits = dict(zip(MODES, decisions[index] == truth, strict=True))
+            hits = dict(zip(modes, decisions[index] == truth, strict=True))
             contrasts = {}
             for mode, reference in pairs:
                 a, b = hits[mode], hits[reference]
@@ -304,8 +378,11 @@ def publish(repo, output, context, ssh_config):
     ctx = read(context)
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     project = PurePosixPath(rt["project"])
-    rt.update(run_id=RUN, code_commit=release_commit(repo), runner=MODULE,
-              run_root=str(project / "runs" / RUN), release_root=str(project / "releases" / f"{RUN}-release"))
+    run = ctx["run_id"]
+    if run not in (RUN, DRIFT_RUN):
+        raise ValueError("Unexpected response calibration release")
+    rt.update(run_id=run, code_commit=release_commit(repo), runner=MODULE,
+              run_root=str(project / "runs" / run), release_root=str(project / "releases" / f"{run}-release"))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
 
