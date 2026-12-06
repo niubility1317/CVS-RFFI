@@ -8,6 +8,7 @@ from typing import NamedTuple
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 from .shared_iq_restorer import (
     LocalSpectralPrior, ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
@@ -20,6 +21,7 @@ GAIN_ARMS = ("prior", *OBSERVATION_ARMS)
 ARMS = ("residual", "physics", *GAIN_ARMS)
 PROBE_SOLVE_STRENGTH = 3.
 PROBE_SOLVE_STEPS = 2
+BAND_LOG_VARIANCE_LIMIT = 1.25
 
 
 def rms(value):
@@ -108,6 +110,7 @@ class StageRead(NamedTuple):
     noise: torch.Tensor | None
     transport: torch.Tensor | None
     trajectory: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None
+    log_band_variance: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -128,6 +131,36 @@ class Restoration(NamedTuple):
     projected_dose_error: torch.Tensor | None = None
     probe_solution: torch.Tensor | None = None
     source_signal_solution: torch.Tensor | None = None
+
+
+def spectral_band_power(wave, bands):
+    spectrum = torch.fft.fftshift(torch.fft.fft(wave, norm="ortho"), dim=-1)
+    return F.adaptive_avg_pool1d(spectrum.abs().square(), bands)
+
+
+def relative_band_log_variance(wave, bands):
+    band_power = spectral_band_power(wave[:, None], bands).squeeze(1)
+    level = band_power.mean(-1, keepdim=True)
+    return ((band_power + .001) / (level + .001)).log().clamp(-BAND_LOG_VARIANCE_LIMIT, BAND_LOG_VARIANCE_LIMIT)
+
+
+class BandReliability(nn.Module):
+    """Reweight the observed frequency bands at fixed mean precision."""
+
+    def __init__(self, bands):
+        super().__init__()
+        self.bands = bands
+        self.net = nn.Sequential(nn.Conv1d(3, 8, 3, padding=1), nn.SiLU(),
+                                 zero_head(nn.Conv1d(8, 1, 3, padding=1)))
+
+    def forward(self, observed, innovation, disturbance, base_precision):
+        wave = torch.stack((observed, innovation, disturbance), dim=1)
+        levels = spectral_band_power(wave, self.bands).log1p()
+        log_variance = BAND_LOG_VARIANCE_LIMIT * self.net(levels).squeeze(1).tanh()
+        band_weight = F.interpolate((-log_variance).exp().unsqueeze(1),
+                                    size=observed.shape[-1], mode="nearest").squeeze(1)
+        weight = base_precision * torch.fft.ifftshift(band_weight, dim=-1)
+        return weight / weight.mean(-1, keepdim=True), log_variance
 
 
 def frozen_noise_projection(action, precision):
@@ -219,6 +252,9 @@ class ObservationGainRestorer(nn.Module):
                              if arm != "residual" and config.get("action_gain_limit") else None)
         if config.get("normalize_receive_response") and self.receive_gain is None:
             raise ValueError("Response normalization requires the separate receive amplitude head")
+        if config.get("band_reliability") and arm not in OBSERVATION_ARMS:
+            raise ValueError("Band reliability requires the observation restoration path")
+        self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -309,6 +345,7 @@ class ObservationGainRestorer(nn.Module):
             prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
+            stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
                     direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
@@ -319,28 +356,33 @@ class ObservationGainRestorer(nn.Module):
                 else:
                     injected = known_noise[index] if isinstance(known_noise, tuple) else known_noise
                     noise = injected / scale
+            if self.band_reliability is not None and not physics_off:
+                disturbance = torch.zeros_like(observed) if noise is None else noise
+                stage_precision, log_band_variance = self.band_reliability(
+                    observed, innovation, disturbance, precision)
+            if noise is not None:
                 if self.arm == "prior":
                     edit = -action.adjoint(noise)
                     proposal = prior + edit
                 else:
                     measurement = observed - noise
                     if noise_supervision is not None:
-                        noise_errors.append(normal_equation_noise_error(noise, noise_supervision / scale, action, precision))
+                        noise_errors.append(normal_equation_noise_error(noise, noise_supervision / scale, action, stage_precision))
                     if direction_supervision is not None:
-                        direction_errors.append(normal_equation_direction_error(noise, direction_supervision / scale, action, precision))
+                        direction_errors.append(normal_equation_direction_error(noise, direction_supervision / scale, action, stage_precision))
                     if dose_supervision is not None:
-                        dose_errors.append(noise_dose_error(noise, dose_supervision / scale, action, precision))
+                        dose_errors.append(noise_dose_error(noise, dose_supervision / scale, action, stage_precision))
                     if transport:
-                        edit = -weight * solve_action.adjoint(apply_precision(noise, precision))
+                        edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
             state = (proposal if solve_action is None or physics_off else
-                     proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], precision))
+                     proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision))
             if transport and edit is not None and not physics_off:
-                unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], precision)
+                unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], stage_precision)
                 delivered = state - unchanged
                 through = torch.cat((rms(noise), rms(edit), rms(delivered), real_fraction(delivered, edit)), dim=-1)
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
-                                    None if noise is None else noise * scale, through, trajectory))
+                                    None if noise is None else noise * scale, through, trajectory, log_band_variance))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -349,7 +391,7 @@ class ObservationGainRestorer(nn.Module):
             # Reuse the final proposal, but solve a separate source-only equation in canonical coordinates.
             source_prior = prior.detach() if detach_signal_prior else prior
             source_signal_solution = proximal(source_prior, source_signal / scale, action,
-                                              PROBE_SOLVE_STRENGTH, PROBE_SOLVE_STEPS, precision) * scale
+                                              PROBE_SOLVE_STRENGTH, PROBE_SOLVE_STEPS, stage_precision) * scale
         rotation = None if action is None else action.channel.rotation
         global_phase = None if action is None else getattr(action.channel, "global_phase", None)
         amplitude = None if action is None else getattr(action.channel, "receive_amplitude", None)

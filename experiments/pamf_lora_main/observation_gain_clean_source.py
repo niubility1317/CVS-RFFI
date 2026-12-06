@@ -13,7 +13,7 @@ import torch
 
 from experiments.cric_dura_comparison.io import tensor
 from . import observation_gain_source as original
-from .observation_gain import ObservationGainRestorer, equal_edit, load_observation_restorer, rms
+from .observation_gain import ObservationGainRestorer, equal_edit, load_observation_restorer, relative_band_log_variance, rms
 from .observation_gain_train import TEACHER_CONFIDENCE, fit, fit_pairs
 
 
@@ -61,8 +61,9 @@ PROJECTED_DIRECTION_RUN = "20261206-phase1-shared-projected-direction-lora-wisig
 CONDITIONAL_DOSE_RUN = "20261206-phase1-shared-conditional-dose-lora-wisig-s2026120541-r108"
 SOLVER_PROBE_RUN = "20261206-phase1-shared-solver-probe-lora-wisig-s2026120541-r111"
 SOURCE_SIGNAL_SOLVE_RUN = "20261206-phase1-shared-source-signal-solve-lora-wisig-s2026120541-r114"
+SPECTRAL_RELIABILITY_RUN = "20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115"
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
-                SOURCE_SIGNAL_SOLVE_RUN)
+                SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -349,6 +350,13 @@ TRIALS[SOURCE_SIGNAL_SOLVE_RUN] = {
 TRIALS[SOURCE_SIGNAL_SOLVE_RUN]["joint_prior"] = {
     **TRIALS[SOURCE_SIGNAL_SOLVE_RUN]["detached_prior"], "source_signal_detach_prior": False,
 }
+TRIALS[SPECTRAL_RELIABILITY_RUN] = {
+    "injected_band": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "band_reliability": True,
+                      "band_precision": .25, "band_precision_target": "injected"},
+}
+TRIALS[SPECTRAL_RELIABILITY_RUN]["remaining_band"] = {
+    **TRIALS[SPECTRAL_RELIABILITY_RUN]["injected_band"], "band_precision_target": "remaining",
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -366,7 +374,8 @@ def spec(runtime):
 
 
 def recipe_for(cfg, trial):
-    action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "normalize_receive_response")
+    action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation",
+                      "normalize_receive_response", "band_reliability")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -545,7 +554,7 @@ def prepare(runtime, side):
         del reader, model, candidate
         torch.cuda.empty_cache()
         prepare_operator_probes(rt, source, ids, source_receivers, project, root / side, side, cfg)
-    if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN, SOURCE_SIGNAL_SOLVE_RUN):
+    if rt["run_id"] in PROBE_FAMILY and rt["run_id"] != OPERATOR_PROBE_RUN:
         probe_pool = operator_probe_pool(rt["run_id"], project, root, side)
         if not (probe_pool / "operator-probes.pt").is_file():
             raise FileNotFoundError("Missing verified R105 operator probe cache")
@@ -658,6 +667,9 @@ def train(runtime, side, arm):
           operator_probe_solve_weight=cfg["loss"].get("operator_probe_solve", 0.),
           source_signal_solve_weight=cfg["loss"].get("source_signal_solve", 0.),
           source_signal_detach_prior=cfg["loss"].get("source_signal_detach_prior"),
+          band_reliability=cfg["model"].get("band_reliability", False),
+          band_precision_weight=cfg["loss"].get("band_precision", 0.),
+          band_precision_target=cfg["loss"].get("band_precision_target"),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
           projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
@@ -752,6 +764,9 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == SOURCE_SIGNAL_SOLVE_RUN:
             expected.update(source_signal_solve_weight=trial["source_signal_solve"],
                             source_signal_detach_prior=trial["source_signal_detach_prior"])
+        if rt["run_id"] == SPECTRAL_RELIABILITY_RUN:
+            expected.update(band_reliability=True, band_precision_weight=trial["band_precision"],
+                            band_precision_target=trial["band_precision_target"])
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -828,6 +843,15 @@ def action_evidence(result, observed, simulated_noise=None):
             inner = (stage.noise.conj() * simulated_noise).real.mean(-1, keepdim=True)
             metrics[f"stage_{i}_noise_cosine"] = (inner / (rms(stage.noise) * reference_rms)).flatten()
         metrics["simulated_noise_rms_ratio"] = (reference_rms / scale).flatten()
+    for i, stage in enumerate(result.stages, 1):
+        predicted = getattr(stage, "log_band_variance", None)
+        if predicted is None:
+            continue
+        metrics[f"stage_{i}_band_log_variance_std"] = predicted.std(-1, unbiased=False)
+        if simulated_noise is not None:
+            remaining = (simulated_noise - stage.noise) / scale
+            target = relative_band_log_variance(remaining, predicted.shape[-1])
+            metrics[f"stage_{i}_remaining_band_mae"] = (predicted - target).abs().mean(-1)
     metrics["receiver_amplitude"] = (result.phase_rotation.abs().mean(-1) if result.receive_amplitude is None
                                      else result.receive_amplitude.flatten())
     if result.response_normalizer is not None:
@@ -1087,7 +1111,8 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "hard": delta(final[1:], forward[1:]),
             }
         matched_arms = {"mixed_direction": "projected_direction", "projected_dose": "observed_dose",
-                        "stronger_probe": "fixed_probe", "joint_prior": "detached_prior"}
+                        "stronger_probe": "fixed_probe", "joint_prior": "detached_prior",
+                        "remaining_band": "injected_band"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1111,7 +1136,8 @@ def score(runtime):
                      PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
                      CONDITIONAL_DOSE_RUN: (PROJECTED_DIRECTION_RUN, "mixed_direction", "matched_r107_mixed_direction"),
                      SOLVER_PROBE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
-                     SOURCE_SIGNAL_SOLVE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
+                     SOURCE_SIGNAL_SOLVE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
+                     SPECTRAL_RELIABILITY_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]

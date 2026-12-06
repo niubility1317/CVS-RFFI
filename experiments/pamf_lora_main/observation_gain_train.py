@@ -14,7 +14,7 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor
 
-from .observation_gain import ObservationGainRestorer, noise_dose_error, rms
+from .observation_gain import ObservationGainRestorer, noise_dose_error, relative_band_log_variance, rms
 from .shared_iq_restorer import delay_wave, power
 from .shared_iq_restorer_train import schedule_batch
 
@@ -276,6 +276,18 @@ def objective(model, batch, weights, *, reader=None):
     if weights.get("source_signal_solve"):
         costs["source_signal_solve"] = relative_error(result.source_signal_solution, reference,
                                                       power(reference).clamp_min(1e-5))
+    if weights.get("band_precision"):
+        mode = weights["band_precision_target"]
+        if mode not in ("injected", "remaining"):
+            raise ValueError("Unknown spectral reliability target")
+        scale = rms(observed)
+        targets = (noise, noise) if mode == "injected" else tuple(noise - stage.noise.detach() for stage in result.stages)
+        errors = []
+        for stage, clean_stage, target in zip(result.stages, identity.stages, targets, strict=True):
+            predicted = stage.log_band_variance
+            expected = relative_band_log_variance(target / scale, predicted.shape[-1])
+            errors.extend((F.smooth_l1_loss(predicted, expected), clean_stage.log_band_variance.square().mean()))
+        costs["band_precision"] = sum(errors) / len(errors)
     if clean_reference is not None:
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")
