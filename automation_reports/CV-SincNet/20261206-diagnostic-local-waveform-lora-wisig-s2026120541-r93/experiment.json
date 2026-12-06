@@ -21,7 +21,7 @@
   "replaces_run_id": null,
   "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
   "code": {
-    "commit": "c35a28c09a9cdaa18fea814a778d52cd7b3628f8",
+    "commit": "4e5cc62a28385866366c9764430d396b8d91259b",
     "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
     "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
     "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-local-waveform-lora-wisig-s2026120541-r93-release",
@@ -74,7 +74,7 @@
       }
     ],
     "contract_check_ref": "r92 and r83 own-side source U, same source V split and frozen reader; r92 weights must be frozen and source-scored before launch.",
-    "provenance_verdict": "PENDING r92 completion; verify own-side r92/r83 SOURCE_SCORED and target_reads=0 before launch.",
+    "provenance_verdict": "VERIFIED r92/r83 SOURCE_SCORED and target_reads=0; each dataset uses own-side independent weights.",
     "selection_rule": "Both fixed r92 variants and same-side r83 overlap100; registered before r92 source scoring."
   },
   "execution": {

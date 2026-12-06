@@ -37,3 +37,16 @@ Independent P0/P1 review found no launch-blocking defect. Focused native-length,
 ## Launch readback
 
 Archive transfer VERIFIED, remote compile PASS; controller PID 5235, CWD and command match the registered release. Both real-checkpoint no-query smokes PASS. Controller reports LoRa local100/local025 PIDs 5689/5690 on GPUs 6/1 and WiSig local100/local025 PIDs 5839/5840 on GPUs 3/0. State RUNNING, target_reads=0. GPU allocation and training log growth are being checked.
+
+## Source evaluation results
+
+Each side: 600 source-V packets in each of clean, low suburban and low urban; both sides fixed predictions before independent truth-last scoring. One model seed; target reads 0.
+
+| Dataset | Variant | Clean % | Low suburban % | Low urban % | Hard vs r83 parent pp [95% CI] | Equal-edit vs parent pp [95% CI] | Hard vs half-strength strong control pp [95% CI] | Train seconds | Peak MiB |
+|---|---|---:|---:|---:|---|---|---|---:|---:|
+| lora | local025 | 97.00 | 76.50 | 48.50 | 0.50 [-0.50, 1.42] | 1.00 [0.04, 2.00] | -12.17 [-15.29, -9.33] | 872.2 | 706.8 |
+| lora | local100 | 96.83 | 77.00 | 48.33 | 0.67 [-0.42, 1.75] | 0.58 [-0.67, 1.75] | -12.00 [-14.92, -9.17] | 847.1 | 706.8 |
+| wisig | local025 | 98.50 | 90.17 | 60.00 | 0.00 [-0.33, 0.33] | 0.00 [-0.25, 0.25] | -15.67 [-18.00, -13.33] | 224.1 | 107.5 |
+| wisig | local100 | 98.67 | 90.33 | 60.00 | 0.08 [-0.58, 0.75] | -0.08 [-0.67, 0.50] | -15.58 [-17.92, -13.29] | 231.0 | 107.5 |
+
+Both candidates failed the preregistered dual-side source gate. LoRa local025 equal-edit comparison has a small positive interval, while its unmodified output interval crosses zero; both variants remain far below the strong control in both datasets. Each hard comparison contains 1,200 paired scene observations; interval estimates do not represent variation across model seeds. Each independently trained side/arm used 11,095 distinct source-U physical packets from its own 12,800-packet pool. F and target reads during training were zero.
