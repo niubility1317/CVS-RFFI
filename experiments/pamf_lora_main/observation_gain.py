@@ -414,18 +414,22 @@ def remaining_precision(signal, residual, context_remainder, base):
 
 
 class PrecisionGain(nn.Module):
-    def __init__(self):
+    def __init__(self, limit=PRECISION_GAIN_LIMIT):
         super().__init__()
+        if not 0. < limit <= PRECISION_GAIN_LIMIT:
+            raise ValueError("Precision gain needs a positive ceiling within the stable solver interval")
+        self.limit = limit
         self.net = nn.Sequential(nn.Linear(6, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
-        nn.init.constant_(self.net[-1].bias, log(PRECISION_GAIN_INITIAL / (PRECISION_GAIN_LIMIT - PRECISION_GAIN_INITIAL)))
+        initial = min(PRECISION_GAIN_INITIAL, limit / 2.)
+        nn.init.constant_(self.net[-1].bias, log(initial / (limit - initial)))
 
     def forward(self, features):
-        return PRECISION_GAIN_LIMIT * self.net(features).sigmoid()
+        return self.limit * self.net(features).sigmoid()
 
     def calibration(self, template, remaining_noise):
         a = template.innovation_projection.detach()
         a_noise = packet_inner(template.weighted_template.detach(), remaining_noise.detach()).real
-        cap = PRECISION_GAIN_LIMIT / (1. + PRECISION_GAIN_LIMIT)
+        cap = self.limit / (1. + self.limit)
         expected = (a * a_noise / (a.square() + 1e-6)).clamp(0., cap)
         energy = template.energy.detach()
         gamma = self(template.features.detach())
@@ -636,7 +640,8 @@ class ObservationGainRestorer(nn.Module):
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
         self.innovation_at_solve = config.get("innovation_at_solve", False)
         precision_mode = config.get("precision_gain")
-        self.precision_gain = PrecisionGain() if precision_mode is not None else None
+        self.precision_gain = (PrecisionGain(config.get("precision_gain_limit", PRECISION_GAIN_LIMIT))
+                               if precision_mode is not None else None)
         context = config.get("innovation_context")
         if precision_mode is not None:
             if (precision_mode not in PRECISION_GAIN_MODES or not self.innovation_at_solve
@@ -885,7 +890,7 @@ class ObservationGainRestorer(nn.Module):
                 if apply_gain and precision_gain is not None:
                     context_remainder = (context_residual if context_residual is not None else innovation) - noise
                     template = remaining_precision(prior_observation, residual, context_remainder, stage_precision)
-                    gamma = (torch.full_like(template.energy, PRECISION_GAIN_INITIAL)
+                    gamma = (torch.full_like(template.energy, min(PRECISION_GAIN_INITIAL, precision_gain.limit))
                              if solve_gain_mode == "fixed_precision_gain" else precision_gain(template.features))
                     geometry = cfg["precision_gain"]
                     if solve_gain_mode == "other_precision_geometry":

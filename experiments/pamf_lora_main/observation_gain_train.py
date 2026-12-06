@@ -215,6 +215,14 @@ def receive_amplitude_loss(result, identity, signal, gain_limit):
     return (result.receive_amplitude.log() - target.log()).square().mean() + identity.receive_amplitude.log().square().mean()
 
 
+def canonical_prior_error(result, reference):
+    """Use the same legal source coordinate before either physical solve."""
+    first, second = (stage.trajectory[1] for stage in result.stages)
+    return (.25 * relative_error(result.coarse, reference)
+            + .25 * relative_error(first, reference)
+            + .50 * relative_error(second, reference))
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -241,7 +249,9 @@ def objective(model, batch, weights, *, reader=None):
     if guide_relaxation:
         probe_options["solve_relaxation_target"] = restoration_target(
             reference, causal, model.config.get("observation_frame", False))
-    result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
+    before_solve = bool(weights.get("canonical_prior"))
+    result = model._restore(observed, reference=reference, capture=before_solve,
+                            noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
                             **probe_options)
@@ -259,6 +269,8 @@ def objective(model, batch, weights, *, reader=None):
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
+    if before_solve:
+        costs["canonical_prior"] = canonical_prior_error(result, reference)
     if weights.get("context_signal"):
         costs["context_signal"] = .5 * (
             relative_error(result.context_signal, signal, power(observed).clamp_min(1e-5))
