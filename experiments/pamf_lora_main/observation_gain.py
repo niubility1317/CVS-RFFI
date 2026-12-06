@@ -22,6 +22,7 @@ ARMS = ("residual", "physics", *GAIN_ARMS)
 PROBE_SOLVE_STRENGTH = 3.
 PROBE_SOLVE_STEPS = 2
 BAND_LOG_VARIANCE_LIMIT = 1.25
+SOLVE_STRENGTH_BOUNDS = (.15, 3.)
 
 
 def rms(value):
@@ -96,6 +97,30 @@ class InnovationGain(nn.Module):
                            length=residual.shape[-1], return_complex=True)
 
 
+class ResidualSolveStrength(nn.Module):
+    """Set the observation weight from the current native residual and prior."""
+
+    def __init__(self, initial):
+        super().__init__()
+        self.lower, self.upper = SOLVE_STRENGTH_BOUNDS
+        if not self.lower < initial < self.upper:
+            raise ValueError("Initial solve strength must lie within the adaptive interval")
+        self.offset = log((initial - self.lower) / (self.upper - initial))
+        self.net = nn.Sequential(nn.Linear(6, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
+
+    def forward(self, observed, projected, residual, noise, prior_update):
+        with torch.no_grad():
+            level = rms(observed)
+            residual_level = rms(residual)
+            noise_level = rms(noise) if noise is not None else torch.zeros_like(level)
+            strength = [(value / level).log1p()
+                        for value in (residual_level, rms(projected), noise_level, rms(prior_update))]
+            alignment = [(value.conj() * residual).real.mean(-1, keepdim=True) / (rms(value) * residual_level)
+                         for value in (projected, observed)]
+            features = torch.cat((*strength, *alignment), dim=-1)
+        return self.lower + (self.upper - self.lower) * (self.net(features) + self.offset).sigmoid()
+
+
 class Stage(nn.Module):
     def __init__(self, width, spectral_width, gain, context_dilation=16):
         super().__init__()
@@ -160,6 +185,7 @@ class StageRead(NamedTuple):
     trajectory: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None
     log_band_variance: torch.Tensor | None = None
     innovation_edit: torch.Tensor | None = None
+    solve_weight: torch.Tensor | None = None
 
 
 class Restoration(NamedTuple):
@@ -181,6 +207,7 @@ class Restoration(NamedTuple):
     probe_solution: torch.Tensor | None = None
     source_signal_solution: torch.Tensor | None = None
     gain_residual_error: torch.Tensor | None = None
+    solve_direction_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -230,6 +257,23 @@ def normal_equation_noise_error(estimate, reference, action, precision, *, minim
     expected = frozen.adjoint(apply_precision(reference, precision))
     error = frozen.adjoint(apply_precision(estimate - reference, precision))
     return (power(error) / power(expected).clamp_min(minimum_power)).mean()
+
+
+def first_step_strength_error(weight, residual, target_update, action, precision):
+    """Match the strength's first CG step to the best feasible step toward known source IQ."""
+    lower, upper = SOLVE_STRENGTH_BOUNDS
+    with torch.no_grad():
+        gradient = action.adjoint(apply_precision(residual, precision))
+        energy = power(gradient)
+        projected = action.apply(gradient)
+        curvature = (projected.conj() * apply_precision(projected, precision)).real.mean(-1, keepdim=True)
+        curvature = curvature.clamp_min(0.) / energy.clamp_min(1e-12)
+        low_step = lower / (1. + lower * curvature)
+        high_step = upper / (1. + upper * curvature)
+        desired = real_fraction(target_update, gradient).clamp(min=low_step, max=high_step)
+        width = (high_step - low_step).clamp_min(1e-6)
+    step = weight / (1. + weight * curvature)
+    return (((step - desired) / width).square() * (energy > 1e-12)).mean()
 
 
 def normal_equation_direction_error(estimate, reference, action, precision):
@@ -312,6 +356,10 @@ class ObservationGainRestorer(nn.Module):
             self.stage.innovation_gain = InnovationGain(config["innovation_gain_window"])
         elif self.innovation_at_solve:
             raise ValueError("Residual gain in the solver requires an innovation gain window")
+        adaptive = config.get("adaptive_solve_strength", False)
+        if adaptive and (not self.innovation_at_solve or self.variance is not None):
+            raise ValueError("Adaptive solve strength requires the residual-gain solver")
+        self.solve_strength_head = ResidualSolveStrength(config["solve_strength"]) if adaptive else None
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -347,7 +395,8 @@ class ObservationGainRestorer(nn.Module):
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
                  action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
-                 gain_residual_target=None, gain_residual_space="observation"):
+                 gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
+                 fixed_solve_weight=None):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -362,6 +411,17 @@ class ObservationGainRestorer(nn.Module):
             or gain_mode != "learned" or solve_gain_mode != "learned"
         ):
             raise ValueError("Gain supervision requires a matched native signal and the learned solve gain")
+        adaptive = self.solve_strength_head is not None
+        if fixed_solve_weight is not None and (
+            not adaptive or not SOLVE_STRENGTH_BOUNDS[0] <= fixed_solve_weight <= SOLVE_STRENGTH_BOUNDS[1]
+        ):
+            raise ValueError("Fixed readout strength must belong to the registered adaptive interval")
+        if solve_direction_target is not None and (
+            not adaptive or solve_direction_target.shape != iq.shape or fixed_solve_weight is not None
+            or known_noise is not None or known_action is not None or physics_off
+            or gain_mode != "learned" or solve_gain_mode != "learned"
+        ):
+            raise ValueError("Solve direction supervision requires the learned native observation path")
         scale = rms(iq)
         observed = iq / scale
         timing = self.timing(observed)
@@ -399,7 +459,7 @@ class ObservationGainRestorer(nn.Module):
         state = coarse
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
-        gain_residual_errors = []
+        gain_residual_errors, solve_direction_errors = [], []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -411,7 +471,7 @@ class ObservationGainRestorer(nn.Module):
             prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
-            innovation_edit = None
+            innovation_edit = solve_weight = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -447,36 +507,48 @@ class ObservationGainRestorer(nn.Module):
                         direction_errors.append(normal_equation_direction_error(noise, direction_supervision / scale, action, stage_precision))
                     if dose_supervision is not None:
                         dose_errors.append(noise_dose_error(noise, dose_supervision / scale, action, stage_precision))
-                    if transport:
-                        edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
             if solve_action is None or physics_off:
                 state = proposal
-            elif (self.innovation_at_solve and gain_mode == "learned"
-                  and solve_gain_mode != "off" and known_noise is None):
-                # Apply signed real gain to the same prior residual used to build the normal-equation RHS.
-                residual = measurement - solve_action.apply(proposal)
-                correction = self.stage.innovation_gain(measurement, residual)
-                if gain_residual_target is not None:
-                    # Teach the gain to correct the remaining observation error at fixed model inputs.
-                    target = (gain_residual_target / scale - measurement).detach()
-                    isolated = self.stage.innovation_gain(measurement.detach(), residual.detach())
-                    if gain_residual_space == "adjoint":
-                        error = normal_equation_noise_error(
-                            isolated, target, solve_action, stage_precision, minimum_power=.01)
-                    else:
-                        error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
-                    gain_residual_errors.append(error)
-                if solve_gain_mode == "fixed_rms":
-                    sign = torch.where(real_fraction(correction, residual) < 0., -1., 1.)
-                    correction = sign * power(correction).sqrt() / rms(residual) * residual
-                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
-                                 observation_residual=residual + correction)
-                # Keep diagnostics in the signed noise-subtraction convention of the first implementation.
-                innovation_edit = -correction
-                if transport:
-                    edit = edit + weight * solve_action.adjoint(apply_precision(correction, stage_precision))
             else:
-                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision)
+                apply_gain = (self.innovation_at_solve and gain_mode == "learned"
+                              and solve_gain_mode != "off" and known_noise is None)
+                learn_weight = adaptive and fixed_solve_weight is None
+                residual = None
+                if apply_gain or learn_weight:
+                    prior_observation = solve_action.apply(proposal)
+                    residual = measurement - prior_observation
+                if apply_gain:
+                    correction = self.stage.innovation_gain(measurement, residual)
+                    if gain_residual_target is not None:
+                        # Teach the gain to correct remaining observation error at fixed model inputs.
+                        target = (gain_residual_target / scale - measurement).detach()
+                        isolated = self.stage.innovation_gain(measurement.detach(), residual.detach())
+                        if gain_residual_space == "adjoint":
+                            error = normal_equation_noise_error(
+                                isolated, target, solve_action, stage_precision, minimum_power=.01)
+                        else:
+                            error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
+                        gain_residual_errors.append(error)
+                    if solve_gain_mode == "fixed_rms":
+                        sign = torch.where(real_fraction(correction, residual) < 0., -1., 1.)
+                        correction = sign * power(correction).sqrt() / rms(residual) * residual
+                    residual = residual + correction
+                    # Keep diagnostics in the signed noise-subtraction convention.
+                    innovation_edit = -correction
+                if adaptive:
+                    weight = (self.solve_strength_head(observed, prior_observation, residual, noise, proposal - state)
+                              if learn_weight else torch.full_like(scale, fixed_solve_weight))
+                    solve_weight = weight
+                if solve_direction_target is not None:
+                    solve_direction_errors.append(first_step_strength_error(
+                        weight, residual, solve_direction_target / scale - proposal, solve_action, stage_precision))
+                solve_options = {} if residual is None else {"observation_residual": residual}
+                state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
+                                 **solve_options)
+                if transport and noise is not None and self.arm != "prior":
+                    edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
+                    if apply_gain:
+                        edit = edit + weight * solve_action.adjoint(apply_precision(correction, stage_precision))
             if transport and edit is not None and not physics_off:
                 unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], stage_precision)
                 delivered = state - unchanged
@@ -485,7 +557,7 @@ class ObservationGainRestorer(nn.Module):
             trajectory = (innovation * scale, prior * scale, state * scale) if capture else None
             traces.append(StageRead(None if direction is None else direction * scale,
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,
-                                    None if innovation_edit is None else innovation_edit * scale))
+                                    None if innovation_edit is None else innovation_edit * scale, solve_weight))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -504,9 +576,10 @@ class ObservationGainRestorer(nn.Module):
         direction_error = sum(direction_errors) / len(direction_errors) if direction_errors else None
         dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
         gain_error = sum(gain_residual_errors) / len(gain_residual_errors) if gain_residual_errors else None
+        solve_error = sum(solve_direction_errors) / len(solve_direction_errors) if solve_direction_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error, dose_error, probe_solution, source_signal_solution, gain_error)
+                           direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

@@ -234,12 +234,16 @@ def objective(model, batch, weights, *, reader=None):
     source_signal = signal if weights.get("source_signal_solve") else None
     if weights.get("gain_residual"):
         probe_options.update(gain_residual_target=signal, gain_residual_space=weights["gain_residual_space"])
+    supervise_solve = bool(weights.get("solve_direction"))
+    if supervise_solve:
+        probe_options["solve_direction_target"] = reference
     result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
                             **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
-    identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
+    identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")),
+                              solve_direction_target=clean if supervise_solve else None)
     reconstructed = result.restored.reshape_as(batch["observed"])
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
     timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
@@ -302,6 +306,8 @@ def objective(model, batch, weights, *, reader=None):
                                                       power(reference).clamp_min(1e-5))
     if weights.get("gain_residual"):
         costs["gain_residual"] = result.gain_residual_error
+    if supervise_solve:
+        costs["solve_direction"] = (result.solve_direction_error + identity.solve_direction_error) / 2
     if weights.get("band_precision"):
         mode = weights["band_precision_target"]
         if mode not in ("injected", "remaining"):
