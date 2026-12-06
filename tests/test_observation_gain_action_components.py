@@ -31,6 +31,11 @@ def test_stationary_and_no_image_change_separate_parts_of_the_receiver(monkeypat
     for action in (stationary, no_image, exact):
         np.testing.assert_allclose(np.vdot(action(raw), observed).real,
                                    np.vdot(raw, action.adjoint_iq(observed)).real, atol=1e-12)
+    # LoRa's canonical coordinate returned by the steering trace is complex128.
+    known_iq, canonical_iq, _ = run.prepare_batch(raw[None, :], observed[None, :], "practical_low_urban",
+                                                  [render], "cpu")
+    assert known_iq.shape == canonical_iq.shape == (1, len(raw))
+    torch.testing.assert_close(canonical_iq, torch.tensor(raw[None, :], dtype=torch.complex64))
     with pytest.raises(ValueError, match="reproduce"):
         run.action_components(raw, observed + 1, "practical_low_urban", render)
 

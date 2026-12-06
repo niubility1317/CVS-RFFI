@@ -1,7 +1,6 @@
 """Separate receiver propagation, image, and solver effects on the frozen R105 source panel."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path, PurePosixPath
 import sys
@@ -16,7 +15,8 @@ from . import observation_gain_noise_axes as axes
 from .observation_gain import load_observation_restorer
 from .physical_inverse import ReplayAction
 
-RUN = "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109"
+PREVIOUS_RUN = "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109"
+RUN = "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110"
 MODULE = "experiments.pamf_lora_main.observation_gain_action_components"
 OPERATORS = ("learned", "stationary", "no_image", "exact")
 MODES = ("raw", "noiseless_observation", "r105",
@@ -92,6 +92,16 @@ def oracle_batch(actions):
     return batch
 
 
+def prepare_batch(clean, received, scene, render, device):
+    items = [action_components(c, y, scene, get) for c, y, get in zip(clean, received, render, strict=True)]
+    signals, coordinates, operators = zip(*items, strict=True)
+    # The LoRa simulator normalizes the canonical packet in complex128.
+    known = shared.source_iq_tensor(np.asarray(signals, dtype=np.complex64), device)
+    canonical = shared.source_iq_tensor(np.asarray(coordinates, dtype=np.complex64), device)
+    actions = tuple(oracle_batch(component) for component in zip(*operators, strict=True))
+    return known, canonical, actions
+
+
 @torch.no_grad()
 def predict(runtime, side):
     rt, project, root, prior = spec(runtime)
@@ -115,15 +125,9 @@ def predict(runtime, side):
             raise FloatingPointError("Invalid frozen source logits")
         return logits.argmax(-1).tolist()
 
-    def probes(clean, received, scene, render):
-        items = [action_components(c, y, scene, get) for c, y, get in zip(clean, received, render, strict=True)]
-        signals, coordinates, operators = zip(*items, strict=True)
-        operators = tuple(oracle_batch(component) for component in zip(*operators, strict=True))
-        return (*[shared.source_iq_tensor(np.stack(x), "cuda") for x in (signals, coordinates)], operators)
-
     smoke = shared.source_iq_tensor(exact.replay.protocol.original.packets(source, source_ids[:2], side), "cuda")
     smoke_iq = np.asarray(smoke.tolist(), dtype=np.complex64)
-    y, canonical, operators = probes(smoke_iq, smoke_iq, "clean", (None,) * len(smoke))
+    y, canonical, operators = prepare_batch(smoke_iq, smoke_iq, "clean", (None,) * len(smoke), "cuda")
     waves, _ = solver_readouts(model, smoke, y, canonical, operators)
     for wave in waves:
         classify(wave)
@@ -151,8 +155,8 @@ def predict(runtime, side):
         for start in range(0, len(ids), batch_size):
             stop = min(len(ids), start + batch_size)
             raw = observed[start:stop]
-            known, canonical, operators = probes(clean[start:stop], np.asarray(raw.tolist(), dtype=np.complex64), scene,
-                (lambda i=i: render(i, scene) for i in range(start, stop)))
+            known, canonical, operators = prepare_batch(clean[start:stop], np.asarray(raw.tolist(), dtype=np.complex64),
+                scene, (lambda i=i: render(i, scene) for i in range(start, stop)), "cuda")
             raw = raw.cuda()
             waves, metrics = solver_readouts(model, raw, known, canonical, operators)
             chunks.append([classify(wave) for wave in (raw, known, *waves)])
@@ -190,13 +194,23 @@ def frozen(rt, root, side):
     return ids, rx, day, decisions
 
 
+def completed_wisig(project):
+    root = project / "runs" / PREVIOUS_RUN
+    rt = read(project / "releases" / f"{PREVIOUS_RUN}-release" / "runtime.json")
+    state = read(root / "state.json")
+    if (rt["run_id"], Path(rt["run_root"]), state.get("status"), state.get("target_reads")) != (
+            PREVIOUS_RUN, root, "TECHNICAL_FAILURE", 0):
+        raise ValueError("Expected the original failed run with unchanged frozen WiSig predictions")
+    return frozen(rt, root, "wisig")
+
+
 def score(runtime):
     from .unified_inherited_v_truth import source_truth
 
     rt, project, root, prior = spec(runtime)
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Source truth is available only after both source prediction panels freeze")
-    matrices = {side: frozen(rt, root, side) for side in shared.WIDTH}
+    matrices = {"lora": frozen(rt, root, "lora"), "wisig": completed_wisig(project)}
     r106_rt, _, r106, r105_rt, r105, cfg = prior
     for side, (ids, rx, day, decisions) in matrices.items():
         before = axes.frozen(r106_rt, r106, cfg, side)
@@ -235,21 +249,17 @@ def score(runtime):
 
 
 def dispatch(runtime):
-    rt, _, root, _ = spec(runtime)
-    if set(rt["gpus"]) != set(shared.WIDTH) or len(set(rt["gpus"].values())) != 2:
-        raise ValueError("Use one registered GPU per dataset")
+    rt, project, root, _ = spec(runtime)
+    if set(rt["gpus"]) != {"lora"}:
+        raise ValueError("The replacement run allocates a GPU only to LoRa")
+    completed_wisig(project)
     root.mkdir()
-    for side in rt["gpus"]:
+    for side in shared.WIDTH:
         (root / side).mkdir()
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0))
     try:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs = [pool.submit(exact.replay.child, runtime, root, "predict", side, gpu, module=MODULE)
-                    for side, gpu in rt["gpus"].items()]
-            for job in jobs:
-                job.result()
-        for side in rt["gpus"]:
-            frozen(rt, root, side)
+        exact.replay.child(runtime, root, "predict", "lora", rt["gpus"]["lora"], module=MODULE)
+        frozen(rt, root, "lora")
         atomic(root / "state.json", dict(status="PREDICTIONS_FROZEN", target_reads=0))
         exact.replay.child(runtime, root, "score", module=MODULE)
     except (OSError, ValueError, RuntimeError, AssertionError) as exc:
