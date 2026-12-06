@@ -1,0 +1,186 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "双侧源域展开求解步数与观测权重消融",
+  "description": "固定 R92 权重、源 V 观察和识别器，仅改变两阶段的观测权重和 CG 步数，定位 R101 的已知观测信息如何传递。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "exact-replay",
+    "solver-budget",
+    "observation-strength"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101",
+    "20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100",
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研发目标明确授权固定扰动、替换估计算子为精确源仿真算子的配对机制诊断。",
+  "code": {
+    "commit": "25120f212c53b21a38abc975a265250f7978f585",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_exact_source_v_action.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "各侧 120 个固定源 V × 3，独立 CPU truth-last；预测期间禁止连接源真值。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "按冻结 R101 的同侧每个 RX 24 包，共120包，三景与原观测逐样本相同。回读的原始和无额外噪声的默认头判决均与 R101 一致。",
+    "support_query_ref": null,
+    "leo_config_ref": "R100 同原始历史源 V 生成口径。LoRa 保留原生 8192 点、零外部边界和对齐；WiSig 保留原生 256 点和反射边界，不做 EQ。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "源域反事实诊断，不训练、不评正式目标、不晋级。"
+  },
+  "checkpoint": {
+    "initialization": "不训练。固定各侧已评分的 R92 local025。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Original same-side F-free output and paired known-noise counterfactual."
+      }
+    ],
+    "contract_check_ref": "R101 已评分并保持同一源 V 和同侧冻结权重，重新从合法源 U 真实权重 smoke。",
+    "provenance_verdict": "VERIFIED same-side R92 release/frozen source prediction and zero target reads.",
+    "selection_rule": "固定 R92 local025 和既有默认头。R101 各冻结判决作匹配基线，三种求解变体分别覆盖四种同包观测模式。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU3 实测18669 MiB free，WiSig GPU7 实测12243 MiB free。每卡一条预测 worker，保留其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_action dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102-release/runtime.json",
+    "stop_rule": "源 V 重放、同包 ID 或既有原始/无额外噪声判决不一致，权重或模拟器调用不匹配，或真实权重 smoke/数值失败，则停止并禁止评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "每景正确包、同包改对/改错与 RX 分层 bootstrap 95% 区间。",
+      "精确接收作用下，末次求解状态前投影相对无附加噪声观测 NMSE 中位数和p90。"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "source_receiver",
+      "mode"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_action score /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-exact-source-v-solver",
+      "method": "solver_weight_and_steps_counterfactual",
+      "purpose": "固定 R92 权重，只改观测权重和 CG 步数，比较两种单轴干预和联合干预。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_exact_source_v_action.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120701
+      },
+      "seed_notes": "保留 R92 固定权重 seed；evaluation 只控制每源 RX 从 R100 冻结面板抽样。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_action predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-exact-source-v-solver",
+      "method": "solver_weight_and_steps_counterfactual",
+      "purpose": "固定 R92 权重，只改观测权重和 CG 步数，比较两种单轴干预和联合干预。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_exact_source_v_action.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120701
+      },
+      "seed_notes": "保留 R92 固定权重 seed；evaluation 只控制每源 RX 从 R100 冻结面板抽样。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_action predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "LoRa uses registered 8192 native capture with provided zero external context and latency compensation. WiSig uses archived 256-point validation_full post-sync/no-EQ and uncropped draw0 realization.",
+    "Oracle trace provides simulated additive noise only and retains channel effects and original capture noise. Both model variants maintain learned channel/priors and replace noise at both stages only in the oracle readout.",
+    "No source TX truth reads during prediction. Independent CPU scorer after both complete frozen matrices. No target data; no deployment claim for these readouts."
+  ],
+  "registered_at": "2026-12-06T07:24:34+00:00"
+}
