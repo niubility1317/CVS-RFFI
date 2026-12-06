@@ -29,6 +29,7 @@ RECEIVER_DOSE_RUN = "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026
 PRECISION_DIRECTION_RUN = "20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135"
 PRIOR_ACTION_RUN = "20261207-diagnostic-source-v-prior-action-lora-wisig-s2026120541-r136"
 ACTION_GAUGE_RUN = "20261207-diagnostic-source-v-action-gauge-lora-wisig-s2026120541-r137"
+STAGE_BALANCE_RUN = "20261207-diagnostic-source-v-stage-balance-lora-wisig-s2026120541-r139"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -121,6 +122,14 @@ ACTION_GAUGE_CONTRASTS = (
 )
 
 
+STAGE_BALANCE_ARMS = {"half_first": (.5, 1.), "half_second_prior": (1., .5), "half_both": (.5, .5)}
+STAGE_BALANCE_MODES = ("raw", "learned", "off", *STAGE_BALANCE_ARMS)
+STAGE_BALANCE_CONTRASTS = (
+    ("learned", "off"), *((key, "learned") for key in STAGE_BALANCE_ARMS),
+    ("half_both", "half_first"), ("half_both", "half_second_prior"), ("half_both", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -147,6 +156,9 @@ def diagnostic(run_id):
         return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", PRIOR_ACTION_MODES, PRIOR_ACTION_CONTRASTS)
     if run_id == ACTION_GAUGE_RUN:
         return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", ACTION_GAUGE_MODES, ACTION_GAUGE_CONTRASTS)
+    if run_id == STAGE_BALANCE_RUN:
+        return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", STAGE_BALANCE_MODES,
+                          STAGE_BALANCE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -620,6 +632,67 @@ def action_gauge_readouts(model, raw, noiseless, reference):
             *(off.timing.apply(variants[mode]) * scale for mode in ACTION_GAUGE_MODES[3:])], metrics
 
 
+def balanced_stage_restore(model, iq, first_fraction, prior_fraction):
+    """Adjust the first accepted physical step and the live second pre-solve prior."""
+    original_prior = model.stage.prior.forward
+    original_solve = restoration.proximal
+    solves, prior_calls = [], []
+
+    def scaled_prior(features):
+        logits = original_prior(features)
+        prior_calls.append(logits)
+        return logits
+
+    def scaled_solve(proposal, *args, **kwargs):
+        solved = original_solve(proposal, *args, **kwargs)
+        solves.append(solved - proposal)
+        if len(solves) == 1 and first_fraction != 1.:
+            return torch.lerp(proposal, solved, first_fraction)
+        return solved
+
+    with patch.object(model.stage.prior, "forward", side_effect=scaled_prior), patch.object(
+        restoration, "proximal", side_effect=scaled_solve
+    ):
+        result = model._restore(iq, capture=True, second_prior_fraction=prior_fraction if prior_fraction != 1. else None)
+    if len(solves) != 2 or len(prior_calls) != 2:
+        raise ValueError("Expected the same two live prior and physical updates")
+    return result, solves[0] * rms(iq), prior_calls[-1]
+
+
+def stage_balance_readouts(model, raw, _noiseless, _reference):
+    cfg = model.config
+    if (cfg.get("precision_gain") != "directional" or cfg.get("precision_gain_limit") != .25
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected the fixed R138 directional and bounded-solver contract")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    rows = [raw, learned.restored, off.restored]
+    metrics = {}
+    scale = rms(raw)
+    for mode, (first, prior) in STAGE_BALANCE_ARMS.items():
+        result, first_full, second_logits = balanced_stage_restore(model, raw, first, prior)
+        rows.append(result.restored)
+        first_in, second_in = (stage.trajectory for stage in result.stages)
+        first_step = first_in[2] - first_in[1]
+        prior_step = second_in[1] - first_in[2]
+        prior_full = cfg["prior_limit"] * result.timing.advance(restoration.unpack(second_logits).tanh()) * scale
+        delta = {
+            "accepted_first_step": first_step, "accepted_second_prior": prior_step,
+            "second_innovation_change": second_in[0] - learned.stages[1].trajectory[0],
+            "last_step": second_in[2] - second_in[1],
+        }
+        for key, wave in delta.items():
+            metrics[f"{mode}_{key}_rms"] = (packet_norm(wave) / nonzero(packet_norm(raw))).flatten().tolist()
+        for key, accepted, requested in (("first_step", first_step, first * first_full),
+                                          ("second_prior", prior_step, prior * prior_full)):
+            ratio = packet_norm(accepted - requested) / nonzero(packet_norm(raw))
+            match = ratio < 5e-6
+            if not bool(match.all()):
+                raise ValueError(f"{mode} did not realize the fixed {key} fraction")
+            metrics[f"{mode}_{key}_dose_match"] = match.flatten().tolist()
+    return rows, metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -645,7 +718,7 @@ def predict(runtime, side):
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
                  PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
-                 ACTION_GAUGE_RUN: action_gauge_readouts}.get(
+                 ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -737,7 +810,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
@@ -752,6 +825,8 @@ def expected(rt):
     if rt["run_id"] == ACTION_GAUGE_RUN:
         evidence.update(stage=2, reference="native_source_canonical", calibration="stage2_prior_phase_and_rms",
                         direct_disturbance="frozen_estimate_or_exact_source_simulation")
+    if rt["run_id"] == STAGE_BALANCE_RUN:
+        evidence["stage_balance_fractions"] = {mode: list(pair) for mode, pair in STAGE_BALANCE_ARMS.items()}
     return evidence
 
 
@@ -831,15 +906,17 @@ def score(runtime):
                         hits[first], hits[second], dose_by_mode[first], dose_by_mode[second],
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
-            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN):
+            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
                     values = hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"]
                 elif rt["run_id"] == PRIOR_ACTION_RUN:
                     values = hits["partial_both"].astype(np.int8) - hits["partial_prior"] - hits["exact_action"] + hits["off"]
-                else:
+                elif rt["run_id"] == ACTION_GAUGE_RUN:
                     values = hits["aligned_both"].astype(np.int8) - hits["aligned_action"] - hits["exact_noise"] + hits["off"]
+                else:
+                    values = hits["half_both"].astype(np.int8) - hits["half_first"] - hits["half_second_prior"] + hits["learned"]
                 results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
                     ci95_pp=np.quantile(values[draws].mean(axis=-1) * 100, [.025, .975]).tolist(),
                     rx={str(rx[cell[0]]): {"n": len(cell), "net": int(values[cell].sum())} for cell in cells})

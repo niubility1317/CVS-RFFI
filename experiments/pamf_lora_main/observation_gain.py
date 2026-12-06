@@ -728,7 +728,7 @@ class ObservationGainRestorer(nn.Module):
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
-                 fixed_solve_relaxation=None, receiver_context_off=False):
+                 fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None):
         cfg = self.config
         precision_gain = self.precision_gain
         if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
@@ -836,7 +836,10 @@ class ObservationGainRestorer(nn.Module):
             if self.variance is not None and variance is None:
                 variance = self.variance(features.mean(dim=-1)).sigmoid()
             weight = base_weight if variance is None else base_weight / (1. + 4. * variance)
-            prior = state + cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+            prior_edit = cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+            if index == 1 and second_prior_fraction is not None:
+                prior_edit = second_prior_fraction * prior_edit
+            prior = state + prior_edit
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
