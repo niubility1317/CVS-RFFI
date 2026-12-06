@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path, PurePosixPath
 import sys
+from typing import NamedTuple
 from unittest.mock import patch
 
 import numpy as np
@@ -20,6 +21,7 @@ protocol = replay.protocol
 read, write, atomic, shared = replay.read, replay.write, replay.atomic, replay.shared
 
 RUN = "20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119"
+FACTORIAL_RUN = "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s2026120541-r124"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -35,17 +37,42 @@ CONTRASTS = (
 )
 
 
+FACTORIAL_MODES = ("raw", "learned", "off", "exact_noise", "exact_action", "exact_action_noise")
+FACTORIAL_CONTRASTS = (
+    ("learned", "raw"), ("learned", "off"), ("learned", "strongest"),
+    ("exact_noise", "learned"), ("exact_action", "learned"), ("exact_action_noise", "learned"),
+    ("exact_action_noise", "exact_noise"), ("exact_action_noise", "exact_action"),
+    ("exact_action_noise", "strongest"),
+)
+
+
+class Diagnostic(NamedTuple):
+    parent: str
+    arm: str
+    modes: tuple
+    contrasts: tuple
+
+
+def diagnostic(run_id):
+    if run_id == RUN:
+        return Diagnostic(PARENT, ARM, MODES, CONTRASTS)
+    if run_id == FACTORIAL_RUN:
+        return Diagnostic(protocol.TF_GAIN_RUN, "tf_real", FACTORIAL_MODES, FACTORIAL_CONTRASTS)
+    raise ValueError("Expected a registered source residual-oracle run")
+
+
 def spec(runtime):
     rt = read(runtime)
+    plan = diagnostic(rt["run_id"])
     project = Path(rt["project"])
-    root = project / "runs" / RUN
-    if (rt["run_id"] != RUN or Path(rt["run_root"]) != root
-            or Path(rt["release_root"]) != project / "releases" / f"{RUN}-release"):
+    root = project / "runs" / rt["run_id"]
+    if (Path(rt["run_root"]) != root
+            or Path(rt["release_root"]) != project / "releases" / f"{rt['run_id']}-release"):
         raise ValueError("Expected the registered immutable source residual-oracle run")
-    parent_rt, _, parent, cfg = protocol.spec(project / "releases" / f"{PARENT}-release" / "runtime.json")
+    parent_rt, _, parent, cfg = protocol.spec(project / "releases" / f"{plan.parent}-release" / "runtime.json")
     state = read(parent / "state.json")
     if (state["status"], state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
-        raise ValueError("Expected frozen and independently scored R118 source predictions")
+        raise ValueError("Expected frozen and independently scored parent source predictions")
     return rt, project, root, parent_rt, parent, cfg
 
 
@@ -118,6 +145,47 @@ def solver_readouts(model, raw, noiseless, oracle):
     return [raw, *(out[mode].restored for mode in MODES[1:])], metrics
 
 
+def factorial_readouts(model, raw, noiseless, oracle):
+    cfg = model.config
+    if (not model.innovation_at_solve or cfg.get("innovation_gain_window") != 128
+            or cfg.get("innovation_context") != "time_frequency_real"
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected the frozen real contextual gain and 0.7/CG4")
+    exact_noise = raw - noiseless
+    learned = model._restore(raw, capture=True)
+    gain_off = model._restore(raw, solve_gain_mode="off", capture=True)
+    noise = model._restore(raw, known_noise=exact_noise, capture=True)
+    # Use the substituted action for the learned residuals and the solve in both stages.
+    with patch.object(model, "receive_action", return_value=oracle):
+        action = model._restore(raw, capture=True)
+        both = model._restore(raw, known_noise=exact_noise, capture=True)
+    rows = (learned, gain_off, noise, action, both)
+    scale = rms(raw)
+    metrics = {}
+    for mode, row in zip(FACTORIAL_MODES[1:], rows, strict=True):
+        for stage_id, (stage, anchor) in enumerate(zip(row.stages, learned.stages, strict=True), 1):
+            incoming, prior, solved = stage.trajectory
+            learned_incoming, _, learned_solved = anchor.trajectory
+            values = {
+                "update_ratio": solved - prior,
+                "incoming_residual_change_ratio": incoming - learned_incoming,
+                "postsolve_change_ratio": solved - learned_solved,
+            }
+            learned_disturbance = stage.noise
+            if stage.innovation_edit is not None:
+                learned_disturbance = learned_disturbance + stage.innovation_edit
+            values["remaining_noise_ratio"] = exact_noise - learned_disturbance
+            for name, wave in values.items():
+                metrics[f"{mode}_stage{stage_id}_{name}"] = (rms(wave) / scale).flatten().tolist()
+    return [raw, *(row.restored for row in rows)], metrics
+
+
+def factorial_interaction(hits):
+    """Per-packet change in the benefit of exact noise under exact receive action."""
+    return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
+            - hits["exact_noise"] + hits["learned"])
+
+
 def traced_batch(clean, raw, scene, render, device):
     parts = [exact.traced_packet(clean_i, raw_i, scene, trace)
              for clean_i, raw_i, trace in zip(clean, raw, render, strict=True)]
@@ -129,6 +197,8 @@ def traced_batch(clean, raw, scene, render, device):
 @torch.no_grad()
 def predict(runtime, side):
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
+    plan = diagnostic(rt["run_id"])
+    readouts = factorial_readouts if rt["run_id"] == FACTORIAL_RUN else solver_readouts
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -138,7 +208,7 @@ def predict(runtime, side):
     shared.prior.base.numerical_policy()
     protocol.verify_weights(parent, side, parent_rt, cfg)
     source, source_ids, _ = shared.source_access(rt, project, side)
-    model = load_observation_restorer(parent / side / ARM / "model.pt", "cuda")
+    model = load_observation_restorer(parent / side / plan.arm / "model.pt", "cuda")
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
 
@@ -151,14 +221,14 @@ def predict(runtime, side):
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
     noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda")
-    for wave in solver_readouts(model, smoke, noiseless, oracle)[0]:
+    for wave in readouts(model, smoke, noiseless, oracle)[0]:
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
     ids, rx, day, old, _, controls = protocol.frozen(parent_rt, project, parent, cfg, side)
     subset = exact.panel(rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
-    arm = list(protocol.TRIALS[PARENT]).index(ARM)
+    arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
     clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     rows = np.flatnonzero(np.isin(all_ids, ids))
@@ -179,17 +249,17 @@ def predict(runtime, side):
             trace = (lambda i=i: render(i, scene) for i in range(start, stop))
             received = np.asarray(raw.tolist(), dtype=np.complex64)
             noiseless, oracle, errors = traced_batch(clean[start:stop], received, scene, trace, "cuda")
-            waves, summary = solver_readouts(model, raw.cuda(), noiseless, oracle)
+            waves, summary = readouts(model, raw.cuda(), noiseless, oracle)
             outputs.append([classify(wave) for wave in waves])
             summary["operator_relative_trace_error"] = errors
             for key, values in summary.items():
                 stats.setdefault(key, []).extend(values)
         decided = np.concatenate(outputs, axis=-1).astype(np.int16)
         for column, reference in zip(decided[:3], (controls[j, protocol.original.CONTROLS.index("raw"), subset],
-                old[j, arm, protocol.readouts(PARENT).index("final"), subset],
-                old[j, arm, protocol.readouts(PARENT).index("solve_gain_off"), subset]), strict=True):
+                old[j, arm, protocol.readouts(plan.parent).index("final"), subset],
+                old[j, arm, protocol.readouts(plan.parent).index("solve_gain_off"), subset]), strict=True):
             if not np.array_equal(column, reference):
-                raise ValueError("Raw, learned, or gain-off decisions differ from frozen R118")
+                raise ValueError("Raw, learned, or gain-off decisions differ from the frozen parent")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith("_dose_match")
@@ -203,9 +273,13 @@ def predict(runtime, side):
 
 
 def expected(rt):
-    return dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"], parent=PARENT,
-                arm=ARM, cases=list(exact.VIEWS), modes=list(MODES), exact_observed_replay=True,
-                source_truth_reads=0, target_reads=0)
+    plan = diagnostic(rt["run_id"])
+    evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
+                    parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
+                    exact_observed_replay=True, source_truth_reads=0, target_reads=0)
+    if rt["run_id"] == FACTORIAL_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4)
+    return evidence
 
 
 def frozen(rt, root, side):
@@ -215,7 +289,7 @@ def frozen(rt, root, side):
         raise ValueError("Incomplete frozen source residual-oracle metadata")
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
         ids, rx, day, decisions = (saved[k] for k in ("ids", "rx", "day", "decisions"))
-    if decisions.shape != (len(exact.VIEWS), len(MODES), exact.COUNT):
+    if decisions.shape != (len(exact.VIEWS), len(proof["modes"]), exact.COUNT):
         raise ValueError("Incomplete frozen residual-oracle decisions")
     return ids, rx, day, decisions
 
@@ -224,6 +298,7 @@ def score(runtime):
     from .unified_inherited_v_truth import source_truth
 
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
+    plan = diagnostic(rt["run_id"])
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Source truth requires both frozen prediction panels")
     matrices = {side: frozen(rt, root, side) for side in shared.WIDTH}
@@ -239,13 +314,13 @@ def score(runtime):
         draws = np.concatenate([rng.choice(cell, (screen["draws"], len(cell))) for cell in cells], axis=1)
         results = {}
         for j, scene in enumerate(exact.VIEWS):
-            hits = dict(zip(MODES, decisions[j] == truth, strict=True))
+            hits = dict(zip(plan.modes, decisions[j] == truth, strict=True))
             references = {key: prior[-1][j, i, subset] == truth
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
             contrasts = {}
-            for first, second in CONTRASTS:
+            for first, second in plan.contrasts:
                 a, b = hits[first], hits[second]
                 paired = a.astype(np.int8) - b.astype(np.int8)
                 contrasts[f"{first}_vs_{second}"] = dict(**shared.count_delta(a, b),
@@ -253,6 +328,11 @@ def score(runtime):
             results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
                 contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
                                         for cell in cells})
+            if rt["run_id"] == FACTORIAL_RUN:
+                values = factorial_interaction(hits)
+                results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
+                    ci95_pp=np.quantile(values[draws].mean(axis=-1) * 100, [.025, .975]).tolist(),
+                    rx={str(rx[cell[0]]): {"n": len(cell), "net": int(values[cell].sum())} for cell in cells})
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
               physical_packets=len(ids), results=results))
 
@@ -287,8 +367,10 @@ def publish(repo, output, context, ssh_config):
     ctx = read(context)
     rt = {key: ctx[key] for key in ("project", "python", "frozen_sources", "gpus")}
     project = PurePosixPath(rt["project"])
-    rt.update(run_id=RUN, code_commit=release_commit(repo), runner=MODULE,
-              run_root=str(project / "runs" / RUN), release_root=str(project / "releases" / f"{RUN}-release"))
+    run_id = ctx.get("run_id", RUN)
+    diagnostic(run_id)
+    rt.update(run_id=run_id, code_commit=release_commit(repo), runner=MODULE,
+              run_root=str(project / "runs" / run_id), release_root=str(project / "releases" / f"{run_id}-release"))
     release(repo, output, rt, ssh_config, archive_extras=("tools/r17_activation_factorization.py",))
 
 

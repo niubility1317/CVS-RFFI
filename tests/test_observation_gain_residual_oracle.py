@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import torch
 
@@ -56,3 +57,41 @@ def test_diagnostic_keeps_matching_doses_and_restores_the_frozen_solver():
             attained = metrics[f"oracle_real_capped_stage{stage}_gain_ratio"]
             assert all(a <= b + 1e-6 for a, b in zip(attained, learned, strict=True))
             assert all(metrics[f"exact_direction_equal_stage{stage}_dose_match"])
+
+
+def test_factorial_changes_action_upstream_and_preserves_native_solver():
+    torch.manual_seed(1294)
+    plan = probe.diagnostic(probe.FACTORIAL_RUN)
+    cfg = probe.protocol.recipe_for(RECIPE, probe.protocol.TRIALS[plan.parent][plan.arm])
+    model = ObservationGainRestorer(cfg["model"])
+    oracle = ScaledReceiveAction()
+    signal = oracle.apply(torch.randn(2, 256, dtype=torch.complex64))
+    raw = signal + .25 * torch.randn_like(signal)
+    with torch.no_grad():
+        model.stage.innovation_gain.net[-1].bias.fill_(-.3)
+        original = model(raw)
+        waves, metrics = probe.factorial_readouts(model, raw, signal, oracle)
+        decided = dict(zip(plan.modes, waves, strict=True))
+        torch.testing.assert_close(decided["learned"], original, atol=0, rtol=0)
+        torch.testing.assert_close(decided["exact_noise"], model._restore(raw, known_noise=raw - signal).restored)
+        torch.testing.assert_close(model(raw), original, atol=0, rtol=0)
+        assert (model.config["solve_strength"], model.config["cg_steps"]) == (.7, 4)
+        assert not torch.allclose(decided["exact_action_noise"], decided["exact_noise"])
+        assert not torch.allclose(decided["exact_action"], decided["exact_action_noise"])
+        assert min(metrics["exact_action_stage1_incoming_residual_change_ratio"]) > 1e-4
+        assert max(metrics["exact_action_noise_stage1_remaining_noise_ratio"]) < 1e-5
+        model.config["cg_steps"] = 2
+        with pytest.raises(ValueError, match="0.7/CG4"):
+            probe.factorial_readouts(model, raw, signal, oracle)
+
+
+def test_factorial_interaction_handles_positive_negative_and_additive_cases():
+    hits = {
+        "learned": np.array([False, False, False, True]),
+        "exact_noise": np.array([False, True, True, False]),
+        "exact_action": np.array([False, True, False, False]),
+        "exact_action_noise": np.array([True, True, True, True]),
+    }
+    np.testing.assert_array_equal(probe.factorial_interaction(hits), [1, -1, 0, 2])
+    with pytest.raises(ValueError, match="registered"):
+        probe.diagnostic("unknown")
