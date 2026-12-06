@@ -511,6 +511,8 @@ def observation_precision(received, bands, contrast):
 def apply_precision(x, precision):
     if precision is None:
         return x
+    if callable(precision):
+        return precision(x)
     spectrum = torch.fft.fft(x, norm="ortho")
     return torch.fft.ifft(spectrum * precision, norm="ortho")
 

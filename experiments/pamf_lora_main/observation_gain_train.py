@@ -316,6 +316,8 @@ def objective(model, batch, weights, *, reader=None):
                                                       power(reference).clamp_min(1e-5))
     if weights.get("gain_residual"):
         costs["gain_residual"] = result.gain_residual_error
+    if weights.get("precision_calibration"):
+        costs["precision_calibration"] = result.precision_gain_error
     if supervise_solve:
         costs["solve_direction"] = (result.solve_direction_error + identity.solve_direction_error) / 2
     if guide_relaxation:

@@ -24,6 +24,9 @@ PROBE_SOLVE_STEPS = 2
 BAND_LOG_VARIANCE_LIMIT = 1.25
 SOLVE_STRENGTH_BOUNDS = (.15, 3.)
 SOLVE_RELAXATION_BOUNDS = (.05, 1.5)
+PRECISION_GAIN_MODES = ("directional", "scalar")
+PRECISION_GAIN_LIMIT = 3.
+PRECISION_GAIN_INITIAL = .25
 
 
 def rms(value):
@@ -359,6 +362,85 @@ class Stage(nn.Module):
         return direction, estimate, innovation_edit
 
 
+def packet_inner(a, b):
+    return (a.conj() * b).mean(-1, keepdim=True)
+
+
+class ResidualPrecision(NamedTuple):
+    base: torch.Tensor
+    weighted_template: torch.Tensor
+    energy: torch.Tensor
+    features: torch.Tensor
+    innovation_projection: torch.Tensor
+    signal_projection: torch.Tensor
+
+    def operator(self, gamma, geometry):
+        coefficient = gamma / (1. + gamma * self.energy)
+        fraction = coefficient * self.energy
+        if geometry == "scalar":
+            return (1. - fraction) * self.base
+        weighted = self.weighted_template
+
+        def apply(x):
+            projection = packet_inner(weighted, x).real
+            return apply_precision(x, self.base) - coefficient * weighted * projection
+
+        return apply
+
+
+def remaining_precision(signal, residual, context_remainder, base):
+    """Build a unit-bounded nuisance template orthogonal to the predicted RX signal."""
+    weighted_signal = apply_precision(signal, base)
+    weighted_context = apply_precision(context_remainder, base)
+    signal_energy = packet_inner(signal, weighted_signal).real.clamp_min(0.)
+    overlap = packet_inner(weighted_signal, context_remainder)
+    denominator = torch.where(signal_energy > 0., signal_energy, 1.)
+    projection = overlap / denominator
+    template = context_remainder - projection * signal
+    weighted_template = weighted_context - projection * weighted_signal
+    gain_norm = (packet_inner(template, weighted_template).real.clamp_min(0.) + 1e-6).sqrt()
+    template, weighted_template = template / gain_norm, weighted_template / gain_norm
+    energy = packet_inner(template, weighted_template).real.clamp(0., 1.)
+    innovation_projection = packet_inner(weighted_template, residual).real
+    innovation_energy = packet_inner(residual, apply_precision(residual, base)).real.clamp_min(0.)
+    context_energy = packet_inner(context_remainder, weighted_context).real.clamp_min(0.)
+    features = torch.cat((
+        innovation_energy.log1p(), context_energy.log1p(), signal_energy.log1p(),
+        innovation_projection / (energy * innovation_energy + 1e-6).sqrt(),
+        overlap.abs() / (signal_energy * context_energy + 1e-6).sqrt(), energy,
+    ), -1)
+    return ResidualPrecision(base, weighted_template, energy, features, innovation_projection,
+                             packet_inner(weighted_template, signal).abs())
+
+
+class PrecisionGain(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(6, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
+        nn.init.constant_(self.net[-1].bias, log(PRECISION_GAIN_INITIAL / (PRECISION_GAIN_LIMIT - PRECISION_GAIN_INITIAL)))
+
+    def forward(self, features):
+        return PRECISION_GAIN_LIMIT * self.net(features).sigmoid()
+
+    def calibration(self, template, remaining_noise):
+        a = template.innovation_projection.detach()
+        a_noise = packet_inner(template.weighted_template.detach(), remaining_noise.detach()).real
+        cap = PRECISION_GAIN_LIMIT / (1. + PRECISION_GAIN_LIMIT)
+        expected = (a * a_noise / (a.square() + 1e-6)).clamp(0., cap)
+        energy = template.energy.detach()
+        gamma = self(template.features.detach())
+        dose = (gamma * energy) / (1. + gamma * energy)
+        loss = F.huber_loss(dose, expected, reduction="none", delta=.1)
+        return (loss * a.square() / (a.square() + .01)).mean()
+
+
+class PrecisionRead(NamedTuple):
+    gamma: torch.Tensor
+    fraction: torch.Tensor
+    weighted_template: torch.Tensor
+    signal_projection: torch.Tensor
+
+
 class StageRead(NamedTuple):
     direction: torch.Tensor | None
     noise: torch.Tensor | None
@@ -371,6 +453,7 @@ class StageRead(NamedTuple):
     inphase_dose_match: torch.Tensor | None = None
     inphase_fallback: torch.Tensor | None = None
     solve_relaxation: torch.Tensor | None = None
+    precision_gain: PrecisionRead | None = None
 
 
 class Restoration(NamedTuple):
@@ -396,6 +479,7 @@ class Restoration(NamedTuple):
     context_signal: torch.Tensor | None = None
     timing: object | None = None
     solve_relaxation_error: torch.Tensor | None = None
+    precision_gain_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -551,8 +635,18 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Band reliability requires the observation restoration path")
         self.band_reliability = BandReliability(config["precision"]["bands"]) if config.get("band_reliability") else None
         self.innovation_at_solve = config.get("innovation_at_solve", False)
+        precision_mode = config.get("precision_gain")
+        self.precision_gain = PrecisionGain() if precision_mode is not None else None
         context = config.get("innovation_context")
-        if context is not None:
+        if precision_mode is not None:
+            if (precision_mode not in PRECISION_GAIN_MODES or not self.innovation_at_solve
+                    or arm not in OBSERVATION_ARMS or config.get("context_signal_mode") != "blind"
+                    or config.get("context_signal_scale") != "causal_rms" or self.variance is not None
+                    or config.get("adaptive_solve_strength") or config.get("solve_relaxation")
+                    or config.get("band_reliability") or config.get("bound_noise_by_innovation")
+                    or context is not None or "innovation_gain_window" in config):
+                raise ValueError("Precision gain requires the fixed blind-context observation solve")
+        elif context is not None:
             if context not in ("time_frequency_real", "time_frequency_complex") or not self.innovation_at_solve:
                 raise ValueError("Time-frequency gain belongs to the observation solver residual")
             if arm not in OBSERVATION_ARMS:
@@ -631,6 +725,13 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
                  fixed_solve_relaxation=None, receiver_context_off=False):
         cfg = self.config
+        precision_gain = self.precision_gain
+        if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
+            raise ValueError("Invalid precision-gain readout")
+        if gain_residual_space == "solve_direct" and (
+            precision_gain is None or (gain_residual_target is not None and (context_off or known_action is not None))
+        ):
+            raise ValueError("Direct delivered supervision requires the native precision gain")
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
         supervised = any(value is not None for value in (noise_supervision, direction_supervision, dose_supervision))
@@ -639,13 +740,13 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Noise supervision requires the learned observation and solver path")
         if gain_residual_target is not None and (
             not self.innovation_at_solve or gain_residual_target.shape != iq.shape
-            or gain_residual_space not in ("observation", "adjoint", "solve_gain", "solve_total")
+            or gain_residual_space not in ("observation", "adjoint", "solve_gain", "solve_total", "solve_direct")
             or known_noise is not None or known_action is not None or physics_off
             or gain_mode != "learned" or solve_gain_mode != "learned"
         ):
             raise ValueError("Gain supervision requires a matched native signal and the learned solve gain")
         adaptive = self.solve_strength_head is not None
-        loss_in_solve = gain_residual_target is not None and gain_residual_space in ("solve_gain", "solve_total")
+        loss_in_solve = gain_residual_target is not None and gain_residual_space in ("solve_gain", "solve_total", "solve_direct")
         if loss_in_solve and (adaptive or self.variance is not None or cfg.get("bound_noise_by_innovation")):
             raise ValueError("Delivered disturbance supervision requires the fixed unbounded observation path")
         gain_head = self.stage.innovation_gain
@@ -721,6 +822,7 @@ class ObservationGainRestorer(nn.Module):
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
         gain_residual_errors, solve_direction_errors, relaxation_errors = [], [], []
+        precision_errors = []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -733,11 +835,11 @@ class ObservationGainRestorer(nn.Module):
             proposal, measurement = prior, observed
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
-            solve_relaxation = None
+            solve_relaxation = precision_read = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
-                    if self.stage.innovation_gain is None:
+                    if self.stage.innovation_gain is None and precision_gain is None:
                         direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
                     else:
                         direction, noise, innovation_edit = self.stage.estimate_noise(
@@ -780,7 +882,33 @@ class ObservationGainRestorer(nn.Module):
                 if apply_gain or learn_weight or learn_relaxation:
                     prior_observation = solve_action.apply(proposal)
                     residual = measurement - prior_observation
-                if apply_gain:
+                if apply_gain and precision_gain is not None:
+                    context_remainder = (context_residual if context_residual is not None else innovation) - noise
+                    template = remaining_precision(prior_observation, residual, context_remainder, stage_precision)
+                    gamma = (torch.full_like(template.energy, PRECISION_GAIN_INITIAL)
+                             if solve_gain_mode == "fixed_precision_gain" else precision_gain(template.features))
+                    geometry = cfg["precision_gain"]
+                    if solve_gain_mode == "other_precision_geometry":
+                        geometry = "scalar" if geometry == "directional" else "directional"
+                    if gain_residual_target is not None:
+                        target_noise = (observed - gain_residual_target / scale).detach()
+                        precision_errors.append(precision_gain.calibration(template, target_noise - noise))
+                        fixed_observed = observed.detach()
+                        fixed_innovation = innovation.detach()
+                        detached_features = self.stage.features(fixed_observed, projected.detach(),
+                                                                fixed_innovation, repeat.detach())
+                        _, aux_noise, _ = self.stage.estimate_noise(
+                            detached_features, fixed_observed, fixed_innovation, gain_mode, repeat.detach(),
+                            use_innovation=False, context_residual=context_residual.detach())
+                        gain_residual_errors.append(delivered_disturbance_error(
+                            -aux_noise, -target_noise, fixed_observed - prior_observation.detach(),
+                            solve_action, stage_precision, weight, cfg["cg_steps"]))
+                    stage_precision = template.operator(gamma, geometry)
+                    if capture:
+                        dose = gamma * template.energy
+                        precision_read = PrecisionRead(gamma, dose / (1. + dose), template.weighted_template,
+                                                       template.signal_projection)
+                elif apply_gain:
                     if quadrature_head and (capture or solve_gain_mode == "inphase_equal"):
                         inphase = solve_gain_mode == "inphase_equal"
                         correction, component = gain_head.components(measurement, residual, inphase=inphase)
@@ -854,7 +982,7 @@ class ObservationGainRestorer(nn.Module):
                         state = proposal + solve_relaxation * delta
                 if transport and noise is not None and self.arm != "prior":
                     edit = -weight * solve_action.adjoint(apply_precision(noise, stage_precision))
-                    if apply_gain:
+                    if apply_gain and precision_gain is None:
                         edit = edit + weight * solve_action.adjoint(apply_precision(correction, stage_precision))
             if transport and edit is not None and not physics_off:
                 unchanged = proximal(prior, observed, solve_action, weight, cfg["cg_steps"], stage_precision)
@@ -866,7 +994,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if noise is None else noise * scale, through, trajectory, log_band_variance,
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
-                                    inphase_dose_match, inphase_fallback, solve_relaxation))
+                                    inphase_dose_match, inphase_fallback, solve_relaxation, precision_read))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -887,10 +1015,11 @@ class ObservationGainRestorer(nn.Module):
         gain_error = sum(gain_residual_errors) / len(gain_residual_errors) if gain_residual_errors else None
         solve_error = sum(solve_direction_errors) / len(solve_direction_errors) if solve_direction_errors else None
         relaxation_error = sum(relaxation_errors) / len(relaxation_errors) if relaxation_errors else None
+        precision_error = sum(precision_errors) / len(precision_errors) if precision_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
-                           context_signal, timing if capture else None, relaxation_error)
+                           context_signal, timing if capture else None, relaxation_error, precision_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

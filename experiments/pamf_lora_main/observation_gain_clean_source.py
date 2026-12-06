@@ -73,8 +73,9 @@ CONTEXT_SIGNAL_RUN = "20261207-phase1-shared-context-disturbance-lora-wisig-s202
 CONTEXT_SCALE_RUN = "20261207-phase1-shared-context-scale-lora-wisig-s2026120541-r128"
 RELAXATION_RUN = "20261207-phase1-shared-solver-relaxation-lora-wisig-s2026120541-r130"
 RECEIVER_CONTEXT_RUN = "20261207-phase1-shared-receiver-context-lora-wisig-s2026120541-r132"
+PRECISION_GAIN_RUN = "20261207-phase1-shared-precision-gain-lora-wisig-s2026120541-r134"
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
-                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN)
+                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN, PRECISION_GAIN_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -415,10 +416,17 @@ TRIALS[RECEIVER_CONTEXT_RUN] = {
     f"receiver_{mode}": {**TRIALS[CONTEXT_SCALE_RUN]["context_blind"], "receiver_context": mode}
     for mode in ("magnitude", "coherent")
 }
+TRIALS[PRECISION_GAIN_RUN] = {
+    mode: {**{key: value for key, value in TRIALS[RECEIVER_CONTEXT_RUN]["receiver_coherent"].items()
+              if key not in ("innovation_context", "innovation_gain_window")},
+           "precision_gain": mode, "gain_residual_space": "solve_direct", "precision_calibration": .25}
+    for mode in ("directional", "scalar")
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
 SOLVE_GAIN_READOUTS = ("solve_gain_off", "solve_gain_fixed_rms")
+PRECISION_GAIN_READOUTS = ("solve_gain_off", "fixed_precision_gain", "other_precision_geometry")
 OTHER_SOLVE_WEIGHT = "other_solve_weight"
 FIXED_SOLVE_READOUTS = {"fixed_weak_solve": .7, "fixed_strong_solve": 3.}
 INPHASE_READOUT = "inphase_equal"
@@ -430,6 +438,8 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
+    if run == PRECISION_GAIN_RUN:
+        return READOUTS + PRECISION_GAIN_READOUTS
     if run == SOLVE_GRAM_RUN:
         return READOUTS + SOLVE_GAIN_READOUTS + (OTHER_SOLVE_WEIGHT,)
     if run == ADAPTIVE_SOLVE_RUN:
@@ -457,7 +467,7 @@ def spec(runtime):
 def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "cg_steps", "adaptive_solve_strength",
                       "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve",
-                      "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context")
+                      "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context", "precision_gain")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -759,6 +769,8 @@ def train(runtime, side, arm):
           context_signal_weight=cfg["loss"].get("context_signal", 0.),
           context_signal_scale=cfg["model"].get("context_signal_scale", "native"),
           receiver_context=cfg["model"].get("receiver_context"),
+          precision_gain=cfg["model"].get("precision_gain"),
+          precision_calibration=cfg["loss"].get("precision_calibration", 0.),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
           gain_residual_space=cfg["loss"].get("gain_residual_space"),
           operator_normal_gram_weight=cfg["loss"].get("operator_normal_gram", 0.),
@@ -863,27 +875,30 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == SPECTRAL_RELIABILITY_RUN:
             expected.update(band_reliability=True, band_precision_weight=trial["band_precision"],
                             band_precision_target=trial["band_precision_target"])
-        if rt["run_id"] in (INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY):
+        if "innovation_gain_window" in trial:
             expected["innovation_gain_window"] = trial["innovation_gain_window"]
         if rt["run_id"] in SOLVE_GAIN_FAMILY:
             expected["innovation_at_solve"] = True
-        if rt["run_id"] in (GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN):
+        if "gain_residual_space" in trial:
             expected.update(gain_residual_weight=trial["gain_residual"],
                             gain_residual_space=trial["gain_residual_space"])
-        if rt["run_id"] in (SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN):
+        if "operator_normal_gram" in trial:
             expected["operator_normal_gram_weight"] = trial["operator_normal_gram"]
         if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
             expected.update(adaptive_solve_strength=True, solve_direction_weight=trial["solve_direction"])
-        if rt["run_id"] in (TF_GAIN_RUN, DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN):
+        if "innovation_context" in trial:
             expected["innovation_context"] = trial["innovation_context"]
-        if rt["run_id"] in (CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN):
+        if "context_signal_mode" in trial:
             expected.update(context_signal_mode=trial["context_signal_mode"], context_signal_weight=trial["context_signal"])
-        if rt["run_id"] in (CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN):
+        if "context_signal_scale" in trial:
             expected["context_signal_scale"] = trial["context_signal_scale"]
         if rt["run_id"] == RELAXATION_RUN:
             expected.update(solve_relaxation=True, solve_relaxation_target_weight=trial["solve_relaxation_target"])
-        if rt["run_id"] == RECEIVER_CONTEXT_RUN:
+        if "receiver_context" in trial:
             expected["receiver_context"] = trial["receiver_context"]
+        if rt["run_id"] == PRECISION_GAIN_RUN:
+            expected.update(precision_gain=trial["precision_gain"],
+                            precision_calibration=trial["precision_calibration"])
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -975,6 +990,17 @@ def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False)
         step = getattr(stage, "solve_relaxation", None)
         if step is not None:
             metrics[f"stage_{i}_solve_relaxation"] = step.flatten()
+        precision_read = stage.precision_gain
+        if precision_read is not None:
+            metrics[f"stage_{i}_precision_gamma"] = precision_read.gamma.flatten()
+            metrics[f"stage_{i}_precision_fraction"] = precision_read.fraction.flatten()
+            metrics[f"stage_{i}_precision_signal_projection"] = precision_read.signal_projection.flatten()
+            _, prior, solved = stage.trajectory
+            metrics[f"stage_{i}_solve_update_rms_ratio"] = (rms(solved - prior) / scale).flatten()
+            if simulated_noise is not None:
+                remaining = (simulated_noise - stage.noise) / scale
+                overlap = (precision_read.weighted_template.conj() * remaining).real.mean(-1)
+                metrics[f"stage_{i}_precision_noise_projection"] = overlap.abs()
         innovation_edit = getattr(stage, "innovation_edit", None)
         quadrature_edit = getattr(stage, "quadrature_edit", None)
         if quadrature_edit is not None:
@@ -1103,7 +1129,16 @@ def predict(runtime, side):
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] in SOLVE_GAIN_FAMILY:
+                if rt["run_id"] == PRECISION_GAIN_RUN:
+                    off = model._restore(raw, solve_gain_mode="off", capture=True)
+                    for i, (learned, disabled) in enumerate(zip(run.stages, off.stages, strict=True), 1):
+                        for position, label in ((0, "innovation"), (2, "output")):
+                            difference = learned.trajectory[position] - disabled.trajectory[position]
+                            value = (difference.abs().square().mean(-1).sqrt() / rms(raw).flatten())
+                            action_batch[arm].setdefault(f"stage_{i}_off_{label}_rms_ratio", []).extend(value.tolist())
+                    wave_set += (off.restored, *(model._restore(raw, solve_gain_mode=mode).restored
+                                                 for mode in PRECISION_GAIN_READOUTS[1:]))
+                elif rt["run_id"] in SOLVE_GAIN_FAMILY:
                     wave_set += tuple(model._restore(raw, solve_gain_mode=mode).restored
                                       for mode in ("off", "fixed_rms"))
                 if rt["run_id"] == SOLVE_GRAM_RUN:
@@ -1278,7 +1313,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "hard": delta(final[1:], aligned[1:]),
             }
         for name in (*SOLVE_GAIN_READOUTS, OTHER_SOLVE_WEIGHT, *FIXED_SOLVE_READOUTS, INPHASE_READOUT,
-                     CONTEXT_OFF_READOUT, RECEIVER_OFF_READOUT, *RELAXATION_READOUTS):
+                     CONTEXT_OFF_READOUT, RECEIVER_OFF_READOUT, *RELAXATION_READOUTS, *PRECISION_GAIN_READOUTS[1:]):
             if name in hits:
                 report[arm][f"vs_{name}"] = {
                     "scenes": {scene: delta(final[j], hits[name][j]) for j, scene in enumerate(original.VIEWS)},
@@ -1308,7 +1343,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "rhs_adjoint": "rhs_observation", "gram_stronger": "gram_base",
                         "guided_strength": "learned_strength", "tf_complex": "tf_real",
                         "delivered_total": "delivered_gain", "context_blind": "context_center",
-                        "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude"}
+                        "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude", "directional": "scalar"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1344,7 +1379,8 @@ def score(runtime):
                      CONTEXT_SIGNAL_RUN: (DELIVERED_GAIN_RUN, "delivered_total", "matched_r125_total"),
                      CONTEXT_SCALE_RUN: (CONTEXT_SIGNAL_RUN, None, "matched_r127_same"),
                      RELAXATION_RUN: (CONTEXT_SCALE_RUN, "context_blind", "matched_r128_blind"),
-                     RECEIVER_CONTEXT_RUN: (CONTEXT_SCALE_RUN, "context_blind", "matched_r128_blind")}
+                     RECEIVER_CONTEXT_RUN: (CONTEXT_SCALE_RUN, "context_blind", "matched_r128_blind"),
+                     PRECISION_GAIN_RUN: (RECEIVER_CONTEXT_RUN, "receiver_coherent", "matched_r132_coherent")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
