@@ -28,6 +28,7 @@ DELIVERED_AXIS_RUN = "20261207-diagnostic-source-v-delivered-direction-lora-wisi
 RECEIVER_DOSE_RUN = "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026120541-r133"
 PRECISION_DIRECTION_RUN = "20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135"
 PRIOR_ACTION_RUN = "20261207-diagnostic-source-v-prior-action-lora-wisig-s2026120541-r136"
+ACTION_GAUGE_RUN = "20261207-diagnostic-source-v-action-gauge-lora-wisig-s2026120541-r137"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -110,6 +111,16 @@ PRIOR_ACTION_CONTRASTS = (
 )
 
 
+ACTION_GAUGE_MODES = ("raw", "learned", "off", "native_action", "aligned_action", "exact_noise",
+                      "native_both", "aligned_both")
+ACTION_GAUGE_CONTRASTS = (
+    ("native_action", "off"), ("aligned_action", "native_action"), ("aligned_action", "off"),
+    ("exact_noise", "off"), ("native_both", "native_action"), ("aligned_both", "aligned_action"),
+    ("aligned_both", "native_both"), ("aligned_both", "exact_noise"), ("aligned_both", "off"),
+    ("aligned_both", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -134,6 +145,8 @@ def diagnostic(run_id):
                           PRECISION_DIRECTION_CONTRASTS)
     if run_id == PRIOR_ACTION_RUN:
         return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", PRIOR_ACTION_MODES, PRIOR_ACTION_CONTRASTS)
+    if run_id == ACTION_GAUGE_RUN:
+        return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", ACTION_GAUGE_MODES, ACTION_GAUGE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -486,19 +499,24 @@ class PriorReference(NamedTuple):
     action: object
 
 
-def prior_action_readouts(model, raw, noiseless, reference):
-    """Change the second-stage prior and operator independently at fixed measurement."""
+def frozen_second_equation(model, raw):
     cfg = model.config
     if (cfg.get("precision_gain") != "directional" or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
             or not cfg.get("observation_frame")):
         raise ValueError("Expected the frozen R134 directional model in observation coordinates")
-    learned = model._restore(raw)
-    original = restoration.proximal
-    with patch.object(restoration, "proximal", wraps=original) as captured:
+    with patch.object(restoration, "proximal", wraps=restoration.proximal) as captured:
         off = model._restore(raw, solve_gain_mode="off", capture=True)
     if captured.call_count != 2 or captured.call_args.kwargs:
         raise ValueError("Expected the two unmodified observation equations with gain off")
-    proposal, measurement, estimated, weight, iterations, precision = captured.call_args.args
+    return off, captured.call_args.args
+
+
+def prior_action_readouts(model, raw, noiseless, reference):
+    """Change the second-stage prior and operator independently at fixed measurement."""
+    learned = model._restore(raw)
+    original = restoration.proximal
+    off, equation = frozen_second_equation(model, raw)
+    proposal, measurement, estimated, weight, iterations, precision = equation
     scale = rms(raw)
     stage1 = off.stages[0].trajectory[-1] / scale
     original_output = off.stages[-1].trajectory[-1] / scale
@@ -540,6 +558,68 @@ def prior_action_readouts(model, raw, noiseless, reference):
     return [raw, learned.restored, off.restored, *(output[mode] for mode in PRIOR_ACTION_MODES[3:])], metrics
 
 
+class RephasedSourceAction(NamedTuple):
+    original: object
+    factor: torch.Tensor
+
+    def apply(self, wave):
+        return self.original.apply(wave / self.factor)
+
+    def adjoint(self, wave):
+        return self.original.adjoint(wave) / self.factor.conj()
+
+
+def receiving_coordinates(canonical, proposal, action):
+    """Express the exact forward map in the phase and RMS frame of the present prior."""
+    canonical_energy = restoration.power(canonical)
+    canonical_norm = canonical_energy.sqrt()
+    coherence = restoration.packet_inner(canonical, proposal)
+    phase = torch.where(coherence.abs() > 0., coherence / nonzero(coherence.abs()), torch.ones_like(coherence))
+    gain = restoration.power(proposal).sqrt() / nonzero(canonical_norm)
+    factor = torch.where((canonical_norm > 1e-8) & (gain > 1e-8), phase * gain, torch.ones_like(coherence))
+    return RephasedSourceAction(action, factor)
+
+
+def action_gauge_readouts(model, raw, noiseless, reference):
+    learned = model._restore(raw)
+    off, equation = frozen_second_equation(model, raw)
+    proposal, measurement, estimated, weight, iterations, precision = equation
+    scale = rms(raw)
+    clean_observed = noiseless / scale
+    canonical = reference.canonical / scale
+    exact = reference.action
+    aligned = receiving_coordinates(canonical, proposal, exact)
+    matched_canonical = aligned.factor * canonical
+
+    def solve(received, action):
+        return restoration.proximal(proposal, received, action, weight, iterations, precision)
+
+    variants = {
+        "native_action": solve(measurement, exact),
+        "aligned_action": solve(measurement, aligned),
+        "exact_noise": solve(clean_observed, estimated),
+        "native_both": solve(clean_observed, exact),
+        "aligned_both": solve(clean_observed, aligned),
+    }
+    normalizer = nonzero(packet_norm(raw / scale))
+    signal_norm = nonzero(packet_norm(clean_observed))
+    metrics = {
+        "native_canonical_error": (packet_norm(exact.apply(canonical) - clean_observed) / signal_norm).flatten().tolist(),
+        "aligned_canonical_error": (packet_norm(aligned.apply(matched_canonical) - clean_observed)
+                                    / signal_norm).flatten().tolist(),
+        "estimated_aligned_error": (packet_norm(estimated.apply(matched_canonical) - clean_observed)
+                                     / signal_norm).flatten().tolist(),
+        "gauge_amplitude": aligned.factor.abs().flatten().tolist(),
+        "gauge_abs_phase": aligned.factor.angle().abs().flatten().tolist(),
+        "remaining_noise_rms": (packet_norm(measurement - clean_observed) / normalizer).flatten().tolist(),
+    }
+    for name, state in {"off": off.stages[-1].trajectory[-1] / scale, **variants}.items():
+        metrics[f"{name}_solve_rms"] = (packet_norm(state - proposal) / normalizer).flatten().tolist()
+        metrics[f"{name}_canonical_gap"] = (packet_norm(state - matched_canonical) / normalizer).flatten().tolist()
+    return [raw, learned.restored, off.restored,
+            *(off.timing.apply(variants[mode]) * scale for mode in ACTION_GAUGE_MODES[3:])], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -564,7 +644,8 @@ def predict(runtime, side):
     plan = diagnostic(rt["run_id"])
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
-                 PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts}.get(
+                 PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
+                 ACTION_GAUGE_RUN: action_gauge_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -587,7 +668,7 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    full_reference = rt["run_id"] == PRIOR_ACTION_RUN
+    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN)
     noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda",
                                       include_canonical=full_reference)
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
@@ -656,7 +737,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
@@ -668,6 +749,9 @@ def expected(rt):
     if rt["run_id"] == PRIOR_ACTION_RUN:
         evidence.update(stage=2, prior_fraction=PRIOR_FRACTION, direct_disturbance="frozen_estimate",
                         reference="physical_canonical_shape_at_learned_prior_phase_and_scale")
+    if rt["run_id"] == ACTION_GAUGE_RUN:
+        evidence.update(stage=2, reference="native_source_canonical", calibration="stage2_prior_phase_and_rms",
+                        direct_disturbance="frozen_estimate_or_exact_source_simulation")
     return evidence
 
 
@@ -747,13 +831,15 @@ def score(runtime):
                         hits[first], hits[second], dose_by_mode[first], dose_by_mode[second],
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
-            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN):
+            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
                     values = hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"]
-                else:
+                elif rt["run_id"] == PRIOR_ACTION_RUN:
                     values = hits["partial_both"].astype(np.int8) - hits["partial_prior"] - hits["exact_action"] + hits["off"]
+                else:
+                    values = hits["aligned_both"].astype(np.int8) - hits["aligned_action"] - hits["exact_noise"] + hits["off"]
                 results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
                     ci95_pp=np.quantile(values[draws].mean(axis=-1) * 100, [.025, .975]).tolist(),
                     rx={str(rx[cell[0]]): {"n": len(cell), "net": int(values[cell].sum())} for cell in cells})
