@@ -688,6 +688,9 @@ class ObservationGainRestorer(nn.Module):
         if receiver_context is not None and self.receiver_context is None:
             raise ValueError("Receive context requires the observation restoration path")
 
+    def prior_delta(self, features, timing):
+        return self.config["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+
     def receive_action(self, anchor, coarse, timing, repeat, *, context_off=False):
         lags = (1, 4, 16)
         if self.config.get("phase_context") == "long":
@@ -837,7 +840,7 @@ class ObservationGainRestorer(nn.Module):
             if self.variance is not None and variance is None:
                 variance = self.variance(features.mean(dim=-1)).sigmoid()
             weight = base_weight if variance is None else base_weight / (1. + 4. * variance)
-            prior_edit = cfg["prior_limit"] * timing.advance(unpack(self.stage.prior(features)).tanh())
+            prior_edit = self.prior_delta(features, timing)
             if index == 1 and second_prior_fraction is not None:
                 prior_edit = second_prior_fraction * prior_edit
             if index == 1 and second_prior_transform is not None:

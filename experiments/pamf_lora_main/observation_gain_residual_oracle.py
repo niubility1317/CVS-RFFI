@@ -31,6 +31,7 @@ PRIOR_ACTION_RUN = "20261207-diagnostic-source-v-prior-action-lora-wisig-s202612
 ACTION_GAUGE_RUN = "20261207-diagnostic-source-v-action-gauge-lora-wisig-s2026120541-r137"
 STAGE_BALANCE_RUN = "20261207-diagnostic-source-v-stage-balance-lora-wisig-s2026120541-r139"
 BAND_DIRECTION_RUN = "20261207-diagnostic-source-v-band-direction-lora-wisig-s2026120541-r140"
+COMPLEX_PRIOR_RUN = "20261207-diagnostic-source-v-complex-prior-lora-wisig-s2026120541-r141"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -141,6 +142,13 @@ BAND_FRACTION = .5
 BAND_CONTRAST = .75
 
 
+COMPLEX_PRIOR_MODES = ("raw", "learned", "off", "clipped_complex", "radial", "radial_matched")
+COMPLEX_PRIOR_CONTRASTS = (
+    *((mode, "learned") for mode in COMPLEX_PRIOR_MODES[3:]),
+    ("radial", "clipped_complex"), ("radial_matched", "radial"), ("radial_matched", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -172,6 +180,8 @@ def diagnostic(run_id):
                           STAGE_BALANCE_CONTRASTS)
     if run_id == BAND_DIRECTION_RUN:
         return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", BAND_MODES, BAND_CONTRASTS)
+    if run_id == COMPLEX_PRIOR_RUN:
+        return Diagnostic(protocol.CANONICAL_PRIOR_RUN, "canonical_prior", COMPLEX_PRIOR_MODES, COMPLEX_PRIOR_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -792,6 +802,87 @@ def band_direction_readouts(model, raw, noiseless, reference):
     return waves, metrics
 
 
+def radial_prior_activation(logits):
+    radius = logits.abs()
+    amount = radius.tanh() / radius.clamp_min(1e-12)
+    return logits * torch.where(radius > 1e-12, amount, 1.)
+
+
+def precise_prior_norm(wave):
+    return wave.abs().square().sum(-1, keepdim=True, dtype=torch.float64).sqrt().to(wave.real.dtype)
+
+
+def prior_activation_restore(model, raw, mode, matched_deltas=()):
+    """Change the actual complex prior before the receiver residual and CG are formed."""
+    readings = []
+    limit = model.config["prior_limit"]
+
+    def activate(features, timing):
+        logits = restoration.unpack(model.stage.prior(features))
+        legacy = logits.tanh()
+        radial = mode in ("radial", "radial_matched")
+        proposed = radial_prior_activation(logits) if radial else legacy
+        if mode == "clipped_complex":
+            proposed = legacy / legacy.abs().clamp_min(1.)
+        edit = limit * timing.advance(proposed)
+        fallback = torch.zeros_like(edit[:, :1].real, dtype=torch.bool)
+        if mode == "radial_matched":
+            reference = matched_deltas[len(readings)]
+            norm = precise_prior_norm(edit)
+            fallback = norm == 0.
+            edit = torch.where(fallback, reference, edit * (precise_prior_norm(reference) / nonzero(norm)))
+        readings.append((legacy, proposed, edit, fallback))
+        return edit
+
+    with patch.object(model, "prior_delta", side_effect=activate):
+        output = model._restore(raw, capture=True)
+    if len(readings) != 2:
+        raise ValueError("Complex prior diagnostic must run both actual pre-solve edits")
+    return output, readings
+
+
+def complex_prior_readouts(model, raw, _noiseless, _reference):
+    cfg = model.config
+    if (cfg.get("precision_gain") != "directional" or cfg.get("precision_gain_limit") != .25
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected frozen R138 bounded directional weights")
+    learned, baseline = prior_activation_restore(model, raw, "complex")
+    off = model._restore(raw, solve_gain_mode="off")
+    references = tuple(reading[2] for reading in baseline)
+    rows = [raw, learned.restored, off.restored]
+    edits = {"learned": baseline}
+    executed = {"learned": learned}
+    for mode in COMPLEX_PRIOR_MODES[3:]:
+        result, readouts = prior_activation_restore(model, raw, mode, references)
+        rows.append(result.restored)
+        edits[mode] = readouts
+        executed[mode] = result
+    metrics = {}
+    raw_norm = nonzero(packet_norm(raw))
+    scale = rms(raw)
+    for mode, values in edits.items():
+        result = executed[mode]
+        first, second = (stage.trajectory for stage in result.stages)
+        applied_edits = (first[1] - result.coarse, second[1] - first[2])
+        for i, ((old, applied, edit, fallback), written) in enumerate(zip(values, applied_edits, strict=True), 1):
+            prefix = f"{mode}_stage{i}"
+            metrics[f"{prefix}_over_peak_fraction"] = (old.abs() > 1.).float().mean(-1).tolist()
+            metrics[f"{prefix}_legacy_peak"] = old.abs().amax(-1).tolist()
+            metrics[f"{prefix}_over_any_dose_count"] = (old.abs().amax(-1) > 1.).tolist()
+            metrics[f"{prefix}_used_activation_peak"] = applied.abs().amax(-1).tolist()
+            metrics[f"{prefix}_used_edit_rms"] = (packet_norm(edit * scale) / raw_norm).flatten().tolist()
+            delta = edit - references[i-1]
+            metrics[f"{prefix}_edit_difference"] = (packet_norm(delta * scale) / raw_norm).flatten().tolist()
+            if mode == "radial_matched":
+                mismatch = (precise_prior_norm(written) - precise_prior_norm(references[i - 1]) * scale).abs() / raw_norm
+                matched = mismatch < 5e-6
+                if not bool(matched.all()):
+                    raise ValueError("The radial direction did not match the frozen packet prior dose")
+                metrics[f"{prefix}_dose_match"] = matched.flatten().tolist()
+                metrics[f"{prefix}_fallback_dose_count"] = fallback.flatten().tolist()
+    return rows, metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -818,7 +909,7 @@ def predict(runtime, side):
                 DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
                  PRECISION_DIRECTION_RUN: precision_direction_readouts, PRIOR_ACTION_RUN: prior_action_readouts,
                  ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts,
-                 BAND_DIRECTION_RUN: band_direction_readouts}.get(
+                 BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -910,7 +1001,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN, BAND_DIRECTION_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN, BAND_DIRECTION_RUN, COMPLEX_PRIOR_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
@@ -929,6 +1020,8 @@ def expected(rt):
         evidence["stage_balance_fractions"] = {mode: list(pair) for mode, pair in STAGE_BALANCE_ARMS.items()}
     if rt["run_id"] == BAND_DIRECTION_RUN:
         evidence.update(bands=16, accepted_fraction=BAND_FRACTION, signed_band_contrast=BAND_CONTRAST)
+    if rt["run_id"] == COMPLEX_PRIOR_RUN:
+        evidence.update(activation_peak_limit=1., matched_prior_norm="same_packet_in_both_stages")
     return evidence
 
 
