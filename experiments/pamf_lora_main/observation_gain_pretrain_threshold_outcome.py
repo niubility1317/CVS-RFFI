@@ -48,7 +48,7 @@ def predict(runtime, side):
     rt, project, root, parent_rt, parent_root, cfg = spec(runtime)
     shared.prior.base.numerical_policy()
     protocol.verify_weights(parent_root, side, parent_rt, cfg)
-    shared.source_access(rt, project, side)
+    source, source_ids, _ = shared.source_access(rt, project, side)
     ids, rx, day, old, *_ = protocol.frozen(parent_rt, project, parent_root, cfg, side)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     selected = np.flatnonzero(np.isin(all_ids, ids))
@@ -60,6 +60,14 @@ def predict(runtime, side):
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     models = {name: load_observation_restorer(parent_root / side / name / "model.pt", "cuda")
               for name in ("pretrain_joint", "pretrain_frozen")}
+    smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
+    for model in models.values():
+        for wave in (model(smoke), hard_timing_output(model, smoke, .75), hard_timing_output(model, smoke, .9)):
+            logits = reader(wave)
+            if (not bool(wave.isfinite().all()) or not bool(logits.isfinite().all()) or
+                    logits.shape != (2, shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side])):
+                raise FloatingPointError("Invalid no-query real-checkpoint smoke")
+    print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
     decisions = []
     for scene_index, scene in enumerate(protocol.original.VIEWS):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cpu")
