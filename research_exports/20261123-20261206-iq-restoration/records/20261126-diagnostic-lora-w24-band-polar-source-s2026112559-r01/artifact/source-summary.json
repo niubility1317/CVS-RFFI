@@ -1,0 +1,1100 @@
+{
+  "state": {
+    "status": "SOURCE_SCORED"
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_u_count": 1,
+    "candidate_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+    "parameters": 1271038,
+    "target_reads": 0,
+    "source_truth_reads": 0
+  },
+  "commit": "25720ab6b426c06cbb9e37431d50c4e59c6037f5",
+  "modes": [
+    "direct",
+    "outer_half",
+    "band_phase",
+    "band_amplitude",
+    "band_joint_matched",
+    "band_joint_exact"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "result": {
+    "status": "ANALYZED",
+    "n_packets": 300,
+    "n_practical": 1800,
+    "source_truth_last": true,
+    "target_reads": 0,
+    "scores": {
+      "direct": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 284,
+          "practical_mid": 254,
+          "practical_low_suburban": 237,
+          "practical_high_urban": 265,
+          "practical_mid_urban": 204,
+          "practical_low_urban": 150
+        },
+        "six_correct": 1394,
+        "low_urban_correct": 150,
+        "six_corr": 0,
+        "six_harm": 0,
+        "net_six": 0,
+        "net_low": 0,
+        "CI95_net_six": [
+          0.0,
+          0.0
+        ],
+        "CI95_net_low": [
+          0.0,
+          0.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 0,
+          "b200_mini_1": 0,
+          "b210_1": 0,
+          "pluto_1": 0,
+          "rtl_1": 0
+        }
+      },
+      "outer_half": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 282,
+          "practical_mid": 259,
+          "practical_low_suburban": 243,
+          "practical_high_urban": 267,
+          "practical_mid_urban": 213,
+          "practical_low_urban": 177
+        },
+        "six_correct": 1441,
+        "low_urban_correct": 177,
+        "six_corr": 112,
+        "six_harm": 65,
+        "net_six": 47,
+        "net_low": 27,
+        "CI95_net_six": [
+          20.0,
+          75.0
+        ],
+        "CI95_net_low": [
+          12.0,
+          42.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 10,
+          "b200_mini_1": 14,
+          "b210_1": 9,
+          "pluto_1": -3,
+          "rtl_1": 17
+        }
+      },
+      "band_phase": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 285,
+          "practical_mid": 269,
+          "practical_low_suburban": 252,
+          "practical_high_urban": 274,
+          "practical_mid_urban": 216,
+          "practical_low_urban": 183
+        },
+        "six_correct": 1479,
+        "low_urban_correct": 183,
+        "six_corr": 125,
+        "six_harm": 40,
+        "net_six": 85,
+        "net_low": 33,
+        "CI95_net_six": [
+          59.975,
+          110.0
+        ],
+        "CI95_net_low": [
+          19.0,
+          47.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 17,
+          "b200_mini_1": 19,
+          "b210_1": 14,
+          "pluto_1": 13,
+          "rtl_1": 22
+        }
+      },
+      "band_amplitude": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 285,
+          "practical_mid": 265,
+          "practical_low_suburban": 251,
+          "practical_high_urban": 271,
+          "practical_mid_urban": 214,
+          "practical_low_urban": 180
+        },
+        "six_correct": 1466,
+        "low_urban_correct": 180,
+        "six_corr": 119,
+        "six_harm": 47,
+        "net_six": 72,
+        "net_low": 30,
+        "CI95_net_six": [
+          46.0,
+          98.0
+        ],
+        "CI95_net_low": [
+          16.0,
+          44.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 14,
+          "b200_mini_1": 20,
+          "b210_1": 13,
+          "pluto_1": 8,
+          "rtl_1": 17
+        }
+      },
+      "band_joint_matched": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 287,
+          "practical_mid": 272,
+          "practical_low_suburban": 258,
+          "practical_high_urban": 279,
+          "practical_mid_urban": 217,
+          "practical_low_urban": 190
+        },
+        "six_correct": 1503,
+        "low_urban_correct": 190,
+        "six_corr": 146,
+        "six_harm": 37,
+        "net_six": 109,
+        "net_low": 40,
+        "CI95_net_six": [
+          82.0,
+          136.0
+        ],
+        "CI95_net_low": [
+          26.0,
+          55.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 18,
+          "b200_mini_1": 24,
+          "b210_1": 20,
+          "pluto_1": 19,
+          "rtl_1": 28
+        }
+      },
+      "band_joint_exact": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 289,
+          "practical_mid": 276,
+          "practical_low_suburban": 263,
+          "practical_high_urban": 275,
+          "practical_mid_urban": 228,
+          "practical_low_urban": 196
+        },
+        "six_correct": 1527,
+        "low_urban_correct": 196,
+        "six_corr": 181,
+        "six_harm": 48,
+        "net_six": 133,
+        "net_low": 46,
+        "CI95_net_six": [
+          103.0,
+          162.0
+        ],
+        "CI95_net_low": [
+          30.975,
+          62.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 24,
+          "b200_mini_1": 24,
+          "b210_1": 29,
+          "pluto_1": 29,
+          "rtl_1": 27
+        }
+      }
+    },
+    "waveform": {
+      "route": "full_native",
+      "oracle_only": true,
+      "learned_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+      "projected_half_cap": 0.275,
+      "direct_and_learned_parity": true,
+      "dose_by_scene": {
+        "clean": {},
+        "practical_high": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.5053036212921143,
+              0.5779201090335846,
+              0.7381831526756287
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.45641244351863863,
+              0.5023251473903656,
+              0.6239272356033325
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.473478177189827,
+              0.5320519208908081,
+              0.6920044600963593
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.39188378155231474,
+              0.4324839115142822,
+              0.5354949235916138
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.644423496723175,
+              1.7620644569396973,
+              2.152832841873169
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_mid": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.42454480528831484,
+              0.501604288816452,
+              0.6353003978729249
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.4070033133029938,
+              0.4581719934940338,
+              0.5517051935195924
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3995167642831802,
+              0.46837110817432404,
+              0.5858266472816468
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3776490956544876,
+              0.41428880393505096,
+              0.48105953335762025
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.6068105936050414,
+              1.707326054573059,
+              1.9270034313201905
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_low_suburban": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.41065253019332887,
+              0.4593777656555176,
+              0.5923285186290741
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.39788837134838106,
+              0.43081729114055634,
+              0.5173241078853608
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3891327291727066,
+              0.433602049946785,
+              0.5386270463466647
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.37183442115783694,
+              0.399975061416626,
+              0.46119580268859867
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.591936993598938,
+              1.6665973663330078,
+              1.8559622764587402
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_high_urban": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.4776003181934357,
+              0.5796531736850739,
+              0.7414595305919648
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.45410398244857786,
+              0.5015942454338074,
+              0.6172960102558136
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.4487302929162979,
+              0.5301974713802338,
+              0.6874638140201569
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3875236243009567,
+              0.4335397630929947,
+              0.5310209155082702
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.6327158212661743,
+              1.7653498649597168,
+              2.132291078567505
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_mid_urban": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.42508581280708313,
+              0.49019578099250793,
+              0.6376419723033908
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.4151973336935043,
+              0.4565081298351288,
+              0.5787147998809815
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3907089829444885,
+              0.4624003916978836,
+              0.6093761444091798
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3765866577625275,
+              0.4151514768600464,
+              0.5191151976585391
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.6040721893310548,
+              1.7098445296287537,
+              2.079579544067384
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_low_urban": {
+          "outer_half": {
+            "edit_to_learned_rms": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.4217913895845413,
+              0.460246741771698,
+              0.6321606457233429
+            ]
+          },
+          "band_phase": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.40707115530967714,
+              0.45016057789325714,
+              0.6118721067905426
+            ]
+          },
+          "band_amplitude": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.39001022577285765,
+              0.4349452555179596,
+              0.6103010535240174
+            ]
+          },
+          "band_joint_matched": {
+            "edit_to_learned_rms": [
+              0.9999999403953552,
+              1.0,
+              1.0
+            ],
+            "remaining_noise_rms": [
+              0.3769104540348053,
+              0.41582639515399933,
+              0.6090199530124665
+            ]
+          },
+          "band_joint_exact": {
+            "edit_to_learned_rms": [
+              1.6049057126045227,
+              1.71181982755661,
+              2.5576752424240112
+            ],
+            "remaining_noise_rms": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "band_dechirped_khz": [
+        9,
+        32
+      ],
+      "edit_energy": "matched_except_named_exact_arm",
+      "zero_noise": "retain_learned"
+    },
+    "paired_contrasts": {
+      "band_phase_vs_outer_half": {
+        "net_six": 38,
+        "net_low": 6,
+        "CI95_net_six": [
+          24.0,
+          52.0
+        ],
+        "CI95_net_low": [
+          -2.0,
+          15.0
+        ]
+      },
+      "band_amplitude_vs_outer_half": {
+        "net_six": 25,
+        "net_low": 3,
+        "CI95_net_six": [
+          11.0,
+          39.0
+        ],
+        "CI95_net_low": [
+          -6.0,
+          13.0
+        ]
+      },
+      "band_joint_matched_vs_outer_half": {
+        "net_six": 62,
+        "net_low": 13,
+        "CI95_net_six": [
+          44.0,
+          81.0
+        ],
+        "CI95_net_low": [
+          2.0,
+          25.0
+        ]
+      },
+      "band_joint_exact_vs_outer_half": {
+        "net_six": 86,
+        "net_low": 19,
+        "CI95_net_six": [
+          62.0,
+          110.0
+        ],
+        "CI95_net_low": [
+          6.0,
+          32.0
+        ]
+      },
+      "band_joint_matched_vs_band_phase": {
+        "net_six": 24,
+        "net_low": 7,
+        "CI95_net_six": [
+          8.0,
+          39.0
+        ],
+        "CI95_net_low": [
+          -4.0,
+          18.0
+        ]
+      },
+      "band_joint_matched_vs_band_amplitude": {
+        "net_six": 37,
+        "net_low": 10,
+        "CI95_net_six": [
+          24.0,
+          50.0
+        ],
+        "CI95_net_low": [
+          3.0,
+          18.0
+        ]
+      },
+      "band_joint_exact_vs_band_joint_matched": {
+        "net_six": 24,
+        "net_low": 6,
+        "CI95_net_six": [
+          4.0,
+          43.0
+        ],
+        "CI95_net_low": [
+          -6.0,
+          19.0
+        ]
+      }
+    }
+  },
+  "paired": {
+    "band_phase": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 3,
+        "harms": 0,
+        "net": 3,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 1,
+          "3": 1,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 10,
+        "harms": 0,
+        "net": 10,
+        "by_receiver": {
+          "0": 0,
+          "1": 2,
+          "2": 1,
+          "3": 4,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 10,
+        "harms": 1,
+        "net": 9,
+        "by_receiver": {
+          "0": 3,
+          "1": 0,
+          "2": 0,
+          "3": 4,
+          "4": 2
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 7,
+        "harms": 0,
+        "net": 7,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 1,
+          "3": 2,
+          "4": 3
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 5,
+        "harms": 2,
+        "net": 3,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 12,
+        "harms": 6,
+        "net": 6,
+        "by_receiver": {
+          "0": 2,
+          "1": 2,
+          "2": 2,
+          "3": 3,
+          "4": -3
+        }
+      },
+      "six": {
+        "repairs": 47,
+        "harms": 9,
+        "net": 38,
+        "by_receiver": {
+          "0": 7,
+          "1": 5,
+          "2": 5,
+          "3": 16,
+          "4": 5
+        }
+      }
+    },
+    "band_amplitude": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 3,
+        "harms": 0,
+        "net": 3,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 1,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_mid": {
+        "repairs": 7,
+        "harms": 1,
+        "net": 6,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 3,
+          "4": 1
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 8,
+        "harms": 0,
+        "net": 8,
+        "by_receiver": {
+          "0": 2,
+          "1": 1,
+          "2": 0,
+          "3": 4,
+          "4": 1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 6,
+        "harms": 2,
+        "net": 4,
+        "by_receiver": {
+          "0": 0,
+          "1": 2,
+          "2": 0,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 5,
+        "harms": 4,
+        "net": 1,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 13,
+        "harms": 10,
+        "net": 3,
+        "by_receiver": {
+          "0": 0,
+          "1": 3,
+          "2": 1,
+          "3": 3,
+          "4": -4
+        }
+      },
+      "six": {
+        "repairs": 42,
+        "harms": 17,
+        "net": 25,
+        "by_receiver": {
+          "0": 4,
+          "1": 6,
+          "2": 4,
+          "3": 11,
+          "4": 0
+        }
+      }
+    },
+    "band_joint_matched": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 5,
+        "harms": 0,
+        "net": 5,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 1
+        }
+      },
+      "practical_mid": {
+        "repairs": 14,
+        "harms": 1,
+        "net": 13,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 3,
+          "3": 6,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 16,
+        "harms": 1,
+        "net": 15,
+        "by_receiver": {
+          "0": 4,
+          "1": 1,
+          "2": 1,
+          "3": 7,
+          "4": 2
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 15,
+        "harms": 3,
+        "net": 12,
+        "by_receiver": {
+          "0": 2,
+          "1": 3,
+          "2": 2,
+          "3": 1,
+          "4": 4
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 8,
+        "harms": 4,
+        "net": 4,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 0,
+          "3": 1,
+          "4": 3
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 23,
+        "harms": 10,
+        "net": 13,
+        "by_receiver": {
+          "0": 0,
+          "1": 6,
+          "2": 4,
+          "3": 5,
+          "4": -2
+        }
+      },
+      "six": {
+        "repairs": 81,
+        "harms": 19,
+        "net": 62,
+        "by_receiver": {
+          "0": 8,
+          "1": 10,
+          "2": 11,
+          "3": 22,
+          "4": 11
+        }
+      }
+    },
+    "band_joint_exact": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 9,
+        "harms": 2,
+        "net": 7,
+        "by_receiver": {
+          "0": 0,
+          "1": 2,
+          "2": 1,
+          "3": 2,
+          "4": 2
+        }
+      },
+      "practical_mid": {
+        "repairs": 22,
+        "harms": 5,
+        "net": 17,
+        "by_receiver": {
+          "0": 4,
+          "1": 0,
+          "2": 3,
+          "3": 6,
+          "4": 4
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 25,
+        "harms": 5,
+        "net": 20,
+        "by_receiver": {
+          "0": 4,
+          "1": 0,
+          "2": 5,
+          "3": 10,
+          "4": 1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 11,
+        "harms": 3,
+        "net": 8,
+        "by_receiver": {
+          "0": 2,
+          "1": -1,
+          "2": 3,
+          "3": 2,
+          "4": 2
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 20,
+        "harms": 5,
+        "net": 15,
+        "by_receiver": {
+          "0": 2,
+          "1": 3,
+          "2": 1,
+          "3": 7,
+          "4": 2
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 32,
+        "harms": 13,
+        "net": 19,
+        "by_receiver": {
+          "0": 2,
+          "1": 6,
+          "2": 7,
+          "3": 5,
+          "4": -1
+        }
+      },
+      "six": {
+        "repairs": 119,
+        "harms": 33,
+        "net": 86,
+        "by_receiver": {
+          "0": 14,
+          "1": 10,
+          "2": 20,
+          "3": 32,
+          "4": 10
+        }
+      }
+    }
+  }
+}

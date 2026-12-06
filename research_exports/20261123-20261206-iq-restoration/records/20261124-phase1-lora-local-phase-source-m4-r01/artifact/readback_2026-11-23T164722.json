@@ -1,0 +1,125 @@
+{
+  "time": "2026-11-23T16:47:22.270037+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "middle": 0,
+      "edges": 6
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 792
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 792
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-middle.log": {
+      "bytes": 105,
+      "completed_views": 0
+    },
+    "fit-edges.log": {
+      "bytes": 36150,
+      "completed_views": 0,
+      "step": 17600,
+      "records": 353,
+      "finite": true,
+      "held": {
+        "1800": [
+          2.471404790878296,
+          2.463029384613037,
+          0.06454270333051682,
+          0.0090581513941288
+        ],
+        "6000": [
+          2.4581310749053955,
+          2.44985032081604,
+          0.06876339018344879,
+          0.009752781130373478
+        ],
+        "12000": [
+          2.4511425495147705,
+          2.44480299949646,
+          0.05985208973288536,
+          0.00686497800052166
+        ]
+      }
+    },
+    "fit-middle.log": {
+      "bytes": 37490,
+      "completed_views": 0,
+      "step": 18150,
+      "records": 364,
+      "finite": true,
+      "held": {
+        "1800": [
+          2.4840385913848877,
+          2.4784696102142334,
+          0.06757322698831558,
+          0.0019369610818102956
+        ],
+        "6000": [
+          2.4744527339935303,
+          2.468522787094116,
+          0.06659827381372452,
+          0.0018469156930223107
+        ],
+        "12000": [
+          2.4715285301208496,
+          2.46397066116333,
+          0.05823053419589996,
+          0.001874721609055996
+        ]
+      }
+    },
+    "fit_smoke-edges.log": {
+      "bytes": 105,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

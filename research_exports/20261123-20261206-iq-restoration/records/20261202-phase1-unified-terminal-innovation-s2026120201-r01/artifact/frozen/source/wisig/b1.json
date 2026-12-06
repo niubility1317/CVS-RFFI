@@ -1,0 +1,10 @@
+{
+  "batch": 1,
+  "source_only": true,
+  "warmups": 8,
+  "trials": 20,
+  "device": "NVIDIA GeForce RTX 3090",
+  "median_ms": 138.016439974308,
+  "p95_ms": 175.07514371536672,
+  "scope": "actual recovery and final frozen head, CUDA-synchronized, source tensors staged before timing"
+}

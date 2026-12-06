@@ -1,0 +1,182 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-local-state-lora-wisig-s2026120541-r55",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Source action fidelity and latent restoration trajectory",
+  "description": "For 60 held-out source U packets per side compare aligned-reference action fidelity and coarse, prior, solve, output RMS errors for learned and known-noise paths.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-spectral-noise-lora-wisig-s2026120541-r51",
+    "20261206-diagnostic-local-known-noise-lora-wisig-s2026120541-r54"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "0d0b5af3967ca7e2831e16841f41ffa607f7e2cf",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-local-spectral-noise-lora-wisig-s2026120541-r51-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_stft_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz:oracle_ids",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不使用",
+      "U_s": "LoRa与WiSig各自的5源RX、60个拟合外物理包，TX隐藏。",
+      "V": "不读取"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "60 same held-out source-U packets per dataset, two scenes; no source V or TX labels.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "源 V 及目标读取为零。无真值连接。",
+    "external_method_exception": null,
+    "claim_scope": "Source-U simulation diagnostic only; no labels, source V, target data or retraining."
+  },
+  "checkpoint": {
+    "initialization": "Frozen same-side r51 two STFT variants and r37 rel025; no training.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-local-spectral-noise-lora-wisig-s2026120541-r51/SIDE/ARM/model.pt",
+        "role": "Same-side frozen candidates for diagnosis."
+      },
+      {
+        "ref": "n607-project:/runs/20261206-phase1-relative-noise-lora-wisig-s2026120541-r37/SIDE/rel025/model.pt",
+        "role": "Same-side frozen parent."
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "No model selection; no source truth or target access."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU7 and WiSig GPU0; one read-only worker per GPU.",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55",
+    "launch_command": "Committed observation_gain_stft_probe.py over SSH stdin in r51 release; LoRa GPU7, WiSig GPU0.",
+    "stop_rule": "源U角色、固定权重、模拟作用或原生IQ合同异常立即终止，保留本地日志。"
+  },
+  "expected_artifacts": [
+    "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\lora\\stft.json",
+    "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\wisig\\stft.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "agreement with frozen clean-reader decision per source packet",
+      "known noise/known solve-action counterfactual paired corrections and harms",
+      "predicted-noise direction cosine"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "capture_origin",
+      "action"
+    ],
+    "prediction_ref": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\SIDE\\noise-mechanisms.json",
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora-phase-estimate",
+      "method": "known_noise_action_oracle",
+      "purpose": "Measure same-packet action fidelity and latent trajectory relative errors with learned and simulated known noise.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stft_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\lora\\stft.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "physical_packets": 60,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed disjoint source-U packets and fixed source simulator seeds; no training or source/target truth.",
+      "command": "N607 lora Python stdin in r51 release",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\lora",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\lora\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\lora\\stft.json"
+      ]
+    },
+    {
+      "row_id": "wisig-phase-estimate",
+      "method": "known_noise_action_oracle",
+      "purpose": "Measure same-packet action fidelity and latent trajectory relative errors with learned and simulated known noise.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stft_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\wisig\\stft.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "physical_packets": 60,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed disjoint source-U packets and fixed source simulator seeds; no training or source/target truth.",
+      "command": "N607 wisig Python stdin in r51 release",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\wisig",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\wisig\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-local-state-lora-wisig-s2026120541-r55\\wisig\\stft.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Separate held-out source U data; no TX truth, target, source V, model training or checkpoint modification.",
+    "Known action only replaces the proximal solver operator, while residual features retain the learned action; all modes retain each model estimated output timing.",
+    "Clean-reader agreement is an unlabelled proxy, not classification accuracy or a target-domain result."
+  ],
+  "registered_at": "2026-12-05T22:15:50+00:00"
+}

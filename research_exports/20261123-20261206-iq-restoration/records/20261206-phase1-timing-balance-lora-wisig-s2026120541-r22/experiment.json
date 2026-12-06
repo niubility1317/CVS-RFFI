@@ -1,0 +1,318 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-timing-balance-lora-wisig-s2026120541-r22",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Shared source timing-positive balance ablation",
+  "description": "r21 source-only counterfactual found frequent missed causal timing, especially on WiSig. Each dataset independently trains the same r20/fir36 structure and rule with causal timing BCE weights 3 or 5; original clean timing loss remains active.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "timing-balance",
+    "same-structure"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-fir-range-lora-wisig-s2026120541-r20",
+    "20261206-diagnostic-known-timing-lora-wisig-s2026120541-r21"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标要求根据已核实同权重机制证据改进，用户授权两侧并行版本。",
+  "code": {
+    "commit": "ba630dc2080888ed88507de1ccb8cb8ef7a995ac",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same 600 source V packets per dataset in three scenes; r20 fir36 is the matched positive-weight 1 parent.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "Each candidate and dataset starts independently from random initialization; no historical or cross-dataset model used in training.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-fir-range-lora-wisig-s2026120541-r20/SIDE/fir36/model.pt",
+        "role": "Frozen matching parent for inference only; excluded from training."
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "Freeze each from-scratch fit after 640 updates; advance only if both datasets meet every pre-registered source criterion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa GPU6 and GPU4; WiSig GPU0 and GPU3; one task worker per GPU and free-memory precheck.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-timing-balance-lora-wisig-s2026120541-r22",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/state.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/score.log",
+    "n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/submit.json",
+    "n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/controller.log",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same-packet accuracy and paired intervals versus r20 fir36 and strong references",
+      "Gain-off and equal-edit comparisons",
+      "Worst RX and TX/day breakdown",
+      "training cost and B1 latency"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-timing3",
+      "method": "timing3",
+      "purpose": "Only causal timing BCE positive-example multiplier 3.0 vs matched weight 1.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing3/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 3.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing3",
+      "log_path": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing3/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json lora timing3",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing3/model.pt",
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing3/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-timing5",
+      "method": "timing5",
+      "purpose": "Only causal timing BCE positive-example multiplier 5.0 vs matched weight 1.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing5/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 4,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 5.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing5",
+      "log_path": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing5/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json lora timing5",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing5/model.pt",
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/lora/timing5/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-timing3",
+      "method": "timing3",
+      "purpose": "Only causal timing BCE positive-example multiplier 3.0 vs matched weight 1.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing3/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 3.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing3",
+      "log_path": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing3/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json wisig timing3",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing3/model.pt",
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing3/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-timing5",
+      "method": "timing5",
+      "purpose": "Only causal timing BCE positive-example multiplier 5.0 vs matched weight 1.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing5/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 3,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 5.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing5",
+      "log_path": "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing5/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22-release/runtime.json wisig timing5",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing5/model.pt",
+        "n607-project:/runs/20261206-phase1-timing-balance-lora-wisig-s2026120541-r22/wisig/timing5/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Each dataset uses only its own source IQ and independent weights; no pooled training.",
+    "Only observed causal-example timing BCE is weighted by 3 or 5; aligned and original Clean timing terms, network and inference remain unchanged.",
+    "Source gate: each view within 0.5 pp of strongest registered control; RX/TX groups >=50 no worse than 3 pp; hard-view paired 95% lower bound >0 against required controls including equal-edit and no greater raw-correct harm; both sides pass before formal.",
+    "Both source-V prediction sets must be frozen before independent truth-side scoring; target access remains zero."
+  ],
+  "registered_at": "2026-12-05T18:02:37+00:00"
+}

@@ -1,0 +1,877 @@
+{
+  "state": {
+    "status": "SOURCE_SCORED",
+    "promote": false,
+    "arms": [
+      "half_aux_control",
+      "half_primary"
+    ],
+    "steps": 1800
+  },
+  "commit": "8a10332ad9a3f2ba3cfc36b926b0d19f80e93c8a",
+  "n_physical": 300,
+  "modes": [
+    "direct",
+    "all_half",
+    "half_aux_control_half",
+    "half_primary_half",
+    "half_aux_control_full",
+    "half_primary_full",
+    "outer_parent_half"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "fitted": {
+    "half_aux_control": {
+      "status": "SOURCE_FROZEN",
+      "seed": 2026112991,
+      "steps": 1800,
+      "fit_per_rx": 4000,
+      "calibration_per_rx": 500,
+      "held_per_rx": 100,
+      "F_reads": 0,
+      "TX_reads": 0,
+      "V_reads": 0,
+      "target_reads": 0,
+      "practical_reads": 0,
+      "trace_reads": 0,
+      "batch": 16,
+      "estimator": "w24_half_aux_control",
+      "threshold": null,
+      "held_waveform": [
+        0.08077764511108398,
+        0.09326855093240738,
+        0.32840248942375183,
+        0.7705979347229004,
+        0.01559580210596323,
+        0.05009978264570236,
+        0.23119252920150757,
+        -2.6825435161590576,
+        0,
+        0,
+        0.6070847511291504,
+        0.9341112375259399
+      ],
+      "n_fit": 20000,
+      "n_calibration": 0,
+      "n_held": 500,
+      "worker_seconds": 643.5933731058612,
+      "bf16_training_convolutions": true,
+      "input_gate": false,
+      "prior_count": 2,
+      "prior_gradient_norms": [
+        0.09574949322384599,
+        0.1136333181574316
+      ],
+      "parameters": 1271038,
+      "source_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+      "held_trajectory": {
+        "600": [
+          0.08729773014783859,
+          0.09985072165727615,
+          0.39581504464149475,
+          0.7422640919685364,
+          0.01744789443910122,
+          0.0500769205391407,
+          0.23271489143371582,
+          -2.643205404281616,
+          0,
+          0,
+          0.5825681686401367,
+          0.9019601345062256
+        ],
+        "1200": [
+          0.0838015154004097,
+          0.09875021874904633,
+          0.4204658567905426,
+          0.7247043251991272,
+          0.01702459715306759,
+          0.049488358199596405,
+          0.23301272094249725,
+          -2.6668355464935303,
+          0,
+          0,
+          0.5722020864486694,
+          0.8772064447402954
+        ]
+      },
+      "peak_cuda_allocated_bytes": 3417366016
+    },
+    "half_primary": {
+      "status": "SOURCE_FROZEN",
+      "seed": 2026112991,
+      "steps": 1800,
+      "fit_per_rx": 4000,
+      "calibration_per_rx": 500,
+      "held_per_rx": 100,
+      "F_reads": 0,
+      "TX_reads": 0,
+      "V_reads": 0,
+      "target_reads": 0,
+      "practical_reads": 0,
+      "trace_reads": 0,
+      "batch": 16,
+      "estimator": "w24_half_primary",
+      "threshold": null,
+      "held_waveform": [
+        0.08154568821191788,
+        0.09567525237798691,
+        1.4769649505615234,
+        0.28416430950164795,
+        0.022646013647317886,
+        0.04229043796658516,
+        0.23155607283115387,
+        -2.5274815559387207,
+        0,
+        0,
+        0.26105159521102905,
+        0.30727702379226685
+      ],
+      "n_fit": 20000,
+      "n_calibration": 0,
+      "n_held": 500,
+      "worker_seconds": 1101.9479566561058,
+      "bf16_training_convolutions": true,
+      "input_gate": false,
+      "prior_count": 2,
+      "prior_gradient_norms": [
+        0.16087163139030294,
+        0.534689339597787
+      ],
+      "parameters": 1271038,
+      "source_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+      "held_trajectory": {
+        "600": [
+          0.08549145609140396,
+          0.1003345176577568,
+          1.472915768623352,
+          0.29233241081237793,
+          0.023084241896867752,
+          0.04117652401328087,
+          0.23379600048065186,
+          -2.51689076423645,
+          0,
+          0,
+          0.27073460817337036,
+          0.3139302134513855
+        ],
+        "1200": [
+          0.08235237002372742,
+          0.09890006482601166,
+          1.4802794456481934,
+          0.2894267141819,
+          0.021292714402079582,
+          0.043094053864479065,
+          0.2327403426170349,
+          -2.5235748291015625,
+          0,
+          0,
+          0.26760634779930115,
+          0.3112471401691437
+        ]
+      },
+      "peak_cuda_allocated_bytes": 3417366016
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_packets": 2,
+    "target_reads": 0,
+    "source_truth_reads": 0,
+    "parent_steps": 40000,
+    "parameters": 1271038,
+    "ungated": true,
+    "candidate_steps": 1800,
+    "candidate_parameters": {
+      "half_aux_control": 1271038,
+      "half_primary": 1271038
+    },
+    "b1_ungated_g_only": {
+      "half_aux_control": {
+        "median_ms": 77.89074652828276,
+        "p95_ms": 83.30974159762263
+      },
+      "half_primary": {
+        "median_ms": 73.42702033929527,
+        "p95_ms": 75.53772416431457
+      }
+    }
+  },
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0,
+        0
+      ],
+      "CI95_net_low": [
+        0,
+        0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "all_half": {
+      "by_scene": {
+        "clean": 293,
+        "practical_high": 280,
+        "practical_mid": 259,
+        "practical_low_suburban": 247,
+        "practical_high_urban": 269,
+        "practical_mid_urban": 215,
+        "practical_low_urban": 164
+      },
+      "six_correct": 1434,
+      "low_urban_correct": 164,
+      "six_corr": 97,
+      "six_harm": 57,
+      "net_six": 40,
+      "net_low": 14,
+      "CI95_net_six": [
+        17,
+        65
+      ],
+      "CI95_net_low": [
+        1,
+        27
+      ],
+      "net_six_by_rx": {
+        "b200_1": 11,
+        "b200_mini_1": 10,
+        "b210_1": 8,
+        "pluto_1": 4,
+        "rtl_1": 7
+      }
+    },
+    "half_aux_control_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 246,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 210,
+        "practical_low_urban": 170
+      },
+      "six_correct": 1434,
+      "low_urban_correct": 170,
+      "six_corr": 109,
+      "six_harm": 69,
+      "net_six": 40,
+      "net_low": 20,
+      "CI95_net_six": [
+        13,
+        67
+      ],
+      "CI95_net_low": [
+        5,
+        34
+      ],
+      "net_six_by_rx": {
+        "b200_1": 9,
+        "b200_mini_1": 15,
+        "b210_1": 6,
+        "pluto_1": -3,
+        "rtl_1": 13
+      }
+    },
+    "half_primary_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 257,
+        "practical_low_suburban": 241,
+        "practical_high_urban": 271,
+        "practical_mid_urban": 210,
+        "practical_low_urban": 166
+      },
+      "six_correct": 1429,
+      "low_urban_correct": 166,
+      "six_corr": 126,
+      "six_harm": 91,
+      "net_six": 35,
+      "net_low": 16,
+      "CI95_net_six": [
+        7,
+        64
+      ],
+      "CI95_net_low": [
+        2,
+        31
+      ],
+      "net_six_by_rx": {
+        "b200_1": 11,
+        "b200_mini_1": 5,
+        "b210_1": 4,
+        "pluto_1": -1,
+        "rtl_1": 16
+      }
+    },
+    "half_aux_control_full": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 272,
+        "practical_mid": 232,
+        "practical_low_suburban": 230,
+        "practical_high_urban": 259,
+        "practical_mid_urban": 189,
+        "practical_low_urban": 142
+      },
+      "six_correct": 1324,
+      "low_urban_correct": 142,
+      "six_corr": 127,
+      "six_harm": 197,
+      "net_six": -70,
+      "net_low": -8,
+      "CI95_net_six": [
+        -111,
+        -27.975000000000136
+      ],
+      "CI95_net_low": [
+        -27,
+        10
+      ],
+      "net_six_by_rx": {
+        "b200_1": -7,
+        "b200_mini_1": -2,
+        "b210_1": -21,
+        "pluto_1": -27,
+        "rtl_1": -13
+      }
+    },
+    "half_primary_full": {
+      "by_scene": {
+        "clean": 293,
+        "practical_high": 264,
+        "practical_mid": 214,
+        "practical_low_suburban": 197,
+        "practical_high_urban": 248,
+        "practical_mid_urban": 179,
+        "practical_low_urban": 129
+      },
+      "six_correct": 1231,
+      "low_urban_correct": 129,
+      "six_corr": 114,
+      "six_harm": 277,
+      "net_six": -163,
+      "net_low": -21,
+      "CI95_net_six": [
+        -211,
+        -115.97500000000014
+      ],
+      "CI95_net_low": [
+        -40,
+        -1
+      ],
+      "net_six_by_rx": {
+        "b200_1": -32,
+        "b200_mini_1": -20,
+        "b210_1": -41,
+        "pluto_1": -46,
+        "rtl_1": -24
+      }
+    },
+    "outer_parent_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1441,
+      "low_urban_correct": 177,
+      "six_corr": 112,
+      "six_harm": 65,
+      "net_six": 47,
+      "net_low": 27,
+      "CI95_net_six": [
+        20,
+        75
+      ],
+      "CI95_net_low": [
+        12,
+        42
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 14,
+        "b210_1": 9,
+        "pluto_1": -3,
+        "rtl_1": 17
+      }
+    }
+  },
+  "intervals": {
+    "half_primary_half_vs_half_aux_control_half": {
+      "net_six": -5,
+      "net_low": -4,
+      "CI95_net_six": [
+        -27,
+        15
+      ],
+      "CI95_net_low": [
+        -15,
+        6.024999999999864
+      ]
+    },
+    "half_primary_full_vs_half_aux_control_full": {
+      "net_six": -93,
+      "net_low": -13,
+      "CI95_net_six": [
+        -123,
+        -64
+      ],
+      "CI95_net_low": [
+        -28,
+        1
+      ]
+    },
+    "half_primary_half_vs_direct": {
+      "net_six": 35,
+      "net_low": 16,
+      "CI95_net_six": [
+        7,
+        64
+      ],
+      "CI95_net_low": [
+        2,
+        31
+      ]
+    },
+    "half_primary_half_vs_outer_parent_half": {
+      "net_six": -12,
+      "net_low": -11,
+      "CI95_net_six": [
+        -33,
+        9
+      ],
+      "CI95_net_low": [
+        -22,
+        0
+      ]
+    }
+  },
+  "paired": {
+    "direct": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 5,
+        "harms": 5,
+        "net": 0,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 0,
+          "3": -2,
+          "4": 2
+        }
+      },
+      "practical_mid": {
+        "repairs": 23,
+        "harms": 20,
+        "net": 3,
+        "by_receiver": {
+          "0": 3,
+          "1": 0,
+          "2": -3,
+          "3": 1,
+          "4": 2
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 23,
+        "harms": 19,
+        "net": 4,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "4": 2
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 12,
+        "harms": 6,
+        "net": 6,
+        "by_receiver": {
+          "0": 1,
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 3
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 26,
+        "harms": 20,
+        "net": 6,
+        "by_receiver": {
+          "0": 1,
+          "1": -3,
+          "2": 2,
+          "3": 0,
+          "4": 6
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 37,
+        "harms": 21,
+        "net": 16,
+        "by_receiver": {
+          "0": 4,
+          "1": 7,
+          "2": 5,
+          "3": -1,
+          "4": 1
+        }
+      },
+      "six": {
+        "repairs": 126,
+        "harms": 91,
+        "net": 35,
+        "by_receiver": {
+          "0": 11,
+          "1": 5,
+          "2": 4,
+          "3": -1,
+          "4": 16
+        }
+      }
+    },
+    "all_half": {
+      "clean": {
+        "repairs": 4,
+        "harms": 0,
+        "net": 4,
+        "by_receiver": {
+          "0": 0,
+          "1": 2,
+          "2": 0,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "practical_high": {
+        "repairs": 6,
+        "harms": 2,
+        "net": 4,
+        "by_receiver": {
+          "0": 3,
+          "1": 0,
+          "2": 0,
+          "3": -1,
+          "4": 2
+        }
+      },
+      "practical_mid": {
+        "repairs": 12,
+        "harms": 14,
+        "net": -2,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": -3,
+          "3": -3,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 6,
+        "harms": 12,
+        "net": -6,
+        "by_receiver": {
+          "0": -1,
+          "1": -1,
+          "2": -3,
+          "3": -1,
+          "4": 0
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 6,
+        "harms": 4,
+        "net": 2,
+        "by_receiver": {
+          "0": -1,
+          "1": -1,
+          "2": 1,
+          "3": 0,
+          "4": 3
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 10,
+        "harms": 15,
+        "net": -5,
+        "by_receiver": {
+          "0": -2,
+          "1": -4,
+          "2": -4,
+          "3": 2,
+          "4": 3
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 18,
+        "harms": 16,
+        "net": 2,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 5,
+          "3": -2,
+          "4": -2
+        }
+      },
+      "six": {
+        "repairs": 58,
+        "harms": 63,
+        "net": -5,
+        "by_receiver": {
+          "0": 0,
+          "1": -5,
+          "2": -4,
+          "3": -5,
+          "4": 9
+        }
+      }
+    },
+    "half_aux_control_half": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 4,
+        "harms": 2,
+        "net": 2,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 2,
+          "3": -1,
+          "4": 1
+        }
+      },
+      "practical_mid": {
+        "repairs": 10,
+        "harms": 12,
+        "net": -2,
+        "by_receiver": {
+          "0": -1,
+          "1": -1,
+          "2": -2,
+          "3": 0,
+          "4": 2
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 7,
+        "harms": 12,
+        "net": -5,
+        "by_receiver": {
+          "0": 0,
+          "1": -2,
+          "2": -5,
+          "3": 3,
+          "4": -1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 6,
+        "harms": 2,
+        "net": 4,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 2
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 8,
+        "harms": 8,
+        "net": 0,
+        "by_receiver": {
+          "0": 2,
+          "1": -4,
+          "2": 1,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 14,
+        "harms": 18,
+        "net": -4,
+        "by_receiver": {
+          "0": -1,
+          "1": -3,
+          "2": 2,
+          "3": 0,
+          "4": -2
+        }
+      },
+      "six": {
+        "repairs": 49,
+        "harms": 54,
+        "net": -5,
+        "by_receiver": {
+          "0": 2,
+          "1": -10,
+          "2": -2,
+          "3": 2,
+          "4": 3
+        }
+      }
+    },
+    "outer_parent_half": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 4,
+        "harms": 2,
+        "net": 2,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 1,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_mid": {
+        "repairs": 9,
+        "harms": 11,
+        "net": -2,
+        "by_receiver": {
+          "0": -1,
+          "1": 0,
+          "2": -2,
+          "3": -1,
+          "4": 2
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 7,
+        "harms": 9,
+        "net": -2,
+        "by_receiver": {
+          "0": 1,
+          "1": -2,
+          "2": -4,
+          "3": 3,
+          "4": 0
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 6,
+        "harms": 2,
+        "net": 4,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 2
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 7,
+        "harms": 10,
+        "net": -3,
+        "by_receiver": {
+          "0": 1,
+          "1": -4,
+          "2": -1,
+          "3": 1,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 10,
+        "harms": 21,
+        "net": -11,
+        "by_receiver": {
+          "0": -2,
+          "1": -3,
+          "2": 1,
+          "3": -1,
+          "4": -6
+        }
+      },
+      "six": {
+        "repairs": 43,
+        "harms": 55,
+        "net": -12,
+        "by_receiver": {
+          "0": 1,
+          "1": -9,
+          "2": -5,
+          "3": 2,
+          "4": -1
+        }
+      }
+    }
+  }
+}

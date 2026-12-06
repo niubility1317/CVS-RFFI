@@ -1,0 +1,70 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "truth_last": true,
+  "count": 600,
+  "receiver": "n210_2",
+  "reference": "real_gain",
+  "sets": {
+    "anchors": {
+      "members": [
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 393,
+      "baseline_correct": 393,
+      "misses_among_baseline_correct": 0,
+      "complementary_correct": 0
+    },
+    "flow_and_anchors": {
+      "members": [
+        "candidate",
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 409,
+      "baseline_correct": 393,
+      "misses_among_baseline_correct": 0,
+      "complementary_correct": 16
+    },
+    "three_candidates_and_anchors": {
+      "members": [
+        "candidate",
+        "channel_refit",
+        "split_detail",
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 435,
+      "baseline_correct": 393,
+      "misses_among_baseline_correct": 0,
+      "complementary_correct": 42
+    },
+    "three_candidates_anchors_and_direct": {
+      "members": [
+        "candidate",
+        "channel_refit",
+        "split_detail",
+        "original_anchor",
+        "real_gain",
+        "direct"
+      ],
+      "correct": 461,
+      "baseline_correct": 393,
+      "misses_among_baseline_correct": 0,
+      "complementary_correct": 68
+    }
+  },
+  "residual_reference_correct_not_covered_by_tx": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0
+  },
+  "historical_exposure": true
+}

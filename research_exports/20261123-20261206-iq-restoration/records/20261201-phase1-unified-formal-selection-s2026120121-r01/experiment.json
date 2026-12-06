@@ -1,0 +1,202 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-formal-selection-s2026120121-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Select one common formal restorer on matched seven-view source panels",
+  "description": "Requested selection preceding one fresh formal training and two truth-last full tests.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+    "20261130-phase1-unified-repetition-gain-source-s2026113327-r01",
+    "20261130-phase1-unified-replica-coherence-source-s2026113317-r01",
+    "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+    "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01"
+  ],
+  "code": {
+    "commit": "f2e7f7983c7e47c59e0f005c3299465940b649d2",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-formal-selection-s2026120121-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa8192 / WiSig256, identical UnifiedJointClockRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 prior lawful source U training physical packets, same six deterministic practical views.",
+      "screen": "256 wholly unused source U physical packets per side, clean, High and Low urban."
+    },
+    "physical_ids_ref": "Original combined source fit and disjoint new screen seed 2026113308.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "Compare verified frozen source checkpoints. No optimization in the selection step.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+        "role": "lawful source-only frozen before the common panel"
+      },
+      {
+        "ref": "20261130-phase1-unified-repetition-gain-source-s2026113327-r01",
+        "role": "lawful source-only frozen before the common panel"
+      },
+      {
+        "ref": "20261130-phase1-unified-replica-coherence-source-s2026113317-r01",
+        "role": "lawful source-only frozen before the common panel"
+      },
+      {
+        "ref": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "role": "lawful source-only frozen before the common panel"
+      },
+      {
+        "ref": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+        "role": "lawful source-only frozen before the common panel"
+      }
+    ],
+    "selection_rule": "Prefer no side losing >2 clean matches. Maximize weaker side sum of six practical gains, then weaker Low urban, then pooled practical total and clean. If none protect clean, prioritize worst clean before practical. Fixed candidate order breaks ties."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-formal-selection-s2026120121-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_formal_selection publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261201-phase1-unified-formal-selection-s2026120121-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop for invalid frozen source provenance, nonfinite predictions, mismatched candidate/view scope, or existing output. Rank only after both complete."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/selection.json",
+    "wisig/selection.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet decision counts and net gain",
+      "min-dataset mean over six views",
+      "weaker Low urban and clean"
+    ],
+    "dimensions": [
+      "dataset",
+      "seven views",
+      "raw, joint_clock, replica, repeat_gain, gain_control, continuous, complex_direction"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_formal_selection.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Equal-seven-view paired source screen for fixed common training candidates",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_formal_selection.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-formal-selection-s2026120121-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120121
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120121
+      },
+      "seed_notes": "New physical panel fixed by 2026120121; exclude fit and earlier research panels.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "256 new source U packets at all seven views; frozen checkpoint inference only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_formal_selection worker n607-project:/releases/20261201-phase1-unified-formal-selection-s2026120121-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "selection.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Equal-seven-view paired source screen for fixed common training candidates",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_formal_selection.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-formal-selection-s2026120121-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120121
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": 2026120121
+      },
+      "seed_notes": "New physical panel fixed by 2026120121; exclude fit and earlier research panels.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "256 new source U packets at all seven views; frozen checkpoint inference only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-formal-selection-s2026120121-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_formal_selection worker n607-project:/releases/20261201-phase1-unified-formal-selection-s2026120121-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "selection.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The user requested selection followed by formal training and testing; pick a single architecture with the fixed common-source ranking even if earlier development screens missed their gates.",
+    "Use each legal frozen default classifier and its clean source reference. No target or actual source U TX reads. Exclude the selection panel from later training.",
+    "Same GPU allocation, same physical IDs, views and teacher for candidates within each data set. Local rank/partition and independent P0/P1 checked."
+  ],
+  "registered_at": "2026-11-30T16:24:12+00:00"
+}

@@ -1,0 +1,128 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-batch-speed-s2026113019-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "双数据集合批和大批推理测速",
+  "description": "Fixed lawful source U replay of separate versus merged training forwards and larger prediction batches.",
+  "authorization": "Current source-only shared restoration optimization; no target access.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-train-s2026113019-r01"
+  ],
+  "code": {
+    "commit": "4cf1b052abac0ef9043084e4c3c927c6464ce156",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "First registered source U_s IDs. Training B2 LoRa, B16 WiSig. Prediction pools use first 64 LoRa and 272 WiSig source packets.",
+    "roles": {
+      "source": "U_s"
+    },
+    "exposure": "source only; no target observations accessed"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "Same frozen, source-only Innovation parameters and default heads on both routes. No weight updates.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-train-s2026113019-r01",
+        "role": "same source-frozen Innovation weights"
+      },
+      {
+        "ref": "W24 E104 and LoRa native real gain",
+        "role": "frozen default head and frozen source expert"
+      },
+      {
+        "ref": "Tri-SIG-TIME SSL F0 and source-selected R17",
+        "role": "frozen default head and frozen source expert"
+      }
+    ],
+    "selection_rule": "Require matching pseudo counts, objective rtol=1e-5 atol=2e-6 and gradients rtol=1e-4 atol=1e-5. Require exact default-head decisions for larger inference batches. Retain parity failures as data. Positive speed must reproduce in 4/5 inference pairs or 9/12 training pairs; only source throughput evidence."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 7; two sequential dataset rows; four CPU threads for LoRa channel",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe dispatch n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-batch-speed-s2026113019-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-batch-speed-s2026113019-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-batch-speed-s2026113019-r01",
+    "stop_rule": "Wrong source or identity, nonfinite objective or gradient, registered GPU unavailable, or technical runtime failure. Record numerical mismatches before considering adoption."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "objective, counts, and gradient parity",
+      "paired training step throughput",
+      "default-head decisions in source replay and inference time with peak allocation"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "diagnostic",
+      "method": "Merged observed/clean training calls and larger prediction batches",
+      "config_ref": "experiments.pamf_lora_main.shared_io_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Training replay reuses first registered source IDs and Innovation simulation seed. The formal channel measurement uses fixed registered scenario seed on source input.",
+      "scenario": [
+        "generic source training replay",
+        "source-only default-head inference"
+      ],
+      "budget_ref": "2 warmups with 12 paired training steps and 5 paired inference repeats per batch option",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-batch-speed-s2026113019-r01\\lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-batch-speed-s2026113019-r01/lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe worker n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "lora.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "diagnostic",
+      "method": "Merged observed/clean training calls and larger prediction batches",
+      "config_ref": "experiments.pamf_lora_main.shared_io_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Training replay reuses first registered source IDs and Innovation simulation seed. The formal channel measurement uses fixed registered scenario seed on source input.",
+      "scenario": [
+        "generic source training replay",
+        "source-only default-head inference"
+      ],
+      "budget_ref": "2 warmups with 12 paired training steps and 5 paired inference repeats per batch option",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-batch-speed-s2026113019-r01\\wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-batch-speed-s2026113019-r01/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe worker n607-project:/releases/20261130-phase1-shared-batch-speed-s2026113019-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "wisig.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "lora.json",
+    "wisig.json"
+  ]
+}

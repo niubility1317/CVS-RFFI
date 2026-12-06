@@ -1,0 +1,19 @@
+{
+  "scope": "B1 actual receive-only branches, with no source reference",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "phase_then_dura": {
+      "median_ms": 21.876284619793296,
+      "p95_ms": 35.54394617676735
+    },
+    "matched_dura": {
+      "median_ms": 30.123998876661062,
+      "p95_ms": 33.855695044621825
+    },
+    "phase_only": {
+      "median_ms": 5.233105970546603,
+      "p95_ms": 6.243260856717825
+    }
+  }
+}

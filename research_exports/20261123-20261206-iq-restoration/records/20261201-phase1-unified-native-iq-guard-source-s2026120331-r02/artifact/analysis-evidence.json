@@ -1,0 +1,857 @@
+{
+  "status": "VERIFIED",
+  "state": {
+    "status": "SOURCE_IQ_GUARD_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "optimizer_steps": 0,
+    "common_candidate": null,
+    "eligible": []
+  },
+  "datasets": {
+    "lora": {
+      "packets": 1200,
+      "elapsed_seconds": 8.480596541892737,
+      "modes": {
+        "unprotected": {
+          "paired": {
+            "clean": {
+              "repaired": 4,
+              "harmed": 1,
+              "net": 3,
+              "difference_pp": 0.25
+            },
+            "six_scene": {
+              "repaired": 22,
+              "harmed": 17,
+              "net": 5,
+              "difference_pp": 0.06944444444444445
+            },
+            "practical_low_urban": {
+              "repaired": 3,
+              "harmed": 4,
+              "net": -1,
+              "difference_pp": -0.08333333333333333
+            }
+          },
+          "ci95": {
+            "clean": [
+              -0.08333333333333333,
+              0.6666666666666666
+            ],
+            "six_scene": [
+              -0.09722222222222222,
+              0.23645833333333147
+            ],
+            "practical_low_urban": [
+              -0.5,
+              0.3333333333333333
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.4166666666666667,
+              "practical_low_urban",
+              "b210_1"
+            ],
+            "by_transmitter": [
+              -1.7543859649122806,
+              "practical_low_urban",
+              "5"
+            ]
+          },
+          "qualifies": false,
+          "applied": null
+        },
+        "high_coherence": {
+          "paired": {
+            "clean": {
+              "repaired": 4,
+              "harmed": 1,
+              "net": 3,
+              "difference_pp": 0.25
+            },
+            "six_scene": {
+              "repaired": 11,
+              "harmed": 8,
+              "net": 3,
+              "difference_pp": 0.041666666666666664
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1,
+              "difference_pp": 0.08333333333333333
+            }
+          },
+          "ci95": {
+            "clean": [
+              -0.08333333333333333,
+              0.6666666666666666
+            ],
+            "six_scene": [
+              -0.06944444444444445,
+              0.1527777777777778
+            ],
+            "practical_low_urban": [
+              0.0,
+              0.25
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.1388888888888889,
+              "six_scene",
+              "pluto_1"
+            ],
+            "by_transmitter": [
+              -0.8064516129032258,
+              "clean",
+              "6"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            1175,
+            1042,
+            654,
+            315,
+            961,
+            437,
+            165
+          ]
+        },
+        "low_coherence": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 11,
+              "harmed": 9,
+              "net": 2,
+              "difference_pp": 0.027777777777777776
+            },
+            "practical_low_urban": {
+              "repaired": 2,
+              "harmed": 4,
+              "net": -2,
+              "difference_pp": -0.16666666666666666
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.08333333333333333,
+              0.15277777777777776
+            ],
+            "practical_low_urban": [
+              -0.5833333333333334,
+              0.25
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.4166666666666667,
+              "practical_low_urban",
+              "b210_1"
+            ],
+            "by_transmitter": [
+              -1.7543859649122806,
+              "practical_low_urban",
+              "5"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            25,
+            158,
+            546,
+            885,
+            239,
+            763,
+            1035
+          ]
+        },
+        "even_power": {
+          "paired": {
+            "clean": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3,
+              "difference_pp": 0.25
+            },
+            "six_scene": {
+              "repaired": 11,
+              "harmed": 15,
+              "net": -4,
+              "difference_pp": -0.05555555555555555
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 4,
+              "net": -3,
+              "difference_pp": -0.25
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.5833333333333334
+            ],
+            "six_scene": [
+              -0.19444444444444442,
+              0.08333333333333333
+            ],
+            "practical_low_urban": [
+              -0.5833333333333334,
+              0.08333333333333333
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.4166666666666667,
+              "practical_low_urban",
+              "b200_mini_1"
+            ],
+            "by_transmitter": [
+              -1.7543859649122806,
+              "practical_low_urban",
+              "5"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            597,
+            591,
+            566,
+            590,
+            582,
+            575,
+            603
+          ]
+        },
+        "central_spectrum": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 9,
+              "harmed": 6,
+              "net": 3,
+              "difference_pp": 0.041666666666666664
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1,
+              "difference_pp": 0.08333333333333333
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.05555555555555556,
+              0.15277777777777776
+            ],
+            "practical_low_urban": [
+              0.0,
+              0.25
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.06944444444444445,
+              "six_scene",
+              "pluto_1"
+            ],
+            "by_transmitter": [
+              -0.4065040650406504,
+              "six_scene",
+              "4"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            0,
+            407,
+            961,
+            947,
+            335,
+            623,
+            444
+          ]
+        },
+        "typical_input": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 12,
+              "harmed": 11,
+              "net": 1,
+              "difference_pp": 0.013888888888888888
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 2,
+              "net": -1,
+              "difference_pp": -0.08333333333333333
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.1111111111111111,
+              0.1388888888888889
+            ],
+            "practical_low_urban": [
+              -0.3333333333333333,
+              0.16666666666666666
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.4166666666666667,
+              "practical_low_urban",
+              "b210_1"
+            ],
+            "by_transmitter": [
+              -1.6260162601626016,
+              "practical_low_urban",
+              "4"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            0,
+            524,
+            864,
+            888,
+            526,
+            731,
+            635
+          ]
+        },
+        "two_checks": {
+          "paired": {
+            "clean": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3,
+              "difference_pp": 0.25
+            },
+            "six_scene": {
+              "repaired": 11,
+              "harmed": 9,
+              "net": 2,
+              "difference_pp": 0.027777777777777776
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1,
+              "difference_pp": 0.08333333333333333
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.5833333333333334
+            ],
+            "six_scene": [
+              -0.09722222222222221,
+              0.13923611111110926
+            ],
+            "practical_low_urban": [
+              0.0,
+              0.25
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.1388888888888889,
+              "six_scene",
+              "pluto_1"
+            ],
+            "by_transmitter": [
+              -0.4065040650406504,
+              "six_scene",
+              "4"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            584,
+            729,
+            781,
+            620,
+            657,
+            521,
+            295
+          ]
+        }
+      },
+      "oracle_repairs_by_view": [
+        4,
+        6,
+        1,
+        4,
+        0,
+        8,
+        3
+      ],
+      "unprotected_harms_by_view": [
+        1,
+        4,
+        0,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "wisig": {
+      "packets": 1800,
+      "elapsed_seconds": 0.8618070930242538,
+      "modes": {
+        "unprotected": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 42,
+              "harmed": 37,
+              "net": 5,
+              "difference_pp": 0.046296296296296294
+            },
+            "practical_low_urban": {
+              "repaired": 17,
+              "harmed": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.11111111111111112,
+              0.21296296296296294
+            ],
+            "practical_low_urban": [
+              -0.6111111111111112,
+              0.6111111111111112
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.5555555555555556,
+              "practical_low_urban",
+              "3"
+            ],
+            "by_transmitter": [
+              -3.7542662116040955,
+              "practical_low_urban",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": null
+        },
+        "high_coherence": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 15,
+              "harmed": 8,
+              "net": 7,
+              "difference_pp": 0.06481481481481481
+            },
+            "practical_low_urban": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1,
+              "difference_pp": -0.05555555555555555
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.018518518518518517,
+              0.16666666666666666
+            ],
+            "practical_low_urban": [
+              -0.16666666666666666,
+              0.0
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.2777777777777778,
+              "practical_low_urban",
+              "3"
+            ],
+            "by_transmitter": [
+              -0.3412969283276451,
+              "practical_low_urban",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            1001,
+            1043,
+            985,
+            917,
+            1052,
+            814,
+            554
+          ]
+        },
+        "low_coherence": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 27,
+              "harmed": 29,
+              "net": -2,
+              "difference_pp": -0.018518518518518517
+            },
+            "practical_low_urban": {
+              "repaired": 17,
+              "harmed": 16,
+              "net": 1,
+              "difference_pp": 0.05555555555555555
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.1574074074074074,
+              0.1111111111111111
+            ],
+            "practical_low_urban": [
+              -0.5555555555555556,
+              0.6666666666666666
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.2777777777777778,
+              "practical_low_urban",
+              "3"
+            ],
+            "by_transmitter": [
+              -3.4129692832764507,
+              "practical_low_urban",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            799,
+            757,
+            815,
+            883,
+            748,
+            986,
+            1246
+          ]
+        },
+        "even_power": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 19,
+              "harmed": 20,
+              "net": -1,
+              "difference_pp": -0.009259259259259259
+            },
+            "practical_low_urban": {
+              "repaired": 9,
+              "harmed": 9,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.12037037037037039,
+              0.0925925925925926
+            ],
+            "practical_low_urban": [
+              -0.4444444444444444,
+              0.4444444444444444
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.2777777777777778,
+              "practical_low_urban",
+              "3"
+            ],
+            "by_transmitter": [
+              -2.3890784982935154,
+              "practical_low_urban",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            993,
+            986,
+            972,
+            947,
+            957,
+            838,
+            810
+          ]
+        },
+        "central_spectrum": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 9,
+              "harmed": 2,
+              "net": 7,
+              "difference_pp": 0.06481481481481481
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1,
+              "difference_pp": 0.05555555555555555
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              0.0,
+              0.14814814814814814
+            ],
+            "practical_low_urban": [
+              0.0,
+              0.16666666666666666
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              0.0,
+              "clean",
+              "1"
+            ],
+            "by_transmitter": [
+              0.0,
+              "clean",
+              "0"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            1099,
+            993,
+            1132,
+            1222,
+            931,
+            715,
+            543
+          ]
+        },
+        "typical_input": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 17,
+              "harmed": 10,
+              "net": 7,
+              "difference_pp": 0.06481481481481481
+            },
+            "practical_low_urban": {
+              "repaired": 2,
+              "harmed": 1,
+              "net": 1,
+              "difference_pp": 0.05555555555555555
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.01851851851851852,
+              0.15740740740740738
+            ],
+            "practical_low_urban": [
+              -0.1111111111111111,
+              0.2777777777777778
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.2777777777777778,
+              "practical_low_urban",
+              "8"
+            ],
+            "by_transmitter": [
+              -0.11376564277588168,
+              "six_scene",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            841,
+            969,
+            1128,
+            1223,
+            990,
+            946,
+            713
+          ]
+        },
+        "two_checks": {
+          "paired": {
+            "clean": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "six_scene": {
+              "repaired": 12,
+              "harmed": 7,
+              "net": 5,
+              "difference_pp": 0.046296296296296294
+            },
+            "practical_low_urban": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "ci95": {
+            "clean": [
+              0.0,
+              0.0
+            ],
+            "six_scene": [
+              -0.027777777777777776,
+              0.1388888888888889
+            ],
+            "practical_low_urban": [
+              -0.16666666666666666,
+              0.16666666666666666
+            ]
+          },
+          "groups": {
+            "by_receiver": [
+              -0.2777777777777778,
+              "practical_low_urban",
+              "3"
+            ],
+            "by_transmitter": [
+              -0.3412969283276451,
+              "practical_low_urban",
+              "3"
+            ]
+          },
+          "qualifies": false,
+          "applied": [
+            1192,
+            1109,
+            1166,
+            1180,
+            1054,
+            785,
+            579
+          ]
+        }
+      },
+      "oracle_repairs_by_view": [
+        0,
+        3,
+        4,
+        3,
+        5,
+        10,
+        17
+      ],
+      "unprotected_harms_by_view": [
+        0,
+        2,
+        2,
+        1,
+        3,
+        12,
+        17
+      ]
+    }
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 偏移恢复的双向修正选择",
+  "description": "冻结原强分支和偏移融合。利用源 U 同包 Clean 的冻结伪类，拟合正向与反向的改对和改错概率。留出包固定零剂量门槛。比较双向与仅正向的同权重读出。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01"
+  ],
+  "code": {
+    "commit": "6ec9b01032da7a36584e27800cde61c4c7682adf",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native IQ, frozen source teacher and complete same-contract frozen restoration branches, FP32 and CUDA Graph.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_signed_shift_source.py",
+      "experiments/pamf_lora_main/unified_signed_shift.py",
+      "experiments/pamf_lora_main/unified_shift_consensus.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "Tag real counterfactual repair/harm events from both Practical views and fixed Clean [::5] using frozen same-packet Clean pseudo-labels. Train on 2048 source U physical IDs and calibrate on a disjoint 512 from the exact same prior split; confidence at least 0.80.",
+      "validation": "Fixed blind source V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Seven same-packet scenarios. Independent CPU scoring after both predictions freeze."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Previously used lawful U and fixed source V; no current target access. Historical priority RX evidence is maintained separately.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Fit only the new signed decision head. Frozen classifier reads source U for supervision and source V after training for prediction. Deployment is IQ only, without a classifier or metadata.",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Zero true U TX, zero source V used to fit weights or thresholds, zero target access. Same Practical waveforms as the signed proposals parent."
+  },
+  "checkpoint": {
+    "initialization": "Frozen legal full real gain and R17 with source-fixed steering branch. Repeat the positive mean proposal from r2401. New randomly initialized small two-event head.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Lawful blind U fixed ordered observations, original frozen branch outputs and clean guidance."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+        "role": "Fixed original positive waveform function and source-V paired control decisions, original commit d2455e4338f4b88457774a3ce4b773b2ec2557da."
+      }
+    ],
+    "selection_rule": "Hold-out threshold grid (0,.01,.025,.05,.10,.20,1) from the trusted 512 source U physical IDs, with nonnegative Clean/low-net and maximal repairs minus 1.5 times harms, then low net and fewer harms; ties prefer higher threshold. Formal advancement unchanged."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-signed-shift",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01 experiments.pamf_lora_main.unified_signed_shift_source",
+    "gpu_policy": "GPU7 LoRa and GPU1 WiSig. Same lawful source waveforms and frozen r2401 source control order. One owned worker per GPU; reuse shifted waveform within both readouts.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01",
+    "stop_rule": "Stop only own work on data or checkpoint mismatch, nonfinite or native-shape failure, final edit cap violation, output collision, or missing complete frozen predictions."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "lora/output-edits.json",
+    "wisig/output-edits.json",
+    "lora/head.pt",
+    "wisig/head.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "actual source U forward/reverse edits, repairs and harms",
+      "holdout thresholds and support",
+      "independent source V paired seven scenes and per RX/TX/day",
+      "repeated opposite confusions and correction coverage",
+      "actual edit percent and timing"
+    ],
+    "dimensions": [
+      "1200 LoRa source V physical packets",
+      "1800 WiSig source V physical packets",
+      "five source receivers per side",
+      "Clean and six Practical conditions",
+      "midpoint or alternate branch guided local fusion"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_signed_shift_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "NativeSignedShift",
+      "purpose": "Compare signed and positive-only output from the same repair/harm prediction head.",
+      "config_ref": "experiments/pamf_lora_main/unified_signed_shift_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122411,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Original frozen source rows and split seed 2026122391, head and optimizer seed 2026122411.",
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 240,
+        "batch": 192,
+        "lr": 0.001
+      },
+      "budget_ref": "GPU7, actual matched source counterfactuals then 240 small-head steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_signed_shift_source worker n607-project:/releases/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json",
+        "head.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "NativeSignedShift",
+      "purpose": "Compare signed and positive-only output from the same repair/harm prediction head.",
+      "config_ref": "experiments/pamf_lora_main/unified_signed_shift_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122411,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Original frozen source rows and split seed 2026122391, head and optimizer seed 2026122411.",
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 240,
+        "batch": 192,
+        "lr": 0.001
+      },
+      "budget_ref": "GPU1, actual matched source counterfactuals then 240 small-head steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_signed_shift_source worker n607-project:/releases/20261202-phase1-unified-practical-signed-shift-source-s2026122411-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json",
+        "head.pt"
+      ]
+    }
+  ]
+}

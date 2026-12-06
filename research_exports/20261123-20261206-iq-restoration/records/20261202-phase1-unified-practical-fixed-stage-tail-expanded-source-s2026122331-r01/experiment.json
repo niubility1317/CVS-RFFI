@@ -1,0 +1,348 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 扩大源 V 阶段相位与后段幅度四格对照",
+  "description": "在同一扩大源 V 面板固定半强度阶段内恢复的幅度，交叉比较半强度或完整强分支的相位，以及启用或关闭固定全包后段幅度增益。原半强度读出和其余对照复用归档判决。逐接收机、发射机、采集日和七个场景报告同包净纠错，历史重点接收机只沿用已有正式评分单列核对。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-expanded-frozen-source-s2026122311-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01"
+  ],
+  "code": {
+    "commit": "3b2a31fb77b18c809e8f8ad9aa929452e75597eb",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, original FP32 numerical policy and original same-packet simulation, five graph inference shards.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical readouts with independent pre-existing source weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "No optimization. Frozen source-only half-strength stage checkpoint and frozen source-only packet-average terminal gain.",
+      "validation": "Same registered expanded V source panel, LoRa 10,500 and WiSig 25,200. Clean and six Practical observations in original order, all five shards complete before independent CPU truth."
+    },
+    "physical_ids_ref": "Existing frozen and independently scored merge-replication source V matrix in its original order.",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Evaluation on a previously scored expanded source V panel. The separately monitored historical formal receiver results are frozen external evidence. Current target reads: zero.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Read-only frozen source V prediction, independent CPU source truth after all prediction shards. No target.",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Zero optimizer steps. The reference complete branch, half-strength stage pair and packet-average amplitude head keep their registered source checkpoint identity.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-expanded-frozen-source-s2026122311-r01",
+        "role": "Expanded source V controls and physical order, commit 5bfec9c7087e11c88e373cf4395517b777aa7331."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Original source-only half-strength stage weights and source U ancestor checks, commit 89e3dd9ea032ac41cf27c0244495ed2d7447a9dd."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Source-only frozen packet-average amplitude head, commit 0b8a086fdaf3e916dc67810109d5176e93f58f85."
+      }
+    ],
+    "selection_rule": "Three fixed new readouts and prior frozen half-strength complete the two-by-two comparison. Apply identical registered source criteria to each new readout on each dataset. Compute paired intervals by 2,000 physical-packet resamples stratified by receiver."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-fixed-stage-tail-expanded",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01 experiments.pamf_lora_main.unified_fixed_stage_tail_expanded",
+    "gpu_policy": "LoRa GPU3/GPU5/GPU0, WiSig GPU1/GPU7, one owned worker per card. Registered deterministic source observation subprocesses, four CPU render workers per LoRa shard and two per WiSig shard.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01",
+    "stop_rule": "The run halts on provenance, native smoke, numerical, scene, physical order or prediction completeness failure."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora-source-scores.json",
+    "wisig-source-scores.json",
+    "lora-0/source-predictions.npz",
+    "lora-0/predictions-frozen.json",
+    "lora-0/worker.log",
+    "lora-1/source-predictions.npz",
+    "lora-1/predictions-frozen.json",
+    "lora-1/worker.log",
+    "lora-2/source-predictions.npz",
+    "lora-2/predictions-frozen.json",
+    "lora-2/worker.log",
+    "wisig-0/source-predictions.npz",
+    "wisig-0/predictions-frozen.json",
+    "wisig-0/worker.log",
+    "wisig-1/source-predictions.npz",
+    "wisig-1/predictions-frozen.json",
+    "wisig-1/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired repaired, harmed, net and 95% intervals",
+      "all source RX/TX/day and historical formal priority RX comparison",
+      "matched same-packet phase and gain contrasts"
+    ],
+    "dimensions": [
+      "10,500 new-to-recent LoRa V physicals",
+      "25,200 new-to-recent WiSig V physicals",
+      "Clean and six Practical",
+      "Three new reads and four frozen controls"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora-0",
+      "method": "Fixed stage phase and packet-average terminal gain",
+      "purpose": "One immutable shard of the disjoint larger source panel.",
+      "config_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "role": "V",
+        "physical_packets": 3500,
+        "gpu": 3,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122331
+      },
+      "seed_notes": "Previously frozen source parents retain their original identities. No fitting. Receiver-stratified bootstrap uses 2026122331.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU3; graph serving. Zero optimizer steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-0",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-0/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_fixed_stage_tail_expanded worker n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json lora-0",
+      "expected_artifacts": [
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "lora-1",
+      "method": "Fixed stage phase and packet-average terminal gain",
+      "purpose": "One immutable shard of the disjoint larger source panel.",
+      "config_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "role": "V",
+        "physical_packets": 3500,
+        "gpu": 5,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122331
+      },
+      "seed_notes": "Previously frozen source parents retain their original identities. No fitting. Receiver-stratified bootstrap uses 2026122331.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU5; graph serving. Zero optimizer steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-1",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-1/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_fixed_stage_tail_expanded worker n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json lora-1",
+      "expected_artifacts": [
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "lora-2",
+      "method": "Fixed stage phase and packet-average terminal gain",
+      "purpose": "One immutable shard of the disjoint larger source panel.",
+      "config_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "role": "V",
+        "physical_packets": 3500,
+        "gpu": 0,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122331
+      },
+      "seed_notes": "Previously frozen source parents retain their original identities. No fitting. Receiver-stratified bootstrap uses 2026122331.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU0; graph serving. Zero optimizer steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-2",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/lora-2/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_fixed_stage_tail_expanded worker n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json lora-2",
+      "expected_artifacts": [
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig-0",
+      "method": "Fixed stage phase and packet-average terminal gain",
+      "purpose": "One immutable shard of the disjoint larger source panel.",
+      "config_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "role": "V",
+        "physical_packets": 12600,
+        "gpu": 1,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122331
+      },
+      "seed_notes": "Previously frozen source parents retain their original identities. No fitting. Receiver-stratified bootstrap uses 2026122331.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU1; graph serving. Zero optimizer steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/wisig-0",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/wisig-0/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_fixed_stage_tail_expanded worker n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json wisig-0",
+      "expected_artifacts": [
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig-1",
+      "method": "Fixed stage phase and packet-average terminal gain",
+      "purpose": "One immutable shard of the disjoint larger source panel.",
+      "config_ref": "experiments/pamf_lora_main/unified_fixed_stage_tail_expanded.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "role": "V",
+        "physical_packets": 12600,
+        "gpu": 7,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122331
+      },
+      "seed_notes": "Previously frozen source parents retain their original identities. No fitting. Receiver-stratified bootstrap uses 2026122331.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU7; graph serving. Zero optimizer steps.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/wisig-1",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01/wisig-1/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_fixed_stage_tail_expanded worker n607-project:/releases/20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01-release/runtime.json wisig-1",
+      "expected_artifacts": [
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-02T09:55:08+00:00"
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03",
+  "group_id": "phase1-lora-comparison-pl095",
+  "display_name": "author LoRa 单种子 PL 0.95",
+  "description": "按用户要求，原训练配置保持并将伪标签置信度阈值设为 0.95，从零训练单种子，完成 clean 预测与独立评分。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "author_architecture",
+    "receiver_adversarial",
+    "plain_pl",
+    "truth_last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261204-phase1-lora-author-w24sat-pl-m3-r01"
+  ],
+  "replaces_run_id": "20261206-phase1-lora-author-w24sat-pl095-s2026092702-r02",
+  "authorization": "2026-12-06 用户要求各方法 PL 阈值统一为 0.95，并使用单种子；保留既有 N607、数据角色及自动评分授权。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex64 samples per packet at 1 MHz; author CIS 52x126",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing 20261122-phase1-lora-full-aligned-data-r01-release source and target contracts",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact W24 native Full simulator (frozen G code), six balanced practical scenes, two source-L-only draws, augmentation seed 2026112548; prior matched comparison clean target views."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "Author architecture reimplemented in PyTorch with ordinary source-U PL explicitly requested.",
+    "claim_scope": "Same established, previously exposed LoRa receiver split; author CIS 52×126, source satellite augmentation, PL 0.95, one model seed."
+  },
+  "checkpoint": {
+    "initialization": "scratch, no previously trained checkpoint",
+    "sources": [],
+    "contract_check_ref": "Source data roles and source-only satellite generator; no historical classifier weights used.",
+    "provenance_verdict": "No inherited checkpoint; fixed W24 channel implementation and labeled-source view recipe only.",
+    "selection_rule": "Maximum source V correct then minimum TX NLL among E100/104/108/112. No seed expansion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex LoRa satellite comparison owner",
+    "gpu_policy": "N607 GPU1, at least 4096 MiB free, max one task worker per GPU; preserve other owners. Same author W24 recipe prior peak allocated GPU 665372160 bytes.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/logs",
+    "local_artifact_root": "project:/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.ra_author_w24sat_pl095_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop this run on source smoke, source contract, nonfinite loss, worker or malformed prediction failure; preserve other owners."
+  },
+  "expected_artifacts": [
+    "real-source checkpoint and cached satellite smoke",
+    "F/pl-2026092702/best.pt and complete.json",
+    "frozen clean predictions for 15 receivers",
+    "independent truth-last scores"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "PL acceptance",
+      "source-satellite CE",
+      "GPU memory",
+      "duration"
+    ],
+    "dimensions": [
+      "model seed",
+      "target receiver",
+      "TX",
+      "clean scene"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.ra_author_w24sat_pl095_delivery watch-score; independent truth only after frozen predictions"
+  },
+  "rows": [
+    {
+      "row_id": "author-ra-pl-s2026092702",
+      "method": "Author CIS + receiver adversary + PL0.95, W24 source L satellite CE weight 0.5 with label smoothing 0.01",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/ra_author_w24sat_pl095.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/configs/train-pl-2026092702.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Split 392005, W24 scene assignment 2026112548; model seed controls initialization, labeled sampling and author AWGN.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "112 epochs x 88 steps; 96 supervised + 16 PL; L batch 64 and U batch 16; W24 source-L satellite CE on every step. Ordinary PL threshold 0.95, weight 1.",
+      "output_root": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/F/pl-2026092702",
+      "log_path": "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/logs/train-pl-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_w24sat_pl095 train n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/configs/train-pl-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/F/pl-2026092702/best.pt",
+        "n607-project:/runs/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/predictions/pl-2026092702/complete.json",
+        "project:/local_artifacts/20261206-phase1-lora-author-w24sat-pl095-s2026092702-r03/readout/scores-pl-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "User requested fixed PL confidence threshold 0.95 after previous target results were available; old threshold-specific results remain historical.",
+    "Model seed 2026092702; same LoRa source roles, receiver split, native packet input, satellite augmentation, source-only selection and independent truth-last scoring.",
+    "The prior recipe is retained except for the confidence threshold; classifier starts from scratch.",
+    "Reuses the established source-L W24 satellite packet cache read-only; no target truth access in training.",
+    "This r03 replaces the pre-training r02 GPU wait only; the prior author seed 2026092702 training recorded 665372160 bytes peak allocated, so 4096 MiB free retains substantial headroom."
+  ]
+}

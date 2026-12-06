@@ -1,0 +1,191 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-measurement-fusion-source-s2026120251-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Common alignment and real-linear measurement fusion at the native IQ grid",
+  "description": "Combine the stronger branch with the aligned orthogonal part of the other frozen branch. Use the same original posterior action and noise variance once to limit the amount.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-anchor-corrector-source-s2026120241-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01"
+  ],
+  "code": {
+    "commit": "bd603d3c63a35a57c0ff6ec6eb9a39524bb3bceb",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU 1 LoRa and GPU 5 WiSig, FP32 and TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "Fresh 256 paired U_s source IDs per dataset across Clean and six practical; frozen reader agreement with same-packet Clean."
+    },
+    "physical_ids_ref": "Fixed source screen seed 2026120252, excludes fit and all old source U panels through 2026120242.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Frozen source inputs only. No target, source V, true U TX or exact channel component access."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen small source paired test of measurement-constrained fusion."
+  },
+  "checkpoint": {
+    "initialization": "No new fit. Both inherited branches and old raw guard frozen. The identical source fit rule as relative routing determines which branch is the anchor.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Both fixed legal branches, their channel action estimator, noise variance and raw guard."
+      },
+      {
+        "ref": "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+        "role": "Use only the source U fit record to identify the stronger branch. No learned relative head."
+      }
+    ],
+    "selection_rule": "Fixed 5% / 15% RMS cap. The alternative is aligned on the same grid with bounded 32-sample correlation and supported one-tap complex scale, then stripped of its anchor component. Apply a real nonnegative step only when the estimated received residual can be reduced with the inherited variance penalty. Apply the same two doses to an adjoint-only measurement step as controls. All arms share 0.90 original IQ protection. A fusion arm must match or improve Clean and Low urban on both sides, accumulate at least +2 at practical scenes on each and lose at most 2 on each scene. If both arms qualify, rank by worst-side practical net first, then combined net, then lower cap."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker per physical GPU, LoRa 1 and WiSig 5, at least 8192 MiB free on both.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-measurement-fusion-source-s2026120251-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-measurement-fusion-source-s2026120251-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-measurement-fusion-source-s2026120251-r01 experiments.pamf_lora_main.unified_measurement_fusion",
+    "stop_rule": "Stop on incompatible frozen model or source, failed native checkpoint smoke, nonfinite prediction, exceeded trust region, missing or conflicting immutable outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "lora/worker.log",
+    "wisig/screen.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired repairs, harms and net vs protected fixed anchor",
+      "Per-scene realized edit RMS, alignment lag and correlation",
+      "Preparation and inference wall clock"
+    ],
+    "dimensions": [
+      "both datasets, same method with separate frozen weights",
+      "Clean plus six practical",
+      "protected anchor; adjoint-only and aligned two-path fusion, each at 5% and 15% max RMS"
+    ],
+    "prediction_ref": "Per-view truth-blind paired counts in screen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_measurement_fusion.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Real-linear measurement descent along the aligned alternate branch direction.",
+      "purpose": "frozen native source-only mechanism validation",
+      "config_ref": "experiments/pamf_lora_main/unified_measurement_fusion.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120252,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120252,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Previously frozen model seed. Only new fixed independent source U screen.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero parameter updates. Single branch forward and action estimate per batch.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_measurement_fusion worker n607-project:/releases/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Real-linear measurement descent along the aligned alternate branch direction.",
+      "purpose": "frozen native source-only mechanism validation",
+      "config_ref": "experiments/pamf_lora_main/unified_measurement_fusion.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120252,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120252,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Previously frozen model seed. Only new fixed independent source U screen.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero parameter updates. Single branch forward and action estimate per batch.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_measurement_fusion worker n607-project:/releases/20261201-phase1-unified-measurement-fusion-source-s2026120251-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Action is real-linear, so the scalar line search uses Re inner products and enforces positive step and RMS trust region.",
+    "As a distinct matched control, test the action adjoint without alternate waveform. Both arms reuse the same action.",
+    "Focused local tests cover signed time alignment, orthogonality, actual quadratic descent, native I/Q and old model equality."
+  ],
+  "registered_at": "2026-12-01T11:54:52+00:00"
+}

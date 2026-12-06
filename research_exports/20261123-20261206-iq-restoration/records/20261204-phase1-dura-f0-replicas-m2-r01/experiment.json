@@ -1,0 +1,510 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261204-phase1-dura-f0-replicas-m2-r01",
+  "group_id": "phase1-dura-f0-replica-variance",
+  "display_name": "论文补充：主划分独立重训 DURA 两种子及三识别器配对",
+  "description": "F0相同合法L/U源数据，从零训练两个DURA八阶段谱系，与原DURA共同接三个冻结PAMF种子。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "DURA",
+    "independent-restorer",
+    "F0",
+    "seed-replication"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261021-phase1-T1-DURA-G-lineage-m35-r01",
+    "20261027-phase1-pamf-paper-completion-m119-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-04 用户要求补充所附论文实验并直接启动，包括独立DURA重复。",
+  "code": {
+    "commit": "Git HEAD at release; see remote runtime.json",
+    "checkout": "Git branch codex/pamf-paper-full-cohort-20261204",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261204-phase1-dura-f0-replicas-m2-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "20261023 F0 fixed L/U and received IQ",
+    "representation": "FP32 2x256 normalized IQ",
+    "contract_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "physical_ids_ref": "n607-project:/runs/20261021-phase1-T1-DURA-G-lineage-m35-r01/g_data/F0-LU.npz",
+    "label_map_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "roles": {
+      "L_s": "source IQ only, 6300 packets",
+      "U_s": "source IQ only, 56700 packets; TX labels hidden",
+      "V": "unused"
+    },
+    "train_ratio": "original F0 L/U/V=6300/56700/27000",
+    "capsule_id": null,
+    "split_id": "F0 Main split Phase1",
+    "validation_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "support_query_ref": "Phase1 frozen target inference, no support",
+    "leo_config_ref": "existing seven fixed practical received views"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 terrestrial records with simulated practical impairment; benchmark previously exposed"
+  },
+  "checkpoint": {
+    "initialization": "Two independent scratch coarse models followed by own same-contract stage ancestors; no F or target access",
+    "sources": [
+      "Existing F0-LU source-only received/clean paired observations",
+      "Three fixed E50 paper F seeds, used only after G freeze",
+      "Existing F0 original DURA and its frozen predictions as comparison"
+    ],
+    "contract_check_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "provenance_verdict": "Each new G builds from scratch; stage parents are same-run same-contract own ancestors",
+    "selection_rule": "Each G fixed final epoch of each of eight stages; all F/G combinations evaluated; no target selection"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-dura-f0-replicas-20261204",
+    "gpu_policy": "<=1 own worker/card and <=2 total CUDA processes including other owners; >=12000 MiB free; one CPU scorer",
+    "remote_run_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01",
+    "remote_log_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs",
+    "local_artifact_root": "automation_reports/CV-SincNet/20261204-phase1-dura-f0-replicas-m2-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas dispatch --config n607-project:/releases/20261204-phase1-dura-f0-replicas-m2-r01-release/runtime.json",
+    "stop_rule": "Stop new dispatch on source smoke, input contract or technical failure; preserve healthy own workers and all artifacts"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "pipeline_state.json",
+    "G/<G_seed>/source/complete.json",
+    "G/<G_seed>/restored/complete.json",
+    "readouts/<G_seed,F_seed>/predictions/complete.json",
+    "readouts/<G_seed,F_seed>/scores/scores.json",
+    "summary.csv"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "repairs",
+      "damage",
+      "net_correct"
+    ],
+    "dimensions": [
+      "G seed",
+      "F seed",
+      "receiver",
+      "transmitter",
+      "date",
+      "scene",
+      "route"
+    ],
+    "prediction_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g<G_seed>-f<F_seed>/predictions",
+    "scorer_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g<G_seed>-f<F_seed>/scores"
+  },
+  "rows": [
+    {
+      "row_id": "G-s2026092702",
+      "method": "Independent same-contract eight-stage DURA lineage",
+      "purpose": "scratch G source training",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/train-2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/G/2026092702/source/config.json",
+      "data_overrides": {
+        "G_seed": 2026092702,
+        "F_access": false
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source cache fixed across G; seed changes G initialization and source sampling order. Support/evaluation N/A for training.",
+      "k": null,
+      "scenario": "source cached matched simulated clean/received pairs",
+      "optimizer": "AdamW weight_decay 0.0001; reset for registered stage transitions",
+      "lr": "stage warmup to 0.0002 then cosine",
+      "epochs": 160,
+      "fl_rounds": null,
+      "budget_ref": "8 stages x 20 epochs x 247 updates = 39520",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/G/2026092702/source",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/train-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas train --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/train-2026092702.json",
+      "expected_artifacts": [
+        "eight source checkpoints",
+        "SOURCE_FROZEN complete.json"
+      ]
+    },
+    {
+      "row_id": "g2026092702-f2026092701",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092701.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092701.json",
+      "data_overrides": {
+        "G_seed": 2026092702,
+        "F_seed": 2026092701,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092701; independently trained G seed=2026092702; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092702-f2026092701",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092702-2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092701.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "g2026092702-f2026092702",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092702.json",
+      "data_overrides": {
+        "G_seed": 2026092702,
+        "F_seed": 2026092702,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092702; independently trained G seed=2026092702; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092702-f2026092702",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092702-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092702.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "g2026092702-f2026092703",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092703.json",
+      "data_overrides": {
+        "G_seed": 2026092702,
+        "F_seed": 2026092703,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092703; independently trained G seed=2026092702; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092702-f2026092703",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092702-2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092702-2026092703.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "G-s2026092703",
+      "method": "Independent same-contract eight-stage DURA lineage",
+      "purpose": "scratch G source training",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/train-2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/G/2026092703/source/config.json",
+      "data_overrides": {
+        "G_seed": 2026092703,
+        "F_access": false
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source cache fixed across G; seed changes G initialization and source sampling order. Support/evaluation N/A for training.",
+      "k": null,
+      "scenario": "source cached matched simulated clean/received pairs",
+      "optimizer": "AdamW weight_decay 0.0001; reset for registered stage transitions",
+      "lr": "stage warmup to 0.0002 then cosine",
+      "epochs": 160,
+      "fl_rounds": null,
+      "budget_ref": "8 stages x 20 epochs x 247 updates = 39520",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/G/2026092703/source",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/train-2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas train --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/train-2026092703.json",
+      "expected_artifacts": [
+        "eight source checkpoints",
+        "SOURCE_FROZEN complete.json"
+      ]
+    },
+    {
+      "row_id": "g2026092703-f2026092701",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092701.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092701.json",
+      "data_overrides": {
+        "G_seed": 2026092703,
+        "F_seed": 2026092701,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092701; independently trained G seed=2026092703; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092703-f2026092701",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092703-2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092701.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "g2026092703-f2026092702",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092702.json",
+      "data_overrides": {
+        "G_seed": 2026092703,
+        "F_seed": 2026092702,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092702; independently trained G seed=2026092703; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092703-f2026092702",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092703-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092702.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "g2026092703-f2026092703",
+      "method": "New frozen G versus original DURA and raw under fixed PAMF",
+      "purpose": "matched truth-last G/F cross evaluation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092703.json",
+      "data_overrides": {
+        "G_seed": 2026092703,
+        "F_seed": 2026092703,
+        "cross_rx": 126000,
+        "cross_both": 42000,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "raw",
+          "DURA-original",
+          "DURA-retrained"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "F seed=2026092703; independently trained G seed=2026092703; observations fixed; no support or new augmentation.",
+      "k": null,
+      "scenario": "clean and six practical",
+      "optimizer": "not applicable; frozen inference",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "7 views x two complete target populations; scorer runs only after all row predictions",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/readouts/g2026092703-f2026092703",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/logs/predict-2026092703-2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.f0_dura_replicas predict --config n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01/predict-2026092703-2026092703.json",
+      "expected_artifacts": [
+        "all frozen predictions",
+        "independent truth-last scores"
+      ]
+    }
+  ],
+  "notes": [
+    "Only two G models are trained; six evaluation rows reuse their frozen checkpoints.",
+    "New G lineages are independent by seed but share fixed source IQ and source observation realizations.",
+    "The original DURA was produced by the historical R69 lineage; distinguish its training implementation from the new contract-matched lineage.",
+    "Do not select or rerun models based on target scores; report all outcomes and original sample units."
+  ],
+  "registered_at": "2026-12-04T14:49:36+00:00"
+}

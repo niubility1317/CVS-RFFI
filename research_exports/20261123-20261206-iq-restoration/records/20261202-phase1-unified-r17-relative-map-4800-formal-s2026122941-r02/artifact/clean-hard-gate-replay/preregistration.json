@@ -1,0 +1,30 @@
+{
+  "status": "PREREGISTERED",
+  "description": "Archived prediction replay of the exact zero-strength clean fallback.",
+  "frozen_parent": "20261202-phase1-unified-r17-relative-map-4800-formal-s2026122941-r02",
+  "source_guard": "exactly zero on both saved stage readouts",
+  "panel": "20261202-phase1-unified-r17-relative-map-s2026122861-r01",
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "counts": {
+    "lora": 800,
+    "wisig": 1200
+  },
+  "clean_fallback": {
+    "lora": "identical frozen native real gain anchor",
+    "wisig": "historical blind only current IQ"
+  },
+  "controls": [
+    "direct",
+    "dura",
+    "real_gain",
+    "unchanged_relative_map"
+  ],
+  "criterion": "Paired Clean and low urban each net nonnegative vs strongest matched control on both physical panels.",
+  "previous_panel_exposure": true,
+  "threshold_fitting": false,
+  "truth_in_replay": false,
+  "scope": "Feasibility of an exact full-IQ selection using archives, separated from a new waveform and provenance-qualified release."
+}

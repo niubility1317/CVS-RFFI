@@ -1,0 +1,86 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "physical": 1280,
+    "views": 2560,
+    "timing_agreement": 2560,
+    "old": 1272,
+    "canonicalized": 2399,
+    "groups": {
+      "low_suburban_aligned": {
+        "n": 400,
+        "old": 386,
+        "new": 386,
+        "gained": 0,
+        "lost": 0
+      },
+      "low_suburban_causal": {
+        "n": 460,
+        "old": 9,
+        "new": 423,
+        "gained": 415,
+        "lost": 1
+      },
+      "low_urban_aligned": {
+        "n": 438,
+        "old": 423,
+        "new": 423,
+        "gained": 0,
+        "lost": 0
+      },
+      "low_urban_causal": {
+        "n": 407,
+        "old": 17,
+        "new": 369,
+        "gained": 353,
+        "lost": 1
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "physical": 1280,
+    "views": 2560,
+    "timing_agreement": 2560,
+    "old": 2422,
+    "canonicalized": 2362,
+    "groups": {
+      "low_suburban_aligned": {
+        "n": 400,
+        "old": 391,
+        "new": 391,
+        "gained": 0,
+        "lost": 0
+      },
+      "low_suburban_causal": {
+        "n": 460,
+        "old": 417,
+        "new": 393,
+        "gained": 12,
+        "lost": 36
+      },
+      "low_urban_aligned": {
+        "n": 438,
+        "old": 428,
+        "new": 428,
+        "gained": 0,
+        "lost": 0
+      },
+      "low_urban_causal": {
+        "n": 407,
+        "old": 378,
+        "new": 358,
+        "gained": 8,
+        "lost": 28
+      }
+    }
+  }
+]

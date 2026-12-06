@@ -1,0 +1,64 @@
+{
+  "status": "MEASURED",
+  "source_role": "U_s",
+  "target_reads": 0,
+  "label_reads": 0,
+  "formal_decision_parity": true,
+  "runtime_commit": "71fd1815bc9598c0b7f083812eb524aeab6351a0",
+  "torch": "2.1.0+cu121",
+  "threads": 2,
+  "initialization_included": false,
+  "simulation_included": false,
+  "measurement": {
+    "clean": {
+      "direct": {
+        "n": 24,
+        "median_ms": 35.6159845,
+        "p95_ms": 42.26997204999999
+      },
+      "frequency_first": {
+        "n": 24,
+        "median_ms": 141.6072185,
+        "p95_ms": 152.7205649
+      },
+      "peer_first": {
+        "n": 24,
+        "median_ms": 135.218002,
+        "p95_ms": 153.2187607
+      },
+      "formal_three_readouts": {
+        "n": 24,
+        "median_ms": 216.37748649999997,
+        "p95_ms": 235.7954389
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "n": 24,
+        "median_ms": 39.329566,
+        "p95_ms": 46.7318159
+      },
+      "frequency_first": {
+        "n": 24,
+        "median_ms": 153.3184855,
+        "p95_ms": 166.0951211
+      },
+      "peer_first": {
+        "n": 24,
+        "median_ms": 150.7971105,
+        "p95_ms": 168.4154026
+      },
+      "formal_three_readouts": {
+        "n": 24,
+        "median_ms": 239.86012,
+        "p95_ms": 256.68715119999996
+      }
+    }
+  },
+  "epochs": {
+    "2026092702": 104
+  },
+  "source_frozen_G": "20261128-phase1-lora-w24-post-peer-refinement-s2026112991-r01",
+  "steps": 24000,
+  "parameters": 146008
+}

@@ -1,0 +1,40 @@
+{
+  "status": "VERIFIED",
+  "n_source_packets": 40,
+  "seed": 2026112996,
+  "medians": {
+    "original_unet": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007498925551772118,
+        "common_edit_power_fraction": 0.5269793272018433
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09265923500061035,
+        "common_edit_power_fraction": 0.13690254092216492,
+        "remaining_generic_disturbance_power": 0.1359841525554657
+      }
+    },
+    "posterior_all_bins": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0009284835541620851,
+        "common_edit_power_fraction": 0.06537748873233795
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09890438616275787,
+        "common_edit_power_fraction": 0.13268940150737762,
+        "remaining_generic_disturbance_power": 0.14384444057941437
+      }
+    },
+    "posterior_exclude_bin": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0009652619482949376,
+        "common_edit_power_fraction": 0.08469392359256744
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09910787642002106,
+        "common_edit_power_fraction": 0.13335156440734863,
+        "remaining_generic_disturbance_power": 0.15429730713367462
+      }
+    }
+  }
+}

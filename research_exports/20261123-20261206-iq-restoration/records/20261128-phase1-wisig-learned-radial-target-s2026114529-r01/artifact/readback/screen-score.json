@@ -1,0 +1,103 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 600,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "learned_radial"
+  ],
+  "correct": {
+    "clean": [
+      487,
+      489,
+      487,
+      481,
+      488
+    ],
+    "practical_low_urban": [
+      322,
+      416,
+      412,
+      288,
+      416
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 140,
+      "harmed": 46,
+      "net": 94,
+      "half_nets": [
+        49,
+        45
+      ],
+      "ci95": [
+        68.0,
+        120.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 35,
+      "harmed": 35,
+      "net": 0,
+      "half_nets": [
+        -2,
+        2
+      ],
+      "ci95": [
+        -16.0,
+        16.0
+      ],
+      "passes": false
+    },
+    "dura_v1": {
+      "repaired": 6,
+      "harmed": 2,
+      "net": 4,
+      "half_nets": [
+        2,
+        2
+      ],
+      "ci95": [
+        -1.0,
+        10.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 167,
+      "harmed": 39,
+      "net": 128,
+      "half_nets": [
+        53,
+        75
+      ],
+      "ci95": [
+        102.0,
+        154.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 1,
+    "wisig_r17": -1,
+    "dura_v1": 1,
+    "real_gain": 7
+  },
+  "promote": false,
+  "promotion_controls": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain"
+  ],
+  "exploratory_controls": [],
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical benchmark and both 300-packet development panels exposed; no target-fitted weights or threshold."
+}

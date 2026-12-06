@@ -1,0 +1,3 @@
+{"at":"2026-12-03T09:02:55+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-12-03T09:05:27+00:00","status":"RUNNING","note":"两侧启动 smoke 通过。WiSig 三行冻结且源预测已封存。LoRa 三行在 GPU 1／6／7 训练，核实了 PID、工作目录、命令行、显存及日志增长。","evidence":["project:/local_artifacts/20261203-phase1-shared-iq-coupled-source-s2026120312-r04/fit-start-readback.json"],"row_id":null}
+{"at":"2026-12-03T09:22:02+00:00","status":"ANALYZED","note":"双侧三景 600 包源 V 预测均封存后独立评分；两侧皆未达到晋级线，正式目标未读取。","evidence":["project:/local_artifacts/20261203-phase1-shared-iq-coupled-source-s2026120312-r04/readback/state.json"],"row_id":null}

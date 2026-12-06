@@ -1,0 +1,183 @@
+{
+  "file_summary": {
+    "lora-control-fit.log": {
+      "lines": 806,
+      "fit_checkpoints": 801,
+      "last_step": 40000,
+      "held": [
+        1800,
+        6000,
+        12000,
+        20000,
+        30000
+      ],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "lora-new-controller.log": {
+      "lines": 0,
+      "fit_checkpoints": 0,
+      "last_step": null,
+      "held": [],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "lora-new-fit.log": {
+      "lines": 56,
+      "fit_checkpoints": 55,
+      "last_step": 2700,
+      "held": [
+        1800
+      ],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "lora-new-smoke.log": {
+      "lines": 1,
+      "fit_checkpoints": 1,
+      "last_step": 1,
+      "held": [],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "wisig-controller.log": {
+      "lines": 6,
+      "fit_checkpoints": 0,
+      "last_step": null,
+      "held": [],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "wisig-fixed-fit.log": {
+      "lines": 61,
+      "fit_checkpoints": 60,
+      "last_step": 5800,
+      "held": [
+        1800
+      ],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "wisig-fixed-smoke.log": {
+      "lines": 2,
+      "fit_checkpoints": 2,
+      "last_step": 3,
+      "held": [],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "wisig-spectral-fit.log": {
+      "lines": 63,
+      "fit_checkpoints": 62,
+      "last_step": 6000,
+      "held": [
+        1800
+      ],
+      "fatal": [],
+      "partial_line_excluded": false
+    },
+    "wisig-spectral-smoke.log": {
+      "lines": 2,
+      "fit_checkpoints": 2,
+      "last_step": 3,
+      "held": [],
+      "fatal": [],
+      "partial_line_excluded": false
+    }
+  },
+  "lora_held": {
+    "1800": {
+      "comparable": {
+        "coarse": [
+          0.13943539559841156,
+          0.13582558929920197
+        ],
+        "first_map": [
+          0.16081196069717407,
+          0.1589522808790207
+        ],
+        "final": [
+          0.7801262140274048,
+          0.8847782611846924
+        ],
+        "half_global": [
+          0.6618391275405884,
+          0.6261227279901505
+        ],
+        "difference_preservation": [
+          0.010487072169780731,
+          0.010964363813400269
+        ],
+        "cross_draw_consistency": [
+          0.0555904246866703,
+          0.05420525372028351
+        ]
+      },
+      "new_outer": 0.5877373218536377,
+      "new_inner": 0.638917863368988
+    }
+  },
+  "lora_train_identity_median": {
+    "control": 6.692273700537044e-06,
+    "new": 3.057257572436356e-06
+  },
+  "wisig_held": {
+    "1800": {
+      "coarse": [
+        0.5973097085952759,
+        0.5969792008399963,
+        -0.05533272781666536
+      ],
+      "prior1": [
+        0.3098328113555908,
+        0.30193373560905457,
+        -2.5494639228091938
+      ],
+      "map1": [
+        0.28518813848495483,
+        0.2825590670108795,
+        -0.9218726585341538
+      ],
+      "prior2": [
+        0.26359519362449646,
+        0.2667078375816345,
+        1.1808424555616772
+      ],
+      "final": [
+        0.25992852449417114,
+        0.26032716035842896,
+        0.15336364680774073
+      ],
+      "forward_residual": [
+        0.27347156405448914,
+        0.2733461856842041,
+        -0.04584694965215929
+      ],
+      "variance_nll": [
+        -0.8910030126571655,
+        -0.8358902931213379,
+        -6.185469493696713
+      ],
+      "consistency": [
+        0.7041052579879761,
+        0.7070174217224121,
+        0.413597782632347
+      ],
+      "signal_difference": [
+        0.3594267964363098,
+        0.36203664541244507,
+        0.726114191265569
+      ],
+      "weak_spectrum": [
+        0.2651408314704895,
+        0.2644123136997223,
+        -0.2747663446353403
+      ],
+      "clean_identity": [
+        0.024441706016659737,
+        0.025098273530602455,
+        2.6862589440164073
+      ]
+    }
+  }
+}

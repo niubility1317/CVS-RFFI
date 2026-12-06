@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-wisig-late-shared-prior-s2026121489-r01",
+  "gpu": 5,
+  "dispatcher": 302125,
+  "fit_pid": 302662,
+  "cwd": "n607-project:/releases/20261202-phase1-wisig-late-shared-prior-s2026121489-r01-release",
+  "real_source_no_query_smoke": "PASS",
+  "train_cmd": "python -u -m experiments.pamf_lora_main.dura_real_gain_late_shared_prior_run fit n607-project:/releases/20261202-phase1-wisig-late-shared-prior-s2026121489-r01-release/runtime.json",
+  "fit_gpu_poststate_mib": 1514,
+  "log_growth_bytes": [
+    469,
+    1748
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 粗恢复与后段独立替换",
+  "description": "Keep half-strength updating at one stage only: coarse or refinement. Preserve all native inference and stage order. Full paired small source V screens and the changed-decision attribution subset from the earlier expanded source V.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01"
+  ],
+  "code": {
+    "commit": "7a14291cc6bbb18a7254f11fc8b7bbb93ed86ea6",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native FP32 TF32 off. LoRa B8 GPU1 and WiSig B32 GPU5, both CUDA Graph. No new optimizer updates.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "No optimization. Graft the existing source-U-only half-strength model into one stage of the source-qualified original strong reference. No-query smoke uses authorized frozen recognizer and cached source U observations.",
+      "validation": "Clean + six Practical full small source V panels, LoRa 1200 and WiSig 1800. Replay only the earlier expanded cells where frozen reference and half-strength predicted different classes, LoRa 844 and WiSig 1887, without using any truth to select them. CPU truth after both complete freezes."
+    },
+    "physical_ids_ref": "Original exact small Practical source V panel and the original expanded source V physical-ID order. Seven unchanged registered scenes, unchanged renderer and observation seed.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Small and expanded source V panels were already scored under the half-strength merge. Expanded attribution conditions on the frozen prior disagreement. Scope does not include target.",
+    "claim_scope": "Full small-panel comparative source results plus expanded conditional attribution. The latter does not estimate full-panel metrics for the two new stage candidates."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U-only fit on permission-checked paired IQ and frozen W24 E104 / Tri-SIG-TIME SSL F0. Source V fit and target reads are zero, independent truth-last score on both frozen V panels."
+  },
+  "checkpoint": {
+    "initialization": "Source-qualified original strong branch and already frozen half-strength stage weights from commit 89e3dd9ea032ac41cf27c0244495ed2d7447a9dd.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Frozen underlying weights, cached base and half-strength small-panel predictions."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+        "role": "Frozen reference and half-strength predictions identify expanded changed cells."
+      }
+    ],
+    "selection_rule": "Freeze both fixed stage placements before either source V access. Report full small-panel metrics and apply the same source thresholds there; changed-subset numbers are diagnostic only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on physical GPU2 LoRa and GPU6 WiSig, >=8192 MiB free. Preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01 experiments.pamf_lora_main.unified_practical_stage_attribution",
+    "stop_rule": "Systemic technical failure only, including source ancestry mismatch, invalid native checkpoint forward, disagreement with reused paired controls, missing physical IDs, nonfinite outputs or incomplete score."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired Clean, six-scene mean and low urban, all RX/TX/day groups and source waveform distances",
+      "packet-paired confidence intervals, stage contribution on prior changed cells, timings"
+    ],
+    "dimensions": [
+      "two native datasets",
+      "ten full small-panel readouts including eight exact reused controls",
+      "four conditional readouts on the frozen expanded changed cells",
+      "seven original views"
+    ],
+    "prediction_ref": "Native source-predictions.npz plus changed-decisions.npz and their frozen manifests.",
+    "scorer_ref": "experiments/pamf_lora_main/unified_practical_stage_attribution.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Frozen half-strength coarse-only versus refinement-only",
+      "purpose": "Identify whether cross-receiver rank losses are induced upstream, at the refinement, or by their interaction.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_stage_attribution.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "expanded_changed_cells": 844
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Existing small and expanded Practical view seeds and old source-only checkpoints; 2026120351 small panel paired bootstrap.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "No optimization. Prediction B8 GPU1, preserving complete small panel and 844 expanded changed cells.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_stage_attribution worker n607-project:/releases/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "heads.pt",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "changed-decisions.npz",
+        "changed-frozen.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Frozen half-strength coarse-only versus refinement-only",
+      "purpose": "Identify whether cross-receiver rank losses are induced upstream, at the refinement, or by their interaction.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_stage_attribution.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0,
+        "expanded_changed_cells": 1887
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Existing small and expanded Practical view seeds and old source-only checkpoints; 2026120351 small panel paired bootstrap.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "No optimization. Prediction B32 GPU5, preserving complete small panel and 1887 expanded changed cells.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_stage_attribution worker n607-project:/releases/20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "heads.pt",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "changed-decisions.npz",
+        "changed-frozen.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-02T02:37:07+00:00"
+}

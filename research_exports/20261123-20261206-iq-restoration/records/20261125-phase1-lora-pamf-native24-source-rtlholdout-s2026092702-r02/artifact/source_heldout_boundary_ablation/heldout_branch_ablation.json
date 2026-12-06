@@ -1,0 +1,267 @@
+{
+  "status": "VERIFIED",
+  "source_protocol": "lora_full_packets_v1",
+  "held_rx": "rtl_1",
+  "held_n": 2400,
+  "seen_n": 9600,
+  "target_reads": 0,
+  "U_reads": 0,
+  "rows": {
+    "native24": {
+      "0.0": {
+        "held_correct": 1906,
+        "seen_correct": 9315,
+        "corrected_held": 31,
+        "lost_held": 79,
+        "by_held_tx": [
+          194,
+          180,
+          177,
+          176,
+          104,
+          238,
+          185,
+          222,
+          190,
+          240
+        ]
+      },
+      "0.25": {
+        "held_correct": 1958,
+        "seen_correct": 9397,
+        "corrected_held": 23,
+        "lost_held": 19,
+        "by_held_tx": [
+          197,
+          177,
+          175,
+          187,
+          105,
+          238,
+          184,
+          232,
+          223,
+          240
+        ]
+      },
+      "0.5": {
+        "held_correct": 1965,
+        "seen_correct": 9445,
+        "corrected_held": 15,
+        "lost_held": 4,
+        "by_held_tx": [
+          199,
+          177,
+          175,
+          187,
+          105,
+          238,
+          184,
+          228,
+          232,
+          240
+        ]
+      },
+      "0.75": {
+        "held_correct": 1956,
+        "seen_correct": 9465,
+        "corrected_held": 3,
+        "lost_held": 1,
+        "by_held_tx": [
+          199,
+          177,
+          175,
+          187,
+          105,
+          238,
+          182,
+          219,
+          234,
+          240
+        ]
+      },
+      "1.0": {
+        "held_correct": 1954,
+        "seen_correct": 9473,
+        "corrected_held": 0,
+        "lost_held": 0,
+        "by_held_tx": [
+          199,
+          177,
+          175,
+          187,
+          105,
+          238,
+          182,
+          216,
+          235,
+          240
+        ]
+      },
+      "1.5": {
+        "held_correct": 1951,
+        "seen_correct": 9479,
+        "corrected_held": 0,
+        "lost_held": 3,
+        "by_held_tx": [
+          199,
+          177,
+          175,
+          187,
+          105,
+          238,
+          181,
+          214,
+          235,
+          240
+        ]
+      },
+      "raw_original_core": {
+        "held_correct": 265,
+        "seen_correct": 960,
+        "corrected_held": 15,
+        "lost_held": 1704,
+        "by_held_tx": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          182,
+          19,
+          64,
+          0,
+          0
+        ]
+      }
+    },
+    "native24_jitter": {
+      "0.0": {
+        "held_correct": 1864,
+        "seen_correct": 9257,
+        "corrected_held": 26,
+        "lost_held": 122,
+        "by_held_tx": [
+          214,
+          162,
+          179,
+          157,
+          117,
+          238,
+          182,
+          238,
+          138,
+          239
+        ]
+      },
+      "0.25": {
+        "held_correct": 1931,
+        "seen_correct": 9365,
+        "corrected_held": 14,
+        "lost_held": 43,
+        "by_held_tx": [
+          218,
+          157,
+          179,
+          176,
+          119,
+          237,
+          180,
+          240,
+          186,
+          239
+        ]
+      },
+      "0.5": {
+        "held_correct": 1959,
+        "seen_correct": 9420,
+        "corrected_held": 10,
+        "lost_held": 11,
+        "by_held_tx": [
+          219,
+          157,
+          179,
+          181,
+          119,
+          237,
+          179,
+          238,
+          211,
+          239
+        ]
+      },
+      "0.75": {
+        "held_correct": 1960,
+        "seen_correct": 9450,
+        "corrected_held": 3,
+        "lost_held": 3,
+        "by_held_tx": [
+          219,
+          157,
+          179,
+          181,
+          119,
+          237,
+          178,
+          234,
+          217,
+          239
+        ]
+      },
+      "1.0": {
+        "held_correct": 1960,
+        "seen_correct": 9468,
+        "corrected_held": 0,
+        "lost_held": 0,
+        "by_held_tx": [
+          219,
+          157,
+          179,
+          181,
+          119,
+          237,
+          177,
+          233,
+          219,
+          239
+        ]
+      },
+      "1.5": {
+        "held_correct": 1963,
+        "seen_correct": 9477,
+        "corrected_held": 6,
+        "lost_held": 3,
+        "by_held_tx": [
+          219,
+          157,
+          179,
+          181,
+          119,
+          237,
+          177,
+          231,
+          224,
+          239
+        ]
+      },
+      "raw_original_core": {
+        "held_correct": 245,
+        "seen_correct": 968,
+        "corrected_held": 10,
+        "lost_held": 1725,
+        "by_held_tx": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          96,
+          17,
+          132,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

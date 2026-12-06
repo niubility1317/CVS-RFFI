@@ -1,0 +1,395 @@
+{
+  "status": "ALIGNED_SAME_PHYSICAL_AND_DEFAULT_HEAD",
+  "primary_seed": 2026092701,
+  "raw_match_count": 168000,
+  "candidate_parent": "relative-map-4800",
+  "historical_exposure": true,
+  "stats": {
+    "clean": {
+      "all": {
+        "count": 168000,
+        "good": {
+          "direct": 145385,
+          "dura": 145514,
+          "candidate": 145128,
+          "earlier": 145136,
+          "real_gain": 143134,
+          "blind": 146277,
+          "estimated": 146066
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 201,
+            "harmed": 330,
+            "net": -129
+          },
+          "candidate": {
+            "repaired": 435,
+            "harmed": 821,
+            "net": -386
+          },
+          "earlier": {
+            "repaired": 438,
+            "harmed": 816,
+            "net": -378
+          },
+          "real_gain": {
+            "repaired": 1470,
+            "harmed": 3850,
+            "net": -2380
+          },
+          "blind": {
+            "repaired": 1214,
+            "harmed": 451,
+            "net": 763
+          },
+          "estimated": {
+            "repaired": 1100,
+            "harmed": 548,
+            "net": 552
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 636,
+            "harmed": 379,
+            "net": 257
+          },
+          "dura": {
+            "repaired": 821,
+            "harmed": 435,
+            "net": 386
+          },
+          "earlier": {
+            "repaired": 17,
+            "harmed": 9,
+            "net": 8
+          },
+          "real_gain": {
+            "repaired": 1727,
+            "harmed": 3721,
+            "net": -1994
+          },
+          "blind": {
+            "repaired": 1687,
+            "harmed": 538,
+            "net": 1149
+          },
+          "estimated": {
+            "repaired": 1573,
+            "harmed": 635,
+            "net": 938
+          }
+        },
+        "packet_union_correct": 148109,
+        "dura_only_correct": 38
+      },
+      "14-7": {
+        "count": 24000,
+        "good": {
+          "direct": 18943,
+          "dura": 19033,
+          "candidate": 18902,
+          "earlier": 18917,
+          "real_gain": 18429,
+          "blind": 19203,
+          "estimated": 19241
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 20,
+            "harmed": 110,
+            "net": -90
+          },
+          "candidate": {
+            "repaired": 84,
+            "harmed": 215,
+            "net": -131
+          },
+          "earlier": {
+            "repaired": 91,
+            "harmed": 207,
+            "net": -116
+          },
+          "real_gain": {
+            "repaired": 264,
+            "harmed": 868,
+            "net": -604
+          },
+          "blind": {
+            "repaired": 270,
+            "harmed": 100,
+            "net": 170
+          },
+          "estimated": {
+            "repaired": 327,
+            "harmed": 119,
+            "net": 208
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 163,
+            "harmed": 122,
+            "net": 41
+          },
+          "dura": {
+            "repaired": 215,
+            "harmed": 84,
+            "net": 131
+          },
+          "earlier": {
+            "repaired": 15,
+            "harmed": 0,
+            "net": 15
+          },
+          "real_gain": {
+            "repaired": 316,
+            "harmed": 789,
+            "net": -473
+          },
+          "blind": {
+            "repaired": 414,
+            "harmed": 113,
+            "net": 301
+          },
+          "estimated": {
+            "repaired": 499,
+            "harmed": 160,
+            "net": 339
+          }
+        },
+        "packet_union_correct": 19666,
+        "dura_only_correct": 8
+      }
+    },
+    "practical_low_suburban": {
+      "all": {
+        "count": 168000,
+        "good": {
+          "direct": 127251,
+          "dura": 136621,
+          "candidate": 136790,
+          "earlier": 132994,
+          "real_gain": 122284
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 10910,
+            "harmed": 20280,
+            "net": -9370
+          },
+          "candidate": {
+            "repaired": 8254,
+            "harmed": 8085,
+            "net": 169
+          },
+          "earlier": {
+            "repaired": 7186,
+            "harmed": 10813,
+            "net": -3627
+          },
+          "real_gain": {
+            "repaired": 9999,
+            "harmed": 24336,
+            "net": -14337
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 9507,
+            "harmed": 19046,
+            "net": -9539
+          },
+          "dura": {
+            "repaired": 8085,
+            "harmed": 8254,
+            "net": -169
+          },
+          "earlier": {
+            "repaired": 4474,
+            "harmed": 8270,
+            "net": -3796
+          },
+          "real_gain": {
+            "repaired": 8804,
+            "harmed": 23310,
+            "net": -14506
+          }
+        },
+        "packet_union_correct": 150028,
+        "dura_only_correct": 3081
+      },
+      "14-7": {
+        "count": 24000,
+        "good": {
+          "direct": 15782,
+          "dura": 19969,
+          "candidate": 18274,
+          "earlier": 16920,
+          "real_gain": 14093
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 802,
+            "harmed": 4989,
+            "net": -4187
+          },
+          "candidate": {
+            "repaired": 681,
+            "harmed": 2376,
+            "net": -1695
+          },
+          "earlier": {
+            "repaired": 618,
+            "harmed": 3667,
+            "net": -3049
+          },
+          "real_gain": {
+            "repaired": 673,
+            "harmed": 6549,
+            "net": -5876
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 1351,
+            "harmed": 3843,
+            "net": -2492
+          },
+          "dura": {
+            "repaired": 2376,
+            "harmed": 681,
+            "net": 1695
+          },
+          "earlier": {
+            "repaired": 874,
+            "harmed": 2228,
+            "net": -1354
+          },
+          "real_gain": {
+            "repaired": 1066,
+            "harmed": 5247,
+            "net": -4181
+          }
+        },
+        "packet_union_correct": 20269,
+        "dura_only_correct": 1103
+      }
+    },
+    "practical_low_urban": {
+      "all": {
+        "count": 168000,
+        "good": {
+          "direct": 86696,
+          "dura": 115586,
+          "candidate": 115897,
+          "earlier": 113214,
+          "real_gain": 76844
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 16530,
+            "harmed": 45420,
+            "net": -28890
+          },
+          "candidate": {
+            "repaired": 16120,
+            "harmed": 15809,
+            "net": 311
+          },
+          "earlier": {
+            "repaired": 14591,
+            "harmed": 16963,
+            "net": -2372
+          },
+          "real_gain": {
+            "repaired": 13595,
+            "harmed": 52337,
+            "net": -38742
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 14329,
+            "harmed": 43530,
+            "net": -29201
+          },
+          "dura": {
+            "repaired": 15809,
+            "harmed": 16120,
+            "net": -311
+          },
+          "earlier": {
+            "repaired": 10804,
+            "harmed": 13487,
+            "net": -2683
+          },
+          "real_gain": {
+            "repaired": 12198,
+            "harmed": 51251,
+            "net": -39053
+          }
+        },
+        "packet_union_correct": 141878,
+        "dura_only_correct": 6210
+      },
+      "14-7": {
+        "count": 24000,
+        "good": {
+          "direct": 10970,
+          "dura": 16123,
+          "candidate": 15060,
+          "earlier": 14131,
+          "real_gain": 9243
+        },
+        "vs_dura": {
+          "direct": {
+            "repaired": 2159,
+            "harmed": 7312,
+            "net": -5153
+          },
+          "candidate": {
+            "repaired": 2124,
+            "harmed": 3187,
+            "net": -1063
+          },
+          "earlier": {
+            "repaired": 1861,
+            "harmed": 3853,
+            "net": -1992
+          },
+          "real_gain": {
+            "repaired": 1630,
+            "harmed": 8510,
+            "net": -6880
+          }
+        },
+        "against_relative_map": {
+          "direct": {
+            "repaired": 2205,
+            "harmed": 6295,
+            "net": -4090
+          },
+          "dura": {
+            "repaired": 3187,
+            "harmed": 2124,
+            "net": 1063
+          },
+          "earlier": {
+            "repaired": 1652,
+            "harmed": 2581,
+            "net": -929
+          },
+          "real_gain": {
+            "repaired": 1750,
+            "harmed": 7567,
+            "net": -5817
+          }
+        },
+        "packet_union_correct": 19067,
+        "dura_only_correct": 1459
+      }
+    }
+  }
+}

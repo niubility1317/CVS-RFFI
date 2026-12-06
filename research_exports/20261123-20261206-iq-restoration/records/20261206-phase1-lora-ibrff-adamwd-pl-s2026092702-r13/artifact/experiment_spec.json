@@ -1,0 +1,166 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13",
+  "group_id": "phase1-lora-ibrff-source-training-fix",
+  "display_name": "LoRa IB-RFF 温和权重衰减",
+  "description": "在 FAN 和两阶段 HSIC 原机制上，为 Adam 增加小幅权重衰减以处理源域过拟合。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "ibrff",
+    "source-training-fix",
+    "semi-supervised",
+    "truth-last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261205-phase1-lora-ibrff-lrschedule-pl-s2026092702-r08"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-06 用户要求继续调整源训练准确率偏低的方法，强调保留方法核心机制和半监督 PL。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "ibrff native 2×256 I/Q, fourth chirp center 1 ms resampled 32/125, unit RMS; same source/target physical IDs as prior comparison.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "STAR B retains its source-only teacher, dual-confidence PL and EMA; other methods use ordinary current-model PL.",
+    "claim_scope": "Single-seed LoRa transfer on previously exposed benchmark; selected source-only adjustments, with original method core retained."
+  },
+  "checkpoint": {
+    "initialization": "Scratch; no prior model loaded for initialization.",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch, with same VALIDATED_ONCE LoRa source split.",
+    "selection_rule": "Each non-STAR stage uses the last 16 PL epochs: intermediate stage selects minimum NLL on the fixed stratified 500 source-V examples; final stage selects best source-V accuracy then lowest NLL. STAR B uses its fixed E76–E100 inference EMA and source-L BN re-estimation. Each selected model is then measured on full source L and V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex ibrff source-training owner",
+    "gpu_policy": "One worker on N607 GPU 6, >=5000 MiB free, max 8 compute processes, 12.5% allocator cap; other owners remain untouched.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/logs",
+    "local_artifact_root": "project:/local_artifacts/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.native_iq_ibrff_adamwd_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop for source smoke or protocol error, nonfinite loss or technical worker failure; preserve other owners and artifacts."
+  },
+  "expected_artifacts": [
+    "real-source 32-packet all-accepted PL smoke and checkpoint roundtrip",
+    "source epoch metrics and frozen checkpoint",
+    "prediction for 15 target receivers and 30000 clean packets",
+    "independent truth-last score"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L accuracy/NLL",
+      "source V accuracy/NLL",
+      "PL accepted/exposed",
+      "clean target accuracy",
+      "macro F1",
+      "per RX and TX accuracy",
+      "duration",
+      "peak GPU memory"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.native_iq_ibrff_adamwd_delivery watch-score; independent truth only after predictions frozen"
+  },
+  "rows": [
+    {
+      "row_id": "ibrff-2026092702",
+      "method": "在 FAN 和两阶段 HSIC 原机制上，为 Adam 增加小幅权重衰减以处理源域过拟合。",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_ibrff_adamwd.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/F/ibrff-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "2×200 epochs, batch32, Adam lr .001 with weight_decay .0001; unchanged plateau factor .5/patience10/min1e-5, FAN/second-stage HSIC .04, satellite CE .5 and PL .95/1 last16 epochs per stage.",
+      "output_root": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/F/ibrff-2026092702",
+      "log_path": "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/logs/train-ibrff-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_ibrff_adamwd train n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/configs/train-ibrff-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/F/ibrff-2026092702/complete.json",
+        "n607-project:/runs/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/predictions/ibrff-2026092702/complete.json",
+        "project:/local_artifacts/20261206-phase1-lora-ibrff-adamwd-pl-s2026092702-r13/readout/scores-ibrff-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The full preceding run has frozen source L/V 87.86%/63.37%. In stage2, fixed 500 source L increased from 81.6% at epoch72 to 87.8% at epoch200 while V decreased from 59.4% to 57.6%, indicating overfitting.",
+    "The 500-example source-only check found no batch-normalization layers in FAN; running versus batch normalization cannot explain this gap.",
+    "Only the model Adam weight decay changes from 0 to .0001; original FAN, two-stage HSIC, existing source-U PL and source satellite augmentation are retained.",
+    "All new training starts from scratch with model seed 2026092702 and same validated source split; no old checkpoint is loaded. The target benchmark and prior method results were already exposed; all design changes above are based on source-only evidence."
+  ]
+}

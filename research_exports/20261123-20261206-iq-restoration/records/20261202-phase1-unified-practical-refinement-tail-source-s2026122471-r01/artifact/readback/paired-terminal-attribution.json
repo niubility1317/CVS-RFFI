@@ -1,0 +1,241 @@
+{
+  "truth_last": true,
+  "target_reads": 0,
+  "run": "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+  "results": {
+    "lora": {
+      "all_seven": {
+        "observations": 8400,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 38,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 17
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 38,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 17
+          }
+        }
+      },
+      "six_scene": {
+        "observations": 7200,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 38,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 17
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 38,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 17
+          }
+        }
+      },
+      "low_urban": {
+        "observations": 1200,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 14,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 4
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 14,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 4
+          }
+        }
+      },
+      "wi_tx3_or_lo_tx2_low": {
+        "observations": 118,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 0,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 1
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 0,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 1
+          }
+        }
+      },
+      "wi_rx4_or_lo_b200mini_low": {
+        "observations": 240,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 3,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 0
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 3,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 0
+          }
+        }
+      }
+    },
+    "wisig": {
+      "all_seven": {
+        "observations": 12600,
+        "plain_to_attenuated_repairs": 15,
+        "plain_to_attenuated_harms": 15,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 57,
+            "these_repairs_preserved": 43,
+            "additional_corrected_from_both_wrong": 15,
+            "originally_correct_harmed_by_both": 24,
+            "new_harms_when_refinement_was_correct": 21
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 57,
+            "these_repairs_preserved": 48,
+            "additional_corrected_from_both_wrong": 8,
+            "originally_correct_harmed_by_both": 31,
+            "new_harms_when_refinement_was_correct": 12
+          }
+        }
+      },
+      "six_scene": {
+        "observations": 10800,
+        "plain_to_attenuated_repairs": 15,
+        "plain_to_attenuated_harms": 15,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 57,
+            "these_repairs_preserved": 43,
+            "additional_corrected_from_both_wrong": 15,
+            "originally_correct_harmed_by_both": 24,
+            "new_harms_when_refinement_was_correct": 21
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 57,
+            "these_repairs_preserved": 48,
+            "additional_corrected_from_both_wrong": 8,
+            "originally_correct_harmed_by_both": 31,
+            "new_harms_when_refinement_was_correct": 12
+          }
+        }
+      },
+      "low_urban": {
+        "observations": 1800,
+        "plain_to_attenuated_repairs": 2,
+        "plain_to_attenuated_harms": 11,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 25,
+            "these_repairs_preserved": 19,
+            "additional_corrected_from_both_wrong": 7,
+            "originally_correct_harmed_by_both": 12,
+            "new_harms_when_refinement_was_correct": 8
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 25,
+            "these_repairs_preserved": 20,
+            "additional_corrected_from_both_wrong": 3,
+            "originally_correct_harmed_by_both": 19,
+            "new_harms_when_refinement_was_correct": 7
+          }
+        }
+      },
+      "wi_tx3_or_lo_tx2_low": {
+        "observations": 293,
+        "plain_to_attenuated_repairs": 1,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 9,
+            "these_repairs_preserved": 5,
+            "additional_corrected_from_both_wrong": 1,
+            "originally_correct_harmed_by_both": 7,
+            "new_harms_when_refinement_was_correct": 7
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": false,
+            "reference_errors_fixed_by_refinement": 9,
+            "these_repairs_preserved": 5,
+            "additional_corrected_from_both_wrong": 1,
+            "originally_correct_harmed_by_both": 7,
+            "new_harms_when_refinement_was_correct": 6
+          }
+        }
+      },
+      "wi_rx4_or_lo_b200mini_low": {
+        "observations": 0,
+        "plain_to_attenuated_repairs": 0,
+        "plain_to_attenuated_harms": 0,
+        "per_mode": {
+          "refinement_full_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 0,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 0
+          },
+          "refinement_conflict_tail": {
+            "same_category_as_terminal": true,
+            "reference_errors_fixed_by_refinement": 0,
+            "these_repairs_preserved": 0,
+            "additional_corrected_from_both_wrong": 0,
+            "originally_correct_harmed_by_both": 0,
+            "new_harms_when_refinement_was_correct": 0
+          }
+        }
+      }
+    }
+  }
+}

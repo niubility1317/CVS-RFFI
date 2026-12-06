@@ -1,0 +1,37 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-private-variance-transport-source-m2-r01-release",
+  "code_commit": "170b3a91eed9daa097c65eb81edc523de71acb54",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-private-variance-transport-source-m2-r01",
+  "state": "SOURCE_SCORED",
+  "smoke": {
+    "gpu": 3,
+    "status": "PASS"
+  },
+  "timing": {
+    "gpu": 3
+  },
+  "prediction_workers": [
+    {
+      "route": "full",
+      "gpu": 3,
+      "device_memory_mib": 710
+    },
+    {
+      "route": "residual",
+      "gpu": 2,
+      "device_memory_mib": 1314
+    }
+  ],
+  "reserve": {
+    "physical_gpu": 3,
+    "frozen_n": 11100
+  },
+  "scorer": {
+    "device": "CPU",
+    "truth_after_all_predictions": true,
+    "complete_source_clean": 12000
+  }
+}

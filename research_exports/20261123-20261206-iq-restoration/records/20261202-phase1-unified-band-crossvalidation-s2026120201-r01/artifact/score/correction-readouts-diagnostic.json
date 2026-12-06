@@ -1,0 +1,41 @@
+{
+  "lora": {
+    "dataset": "lora",
+    "receiver": "rtl_2",
+    "count": 600,
+    "truth_last": true,
+    "old_repairs": 28,
+    "old_harms": 26,
+    "retained_repairs": 8,
+    "reversed_harms": 13,
+    "new_repairs_neither_old_readout": 4,
+    "new_harms_both_old_readouts_correct": 3,
+    "anchor_or_classwise": 408,
+    "anchor_or_classwise_or_filtered": 412,
+    "strong_right_all_ours_wrong": 0,
+    "oracle_minus_strong_halves": [
+      15,
+      13
+    ]
+  },
+  "wisig": {
+    "dataset": "wisig",
+    "receiver": "8-8",
+    "count": 600,
+    "truth_last": true,
+    "old_repairs": 25,
+    "old_harms": 18,
+    "retained_repairs": 7,
+    "reversed_harms": 13,
+    "new_repairs_neither_old_readout": 0,
+    "new_harms_both_old_readouts_correct": 1,
+    "anchor_or_classwise": 468,
+    "anchor_or_classwise_or_filtered": 468,
+    "strong_right_all_ours_wrong": 32,
+    "oracle_minus_strong_halves": [
+      9,
+      2
+    ],
+    "wisig_split": "cross_both"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "old_cache_files": [
+    "clean.npy",
+    "day.npy",
+    "manifest.json",
+    "mixed.npy",
+    "physical_ids.npy",
+    "roles.npy",
+    "rx.npy"
+  ],
+  "stage_call_lines": [
+    [
+      2,
+      "% Interleave the published and candidate transports on the same real GPU input."
+    ],
+    [
+      8,
+      "out=fileparts(permitPath);"
+    ],
+    [
+      9,
+      "device=gpuDevice;"
+    ],
+    [
+      12,
+      "layout=isfield(permit,'CompareULLayout');"
+    ],
+    [
+      31,
+      "rows=struct([]);"
+    ],
+    [
+      42,
+      "% Both cases keep exactly 15 networks in each GPU batch."
+    ],
+    [
+      45,
+      "% Compare two size-15 network groups to one size-30 group."
+    ],
+    [
+      56,
+      "row=struct('Enabled',enabled,'C',C,'S',12-C, ..."
+    ],
+    [
+      66,
+      "dd_assoc_io(fullfile(out,'PAIR.json'),struct('JobID',j.JobID,'Exact',all([rows.Exact]), ..."
+    ]
+  ]
+}

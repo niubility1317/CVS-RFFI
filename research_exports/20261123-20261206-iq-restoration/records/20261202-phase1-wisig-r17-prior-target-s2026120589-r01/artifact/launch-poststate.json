@@ -1,0 +1,118 @@
+{
+  "status": "VERIFIED",
+  "live_predict_worker_observed": false,
+  "initial": {
+    "dataset": "wisig",
+    "state": null,
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-target-s2026120589-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-prior-target-s2026120589-r01"
+    },
+    "logs": {
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  },
+  "active": {
+    "dataset": "wisig",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-target-s2026120589-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-prior-target-s2026120589-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 929,
+        "tail": [
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487}",
+          "PAIR_SOURCE_STEP wisig 1 0.085169717669487 0.7955259084701538",
+          "PAIR_SOURCE_AUXILIARY wisig 1 0.08399681746959686",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 3732,
+        "tail": [
+          "PAIR_SOURCE_STEP wisig 1150 0.3506881296634674 17.06510353088379",
+          "PAIR_SOURCE_AUXILIARY wisig 1150 0.037884991616010666",
+          "PAIR_SOURCE_STEP wisig 1200 0.26723039150238037 7.854912757873535",
+          "PAIR_SOURCE_AUXILIARY wisig 1200 0.042624153196811676"
+        ]
+      },
+      "predict": {
+        "size": 539,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS wisig",
+          "CROSSFIT_VIEW_PREDICTED clean 1200",
+          "CROSSFIT_VIEW_PREDICTED practical_low_urban 1200"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  },
+  "final": {
+    "dataset": "wisig",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-target-s2026120589-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-prior-target-s2026120589-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 929,
+        "tail": [
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487}",
+          "PAIR_SOURCE_STEP wisig 1 0.085169717669487 0.7955259084701538",
+          "PAIR_SOURCE_AUXILIARY wisig 1 0.08399681746959686",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 3732,
+        "tail": [
+          "PAIR_SOURCE_STEP wisig 1150 0.3506881296634674 17.06510353088379",
+          "PAIR_SOURCE_AUXILIARY wisig 1150 0.037884991616010666",
+          "PAIR_SOURCE_STEP wisig 1200 0.26723039150238037 7.854912757873535",
+          "PAIR_SOURCE_AUXILIARY wisig 1200 0.042624153196811676"
+        ]
+      },
+      "predict": {
+        "size": 539,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS wisig",
+          "CROSSFIT_VIEW_PREDICTED clean 1200",
+          "CROSSFIT_VIEW_PREDICTED practical_low_urban 1200"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  }
+}

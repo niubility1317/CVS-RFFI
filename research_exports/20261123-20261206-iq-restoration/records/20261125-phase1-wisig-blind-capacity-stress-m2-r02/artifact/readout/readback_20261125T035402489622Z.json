@@ -1,0 +1,65 @@
+{
+  "status": {
+    "status": "SOURCE_STRONG_IQ"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_unrolled_restore.wisig_dura_stress",
+      "dispatch",
+      "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/runtime.json"
+    ],
+    "visible_gpu": [
+      ""
+    ]
+  },
+  "workers": {
+    "fit-smoke/default": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 108,
+      "tail": [
+        "WISIG_STRESS_FIT default 1 7.578357219696045 3.8593307780101895",
+        "SOURCE_IQ_SMOKE_PASS default target_reads=0"
+      ]
+    },
+    "source-iq/cpu": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "source-iq",
+          "n607-project:/runs/20261125-phase1-wisig-blind-capacity-stress-m2-r02/source_runtime.json",
+          "cpu"
+        ],
+        "visible_gpu": [
+          ""
+        ]
+      },
+      "gpu": "None",
+      "log_size": 52,
+      "tail": [
+        "STRONG_SOURCE_IQ 1 full",
+        "STRONG_SOURCE_IQ 1 residual"
+      ]
+    }
+  },
+  "frozen": [
+    null,
+    null
+  ],
+  "predictions": 0,
+  "checkpoint_smoke": null,
+  "scored": false,
+  "last_controller": [
+    "WISIG_STRESS_STARTED fit-smoke default 3691710 3",
+    "PACKET_COMPLETED fit-smoke default",
+    "WISIG_STRESS_STARTED source-iq cpu 3691836 None"
+  ]
+}

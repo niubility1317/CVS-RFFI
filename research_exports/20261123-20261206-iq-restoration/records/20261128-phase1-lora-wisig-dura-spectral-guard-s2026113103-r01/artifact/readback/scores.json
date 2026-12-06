@@ -1,0 +1,727 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "target_reads": 0,
+  "n_per_view": 160,
+  "modes": [
+    "direct",
+    "dura",
+    "real_gain",
+    "spectral_guard",
+    "packet_guard"
+  ],
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "results": {
+    "lora": {
+      "candidates": {
+        "spectral_guard": {
+          "correct": {
+            "clean": {
+              "direct": 158,
+              "dura": 158,
+              "real_gain": 160,
+              "spectral_guard": 158
+            },
+            "practical_low_urban": {
+              "direct": 65,
+              "dura": 26,
+              "real_gain": 94,
+              "spectral_guard": 48
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 22,
+                "harms": 39,
+                "net": -17,
+                "ci95": [
+                  -32.0,
+                  -2.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 30,
+                "harms": 8,
+                "net": 22,
+                "ci95": [
+                  11.0,
+                  34.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 2,
+                "net": -2,
+                "ci95": [
+                  -5.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 13,
+                "harms": 59,
+                "net": -46,
+                "ci95": [
+                  -61.0,
+                  -31.0
+                ]
+              }
+            }
+          },
+          "clean_pass": false,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "packet_guard": {
+          "correct": {
+            "clean": {
+              "direct": 158,
+              "dura": 158,
+              "real_gain": 160,
+              "packet_guard": 158
+            },
+            "practical_low_urban": {
+              "direct": 65,
+              "dura": 26,
+              "real_gain": 94,
+              "packet_guard": 47
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 21,
+                "harms": 39,
+                "net": -18,
+                "ci95": [
+                  -33.0,
+                  -2.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 29,
+                "harms": 8,
+                "net": 21,
+                "ci95": [
+                  10.0,
+                  33.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 2,
+                "net": -2,
+                "ci95": [
+                  -5.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 14,
+                "harms": 61,
+                "net": -47,
+                "ci95": [
+                  -63.0,
+                  -31.0
+                ]
+              }
+            }
+          },
+          "clean_pass": false,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 20,
+          "correct": {
+            "clean": {
+              "direct": 19,
+              "dura": 19,
+              "real_gain": 20,
+              "spectral_guard": 19,
+              "packet_guard": 19
+            },
+            "practical_low_urban": {
+              "direct": 9,
+              "dura": 3,
+              "real_gain": 13,
+              "spectral_guard": 11,
+              "packet_guard": 11
+            }
+          }
+        },
+        "1": {
+          "n": 17,
+          "correct": {
+            "clean": {
+              "direct": 17,
+              "dura": 17,
+              "real_gain": 17,
+              "spectral_guard": 17,
+              "packet_guard": 17
+            },
+            "practical_low_urban": {
+              "direct": 5,
+              "dura": 0,
+              "real_gain": 7,
+              "spectral_guard": 8,
+              "packet_guard": 10
+            }
+          }
+        },
+        "2": {
+          "n": 13,
+          "correct": {
+            "clean": {
+              "direct": 13,
+              "dura": 13,
+              "real_gain": 13,
+              "spectral_guard": 13,
+              "packet_guard": 13
+            },
+            "practical_low_urban": {
+              "direct": 7,
+              "dura": 2,
+              "real_gain": 10,
+              "spectral_guard": 2,
+              "packet_guard": 2
+            }
+          }
+        },
+        "3": {
+          "n": 19,
+          "correct": {
+            "clean": {
+              "direct": 19,
+              "dura": 19,
+              "real_gain": 19,
+              "spectral_guard": 19,
+              "packet_guard": 19
+            },
+            "practical_low_urban": {
+              "direct": 8,
+              "dura": 1,
+              "real_gain": 7,
+              "spectral_guard": 0,
+              "packet_guard": 0
+            }
+          }
+        },
+        "4": {
+          "n": 12,
+          "correct": {
+            "clean": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 12,
+              "spectral_guard": 12,
+              "packet_guard": 12
+            },
+            "practical_low_urban": {
+              "direct": 3,
+              "dura": 2,
+              "real_gain": 6,
+              "spectral_guard": 2,
+              "packet_guard": 1
+            }
+          }
+        },
+        "5": {
+          "n": 20,
+          "correct": {
+            "clean": {
+              "direct": 20,
+              "dura": 20,
+              "real_gain": 20,
+              "spectral_guard": 20,
+              "packet_guard": 20
+            },
+            "practical_low_urban": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 14,
+              "spectral_guard": 20,
+              "packet_guard": 20
+            }
+          }
+        },
+        "6": {
+          "n": 12,
+          "correct": {
+            "clean": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 12,
+              "spectral_guard": 12,
+              "packet_guard": 12
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 2,
+              "real_gain": 10,
+              "spectral_guard": 1,
+              "packet_guard": 1
+            }
+          }
+        },
+        "7": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 13,
+              "dura": 13,
+              "real_gain": 14,
+              "spectral_guard": 13,
+              "packet_guard": 13
+            },
+            "practical_low_urban": {
+              "direct": 4,
+              "dura": 2,
+              "real_gain": 6,
+              "spectral_guard": 0,
+              "packet_guard": 1
+            }
+          }
+        },
+        "8": {
+          "n": 16,
+          "correct": {
+            "clean": {
+              "direct": 16,
+              "dura": 16,
+              "real_gain": 16,
+              "spectral_guard": 16,
+              "packet_guard": 16
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 2,
+              "real_gain": 10,
+              "spectral_guard": 4,
+              "packet_guard": 1
+            }
+          }
+        },
+        "9": {
+          "n": 17,
+          "correct": {
+            "clean": {
+              "direct": 17,
+              "dura": 17,
+              "real_gain": 17,
+              "spectral_guard": 17,
+              "packet_guard": 17
+            },
+            "practical_low_urban": {
+              "direct": 5,
+              "dura": 0,
+              "real_gain": 11,
+              "spectral_guard": 0,
+              "packet_guard": 0
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 4,
+          "harms": 3,
+          "net": 1,
+          "ci95": [
+            -4.0,
+            6.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 0,
+        "practical_low_urban": 61
+      },
+      "corrected_when_both_wrong": {
+        "spectral_guard": {
+          "clean": 0,
+          "practical_low_urban": 10
+        },
+        "packet_guard": {
+          "clean": 0,
+          "practical_low_urban": 11
+        }
+      }
+    },
+    "wisig": {
+      "candidates": {
+        "spectral_guard": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "spectral_guard": 160
+            },
+            "practical_low_urban": {
+              "direct": 111,
+              "dura": 144,
+              "real_gain": 101,
+              "spectral_guard": 136
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 33,
+                "harms": 8,
+                "net": 25,
+                "ci95": [
+                  13.0,
+                  37.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 1,
+                "harms": 9,
+                "net": -8,
+                "ci95": [
+                  -15.0,
+                  -2.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 39,
+                "harms": 4,
+                "net": 35,
+                "ci95": [
+                  23.0,
+                  47.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "packet_guard": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "packet_guard": 160
+            },
+            "practical_low_urban": {
+              "direct": 111,
+              "dura": 144,
+              "real_gain": 101,
+              "packet_guard": 138
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 34,
+                "harms": 7,
+                "net": 27,
+                "ci95": [
+                  15.0,
+                  39.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 2,
+                "harms": 8,
+                "net": -6,
+                "ci95": [
+                  -12.0,
+                  0.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 41,
+                "harms": 4,
+                "net": 37,
+                "ci95": [
+                  25.0,
+                  49.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 28,
+          "correct": {
+            "clean": {
+              "direct": 28,
+              "dura": 28,
+              "real_gain": 28,
+              "spectral_guard": 28,
+              "packet_guard": 28
+            },
+            "practical_low_urban": {
+              "direct": 18,
+              "dura": 22,
+              "real_gain": 14,
+              "spectral_guard": 16,
+              "packet_guard": 17
+            }
+          }
+        },
+        "1": {
+          "n": 25,
+          "correct": {
+            "clean": {
+              "direct": 25,
+              "dura": 25,
+              "real_gain": 25,
+              "spectral_guard": 25,
+              "packet_guard": 25
+            },
+            "practical_low_urban": {
+              "direct": 16,
+              "dura": 21,
+              "real_gain": 15,
+              "spectral_guard": 19,
+              "packet_guard": 20
+            }
+          }
+        },
+        "2": {
+          "n": 25,
+          "correct": {
+            "clean": {
+              "direct": 25,
+              "dura": 25,
+              "real_gain": 25,
+              "spectral_guard": 25,
+              "packet_guard": 25
+            },
+            "practical_low_urban": {
+              "direct": 20,
+              "dura": 25,
+              "real_gain": 18,
+              "spectral_guard": 25,
+              "packet_guard": 25
+            }
+          }
+        },
+        "3": {
+          "n": 25,
+          "correct": {
+            "clean": {
+              "direct": 25,
+              "dura": 25,
+              "real_gain": 25,
+              "spectral_guard": 25,
+              "packet_guard": 25
+            },
+            "practical_low_urban": {
+              "direct": 14,
+              "dura": 19,
+              "real_gain": 14,
+              "spectral_guard": 19,
+              "packet_guard": 19
+            }
+          }
+        },
+        "4": {
+          "n": 33,
+          "correct": {
+            "clean": {
+              "direct": 33,
+              "dura": 33,
+              "real_gain": 33,
+              "spectral_guard": 33,
+              "packet_guard": 33
+            },
+            "practical_low_urban": {
+              "direct": 20,
+              "dura": 33,
+              "real_gain": 18,
+              "spectral_guard": 33,
+              "packet_guard": 33
+            }
+          }
+        },
+        "5": {
+          "n": 24,
+          "correct": {
+            "clean": {
+              "direct": 24,
+              "dura": 24,
+              "real_gain": 24,
+              "spectral_guard": 24,
+              "packet_guard": 24
+            },
+            "practical_low_urban": {
+              "direct": 23,
+              "dura": 24,
+              "real_gain": 22,
+              "spectral_guard": 24,
+              "packet_guard": 24
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 0,
+          "harms": 2,
+          "net": -2,
+          "ci95": [
+            -5.0,
+            0.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 0,
+        "practical_low_urban": 14
+      },
+      "corrected_when_both_wrong": {
+        "spectral_guard": {
+          "clean": 0,
+          "practical_low_urban": 1
+        },
+        "packet_guard": {
+          "clean": 0,
+          "practical_low_urban": 2
+        }
+      }
+    }
+  }
+}

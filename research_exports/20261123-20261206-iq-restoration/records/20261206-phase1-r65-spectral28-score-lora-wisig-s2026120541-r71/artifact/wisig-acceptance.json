@@ -1,0 +1,578 @@
+{
+  "dataset": "wisig",
+  "seed": 2026120541,
+  "candidate": "fusion",
+  "strong_control": "dura_v1",
+  "noninferiority_uses": "point estimates",
+  "strict_superiority_uses": "paired 95% lower bound > 0",
+  "views": {
+    "clean": {
+      "candidate": {
+        "correct": 145337,
+        "count": 168000,
+        "accuracy_percent": 86.51011904761904
+      },
+      "control": {
+        "correct": 145514,
+        "count": 168000,
+        "accuracy_percent": 86.61547619047619
+      },
+      "difference_pp": -0.10535714285714448,
+      "maximum_drop_pp": 0.25,
+      "meets": true,
+      "paired": {
+        "repaired": 237,
+        "harmed": 414,
+        "net": -177,
+        "difference_pp": -0.10535714285714286
+      },
+      "ci95_pp": [
+        -0.13452380952380952,
+        -0.07677083333333336
+      ],
+      "strictly_superior": false
+    },
+    "practical_high": {
+      "candidate": {
+        "correct": 135170,
+        "count": 168000,
+        "accuracy_percent": 80.45833333333333
+      },
+      "control": {
+        "correct": 141699,
+        "count": 168000,
+        "accuracy_percent": 84.34464285714286
+      },
+      "difference_pp": -3.8863095238095298,
+      "maximum_drop_pp": 1,
+      "meets": false,
+      "paired": {
+        "repaired": 8289,
+        "harmed": 14818,
+        "net": -6529,
+        "difference_pp": -3.886309523809524
+      },
+      "ci95_pp": [
+        -4.048244047619048,
+        -3.7171875
+      ],
+      "strictly_superior": false
+    },
+    "practical_mid": {
+      "candidate": {
+        "correct": 131140,
+        "count": 168000,
+        "accuracy_percent": 78.05952380952381
+      },
+      "control": {
+        "correct": 139469,
+        "count": 168000,
+        "accuracy_percent": 83.01726190476191
+      },
+      "difference_pp": -4.957738095238099,
+      "maximum_drop_pp": 1,
+      "meets": false,
+      "paired": {
+        "repaired": 9392,
+        "harmed": 17721,
+        "net": -8329,
+        "difference_pp": -4.957738095238096
+      },
+      "ci95_pp": [
+        -5.150104166666667,
+        -4.786875
+      ],
+      "strictly_superior": false
+    },
+    "practical_low_suburban": {
+      "candidate": {
+        "correct": 127193,
+        "count": 168000,
+        "accuracy_percent": 75.71011904761905
+      },
+      "control": {
+        "correct": 136617,
+        "count": 168000,
+        "accuracy_percent": 81.31964285714285
+      },
+      "difference_pp": -5.609523809523807,
+      "maximum_drop_pp": 1,
+      "meets": false,
+      "paired": {
+        "repaired": 10897,
+        "harmed": 20321,
+        "net": -9424,
+        "difference_pp": -5.609523809523809
+      },
+      "ci95_pp": [
+        -5.811964285714286,
+        -5.419583333333333
+      ],
+      "strictly_superior": false
+    },
+    "practical_high_urban": {
+      "candidate": {
+        "correct": 129376,
+        "count": 168000,
+        "accuracy_percent": 77.00952380952381
+      },
+      "control": {
+        "correct": 139523,
+        "count": 168000,
+        "accuracy_percent": 83.04940476190477
+      },
+      "difference_pp": -6.039880952380955,
+      "maximum_drop_pp": 1,
+      "meets": false,
+      "paired": {
+        "repaired": 9105,
+        "harmed": 19252,
+        "net": -10147,
+        "difference_pp": -6.039880952380952
+      },
+      "ci95_pp": [
+        -6.2369345238095235,
+        -5.839866071428572
+      ],
+      "strictly_superior": false
+    },
+    "practical_mid_urban": {
+      "candidate": {
+        "correct": 105483,
+        "count": 168000,
+        "accuracy_percent": 62.7875
+      },
+      "control": {
+        "correct": 127211,
+        "count": 168000,
+        "accuracy_percent": 75.72083333333333
+      },
+      "difference_pp": -12.93333333333333,
+      "maximum_drop_pp": 1,
+      "meets": false,
+      "paired": {
+        "repaired": 13709,
+        "harmed": 35437,
+        "net": -21728,
+        "difference_pp": -12.933333333333334
+      },
+      "ci95_pp": [
+        -13.1696875,
+        -12.684985119047619
+      ],
+      "strictly_superior": false
+    },
+    "practical_low_urban": {
+      "candidate": {
+        "correct": 86400,
+        "count": 168000,
+        "accuracy_percent": 51.42857142857143
+      },
+      "control": {
+        "correct": 115599,
+        "count": 168000,
+        "accuracy_percent": 68.80892857142857
+      },
+      "difference_pp": -17.380357142857136,
+      "maximum_drop_pp": 0.5,
+      "meets": false,
+      "paired": {
+        "repaired": 16506,
+        "harmed": 45705,
+        "net": -29199,
+        "difference_pp": -17.380357142857143
+      },
+      "ci95_pp": [
+        -17.643497023809527,
+        -17.118392857142858
+      ],
+      "strictly_superior": false
+    },
+    "six_scene": {
+      "candidate": 70.90892857142858,
+      "control": 79.37678571428572,
+      "difference_pp": -8.467857142857142,
+      "maximum_drop_pp": 0.25,
+      "meets": false,
+      "paired": {
+        "repaired": 67898,
+        "harmed": 153254,
+        "net": -85356,
+        "difference_pp": -8.467857142857143
+      },
+      "ci95_pp": [
+        -8.596773313492063,
+        -8.350394345238094
+      ],
+      "strictly_superior": false
+    }
+  },
+  "subgroup_failures": [
+    {
+      "kind": "by_receiver",
+      "group": "1-1",
+      "count": 24000,
+      "view": "practical_low_suburban",
+      "difference_pp": -3.354166666666657
+    },
+    {
+      "kind": "by_receiver",
+      "group": "1-1",
+      "count": 24000,
+      "view": "practical_high_urban",
+      "difference_pp": -3.004166666666677
+    },
+    {
+      "kind": "by_receiver",
+      "group": "1-1",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -12.112500000000004
+    },
+    {
+      "kind": "by_receiver",
+      "group": "1-1",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -17.849999999999994
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_high",
+      "difference_pp": -18.75
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_mid",
+      "difference_pp": -17.895833333333343
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_low_suburban",
+      "difference_pp": -17.71666666666667
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_high_urban",
+      "difference_pp": -19.61666666666666
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -20.470833333333324
+    },
+    {
+      "kind": "by_receiver",
+      "group": "14-7",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -21.849999999999994
+    },
+    {
+      "kind": "by_receiver",
+      "group": "2-1",
+      "count": 24000,
+      "view": "practical_high",
+      "difference_pp": -2.120833333333337
+    },
+    {
+      "kind": "by_receiver",
+      "group": "2-1",
+      "count": 24000,
+      "view": "practical_mid",
+      "difference_pp": -2.1166666666666742
+    },
+    {
+      "kind": "by_receiver",
+      "group": "2-1",
+      "count": 24000,
+      "view": "practical_high_urban",
+      "difference_pp": -3.895833333333343
+    },
+    {
+      "kind": "by_receiver",
+      "group": "2-1",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -10.933333333333337
+    },
+    {
+      "kind": "by_receiver",
+      "group": "2-1",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -15.516666666666659
+    },
+    {
+      "kind": "by_receiver",
+      "group": "20-1",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -7.020833333333336
+    },
+    {
+      "kind": "by_receiver",
+      "group": "20-1",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -12.366666666666667
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_high",
+      "difference_pp": -6.795833333333334
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_mid",
+      "difference_pp": -7.429166666666674
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_low_suburban",
+      "difference_pp": -7.533333333333331
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_high_urban",
+      "difference_pp": -8.162500000000009
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -11.837499999999991
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-14",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -14.599999999999994
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-7",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -8.670833333333334
+    },
+    {
+      "kind": "by_receiver",
+      "group": "7-7",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -14.954166666666659
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_high",
+      "difference_pp": -8.30416666666666
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_mid",
+      "difference_pp": -10.166666666666671
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_low_suburban",
+      "difference_pp": -11.050000000000011
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_high_urban",
+      "difference_pp": -10.924999999999997
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_mid_urban",
+      "difference_pp": -19.487500000000004
+    },
+    {
+      "kind": "by_receiver",
+      "group": "8-8",
+      "count": 24000,
+      "view": "practical_low_urban",
+      "difference_pp": -24.525
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_high",
+      "difference_pp": -10.450000000000003
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_mid",
+      "difference_pp": -12.067857142857136
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_low_suburban",
+      "difference_pp": -12.535714285714292
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_high_urban",
+      "difference_pp": -13.69642857142857
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_mid_urban",
+      "difference_pp": -23.67142857142857
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "0",
+      "count": 28000,
+      "view": "practical_low_urban",
+      "difference_pp": -29.296428571428564
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_high",
+      "difference_pp": -10.47142857142856
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_mid",
+      "difference_pp": -11.449999999999989
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_low_suburban",
+      "difference_pp": -12.282142857142858
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_high_urban",
+      "difference_pp": -12.05357142857143
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_mid_urban",
+      "difference_pp": -15.610714285714295
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "2",
+      "count": 28000,
+      "view": "practical_low_urban",
+      "difference_pp": -15.964285714285715
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "3",
+      "count": 28000,
+      "view": "practical_mid_urban",
+      "difference_pp": -15.217857142857142
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "3",
+      "count": 28000,
+      "view": "practical_low_urban",
+      "difference_pp": -27.142857142857142
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "4",
+      "count": 28000,
+      "view": "practical_mid",
+      "difference_pp": -5.1892857142857025
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "4",
+      "count": 28000,
+      "view": "practical_low_suburban",
+      "difference_pp": -7.864285714285714
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "4",
+      "count": 28000,
+      "view": "practical_high_urban",
+      "difference_pp": -7.400000000000006
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "4",
+      "count": 28000,
+      "view": "practical_mid_urban",
+      "difference_pp": -29.61071428571428
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "4",
+      "count": 28000,
+      "view": "practical_low_urban",
+      "difference_pp": -42.535714285714285
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "5",
+      "count": 28000,
+      "view": "practical_high",
+      "difference_pp": -4.424999999999997
+    },
+    {
+      "kind": "by_transmitter",
+      "group": "5",
+      "count": 28000,
+      "view": "practical_mid",
+      "difference_pp": -2.4678571428571416
+    }
+  ],
+  "meets_noninferiority": false,
+  "previously_exposed_fixed_benchmark": true
+}

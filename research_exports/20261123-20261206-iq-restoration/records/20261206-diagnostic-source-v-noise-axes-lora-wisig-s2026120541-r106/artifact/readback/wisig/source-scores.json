@@ -1,0 +1,596 @@
+{
+  "status": "SOURCE_SCORED",
+  "truth_last": true,
+  "target_reads": 0,
+  "physical_packets": 600,
+  "results": {
+    "clean": {
+      "control": "raw",
+      "counts": {
+        "raw": 592,
+        "noiseless_observation": 592,
+        "fixed_learned": 591,
+        "fixed_direction": 591,
+        "fixed_dose": 592,
+        "fixed_both": 592,
+        "strong_learned": 592,
+        "strong_direction": 592,
+        "strong_dose": 592,
+        "strong_both": 592,
+        "strongest_control": 592
+      },
+      "solver": {
+        "fixed": {
+          "direction_vs_learned": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 1,
+            "harmed": 0,
+            "net": 1,
+            "delta_pp": 0.16666666666666666,
+            "ci95_pp": [
+              0.0,
+              0.5
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 1,
+            "harmed": 0,
+            "net": 1,
+            "delta_pp": 0.16666666666666666,
+            "ci95_pp": [
+              0.0,
+              0.5
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 1,
+            "harmed": 0,
+            "net": 1,
+            "delta_pp": 0.16666666666666666,
+            "ci95_pp": [
+              0.0,
+              0.5
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 0,
+            "harmed": 1,
+            "net": -1,
+            "delta_pp": -0.16666666666666666,
+            "ci95_pp": [
+              -0.5,
+              0.0
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 0,
+            "harmed": 1,
+            "net": -1,
+            "delta_pp": -0.16666666666666666,
+            "ci95_pp": [
+              -0.5,
+              0.0
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "strong": {
+          "direction_vs_learned": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "practical_low_suburban": {
+      "control": "full",
+      "counts": {
+        "raw": 541,
+        "noiseless_observation": 553,
+        "fixed_learned": 541,
+        "fixed_direction": 545,
+        "fixed_dose": 542,
+        "fixed_both": 556,
+        "strong_learned": 539,
+        "strong_direction": 554,
+        "strong_dose": 537,
+        "strong_both": 557,
+        "strongest_control": 578
+      },
+      "solver": {
+        "fixed": {
+          "direction_vs_learned": {
+            "repaired": 7,
+            "harmed": 3,
+            "net": 4,
+            "delta_pp": 0.6666666666666666,
+            "ci95_pp": [
+              -0.33333333333333337,
+              1.6666666666666667
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 2,
+            "harmed": 1,
+            "net": 1,
+            "delta_pp": 0.16666666666666666,
+            "ci95_pp": [
+              -0.33333333333333337,
+              0.6666666666666667
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 18,
+            "harmed": 3,
+            "net": 15,
+            "delta_pp": 2.5,
+            "ci95_pp": [
+              1.1666666666666667,
+              4.0
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 12,
+            "harmed": 1,
+            "net": 11,
+            "delta_pp": 1.8333333333333333,
+            "ci95_pp": [
+              0.8333333333333334,
+              3.0
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 18,
+            "harmed": 4,
+            "net": 14,
+            "delta_pp": 2.3333333333333335,
+            "ci95_pp": [
+              1.0,
+              3.833333333333333
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 8,
+            "harmed": 30,
+            "net": -22,
+            "delta_pp": -3.6666666666666665,
+            "ci95_pp": [
+              -5.666666666666666,
+              -1.8333333333333333
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 6,
+            "harmed": 3,
+            "net": 3,
+            "delta_pp": 0.5,
+            "ci95_pp": [
+              -0.5,
+              1.5
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 7,
+            "harmed": 7,
+            "net": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -1.1666666666666667,
+              1.1666666666666667
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 1.6666666666666667,
+            "ci95_pp": [
+              0.33333333333333337,
+              3.0
+            ]
+          }
+        },
+        "strong": {
+          "direction_vs_learned": {
+            "repaired": 20,
+            "harmed": 5,
+            "net": 15,
+            "delta_pp": 2.5,
+            "ci95_pp": [
+              0.9125000000000003,
+              4.166666666666666
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 6,
+            "harmed": 8,
+            "net": -2,
+            "delta_pp": -0.3333333333333333,
+            "ci95_pp": [
+              -1.5,
+              0.8333333333333334
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 26,
+            "harmed": 8,
+            "net": 18,
+            "delta_pp": 3.0,
+            "ci95_pp": [
+              1.1666666666666667,
+              4.833333333333333
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 9,
+            "harmed": 6,
+            "net": 3,
+            "delta_pp": 0.5,
+            "ci95_pp": [
+              -0.6666666666666667,
+              1.6666666666666667
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 29,
+            "harmed": 9,
+            "net": 20,
+            "delta_pp": 3.3333333333333335,
+            "ci95_pp": [
+              1.3333333333333335,
+              5.166666666666667
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 9,
+            "harmed": 30,
+            "net": -21,
+            "delta_pp": -3.5,
+            "ci95_pp": [
+              -5.5,
+              -1.5791666666666895
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 23,
+            "harmed": 6,
+            "net": 17,
+            "delta_pp": 2.8333333333333335,
+            "ci95_pp": [
+              1.1666666666666667,
+              4.5
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 8,
+            "harmed": 10,
+            "net": -2,
+            "delta_pp": -0.3333333333333333,
+            "ci95_pp": [
+              -1.6666666666666667,
+              1.1666666666666667
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 0.8333333333333334,
+            "ci95_pp": [
+              -1.0,
+              2.666666666666667
+            ]
+          }
+        }
+      }
+    },
+    "practical_low_urban": {
+      "control": "half_strength_merge",
+      "counts": {
+        "raw": 354,
+        "noiseless_observation": 413,
+        "fixed_learned": 365,
+        "fixed_direction": 382,
+        "fixed_dose": 364,
+        "fixed_both": 408,
+        "strong_learned": 366,
+        "strong_direction": 394,
+        "strong_dose": 361,
+        "strong_both": 422,
+        "strongest_control": 511
+      },
+      "solver": {
+        "fixed": {
+          "direction_vs_learned": {
+            "repaired": 30,
+            "harmed": 13,
+            "net": 17,
+            "delta_pp": 2.8333333333333335,
+            "ci95_pp": [
+              0.8333333333333334,
+              5.0
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 11,
+            "harmed": 12,
+            "net": -1,
+            "delta_pp": -0.16666666666666666,
+            "ci95_pp": [
+              -1.6666666666666667,
+              1.3333333333333335
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 63,
+            "harmed": 20,
+            "net": 43,
+            "delta_pp": 7.166666666666667,
+            "ci95_pp": [
+              4.333333333333334,
+              10.166666666666666
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 40,
+            "harmed": 14,
+            "net": 26,
+            "delta_pp": 4.333333333333333,
+            "ci95_pp": [
+              2.0,
+              6.833333333333333
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 66,
+            "harmed": 22,
+            "net": 44,
+            "delta_pp": 7.333333333333333,
+            "ci95_pp": [
+              4.333333333333334,
+              10.333333333333334
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 28,
+            "harmed": 131,
+            "net": -103,
+            "delta_pp": -17.166666666666668,
+            "ci95_pp": [
+              -20.920833333333334,
+              -13.5
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 37,
+            "harmed": 19,
+            "net": 18,
+            "delta_pp": 3.0,
+            "ci95_pp": [
+              0.5791666666666669,
+              5.333333333333334
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 22,
+            "harmed": 11,
+            "net": 11,
+            "delta_pp": 1.8333333333333333,
+            "ci95_pp": [
+              0.0,
+              3.6666666666666665
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 4.5,
+            "ci95_pp": [
+              2.0,
+              7.333333333333333
+            ]
+          }
+        },
+        "strong": {
+          "direction_vs_learned": {
+            "repaired": 50,
+            "harmed": 22,
+            "net": 28,
+            "delta_pp": 4.666666666666667,
+            "ci95_pp": [
+              2.0,
+              7.333333333333333
+            ]
+          },
+          "dose_vs_learned": {
+            "repaired": 35,
+            "harmed": 40,
+            "net": -5,
+            "delta_pp": -0.8333333333333334,
+            "ci95_pp": [
+              -3.6666666666666665,
+              2.0
+            ]
+          },
+          "both_vs_learned": {
+            "repaired": 84,
+            "harmed": 28,
+            "net": 56,
+            "delta_pp": 9.333333333333334,
+            "ci95_pp": [
+              6.166666666666667,
+              12.5
+            ]
+          },
+          "both_vs_direction": {
+            "repaired": 51,
+            "harmed": 23,
+            "net": 28,
+            "delta_pp": 4.666666666666667,
+            "ci95_pp": [
+              2.0,
+              7.42083333333331
+            ]
+          },
+          "both_vs_dose": {
+            "repaired": 101,
+            "harmed": 40,
+            "net": 61,
+            "delta_pp": 10.166666666666666,
+            "ci95_pp": [
+              6.4125000000000005,
+              14.000000000000002
+            ]
+          },
+          "both_vs_strongest_control": {
+            "repaired": 27,
+            "harmed": 116,
+            "net": -89,
+            "delta_pp": -14.833333333333334,
+            "ci95_pp": [
+              -18.666666666666668,
+              -11.5
+            ]
+          },
+          "direction_vs_dose": {
+            "repaired": 64,
+            "harmed": 31,
+            "net": 33,
+            "delta_pp": 5.5,
+            "ci95_pp": [
+              2.5,
+              8.666666666666668
+            ]
+          },
+          "learned_vs_raw": {
+            "repaired": 29,
+            "harmed": 17,
+            "net": 12,
+            "delta_pp": 2.0,
+            "ci95_pp": [
+              -0.16666666666666669,
+              4.166666666666666
+            ]
+          },
+          "direction_by_dose_interaction": {
+            "delta_pp": 5.5,
+            "ci95_pp": [
+              1.6666666666666667,
+              9.833333333333332
+            ]
+          }
+        }
+      }
+    }
+  }
+}

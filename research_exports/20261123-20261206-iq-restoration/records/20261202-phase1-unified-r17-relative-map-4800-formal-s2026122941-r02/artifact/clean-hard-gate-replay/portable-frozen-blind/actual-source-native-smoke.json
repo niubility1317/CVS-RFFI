@@ -1,0 +1,52 @@
+{
+  "status": "VERIFIED_REAL_SOURCE_BLIND_SMOKE",
+  "scope": "guarded branch waveform only",
+  "t_utc": "2026-12-02T16:15:48.586759+00:00",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "source_inputs": {
+    "clean": {
+      "rows": 24,
+      "native_shape": [
+        24,
+        2,
+        256
+      ],
+      "dtype": "torch.float32",
+      "median_relative_iq_change": 0.011723162606358528,
+      "all_24_finite": true,
+      "repeated_batch_exact": true,
+      "standalone_matches_batch": true
+    },
+    "left": {
+      "rows": 24,
+      "native_shape": [
+        24,
+        2,
+        256
+      ],
+      "dtype": "torch.float32",
+      "median_relative_iq_change": 0.2750000059604645,
+      "all_24_finite": true,
+      "repeated_batch_exact": true,
+      "standalone_matches_batch": true
+    },
+    "right": {
+      "rows": 24,
+      "native_shape": [
+        24,
+        2,
+        256
+      ],
+      "dtype": "torch.float32",
+      "median_relative_iq_change": 0.2750000059604645,
+      "all_24_finite": true,
+      "repeated_batch_exact": true,
+      "standalone_matches_batch": true
+    }
+  },
+  "b1_median_ms": 47.00000000593718,
+  "b1_p95_ms": 51.500000005762544,
+  "target_reads": 0,
+  "classifier_used": false,
+  "parameters": 1264702
+}

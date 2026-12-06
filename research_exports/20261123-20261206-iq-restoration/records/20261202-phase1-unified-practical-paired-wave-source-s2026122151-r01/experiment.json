@@ -1,0 +1,223 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 两次独立受扰观测的时频一致性",
+  "description": "Matched 360-step comparison of one complete two-branch native graph with and without a paired waveform term.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01"
+  ],
+  "code": {
+    "commit": "99ec4f41a7921696c9de48cd5087848c978a209b",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account; previous CUDA and FP32/TF32-off configuration.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_paired_wave_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 source U both sides with clean and two registered independent Practical views per physical packet. The paired arms share all cached source observations, frozen teacher and complete branch waveforms.",
+      "validation": "1200 LoRa and 1800 WiSig source V across five registered receivers per dataset, seven views with eight archived controls. Independent truth only after both freeze."
+    },
+    "physical_ids_ref": "Exact V physical packet IDs, order, RX/day and observations from the recorded Practical parameter merge screen.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "The fixed source V panel has been used for earlier diagnostics. Target exposure in this run is zero.",
+    "claim_scope": "Same-packet source changes and worst-receiver/group retention. Prior formal target receiver audit is a separate frozen matrix."
+  },
+  "permissions": {
+    "regime": "Phase1 frozen-reader-guided source U paired training",
+    "query_use": "none in this source run",
+    "claim_scope": "No true U TX, source V truth during training, target IQ/statistics or target truth."
+  },
+  "checkpoint": {
+    "initialization": "Reuse eligible real gain and source-selected R17; identical zero-output heads with the same seeded initialization.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Source-U-only frozen unified inherited paths; strict model and recorded recipe."
+      },
+      {
+        "ref": "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+        "role": "Independent source-U same-packet pseudo-agreement selected strong branch, identity verified."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Eight archived source V prediction and waveform readouts; no weights imported from this score."
+      }
+    ],
+    "selection_rule": "Two predetermined arms: equal logits and retention losses, add 0.5 times same-packet time-frequency waveform loss to paired_wave only. Both fixed at 360 steps. Same clean/six/low, paired interval and group thresholds on independent source V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-paired-wave",
+    "gpu_policy": "LoRa GPU3 batch4 train/batch8 predict; WiSig GPU7 batch16 train/batch32 predict.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01 experiments.pamf_lora_main.unified_paired_wave_source",
+    "stop_rule": "Wrong source identity, output collision, invalid native checkpoint/shape, nonfinite loss/output, incomplete frozen prediction or independent CPU scoring failure."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet paired improvement, RX/TX/day and joint errors on both original paths",
+      "fixed bootstrap matched six-scene and low-urban"
+    ],
+    "dimensions": [
+      "two datasets",
+      "seven source views",
+      "eight archived controls and three new readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_paired_wave_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Common matched and paired waveform heads",
+      "purpose": "Identify the benefit of independent same-packet time-frequency consistency.",
+      "config_ref": "experiments/pamf_lora_main/unified_paired_wave_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122151
+      },
+      "seed_notes": "Matched and paired arms use same model and batch draw seed. Existing paired Practical rendering and source split seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360,
+        "arms": 2
+      },
+      "budget_ref": "2x360 steps, train B4, frozen predictions B8",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_paired_wave_source worker n607-project:/releases/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Common matched and paired waveform heads",
+      "purpose": "Identify the benefit of independent same-packet time-frequency consistency.",
+      "config_ref": "experiments/pamf_lora_main/unified_paired_wave_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122151
+      },
+      "seed_notes": "Matched and paired arms use same model and batch draw seed. Existing paired Practical rendering and source split seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360,
+        "arms": 2
+      },
+      "budget_ref": "2x360 steps, train B16, frozen predictions B32",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_paired_wave_source worker n607-project:/releases/20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The source arms freeze before any independent source V truth. Existing formal hardest receivers are kept out of source training and checkpoint selection.",
+    "A resulting formal receiver stress audit uses fixed receiver membership and previously registered blind baseline predictions. It is separate from source evidence."
+  ],
+  "registered_at": "2026-12-02T05:15:19+00:00"
+}

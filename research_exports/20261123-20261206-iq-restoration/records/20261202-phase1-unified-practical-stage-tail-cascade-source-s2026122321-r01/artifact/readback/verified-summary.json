@@ -1,0 +1,228 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_STAGE_TAIL_CASCADE_SCORED",
+    "target_reads": 0,
+    "truth_last": true,
+    "passes": {
+      "conditional_stage": {
+        "lora": false,
+        "wisig": false
+      },
+      "stage_tail_cascade": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "lora": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 15560,
+    "log_growth": 733,
+    "fit_counterfactuals": {
+      "repaired": {
+        "half": 29,
+        "terminal": 25
+      },
+      "harmed": {
+        "half": 23,
+        "terminal": 21
+      }
+    },
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "half": 5,
+          "terminal": 6,
+          "fixed_cascade": 9,
+          "conditional_stage": 5,
+          "stage_tail_cascade": 6
+        },
+        "harmed": {
+          "half": 8,
+          "terminal": 3,
+          "fixed_cascade": 11,
+          "conditional_stage": 8,
+          "stage_tail_cascade": 11
+        },
+        "trusted_views": 992,
+        "dose_medians": [
+          0.9141345620155334,
+          0.9131556153297424,
+          0.6772738099098206
+        ],
+        "holdout_scope": "new_gate_fit_only; stage ancestors previously used source U"
+      }
+    },
+    "time": {
+      "precompute_seconds": 58.694338698871434,
+      "optimization_seconds": 84.27115387795493,
+      "audit_seconds": 32.77415620395914
+    },
+    "prediction_seconds": 130.3124255882576,
+    "results": {
+      "conditional_stage": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 32,
+            "harmed": 23,
+            "net": 9,
+            "difference_pp": 0.125
+          },
+          "practical_low_urban": {
+            "repaired": 13,
+            "harmed": 10,
+            "net": 3,
+            "difference_pp": 0.25
+          }
+        },
+        "ci95_pp": [
+          -0.08333333333333333,
+          0.3194444444444444
+        ],
+        "passes": false
+      },
+      "stage_tail_cascade": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 47,
+            "harmed": 29,
+            "net": 18,
+            "difference_pp": 0.25
+          },
+          "practical_low_urban": {
+            "repaired": 16,
+            "harmed": 11,
+            "net": 5,
+            "difference_pp": 0.4166666666666667
+          }
+        },
+        "ci95_pp": [
+          0.013888888888888888,
+          0.5
+        ],
+        "passes": false
+      }
+    }
+  },
+  "wisig": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 15560,
+    "log_growth": 462,
+    "fit_counterfactuals": {
+      "repaired": {
+        "half": 36,
+        "terminal": 28
+      },
+      "harmed": {
+        "half": 18,
+        "terminal": 20
+      }
+    },
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "half": 13,
+          "terminal": 10,
+          "fixed_cascade": 18,
+          "conditional_stage": 9,
+          "stage_tail_cascade": 12
+        },
+        "harmed": {
+          "half": 4,
+          "terminal": 5,
+          "fixed_cascade": 5,
+          "conditional_stage": 2,
+          "stage_tail_cascade": 5
+        },
+        "trusted_views": 1004,
+        "dose_medians": [
+          0.5416944622993469,
+          0.5044685006141663,
+          0.5648153424263
+        ],
+        "holdout_scope": "new_gate_fit_only; stage ancestors previously used source U"
+      }
+    },
+    "time": {
+      "precompute_seconds": 16.98495817091316,
+      "optimization_seconds": 28.334529717918485,
+      "audit_seconds": 2.2492808839306235
+    },
+    "prediction_seconds": 46.93047284986824,
+    "results": {
+      "conditional_stage": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 45,
+            "harmed": 28,
+            "net": 17,
+            "difference_pp": 0.1574074074074074
+          },
+          "practical_low_urban": {
+            "repaired": 13,
+            "harmed": 13,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci95_pp": [
+          -0.009259259259259259,
+          0.3148148148148148
+        ],
+        "passes": false
+      },
+      "stage_tail_cascade": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 46,
+            "harmed": 29,
+            "net": 17,
+            "difference_pp": 0.1574074074074074
+          },
+          "practical_low_urban": {
+            "repaired": 16,
+            "harmed": 15,
+            "net": 1,
+            "difference_pp": 0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          0.0,
+          0.3148148148148148
+        ],
+        "passes": false
+      }
+    }
+  }
+}

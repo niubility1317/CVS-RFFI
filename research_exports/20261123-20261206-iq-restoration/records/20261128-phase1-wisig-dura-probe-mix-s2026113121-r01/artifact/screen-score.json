@@ -1,0 +1,168 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      297,
+      297,
+      297,
+      297,
+      297,
+      297,
+      297,
+      297,
+      297
+    ],
+    "practical_low_urban": [
+      183,
+      271,
+      256,
+      166,
+      268,
+      272,
+      271,
+      270,
+      270
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 93,
+      "harmed": 6,
+      "net": 87,
+      "half_nets": [
+        45,
+        42
+      ],
+      "ci95": [
+        69.0,
+        104.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 7,
+      "harmed": 8,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -9.0,
+        7.0
+      ],
+      "passes": false
+    },
+    "dura_v1": {
+      "repaired": 18,
+      "harmed": 4,
+      "net": 14,
+      "half_nets": [
+        7,
+        7
+      ],
+      "ci95": [
+        5.0,
+        23.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 109,
+      "harmed": 5,
+      "net": 104,
+      "half_nets": [
+        58,
+        46
+      ],
+      "ci95": [
+        87.0,
+        121.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 11,
+      "harmed": 9,
+      "net": 2,
+      "half_nets": [
+        0,
+        2
+      ],
+      "ci95": [
+        -7.024999999999999,
+        10.0
+      ],
+      "passes": false
+    },
+    "urban_fusion": {
+      "repaired": 6,
+      "harmed": 8,
+      "net": -2,
+      "half_nets": [
+        -2,
+        0
+      ],
+      "ci95": [
+        -10.0,
+        5.0
+      ],
+      "passes": false
+    },
+    "action_fusion": {
+      "repaired": 7,
+      "harmed": 8,
+      "net": -1,
+      "half_nets": [
+        0,
+        -1
+      ],
+      "ci95": [
+        -9.0,
+        6.024999999999864
+      ],
+      "passes": false
+    },
+    "probe_fusion": {
+      "repaired": 8,
+      "harmed": 8,
+      "net": 0,
+      "half_nets": [
+        1,
+        -1
+      ],
+      "ci95": [
+        -8.0,
+        8.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "dura_v1": 0,
+    "real_gain": 0,
+    "prior_fusion": 0,
+    "urban_fusion": 0,
+    "action_fusion": 0,
+    "probe_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Physical IDs exclude our previous 7500 source V screens and one smoke packet; probe parent selected using exposed source V; parent chosen from exposed source screens; source V historically exposed."
+}

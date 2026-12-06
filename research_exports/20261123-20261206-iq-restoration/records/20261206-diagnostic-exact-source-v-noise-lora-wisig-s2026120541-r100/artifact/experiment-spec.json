@@ -1,0 +1,184 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Exact source V replay added-noise counterfactual",
+  "description": "Recreate each registered frozen source V observation exactly and isolate its simulated additive noise. Compare direct simulated noiseless waveform, and known simulated noise substituted into both steps of frozen R92 local025 and R98 teacher025. Diagnosis only, no training or target.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "exact-replay",
+    "known-added-noise"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98",
+    "20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "52e4b4c25e171c604bc3c3cd63ecd90841274f8",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_exact_source_v_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "600 own-side physical packets x 3 views; truth read only by independent scorer after both predictions freeze"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Exactly the existing 600 physical packets per dataset and same Clean/low suburban/low urban views used by r92 and r98. Prediction requires bit-exact simulated observation replay and exact frozen raw/model decisions.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "Same-weight source-only counterfactual; no model trained or target claim."
+  },
+  "checkpoint": {
+    "initialization": "No training, frozen own-side R92 local025 and guided R98 teacher025.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Original same-side F-free output and paired known-noise counterfactual."
+      },
+      {
+        "ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/SIDE/teacher025/model.pt",
+        "role": "Original same-side guided output and paired known-noise counterfactual."
+      }
+    ],
+    "contract_check_ref": "Both parent states SOURCE_SCORED and no target reads, matched source V and same fixed readers.",
+    "provenance_verdict": "VERIFIED frozen own-side parents with zero target reads. Functional real-checkpoint no-query smoke before source V.",
+    "selection_rule": "Fix direct simulated clean-signal readout and both frozen learned branches with and without oracle added noise. Differences diagnose the effect of already existing additive noise, not performance of deployable restoration."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU5, WiSig GPU2, one worker per device; observed free 5884 and 10694 MiB. Keep existing owners unchanged.",
+    "remote_run_root": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100",
+    "remote_log_root": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_probe dispatch n607-project:/releases/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100-release/runtime.json",
+    "stop_rule": "Stop before source truth if replay is not exactly identical to frozen observed IQ or if frozen r92/r98 decisions differ, numeric failure or any permission mismatch. No target."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/state.json",
+    "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/predictions.npz",
+    "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/source-scores.json",
+    "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/predictions.npz",
+    "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Per-view diagnostic accuracy; same-packet repair/harm and receiver-stratified paired 95% intervals versus raw, learned and best registered recovery reference.",
+      "Receiver groups and input-relative dose of added simulation noise."
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "capture_origin",
+      "action"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_probe score n607-project:/releases/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-exact-source-v-noise",
+      "method": "exact_source_v_added_noise",
+      "purpose": "Read additive-noise oracle directions on exact same-packet source V IQ.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_exact_source_v_probe.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 5,
+        "physical_packets": 600,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source-only fixed historical model seed; no new training.",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_probe predict n607-project:/releases/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100-release/runtime.json lora",
+      "output_root": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora",
+      "log_path": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/predict.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/predictions.npz",
+        "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-exact-source-v-noise",
+      "method": "exact_source_v_added_noise",
+      "purpose": "Read additive-noise oracle directions on exact same-packet source V IQ.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_exact_source_v_probe.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "physical_packets": 600,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source-only fixed historical model seed; no new training.",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_exact_source_v_probe predict n607-project:/releases/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100-release/runtime.json wisig",
+      "output_root": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig",
+      "log_path": "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/predict.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/predictions.npz",
+        "n607-project:/runs/20261206-diagnostic-exact-source-v-noise-lora-wisig-s2026120541-r100/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "LoRa uses registered 8192 native capture with provided zero external context and latency compensation. WiSig uses archived 256-point validation_full post-sync/no-EQ and uncropped draw0 realization.",
+    "Oracle trace provides simulated additive noise only and retains channel effects and original capture noise. Both model variants maintain learned channel/priors and replace noise at both stages only in the oracle readout.",
+    "No source TX truth reads during prediction. Independent CPU scorer after both complete frozen matrices. No target data; no deployment claim for these readouts."
+  ]
+}

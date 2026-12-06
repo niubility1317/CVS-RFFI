@@ -1,0 +1,16 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-wisig-fingerprint-support-s2026121309-r01",
+  "commit": "ad4c0749c10aee1cfa2e0f909f4fe2780ea858cc",
+  "dataset": "wisig",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4140534, 'gpu': 1}\nsmoke 571 COUPLED_SOURCE_EPOCH wisig 1 1 [0.5205835103988647, 0.09020236134529114]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig\nfit 464   return self.fget.__get__(instance, owner)()\nCOUPLED_SOURCE_OBSERVATIONS wisig 96 6480\nLIVE 4140534 n607-project:/releases/20261202-phase1-wisig-fingerprint-support-s2026121309-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_fingerprint_support_run fit n607-project:/releases/20261202-phase1-wisig-fingerprint-support-s2026121309-r01-release/runtime.json ['4140534, 548']",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 1
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

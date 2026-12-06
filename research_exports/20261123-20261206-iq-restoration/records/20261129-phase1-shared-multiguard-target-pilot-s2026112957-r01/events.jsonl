@@ -1,0 +1,3 @@
+{"at":"2026-11-28T22:29:55+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-28T22:31:24+00:00","status":"QUEUED","note":"Target controller 773317 waits for fixed source weights, selects actual IQ per packet, then scores only after predictions freeze.","evidence":["n607-project:/runs/20261129-phase1-shared-multiguard-target-pilot-s2026112957-r01/state.json"],"row_id":null}
+{"at":"2026-11-28T23:01:09+00:00","status":"ANALYZED","note":"两侧目标筛查评分完成且未通过，保留负结果和曝光范围","evidence":["project:/local_artifacts/20261129-phase1-shared-multiguard-target-pilot-s2026112957-r01/score-local"],"row_id":null}

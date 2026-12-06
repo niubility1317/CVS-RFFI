@@ -1,0 +1,32 @@
+{
+  "status": "SOURCE_U_BOUNDS_COMPLETE",
+  "side": "wisig",
+  "packets": 60,
+  "source_truth_reads": 0,
+  "target_reads": 0,
+  "training_updates": 0,
+  "results": {
+    "raw_clean": {
+      "free_p50_p95": [
+        0.20609220756307445,
+        0.6930409167274522
+      ],
+      "bounded_p50_p95": [
+        0.4460652660859482,
+        1.4371442076824115
+      ],
+      "free_violates_bounds": 46
+    },
+    "phase_aligned": {
+      "free_p50_p95": [
+        0.20609220644370269,
+        0.6930409176823323
+      ],
+      "bounded_p50_p95": [
+        0.2539056042716822,
+        0.9095803758734924
+      ],
+      "free_violates_bounds": 45
+    }
+  }
+}

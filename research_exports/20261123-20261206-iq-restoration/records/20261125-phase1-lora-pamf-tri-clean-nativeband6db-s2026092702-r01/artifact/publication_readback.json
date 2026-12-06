@@ -1,0 +1,47 @@
+{
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 2,
+      "cwd_match": true,
+      "worker_flags": [
+        "fixed_clean_cache",
+        "frozen_sources",
+        "native_band_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native24_band.log": {
+      "bytes": 211,
+      "last_line": "LORA_CLEAN95 phase_native24_band 4 352 0.5978333353996277 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "status": "VERIFIED",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "code_commit": "cd76a2e2f8107d600e3809bd1ba2a664f9774bb4",
+  "github_upstream_match": true,
+  "first_epoch": {
+    "epoch": 1,
+    "source_l_band_scaled_examples": 675,
+    "U_seen": 0
+  },
+  "scorer_pid": 41812
+}

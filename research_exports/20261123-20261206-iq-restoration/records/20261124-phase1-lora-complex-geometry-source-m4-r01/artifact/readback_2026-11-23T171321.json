@@ -1,0 +1,113 @@
+{
+  "time": "2026-11-23T17:13:21.455294+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "waveform": 0,
+      "geometry": 1
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 840
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 838
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-waveform.log": {
+      "bytes": 101,
+      "completed_views": 0
+    },
+    "fit_smoke-geometry.log": {
+      "bytes": 101,
+      "completed_views": 0
+    },
+    "fit-waveform.log": {
+      "bytes": 22869,
+      "completed_views": 0,
+      "step": 11150,
+      "records": 224,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.3391919136047363,
+          1.3146871328353882,
+          0.1253255307674408,
+          0.015135216526687145
+        ],
+        "6000": [
+          1.3107938766479492,
+          1.300781011581421,
+          0.11653503775596619,
+          0.01476284023374319
+        ]
+      }
+    },
+    "fit-geometry.log": {
+      "bytes": 21525,
+      "completed_views": 0,
+      "step": 10500,
+      "records": 211,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.3405086994171143,
+          1.3135652542114258,
+          0.1298505663871765,
+          0.014917831867933273
+        ],
+        "6000": [
+          1.310599684715271,
+          1.3062975406646729,
+          0.12227004021406174,
+          0.014191728085279465
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

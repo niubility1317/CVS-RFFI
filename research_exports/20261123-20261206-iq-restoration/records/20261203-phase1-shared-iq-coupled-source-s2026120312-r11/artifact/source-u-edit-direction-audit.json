@@ -1,0 +1,598 @@
+[
+  {
+    "side": "lora",
+    "tables": {
+      "2_aligned": {
+        "selected": 100,
+        "accepted": 95,
+        "readouts": {
+          "raw": {
+            "matches": 67,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 68,
+            "repaired": 3,
+            "harmed": 2,
+            "edit_rms_p50": 0.07597009092569351
+          },
+          "paired_reference": {
+            "matches": 95,
+            "repaired": 28,
+            "harmed": 0,
+            "edit_rms_p50": 1.113958716392517
+          },
+          "global_gain_same_rms": {
+            "matches": 63,
+            "repaired": 4,
+            "harmed": 8,
+            "edit_rms_p50": 0.07589312642812729
+          },
+          "global_gain_fixed_cap": {
+            "matches": 53,
+            "repaired": 6,
+            "harmed": 20,
+            "edit_rms_p50": 0.19913727045059204
+          },
+          "local_gain_same_rms": {
+            "matches": 70,
+            "repaired": 10,
+            "harmed": 7,
+            "edit_rms_p50": 0.026720605790615082
+          },
+          "local_gain_fixed_cap": {
+            "matches": 70,
+            "repaired": 10,
+            "harmed": 7,
+            "edit_rms_p50": 0.026720605790615082
+          },
+          "phase_same_rms": {
+            "matches": 50,
+            "repaired": 7,
+            "harmed": 24,
+            "edit_rms_p50": 0.07597009092569351
+          },
+          "phase_fixed_cap": {
+            "matches": 29,
+            "repaired": 4,
+            "harmed": 42,
+            "edit_rms_p50": 0.30000001192092896
+          },
+          "paired_same_rms": {
+            "matches": 70,
+            "repaired": 4,
+            "harmed": 1,
+            "edit_rms_p50": 0.07597009092569351
+          },
+          "paired_fixed_cap": {
+            "matches": 70,
+            "repaired": 9,
+            "harmed": 6,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 100,
+        "accepted": 96,
+        "readouts": {
+          "raw": {
+            "matches": 17,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 18,
+            "repaired": 1,
+            "harmed": 0,
+            "edit_rms_p50": 0.07405727356672287
+          },
+          "paired_reference": {
+            "matches": 25,
+            "repaired": 11,
+            "harmed": 3,
+            "edit_rms_p50": 0.8615882396697998
+          },
+          "global_gain_same_rms": {
+            "matches": 17,
+            "repaired": 1,
+            "harmed": 1,
+            "edit_rms_p50": 0.07405726611614227
+          },
+          "global_gain_fixed_cap": {
+            "matches": 15,
+            "repaired": 2,
+            "harmed": 4,
+            "edit_rms_p50": 0.1984865963459015
+          },
+          "local_gain_same_rms": {
+            "matches": 18,
+            "repaired": 3,
+            "harmed": 2,
+            "edit_rms_p50": 0.025887256488204002
+          },
+          "local_gain_fixed_cap": {
+            "matches": 18,
+            "repaired": 3,
+            "harmed": 2,
+            "edit_rms_p50": 0.025887256488204002
+          },
+          "phase_same_rms": {
+            "matches": 16,
+            "repaired": 2,
+            "harmed": 3,
+            "edit_rms_p50": 0.07405727356672287
+          },
+          "phase_fixed_cap": {
+            "matches": 16,
+            "repaired": 6,
+            "harmed": 7,
+            "edit_rms_p50": 0.30000001192092896
+          },
+          "paired_same_rms": {
+            "matches": 20,
+            "repaired": 3,
+            "harmed": 0,
+            "edit_rms_p50": 0.07405727356672287
+          },
+          "paired_fixed_cap": {
+            "matches": 19,
+            "repaired": 4,
+            "harmed": 2,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 39,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 42,
+            "repaired": 4,
+            "harmed": 1,
+            "edit_rms_p50": 0.11637971550226212
+          },
+          "paired_reference": {
+            "matches": 98,
+            "repaired": 59,
+            "harmed": 0,
+            "edit_rms_p50": 1.3226139545440674
+          },
+          "global_gain_same_rms": {
+            "matches": 40,
+            "repaired": 3,
+            "harmed": 2,
+            "edit_rms_p50": 0.11637970805168152
+          },
+          "global_gain_fixed_cap": {
+            "matches": 39,
+            "repaired": 4,
+            "harmed": 4,
+            "edit_rms_p50": 0.19835439324378967
+          },
+          "local_gain_same_rms": {
+            "matches": 40,
+            "repaired": 8,
+            "harmed": 7,
+            "edit_rms_p50": 0.11456673592329025
+          },
+          "local_gain_fixed_cap": {
+            "matches": 41,
+            "repaired": 9,
+            "harmed": 7,
+            "edit_rms_p50": 0.11456673592329025
+          },
+          "phase_same_rms": {
+            "matches": 28,
+            "repaired": 6,
+            "harmed": 17,
+            "edit_rms_p50": 0.11637972295284271
+          },
+          "phase_fixed_cap": {
+            "matches": 18,
+            "repaired": 8,
+            "harmed": 29,
+            "edit_rms_p50": 0.30000001192092896
+          },
+          "paired_same_rms": {
+            "matches": 40,
+            "repaired": 4,
+            "harmed": 3,
+            "edit_rms_p50": 0.11637972295284271
+          },
+          "paired_fixed_cap": {
+            "matches": 44,
+            "repaired": 10,
+            "harmed": 5,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 13,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 14,
+            "repaired": 1,
+            "harmed": 0,
+            "edit_rms_p50": 0.12472743541002274
+          },
+          "paired_reference": {
+            "matches": 24,
+            "repaired": 16,
+            "harmed": 5,
+            "edit_rms_p50": 1.3375539779663086
+          },
+          "global_gain_same_rms": {
+            "matches": 12,
+            "repaired": 1,
+            "harmed": 2,
+            "edit_rms_p50": 0.12472743541002274
+          },
+          "global_gain_fixed_cap": {
+            "matches": 12,
+            "repaired": 1,
+            "harmed": 2,
+            "edit_rms_p50": 0.19826899468898773
+          },
+          "local_gain_same_rms": {
+            "matches": 15,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.12472742050886154
+          },
+          "local_gain_fixed_cap": {
+            "matches": 15,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.13219572603702545
+          },
+          "phase_same_rms": {
+            "matches": 13,
+            "repaired": 4,
+            "harmed": 4,
+            "edit_rms_p50": 0.12472742795944214
+          },
+          "phase_fixed_cap": {
+            "matches": 17,
+            "repaired": 8,
+            "harmed": 4,
+            "edit_rms_p50": 0.30000001192092896
+          },
+          "paired_same_rms": {
+            "matches": 16,
+            "repaired": 3,
+            "harmed": 0,
+            "edit_rms_p50": 0.12472742795944214
+          },
+          "paired_fixed_cap": {
+            "matches": 17,
+            "repaired": 7,
+            "harmed": 3,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true
+  },
+  {
+    "side": "wisig",
+    "tables": {
+      "2_aligned": {
+        "selected": 100,
+        "accepted": 97,
+        "readouts": {
+          "raw": {
+            "matches": 85,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789677619934
+          },
+          "paired_reference": {
+            "matches": 96,
+            "repaired": 11,
+            "harmed": 0,
+            "edit_rms_p50": 0.11190176755189896
+          },
+          "global_gain_same_rms": {
+            "matches": 87,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789491355419
+          },
+          "global_gain_fixed_cap": {
+            "matches": 87,
+            "repaired": 3,
+            "harmed": 1,
+            "edit_rms_p50": 0.07083951681852341
+          },
+          "local_gain_same_rms": {
+            "matches": 87,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789677619934
+          },
+          "local_gain_fixed_cap": {
+            "matches": 88,
+            "repaired": 3,
+            "harmed": 0,
+            "edit_rms_p50": 0.06379062682390213
+          },
+          "phase_same_rms": {
+            "matches": 85,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789677619934
+          },
+          "phase_fixed_cap": {
+            "matches": 88,
+            "repaired": 3,
+            "harmed": 0,
+            "edit_rms_p50": 0.08415541052818298
+          },
+          "paired_same_rms": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789863884449
+          },
+          "paired_fixed_cap": {
+            "matches": 91,
+            "repaired": 6,
+            "harmed": 0,
+            "edit_rms_p50": 0.11190176755189896
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 82,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 82,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.017554564401507378
+          },
+          "paired_reference": {
+            "matches": 88,
+            "repaired": 6,
+            "harmed": 0,
+            "edit_rms_p50": 0.10819844901561737
+          },
+          "global_gain_same_rms": {
+            "matches": 82,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.017554564401507378
+          },
+          "global_gain_fixed_cap": {
+            "matches": 81,
+            "repaired": 0,
+            "harmed": 1,
+            "edit_rms_p50": 0.06800597161054611
+          },
+          "local_gain_same_rms": {
+            "matches": 81,
+            "repaired": 0,
+            "harmed": 1,
+            "edit_rms_p50": 0.017554566264152527
+          },
+          "local_gain_fixed_cap": {
+            "matches": 82,
+            "repaired": 2,
+            "harmed": 2,
+            "edit_rms_p50": 0.061128295958042145
+          },
+          "phase_same_rms": {
+            "matches": 81,
+            "repaired": 0,
+            "harmed": 1,
+            "edit_rms_p50": 0.01755456067621708
+          },
+          "phase_fixed_cap": {
+            "matches": 87,
+            "repaired": 5,
+            "harmed": 0,
+            "edit_rms_p50": 0.08192995935678482
+          },
+          "paired_same_rms": {
+            "matches": 81,
+            "repaired": 0,
+            "harmed": 1,
+            "edit_rms_p50": 0.017554564401507378
+          },
+          "paired_fixed_cap": {
+            "matches": 86,
+            "repaired": 4,
+            "harmed": 0,
+            "edit_rms_p50": 0.10819844901561737
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 100,
+        "accepted": 99,
+        "readouts": {
+          "raw": {
+            "matches": 48,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 46,
+            "repaired": 0,
+            "harmed": 2,
+            "edit_rms_p50": 0.02183634787797928
+          },
+          "paired_reference": {
+            "matches": 88,
+            "repaired": 40,
+            "harmed": 0,
+            "edit_rms_p50": 0.7363709211349487
+          },
+          "global_gain_same_rms": {
+            "matches": 48,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.02183634601533413
+          },
+          "global_gain_fixed_cap": {
+            "matches": 45,
+            "repaired": 3,
+            "harmed": 6,
+            "edit_rms_p50": 0.17573748528957367
+          },
+          "local_gain_same_rms": {
+            "matches": 48,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.02183634601533413
+          },
+          "local_gain_fixed_cap": {
+            "matches": 53,
+            "repaired": 6,
+            "harmed": 1,
+            "edit_rms_p50": 0.15131354331970215
+          },
+          "phase_same_rms": {
+            "matches": 48,
+            "repaired": 2,
+            "harmed": 2,
+            "edit_rms_p50": 0.021836349740624428
+          },
+          "phase_fixed_cap": {
+            "matches": 52,
+            "repaired": 10,
+            "harmed": 6,
+            "edit_rms_p50": 0.30000001192092896
+          },
+          "paired_same_rms": {
+            "matches": 48,
+            "repaired": 2,
+            "harmed": 2,
+            "edit_rms_p50": 0.02183634787797928
+          },
+          "paired_fixed_cap": {
+            "matches": 56,
+            "repaired": 10,
+            "harmed": 2,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 100,
+        "accepted": 96,
+        "readouts": {
+          "raw": {
+            "matches": 60,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 61,
+            "repaired": 2,
+            "harmed": 1,
+            "edit_rms_p50": 0.021501440554857254
+          },
+          "paired_reference": {
+            "matches": 75,
+            "repaired": 20,
+            "harmed": 5,
+            "edit_rms_p50": 0.6524639129638672
+          },
+          "global_gain_same_rms": {
+            "matches": 62,
+            "repaired": 4,
+            "harmed": 2,
+            "edit_rms_p50": 0.021501438692212105
+          },
+          "global_gain_fixed_cap": {
+            "matches": 63,
+            "repaired": 10,
+            "harmed": 7,
+            "edit_rms_p50": 0.17110715806484222
+          },
+          "local_gain_same_rms": {
+            "matches": 59,
+            "repaired": 1,
+            "harmed": 2,
+            "edit_rms_p50": 0.021501440554857254
+          },
+          "local_gain_fixed_cap": {
+            "matches": 64,
+            "repaired": 9,
+            "harmed": 5,
+            "edit_rms_p50": 0.14628124237060547
+          },
+          "phase_same_rms": {
+            "matches": 62,
+            "repaired": 3,
+            "harmed": 1,
+            "edit_rms_p50": 0.021501444280147552
+          },
+          "phase_fixed_cap": {
+            "matches": 66,
+            "repaired": 10,
+            "harmed": 4,
+            "edit_rms_p50": 0.29999998211860657
+          },
+          "paired_same_rms": {
+            "matches": 62,
+            "repaired": 3,
+            "harmed": 1,
+            "edit_rms_p50": 0.021501436829566956
+          },
+          "paired_fixed_cap": {
+            "matches": 70,
+            "repaired": 14,
+            "harmed": 4,
+            "edit_rms_p50": 0.30000001192092896
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true
+  }
+]

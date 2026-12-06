@@ -1,0 +1,185 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-wisig-unified-branch-refit-s2026120269-r01",
+  "group_id": "phase1-unified-native-branch-refit",
+  "display_name": "wisig unified restoration internal branch refit",
+  "description": "Same UnifiedInheritedFusion interface and hard route. Update native real-gain and R02/R07 with a constrained frozen source teacher and retain three R17 priors.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "recovery",
+    "unified",
+    "source-teacher",
+    "DURA",
+    "real-gain",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested deep optimization of the shared unified version. Existing shared-source teacher authorization from 2026-11-28 applies.",
+  "code": {
+    "commit": "bbfc1f3e9ff16c860b691b4d585e404f2d140537",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Legal fixed 2560 source U cache and separate registered target development complement.",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "15 个 WiSig 源 RX/date，各 2400 个不同合法隐藏 U，共 36000。每包两份独立 25 MHz/2450 MHz residual/post-sync/no-EQ 源观测。每份访问一次。模拟器按合同使用 FP64 中间输入的单位 RMS；独立源会话和随机数，不读取目标或仿真精确作用。"
+  },
+  "permissions": {
+    "regime": "frozen_recognizer_guided_legal_source_U",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Target truth-last after both predicted panels, all history exposure disclosed."
+  },
+  "checkpoint": {
+    "initialization": "Exact source unified parent, independent updates in each dataset.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "qualified source-only inherited unified branches and gate"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "same-contract legal source U pairs and fixed teacher outputs"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Existing lawful native branches and frozen authorized default head. DURA v1 only used for evaluation.",
+    "selection_rule": "Fixed final step 640 and original 0.90 route. No target training, fitting or selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU3; at least 8192 MiB free",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-wisig-unified-branch-refit-s2026120269-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_branch_refit dispatch n607-project:/releases/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01-release/runtime.json",
+    "stop_rule": "Stop on source, data, gradient or prediction technical failure. Start seven views only after the independent matched target panel passes."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "smoke.log",
+    "fit.log",
+    "model.pt",
+    "fit.json",
+    "source-b1.json",
+    "predict.log",
+    "screen.npz",
+    "state.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "实际目标两景准确率",
+      "逐包净改对及 bootstrap",
+      "关闭训练后的频域增益",
+      "恢复耗时参数与内存"
+    ],
+    "dimensions": [
+      "one receiver per dataset, clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01/screen.npz",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_unified_branch_refit"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_unified_refit",
+      "method": "unified_native_branch_refit",
+      "purpose": "candidate",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01-release/runtime.json",
+      "data_overrides": {
+        "receiver": "14-7",
+        "count": 1200,
+        "batch": 24,
+        "U_s_cache": 2560
+      },
+      "seeds": {
+        "model": 2026120269,
+        "data": 2026120269,
+        "split": null,
+        "augmentation": null,
+        "evaluation": 2026120269,
+        "support": null
+      },
+      "seed_notes": "Fixed source cache observations and reproducible target-complement sampling.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW R02 1e-5/R07 2e-5/R17 3e-5/实增益 2e-4，WD 1e-4 clip 1。",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "640 source steps AdamW batch 4 LoRa, 24 WiSig, same schedule logic",
+      "output_root": "n607-project:/runs/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_branch_refit dispatch n607-project:/releases/20261201-phase1-wisig-unified-branch-refit-s2026120269-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "smoke.log",
+        "fit.log",
+        "model.pt",
+        "fit.json",
+        "source-b1.json",
+        "predict.log",
+        "screen.npz",
+        "state.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "保留相同逐频实增益头，以 DURA 反投影响应形成正增益。LoRa 联合微调原生核心且固定 R02/R07 证据支。WiSig 联合训练全部原 R02/R07/R17，增益进入三个 MAP 的观测权重。",
+    "RX14-7 沿用困难接收机，排除已登记同机 16800 个开发包，在剩余 7200 个位置独立固定 1200。",
+    "低城区相对 DURA/实增益分别净增至少 12 包，两半各至少 4；clean 最多净少 3。",
+    "两边全部主和辅助预测冻结后独立 CPU 评分。完整历史基准早已公开；此次选择优先使用本目标未参与筛查的物理行。"
+  ],
+  "registered_at": "2026-12-01T12:17:18+00:00"
+}

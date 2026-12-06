@@ -1,0 +1,165 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-phase-b1-s2026113057-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "统一恢复两臂同卡单包测时",
+  "description": "同一合法源 U 包测两臂 G 与 G+F，中位数及 P95；仅在两臂完整源冻结后测量。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-phase-feedback-train-s2026113057-r01",
+    "20261130-phase1-unified-phase-terminal-train-s2026113057-r01"
+  ],
+  "code": {
+    "commit": "2e4d3cd40df02662d16cdee9e7bf5295568b53ec",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 FP32 TF32-off, single physical GPU, 10 warmups/100 synchronized repeats",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-phase-b1-s2026113057-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, identical UnifiedPhaseFeedback",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "diagnostic": "source U IQ only"
+    },
+    "physical_ids_ref": "Both arms use each dataset’s first legal source-U packet; smoke also uses the next packet.",
+    "views": [
+      "source U native-length B1 without simulation"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen models, source U input only, no labels or target access."
+  },
+  "checkpoint": {
+    "initialization": "frozen evaluation only",
+    "sources": [
+      {
+        "ref": "20261130-phase1-unified-phase-feedback-train-s2026113057-r01",
+        "role": "frozen feedback weights"
+      },
+      {
+        "ref": "20261130-phase1-unified-phase-terminal-train-s2026113057-r01",
+        "role": "frozen terminal weights"
+      },
+      {
+        "ref": "LoRa W24 E104 / WiSig Tri-SIG-TIME SSL F0",
+        "role": "paired formal frozen default-head recognition"
+      }
+    ],
+    "selection_rule": "exact last-step weights from both registered arms"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "Physical GPU 0, at least 8192 MiB free and <2 existing compute processes. Sequential dataset workers.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-unified-phase-b1-s2026113057-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.unified_phase_feedback_latency publish --repo n607-project:/unified-restoration/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-unified-phase-b1-s2026113057-r01 --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config --gpu 0",
+    "stop_rule": "Affected benchmark on unavailable frozen weights, wrong contract, output conflict, or real source smoke failure."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora.json",
+    "wisig.json",
+    "lora.log",
+    "wisig.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "B1 G median/P95 ms",
+      "B1 G+F median/P95 ms",
+      "unique parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "variant",
+      "pipeline"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "UnifiedPhaseFeedback, both frozen arms on identical source input",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_latency.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-b1-s2026113057-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "source U native-length B1 without simulation"
+      ],
+      "optimizer": null,
+      "budget_ref": "10 warmups and 100 timed B1 calls each for terminal G/G+F and feedback G/G+F",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01/lora.json",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01/lora.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_latency worker n607-project:/releases/20261130-phase1-unified-phase-b1-s2026113057-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "lora.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "UnifiedPhaseFeedback, both frozen arms on identical source input",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_latency.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-b1-s2026113057-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "target_reads": 0,
+        "truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "source U native-length B1 without simulation"
+      ],
+      "optimizer": null,
+      "budget_ref": "10 warmups and 100 timed B1 calls each for terminal G/G+F and feedback G/G+F",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01/wisig.json",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r01/wisig.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_latency worker n607-project:/releases/20261130-phase1-unified-phase-b1-s2026113057-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "wisig.json"
+      ]
+    }
+  ],
+  "notes": [
+    "按实际训练提交 efb2844f96eb51bc716ec8a950ef8c2343a042db 验证四个 checkpoint。",
+    "实际正式识别由各自预登记七景流程处理。该测时只读源 U IQ 和相应冻结识别器。"
+  ],
+  "registered_at": "2026-11-30T03:33:16+00:00"
+}

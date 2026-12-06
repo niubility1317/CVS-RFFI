@@ -1,0 +1,641 @@
+{
+  "status": "SOURCE_SCORED",
+  "truth_last": true,
+  "target_reads": 0,
+  "physical_packets": 120,
+  "results": {
+    "clean": {
+      "counts": {
+        "raw": 118,
+        "noiseless_observation": 118,
+        "r105": 114,
+        "fixed_learned": 112,
+        "fixed_stationary": 118,
+        "fixed_no_image": 118,
+        "fixed_exact": 118,
+        "strong_learned": 109,
+        "strong_stationary": 118,
+        "strong_no_image": 118,
+        "strong_exact": 118,
+        "strongest_control": 118
+      },
+      "contrasts": {
+        "strong_learned_vs_fixed_learned": {
+          "repaired": 1,
+          "harmed": 4,
+          "net": -3,
+          "delta_pp": -2.5,
+          "ci95_pp": [
+            -6.666666666666667,
+            0.8333333333333334
+          ]
+        },
+        "strong_stationary_vs_fixed_stationary": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "strong_no_image_vs_fixed_no_image": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "strong_exact_vs_fixed_exact": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "fixed_exact_vs_fixed_learned": {
+          "repaired": 6,
+          "harmed": 0,
+          "net": 6,
+          "delta_pp": 5.0,
+          "ci95_pp": [
+            1.6666666666666667,
+            9.166666666666666
+          ]
+        },
+        "fixed_exact_vs_fixed_stationary": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "fixed_exact_vs_fixed_no_image": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "fixed_exact_vs_strongest_control": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "strong_exact_vs_strong_learned": {
+          "repaired": 9,
+          "harmed": 0,
+          "net": 9,
+          "delta_pp": 7.5,
+          "ci95_pp": [
+            3.3333333333333335,
+            12.5
+          ]
+        },
+        "strong_exact_vs_strong_stationary": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "strong_exact_vs_strong_no_image": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "strong_exact_vs_strongest_control": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "strongest_control": "raw",
+      "rx": {
+        "b200_1": {
+          "raw": 24,
+          "noiseless_observation": 24,
+          "r105": 23,
+          "fixed_learned": 22,
+          "fixed_stationary": 23,
+          "fixed_no_image": 23,
+          "fixed_exact": 23,
+          "strong_learned": 22,
+          "strong_stationary": 24,
+          "strong_no_image": 24,
+          "strong_exact": 24,
+          "strongest_control": 24
+        },
+        "b200_mini_1": {
+          "raw": 24,
+          "noiseless_observation": 24,
+          "r105": 23,
+          "fixed_learned": 23,
+          "fixed_stationary": 24,
+          "fixed_no_image": 24,
+          "fixed_exact": 24,
+          "strong_learned": 23,
+          "strong_stationary": 24,
+          "strong_no_image": 24,
+          "strong_exact": 24,
+          "strongest_control": 24
+        },
+        "b210_1": {
+          "raw": 24,
+          "noiseless_observation": 24,
+          "r105": 23,
+          "fixed_learned": 22,
+          "fixed_stationary": 24,
+          "fixed_no_image": 24,
+          "fixed_exact": 24,
+          "strong_learned": 22,
+          "strong_stationary": 24,
+          "strong_no_image": 24,
+          "strong_exact": 24,
+          "strongest_control": 24
+        },
+        "pluto_1": {
+          "raw": 23,
+          "noiseless_observation": 23,
+          "r105": 23,
+          "fixed_learned": 23,
+          "fixed_stationary": 24,
+          "fixed_no_image": 24,
+          "fixed_exact": 24,
+          "strong_learned": 20,
+          "strong_stationary": 23,
+          "strong_no_image": 23,
+          "strong_exact": 23,
+          "strongest_control": 23
+        },
+        "rtl_1": {
+          "raw": 23,
+          "noiseless_observation": 23,
+          "r105": 22,
+          "fixed_learned": 22,
+          "fixed_stationary": 23,
+          "fixed_no_image": 23,
+          "fixed_exact": 23,
+          "strong_learned": 22,
+          "strong_stationary": 23,
+          "strong_no_image": 23,
+          "strong_exact": 23,
+          "strongest_control": 23
+        }
+      }
+    },
+    "practical_low_suburban": {
+      "counts": {
+        "raw": 87,
+        "noiseless_observation": 115,
+        "r105": 84,
+        "fixed_learned": 111,
+        "fixed_stationary": 103,
+        "fixed_no_image": 102,
+        "fixed_exact": 103,
+        "strong_learned": 113,
+        "strong_stationary": 117,
+        "strong_no_image": 116,
+        "strong_exact": 116,
+        "strongest_control": 105
+      },
+      "contrasts": {
+        "strong_learned_vs_fixed_learned": {
+          "repaired": 6,
+          "harmed": 4,
+          "net": 2,
+          "delta_pp": 1.6666666666666667,
+          "ci95_pp": [
+            -3.3333333333333335,
+            6.666666666666667
+          ]
+        },
+        "strong_stationary_vs_fixed_stationary": {
+          "repaired": 14,
+          "harmed": 0,
+          "net": 14,
+          "delta_pp": 11.666666666666666,
+          "ci95_pp": [
+            6.666666666666667,
+            17.5
+          ]
+        },
+        "strong_no_image_vs_fixed_no_image": {
+          "repaired": 14,
+          "harmed": 0,
+          "net": 14,
+          "delta_pp": 11.666666666666666,
+          "ci95_pp": [
+            6.666666666666667,
+            17.5
+          ]
+        },
+        "strong_exact_vs_fixed_exact": {
+          "repaired": 14,
+          "harmed": 1,
+          "net": 13,
+          "delta_pp": 10.833333333333334,
+          "ci95_pp": [
+            5.0,
+            16.666666666666664
+          ]
+        },
+        "fixed_exact_vs_fixed_learned": {
+          "repaired": 0,
+          "harmed": 8,
+          "net": -8,
+          "delta_pp": -6.666666666666667,
+          "ci95_pp": [
+            -10.833333333333334,
+            -2.5
+          ]
+        },
+        "fixed_exact_vs_fixed_stationary": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "fixed_exact_vs_fixed_no_image": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "delta_pp": 0.8333333333333334,
+          "ci95_pp": [
+            0.0,
+            2.5
+          ]
+        },
+        "fixed_exact_vs_strongest_control": {
+          "repaired": 8,
+          "harmed": 10,
+          "net": -2,
+          "delta_pp": -1.6666666666666667,
+          "ci95_pp": [
+            -8.333333333333332,
+            5.0
+          ]
+        },
+        "strong_exact_vs_strong_learned": {
+          "repaired": 5,
+          "harmed": 2,
+          "net": 3,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            -1.6666666666666667,
+            6.666666666666667
+          ]
+        },
+        "strong_exact_vs_strong_stationary": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "delta_pp": -0.8333333333333334,
+          "ci95_pp": [
+            -2.5,
+            0.0
+          ]
+        },
+        "strong_exact_vs_strong_no_image": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "strong_exact_vs_strongest_control": {
+          "repaired": 12,
+          "harmed": 1,
+          "net": 11,
+          "delta_pp": 9.166666666666666,
+          "ci95_pp": [
+            4.166666666666666,
+            15.0
+          ]
+        }
+      },
+      "strongest_control": "full",
+      "rx": {
+        "b200_1": {
+          "raw": 19,
+          "noiseless_observation": 22,
+          "r105": 15,
+          "fixed_learned": 20,
+          "fixed_stationary": 19,
+          "fixed_no_image": 19,
+          "fixed_exact": 19,
+          "strong_learned": 22,
+          "strong_stationary": 23,
+          "strong_no_image": 23,
+          "strong_exact": 23,
+          "strongest_control": 20
+        },
+        "b200_mini_1": {
+          "raw": 19,
+          "noiseless_observation": 24,
+          "r105": 20,
+          "fixed_learned": 23,
+          "fixed_stationary": 22,
+          "fixed_no_image": 21,
+          "fixed_exact": 22,
+          "strong_learned": 24,
+          "strong_stationary": 24,
+          "strong_no_image": 24,
+          "strong_exact": 24,
+          "strongest_control": 24
+        },
+        "b210_1": {
+          "raw": 19,
+          "noiseless_observation": 23,
+          "r105": 20,
+          "fixed_learned": 23,
+          "fixed_stationary": 21,
+          "fixed_no_image": 21,
+          "fixed_exact": 21,
+          "strong_learned": 23,
+          "strong_stationary": 24,
+          "strong_no_image": 23,
+          "strong_exact": 24,
+          "strongest_control": 23
+        },
+        "pluto_1": {
+          "raw": 16,
+          "noiseless_observation": 23,
+          "r105": 15,
+          "fixed_learned": 24,
+          "fixed_stationary": 24,
+          "fixed_no_image": 24,
+          "fixed_exact": 24,
+          "strong_learned": 22,
+          "strong_stationary": 24,
+          "strong_no_image": 24,
+          "strong_exact": 23,
+          "strongest_control": 20
+        },
+        "rtl_1": {
+          "raw": 14,
+          "noiseless_observation": 23,
+          "r105": 14,
+          "fixed_learned": 21,
+          "fixed_stationary": 17,
+          "fixed_no_image": 17,
+          "fixed_exact": 17,
+          "strong_learned": 22,
+          "strong_stationary": 22,
+          "strong_no_image": 22,
+          "strong_exact": 22,
+          "strongest_control": 18
+        }
+      }
+    },
+    "practical_low_urban": {
+      "counts": {
+        "raw": 60,
+        "noiseless_observation": 109,
+        "r105": 67,
+        "fixed_learned": 74,
+        "fixed_stationary": 71,
+        "fixed_no_image": 69,
+        "fixed_exact": 69,
+        "strong_learned": 101,
+        "strong_stationary": 106,
+        "strong_no_image": 107,
+        "strong_exact": 106,
+        "strongest_control": 77
+      },
+      "contrasts": {
+        "strong_learned_vs_fixed_learned": {
+          "repaired": 35,
+          "harmed": 8,
+          "net": 27,
+          "delta_pp": 22.5,
+          "ci95_pp": [
+            12.5,
+            32.5
+          ]
+        },
+        "strong_stationary_vs_fixed_stationary": {
+          "repaired": 37,
+          "harmed": 2,
+          "net": 35,
+          "delta_pp": 29.166666666666668,
+          "ci95_pp": [
+            20.833333333333336,
+            37.5
+          ]
+        },
+        "strong_no_image_vs_fixed_no_image": {
+          "repaired": 40,
+          "harmed": 2,
+          "net": 38,
+          "delta_pp": 31.666666666666668,
+          "ci95_pp": [
+            23.333333333333332,
+            40.437499999999886
+          ]
+        },
+        "strong_exact_vs_fixed_exact": {
+          "repaired": 40,
+          "harmed": 3,
+          "net": 37,
+          "delta_pp": 30.833333333333332,
+          "ci95_pp": [
+            21.666666666666668,
+            40.0
+          ]
+        },
+        "fixed_exact_vs_fixed_learned": {
+          "repaired": 12,
+          "harmed": 17,
+          "net": -5,
+          "delta_pp": -4.166666666666667,
+          "ci95_pp": [
+            -13.333333333333334,
+            4.166666666666666
+          ]
+        },
+        "fixed_exact_vs_fixed_stationary": {
+          "repaired": 0,
+          "harmed": 2,
+          "net": -2,
+          "delta_pp": -1.6666666666666667,
+          "ci95_pp": [
+            -4.166666666666666,
+            0.0
+          ]
+        },
+        "fixed_exact_vs_fixed_no_image": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "fixed_exact_vs_strongest_control": {
+          "repaired": 14,
+          "harmed": 22,
+          "net": -8,
+          "delta_pp": -6.666666666666667,
+          "ci95_pp": [
+            -15.833333333333332,
+            3.3333333333333335
+          ]
+        },
+        "strong_exact_vs_strong_learned": {
+          "repaired": 10,
+          "harmed": 5,
+          "net": 5,
+          "delta_pp": 4.166666666666667,
+          "ci95_pp": [
+            -1.6666666666666667,
+            10.833333333333334
+          ]
+        },
+        "strong_exact_vs_strong_stationary": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -2.5,
+            2.5
+          ]
+        },
+        "strong_exact_vs_strong_no_image": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "delta_pp": -0.8333333333333334,
+          "ci95_pp": [
+            -2.5,
+            0.0
+          ]
+        },
+        "strong_exact_vs_strongest_control": {
+          "repaired": 34,
+          "harmed": 5,
+          "net": 29,
+          "delta_pp": 24.166666666666668,
+          "ci95_pp": [
+            15.0,
+            33.33333333333333
+          ]
+        }
+      },
+      "strongest_control": "full",
+      "rx": {
+        "b200_1": {
+          "raw": 13,
+          "noiseless_observation": 23,
+          "r105": 14,
+          "fixed_learned": 17,
+          "fixed_stationary": 14,
+          "fixed_no_image": 14,
+          "fixed_exact": 14,
+          "strong_learned": 19,
+          "strong_stationary": 20,
+          "strong_no_image": 20,
+          "strong_exact": 20,
+          "strongest_control": 13
+        },
+        "b200_mini_1": {
+          "raw": 10,
+          "noiseless_observation": 22,
+          "r105": 11,
+          "fixed_learned": 12,
+          "fixed_stationary": 13,
+          "fixed_no_image": 13,
+          "fixed_exact": 13,
+          "strong_learned": 21,
+          "strong_stationary": 21,
+          "strong_no_image": 21,
+          "strong_exact": 21,
+          "strongest_control": 15
+        },
+        "b210_1": {
+          "raw": 12,
+          "noiseless_observation": 23,
+          "r105": 15,
+          "fixed_learned": 18,
+          "fixed_stationary": 17,
+          "fixed_no_image": 16,
+          "fixed_exact": 16,
+          "strong_learned": 21,
+          "strong_stationary": 24,
+          "strong_no_image": 23,
+          "strong_exact": 23,
+          "strongest_control": 17
+        },
+        "pluto_1": {
+          "raw": 12,
+          "noiseless_observation": 21,
+          "r105": 14,
+          "fixed_learned": 14,
+          "fixed_stationary": 13,
+          "fixed_no_image": 12,
+          "fixed_exact": 12,
+          "strong_learned": 19,
+          "strong_stationary": 19,
+          "strong_no_image": 21,
+          "strong_exact": 20,
+          "strongest_control": 15
+        },
+        "rtl_1": {
+          "raw": 13,
+          "noiseless_observation": 20,
+          "r105": 13,
+          "fixed_learned": 13,
+          "fixed_stationary": 14,
+          "fixed_no_image": 14,
+          "fixed_exact": 14,
+          "strong_learned": 21,
+          "strong_stationary": 22,
+          "strong_no_image": 22,
+          "strong_exact": 22,
+          "strongest_control": 17
+        }
+      }
+    }
+  }
+}

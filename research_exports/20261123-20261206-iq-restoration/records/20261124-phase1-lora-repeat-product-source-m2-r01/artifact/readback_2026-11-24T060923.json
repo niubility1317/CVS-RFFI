@@ -1,0 +1,48 @@
+{
+  "time": "2026-11-24T06:09:23.616725+00:00",
+  "state": {
+    "status": "SMOKE",
+    "gpu": 5
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "calibrate",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 530
+      }
+    }
+  ],
+  "logs": {
+    "calibrate-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

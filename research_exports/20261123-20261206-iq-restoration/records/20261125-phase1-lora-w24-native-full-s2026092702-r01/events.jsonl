@@ -1,0 +1,3 @@
+{"at":"2026-11-25T06:33:41+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-25T06:35:26+00:00","status":"QUEUED","note":"N607 archive and compile verified. Controller and its immutable CWD checked. Waiting for a registered GPU slot.","evidence":["project:/local_artifacts/20261125-phase1-lora-w24-native-full-s2026092702-r01/release/submit.json"],"row_id":null}
+{"at":"2026-11-25T06:51:28+00:00","status":"REPLACED","note":"Read-only source smoke found float64 tensor handoff. Stopped exact WAIT_GPU controller, no child predictions or target access.","evidence":["project:\\local_artifacts\\20261125-phase1-lora-w24-native-full-s2026092702-r01\\release\\submit.json"],"row_id":null}

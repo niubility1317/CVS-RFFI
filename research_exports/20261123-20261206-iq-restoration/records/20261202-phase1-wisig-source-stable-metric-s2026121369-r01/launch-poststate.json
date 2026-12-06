@@ -1,0 +1,14 @@
+{
+  "run": "20261202-phase1-wisig-source-stable-metric-s2026121369-r01",
+  "dataset": "wisig",
+  "status": "VERIFIED",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-source-stable-metric-s2026121369-r01-release",
+    "code_commit": "69bcbf0cf78b6659fa9957ccaa2db63b74cb03e2",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-source-stable-metric-s2026121369-r01"
+  },
+  "remote_poststate": "{'status': 'FIT', 'pid': 18350, 'gpu': 1}\nsmoke 626 COUPLED_SOURCE_EPOCH wisig 1 1 [0.5356692671775818, 1.7763688564300537]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig\nfit 569 COUPLED_SOURCE_OBSERVATIONS wisig 96 12960\nCOUPLED_SOURCE_OBSERVATIONS wisig 960 12960\nLIVE 18350 n607-project:/releases/20261202-phase1-wisig-source-stable-metric-s2026121369-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_stable_metric_run fit n607-project:/releases/20261202-phase1-wisig-source-stable-metric-s2026121369-r01-release/runtime.json ['18350, 548']"
+}

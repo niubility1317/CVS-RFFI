@@ -1,0 +1,29 @@
+{
+  "dataset": "wisig",
+  "run": "20261202-phase1-wisig-r17-split-detail-s2026121049-r01",
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-split-detail-s2026121049-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_split_detail_run fit n607-project:/releases/20261202-phase1-wisig-r17-split-detail-s2026121049-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-split-detail-s2026121049-r01-release",
+    "code_commit": "e28125b5f6c5e334d5f3ed4fc7813a855fcc5320",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-split-detail-s2026121049-r01"
+  },
+  "smoke_bytes": 576,
+  "fit_before": 591,
+  "fit_after": 1006,
+  "later": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 1
+  },
+  "verification": "VERIFIED"
+}

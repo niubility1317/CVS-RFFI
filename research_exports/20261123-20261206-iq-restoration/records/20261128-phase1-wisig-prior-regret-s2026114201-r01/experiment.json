@@ -1,0 +1,230 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-prior-regret-s2026114201-r01",
+  "group_id": "phase1-wisig-paired-residual-consistency",
+  "display_name": "WiSig source per-packet DURA regret and trainable prior",
+  "description": "Train R07/prior/gain from original DURA with lawful source IQ moments plus per-packet positive waveform MSE regret against fixed DURA.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "source-screen",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-wisig-r17-spectral-gain-s2026112877-r01",
+    "20261128-phase1-wisig-r17-full-source-s2026112889-r01",
+    "20261128-phase1-wisig-r17-urban-source-s2026112893-r01",
+    "20261128-phase1-wisig-r17-gain-dose-s2026112901-r01",
+    "20261128-phase1-wisig-r17-amplitude-gain-s2026112905-r01",
+    "20261128-phase1-wisig-r17-internal-gain-s2026112909-r01",
+    "20261128-phase1-wisig-r17-internal-joint-s2026112917-r01",
+    "20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "20261128-phase1-wisig-r07-action-strong-s2026112937-r01",
+    "20261128-phase1-wisig-r07-action-continue-s2026112945-r01",
+    "20261128-phase1-wisig-r02-coarse-joint-s2026112953-r01",
+    "20261128-phase1-wisig-r07-packet-contrast-s2026112969-r01",
+    "20261128-phase1-wisig-r17-packet-gate-s2026112985-r01",
+    "20261128-phase1-wisig-r17-consensus-s2026113009-r01",
+    "20261128-phase1-wisig-r07-group-robust-s2026113025-r01",
+    "20261128-phase1-wisig-r07-paired-residual-s2026113049-r01",
+    "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+    "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+    "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+    "20261128-phase1-wisig-frequency-mix-s2026113465-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "02b9690b1447c27da2c44be00f06a83b202a767d",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-prior-regret-s2026114201-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Source U_s only: same physical row in independently generated epochs 01 and 02, both low urban and quantile >=0.15, intersect existing allowed U pool. Verified 1039 IDs; no V or target.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Source U two independent practical_low_urban residual/post_sync/noEQ views, 25 MHz sample rate, 2450 MHz carrier, reference SNR30dB, reflect boundary; source IDs/receiver/day metadata only. Candidate source training indices come from existing 2462 MHz source scene/quantile metadata; no target IQ/statistics."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Only source U clean IQ and its two allowed simulated residual views; no F, TX labels, pseudo labels, V or target reads. Both views matched by source physical row."
+  },
+  "checkpoint": {
+    "initialization": "New GlobalDuraScale initialized unit gain, fixed same-contract DURA v1 weights and R17. New candidate uses eager four-CG path; original baseline Graph/RR unchanged.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-only realgain and prior physical-gain candidate as frozen controls; source V RX1 already exposed"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Full unroll_unshared R17 E20/4940; source-only TX-free F-free training"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source U-trained PacketUNet parent of realgain"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+        "role": "source-only frozen probe estimator and packet gain, selected on source V; no target feedback"
+      },
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "role": "fixed DURA v1 source-only waveform teacher, same original 7/63/30 contract"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+        "role": "source-only physical-teacher R07 estimator and real gain initialization"
+      },
+      {
+        "ref": "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+        "role": "source-only paired residual R07 and gain final 1500 steps fixed before later screening"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Initialize only the legally sourced original DURA v1 and R17, random gain; fixed final 1500 source updates, no target/V fitting or target-based checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker; prefer GPU0 then 2,3,6,1,4,7,5 with >=8192 MiB free; current GPU5/7 owner jobs preserved.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-prior-regret-s2026114201-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-prior-regret-s2026114201-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-prior-regret-s2026114201-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_prior_regret_train publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-prior-regret-s2026114201-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source/checkpoint, output collision, nonfinite loss or gradient, or invalid source pair; protect other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.log",
+    "fit.json",
+    "gain.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source loss",
+      "training seconds",
+      "peak CUDA memory",
+      "finite gradients",
+      "frozen checkpoint proof"
+    ],
+    "dimensions": [
+      "source U_s training only; later target screen separately preregistered"
+    ],
+    "prediction_ref": "pending separately registered target screen",
+    "scorer_ref": "pending separately registered independent target scorer"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_prior_packet_regret_source",
+      "method": "Original DURA-initialized R07 and prior with new gain; source U paired IQ/moments plus weight 2 times mean per-packet positive excess MSE to clean versus fixed DURA.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_prior_regret_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-prior-regret-s2026114201-r01-release/runtime.json",
+      "data_overrides": {
+        "U_pool": 1039,
+        "U_batch": 20,
+        "views_per_packet": 2,
+        "source_V_reads": 0,
+        "target_reads": 0,
+        "F_reads": 0,
+        "TX_reads": 0,
+        "pseudo_labels": 0,
+        "per_source_RX_U": 4
+      },
+      "seeds": {
+        "model": 2026114201,
+        "split": 392005,
+        "data": 2026114201,
+        "augmentation": 2026101912,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "New gain and source batch RNG2026114201; source simulation seeds2026101901/02 and fixed source namespace.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW gain LR 1e-4, R07 LR 1e-5, both prior modules LR 1e-5, decay 1e-4, cosine to 1e-6; R02/R17 frozen.",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1500 source updates x20 source U packets x two views, 1039 source physical packets, plus inherited DURA and R17 costs.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-prior-regret-s2026114201-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-prior-regret-s2026114201-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_prior_regret_train fit n607-project:/releases/20261128-phase1-wisig-prior-regret-s2026114201-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "fit.log",
+        "fit.json",
+        "gain.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Source receiver/day metadata and clean U IQ generate two independent 2450 MHz simulated views; source sample eligibility uses existing 2462 MHz scene/quantile metadata. U true TX, existing F, V and target are not read.",
+    "Candidate updates an independent original-DURA-initialized R07 and both prior modules plus new gain; R02 and original graph/RR DURA control fixed. Source/target route residual/post_sync/noEQ.",
+    "Historical target benchmark and development panel exposed; previous matched-carrier s3433 used a different structure and failed; target scores do not fit weights or select checkpoint.",
+    "Moment features computed exclusively from lawful source U clean and simulated IQ; no existing classifier, TX labels or target training. Previously exposed TX1 deterioration motivated hypothesis, not fitting or checkpoint selection.",
+    "No initialization from any target-screened candidate; original source-selected DURA and R17 only. Packet moments source U only, no F/TX/V/target.",
+    "Penalty is computed only from legal source U clean and simulated IQ; no classifier, TX labels or target statistics participate. Source waveform penalty is not final recognition performance."
+  ],
+  "registered_at": "2026-11-28T22:40:24+00:00"
+}

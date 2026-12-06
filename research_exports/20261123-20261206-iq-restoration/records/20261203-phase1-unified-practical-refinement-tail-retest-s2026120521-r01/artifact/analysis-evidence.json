@@ -1,0 +1,677 @@
+{
+  "status": "VERIFIED",
+  "run_id": "20261203-phase1-unified-practical-refinement-tail-retest-s2026120521-r01",
+  "truth_last": true,
+  "result": {
+    "lora": {
+      "metrics": {
+        "six_scene": {
+          "candidate": 82.42111111111112,
+          "highest_available_control": 82.29666666666667,
+          "difference_pp": 0.12444444444444969,
+          "meets": true
+        },
+        "practical_low_urban": {
+          "candidate": 62.156666666666666,
+          "highest_available_control": 62.11666666666667,
+          "difference_pp": 0.03999999999999915,
+          "meets": true
+        },
+        "clean": {
+          "candidate": 95.55,
+          "highest_available_control": 95.54666666666667,
+          "difference_pp": 0.0033333333333303017,
+          "meets": true
+        }
+      },
+      "meets_available_controls": true
+    },
+    "wisig": {
+      "metrics": {
+        "six_scene": {
+          "candidate": 79.14642857142857,
+          "highest_available_control": 79.37678571428572,
+          "difference_pp": -0.23035714285714448,
+          "meets": false
+        },
+        "practical_low_urban": {
+          "candidate": 68.41071428571429,
+          "highest_available_control": 68.80892857142857,
+          "difference_pp": -0.39821428571427475,
+          "meets": false
+        },
+        "clean": {
+          "candidate": 86.43154761904762,
+          "highest_available_control": 86.61547619047619,
+          "difference_pp": -0.18392857142856656,
+          "meets": false
+        }
+      },
+      "meets_available_controls": false
+    }
+  },
+  "details": {
+    "lora": {
+      "accuracy": {
+        "metrics": {
+          "six_scene": {
+            "candidate": 82.42111111111112,
+            "highest_available_control": 82.29666666666667,
+            "difference_pp": 0.12444444444444969,
+            "meets": true
+          },
+          "practical_low_urban": {
+            "candidate": 62.156666666666666,
+            "highest_available_control": 62.11666666666667,
+            "difference_pp": 0.03999999999999915,
+            "meets": true
+          },
+          "clean": {
+            "candidate": 95.55,
+            "highest_available_control": 95.54666666666667,
+            "difference_pp": 0.0033333333333303017,
+            "meets": true
+          }
+        },
+        "meets_available_controls": true
+      },
+      "native": {
+        "dataset": "lora",
+        "stage_seed": 2026120521,
+        "tail_seed": 2026120522,
+        "parameters": 9993983,
+        "native_smoke": true,
+        "training_elapsed_seconds": 399.67002690490335,
+        "peak_cuda_allocated_bytes": 2664262144,
+        "peak_cuda_reserved_bytes": 3632267264,
+        "target_reads": 0,
+        "recovered_from": "fresh phase1 source fits"
+      },
+      "fit": {
+        "status": "SOURCE_PRACTICAL_LOCAL_DETAIL_WEIGHTS_FROZEN",
+        "dataset": "lora",
+        "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "fit_packets": 2560,
+        "train_packets": 2048,
+        "held_packets": 512,
+        "seed": 2026120522,
+        "split_seed": 2026122261,
+        "steps": 300,
+        "native_smoke": true,
+        "parent_code": "5eb5be541f3c95641348f486b4e798ba9afd81df",
+        "proposal_frozen": true,
+        "trainable_gate_parameters": 1297,
+        "helped_full_detail": 50,
+        "harmed_full_detail": 41,
+        "holdout_audit": {
+          "repaired": {
+            "slow": 0,
+            "quarter": 5,
+            "all_detail": 7,
+            "packet_detail_gate": 6,
+            "local_detail_gate": 6
+          },
+          "harmed": {
+            "slow": 1,
+            "quarter": 4,
+            "all_detail": 11,
+            "packet_detail_gate": 3,
+            "local_detail_gate": 3
+          },
+          "median_packet_dose": 0.4179796278476715,
+          "median_within_packet_dose_std": 0.03428937494754791,
+          "trusted_reference_errors": 238,
+          "trusted_views": 992
+        },
+        "precompute_seconds": 52.37611955078319,
+        "optimization_seconds": 46.6195685393177,
+        "audit_seconds": 31.691748310811818,
+        "simulate_seconds": 0.0,
+        "reference_seconds": 0.0,
+        "cache_write_seconds": 0.0,
+        "cache_load_seconds": 0.6005087527446449,
+        "cache_setup_seconds": 1.2664740039035678,
+        "cache_bytes": 1107554668,
+        "cache_source": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "real_cache_replay": true
+      },
+      "stages": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261203-phase1-unified-practical-refinement-tail-train-s2026120521-r01/refinement",
+        "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+        "dataset": "lora",
+        "method": "practical_half_strength_merge",
+        "strength": 0.5,
+        "mix": 0.5,
+        "steps_each": 360,
+        "arms": [
+          "group",
+          "low_panel"
+        ],
+        "seed": 2026120521,
+        "fit_source_u": 2560,
+        "teacher_frozen": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "initialization": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "reference": "local",
+        "anchor": 1,
+        "trainable_parameters": 53349,
+        "source_training": {
+          "group": {
+            "status": "FORMAL_PRACTICAL_GROUP_WEIGHTS_FROZEN",
+            "dataset": "lora",
+            "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+            "source_role": "U_s",
+            "fit_cases": [
+              "practical_high",
+              "practical_mid",
+              "practical_low_suburban",
+              "practical_high_urban",
+              "practical_mid_urban",
+              "practical_low_urban"
+            ],
+            "fit_packets": 2560,
+            "steps": 360,
+            "seed": 2026120521,
+            "batch": 4,
+            "matched_arms": [
+              "projected"
+            ],
+            "low_urban_views": 2560,
+            "source_tx_reads": 0,
+            "source_v_reads": 0,
+            "target_reads": 0,
+            "reference": "local",
+            "parameters": 53349,
+            "conflicts": 174,
+            "preparation_seconds": 61.828464983962476,
+            "reference_seconds": 32.799306995701045,
+            "fit_seconds": {
+              "projected": 72.82277373410761
+            },
+            "peak_cuda_bytes": 1326115328
+          },
+          "low_panel": {
+            "status": "FORMAL_PRACTICAL_LOW_PANEL_WEIGHTS_FROZEN",
+            "dataset": "lora",
+            "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+            "source_role": "U_s",
+            "fit_cases": [
+              "practical_high",
+              "practical_mid",
+              "practical_low_suburban",
+              "practical_high_urban",
+              "practical_mid_urban",
+              "practical_low_urban"
+            ],
+            "fit_packets": 2560,
+            "steps": 360,
+            "seed": 2026120521,
+            "batch": 4,
+            "matched_arms": [
+              "projected"
+            ],
+            "low_urban_views": 2560,
+            "source_tx_reads": 0,
+            "source_v_reads": 0,
+            "target_reads": 0,
+            "reference": "local",
+            "parameters": 53349,
+            "conflicts": 166,
+            "preparation_seconds": 61.828464983962476,
+            "reference_seconds": 32.799306995701045,
+            "fit_seconds": {
+              "projected": 90.03003386268392
+            },
+            "peak_cuda_bytes": 2060891136,
+            "guard_groups": 10,
+            "guard_eligible": [
+              109,
+              129,
+              155,
+              110,
+              153,
+              201,
+              180,
+              174,
+              205,
+              184
+            ],
+            "guard_pool": [
+              55,
+              65,
+              78,
+              55,
+              77,
+              101,
+              90,
+              87,
+              103,
+              92
+            ],
+            "guard_seed": 2026120522
+          }
+        }
+      },
+      "latency": {
+        "batch": 1,
+        "iterations": 50,
+        "warmup": 16,
+        "input": "source_U",
+        "tf32": false,
+        "restoration": {
+          "p50_ms": 19.660976016893983,
+          "p95_ms": 25.544049707241353
+        },
+        "recognition": {
+          "p50_ms": 37.28585853241384,
+          "p95_ms": 44.10415103193372
+        },
+        "restored_recognition": {
+          "p50_ms": 57.62286810204387,
+          "p95_ms": 67.45833491440862
+        }
+      },
+      "worst_group": [
+        -2.033333333333333,
+        "by_transmitter",
+        "4",
+        "practical_low_suburban"
+      ]
+    },
+    "wisig": {
+      "accuracy": {
+        "metrics": {
+          "six_scene": {
+            "candidate": 79.14642857142857,
+            "highest_available_control": 79.37678571428572,
+            "difference_pp": -0.23035714285714448,
+            "meets": false
+          },
+          "practical_low_urban": {
+            "candidate": 68.41071428571429,
+            "highest_available_control": 68.80892857142857,
+            "difference_pp": -0.39821428571427475,
+            "meets": false
+          },
+          "clean": {
+            "candidate": 86.43154761904762,
+            "highest_available_control": 86.61547619047619,
+            "difference_pp": -0.18392857142856656,
+            "meets": false
+          }
+        },
+        "meets_available_controls": false
+      },
+      "native": {
+        "dataset": "wisig",
+        "stage_seed": 2026120529,
+        "tail_seed": 2026120530,
+        "parameters": 9993983,
+        "native_smoke": true,
+        "training_elapsed_seconds": 324.3439850262366,
+        "peak_cuda_allocated_bytes": 929809920,
+        "peak_cuda_reserved_bytes": 950009856,
+        "target_reads": 0,
+        "recovered_from": "fresh phase1 source fits"
+      },
+      "fit": {
+        "status": "SOURCE_PRACTICAL_LOCAL_DETAIL_WEIGHTS_FROZEN",
+        "dataset": "wisig",
+        "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "fit_packets": 2560,
+        "train_packets": 2048,
+        "held_packets": 512,
+        "seed": 2026120530,
+        "split_seed": 2026122261,
+        "steps": 300,
+        "native_smoke": true,
+        "parent_code": "5eb5be541f3c95641348f486b4e798ba9afd81df",
+        "proposal_frozen": true,
+        "trainable_gate_parameters": 1297,
+        "helped_full_detail": 48,
+        "harmed_full_detail": 36,
+        "holdout_audit": {
+          "repaired": {
+            "slow": 3,
+            "quarter": 6,
+            "all_detail": 12,
+            "packet_detail_gate": 10,
+            "local_detail_gate": 10
+          },
+          "harmed": {
+            "slow": 4,
+            "quarter": 4,
+            "all_detail": 7,
+            "packet_detail_gate": 5,
+            "local_detail_gate": 5
+          },
+          "median_packet_dose": 0.5154385566711426,
+          "median_within_packet_dose_std": 0.04872213304042816,
+          "trusted_reference_errors": 80,
+          "trusted_views": 1004
+        },
+        "precompute_seconds": 4.751625477802008,
+        "optimization_seconds": 21.737263257149607,
+        "audit_seconds": 2.0186328450217843,
+        "simulate_seconds": 0.0,
+        "reference_seconds": 0.0,
+        "cache_write_seconds": 0.0,
+        "cache_load_seconds": 0.029444220010191202,
+        "cache_setup_seconds": 0.366764476057142,
+        "cache_bytes": 34779564,
+        "cache_source": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "real_cache_replay": true
+      },
+      "stages": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261203-phase1-unified-practical-refinement-tail-train-s2026120521-r01/refinement",
+        "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+        "dataset": "wisig",
+        "method": "practical_half_strength_merge",
+        "strength": 0.5,
+        "mix": 0.5,
+        "steps_each": 360,
+        "arms": [
+          "group",
+          "low_panel"
+        ],
+        "seed": 2026120529,
+        "fit_source_u": 2560,
+        "teacher_frozen": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "initialization": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "reference": "posterior",
+        "anchor": 2,
+        "trainable_parameters": 137828,
+        "source_training": {
+          "group": {
+            "status": "FORMAL_PRACTICAL_GROUP_WEIGHTS_FROZEN",
+            "dataset": "wisig",
+            "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+            "source_role": "U_s",
+            "fit_cases": [
+              "practical_high",
+              "practical_mid",
+              "practical_low_suburban",
+              "practical_high_urban",
+              "practical_mid_urban",
+              "practical_low_urban"
+            ],
+            "fit_packets": 2560,
+            "steps": 360,
+            "seed": 2026120529,
+            "batch": 16,
+            "matched_arms": [
+              "projected"
+            ],
+            "low_urban_views": 2560,
+            "source_tx_reads": 0,
+            "source_v_reads": 0,
+            "target_reads": 0,
+            "reference": "posterior",
+            "parameters": 137828,
+            "conflicts": 177,
+            "preparation_seconds": 9.665762168820947,
+            "reference_seconds": 9.533293431159109,
+            "fit_seconds": {
+              "projected": 132.43890287494287
+            },
+            "peak_cuda_bytes": 812451328
+          },
+          "low_panel": {
+            "status": "FORMAL_PRACTICAL_LOW_PANEL_WEIGHTS_FROZEN",
+            "dataset": "wisig",
+            "code_commit": "704c2519b50eafcc571a6302700c915930da42e5",
+            "source_role": "U_s",
+            "fit_cases": [
+              "practical_high",
+              "practical_mid",
+              "practical_low_suburban",
+              "practical_high_urban",
+              "practical_mid_urban",
+              "practical_low_urban"
+            ],
+            "fit_packets": 2560,
+            "steps": 360,
+            "seed": 2026120529,
+            "batch": 16,
+            "matched_arms": [
+              "projected"
+            ],
+            "low_urban_views": 2560,
+            "source_tx_reads": 0,
+            "source_v_reads": 0,
+            "target_reads": 0,
+            "reference": "posterior",
+            "parameters": 137828,
+            "conflicts": 173,
+            "preparation_seconds": 9.665762168820947,
+            "reference_seconds": 9.533293431159109,
+            "fit_seconds": {
+              "projected": 134.244029764086
+            },
+            "peak_cuda_bytes": 929809920,
+            "guard_groups": 6,
+            "guard_eligible": [
+              355,
+              284,
+              440,
+              310,
+              405,
+              427
+            ],
+            "guard_pool": [
+              178,
+              142,
+              220,
+              155,
+              203,
+              214
+            ],
+            "guard_seed": 2026120530
+          }
+        }
+      },
+      "latency": {
+        "batch": 1,
+        "iterations": 50,
+        "warmup": 16,
+        "input": "source_U",
+        "tf32": false,
+        "restoration": {
+          "p50_ms": 24.044691119343042,
+          "p95_ms": 30.226676957681775
+        },
+        "recognition": {
+          "p50_ms": 20.191249437630177,
+          "p95_ms": 24.101931671611965
+        },
+        "restored_recognition": {
+          "p50_ms": 42.66797285526991,
+          "p95_ms": 46.01660743355751
+        }
+      },
+      "worst_group": [
+        -7.091666666666667,
+        "by_receiver",
+        "14-7",
+        "practical_low_suburban"
+      ]
+    }
+  },
+  "priority": {
+    "lora": {
+      "b210_2": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_urban": {
+          "repaired": 13,
+          "harmed": 24,
+          "net": -11,
+          "difference_pp": -0.55
+        },
+        "six_scene": {
+          "repaired": 49,
+          "harmed": 61,
+          "net": -12,
+          "difference_pp": -0.1
+        },
+        "practical_low_suburban": {
+          "repaired": 11,
+          "harmed": 13,
+          "net": -2,
+          "difference_pp": -0.1
+        }
+      },
+      "n210_3": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_urban": {
+          "repaired": 15,
+          "harmed": 19,
+          "net": -4,
+          "difference_pp": -0.2
+        },
+        "six_scene": {
+          "repaired": 55,
+          "harmed": 68,
+          "net": -13,
+          "difference_pp": -0.10833333333333334
+        },
+        "practical_low_suburban": {
+          "repaired": 14,
+          "harmed": 12,
+          "net": 2,
+          "difference_pp": 0.1
+        }
+      },
+      "rtl_4": {
+        "clean": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "difference_pp": 0.05
+        },
+        "practical_low_urban": {
+          "repaired": 21,
+          "harmed": 16,
+          "net": 5,
+          "difference_pp": 0.25
+        },
+        "six_scene": {
+          "repaired": 59,
+          "harmed": 60,
+          "net": -1,
+          "difference_pp": -0.008333333333333333
+        },
+        "practical_low_suburban": {
+          "repaired": 12,
+          "harmed": 11,
+          "net": 1,
+          "difference_pp": 0.05
+        }
+      }
+    },
+    "wisig": {
+      "14-7": {
+        "clean": {
+          "repaired": 86,
+          "harmed": 194,
+          "net": -108,
+          "difference_pp": -0.45
+        },
+        "practical_low_urban": {
+          "repaired": 1842,
+          "harmed": 2996,
+          "net": -1154,
+          "difference_pp": -4.808333333333334
+        },
+        "six_scene": {
+          "repaired": 5201,
+          "harmed": 12847,
+          "net": -7646,
+          "difference_pp": -5.309722222222222
+        },
+        "practical_low_suburban": {
+          "repaired": 617,
+          "harmed": 2319,
+          "net": -1702,
+          "difference_pp": -7.091666666666667
+        }
+      },
+      "8-8": {
+        "clean": {
+          "repaired": 32,
+          "harmed": 106,
+          "net": -74,
+          "difference_pp": -0.30833333333333335
+        },
+        "practical_low_urban": {
+          "repaired": 1714,
+          "harmed": 2058,
+          "net": -344,
+          "difference_pp": -1.4333333333333333
+        },
+        "six_scene": {
+          "repaired": 6509,
+          "harmed": 8543,
+          "net": -2034,
+          "difference_pp": -1.4125
+        },
+        "practical_low_suburban": {
+          "repaired": 913,
+          "harmed": 1419,
+          "net": -506,
+          "difference_pp": -2.1083333333333334
+        }
+      },
+      "7-14": {
+        "clean": {
+          "repaired": 36,
+          "harmed": 83,
+          "net": -47,
+          "difference_pp": -0.19583333333333333
+        },
+        "practical_low_urban": {
+          "repaired": 2052,
+          "harmed": 2118,
+          "net": -66,
+          "difference_pp": -0.275
+        },
+        "six_scene": {
+          "repaired": 6189,
+          "harmed": 6466,
+          "net": -277,
+          "difference_pp": -0.19236111111111112
+        },
+        "practical_low_suburban": {
+          "repaired": 904,
+          "harmed": 986,
+          "net": -82,
+          "difference_pp": -0.3416666666666667
+        }
+      }
+    }
+  }
+}

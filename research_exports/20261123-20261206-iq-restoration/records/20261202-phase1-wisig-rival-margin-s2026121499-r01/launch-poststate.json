@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-wisig-rival-margin-s2026121499-r01",
+  "gpu": 5,
+  "dispatcher": 328189,
+  "fit_pid": 328933,
+  "cwd": "n607-project:/releases/20261202-phase1-wisig-rival-margin-s2026121499-r01-release",
+  "real_source_no_query_smoke": "PASS",
+  "train_cmd": "python -u -m experiments.pamf_lora_main.dura_real_gain_rival_margin_run fit n607-project:/releases/20261202-phase1-wisig-rival-margin-s2026121499-r01-release/runtime.json",
+  "fit_gpu_poststate_mib": 1342,
+  "log_growth_bytes": [
+    1127,
+    2023
+  ]
+}

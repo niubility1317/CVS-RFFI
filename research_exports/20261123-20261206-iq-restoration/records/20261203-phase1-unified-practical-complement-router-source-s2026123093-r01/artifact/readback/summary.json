@@ -1,0 +1,1226 @@
+{
+  "lora": {
+    "modes": {
+      "quarter_blend": {
+        "paired": {
+          "full": {
+            "clean": [
+              -1,
+              -0.0833,
+              4,
+              5
+            ],
+            "six_scene": [
+              -60,
+              -0.8333,
+              222,
+              282
+            ],
+            "practical_low_urban": [
+              -28,
+              -2.3333,
+              88,
+              116
+            ],
+            "practical_low_suburban": [
+              -20,
+              -1.6667,
+              30,
+              50
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              24,
+              2.0,
+              24,
+              0
+            ],
+            "six_scene": [
+              481,
+              6.6806,
+              680,
+              199
+            ],
+            "practical_low_urban": [
+              142,
+              11.8333,
+              217,
+              75
+            ],
+            "practical_low_suburban": [
+              93,
+              7.75,
+              115,
+              22
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              -1,
+              -0.0833,
+              4,
+              5
+            ],
+            "six_scene": [
+              -66,
+              -0.9167,
+              217,
+              283
+            ],
+            "practical_low_urban": [
+              -31,
+              -2.5833,
+              86,
+              117
+            ],
+            "practical_low_suburban": [
+              -18,
+              -1.5,
+              30,
+              48
+            ]
+          }
+        },
+        "ci_full": [
+          -1.4583,
+          -0.1806
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            -4.583333333333333,
+            "b200_1",
+            "practical_low_urban"
+          ],
+          "by_transmitter": [
+            -31.77570093457944,
+            "8",
+            "practical_low_urban"
+          ]
+        },
+        "receiver_six": {
+          "b200_1": [
+            -13,
+            -0.9028,
+            34,
+            47
+          ],
+          "b200_mini_1": [
+            -8,
+            -0.5556,
+            50,
+            58
+          ],
+          "b210_1": [
+            3,
+            0.2083,
+            53,
+            50
+          ],
+          "pluto_1": [
+            -31,
+            -2.1528,
+            41,
+            72
+          ],
+          "rtl_1": [
+            -11,
+            -0.7639,
+            44,
+            55
+          ]
+        }
+      },
+      "ranked_switch": {
+        "paired": {
+          "full": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              1,
+              0.0139,
+              2,
+              1
+            ],
+            "practical_low_urban": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "practical_low_suburban": [
+              0,
+              0.0,
+              0,
+              0
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              25,
+              2.0833,
+              28,
+              3
+            ],
+            "six_scene": [
+              542,
+              7.5278,
+              787,
+              245
+            ],
+            "practical_low_urban": [
+              170,
+              14.1667,
+              259,
+              89
+            ],
+            "practical_low_suburban": [
+              113,
+              9.4167,
+              141,
+              28
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              -5,
+              -0.0694,
+              28,
+              33
+            ],
+            "practical_low_urban": [
+              -3,
+              -0.25,
+              10,
+              13
+            ],
+            "practical_low_suburban": [
+              2,
+              0.1667,
+              4,
+              2
+            ]
+          }
+        },
+        "ci_full": [
+          -0.0278,
+          0.0556
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            -0.06944444444444445,
+            "rtl_1",
+            "six_scene"
+          ],
+          "by_transmitter": [
+            0.0,
+            "0",
+            "clean"
+          ]
+        },
+        "receiver_six": {
+          "b200_1": [
+            1,
+            0.0694,
+            1,
+            0
+          ],
+          "b200_mini_1": [
+            1,
+            0.0694,
+            1,
+            0
+          ],
+          "b210_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "pluto_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "rtl_1": [
+            -1,
+            -0.0694,
+            0,
+            1
+          ]
+        }
+      },
+      "calibrated_switch": {
+        "paired": {
+          "full": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "practical_low_urban": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "practical_low_suburban": [
+              0,
+              0.0,
+              0,
+              0
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              25,
+              2.0833,
+              28,
+              3
+            ],
+            "six_scene": [
+              541,
+              7.5139,
+              787,
+              246
+            ],
+            "practical_low_urban": [
+              170,
+              14.1667,
+              259,
+              89
+            ],
+            "practical_low_suburban": [
+              113,
+              9.4167,
+              141,
+              28
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              -6,
+              -0.0833,
+              26,
+              32
+            ],
+            "practical_low_urban": [
+              -3,
+              -0.25,
+              10,
+              13
+            ],
+            "practical_low_suburban": [
+              2,
+              0.1667,
+              4,
+              2
+            ]
+          }
+        },
+        "ci_full": [
+          0.0,
+          0.0
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            0.0,
+            "b200_1",
+            "clean"
+          ],
+          "by_transmitter": [
+            0.0,
+            "0",
+            "clean"
+          ]
+        },
+        "receiver_six": {
+          "b200_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "b200_mini_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "b210_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "pluto_1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "rtl_1": [
+            0,
+            0.0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "common_miss": [
+        12,
+        44,
+        91,
+        136,
+        76,
+        231,
+        358
+      ],
+      "quarter_blend": [
+        2,
+        3,
+        14,
+        20,
+        6,
+        45,
+        66
+      ],
+      "ranked_switch": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "calibrated_switch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "route_counts": {
+      "clean": {
+        "ranked_switch": [
+          1164,
+          36,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_high": {
+        "ranked_switch": [
+          1021,
+          179,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_mid": {
+        "ranked_switch": [
+          1160,
+          40,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_low_suburban": {
+        "ranked_switch": [
+          1197,
+          3,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_high_urban": {
+        "ranked_switch": [
+          1019,
+          181,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_mid_urban": {
+        "ranked_switch": [
+          1169,
+          31,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      },
+      "practical_low_urban": {
+        "ranked_switch": [
+          1198,
+          2,
+          0
+        ],
+        "calibrated_switch": [
+          1200,
+          0,
+          0
+        ]
+      }
+    },
+    "cuts": {
+      "ranked_switch": -0.007861402817070484,
+      "calibrated_switch": 1.1
+    },
+    "abstained": true,
+    "cal": {
+      "ranked_switch": {
+        "routes": [
+          816,
+          42,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "calibrated_switch": {
+        "routes": [
+          858,
+          0,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      }
+    },
+    "held": {
+      "ranked_switch": {
+        "routes": [
+          802,
+          36,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "calibrated_switch": {
+        "routes": [
+          838,
+          0,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      }
+    },
+    "roles": {
+      "fit_packets": 1182,
+      "calibration_packets": 395,
+      "held_packets": 397
+    },
+    "p": 61110,
+    "fit_seconds": 16.22788865910843,
+    "context_seconds": 91.6658547851257,
+    "cache_seconds": 1.2090268968604505,
+    "predict_seconds": 184.77408431190997
+  },
+  "wisig": {
+    "modes": {
+      "quarter_blend": {
+        "paired": {
+          "full": {
+            "clean": [
+              0,
+              0.0,
+              3,
+              3
+            ],
+            "six_scene": [
+              -66,
+              -0.6111,
+              112,
+              178
+            ],
+            "practical_low_urban": [
+              -22,
+              -1.2222,
+              54,
+              76
+            ],
+            "practical_low_suburban": [
+              -3,
+              -0.1667,
+              13,
+              16
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              3,
+              0.1667,
+              5,
+              2
+            ],
+            "six_scene": [
+              1028,
+              9.5185,
+              1156,
+              128
+            ],
+            "practical_low_urban": [
+              441,
+              24.5,
+              486,
+              45
+            ],
+            "practical_low_suburban": [
+              97,
+              5.3889,
+              116,
+              19
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              0,
+              0.0,
+              3,
+              3
+            ],
+            "six_scene": [
+              -89,
+              -0.8241,
+              111,
+              200
+            ],
+            "practical_low_urban": [
+              -28,
+              -1.5556,
+              49,
+              77
+            ],
+            "practical_low_suburban": [
+              -8,
+              -0.4444,
+              10,
+              18
+            ]
+          }
+        },
+        "ci_full": [
+          -0.9259,
+          -0.2963
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            -2.7777777777777777,
+            "4",
+            "practical_low_urban"
+          ],
+          "by_transmitter": [
+            -4.436860068259386,
+            "3",
+            "practical_low_urban"
+          ]
+        },
+        "receiver_six": {
+          "1": [
+            -15,
+            -0.6944,
+            11,
+            26
+          ],
+          "3": [
+            -8,
+            -0.3704,
+            31,
+            39
+          ],
+          "4": [
+            -28,
+            -1.2963,
+            22,
+            50
+          ],
+          "6": [
+            -7,
+            -0.3241,
+            27,
+            34
+          ],
+          "8": [
+            -8,
+            -0.3704,
+            21,
+            29
+          ]
+        }
+      },
+      "ranked_switch": {
+        "paired": {
+          "full": {
+            "clean": [
+              0,
+              0.0,
+              2,
+              2
+            ],
+            "six_scene": [
+              -5,
+              -0.0463,
+              0,
+              5
+            ],
+            "practical_low_urban": [
+              -1,
+              -0.0556,
+              0,
+              1
+            ],
+            "practical_low_suburban": [
+              -2,
+              -0.1111,
+              0,
+              2
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              3,
+              0.1667,
+              6,
+              3
+            ],
+            "six_scene": [
+              1089,
+              10.0833,
+              1213,
+              124
+            ],
+            "practical_low_urban": [
+              462,
+              25.6667,
+              506,
+              44
+            ],
+            "practical_low_suburban": [
+              98,
+              5.4444,
+              116,
+              18
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              0,
+              0.0,
+              2,
+              2
+            ],
+            "six_scene": [
+              -28,
+              -0.2593,
+              47,
+              75
+            ],
+            "practical_low_urban": [
+              -7,
+              -0.3889,
+              23,
+              30
+            ],
+            "practical_low_suburban": [
+              -7,
+              -0.3889,
+              2,
+              9
+            ]
+          }
+        },
+        "ci_full": [
+          -0.0926,
+          -0.0093
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            -0.2777777777777778,
+            "1",
+            "practical_low_urban"
+          ],
+          "by_transmitter": [
+            -0.3412969283276451,
+            "3",
+            "clean"
+          ]
+        },
+        "receiver_six": {
+          "1": [
+            -1,
+            -0.0463,
+            0,
+            1
+          ],
+          "3": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "4": [
+            -4,
+            -0.1852,
+            0,
+            4
+          ],
+          "6": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "8": [
+            0,
+            0.0,
+            0,
+            0
+          ]
+        }
+      },
+      "calibrated_switch": {
+        "paired": {
+          "full": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "practical_low_urban": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "practical_low_suburban": [
+              0,
+              0.0,
+              0,
+              0
+            ]
+          },
+          "independent_full": {
+            "clean": [
+              3,
+              0.1667,
+              8,
+              5
+            ],
+            "six_scene": [
+              1094,
+              10.1296,
+              1216,
+              122
+            ],
+            "practical_low_urban": [
+              463,
+              25.7222,
+              506,
+              43
+            ],
+            "practical_low_suburban": [
+              100,
+              5.5556,
+              117,
+              17
+            ]
+          },
+          "half_strength_merge": {
+            "clean": [
+              0,
+              0.0,
+              0,
+              0
+            ],
+            "six_scene": [
+              -23,
+              -0.213,
+              47,
+              70
+            ],
+            "practical_low_urban": [
+              -6,
+              -0.3333,
+              23,
+              29
+            ],
+            "practical_low_suburban": [
+              -5,
+              -0.2778,
+              2,
+              7
+            ]
+          }
+        },
+        "ci_full": [
+          0.0,
+          0.0
+        ],
+        "passes": false,
+        "worst": {
+          "by_receiver": [
+            0.0,
+            "1",
+            "clean"
+          ],
+          "by_transmitter": [
+            0.0,
+            "0",
+            "clean"
+          ]
+        },
+        "receiver_six": {
+          "1": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "3": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "4": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "6": [
+            0,
+            0.0,
+            0,
+            0
+          ],
+          "8": [
+            0,
+            0.0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "common_miss": [
+        24,
+        24,
+        38,
+        48,
+        33,
+        101,
+        154
+      ],
+      "quarter_blend": [
+        2,
+        1,
+        7,
+        6,
+        2,
+        19,
+        33
+      ],
+      "ranked_switch": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "calibrated_switch": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "route_counts": {
+      "clean": {
+        "ranked_switch": [
+          17,
+          1783,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_high": {
+        "ranked_switch": [
+          1568,
+          232,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_mid": {
+        "ranked_switch": [
+          1663,
+          137,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_low_suburban": {
+        "ranked_switch": [
+          1744,
+          56,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_high_urban": {
+        "ranked_switch": [
+          1573,
+          227,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_mid_urban": {
+        "ranked_switch": [
+          1712,
+          88,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      },
+      "practical_low_urban": {
+        "ranked_switch": [
+          1771,
+          29,
+          0
+        ],
+        "calibrated_switch": [
+          1800,
+          0,
+          0
+        ]
+      }
+    },
+    "cuts": {
+      "ranked_switch": -0.0024221064522862434,
+      "calibrated_switch": 1.1
+    },
+    "abstained": true,
+    "cal": {
+      "ranked_switch": {
+        "routes": [
+          856,
+          134,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "1": 0,
+          "3": 0,
+          "4": 0,
+          "6": 0,
+          "8": 0
+        }
+      },
+      "calibrated_switch": {
+        "routes": [
+          990,
+          0,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "1": 0,
+          "3": 0,
+          "4": 0,
+          "6": 0,
+          "8": 0
+        }
+      }
+    },
+    "held": {
+      "ranked_switch": {
+        "routes": [
+          845,
+          149,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "1": 0,
+          "3": 0,
+          "4": 0,
+          "6": 0,
+          "8": 0
+        }
+      },
+      "calibrated_switch": {
+        "routes": [
+          994,
+          0,
+          0
+        ],
+        "repaired": 0,
+        "harmed": 0,
+        "practical_net": 0,
+        "clean_net": 0,
+        "practical_by_receiver": {
+          "1": 0,
+          "3": 0,
+          "4": 0,
+          "6": 0,
+          "8": 0
+        }
+      }
+    },
+    "roles": {
+      "fit_packets": 1365,
+      "calibration_packets": 456,
+      "held_packets": 458
+    },
+    "p": 61110,
+    "fit_seconds": 12.621706668287516,
+    "context_seconds": 9.175590510945767,
+    "cache_seconds": 0.036445572040975094,
+    "predict_seconds": 19.7245408478193
+  }
+}

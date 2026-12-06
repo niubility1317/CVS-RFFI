@@ -1,0 +1,46 @@
+{
+  "status": "RUNNING",
+  "code_commit": "995d9e9f8dc5ecee98ef4440c3b22c3cbdcdef24",
+  "controller_pid": 2927278,
+  "prediction": {
+    "gpu": 5,
+    "cwd": "n607-project:/releases/20261124-phase1-pamf-dura-single-advisor-s2026092701-r01-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_advisor_supplements.dura",
+      "predict",
+      "--config",
+      "n607-project:/runs/20261124-phase1-pamf-dura-single-advisor-s2026092701-r01/predict.json"
+    ],
+    "log": "n607-project:/runs/20261124-phase1-pamf-dura-single-advisor-s2026092701-r01/predict.log",
+    "status": "RUNNING"
+  },
+  "actual_cwd": "n607-project:/releases/20261124-phase1-pamf-dura-single-advisor-s2026092701-r01-release",
+  "actual_argv": [
+    "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.pamf_advisor_supplements.dura",
+    "predict",
+    "--config",
+    "n607-project:/runs/20261124-phase1-pamf-dura-single-advisor-s2026092701-r01/predict.json"
+  ],
+  "cuda": [
+    "2927297, 488"
+  ],
+  "log_bytes": 799,
+  "finished_panels": 14,
+  "smoke": {
+    "status": "PASS",
+    "query_reads": 0,
+    "source_packets": 4,
+    "timing_shared_gpu": {
+      "trained_single": {
+        "median_ms": 33.53497505187988,
+        "p95_ms": 36.414788436889644
+      }
+    }
+  }
+}

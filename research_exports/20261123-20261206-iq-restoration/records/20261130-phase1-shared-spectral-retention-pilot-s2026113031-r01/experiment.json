@@ -1,0 +1,134 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "Shared bounded restoration with anchor retention, fixed target screen",
+  "description": "Freeze both datasets, then separately score the fixed two-view panels.",
+  "authorization": "Current bilateral lawful source U classifier-teacher and independent target screen authorization.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-spectral-retention-train-s2026113031-r01",
+    "20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01"
+  ],
+  "code": {
+    "commit": "6b5c4ff1450ea87f9923f5f72da436f2d0944066",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI, CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "Fixed previously screened b200_2 and blind cross_rx panel at 1-1",
+    "roles": {
+      "training": "none",
+      "target": "registered development panel"
+    },
+    "exposure": "Historical full target matrices and these fixed development panels already exposed."
+  },
+  "permissions": {
+    "regime": "frozen_development",
+    "query_use": "test_only"
+  },
+  "checkpoint": {
+    "initialization": "Use the fixed terminal source gain on the same frozen branches",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-spectral-retention-train-s2026113031-r01",
+        "role": "fixed terminal gain and frozen branches"
+      }
+    ],
+    "selection_rule": "Freeze at source step 1200. Two target halves need positive net over every control, clean loss at most two."
+  },
+  "execution": {
+    "host": "N607 and local LoRa independent CPU",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.shared_spectral_retention publish --repo n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01\\release --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config --stage pilot --gpus 7",
+    "gpu_policy": "GPU 7 after source freeze, one predictor at a time, CPU scoring",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01",
+    "stop_rule": "Wrong source, data contract, no-query smoke, nonfinite values, collision or incomplete lawful predictions."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "clean",
+      "low urban",
+      "same-packet repair and harm",
+      "paired interval",
+      "RX/TX/day"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Frozen anchor plus bounded real radial and tangential spectral gain",
+      "purpose": "development",
+      "config_ref": "experiments.pamf_lora_main.shared_spectral_retention",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113031,
+        "split": 392005,
+        "data": 2026113033,
+        "augmentation": 2026113032,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Same source training and independent target paired bootstrap rules recorded before access.",
+      "optimizer": null,
+      "lr": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "200 fixed positions at b200_2",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_spectral_retention worker n607-project:/releases/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "predictions.npz",
+        "frozen.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Frozen anchor plus bounded real radial and tangential spectral gain",
+      "purpose": "development",
+      "config_ref": "experiments.pamf_lora_main.shared_spectral_retention",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113031,
+        "split": 2026092701,
+        "data": 2026113033,
+        "augmentation": 2026113032,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Same source training and independent target paired bootstrap rules recorded before access.",
+      "optimizer": null,
+      "lr": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "2000 blind packets, 259 scored on registered 1-1 by independent truth side",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_spectral_retention worker n607-project:/releases/20261130-phase1-shared-spectral-retention-pilot-s2026113031-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "predictions.npz",
+        "frozen.json",
+        "independent scores.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "lora/predictions.npz",
+    "wisig/predictions.npz",
+    "independent scores.json"
+  ],
+  "registered_at": "2026-11-30T11:01:17+00:00"
+}

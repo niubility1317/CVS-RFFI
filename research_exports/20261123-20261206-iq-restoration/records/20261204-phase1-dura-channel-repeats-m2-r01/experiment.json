@@ -1,0 +1,231 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261204-phase1-dura-channel-repeats-m2-r01",
+  "group_id": "phase1-dura-channel-realization-variance",
+  "display_name": "论文补充：固定物理样本的两组新星地信道实现",
+  "description": "同一批物理记录与冻结PAMF/DURA，重复生成两组独立种子星地信道并逐包配对直接识别与恢复。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "PAMF",
+    "fresh-channel",
+    "same-packet"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261124-phase1-pamf-dura-advisor-s2026092701-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-04 用户要求补充所附论文实验并启动，包括改变信道随机实现。",
+  "code": {
+    "commit": "Git HEAD at release; see remote runtime.json",
+    "checkout": "Git branch codex/pamf-paper-full-cohort-20261204",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261204-phase1-dura-channel-repeats-m2-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "Main split frozen physical sample, two new practical random realizations",
+    "representation": "FP32 unit-RMS 2x256 IQ",
+    "contract_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "physical_ids_ref": "n607-project:/runs/20261124-phase1-pamf-dura-advisor-s2026092701-r01/predictions/{cross_rx,cross_both}.npz",
+    "label_map_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "roles": {
+      "L_s": "4 source packets for no-query smoke",
+      "U_s": "unused",
+      "V": "unused"
+    },
+    "train_ratio": "historical F0 model; no new training",
+    "capsule_id": null,
+    "split_id": "F0 Main split Phase1",
+    "validation_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "support_query_ref": "frozen target prediction; no support or adaptation",
+    "leo_config_ref": "six practical residual scenarios; one fixed simulated receiver profile per channel seed"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "previously exposed WiSig physical records and simulated channel, not independent receiver data"
+  },
+  "checkpoint": {
+    "initialization": "Frozen paper PAMF seed 2026092701 and original F0 DURA-LU",
+    "sources": [
+      "20261027-phase1-pamf-repl-shuffled-views-m16-r02 F seed2026092701",
+      "F0 original DURA v1 R69"
+    ],
+    "contract_check_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "provenance_verdict": "Existing strict loaders verify source roles and checkpoint identity",
+    "selection_rule": "Fixed final checkpoints and all predefined channel seeds; no target feedback"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-dura-channel-repeats-20261204",
+    "gpu_policy": "One own worker/card, two total CUDA processes including other owners, >=9000 MiB free; one CPU scorer",
+    "remote_run_root": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01",
+    "remote_log_root": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/logs",
+    "local_artifact_root": "automation_reports/CV-SincNet/20261204-phase1-dura-channel-repeats-m2-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.channel_realizations dispatch --config n607-project:/releases/20261204-phase1-dura-channel-repeats-m2-r01-release/runtime.json",
+    "stop_rule": "Stop new dispatch on failed source smoke, target-ID mismatch, invalid values or scorer failure; preserve running work"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "pipeline_state.json",
+    "<channel_seed>/predictions/complete.json",
+    "<channel_seed>/scores/scores.csv",
+    "summary.csv",
+    "summary.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "repairs",
+      "damage",
+      "net_correct"
+    ],
+    "dimensions": [
+      "channel seed",
+      "receiver",
+      "transmitter",
+      "scene",
+      "population",
+      "route"
+    ],
+    "prediction_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/<channel_seed>/predictions",
+    "scorer_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/<channel_seed>/scores"
+  },
+  "rows": [
+    {
+      "row_id": "channel-s2026120402",
+      "method": "Frozen PAMF and DURA on fresh practical channel",
+      "purpose": "paired channel-realization variation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120402.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120402.json",
+      "data_overrides": {
+        "physical_samples_per_population": 3072,
+        "population_selection_seed": 20261124,
+        "panels": [
+          "clean",
+          "fresh_practical_high",
+          "fresh_practical_mid",
+          "fresh_practical_low_suburban",
+          "fresh_practical_high_urban",
+          "fresh_practical_mid_urban",
+          "fresh_practical_low_urban"
+        ],
+        "routes": [
+          "raw",
+          "dura"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 20261124,
+        "augmentation": 2026120402,
+        "support": null,
+        "evaluation": 2026120402
+      },
+      "seed_notes": "Same physical ID sample in every seed; augmentation/evaluation seed changes received channel and synthetic receiver profile. No support.",
+      "k": null,
+      "scenario": "clean plus six freshly generated practical residual scenes",
+      "optimizer": "not applicable; frozen evaluation",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "3072 fixed packets per target population, six channel scenes and clean",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/2026120402",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/logs/predict-2026120402.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.channel_realizations predict --config n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120402.json",
+      "expected_artifacts": [
+        "both population frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "channel-s2026120403",
+      "method": "Frozen PAMF and DURA on fresh practical channel",
+      "purpose": "paired channel-realization variation",
+      "config_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120403.json",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120403.json",
+      "data_overrides": {
+        "physical_samples_per_population": 3072,
+        "population_selection_seed": 20261124,
+        "panels": [
+          "clean",
+          "fresh_practical_high",
+          "fresh_practical_mid",
+          "fresh_practical_low_suburban",
+          "fresh_practical_high_urban",
+          "fresh_practical_mid_urban",
+          "fresh_practical_low_urban"
+        ],
+        "routes": [
+          "raw",
+          "dura"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 20261124,
+        "augmentation": 2026120403,
+        "support": null,
+        "evaluation": 2026120403
+      },
+      "seed_notes": "Same physical ID sample in every seed; augmentation/evaluation seed changes received channel and synthetic receiver profile. No support.",
+      "k": null,
+      "scenario": "clean plus six freshly generated practical residual scenes",
+      "optimizer": "not applicable; frozen evaluation",
+      "lr": "not applicable",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "3072 fixed packets per target population, six channel scenes and clean",
+      "output_root": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/2026120403",
+      "log_path": "n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/logs/predict-2026120403.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.channel_realizations predict --config n607-project:/runs/20261204-phase1-dura-channel-repeats-m2-r01/predict-2026120403.json",
+      "expected_artifacts": [
+        "both population frozen predictions",
+        "independent truth-last scores"
+      ]
+    }
+  ],
+  "notes": [
+    "Each channel seed changes the simulated receiver profile and per-packet channel draws together.",
+    "Identical physical sample IDs are reused across both seeds and the prior 20261124 stress experiment; these are not independent physical recordings.",
+    "The one frozen F and one frozen G do not estimate model-training variation; report F/G replication separately.",
+    "Clean IQ is used to simulate received channels; predictor only passes current received or restored IQ to frozen F."
+  ],
+  "registered_at": "2026-12-04T15:02:16+00:00"
+}

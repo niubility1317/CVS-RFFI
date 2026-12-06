@@ -1,0 +1,397 @@
+{
+  "status": "TARGET_PILOT_SCORED",
+  "truth_last": true,
+  "dataset": "lora",
+  "receiver": "b200_2",
+  "n": 200,
+  "modes": [
+    "direct",
+    "r17",
+    "real_gain",
+    "lora_r69_adapt",
+    "fusion"
+  ],
+  "views": {
+    "clean": {
+      "correct": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "accuracy": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pairs": {
+        "direct": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "r17": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lora_r69_adapt": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "by_tx": {
+        "0": {
+          "n": 27,
+          "correct": [
+            27,
+            27,
+            27,
+            27,
+            27
+          ]
+        },
+        "1": {
+          "n": 21,
+          "correct": [
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        },
+        "2": {
+          "n": 16,
+          "correct": [
+            16,
+            16,
+            16,
+            16,
+            16
+          ]
+        },
+        "3": {
+          "n": 20,
+          "correct": [
+            20,
+            20,
+            20,
+            20,
+            20
+          ]
+        },
+        "4": {
+          "n": 24,
+          "correct": [
+            24,
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        "5": {
+          "n": 18,
+          "correct": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ]
+        },
+        "6": {
+          "n": 19,
+          "correct": [
+            19,
+            19,
+            19,
+            19,
+            19
+          ]
+        },
+        "7": {
+          "n": 21,
+          "correct": [
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        },
+        "8": {
+          "n": 16,
+          "correct": [
+            16,
+            16,
+            16,
+            16,
+            16
+          ]
+        },
+        "9": {
+          "n": 18,
+          "correct": [
+            18,
+            18,
+            18,
+            18,
+            18
+          ]
+        }
+      },
+      "by_day": {
+        "single_capture": {
+          "n": 200,
+          "correct": [
+            200,
+            200,
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "correct": [
+        85,
+        42,
+        109,
+        81,
+        109
+      ],
+      "accuracy": [
+        0.425,
+        0.21,
+        0.545,
+        0.405,
+        0.545
+      ],
+      "pairs": {
+        "direct": {
+          "repaired": 44,
+          "harmed": 20,
+          "net": 24,
+          "half_nets": [
+            16,
+            8
+          ],
+          "ci95": [
+            8.0,
+            39.0
+          ]
+        },
+        "r17": {
+          "repaired": 80,
+          "harmed": 13,
+          "net": 67,
+          "half_nets": [
+            33,
+            34
+          ],
+          "ci95": [
+            51.0,
+            84.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 6,
+          "harmed": 6,
+          "net": 0,
+          "half_nets": [
+            3,
+            -3
+          ],
+          "ci95": [
+            -7.0,
+            7.0
+          ]
+        },
+        "lora_r69_adapt": {
+          "repaired": 44,
+          "harmed": 16,
+          "net": 28,
+          "half_nets": [
+            19,
+            9
+          ],
+          "ci95": [
+            13.0,
+            42.024999999999864
+          ]
+        }
+      },
+      "by_tx": {
+        "0": {
+          "n": 27,
+          "correct": [
+            6,
+            7,
+            11,
+            6,
+            12
+          ]
+        },
+        "1": {
+          "n": 21,
+          "correct": [
+            6,
+            6,
+            7,
+            5,
+            10
+          ]
+        },
+        "2": {
+          "n": 16,
+          "correct": [
+            6,
+            4,
+            8,
+            6,
+            7
+          ]
+        },
+        "3": {
+          "n": 20,
+          "correct": [
+            9,
+            1,
+            7,
+            7,
+            6
+          ]
+        },
+        "4": {
+          "n": 24,
+          "correct": [
+            9,
+            2,
+            14,
+            9,
+            15
+          ]
+        },
+        "5": {
+          "n": 18,
+          "correct": [
+            9,
+            9,
+            9,
+            8,
+            9
+          ]
+        },
+        "6": {
+          "n": 19,
+          "correct": [
+            13,
+            2,
+            16,
+            13,
+            14
+          ]
+        },
+        "7": {
+          "n": 21,
+          "correct": [
+            6,
+            3,
+            11,
+            6,
+            10
+          ]
+        },
+        "8": {
+          "n": 16,
+          "correct": [
+            8,
+            6,
+            14,
+            9,
+            14
+          ]
+        },
+        "9": {
+          "n": 18,
+          "correct": [
+            13,
+            2,
+            12,
+            12,
+            12
+          ]
+        }
+      },
+      "by_day": {
+        "single_capture": {
+          "n": 200,
+          "correct": [
+            85,
+            42,
+            109,
+            81,
+            109
+          ]
+        }
+      }
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "r17": 0,
+    "real_gain": 0,
+    "lora_r69_adapt": 0
+  },
+  "available_control_screen_pass": false,
+  "unavailable_exact_checkpoint_reference": [
+    "original fixed DURA v1 under LoRa contract"
+  ],
+  "exposure": "development target pilot; excluded from any later reserved acceptance set",
+  "target_used_for_training_or_weight_selection": false,
+  "formal_acceptance_complete": false
+}

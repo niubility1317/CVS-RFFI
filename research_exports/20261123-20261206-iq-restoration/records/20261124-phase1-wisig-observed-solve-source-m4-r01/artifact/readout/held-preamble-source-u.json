@@ -1,0 +1,352 @@
+{
+  "calibration": 4096,
+  "probes": 512,
+  "threshold": {
+    "existing_transition": 2.440272560750806,
+    "joint_scalar_same_samples": 0.20649809224700927,
+    "joint_scalar_held_samples": 0.2320927284488678,
+    "joint_channel_same_samples": 0.21104216201400758,
+    "joint_channel_held_samples": 0.2200519649515152
+  },
+  "target_reads": 0,
+  "V_reads": 0,
+  "F_reads": 0,
+  "TX_reads": 0,
+  "checkpoint_reads": 0,
+  "metrics": {
+    "unmodified": {
+      "existing_transition": {
+        "active": 1,
+        "correct_when_active": 0,
+        "near_two_unconditional": 0,
+        "near_two_with_guard": 511,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 0,
+        "correct_when_active": 0,
+        "near_two_unconditional": 0,
+        "near_two_with_guard": 512,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 0,
+        "correct_when_active": 0,
+        "near_two_unconditional": 0,
+        "near_two_with_guard": 512,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 0,
+        "correct_when_active": 0,
+        "near_two_unconditional": 0,
+        "near_two_with_guard": 512,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 0,
+        "correct_when_active": 0,
+        "near_two_unconditional": 0,
+        "near_two_with_guard": 512,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_-28": {
+      "existing_transition": {
+        "active": 214,
+        "correct_when_active": 213,
+        "near_two_unconditional": 373,
+        "near_two_with_guard": 213,
+        "median_absolute_error": 28.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 501,
+        "correct_when_active": 501,
+        "near_two_unconditional": 505,
+        "near_two_with_guard": 501,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 494,
+        "correct_when_active": 494,
+        "near_two_unconditional": 505,
+        "near_two_with_guard": 494,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 505,
+        "correct_when_active": 505,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 505,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 505,
+        "correct_when_active": 505,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 505,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_-12": {
+      "existing_transition": {
+        "active": 6,
+        "correct_when_active": 0,
+        "near_two_unconditional": 373,
+        "near_two_with_guard": 0,
+        "median_absolute_error": 12.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 504,
+        "correct_when_active": 502,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 502,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 498,
+        "correct_when_active": 496,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 496,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 509,
+        "correct_when_active": 507,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 507,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 509,
+        "correct_when_active": 507,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 507,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_+12": {
+      "existing_transition": {
+        "active": 210,
+        "correct_when_active": 209,
+        "near_two_unconditional": 433,
+        "near_two_with_guard": 209,
+        "median_absolute_error": 12.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 504,
+        "correct_when_active": 502,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 502,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 497,
+        "correct_when_active": 495,
+        "near_two_unconditional": 507,
+        "near_two_with_guard": 495,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 508,
+        "correct_when_active": 506,
+        "near_two_unconditional": 508,
+        "near_two_with_guard": 506,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 508,
+        "correct_when_active": 506,
+        "near_two_unconditional": 508,
+        "near_two_with_guard": 506,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_+28": {
+      "existing_transition": {
+        "active": 236,
+        "correct_when_active": 232,
+        "near_two_unconditional": 444,
+        "near_two_with_guard": 232,
+        "median_absolute_error": 28.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 455,
+        "correct_when_active": 452,
+        "near_two_unconditional": 501,
+        "near_two_with_guard": 452,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 419,
+        "correct_when_active": 416,
+        "near_two_unconditional": 502,
+        "near_two_with_guard": 416,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 496,
+        "correct_when_active": 491,
+        "near_two_unconditional": 505,
+        "near_two_with_guard": 491,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 490,
+        "correct_when_active": 485,
+        "near_two_unconditional": 503,
+        "near_two_with_guard": 485,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_phase_noise_-28": {
+      "existing_transition": {
+        "active": 6,
+        "correct_when_active": 6,
+        "near_two_unconditional": 347,
+        "near_two_with_guard": 6,
+        "median_absolute_error": 28.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 450,
+        "correct_when_active": 429,
+        "near_two_unconditional": 454,
+        "near_two_with_guard": 429,
+        "median_absolute_error": 0.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 427,
+        "correct_when_active": 413,
+        "near_two_unconditional": 457,
+        "near_two_with_guard": 413,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_same_samples": {
+        "active": 490,
+        "correct_when_active": 450,
+        "near_two_unconditional": 455,
+        "near_two_with_guard": 450,
+        "median_absolute_error": 0.0
+      },
+      "joint_channel_held_samples": {
+        "active": 483,
+        "correct_when_active": 459,
+        "near_two_unconditional": 465,
+        "near_two_with_guard": 459,
+        "median_absolute_error": 0.0
+      }
+    },
+    "shift_phase_noise_-12": {
+      "existing_transition": {
+        "active": 0,
+        "correct_when_active": 0,
+        "near_two_unconditional": 343,
+        "near_two_with_guard": 0,
+        "median_absolute_error": 12.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 380,
+        "correct_when_active": 22,
+        "near_two_unconditional": 36,
+        "near_two_with_guard": 22,
+        "median_absolute_error": 20.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 340,
+        "correct_when_active": 7,
+        "near_two_unconditional": 33,
+        "near_two_with_guard": 7,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_same_samples": {
+        "active": 447,
+        "correct_when_active": 33,
+        "near_two_unconditional": 37,
+        "near_two_with_guard": 33,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_held_samples": {
+        "active": 436,
+        "correct_when_active": 34,
+        "near_two_unconditional": 40,
+        "near_two_with_guard": 34,
+        "median_absolute_error": 20.0
+      }
+    },
+    "shift_phase_noise_+12": {
+      "existing_transition": {
+        "active": 58,
+        "correct_when_active": 58,
+        "near_two_unconditional": 380,
+        "near_two_with_guard": 58,
+        "median_absolute_error": 12.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 328,
+        "correct_when_active": 2,
+        "near_two_unconditional": 21,
+        "near_two_with_guard": 2,
+        "median_absolute_error": 20.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 318,
+        "correct_when_active": 0,
+        "near_two_unconditional": 27,
+        "near_two_with_guard": 0,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_same_samples": {
+        "active": 378,
+        "correct_when_active": 12,
+        "near_two_unconditional": 23,
+        "near_two_with_guard": 12,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_held_samples": {
+        "active": 371,
+        "correct_when_active": 13,
+        "near_two_unconditional": 27,
+        "near_two_with_guard": 13,
+        "median_absolute_error": 20.0
+      }
+    },
+    "shift_phase_noise_+28": {
+      "existing_transition": {
+        "active": 186,
+        "correct_when_active": 186,
+        "near_two_unconditional": 414,
+        "near_two_with_guard": 186,
+        "median_absolute_error": 28.0
+      },
+      "joint_scalar_same_samples": {
+        "active": 309,
+        "correct_when_active": 10,
+        "near_two_unconditional": 75,
+        "near_two_with_guard": 10,
+        "median_absolute_error": 20.0
+      },
+      "joint_scalar_held_samples": {
+        "active": 295,
+        "correct_when_active": 17,
+        "near_two_unconditional": 84,
+        "near_two_with_guard": 17,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_same_samples": {
+        "active": 331,
+        "correct_when_active": 26,
+        "near_two_unconditional": 85,
+        "near_two_with_guard": 26,
+        "median_absolute_error": 20.0
+      },
+      "joint_channel_held_samples": {
+        "active": 323,
+        "correct_when_active": 55,
+        "near_two_unconditional": 122,
+        "near_two_with_guard": 55,
+        "median_absolute_error": 21.0
+      }
+    }
+  },
+  "independent_total_seconds": 8.013995799934492
+}

@@ -1,0 +1,36 @@
+{
+  "dataset": "wisig",
+  "run": "20261202-phase1-wisig-r17-radial-map-s2026120979-r02",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-radial-map-s2026120979-r02-release",
+    "code_commit": "77395b6e27cf25f7283f893890625119c1f00781",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-radial-map-s2026120979-r02"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-radial-map-s2026120979-r02-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_radial_map_run fit n607-project:/releases/20261202-phase1-wisig-r17-radial-map-s2026120979-r02-release/runtime.json",
+    "cuda": "7"
+  },
+  "state": {
+    "status": "FIT",
+    "gpu": 7
+  },
+  "log_before": {
+    "smoke": 0
+  },
+  "log_after": {
+    "smoke": 492
+  },
+  "followup": {
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 7
+    },
+    "fit_old": 533,
+    "fit_new": 723
+  },
+  "verification": "VERIFIED"
+}

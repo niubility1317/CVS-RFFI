@@ -1,0 +1,40 @@
+{
+  "status": "VERIFIED",
+  "n_source_packets": 40,
+  "seed": 2026112996,
+  "medians": {
+    "original_unet": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007498925551772118,
+        "common_edit_power_fraction": 0.5269793272018433
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09265923500061035,
+        "common_edit_power_fraction": 0.13690254092216492,
+        "remaining_generic_disturbance_power": 0.1359841525554657
+      }
+    },
+    "aperture_context": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007648092578165233,
+        "common_edit_power_fraction": 0.40317007899284363
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.0990261435508728,
+        "common_edit_power_fraction": 0.1384189873933792,
+        "remaining_generic_disturbance_power": 0.11328666657209396
+      }
+    },
+    "native_polyphase": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.000748021004255861,
+        "common_edit_power_fraction": 0.4276745319366455
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09944663941860199,
+        "common_edit_power_fraction": 0.13881631195545197,
+        "remaining_generic_disturbance_power": 0.11364145576953888
+      }
+    }
+  }
+}

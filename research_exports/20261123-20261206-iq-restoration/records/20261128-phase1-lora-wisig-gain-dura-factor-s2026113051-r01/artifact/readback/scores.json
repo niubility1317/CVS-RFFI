@@ -1,0 +1,674 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "target_reads": 0,
+  "n_per_view": 160,
+  "modes": [
+    "direct",
+    "dura",
+    "real_gain",
+    "fusion",
+    "data_only",
+    "companion_only"
+  ],
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "results": {
+    "lora": {
+      "correct": {
+        "clean": {
+          "direct": 159,
+          "dura": 159,
+          "real_gain": 160,
+          "fusion": 160,
+          "data_only": 160,
+          "companion_only": 160
+        },
+        "practical_low_urban": {
+          "direct": 69,
+          "dura": 45,
+          "real_gain": 92,
+          "fusion": 93,
+          "data_only": 93,
+          "companion_only": 93
+        }
+      },
+      "candidates": {
+        "fusion": {
+          "correct": {
+            "clean": {
+              "direct": 159,
+              "dura": 159,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 69,
+              "dura": 45,
+              "real_gain": 92,
+              "fusion": 93
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 32,
+                "harms": 8,
+                "net": 24,
+                "ci95": [
+                  12.0,
+                  36.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 62,
+                "harms": 14,
+                "net": 48,
+                "ci95": [
+                  32.0,
+                  63.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 9,
+                "harms": 8,
+                "net": 1,
+                "ci95": [
+                  -7.0,
+                  9.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "data_only": {
+          "correct": {
+            "clean": {
+              "direct": 159,
+              "dura": 159,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 69,
+              "dura": 45,
+              "real_gain": 92,
+              "fusion": 93
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 32,
+                "harms": 8,
+                "net": 24,
+                "ci95": [
+                  12.0,
+                  36.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 63,
+                "harms": 15,
+                "net": 48,
+                "ci95": [
+                  32.0,
+                  63.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 6,
+                "harms": 5,
+                "net": 1,
+                "ci95": [
+                  -6.0,
+                  7.025000000000091
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "companion_only": {
+          "correct": {
+            "clean": {
+              "direct": 159,
+              "dura": 159,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 69,
+              "dura": 45,
+              "real_gain": 92,
+              "fusion": 93
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 32,
+                "harms": 8,
+                "net": 24,
+                "ci95": [
+                  12.0,
+                  36.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 61,
+                "harms": 13,
+                "net": 48,
+                "ci95": [
+                  32.0,
+                  63.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 9,
+                "harms": 8,
+                "net": 1,
+                "ci95": [
+                  -7.0,
+                  9.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "factor_pairs": {
+        "fusion_vs_data_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 7,
+            "harms": 7,
+            "net": 0,
+            "ci95": [
+              -7.0,
+              8.0
+            ]
+          }
+        },
+        "fusion_vs_companion_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0,
+            "ci95": [
+              -3.0,
+              3.0
+            ]
+          }
+        },
+        "data_only_vs_companion_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 8,
+            "net": 0,
+            "ci95": [
+              -8.0,
+              8.0
+            ]
+          }
+        }
+      }
+    },
+    "wisig": {
+      "correct": {
+        "clean": {
+          "direct": 160,
+          "dura": 160,
+          "real_gain": 160,
+          "fusion": 160,
+          "data_only": 160,
+          "companion_only": 160
+        },
+        "practical_low_urban": {
+          "direct": 91,
+          "dura": 139,
+          "real_gain": 96,
+          "fusion": 140,
+          "data_only": 144,
+          "companion_only": 135
+        }
+      },
+      "candidates": {
+        "fusion": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 91,
+              "dura": 139,
+              "real_gain": 96,
+              "fusion": 140
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 51,
+                "harms": 2,
+                "net": 49,
+                "ci95": [
+                  37.0,
+                  61.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 7,
+                "harms": 6,
+                "net": 1,
+                "ci95": [
+                  -6.0,
+                  8.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 45,
+                "harms": 1,
+                "net": 44,
+                "ci95": [
+                  33.0,
+                  56.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "data_only": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 91,
+              "dura": 139,
+              "real_gain": 96,
+              "fusion": 144
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 55,
+                "harms": 2,
+                "net": 53,
+                "ci95": [
+                  41.0,
+                  65.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 7,
+                "harms": 2,
+                "net": 5,
+                "ci95": [
+                  0.0,
+                  11.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 50,
+                "harms": 2,
+                "net": 48,
+                "ci95": [
+                  36.0,
+                  60.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "companion_only": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "fusion": 160
+            },
+            "practical_low_urban": {
+              "direct": 91,
+              "dura": 139,
+              "real_gain": 96,
+              "fusion": 135
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 50,
+                "harms": 6,
+                "net": 44,
+                "ci95": [
+                  31.0,
+                  57.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 6,
+                "harms": 10,
+                "net": -4,
+                "ci95": [
+                  -12.0,
+                  4.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 42,
+                "harms": 3,
+                "net": 39,
+                "ci95": [
+                  27.0,
+                  51.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "factor_pairs": {
+        "fusion_vs_data_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4,
+            "ci95": [
+              -11.0,
+              2.0
+            ]
+          }
+        },
+        "fusion_vs_companion_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 3,
+            "net": 5,
+            "ci95": [
+              -1.0,
+              12.0
+            ]
+          }
+        },
+        "data_only_vs_companion_only": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_low_urban": {
+            "repairs": 13,
+            "harms": 4,
+            "net": 9,
+            "ci95": [
+              1.0,
+              17.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "lora": {
+    "count": 150,
+    "clean": {
+      "dominant_lag": 1024,
+      "dominant_count": 137,
+      "coherence_median": 0.9990471601486206,
+      "coherence_above_08": 150,
+      "consensus_edit_rms_median": 0.04482362046837807,
+      "diagnostic_projection_nmse_reduction_pct": null
+    },
+    "low": {
+      "dominant_lag": 1024,
+      "dominant_count": 63,
+      "coherence_median": 0.9083639979362488,
+      "coherence_above_08": 100,
+      "consensus_edit_rms_median": 0.40340837836265564,
+      "diagnostic_projection_nmse_reduction_pct": 48.483116149902344
+    },
+    "low_halves": {
+      "dominant_lag": 1024,
+      "dominant_count": 176,
+      "coherence_median": 0.9054548144340515,
+      "coherence_above_08": 200,
+      "consensus_edit_rms_median": 0.4151747226715088,
+      "diagnostic_projection_nmse_reduction_pct": 46.55919647216797
+    },
+    "low_quarters": {
+      "dominant_lag": 1024,
+      "dominant_count": 597,
+      "coherence_median": 0.9045543670654297,
+      "coherence_above_08": 400,
+      "consensus_edit_rms_median": 0.4310910999774933,
+      "diagnostic_projection_nmse_reduction_pct": 43.51628494262695
+    }
+  },
+  "wisig": {
+    "count": 150,
+    "clean": {
+      "dominant_lag": 40,
+      "dominant_count": 53,
+      "coherence_median": 0.6919394135475159,
+      "coherence_above_08": 1,
+      "consensus_edit_rms_median": 0.7346428036689758,
+      "diagnostic_projection_nmse_reduction_pct": null
+    },
+    "low": {
+      "dominant_lag": 20,
+      "dominant_count": 42,
+      "coherence_median": 0.5725800395011902,
+      "coherence_above_08": 0,
+      "consensus_edit_rms_median": 0.843782901763916,
+      "diagnostic_projection_nmse_reduction_pct": 23.81509017944336
+    },
+    "low_halves": {
+      "dominant_lag": 20,
+      "dominant_count": 125,
+      "coherence_median": 0.5061101317405701,
+      "coherence_above_08": 43,
+      "consensus_edit_rms_median": 0.860962986946106,
+      "diagnostic_projection_nmse_reduction_pct": 21.389596939086914
+    },
+    "low_quarters": {
+      "dominant_lag": 20,
+      "dominant_count": 423,
+      "coherence_median": 0.6492419242858887,
+      "coherence_above_08": 141,
+      "consensus_edit_rms_median": 0.846890389919281,
+      "diagnostic_projection_nmse_reduction_pct": 21.681732177734375
+    }
+  }
+}

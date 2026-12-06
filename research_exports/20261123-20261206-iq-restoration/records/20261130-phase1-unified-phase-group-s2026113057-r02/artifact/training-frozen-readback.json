@@ -1,0 +1,142 @@
+{
+  "status": "VERIFIED_SOURCE_FROZEN",
+  "observed_at": "2026-11-30T15:26:56+08:00",
+  "rows": [
+    {
+      "arm": "feedback",
+      "checkpoint_bytes": 15590688,
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261130-phase1-unified-phase-feedback-train-s2026113057-r02",
+        "code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+        "dataset": "lora",
+        "seed": 2026113057,
+        "steps": 9000,
+        "stage_steps": 3000,
+        "stages": [
+          "anchor",
+          "physical",
+          "joint"
+        ],
+        "batch": 2,
+        "source_u_count": 25200,
+        "source_u_exposures": 18000,
+        "architecture": "UnifiedPhaseFeedback",
+        "feedback": true,
+        "F_reads": 0,
+        "pseudo_labels": false,
+        "restoration_teacher": "LoRa source native R17",
+        "initialization": "random_restorer_no_restoration_checkpoint",
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "exact_channel_supervision": false,
+        "parameters": 3835088,
+        "seconds": 3643.2736996551976,
+        "peak_cuda_bytes": 1754567680
+      }
+    },
+    {
+      "arm": "feedback",
+      "checkpoint_bytes": 15590752,
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261130-phase1-unified-phase-feedback-train-s2026113057-r02",
+        "code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+        "dataset": "wisig",
+        "seed": 2026113057,
+        "steps": 9000,
+        "stage_steps": 3000,
+        "stages": [
+          "anchor",
+          "physical",
+          "joint"
+        ],
+        "batch": 16,
+        "source_u_count": 52604,
+        "source_u_exposures": 144000,
+        "architecture": "UnifiedPhaseFeedback",
+        "feedback": true,
+        "F_reads": 0,
+        "pseudo_labels": false,
+        "restoration_teacher": "WiSig source-selected R17",
+        "initialization": "random_restorer_no_restoration_checkpoint",
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "exact_channel_supervision": false,
+        "parameters": 3835088,
+        "seconds": 3279.8366593061946,
+        "peak_cuda_bytes": 494218240
+      }
+    },
+    {
+      "arm": "terminal",
+      "checkpoint_bytes": 15590688,
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261130-phase1-unified-phase-terminal-train-s2026113057-r02",
+        "code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+        "dataset": "lora",
+        "seed": 2026113057,
+        "steps": 9000,
+        "stage_steps": 3000,
+        "stages": [
+          "anchor",
+          "physical",
+          "joint"
+        ],
+        "batch": 2,
+        "source_u_count": 25200,
+        "source_u_exposures": 18000,
+        "architecture": "UnifiedPhaseFeedback",
+        "feedback": false,
+        "F_reads": 0,
+        "pseudo_labels": false,
+        "restoration_teacher": "LoRa source native R17",
+        "initialization": "random_restorer_no_restoration_checkpoint",
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "exact_channel_supervision": false,
+        "parameters": 3835088,
+        "seconds": 3309.5109124798328,
+        "peak_cuda_bytes": 1754567680
+      }
+    },
+    {
+      "arm": "terminal",
+      "checkpoint_bytes": 15590752,
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "run_id": "20261130-phase1-unified-phase-terminal-train-s2026113057-r02",
+        "code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+        "dataset": "wisig",
+        "seed": 2026113057,
+        "steps": 9000,
+        "stage_steps": 3000,
+        "stages": [
+          "anchor",
+          "physical",
+          "joint"
+        ],
+        "batch": 16,
+        "source_u_count": 52604,
+        "source_u_exposures": 144000,
+        "architecture": "UnifiedPhaseFeedback",
+        "feedback": false,
+        "F_reads": 0,
+        "pseudo_labels": false,
+        "restoration_teacher": "WiSig source-selected R17",
+        "initialization": "random_restorer_no_restoration_checkpoint",
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "exact_channel_supervision": false,
+        "parameters": 3835088,
+        "seconds": 3334.9039076198824,
+        "peak_cuda_bytes": 494218240
+      }
+    }
+  ]
+}

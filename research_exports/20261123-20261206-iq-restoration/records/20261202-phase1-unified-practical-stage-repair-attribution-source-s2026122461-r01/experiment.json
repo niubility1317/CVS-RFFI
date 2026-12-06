@@ -1,0 +1,145 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-stage-repair-attribution-source-s2026122461-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 两阶段同包纠错覆盖与融合上限",
+  "description": "在互不重叠的两份源 V 面板上复用已有七景冻结判决，统计强分支原错包可由哪些既有波形纠错、仅其中一种修正纠错、原判对损伤，以及相对完整级联的覆盖上限。",
+  "kind": "analysis",
+  "stage": "Phase1",
+  "authorization": "Active common restoration research goal. Read-only post-freeze CPU source analysis. No training, new waveform prediction or target data.",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+    "20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01"
+  ],
+  "code": {
+    "commit": "dfa087ae7b69112325fd61bc5e9ef39c5f4bbd7e",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "Verified immutable r2441-r02 release for existing readers, N607 ordinary-account CPU. New attribution source executed from the verified Git commit over stdin. No remote writes.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_repair_attribution.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "None; frozen source predictions only.",
+      "validation": "Frozen disjoint source V panels of 1,200/10,500 LoRa packets and 1,800/25,200 WiSig packets."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Repeated ordered V panel, used for frozen prediction and independent source truth only. Formal historical exposures are recorded separately.",
+    "claim_scope": "Same-source retrospective union of correct decisions across specified existing waveforms. Coverage upper bound of the finite tested set."
+  },
+  "permissions": {
+    "regime": "Check archived truth-last, exact source IDs and shared reference decisions before reading source V labels.",
+    "query_use": "None. Existing source V only.",
+    "claim_scope": "No target, training, checkpoints or deployment changes."
+  },
+  "checkpoint": {
+    "initialization": "None; CPU frozen predictions only.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+        "role": "Same-contract already independently scored archive"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+        "role": "Same-contract already independently scored archive"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-fixed-stage-tail-expanded-source-s2026122331-r01",
+        "role": "Same-contract already independently scored archive"
+      }
+    ],
+    "selection_rule": "Fixed attribution families. Oracle computes a correctness union only after both archives freeze. Outcome is diagnostic."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Active source-only research chat",
+    "launch_command": "ssh -T N607 <host-home>/.conda/envs/CVS-RFFI/bin/python - < committed read-only material with verified release path and source project",
+    "gpu_policy": "CPU only",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-repair-attribution-source-s2026122461-r01",
+    "stop_rule": "Reject nonterminal plot or role, any physical ID overlap across small/expanded, mismatch of shared control columns, invalid opaque source rows."
+  },
+  "expected_artifacts": [
+    "attribution.json",
+    "verified-readback.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired repair/harm",
+      "existing-waveform correctness union and unique repairs",
+      "source RX and TX groups"
+    ],
+    "dimensions": [
+      "Clean, six Practical scenes and Low urban",
+      "two disjoint source panels for both datasets"
+    ],
+    "prediction_ref": "Immutable archived source V decisions",
+    "scorer_ref": "experiments/pamf_lora_main/unified_practical_repair_attribution.py"
+  },
+  "rows": [
+    {
+      "row_id": "joint-source-attribution",
+      "method": "frozen_stage_repair_attribution",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_repair_attribution.py",
+      "resolved_config_ref": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "LoRa and WiSig",
+        "split_role": "source V only"
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed registered original source panels and set counts. No new stochastic step.",
+      "optimizer": null,
+      "budget_ref": "No optimizer or GPU. Read-only already frozen source V matrices.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-repair-attribution-source-s2026122461-r01",
+      "log_path": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-repair-attribution-source-s2026122461-r01\\verified-readback.json",
+      "command": "ssh -T N607 <host-home>/.conda/envs/CVS-RFFI/bin/python - < committed read-only material with verified release path and source project",
+      "expected_artifacts": [
+        "attribution.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No new experimental target access. Historical formal risk reporting only uses published figures.",
+    "All alternatives in families are fixed before analysis. The union of correctness is not an implementable edit rule."
+  ],
+  "registered_at": "2026-12-02T14:18:23+00:00"
+}

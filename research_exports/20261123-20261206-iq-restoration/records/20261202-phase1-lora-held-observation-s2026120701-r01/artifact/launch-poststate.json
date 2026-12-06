@@ -1,0 +1,26 @@
+{
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-held-observation-s2026120701-r01-release",
+    "code_commit": "aee29676d0e8400e2199b29ea53dca01bbbd0c71",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-held-observation-s2026120701-r01"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-held-observation-s2026120701-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_held_observation_run fit n607-project:/releases/20261202-phase1-lora-held-observation-s2026120701-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "logs": {
+    "smoke": 459,
+    "fit": 483,
+    "controller": 0
+  },
+  "status": "VERIFIED",
+  "utc": "2026-12-02T04:14:34.975300+00:00"
+}

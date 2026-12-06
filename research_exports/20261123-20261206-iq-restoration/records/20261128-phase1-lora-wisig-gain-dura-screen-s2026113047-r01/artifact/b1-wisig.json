@@ -1,0 +1,33 @@
+{
+  "dataset": "wisig",
+  "device": "NVIDIA GeForce RTX 3090",
+  "physical_gpu": "2",
+  "input": "legal source U_s (LoRa uses source low urban, WiSig original source capture)",
+  "target_reads": 0,
+  "warmups": 8,
+  "repeats": 28,
+  "scope": "GPU-resident B1, end-to-end including the original reader",
+  "parameters": {
+    "dura": 266951,
+    "real_gain": 317093,
+    "fusion": 584044
+  },
+  "timing": {
+    "direct": {
+      "median_ms": 16.071031568571925,
+      "p95_ms": 21.897496492601928
+    },
+    "dura": {
+      "median_ms": 21.37435064651072,
+      "p95_ms": 26.145193981938064
+    },
+    "real_gain": {
+      "median_ms": 24.932315573096275,
+      "p95_ms": 34.680768148973584
+    },
+    "fusion": {
+      "median_ms": 60.41649985127151,
+      "p95_ms": 81.32122522220016
+    }
+  }
+}

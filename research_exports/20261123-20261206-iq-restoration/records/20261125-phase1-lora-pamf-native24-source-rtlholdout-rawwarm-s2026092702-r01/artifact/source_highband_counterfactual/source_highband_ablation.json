@@ -1,0 +1,73 @@
+{
+  "status": "VERIFIED",
+  "target_reads": 0,
+  "source_n": 12000,
+  "auxiliary_raw": {
+    "held_correct": 1971,
+    "seen_correct": 9411,
+    "held_repaired": 96,
+    "held_lost": 79,
+    "raw_branch_held_correct": 957,
+    "raw_branch_seen_correct": 4347
+  },
+  "main_band_preserved_to_hz": 80000,
+  "transition_end_hz": 120000,
+  "result": {
+    "0.0": {
+      "correct": 11006,
+      "held_correct": 1914,
+      "seen_correct": 9092,
+      "held_repaired": 50,
+      "held_lost": 90,
+      "by_rx": {
+        "b200_1": 2217,
+        "b200_mini_1": 2283,
+        "b210_1": 2281,
+        "pluto_1": 2311,
+        "rtl_1": 1914
+      }
+    },
+    "0.5": {
+      "correct": 11328,
+      "held_correct": 1965,
+      "seen_correct": 9363,
+      "held_repaired": 35,
+      "held_lost": 24,
+      "by_rx": {
+        "b200_1": 2311,
+        "b200_mini_1": 2350,
+        "b210_1": 2350,
+        "pluto_1": 2352,
+        "rtl_1": 1965
+      }
+    },
+    "1.0": {
+      "correct": 11427,
+      "held_correct": 1954,
+      "seen_correct": 9473,
+      "held_repaired": 0,
+      "held_lost": 0,
+      "by_rx": {
+        "b200_1": 2381,
+        "b200_mini_1": 2361,
+        "b210_1": 2364,
+        "pluto_1": 2367,
+        "rtl_1": 1954
+      }
+    },
+    "2.0": {
+      "correct": 11018,
+      "held_correct": 1910,
+      "seen_correct": 9108,
+      "held_repaired": 22,
+      "held_lost": 66,
+      "by_rx": {
+        "b200_1": 2301,
+        "b200_mini_1": 2246,
+        "b210_1": 2251,
+        "pluto_1": 2310,
+        "rtl_1": 1910
+      }
+    }
+  }
+}

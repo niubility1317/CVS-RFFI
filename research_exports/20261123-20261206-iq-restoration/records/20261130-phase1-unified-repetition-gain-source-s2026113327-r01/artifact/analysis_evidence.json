@@ -1,0 +1,403 @@
+{
+  "run": "20261130-phase1-unified-repetition-gain-source-s2026113327-r01",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 890,
+      "wisig": 900
+    },
+    "time": "2026-11-30T23:58:01+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "8c6c05f332742a239b33e9d79a27822e84e7c2d6",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "source_screen_pass": false
+    },
+    "fits": {
+      "lora": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "code_commit": "8c6c05f332742a239b33e9d79a27822e84e7c2d6",
+        "seed": 2026113327,
+        "architecture": "UnifiedRepetitionGainRestorer",
+        "parameters": 69186,
+        "trained_parameters_per_arm": 12673,
+        "fit_source_u": 2560,
+        "steps": 480,
+        "batch": 8,
+        "cache_run": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "parent_run": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "parent_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "cache_read_seconds": 2.332661433145404,
+        "preparation_seconds": 21.541827115230262,
+        "training_seconds": 86.87929732492194,
+        "peak_cuda_bytes": 2655393792
+      },
+      "wisig": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "code_commit": "8c6c05f332742a239b33e9d79a27822e84e7c2d6",
+        "seed": 2026113327,
+        "architecture": "UnifiedRepetitionGainRestorer",
+        "parameters": 69186,
+        "trained_parameters_per_arm": 12673,
+        "fit_source_u": 2560,
+        "steps": 480,
+        "batch": 32,
+        "cache_run": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "parent_run": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "parent_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "cache_read_seconds": 0.03263838216662407,
+        "preparation_seconds": 12.913895370904356,
+        "training_seconds": 37.4666085857898,
+        "peak_cuda_bytes": 173719040
+      }
+    },
+    "weights": {
+      "lora": 344981,
+      "wisig": 344981
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "8c6c05f332742a239b33e9d79a27822e84e7c2d6",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "control_passes": false,
+        "simulation_seconds": 15.972491822671145,
+        "screening_seconds": 16.21222381107509,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "control": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              },
+              "guided": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              }
+            },
+            "guided_vs_control": {
+              "matches": 254,
+              "recovered": 0,
+              "lost": 1
+            },
+            "candidate_oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 256
+            },
+            "median_relative_difference_power": 0.0010678032413125038,
+            "median_absolute_gain": {
+              "control": 0.017376955598592758,
+              "guided": 0.0194601658731699
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 238,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 238,
+                "recovered": 0,
+                "lost": 0
+              },
+              "control": {
+                "matches": 237,
+                "recovered": 0,
+                "lost": 1
+              },
+              "guided": {
+                "matches": 238,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "guided_vs_control": {
+              "matches": 238,
+              "recovered": 1,
+              "lost": 0
+            },
+            "candidate_oracle": {
+              "matches": 238,
+              "recovered": 0,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 256
+            },
+            "median_relative_difference_power": 0.0017264272319152951,
+            "median_absolute_gain": {
+              "control": 0.013632125221192837,
+              "guided": 0.016466399654746056
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 122,
+                "recovered": 0,
+                "lost": 2
+              },
+              "control": {
+                "matches": 124,
+                "recovered": 1,
+                "lost": 1
+              },
+              "guided": {
+                "matches": 125,
+                "recovered": 2,
+                "lost": 1
+              }
+            },
+            "guided_vs_control": {
+              "matches": 125,
+              "recovered": 2,
+              "lost": 1
+            },
+            "candidate_oracle": {
+              "matches": 126,
+              "recovered": 2,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 237
+            },
+            "median_relative_difference_power": 0.0682201087474823,
+            "median_absolute_gain": {
+              "control": 0.011621834710240364,
+              "guided": 0.015161264687776566
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "8c6c05f332742a239b33e9d79a27822e84e7c2d6",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "control_passes": false,
+        "simulation_seconds": 1.3397807418368757,
+        "screening_seconds": 0.8700036969967186,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "control": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "guided": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "guided_vs_control": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "candidate_oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 191
+            },
+            "median_relative_difference_power": 0.1841306984424591,
+            "median_absolute_gain": {
+              "control": 0.02057354524731636,
+              "guided": 0.02302883006632328
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 248,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 247,
+                "recovered": 0,
+                "lost": 1
+              },
+              "control": {
+                "matches": 248,
+                "recovered": 0,
+                "lost": 0
+              },
+              "guided": {
+                "matches": 248,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "guided_vs_control": {
+              "matches": 248,
+              "recovered": 0,
+              "lost": 0
+            },
+            "candidate_oracle": {
+              "matches": 248,
+              "recovered": 0,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 218
+            },
+            "median_relative_difference_power": 0.2249443084001541,
+            "median_absolute_gain": {
+              "control": 0.022308196872472763,
+              "guided": 0.023670954629778862
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 150,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 152,
+                "recovered": 9,
+                "lost": 7
+              },
+              "control": {
+                "matches": 153,
+                "recovered": 10,
+                "lost": 7
+              },
+              "guided": {
+                "matches": 153,
+                "recovered": 10,
+                "lost": 7
+              }
+            },
+            "guided_vs_control": {
+              "matches": 153,
+              "recovered": 0,
+              "lost": 0
+            },
+            "candidate_oracle": {
+              "matches": 160,
+              "recovered": 10,
+              "lost": 0
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 201
+            },
+            "median_relative_difference_power": 0.29100462794303894,
+            "median_absolute_gain": {
+              "control": 0.023728013038635254,
+              "guided": 0.02565612830221653
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_ROUTED_SOURCE_STEP lora repetition-gain 100 2.0315732955932617",
+        "UNIFIED_ROUTED_SOURCE_STEP lora repetition-gain 200 4.5354766845703125",
+        "UNIFIED_ROUTED_SOURCE_STEP lora repetition-gain 300 2.712566375732422",
+        "UNIFIED_ROUTED_SOURCE_STEP lora repetition-gain 400 1.7975234985351562",
+        "UNIFIED_REPETITION_GAIN_SOURCE_SCREENED lora False False"
+      ],
+      "wisig": [
+        "UNIFIED_ROUTED_SOURCE_STEP wisig repetition-gain 100 0.38749128580093384",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig repetition-gain 200 0.6610606908798218",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig repetition-gain 300 0.5640655755996704",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig repetition-gain 400 0.5289804339408875",
+        "UNIFIED_REPETITION_GAIN_SOURCE_SCREENED wisig False False"
+      ]
+    },
+    "controller_log": []
+  },
+  "post_launch": {
+    "time": "2026-11-30T23:56:01+08:00",
+    "workers": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 621,
+      "wisig": 770
+    }
+  },
+  "pair_counts_verified": true
+}

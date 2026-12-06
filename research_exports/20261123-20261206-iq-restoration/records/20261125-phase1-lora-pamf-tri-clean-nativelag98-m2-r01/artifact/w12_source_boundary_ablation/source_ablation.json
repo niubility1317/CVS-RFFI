@@ -1,0 +1,146 @@
+{
+  "status": "VERIFIED",
+  "provenance": {
+    "checkpoint": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-nativeboundary98-local-s2026092702-r01\\local-r01\\F\\phase_nativeboundary\\best.pt",
+    "seed": 2026092702,
+    "epoch": 108,
+    "recorded_full": 11777,
+    "source_protocol": "lora_full_packets_v1"
+  },
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "target_reads": 0,
+  "U_truth_reads": 0,
+  "max_abs_logit_contribution": 2.588655471801758,
+  "overall": {
+    "n": 12000,
+    "full": 11777,
+    "ablated": 11669,
+    "corrected": 129,
+    "lost": 21,
+    "changed": 155
+  },
+  "by_rx": {
+    "b200_1": {
+      "n": 2400,
+      "full": 2381,
+      "ablated": 2358,
+      "corrected": 25,
+      "lost": 2,
+      "changed": 27
+    },
+    "b200_mini_1": {
+      "n": 2400,
+      "full": 2369,
+      "ablated": 2342,
+      "corrected": 28,
+      "lost": 1,
+      "changed": 30
+    },
+    "b210_1": {
+      "n": 2400,
+      "full": 2369,
+      "ablated": 2345,
+      "corrected": 28,
+      "lost": 4,
+      "changed": 33
+    },
+    "pluto_1": {
+      "n": 2400,
+      "full": 2376,
+      "ablated": 2366,
+      "corrected": 17,
+      "lost": 7,
+      "changed": 25
+    },
+    "rtl_1": {
+      "n": 2400,
+      "full": 2282,
+      "ablated": 2258,
+      "corrected": 31,
+      "lost": 7,
+      "changed": 40
+    }
+  },
+  "by_tx": {
+    "31": {
+      "n": 1200,
+      "full": 1182,
+      "ablated": 1181,
+      "corrected": 2,
+      "lost": 1,
+      "changed": 4
+    },
+    "32": {
+      "n": 1200,
+      "full": 1154,
+      "ablated": 1142,
+      "corrected": 12,
+      "lost": 0,
+      "changed": 13
+    },
+    "33": {
+      "n": 1200,
+      "full": 1183,
+      "ablated": 1180,
+      "corrected": 3,
+      "lost": 0,
+      "changed": 3
+    },
+    "34": {
+      "n": 1200,
+      "full": 1166,
+      "ablated": 1167,
+      "corrected": 1,
+      "lost": 2,
+      "changed": 3
+    },
+    "35": {
+      "n": 1200,
+      "full": 1173,
+      "ablated": 1172,
+      "corrected": 4,
+      "lost": 3,
+      "changed": 8
+    },
+    "36": {
+      "n": 1200,
+      "full": 1198,
+      "ablated": 1198,
+      "corrected": 0,
+      "lost": 0,
+      "changed": 0
+    },
+    "37": {
+      "n": 1200,
+      "full": 1183,
+      "ablated": 1189,
+      "corrected": 1,
+      "lost": 7,
+      "changed": 8
+    },
+    "38": {
+      "n": 1200,
+      "full": 1156,
+      "ablated": 1103,
+      "corrected": 56,
+      "lost": 3,
+      "changed": 59
+    },
+    "39": {
+      "n": 1200,
+      "full": 1184,
+      "ablated": 1139,
+      "corrected": 50,
+      "lost": 5,
+      "changed": 56
+    },
+    "40": {
+      "n": 1200,
+      "full": 1198,
+      "ablated": 1198,
+      "corrected": 0,
+      "lost": 0,
+      "changed": 1
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "time": "2026-11-24T05:56:01.909664+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpus": {
+      "full": 3,
+      "residual": 1
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "V_reads": 0,
+    "target_reads": 0,
+    "timing_b1_ms": {
+      "clean": 2.2982918890193105,
+      "generic_disturbed": 9.903354453854263
+    },
+    "params": {
+      "band": 6532
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 2044
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "evaluate-full.log": {
+      "bytes": 754,
+      "completed_views": 7
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    }
+  },
+  "frozen_files": 2,
+  "scores_present": 0
+}

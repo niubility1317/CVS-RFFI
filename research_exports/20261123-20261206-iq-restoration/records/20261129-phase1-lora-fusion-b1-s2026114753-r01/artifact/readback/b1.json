@@ -1,0 +1,56 @@
+{
+  "status": "BENCHMARKED",
+  "source": "one lawful source U packet",
+  "target_reads": 0,
+  "precision": "FP32 TF32off",
+  "warmups": 12,
+  "trials": 40,
+  "timing_scope": "synchronized wall time, GPU input preloaded; G+F includes actual CPU aperture and classifier; other workloads may share GPU",
+  "latency_ms": {
+    "real_gain_only/G": {
+      "median": 13.408876955509186,
+      "p95": 18.020482710562646
+    },
+    "real_gain_only/G+F": {
+      "median": 42.28259110823274,
+      "p95": 60.93629272654652
+    },
+    "real_gain_wrapped/G": {
+      "median": 43.047602055594325,
+      "p95": 52.82028696965425
+    },
+    "real_gain_wrapped/G+F": {
+      "median": 73.14298464916646,
+      "p95": 82.69266521092504
+    },
+    "phase_gain/G": {
+      "median": 117.4199862871319,
+      "p95": 151.55934987124056
+    },
+    "phase_gain/G+F": {
+      "median": 151.30626456812024,
+      "p95": 181.03742133826017
+    },
+    "explored_fusion/G": {
+      "median": 126.54610211029649,
+      "p95": 154.41987763624638
+    },
+    "explored_fusion/G+F": {
+      "median": 153.8342940621078,
+      "p95": 188.66232603322712
+    }
+  },
+  "unique_parameter_counts": {
+    "real_gain_only_G": 325029,
+    "real_gain_wrapper_loaded_G": 4990102,
+    "reader": 507589,
+    "r17": 4665073,
+    "phase_gain_new_gain": 5857,
+    "explored_fusion_new_gain": 139395,
+    "phase_gain_complete_G": 9661032,
+    "phase_gain_complete_G_plus_F": 10168621,
+    "explored_fusion_complete_G": 9794570,
+    "explored_fusion_complete_G_plus_F": 10302159
+  },
+  "peak_cuda_allocated_bytes": 106713600
+}

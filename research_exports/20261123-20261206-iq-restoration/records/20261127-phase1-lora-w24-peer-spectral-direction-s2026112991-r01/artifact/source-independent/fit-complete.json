@@ -1,0 +1,118 @@
+{
+  "status": "SOURCE_FROZEN",
+  "base": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+  "steps": 48000,
+  "model_seed": 2026112991,
+  "batch": 16,
+  "branch_weights": [
+    0.35,
+    0.65
+  ],
+  "parameters": 25732,
+  "fit": 20000,
+  "held": 500,
+  "seconds": 5027.589446878061,
+  "peak_cuda": 5834601472,
+  "held_trajectory": {
+    "2000": [
+      {
+        "center_cosine": 0.9284903879165649,
+        "edge_cosine": 0.9409501657485962,
+        "native_cosine": 0.956739281654358,
+        "weak_spectrum": 0.09681024891138076,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.928503511428833,
+        "edge_cosine": 0.9409760875701905,
+        "native_cosine": 0.956832911491394,
+        "weak_spectrum": 0.09679134052991867,
+        "identity": 0.0
+      }
+    ],
+    "6000": [
+      {
+        "center_cosine": 0.9288320941925049,
+        "edge_cosine": 0.9411528940200806,
+        "native_cosine": 0.9577709484100342,
+        "weak_spectrum": 0.09645473647117615,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9288845109939575,
+        "edge_cosine": 0.9414433422088623,
+        "native_cosine": 0.9581740355491638,
+        "weak_spectrum": 0.09639565575122833,
+        "identity": 0.0
+      }
+    ],
+    "12000": [
+      {
+        "center_cosine": 0.9294099369049073,
+        "edge_cosine": 0.9415558271408081,
+        "native_cosine": 0.958453980922699,
+        "weak_spectrum": 0.0957158750295639,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9298425197601319,
+        "edge_cosine": 0.9417439322471619,
+        "native_cosine": 0.9590950336456299,
+        "weak_spectrum": 0.09484086275100707,
+        "identity": 0.0
+      }
+    ],
+    "24000": [
+      {
+        "center_cosine": 0.9297702779769897,
+        "edge_cosine": 0.9419908647537232,
+        "native_cosine": 0.9586588225364685,
+        "weak_spectrum": 0.0951568009853363,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9325357642173767,
+        "edge_cosine": 0.9438743433952331,
+        "native_cosine": 0.9616546649932861,
+        "weak_spectrum": 0.0897434737086296,
+        "identity": 0.0
+      }
+    ],
+    "36000": [
+      {
+        "center_cosine": 0.9299387540817261,
+        "edge_cosine": 0.9425085878372192,
+        "native_cosine": 0.9588817939758301,
+        "weak_spectrum": 0.09486508589982987,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9341789360046386,
+        "edge_cosine": 0.9461873455047607,
+        "native_cosine": 0.9625823073387146,
+        "weak_spectrum": 0.08675910425186158,
+        "identity": 0.0
+      }
+    ],
+    "48000": [
+      {
+        "center_cosine": 0.9299980840682983,
+        "edge_cosine": 0.9426343922615051,
+        "native_cosine": 0.9589635915756226,
+        "weak_spectrum": 0.09473498380184174,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9346948051452637,
+        "edge_cosine": 0.9469938626289368,
+        "native_cosine": 0.9628913984298706,
+        "weak_spectrum": 0.08586670410633088,
+        "identity": 0.0
+      }
+    ]
+  },
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0
+}

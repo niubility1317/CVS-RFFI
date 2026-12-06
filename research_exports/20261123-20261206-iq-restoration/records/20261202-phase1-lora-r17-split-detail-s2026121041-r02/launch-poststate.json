@@ -1,0 +1,29 @@
+{
+  "dataset": "lora",
+  "run": "20261202-phase1-lora-r17-split-detail-s2026121041-r02",
+  "state": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-split-detail-s2026121041-r02-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_split_detail_run fit n607-project:/releases/20261202-phase1-lora-r17-split-detail-s2026121041-r02-release/runtime.json",
+    "cuda": "5"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-split-detail-s2026121041-r02-release",
+    "code_commit": "326cdbb3f858e1d0c7efcd7fed8533aa250dc9c7",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-split-detail-s2026121041-r02"
+  },
+  "smoke_bytes": 572,
+  "fit_before": 422,
+  "fit_after": 629,
+  "later": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "verification": "VERIFIED"
+}

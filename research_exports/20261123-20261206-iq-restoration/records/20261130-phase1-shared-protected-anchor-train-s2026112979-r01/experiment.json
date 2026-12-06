@@ -1,0 +1,129 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-protected-anchor-train-s2026112979-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "受保护实增益锚点从头训练",
+  "description": "源 U 从头训练内部相位对齐的实增益锚点及三次逐包有界 DURA 求解。",
+  "authorization": "由本共同恢复研发的两侧源教师指导和目标测试授权覆盖。",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-r17-formal-score-s2026112979-r02"
+  ],
+  "code": {
+    "commit": "fe3e11b6fbd1e913d8dea36ff155e4f5930d1aed",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-protected-anchor-train-s2026112979-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa 和 WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "两数据集登记源 U",
+    "roles": {
+      "training": "source U only",
+      "target": "none"
+    },
+    "exposure": "既有正式 Full/Main 及开发面板已曝光。新流程以固定末步和实测目标评分为准。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "各侧随机或恒等初始化，未加载已有恢复权重",
+    "sources": [
+      {
+        "ref": "LoRa 原生实增益及 W24 E104",
+        "role": "source teacher"
+      },
+      {
+        "ref": "WiSig 源选 R17 及 F0",
+        "role": "source teacher"
+      }
+    ],
+    "selection_rule": "固定第 10,000 步，所有目标数据与统计隔离"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe project:\\local_artifacts\\run_shared_protected_anchor_20261130.py train publish --commit fe3e11b6fbd1e913d8dea36ff155e4f5930d1aed",
+    "gpu_policy": "GPU 4/7，每卡一个本 run worker",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-protected-anchor-train-s2026112979-r01",
+    "stop_rule": "来源、角色、数据、数值、冻结、输出碰撞或合法预测错误即停本 run。"
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "source objective",
+      "costs"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "共用实增益锚点及逐阶段 DURA",
+      "purpose": "train",
+      "config_ref": "experiments.pamf_lora_main.shared_protected_anchor_train",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-protected-anchor-train-s2026112979-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026112981,
+        "augmentation": 2026112980,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "同模型、源模拟和抽样种子；无 support；幅度与权重固定后评估。",
+      "optimizer": "AdamW",
+      "lr": 0.0003,
+      "scenario": [
+        "source U generic clean/received"
+      ],
+      "budget_ref": "10,000 步，LoRa batch 2，WiSig batch 16",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01/lora-worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_protected_anchor_train worker n607-project:/releases/20261130-phase1-shared-protected-anchor-train-s2026112979-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "共用实增益锚点及逐阶段 DURA",
+      "purpose": "train",
+      "config_ref": "experiments.pamf_lora_main.shared_protected_anchor_train",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-protected-anchor-train-s2026112979-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026112981,
+        "augmentation": 2026112980,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "同模型、源模拟和抽样种子；无 support；幅度与权重固定后评估。",
+      "optimizer": "AdamW",
+      "lr": 0.0003,
+      "scenario": [
+        "source U generic clean/received"
+      ],
+      "budget_ref": "10,000 步，LoRa batch 2，WiSig batch 16",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-protected-anchor-train-s2026112979-r01/wisig-worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_protected_anchor_train worker n607-project:/releases/20261130-phase1-shared-protected-anchor-train-s2026112979-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "wisig/fit.json"
+  ],
+  "registered_at": "2026-11-30T06:58:56+00:00"
+}

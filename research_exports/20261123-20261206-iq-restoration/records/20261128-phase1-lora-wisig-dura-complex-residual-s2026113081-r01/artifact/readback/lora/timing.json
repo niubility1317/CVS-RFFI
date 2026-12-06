@@ -1,0 +1,15 @@
+{
+  "scope": "B1 two stages including priors and CG, frozen inputs/context",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "complex_residual": {
+      "median_ms": 37.534215254709125,
+      "p95_ms": 41.07593516819179
+    },
+    "aligned_residual": {
+      "median_ms": 31.89446241594851,
+      "p95_ms": 34.03709195554257
+    }
+  }
+}

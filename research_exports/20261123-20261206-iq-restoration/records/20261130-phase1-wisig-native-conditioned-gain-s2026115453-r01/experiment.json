@@ -1,0 +1,202 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+  "group_id": "phase1-native-conditioned-real-gain",
+  "display_name": "WISIG DURA-conditioned measured-direction real gain",
+  "description": "Apply a single real-valued frequency head along the measured-minus-coarse IQ direction, excluding DC. Condition it on the estimated DURA observation backprojection and physical stage difference. Cap the packet IQ edit L2 norm at 12.5% of the anchor. Keep LoRa native phase-tracked real-gain anchor. WiSig jointly trains a random R69-shaped two-stage physical anchor with lawful source R17 stage 2/3 waveform distillation, no R65/R69 weights.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "paired-clean",
+    "real-gain",
+    "physical-retrain",
+    "truth-last",
+    "wisig",
+    "local-complex-shape",
+    "packetwise-rms",
+    "source-channel-reprojection",
+    "phase-resolved-cue",
+    "conditioned-real-gain",
+    "bounded-waveform-edit"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "69c74d2602a4f1a6f87e18063486aad25244a7d5",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "RX14-7 in the registered 24,000 matched receiver population. Exclude the 8,400 known accumulated development IDs and sample 1,200 of the remaining 15,600.",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "12,000 authorized hidden source U packets, 800 each in 15 RX/day groups. Exactly one generated 25 MHz/2450 MHz residual/post-sync/no-EQ independent view per packet, 2,000 rows per scene, fixed 12 complete training visits. Cache lawful frozen source R17 teacher stage 2/3 IQ only."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "WiSig source IQ-only. Only deterministic local nonlinear IQ descriptors; no recognition weight, label or pseudo-label enters fit. Both frozen recovered target predictions precede independent scoring."
+  },
+  "checkpoint": {
+    "initialization": "Random 266,951-parameter StageDistilled two-stage DURA graph and new 4,873-parameter zero-final-layer real head. No historical R65/R69 student parameter loading.",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Original source-selected uncompressed R17 E20/4940, waveform-only frozen teacher; stage 2/3 outputs on registered source U."
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Random StageDistilled graph only. No R69 or R65 checkpoint loading; original uncompressed R17 eligibility and source-only phase1 data contract verified. Frozen F50 only for prediction.",
+    "selection_rule": "Fixed 2400 terminal source steps. Keep predeclared edit bound .125. No source V or target optimization/selection. Two datasets freeze their registered predictions before independent scoring."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_native_conditioning_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on incompatible checkpoint, output collision, bad panel, failed source-only smoke, nonfinite objective or gradients, or malformed target predictions."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "corrected/harmed/net with paired 95% bootstrap",
+      "gain diagnostics",
+      "fit seconds and CUDA allocation",
+      "source-only B1 recovery and frozen default-head latency",
+      "paired new compact anchor vs original R17"
+    ],
+    "dimensions": [
+      "14-7 / 1,200 paired packets / clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_native_conditioning_run score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_native_conditioned_real_gain",
+      "method": "Shared real per-frequency DURA-conditioned update on a measured residual; hard anchor-relative packet edit bound",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_cue_fit.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 1200,
+        "target_receiver": "14-7",
+        "fit_F_reads": 0,
+        "fit_TX_reads": 0,
+        "fit_target_reads": 0,
+        "fit_V_reads": 0,
+        "pseudo_labels": 0,
+        "source_selection_seed": 2026115453,
+        "exact_action_reads": 0,
+        "unique_source_packets": 12000,
+        "source_observations_per_packet": 1,
+        "source_visits_per_packet": 12,
+        "fit_F_forwards": 0,
+        "edit_l2_cap": 0.125,
+        "teacher_R17_source_packets": 12000
+      },
+      "seeds": {
+        "model": 2026115453,
+        "split": 392005,
+        "data": 2026115453,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115453
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW lr 2e-4, weight decay 1e-4, clip 1; fixed steps",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "2,400 x 60 source pair updates; each row visited 12 times. Joint paired waveform NMSE, multi-resolution spectra and clean NMSE, distillation weight 1→0.1 on stage 2/3 outputs. Teacher computes the 12,000 received source pairs once; F-free.",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_native_conditioning_run dispatch n607-project:/releases/20261130-phase1-wisig-native-conditioned-gain-s2026115453-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Apply a single real-valued frequency head along the measured-minus-coarse IQ direction, excluding DC. Condition it on the estimated DURA observation backprojection and physical stage difference. Cap the packet IQ edit L2 norm at 12.5% of the anchor. Keep LoRa native phase-tracked real-gain anchor. WiSig jointly trains a random R69-shaped two-stage physical anchor with lawful source R17 stage 2/3 waveform distillation, no R65/R69 weights.",
+    "RX14-7 in the registered 24,000 matched receiver population. Exclude the 8,400 known accumulated development IDs and sample 1,200 of the remaining 15,600.",
+    "Against each matched DURA and real gain: low urban net >=12, and each fixed 600 half >=4. Clean net >=-3. Full only if this dataset passes.",
+    "Both target forecasts freeze before individual CPU truth-last. WiSig saves an additional original R17 prediction on the same rows to measure improvement of the new anchor itself.",
+    "The original complete benchmarks have already been exposed. No score or target statistic participates in training or threshold fitting."
+  ],
+  "registered_at": "2026-11-30T12:53:59+00:00"
+}

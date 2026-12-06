@@ -1,0 +1,174 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+  "group_id": "phase1-source-initialized-real-gain-fusion",
+  "display_name": "wisig 源初始化融合目标筛查",
+  "description": "Fixed 1000 physical packets, one receiver, clean and low urban, independent truth-last scoring.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "target-screen",
+    "source-initialized",
+    "real-gain",
+    "R17",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-wisig-inherited-fusion-s2026115065-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User goal authorizes paired small target screening and independent scoring before formal promotion.",
+  "code": {
+    "commit": "2e12ccaae119b01f5dabbb7cee3096d74bd141b0",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-inherited-screen-s2026115081-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "1-1: 1000 from 2700 previously registered receiver-panel IDs; seed 2026115081; historical development exposure.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "1-1"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Six registered source residual/post-sync/noEQ scenes; same frozen seven-view reference for testing."
+  },
+  "permissions": {
+    "regime": "frozen_test",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Fixed terminal candidate; prediction-only query; all four frozen before independent truth-last."
+  },
+  "checkpoint": {
+    "initialization": "Frozen final source step of 20261130-phase1-wisig-inherited-fusion-s2026115065-r01",
+    "sources": [
+      {
+        "ref": "20261130-phase1-wisig-inherited-fusion-s2026115065-r01",
+        "role": "source-initialized trained fusion terminal checkpoint"
+      }
+    ],
+    "contract_check_ref": "Original source-selected R17 E20/4940 chosen before target; full source ancestry and source-V/F50 selection disclosed in preregistration.",
+    "provenance_verdict": "See source training preregistration; WiSig DURA v1 excluded from candidate inference.",
+    "selection_rule": "Fixed final source step, no target fitting or selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, >=8192 MiB free, one run-owned prediction worker after source freeze",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_inherited_screen publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-inherited-screen-s2026115081-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on source run failure, invalid proof, nonfinite or malformed predictions, output collision, missing physical IDs or truth-boundary violation; preserve partial artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "panel.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "scene accuracy",
+      "six-scene equal mean",
+      "low urban",
+      "clean",
+      "paired corrected/harmed/net",
+      "paired bootstrap 95%",
+      "receiver/transmitter/date"
+    ],
+    "dimensions": [
+      "1000 packets, 1 registered target receiver, clean and practical_low_urban; two fixed halves"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_inherited_score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_inherited_screen",
+      "method": "Fixed source-trained physical real-gain fusion, frozen default classifier head",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_inherited_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-inherited-screen-s2026115081-r01-release/runtime.json",
+      "data_overrides": {
+        "target_receiver": "1-1",
+        "physical_packets": 1000,
+        "truth_reads": 0,
+        "target_fitting": false
+      },
+      "seeds": {
+        "model": 2026115065,
+        "split": 392005,
+        "data": 2026115081,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115081
+      },
+      "seed_notes": "Model and lawful source sampling/augmentation seeds; evaluation uses existing frozen observation keys when applicable.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "not applicable, frozen inference",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1000 matched physical packets per view",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-inherited-screen-s2026115081-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-inherited-screen-s2026115081-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_inherited_screen predict n607-project:/releases/20261130-phase1-wisig-inherited-screen-s2026115081-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "panel.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Pre-registration project:/automation_reports/CV-SincNet/20261130-phase1-inherited-fusion-r01/preregistration.md.",
+    "Both candidate screens must freeze before truth-side scoring; historic full benchmark exposure.",
+    "WiSig sample drawn from previously registered receiver-only IDs; no mixed truth file opened for selection."
+  ],
+  "registered_at": "2026-11-30T04:21:45+00:00"
+}

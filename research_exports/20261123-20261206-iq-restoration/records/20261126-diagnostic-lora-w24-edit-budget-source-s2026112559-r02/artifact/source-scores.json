@@ -1,0 +1,555 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "outer_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1441,
+      "low_urban_correct": 177,
+      "six_corr": 112,
+      "six_harm": 65,
+      "net_six": 47,
+      "net_low": 27,
+      "CI95_net_six": [
+        20.0,
+        75.0
+      ],
+      "CI95_net_low": [
+        12.0,
+        42.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 14,
+        "b210_1": 9,
+        "pluto_1": -3,
+        "rtl_1": 17
+      }
+    },
+    "oracle_same_dose": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 292,
+        "practical_mid": 276,
+        "practical_low_suburban": 263,
+        "practical_high_urban": 278,
+        "practical_mid_urban": 225,
+        "practical_low_urban": 190
+      },
+      "six_correct": 1524,
+      "low_urban_correct": 190,
+      "six_corr": 150,
+      "six_harm": 20,
+      "net_six": 130,
+      "net_low": 40,
+      "CI95_net_six": [
+        105.0,
+        155.0
+      ],
+      "CI95_net_low": [
+        28.0,
+        54.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 24,
+        "b200_mini_1": 30,
+        "b210_1": 25,
+        "pluto_1": 24,
+        "rtl_1": 27
+      }
+    },
+    "oracle_cap": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 296,
+        "practical_mid": 284,
+        "practical_low_suburban": 276,
+        "practical_high_urban": 283,
+        "practical_mid_urban": 242,
+        "practical_low_urban": 205
+      },
+      "six_correct": 1586,
+      "low_urban_correct": 205,
+      "six_corr": 222,
+      "six_harm": 30,
+      "net_six": 192,
+      "net_low": 55,
+      "CI95_net_six": [
+        160.0,
+        224.0
+      ],
+      "CI95_net_low": [
+        40.0,
+        70.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 40,
+        "b200_mini_1": 48,
+        "b210_1": 34,
+        "pluto_1": 32,
+        "rtl_1": 38
+      }
+    },
+    "oracle_projected_exact": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 295,
+        "practical_mid": 286,
+        "practical_low_suburban": 287,
+        "practical_high_urban": 290,
+        "practical_mid_urban": 260,
+        "practical_low_urban": 255
+      },
+      "six_correct": 1673,
+      "low_urban_correct": 255,
+      "six_corr": 306,
+      "six_harm": 27,
+      "net_six": 279,
+      "net_low": 105,
+      "CI95_net_six": [
+        243.0,
+        314.0
+      ],
+      "CI95_net_low": [
+        88.0,
+        123.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 56,
+        "b200_mini_1": 60,
+        "b210_1": 53,
+        "pluto_1": 50,
+        "rtl_1": 60
+      }
+    },
+    "oracle_exact": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 295,
+        "practical_mid": 286,
+        "practical_low_suburban": 288,
+        "practical_high_urban": 290,
+        "practical_mid_urban": 262,
+        "practical_low_urban": 259
+      },
+      "six_correct": 1680,
+      "low_urban_correct": 259,
+      "six_corr": 314,
+      "six_harm": 28,
+      "net_six": 286,
+      "net_low": 109,
+      "CI95_net_six": [
+        250.0,
+        322.0
+      ],
+      "CI95_net_low": [
+        91.0,
+        127.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 58,
+        "b200_mini_1": 61,
+        "b210_1": 54,
+        "pluto_1": 54,
+        "rtl_1": 59
+      }
+    }
+  },
+  "waveform": {
+    "route": "full_native",
+    "oracle_only": true,
+    "learned_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+    "projected_half_cap": 0.275,
+    "direct_and_learned_parity": true,
+    "dose_by_scene": {
+      "clean": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.0003000677184900269,
+            0.00045592038077302277,
+            0.0008040193468332291
+          ],
+          "full_noise_dose": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "projected_noise_dose": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "learned_near_cap": 0,
+        "projected_over_cap": 0,
+        "same_dose_defined": 0,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 0
+      },
+      "practical_high": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.008777417801320552,
+            0.011336120776832104,
+            0.015566748380661013
+          ],
+          "full_noise_dose": [
+            0.015979127027094364,
+            0.01983828190714121,
+            0.026236607134342203
+          ],
+          "projected_noise_dose": [
+            0.015956781059503555,
+            0.019810604862868786,
+            0.026218322105705745
+          ],
+          "direction_cosine": [
+            0.804512870311737,
+            0.8881440162658691,
+            0.9366152584552765
+          ],
+          "learned_remaining": [
+            0.4891727715730667,
+            0.5573171377182007,
+            0.6602279365062714
+          ],
+          "same_dose_remaining": [
+            0.37802583575248716,
+            0.4277239441871643,
+            0.48877209424972534
+          ],
+          "cap_remaining": [
+            0.03952701054513454,
+            0.050477417185902596,
+            0.06349136382341386
+          ]
+        },
+        "learned_near_cap": 0,
+        "projected_over_cap": 2,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 2
+      },
+      "practical_mid": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.013385733682662248,
+            0.018916282802820206,
+            0.06965009048581128
+          ],
+          "full_noise_dose": [
+            0.023218008875846862,
+            0.03147527202963829,
+            0.10804648101329815
+          ],
+          "projected_noise_dose": [
+            0.023192435875535013,
+            0.03144099563360214,
+            0.10797887071967137
+          ],
+          "direction_cosine": [
+            0.8882307529449462,
+            0.9428625106811523,
+            0.974192452430725
+          ],
+          "learned_remaining": [
+            0.4168770909309387,
+            0.48268499970436096,
+            0.5634754955768585
+          ],
+          "same_dose_remaining": [
+            0.36425986886024475,
+            0.3964570462703705,
+            0.44496799111366275
+          ],
+          "cap_remaining": [
+            0.04069649092853069,
+            0.052503855898976326,
+            0.06604982167482376
+          ]
+        },
+        "learned_near_cap": 7,
+        "projected_over_cap": 13,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 13
+      },
+      "practical_low_suburban": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.019083570316433908,
+            0.028800475411117077,
+            0.09806581586599356
+          ],
+          "full_noise_dose": [
+            0.032213044911623,
+            0.045301852747797966,
+            0.15840480625629438
+          ],
+          "projected_noise_dose": [
+            0.03216396346688271,
+            0.0452660471200943,
+            0.1581845566630365
+          ],
+          "direction_cosine": [
+            0.920488429069519,
+            0.9635359942913055,
+            0.9795325636863709
+          ],
+          "learned_remaining": [
+            0.40217543840408326,
+            0.4368845671415329,
+            0.5190238237380982
+          ],
+          "same_dose_remaining": [
+            0.35751418471336366,
+            0.37743715941905975,
+            0.4223320007324219
+          ],
+          "cap_remaining": [
+            0.04101611413061619,
+            0.052042560651898384,
+            0.06908672004938125
+          ]
+        },
+        "learned_near_cap": 16,
+        "projected_over_cap": 24,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 22
+      },
+      "practical_high_urban": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.008572866395115852,
+            0.011180407833307981,
+            0.04470737986266626
+          ],
+          "full_noise_dose": [
+            0.01599299572408199,
+            0.01950341835618019,
+            0.0708228781819345
+          ],
+          "projected_noise_dose": [
+            0.015972009301185607,
+            0.01947787031531334,
+            0.07072571814060226
+          ],
+          "direction_cosine": [
+            0.8047427535057068,
+            0.8876347839832306,
+            0.9615523219108582
+          ],
+          "learned_remaining": [
+            0.4627029478549957,
+            0.56097412109375,
+            0.6596511125564576
+          ],
+          "same_dose_remaining": [
+            0.3840246140956879,
+            0.4242551922798157,
+            0.49143543243408205
+          ],
+          "cap_remaining": [
+            0.039835172519087796,
+            0.05088159628212452,
+            0.06717519015073778
+          ]
+        },
+        "learned_near_cap": 7,
+        "projected_over_cap": 15,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 2,
+        "cap_insufficient_for_90percent": 12
+      },
+      "practical_mid_urban": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.01359671661630273,
+            0.025750206783413887,
+            0.2750000059604645
+          ],
+          "full_noise_dose": [
+            0.02327393665909767,
+            0.04096914269030094,
+            0.5195172011852265
+          ],
+          "projected_noise_dose": [
+            0.02324083410203457,
+            0.04093579389154911,
+            0.5187259495258332
+          ],
+          "direction_cosine": [
+            0.9001653790473938,
+            0.9520344436168671,
+            0.975750470161438
+          ],
+          "learned_remaining": [
+            0.4214656829833984,
+            0.47317780554294586,
+            0.5955912411212921
+          ],
+          "same_dose_remaining": [
+            0.36297467052936555,
+            0.40500371158123016,
+            0.4894888818264009
+          ],
+          "cap_remaining": [
+            0.0404278177767992,
+            0.05352458171546459,
+            0.47237195074558264
+          ]
+        },
+        "learned_near_cap": 44,
+        "projected_over_cap": 76,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 68
+      },
+      "practical_low_urban": {
+        "count": 300,
+        "q10_q50_q90": {
+          "learned_dose": [
+            0.02119633574038744,
+            0.17773541808128357,
+            0.2750000059604645
+          ],
+          "full_noise_dose": [
+            0.03456639833748341,
+            0.2918059527873993,
+            0.6431325733661654
+          ],
+          "projected_noise_dose": [
+            0.034516054391860965,
+            0.2913026511669159,
+            0.6421942591667178
+          ],
+          "direction_cosine": [
+            0.9466201543807984,
+            0.9633866846561432,
+            0.99634570479393
+          ],
+          "learned_remaining": [
+            0.4177126109600067,
+            0.46207135915756226,
+            0.5952265441417695
+          ],
+          "same_dose_remaining": [
+            0.35987305641174316,
+            0.4060692936182022,
+            0.5734862565994264
+          ],
+          "cap_remaining": [
+            0.04245152920484543,
+            0.08105422928929329,
+            0.5734862029552461
+          ]
+        },
+        "learned_near_cap": 86,
+        "projected_over_cap": 154,
+        "same_dose_defined": 300,
+        "learning_dose_over_projected": 0,
+        "cap_insufficient_for_90percent": 143
+      }
+    }
+  },
+  "paired_contrasts": {
+    "oracle_same_dose_vs_outer_half": {
+      "net_six": 83,
+      "net_low": 13,
+      "CI95_net_six": [
+        59.0,
+        108.0
+      ],
+      "CI95_net_low": [
+        1.0,
+        26.0
+      ]
+    },
+    "oracle_cap_vs_oracle_same_dose": {
+      "net_six": 62,
+      "net_low": 15,
+      "CI95_net_six": [
+        42.975,
+        82.0
+      ],
+      "CI95_net_low": [
+        5.0,
+        25.0
+      ]
+    },
+    "oracle_projected_exact_vs_oracle_cap": {
+      "net_six": 87,
+      "net_low": 50,
+      "CI95_net_six": [
+        69.0,
+        105.0
+      ],
+      "CI95_net_low": [
+        37.0,
+        64.0
+      ]
+    },
+    "oracle_exact_vs_oracle_projected_exact": {
+      "net_six": 7,
+      "net_low": 4,
+      "CI95_net_six": [
+        -2.0249999999999986,
+        17.0
+      ],
+      "CI95_net_low": [
+        -2.0,
+        11.0
+      ]
+    }
+  }
+}

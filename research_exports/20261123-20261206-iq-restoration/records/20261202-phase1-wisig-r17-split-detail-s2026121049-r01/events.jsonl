@@ -1,0 +1,5 @@
+{"at":"2026-12-02T08:16:27.323802+00:00","stage":"PREREGISTERED","run_id":"20261202-phase1-wisig-r17-split-detail-s2026121049-r01","commit":"e28125b5f6c5e334d5f3ed4fc7813a855fcc5320","gpu":1}
+{"at":"2026-12-02T08:21:13.530803+00:00","stage":"RUNNING","status":"VERIFIED","run_id":"20261202-phase1-wisig-r17-split-detail-s2026121049-r01","gpu":1}
+{"at":"2026-12-02T08:17:06+00:00","stage":"PREDICTIONS_FROZEN","status":"VERIFIED","views":["clean","practical_low_urban"],"count":600}
+{"at":"2026-12-02T08:28:48.379299+00:00","stage":"INDEPENDENT_SCORE","status":"VERIFIED","low_urban_net":-48,"clean_net_vs_dura":-2,"score":"project:/local_artifacts/20261202-phase1-wisig-r17-split-detail-s2026121049-r01/readback/screen-score.json"}
+{"at":"2026-12-02T08:28:48.379299+00:00","stage":"SCREEN_RETIRED","full_formal_started":false,"report":"project:/automation_reports/CV-SincNet/20261202-phase1-lora-r17-split-detail-s2026121041-r02/report.md","run_id":"20261202-phase1-wisig-r17-split-detail-s2026121049-r01"}

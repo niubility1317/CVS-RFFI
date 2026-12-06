@@ -1,0 +1,65 @@
+{
+  "run_id": "20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+  "source_run": "20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+  "controls_from": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+  "target_truth_read": false,
+  "status": "ALL_FORMAL_PREDICTIONS_FROZEN",
+  "datasets": [
+    "lora",
+    "wisig"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "shards": {
+    "shard-1": {
+      "dataset": "wisig",
+      "members": [
+        "cross_rx"
+      ],
+      "gpu": 3
+    },
+    "shard-3": {
+      "dataset": "wisig",
+      "members": [
+        "cross_both"
+      ],
+      "gpu": 5
+    },
+    "shard-0": {
+      "dataset": "lora",
+      "members": [
+        "b200_2",
+        "b200_mini_2",
+        "b210_2",
+        "pluto_2",
+        "n210_1",
+        "n210_2",
+        "n210_3",
+        "rtl_2"
+      ],
+      "gpu": 2
+    },
+    "shard-2": {
+      "dataset": "lora",
+      "members": [
+        "rtl_3",
+        "rtl_4",
+        "rtl_5",
+        "rtl_6",
+        "rtl_7",
+        "rtl_8",
+        "rtl_9"
+      ],
+      "gpu": 6
+    }
+  },
+  "seconds": 6050.586301391013,
+  "prediction_seconds": 5298.376603279728
+}

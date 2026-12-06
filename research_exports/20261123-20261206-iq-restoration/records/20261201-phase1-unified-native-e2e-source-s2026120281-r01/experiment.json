@@ -1,0 +1,174 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-native-e2e-source-s2026120281-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Formal adapter with native CUDA Graph and original frozen reader",
+  "description": "Opt in to accelerated execution in the exact formally used adapter, then compare and time the complete G+F source pipeline.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "20261201-phase1-unified-native-speed-source-s2026120261-r02"
+  ],
+  "code": {
+    "commit": "bdbd51ba29a06f7d5b0c7cc26872eb1c72615e5e",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU 1 LoRa and GPU 5 WiSig, FP32 and TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-native-e2e-source-s2026120281-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "First 64 exact source U cache pairs; their Clean and one original practical observation per physical ID."
+    },
+    "physical_ids_ref": "Fixed original fit cache ordered physical packet IDs, leading 64 per dataset. Source execution parity and timing only.",
+    "views": [
+      "clean",
+      "registered_practical"
+    ],
+    "exposure": "Existing lawful source U fit cache used solely for no-query end-to-end benchmarking. No V, target or TX truth access."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Original native restoration + original reader end-to-end test. No optimization."
+  },
+  "checkpoint": {
+    "initialization": "Exact common frozen parent and frozen source-selected raw_protection via formal.load_candidate. Same registered native reader and default head.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Same frozen dual branches and raw guard for all execution comparisons."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Original lawful source U impaired IQ for actual no-query smoke."
+      }
+    ],
+    "selection_rule": "No model or threshold changes. Compare final recognizer top-1 with original execution on both native source views. Time both original and Graph G+F after warm-up at B1 and the established batch (LoRa B8 and WiSig B32)."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker per physical GPU, LoRa 1 and WiSig 5, at least 8192 MiB free on both.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-native-e2e-source-s2026120281-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-native-e2e-source-s2026120281-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-native-e2e-source-s2026120281-r01 experiments.pamf_lora_main.unified_native_e2e_probe",
+    "stop_rule": "Stop on the wrong source-selected model/reader/paired cache, invalid graph or original output, missing capacity or conflicting outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "lora/worker.log",
+    "wisig/screen.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Original vs Graph same physical packet final F top-1 and maximum logit error",
+      "G+F true synchronized end-to-end median and P95, B1 and existing native batch",
+      "Graph setup warmup and capture wall clock"
+    ],
+    "dimensions": [
+      "both datasets",
+      "64 paired Clean/practical source packets",
+      "native original G+F vs native Graph G+F"
+    ],
+    "prediction_ref": "Same-packet truth-blind paired counts in screen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_native_e2e_probe.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Formally used SelectedRestorer adapter and original frozen reader, execution selected only.",
+      "purpose": "native end-to-end F recognition parity and timing on legal source",
+      "config_ref": "experiments/pamf_lora_main/unified_native_e2e_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-e2e-source-s2026120281-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 64,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Original cached lawful U physical and practical views. No regenerated IQ.",
+      "scenario": [
+        "clean",
+        "registered_practical"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training. Six warmups and 36 paired alternating timing repetitions.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_e2e_probe worker n607-project:/releases/20261201-phase1-unified-native-e2e-source-s2026120281-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Formally used SelectedRestorer adapter and original frozen reader, execution selected only.",
+      "purpose": "native end-to-end F recognition parity and timing on legal source",
+      "config_ref": "experiments/pamf_lora_main/unified_native_e2e_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-e2e-source-s2026120281-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 64,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Original cached lawful U physical and practical views. No regenerated IQ.",
+      "scenario": [
+        "clean",
+        "registered_practical"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training. Six warmups and 36 paired alternating timing repetitions.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-native-e2e-source-s2026120281-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_e2e_probe worker n607-project:/releases/20261201-phase1-unified-native-e2e-source-s2026120281-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Formal adapter default remains original to preserve older immutable run reproductions. New callers can select graph explicitly.",
+    "W24 segmentation and original frozen reader preprocessing are included in G+F timing, outside graph capture.",
+    "Graph setup is separate from the steady-state 36 repetitions. Output clone and validity checks are included."
+  ],
+  "registered_at": "2026-12-01T12:36:53+00:00"
+}

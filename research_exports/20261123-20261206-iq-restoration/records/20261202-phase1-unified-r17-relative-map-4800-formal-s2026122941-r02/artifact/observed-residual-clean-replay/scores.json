@@ -1,0 +1,191 @@
+{
+  "status": "ANALYZED",
+  "independent_truth_join": true,
+  "wisig_receiver": "14-7",
+  "lora": {
+    "exact_output_identity": true,
+    "zero_strength": {
+      "clean": 799,
+      "practical_low_urban": 0
+    }
+  },
+  "wisig": {
+    "clean": {
+      "packets": 1200,
+      "selected": 1149,
+      "correct": {
+        "direct": 958,
+        "dura": 966,
+        "real_gain": 945,
+        "unchanged_observed_residual": 961,
+        "relative_map_4800": 961,
+        "candidate": 973
+      },
+      "paired": {
+        "direct": {
+          "repaired": 16,
+          "harmed": 1,
+          "net": 15,
+          "ci95_pp": [
+            0.5833333333333334,
+            1.9166666666666667
+          ]
+        },
+        "dura": {
+          "repaired": 14,
+          "harmed": 7,
+          "net": 7,
+          "ci95_pp": [
+            -0.16666666666666666,
+            1.25
+          ]
+        },
+        "real_gain": {
+          "repaired": 47,
+          "harmed": 19,
+          "net": 28,
+          "ci95_pp": [
+            1.0833333333333333,
+            3.75
+          ]
+        },
+        "unchanged_observed_residual": {
+          "repaired": 17,
+          "harmed": 5,
+          "net": 12,
+          "ci95_pp": [
+            0.25,
+            1.8333333333333333
+          ]
+        },
+        "relative_map_4800": {
+          "repaired": 17,
+          "harmed": 5,
+          "net": 12,
+          "ci95_pp": [
+            0.25,
+            1.75
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "packets": 1200,
+      "selected": 0,
+      "correct": {
+        "direct": 558,
+        "dura": 817,
+        "real_gain": 474,
+        "unchanged_observed_residual": 798,
+        "relative_map_4800": 764,
+        "candidate": 798
+      },
+      "paired": {
+        "direct": {
+          "repaired": 327,
+          "harmed": 87,
+          "net": 240,
+          "ci95_pp": [
+            16.75,
+            23.0
+          ]
+        },
+        "dura": {
+          "repaired": 103,
+          "harmed": 122,
+          "net": -19,
+          "ci95_pp": [
+            -4.0,
+            1.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 411,
+          "harmed": 87,
+          "net": 324,
+          "ci95_pp": [
+            23.666666666666668,
+            30.416666666666668
+          ]
+        },
+        "unchanged_observed_residual": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "relative_map_4800": {
+          "repaired": 88,
+          "harmed": 54,
+          "net": 34,
+          "ci95_pp": [
+            0.9166666666666666,
+            4.75
+          ]
+        }
+      }
+    },
+    "practical_low_suburban": {
+      "packets": 1200,
+      "selected": 0,
+      "correct": {
+        "direct": 805,
+        "dura": 988,
+        "real_gain": 716,
+        "unchanged_observed_residual": 968,
+        "relative_map_4800": 927,
+        "candidate": 968
+      },
+      "paired": {
+        "direct": {
+          "repaired": 199,
+          "harmed": 36,
+          "net": 163,
+          "ci95_pp": [
+            11.25,
+            15.916666666666666
+          ]
+        },
+        "dura": {
+          "repaired": 52,
+          "harmed": 72,
+          "net": -20,
+          "ci95_pp": [
+            -3.5,
+            0.16666666666666666
+          ]
+        },
+        "real_gain": {
+          "repaired": 284,
+          "harmed": 32,
+          "net": 252,
+          "ci95_pp": [
+            18.333333333333332,
+            23.75
+          ]
+        },
+        "unchanged_observed_residual": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "relative_map_4800": {
+          "repaired": 63,
+          "harmed": 22,
+          "net": 41,
+          "ci95_pp": [
+            1.9979166666666666,
+            4.833333333333333
+          ]
+        }
+      }
+    }
+  }
+}

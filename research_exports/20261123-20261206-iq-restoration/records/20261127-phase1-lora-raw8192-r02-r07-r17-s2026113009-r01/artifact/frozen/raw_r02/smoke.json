@@ -1,0 +1,23 @@
+{
+  "stage": "raw_r02",
+  "seed": 2026113009,
+  "steps": 1,
+  "raw_length": 8192,
+  "protocol": "lora_full_packets_v1",
+  "labeled_exposures": 2,
+  "unlabeled_exposures": 2,
+  "F_reads": false,
+  "F_trainable": false,
+  "U_TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0,
+  "practical_reads": 0,
+  "trace_reads": 0,
+  "status": "PASS",
+  "gradient": 0.8403562307357788,
+  "CE_to_G": null,
+  "pseudo_CE_to_G": null,
+  "worker_seconds": 2.0294540356844664,
+  "parameters": 1305958,
+  "peak_cuda_bytes": 614386176
+}

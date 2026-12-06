@@ -1,0 +1,483 @@
+{
+  "time": "2026-11-30T19:45:52+08:00",
+  "archive": "VERIFIED",
+  "compile": "PASS",
+  "commit": "6bd582ead51e281a3b91c40dec448091c6a5f2ab",
+  "controller": false,
+  "workers": {
+    "lora": false,
+    "wisig": false
+  },
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "fits": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "lora",
+      "architecture": "UnifiedInputRestorer",
+      "code_commit": "6bd582ead51e281a3b91c40dec448091c6a5f2ab",
+      "seed": 2026113151,
+      "steps": 400,
+      "batch": 2,
+      "fit_source_u": 256,
+      "disjoint_screen_source_u": 128,
+      "soft_clean_teacher": true,
+      "F_trained": false,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "parameters": 1692985,
+      "peak_cuda_bytes": 1202487296,
+      "setup_seconds": 39.85298007214442,
+      "training_seconds": 159.6277939910069
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "wisig",
+      "architecture": "UnifiedInputRestorer",
+      "code_commit": "6bd582ead51e281a3b91c40dec448091c6a5f2ab",
+      "seed": 2026113151,
+      "steps": 400,
+      "batch": 16,
+      "fit_source_u": 256,
+      "disjoint_screen_source_u": 128,
+      "soft_clean_teacher": true,
+      "F_trained": false,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "parameters": 1692985,
+      "peak_cuda_bytes": 343591936,
+      "setup_seconds": 5.576933440752327,
+      "training_seconds": 129.3049387279898
+    }
+  },
+  "weights": {
+    "lora": 6874712,
+    "wisig": 6874712
+  },
+  "results": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "packets": 128,
+      "source_role": "U_s",
+      "training_commit": "6bd582ead51e281a3b91c40dec448091c6a5f2ab",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "observable": "agreement with the same clean frozen default head",
+      "passes": false,
+      "screen_seconds": 62.017129640094936,
+      "views": {
+        "clean": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 114,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 114,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.0004443484067451209
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 114,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.00023722190235275775
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 21,
+              "recovered": 0,
+              "lost": 107
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 17,
+              "recovered": 0,
+              "lost": 97
+            },
+            "median_nmse": 0.7522477507591248
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 116,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 107,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.863497257232666
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 116,
+              "recovered": 1,
+              "lost": 1
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 106,
+              "recovered": 0,
+              "lost": 1
+            },
+            "median_nmse": 1.8105618953704834
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 118,
+              "recovered": 3,
+              "lost": 1
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 108,
+              "recovered": 2,
+              "lost": 1
+            },
+            "median_nmse": 1.821066975593567
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 17,
+              "recovered": 4,
+              "lost": 103
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 14,
+              "recovered": 3,
+              "lost": 96
+            },
+            "median_nmse": 1.031894564628601
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 62,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 57,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.9432228803634644
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 64,
+              "recovered": 2,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 59,
+              "recovered": 2,
+              "lost": 0
+            },
+            "median_nmse": 1.8944401741027832
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 63,
+              "recovered": 1,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 58,
+              "recovered": 1,
+              "lost": 0
+            },
+            "median_nmse": 1.9041478633880615
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 14,
+              "recovered": 5,
+              "lost": 53
+            },
+            "high_confidence": {
+              "packets": 114,
+              "matches": 13,
+              "recovered": 4,
+              "lost": 48
+            },
+            "median_nmse": 1.1502211093902588
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "packets": 128,
+      "source_role": "U_s",
+      "training_commit": "6bd582ead51e281a3b91c40dec448091c6a5f2ab",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "observable": "agreement with the same clean frozen default head",
+      "passes": false,
+      "screen_seconds": 3.2907624091021717,
+      "views": {
+        "clean": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 126,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 126,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.00643205875530839
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 126,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.0010706203756853938
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 29,
+              "recovered": 0,
+              "lost": 99
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 29,
+              "recovered": 0,
+              "lost": 97
+            },
+            "median_nmse": 1.3651988506317139
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 126,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 124,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.983436942100525
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 124,
+              "recovered": 0,
+              "lost": 2
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 122,
+              "recovered": 0,
+              "lost": 2
+            },
+            "median_nmse": 1.8078515529632568
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 126,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 124,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 2.0489962100982666
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 44,
+              "recovered": 0,
+              "lost": 82
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 44,
+              "recovered": 0,
+              "lost": 80
+            },
+            "median_nmse": 0.4711270332336426
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "all": {
+              "packets": 128,
+              "matches": 75,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 75,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.9812977313995361
+          },
+          "input_anchored/fused": {
+            "all": {
+              "packets": 128,
+              "matches": 75,
+              "recovered": 3,
+              "lost": 3
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 74,
+              "recovered": 2,
+              "lost": 3
+            },
+            "median_nmse": 1.8582258224487305
+          },
+          "input_anchored/anchor": {
+            "all": {
+              "packets": 128,
+              "matches": 76,
+              "recovered": 2,
+              "lost": 1
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 76,
+              "recovered": 2,
+              "lost": 1
+            },
+            "median_nmse": 2.0416808128356934
+          },
+          "input_anchored/physical": {
+            "all": {
+              "packets": 128,
+              "matches": 43,
+              "recovered": 14,
+              "lost": 46
+            },
+            "high_confidence": {
+              "packets": 126,
+              "matches": 43,
+              "recovered": 14,
+              "lost": 46
+            },
+            "median_nmse": 0.8925257325172424
+          }
+        }
+      }
+    }
+  },
+  "logs": {
+    "lora": [
+      "UNIFIED_INPUT_SOURCE_STEP lora 250 0.8624783754348755",
+      "UNIFIED_INPUT_SOURCE_STEP lora 300 2.917067050933838",
+      "UNIFIED_INPUT_SOURCE_STEP lora 350 3.285750389099121",
+      "UNIFIED_INPUT_SOURCE_STEP lora 400 3.4888617992401123",
+      "UNIFIED_INPUT_SOURCE_SCREENED lora False"
+    ],
+    "wisig": [
+      "UNIFIED_INPUT_SOURCE_STEP wisig 250 0.5789362788200378",
+      "UNIFIED_INPUT_SOURCE_STEP wisig 300 0.5391894578933716",
+      "UNIFIED_INPUT_SOURCE_STEP wisig 350 0.5608651638031006",
+      "UNIFIED_INPUT_SOURCE_STEP wisig 400 0.6103708744049072",
+      "UNIFIED_INPUT_SOURCE_SCREENED wisig False"
+    ]
+  },
+  "controller_log": [],
+  "verification": "VERIFIED"
+}

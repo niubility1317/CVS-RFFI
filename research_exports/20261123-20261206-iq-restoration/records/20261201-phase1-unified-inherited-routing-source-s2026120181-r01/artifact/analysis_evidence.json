@@ -1,0 +1,455 @@
+{
+  "verified": "VERIFIED",
+  "decision": {
+    "status": "COMPLETE",
+    "selected": "raw_protection",
+    "source_screen_pass": true,
+    "comparison": {
+      "winner": {
+        "lora": {
+          "eligible": true,
+          "versus_reference": {
+            "clean": 2,
+            "practical_high": 0,
+            "practical_low_urban": -3
+          },
+          "sum_difference": -1
+        },
+        "wisig": {
+          "eligible": true,
+          "versus_reference": {
+            "clean": 0,
+            "practical_high": -6,
+            "practical_low_urban": -2
+          },
+          "sum_difference": -8
+        }
+      },
+      "raw_protection": {
+        "lora": {
+          "eligible": true,
+          "versus_reference": {
+            "clean": 2,
+            "practical_high": 0,
+            "practical_low_urban": 0
+          },
+          "sum_difference": 2
+        },
+        "wisig": {
+          "eligible": true,
+          "versus_reference": {
+            "clean": 0,
+            "practical_high": -4,
+            "practical_low_urban": -1
+          },
+          "sum_difference": -5
+        }
+      }
+    }
+  },
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 523,
+      "wisig": 525
+    },
+    "time": "2026-12-01T02:44:16+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "0c02bd00a57c6e2df7e781cd03b1f250878384f4",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "selected": "raw_protection",
+      "source_screen_pass": true,
+      "comparison": {
+        "winner": {
+          "lora": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 2,
+              "practical_high": 0,
+              "practical_low_urban": -3
+            },
+            "sum_difference": -1
+          },
+          "wisig": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 0,
+              "practical_high": -6,
+              "practical_low_urban": -2
+            },
+            "sum_difference": -8
+          }
+        },
+        "raw_protection": {
+          "lora": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 2,
+              "practical_high": 0,
+              "practical_low_urban": 0
+            },
+            "sum_difference": 2
+          },
+          "wisig": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 0,
+              "practical_high": -4,
+              "practical_low_urban": -1
+            },
+            "sum_difference": -5
+          }
+        }
+      }
+    },
+    "fits": {
+      "lora": {},
+      "wisig": {}
+    },
+    "weights": {
+      "lora": 0,
+      "wisig": 0
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "0c02bd00a57c6e2df7e781cd03b1f250878384f4",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_role": "U_s",
+        "packets": 256,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 37.57547047780827,
+        "scoring_seconds": 29.000021097250283,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "posterior": {
+                "matches": 252,
+                "recovered": 0,
+                "lost": 4
+              },
+              "continuous": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "winner": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "routes": {
+              "winner": [
+                256,
+                0,
+                0
+              ],
+              "raw_protection": [
+                256,
+                0,
+                0
+              ]
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 241,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 244,
+                "recovered": 7,
+                "lost": 4
+              },
+              "posterior": {
+                "matches": 142,
+                "recovered": 6,
+                "lost": 105
+              },
+              "continuous": {
+                "matches": 240,
+                "recovered": 4,
+                "lost": 5
+              },
+              "winner": {
+                "matches": 244,
+                "recovered": 3,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 244,
+                "recovered": 7,
+                "lost": 4
+              }
+            },
+            "routes": {
+              "winner": [
+                248,
+                8,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 123,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 162,
+                "recovered": 59,
+                "lost": 20
+              },
+              "posterior": {
+                "matches": 67,
+                "recovered": 23,
+                "lost": 79
+              },
+              "continuous": {
+                "matches": 144,
+                "recovered": 38,
+                "lost": 17
+              },
+              "winner": {
+                "matches": 159,
+                "recovered": 53,
+                "lost": 17
+              },
+              "raw_protection": {
+                "matches": 162,
+                "recovered": 59,
+                "lost": 20
+              }
+            },
+            "routes": {
+              "winner": [
+                77,
+                179,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "0c02bd00a57c6e2df7e781cd03b1f250878384f4",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_role": "U_s",
+        "packets": 256,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 36.58383788401261,
+        "scoring_seconds": 3.9949195119552314,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "posterior": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "continuous": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "winner": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "routes": {
+              "winner": [
+                256,
+                0,
+                0
+              ],
+              "raw_protection": [
+                256,
+                0,
+                0
+              ]
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 245,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 244,
+                "recovered": 1,
+                "lost": 2
+              },
+              "posterior": {
+                "matches": 251,
+                "recovered": 7,
+                "lost": 1
+              },
+              "continuous": {
+                "matches": 231,
+                "recovered": 3,
+                "lost": 17
+              },
+              "winner": {
+                "matches": 245,
+                "recovered": 1,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 247,
+                "recovered": 4,
+                "lost": 2
+              }
+            },
+            "routes": {
+              "winner": [
+                251,
+                0,
+                5
+              ],
+              "raw_protection": [
+                0,
+                238,
+                18
+              ]
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 163,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 153,
+                "recovered": 18,
+                "lost": 28
+              },
+              "posterior": {
+                "matches": 222,
+                "recovered": 66,
+                "lost": 7
+              },
+              "continuous": {
+                "matches": 199,
+                "recovered": 65,
+                "lost": 29
+              },
+              "winner": {
+                "matches": 220,
+                "recovered": 64,
+                "lost": 7
+              },
+              "raw_protection": {
+                "matches": 221,
+                "recovered": 66,
+                "lost": 8
+              }
+            },
+            "routes": {
+              "winner": [
+                103,
+                0,
+                153
+              ],
+              "raw_protection": [
+                0,
+                72,
+                184
+              ]
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_INHERITED_ROUTING_REAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_INHERITED_ROUTING_SOURCE_SCREENED lora"
+      ],
+      "wisig": [
+        "UNIFIED_INHERITED_ROUTING_REAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_INHERITED_ROUTING_SOURCE_SCREENED wisig"
+      ]
+    },
+    "controller_log": []
+  },
+  "worker_binding": {
+    "lora": true,
+    "wisig": true
+  },
+  "active_gpu_sample": {
+    "lora": true,
+    "wisig": false
+  }
+}

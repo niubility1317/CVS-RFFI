@@ -1,0 +1,219 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 重叠短时谱修正与冻结源 V 缓存",
+  "description": "Fit one common local spectral head. Check in-phase vs complex edits and verify exact historical scores under reuse of complete branch outputs.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01"
+  ],
+  "code": {
+    "commit": "b114b5ef4949538e3c1908c455759df0a6c9c724",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account. FP32/TF32 off. LoRa GPU5 WiSig GPU7, same source batch sizes as prior lag run.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_overlap_spectral_source.py",
+      "experiments/pamf_lora_main/unified_overlap_spectral.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "Only the exact reused 2560 lawful source-U physical packets, previous paired observations, legal recognition guidance and frozen full branches.",
+      "validation": "Only after head freeze: 1200/1800 source-V packets, seven fixed scenes, deterministic two-branch cache, 13 exact frozen controls plus 2 new readouts. No target exposure."
+    },
+    "physical_ids_ref": "Fixed source U and V identities and archived ordering. Prediction-only V context has separate role and exact source mask.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "The fixed source V panel has been used for earlier diagnostics. Target exposure in this run is zero.",
+    "claim_scope": "Source-only paired effect of local in-phase/quadrature edit and measured complete branch reuse, no target claims."
+  },
+  "permissions": {
+    "regime": "Legal frozen source-teacher supervision and prediction-only source V",
+    "query_use": "No query use, no target reads.",
+    "claim_scope": "Source U role remains training data. Frozen V branch files are prediction-only. CPU source truth after both prediction matrices freeze."
+  },
+  "checkpoint": {
+    "initialization": "Authorized complete inherited native paths frozen. Shared 64-point/32-hop local spectral head initialized at zero correction.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+        "role": "13 frozen source predictions and original lag head for exact two-column replay."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "The same lawful source U native waveform and teacher cache as the last source run."
+      }
+    ],
+    "selection_rule": "Fixed 360 seed 2026122151. Compare the same head with imaginary direction disabled/enabled, 12% reference RMS cap, both source thresholds unchanged. Require exact cached decision replay for original two columns."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-overlap-spectral",
+    "gpu_policy": "LoRa GPU5 B4 train/B8 predict, WiSig GPU7 B16/B32.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 experiments.pamf_lora_main.unified_overlap_spectral_source",
+    "stop_rule": "Wrong source/cache/weight identity, wrong native size, nonfinite predictions, archived replay disagreement, immutable root, or missing final independent closure."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/source-v-branches/index.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/source-v-branches/index.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet seven-view and worst source receiver/transmitter, repaired and harmed",
+      "exact old blind row replay, V cache warm load, cold materialization and candidate/archived head predictions"
+    ],
+    "dimensions": [
+      "2 datasets, 7 source-only scenes, 13 archived columns plus 2 learned readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_overlap_spectral_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Shared 64-point overlapping spectral correction",
+      "purpose": "Separate in-phase and quadrature correction under verified cached source-V branch states.",
+      "config_ref": "experiments/pamf_lora_main/unified_overlap_spectral_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122181
+      },
+      "seed_notes": "Paired U and V seeds and IDs unchanged. Source bootstrap seed 2026122181.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360
+      },
+      "budget_ref": "360 train B4, exact cache replay and source verification B8",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_overlap_spectral_source worker n607-project:/releases/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "source-v-branches/index.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Shared 64-point overlapping spectral correction",
+      "purpose": "Separate in-phase and quadrature correction under verified cached source-V branch states.",
+      "config_ref": "experiments/pamf_lora_main/unified_overlap_spectral_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122181
+      },
+      "seed_notes": "Paired U and V seeds and IDs unchanged. Source bootstrap seed 2026122181.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360
+      },
+      "budget_ref": "360 train B16, exact cache replay and source verification B32",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_overlap_spectral_source worker n607-project:/releases/20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "source-v-branches/index.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The same complete upstream IQ branches are used for both native lengths. Source V is never loaded by fit.",
+    "Caching retains the original two archived lag decisions and thirteen benchmark columns under the exact same IDs. Historical worst target receiver audits remain report-only context."
+  ],
+  "registered_at": "2026-12-02T06:00:34+00:00"
+}

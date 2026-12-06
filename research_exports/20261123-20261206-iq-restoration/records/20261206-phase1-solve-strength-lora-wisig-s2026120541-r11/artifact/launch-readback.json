@@ -1,0 +1,112 @@
+{
+  "state": {
+    "status": "RUNNING",
+    "target_reads": 0,
+    "gpu_assignments": {
+      "lora": [
+        3,
+        6
+      ],
+      "wisig": [
+        0,
+        4
+      ]
+    }
+  },
+  "logs": {
+    "lora/prepare.log": {
+      "bytes": 463,
+      "last": "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS lora"
+    },
+    "lora/solve15/train.log": {
+      "bytes": 653,
+      "last": "SOURCE_FIT observation 1 {'reconstruction': 1.53037, 'stage_pair': 0.05363, 'clean_identity': 0.0, 'timing': 1.30708, 'clean_trajectory': 0.0, 'action_fidelity': 1.50259, 'noise': 0.02661, 'direction': 0.02661, 'clean_noise': 0.0}"
+    },
+    "lora/solve30/train.log": {
+      "bytes": 422,
+      "last": "  return self.fget.__get__(instance, owner)()"
+    },
+    "wisig/prepare.log": {
+      "bytes": 464,
+      "last": "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS wisig"
+    },
+    "wisig/solve15/train.log": {
+      "bytes": 653,
+      "last": "SOURCE_FIT observation 1 {'reconstruction': 1.38701, 'stage_pair': 0.14769, 'clean_identity': 0.0, 'timing': 1.30698, 'clean_trajectory': 0.0, 'action_fidelity': 1.31647, 'noise': 0.07529, 'direction': 0.07529, 'clean_noise': 0.0}"
+    },
+    "wisig/solve30/train.log": {
+      "bytes": 653,
+      "last": "SOURCE_FIT observation 1 {'reconstruction': 1.38701, 'stage_pair': 0.14769, 'clean_identity': 0.0, 'timing': 1.30698, 'clean_trajectory': 0.0, 'action_fidelity': 1.31647, 'noise': 0.07529, 'direction': 0.07529, 'clean_noise': 0.0}"
+    }
+  },
+  "processes": [
+    {
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "dispatch",
+        "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json"
+      ],
+      "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+      "gpu": ""
+    },
+    {
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json",
+        "wisig",
+        "solve30"
+      ],
+      "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+      "gpu": "4"
+    },
+    {
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json",
+        "wisig",
+        "solve15"
+      ],
+      "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+      "gpu": "0"
+    },
+    {
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json",
+        "lora",
+        "solve30"
+      ],
+      "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+      "gpu": "6"
+    },
+    {
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json",
+        "lora",
+        "solve15"
+      ],
+      "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+      "gpu": "3"
+    }
+  ]
+}

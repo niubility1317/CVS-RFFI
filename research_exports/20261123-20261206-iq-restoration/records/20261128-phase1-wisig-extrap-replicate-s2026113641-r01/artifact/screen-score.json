@@ -1,0 +1,313 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "anchor_fusion",
+    "gate_fusion",
+    "contrast_fusion",
+    "solve2_fusion",
+    "solve4_fusion",
+    "pair_fusion",
+    "frequency_parent",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      224,
+      223,
+      228,
+      213,
+      223,
+      223,
+      223,
+      222,
+      225,
+      224,
+      225,
+      223,
+      223,
+      222,
+      224,
+      224
+    ],
+    "practical_low_urban": [
+      133,
+      171,
+      197,
+      107,
+      167,
+      171,
+      171,
+      168,
+      194,
+      187,
+      177,
+      203,
+      203,
+      168,
+      186,
+      186
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 82,
+      "harmed": 29,
+      "net": 53,
+      "half_nets": [
+        31,
+        22
+      ],
+      "ci95": [
+        34.0,
+        73.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 22,
+      "harmed": 7,
+      "net": 15,
+      "half_nets": [
+        7,
+        8
+      ],
+      "ci95": [
+        4.975000000000001,
+        26.0
+      ],
+      "passes": true
+    },
+    "dura_v1": {
+      "repaired": 18,
+      "harmed": 29,
+      "net": -11,
+      "half_nets": [
+        -1,
+        -10
+      ],
+      "ci95": [
+        -24.0,
+        2.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 101,
+      "harmed": 22,
+      "net": 79,
+      "half_nets": [
+        42,
+        37
+      ],
+      "ci95": [
+        59.0,
+        98.02499999999986
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 25,
+      "harmed": 6,
+      "net": 19,
+      "half_nets": [
+        12,
+        7
+      ],
+      "ci95": [
+        8.0,
+        30.0
+      ],
+      "passes": true
+    },
+    "urban_fusion": {
+      "repaired": 22,
+      "harmed": 7,
+      "net": 15,
+      "half_nets": [
+        7,
+        8
+      ],
+      "ci95": [
+        4.0,
+        26.0
+      ],
+      "passes": true
+    },
+    "action_fusion": {
+      "repaired": 21,
+      "harmed": 6,
+      "net": 15,
+      "half_nets": [
+        9,
+        6
+      ],
+      "ci95": [
+        5.0,
+        25.0
+      ],
+      "passes": true
+    },
+    "probe_fusion": {
+      "repaired": 23,
+      "harmed": 5,
+      "net": 18,
+      "half_nets": [
+        11,
+        7
+      ],
+      "ci95": [
+        7.975000000000001,
+        29.0
+      ],
+      "passes": true
+    },
+    "anchor_fusion": {
+      "repaired": 13,
+      "harmed": 21,
+      "net": -8,
+      "half_nets": [
+        -1,
+        -7
+      ],
+      "ci95": [
+        -20.0,
+        3.0
+      ],
+      "passes": false
+    },
+    "gate_fusion": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -3.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "contrast_fusion": {
+      "repaired": 21,
+      "harmed": 12,
+      "net": 9,
+      "half_nets": [
+        5,
+        4
+      ],
+      "ci95": [
+        -2.0,
+        20.0
+      ],
+      "passes": true
+    },
+    "solve2_fusion": {
+      "repaired": 11,
+      "harmed": 28,
+      "net": -17,
+      "half_nets": [
+        -6,
+        -11
+      ],
+      "ci95": [
+        -29.025,
+        -6.0
+      ],
+      "passes": false
+    },
+    "solve4_fusion": {
+      "repaired": 11,
+      "harmed": 28,
+      "net": -17,
+      "half_nets": [
+        -6,
+        -11
+      ],
+      "ci95": [
+        -29.025,
+        -6.0
+      ],
+      "passes": false
+    },
+    "pair_fusion": {
+      "repaired": 24,
+      "harmed": 6,
+      "net": 18,
+      "half_nets": [
+        9,
+        9
+      ],
+      "ci95": [
+        7.975000000000001,
+        29.0
+      ],
+      "passes": true
+    },
+    "frequency_parent": {
+      "repaired": 1,
+      "harmed": 1,
+      "net": 0,
+      "half_nets": [
+        -1,
+        1
+      ],
+      "ci95": [
+        -3.0,
+        3.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 1,
+    "dura_v1": -4,
+    "real_gain": 11,
+    "prior_fusion": 1,
+    "urban_fusion": 1,
+    "action_fusion": 1,
+    "probe_fusion": 2,
+    "anchor_fusion": -1,
+    "gate_fusion": 0,
+    "contrast_fusion": -1,
+    "solve2_fusion": 1,
+    "solve4_fusion": 1,
+    "pair_fusion": 2,
+    "frequency_parent": 0
+  },
+  "promote": false,
+  "promotion_controls": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain"
+  ],
+  "exploratory_controls": [
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "anchor_fusion",
+    "gate_fusion",
+    "contrast_fusion",
+    "solve2_fusion",
+    "solve4_fusion",
+    "pair_fusion",
+    "frequency_parent"
+  ],
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical full target benchmark already exposed; this second receiver and selected physical IDs were not used in this goal screening. CPU selector read receiver field from mixed index before prediction."
+}

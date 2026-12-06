@@ -1,0 +1,196 @@
+{
+  "lora_broad_real": {
+    "baseline": "real_gain",
+    "by_class_index": {
+      "0": {
+        "count": 28,
+        "baseline_correct": 10,
+        "fusion_correct": 10,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "1": {
+        "count": 32,
+        "baseline_correct": 17,
+        "fusion_correct": 18,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      },
+      "2": {
+        "count": 20,
+        "baseline_correct": 11,
+        "fusion_correct": 11,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "3": {
+        "count": 25,
+        "baseline_correct": 14,
+        "fusion_correct": 14,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "4": {
+        "count": 35,
+        "baseline_correct": 20,
+        "fusion_correct": 21,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      },
+      "5": {
+        "count": 30,
+        "baseline_correct": 25,
+        "fusion_correct": 24,
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1
+      },
+      "6": {
+        "count": 34,
+        "baseline_correct": 24,
+        "fusion_correct": 24,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "7": {
+        "count": 30,
+        "baseline_correct": 20,
+        "fusion_correct": 20,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "8": {
+        "count": 25,
+        "baseline_correct": 20,
+        "fusion_correct": 20,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "9": {
+        "count": 41,
+        "baseline_correct": 24,
+        "fusion_correct": 25,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      }
+    },
+    "by_day_index": {
+      "0": {
+        "count": 300,
+        "baseline_correct": 185,
+        "fusion_correct": 187,
+        "repaired": 3,
+        "harmed": 1,
+        "net": 2
+      }
+    },
+    "source_only": true,
+    "target_reads": 0
+  },
+  "lora_broad_r69": {
+    "baseline": "adapted_r69",
+    "by_class_index": {
+      "0": {
+        "count": 28,
+        "baseline_correct": 7,
+        "fusion_correct": 10,
+        "repaired": 4,
+        "harmed": 1,
+        "net": 3
+      },
+      "1": {
+        "count": 32,
+        "baseline_correct": 14,
+        "fusion_correct": 18,
+        "repaired": 8,
+        "harmed": 4,
+        "net": 4
+      },
+      "2": {
+        "count": 20,
+        "baseline_correct": 7,
+        "fusion_correct": 11,
+        "repaired": 5,
+        "harmed": 1,
+        "net": 4
+      },
+      "3": {
+        "count": 25,
+        "baseline_correct": 13,
+        "fusion_correct": 14,
+        "repaired": 3,
+        "harmed": 2,
+        "net": 1
+      },
+      "4": {
+        "count": 35,
+        "baseline_correct": 19,
+        "fusion_correct": 21,
+        "repaired": 6,
+        "harmed": 4,
+        "net": 2
+      },
+      "5": {
+        "count": 30,
+        "baseline_correct": 20,
+        "fusion_correct": 24,
+        "repaired": 8,
+        "harmed": 4,
+        "net": 4
+      },
+      "6": {
+        "count": 34,
+        "baseline_correct": 15,
+        "fusion_correct": 24,
+        "repaired": 9,
+        "harmed": 0,
+        "net": 9
+      },
+      "7": {
+        "count": 30,
+        "baseline_correct": 14,
+        "fusion_correct": 20,
+        "repaired": 7,
+        "harmed": 1,
+        "net": 6
+      },
+      "8": {
+        "count": 25,
+        "baseline_correct": 17,
+        "fusion_correct": 20,
+        "repaired": 5,
+        "harmed": 2,
+        "net": 3
+      },
+      "9": {
+        "count": 41,
+        "baseline_correct": 23,
+        "fusion_correct": 25,
+        "repaired": 5,
+        "harmed": 3,
+        "net": 2
+      }
+    },
+    "by_day_index": {
+      "0": {
+        "count": 300,
+        "baseline_correct": 149,
+        "fusion_correct": 187,
+        "repaired": 60,
+        "harmed": 22,
+        "net": 38
+      }
+    },
+    "source_only": true,
+    "target_reads": 0
+  }
+}

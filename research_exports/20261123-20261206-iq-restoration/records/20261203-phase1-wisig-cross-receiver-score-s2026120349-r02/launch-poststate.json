@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "run": "20261203-phase1-wisig-cross-receiver-score-s2026120349-r02",
+  "gpu": 7,
+  "dispatcher": 418327,
+  "fit_pid": 419110,
+  "cwd": "n607-project:/releases/20261203-phase1-wisig-cross-receiver-score-s2026120349-r02-release",
+  "real_source_no_query_smoke": "PASS",
+  "train_cmd": "python -u -m experiments.pamf_lora_main.dura_real_gain_receiver_agreement_run fit n607-project:/releases/20261203-phase1-wisig-cross-receiver-score-s2026120349-r02-release/runtime.json",
+  "fit_gpu_poststate_mib": 1342,
+  "log_growth_bytes": [
+    469,
+    1806
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261129-phase1-lora-scratch-b1-s2026114801-r01",
+  "group_id": "phase1-scratch-dura-real-gain-latency",
+  "display_name": "lora 从头融合批量 1 推理测速",
+  "description": "Source-only B1 timing and unique parameter counts after formal prediction completes.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "scratch",
+    "dura",
+    "real-gain",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261129-phase1-lora-scratchfusion-s2026114761-r01",
+    "20261129-phase1-lora-scratchformal-s2026114785-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly requested both retrained methods be formally tested; target predictions fixed before independent scoring.",
+  "code": {
+    "commit": "0300adcbf22e54be679a124e363915dbdd64b10b",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261129-phase1-lora-scratch-b1-s2026114801-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "One existing lawful source U packet; no target access.",
+    "label_map_ref": "TX31-40 mapped 0-9; L_s labels only in training, U_s true TX hidden; source V truth only in independent scorer",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "15 registered held-out LoRa RX remain unopened by this run"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "No simulated view; source U clean input for hardware timing only."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": "LoRa authorized E104 source L/clean-pseudo U guidance and same-contract source teacher; only generic source U perturbations.",
+    "claim_scope": "Frozen inference only on a source U packet; no TX label, target, or model updates."
+  },
+  "checkpoint": {
+    "initialization": "Fresh candidate from preregistered source training terminal step 3000.",
+    "sources": [
+      {
+        "ref": "20261129-phase1-lora-scratchfusion-s2026114761-r01",
+        "role": "frozen scratch candidate"
+      }
+    ],
+    "contract_check_ref": "Existing source contract, frozen source teacher provenance and source role metadata; no target-selected candidates.",
+    "provenance_verdict": "Source-run proof requires no target/V and dataset-specific U-label/F rules before prediction.",
+    "selection_rule": "Frozen last source training step; baseline is dataset matched fixed reference."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 1; wait for corresponding formal prediction completion and >=8 GiB free; shared GPU load reported.",
+    "remote_run_root": "n607-project:/runs/20261129-phase1-lora-scratch-b1-s2026114801-r01",
+    "remote_log_root": "n607-project:/runs/20261129-phase1-lora-scratch-b1-s2026114801-r01",
+    "local_artifact_root": "project:/local_artifacts/20261129-phase1-lora-scratch-b1-s2026114801-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_scratch_b1 publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261129-phase1-lora-scratch-b1-s2026114801-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset lora",
+    "stop_rule": "Source or formal failure, missing proof, invalid source input, nonfinite inference or output collision; retain artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "bench.log",
+    "b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "G B1 median/P95",
+      "G+F B1 median/P95",
+      "unique parameters",
+      "peak CUDA"
+    ],
+    "dimensions": [
+      "source U input, frozen candidate and same-dataset baseline"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora_scratch_b1",
+      "method": "Same-source synchronized B1 timing with 12 warmups and 40 alternating trials.",
+      "purpose": "comparison",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_scratch_b1.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-lora-scratch-b1-s2026114801-r01-release/runtime.json",
+      "data_overrides": {
+        "source_U": 1,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026114761,
+        "split": 392005,
+        "data": 2026114761,
+        "augmentation": 2026114762,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Candidate seed belongs to frozen source training; scenarios and physical IDs use the existing registered reference. No support seed.",
+      "k": null,
+      "scenario": [
+        "source_U_clean"
+      ],
+      "optimizer": "not applicable: frozen inference",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "12 warmups, 40 alternating timed rounds for candidate/baseline G and G+F",
+      "output_root": "n607-project:/runs/20261129-phase1-lora-scratch-b1-s2026114801-r01",
+      "log_path": "n607-project:/runs/20261129-phase1-lora-scratch-b1-s2026114801-r01/bench.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_scratch_b1 bench n607-project:/releases/20261129-phase1-lora-scratch-b1-s2026114801-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "bench.log",
+        "b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Benchmark begins only after formal prediction freezes to avoid competing with this task's prediction workers.",
+    "FP32 TF32off, GPU input preloaded; G+F includes CPU aperture for LoRa; other owner load may vary."
+  ],
+  "registered_at": "2026-11-29T09:22:53+00:00"
+}

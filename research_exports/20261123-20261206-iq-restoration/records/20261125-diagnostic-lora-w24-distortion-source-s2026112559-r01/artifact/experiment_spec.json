@@ -1,0 +1,153 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01",
+  "group_id": "phase1-lora-w24-source-distortion-audit",
+  "display_name": "增强 W24 原生 Full 源域失真分解",
+  "description": "300 source V packets, true noise and clean paired affine/chirp projections are isolated diagnostics.",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "w24",
+    "source_only",
+    "diagnostic",
+    "signed-distortion"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261125-phase1-lora-w24-native-full-s2026092702-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "接续任务 01a208a9-57df-7f82-a078-cd9477adf998 使用 W24 原配方继续研发",
+  "code": {
+    "commit": "6b75cfa71e01e775d7c714ea610b14a9222dd223",
+    "checkout": "n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010",
+    "environment": "N607 registered LoRa FP32 environment and frozen W24 source release",
+    "cwd": "n607-project:/releases/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "Registered 1 MHz source IQ, 8192 native points. 60 V packets per source RX; no target handle.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids; target order is the registered per-receiver packet_indices permutation",
+    "label_map_ref": "official LoRa transmitter 31-40 mapped to 0-9 by independent score",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "historical 7/63/30; frozen evaluation only",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE registered physical source V; 300 sampled indices and IDs",
+    "support_query_ref": null,
+    "leo_config_ref": "Registered Full native post_sync/no-EQ, 868.1 MHz, source-only independent namespaced draws."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source-only diagnosis. Simulator components and paired clean are never candidate inputs."
+  },
+  "checkpoint": {
+    "initialization": "Frozen satellite W24 E104 and existing complex-response half control; no training.",
+    "sources": [
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+      "20261123-phase1-lora-dura-complex-response-m1-r01"
+    ],
+    "contract_check_ref": "source_contract plus frozen per-checkpoint source provenance and W24 selection",
+    "provenance_verdict": "Same validated physical LoRa source split; exact E104 receipt and W24 commit; no target for inference or scores.",
+    "selection_rule": "Fixed physical source V draw prior to scores, no parameter or checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 01a208a9-57df-7f82-a078-cd9477adf998",
+    "gpu_policy": "GPU order 2,7,4, <=1 worker on that GPU for this audit; eight CPU workers; no GPU in score.",
+    "remote_run_root": "n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01",
+    "remote_log_root": "n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01",
+    "local_artifact_root": "project:/local_artifacts/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_factor_audit publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/release",
+    "stop_rule": "No capacity after 30 mins, waveform closure failure, source checkpoint/ID mismatch, or incomplete source predictions."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "predictions.npz",
+    "source-predictions.json",
+    "source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source_IQ_SNR",
+      "paired_CFO",
+      "waveform_residual_NMSE",
+      "accuracy",
+      "net_correction",
+      "paired_interval"
+    ],
+    "dimensions": [
+      "mode",
+      "view",
+      "receiver",
+      "W24_seed"
+    ],
+    "prediction_ref": "n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/predictions",
+    "scorer_ref": "independent CPU source-score subprocess"
+  },
+  "rows": [
+    {
+      "row_id": "w24-source-factor-audit",
+      "method": "W24 E104 source Full fixed comparisons: received, existing DURA, trace noise removal, clean-paired affine and gain",
+      "purpose": "source mechanism and headroom diagnosis",
+      "config_ref": "experiments.pamf_lora_main.w24_factor_audit",
+      "resolved_config_ref": "n607-project:/releases/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01-release/runtime.json",
+      "data_overrides": {
+        "source_V_subset": 300,
+        "per_rx": 60,
+        "frozen_modes": 7,
+        "no_target": true
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "Frozen W24 seed, split and Full stream entropy given; no new training, support or independent scoring seed.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 source V packets x seven views, no updates.",
+      "output_root": "n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/predictions",
+      "log_path": "n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/predict-source.log; n607-project:/runs/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/score-source.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_factor_audit publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "predictions.npz",
+        "source-predictions.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source-only diagnostic: target paths and labels do not enter the release configuration; no deployable candidate is selected from the diagnostic arms."
+  ]
+}

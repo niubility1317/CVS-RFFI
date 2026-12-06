@@ -1,0 +1,265 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "received": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 251,
+        "practical_low_suburban": 233,
+        "practical_high_urban": 268,
+        "practical_mid_urban": 194,
+        "practical_low_urban": 144
+      },
+      "six_correct": 1372,
+      "low_urban_correct": 144,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "existing_dura": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 247,
+        "practical_low_suburban": 233,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 193,
+        "practical_low_urban": 139
+      },
+      "six_correct": 1361,
+      "low_urban_correct": 139,
+      "six_corr": 24,
+      "six_harm": 35,
+      "net_six": -11,
+      "net_low": -5,
+      "CI95_net_six": [
+        -28.0,
+        5.0
+      ],
+      "CI95_net_low": [
+        -14.0,
+        3.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -6,
+        "b200_mini_1": 0,
+        "b210_1": -1,
+        "pluto_1": 3,
+        "rtl_1": -7
+      }
+    },
+    "no_added_noise": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 295,
+        "practical_mid": 290,
+        "practical_low_suburban": 290,
+        "practical_high_urban": 295,
+        "practical_mid_urban": 269,
+        "practical_low_urban": 263
+      },
+      "six_correct": 1702,
+      "low_urban_correct": 263,
+      "six_corr": 361,
+      "six_harm": 31,
+      "net_six": 330,
+      "net_low": 119,
+      "CI95_net_six": [
+        289.0,
+        372.0
+      ],
+      "CI95_net_low": [
+        100.0,
+        138.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 70,
+        "b200_mini_1": 55,
+        "b210_1": 85,
+        "pluto_1": 56,
+        "rtl_1": 64
+      }
+    },
+    "paired_affine_phase": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 251,
+        "practical_low_suburban": 233,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 195,
+        "practical_low_urban": 145
+      },
+      "six_correct": 1373,
+      "low_urban_correct": 145,
+      "six_corr": 8,
+      "six_harm": 7,
+      "net_six": 1,
+      "net_low": 1,
+      "CI95_net_six": [
+        -7.0,
+        9.0
+      ],
+      "CI95_net_low": [
+        -4.0,
+        6.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 1,
+        "b200_mini_1": 1,
+        "b210_1": 0,
+        "pluto_1": 2,
+        "rtl_1": -3
+      }
+    },
+    "noise_and_affine_phase": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 295,
+        "practical_mid": 289,
+        "practical_low_suburban": 288,
+        "practical_high_urban": 295,
+        "practical_mid_urban": 268,
+        "practical_low_urban": 262
+      },
+      "six_correct": 1697,
+      "low_urban_correct": 262,
+      "six_corr": 357,
+      "six_harm": 32,
+      "net_six": 325,
+      "net_low": 118,
+      "CI95_net_six": [
+        285.0,
+        368.02499999999986
+      ],
+      "CI95_net_low": [
+        99.0,
+        137.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 69,
+        "b200_mini_1": 57,
+        "b210_1": 81,
+        "pluto_1": 55,
+        "rtl_1": 63
+      }
+    },
+    "noise_phase_and_chirp_gain": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 294,
+        "practical_mid": 289,
+        "practical_low_suburban": 288,
+        "practical_high_urban": 294,
+        "practical_mid_urban": 268,
+        "practical_low_urban": 262
+      },
+      "six_correct": 1695,
+      "low_urban_correct": 262,
+      "six_corr": 356,
+      "six_harm": 33,
+      "net_six": 323,
+      "net_low": 118,
+      "CI95_net_six": [
+        283.0,
+        364.0
+      ],
+      "CI95_net_low": [
+        98.0,
+        137.02499999999986
+      ],
+      "net_six_by_rx": {
+        "b200_1": 67,
+        "b200_mini_1": 56,
+        "b210_1": 83,
+        "pluto_1": 55,
+        "rtl_1": 62
+      }
+    },
+    "source_clean": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 297,
+        "practical_mid": 297,
+        "practical_low_suburban": 297,
+        "practical_high_urban": 297,
+        "practical_mid_urban": 297,
+        "practical_low_urban": 297
+      },
+      "six_correct": 1782,
+      "low_urban_correct": 297,
+      "six_corr": 414,
+      "six_harm": 4,
+      "net_six": 410,
+      "net_low": 153,
+      "CI95_net_six": [
+        367.0,
+        452.0499999999997
+      ],
+      "CI95_net_low": [
+        135.975,
+        170.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 87,
+        "b200_mini_1": 76,
+        "b210_1": 94,
+        "pluto_1": 80,
+        "rtl_1": 73
+      }
+    }
+  },
+  "waveform": {
+    "practical_high": {
+      "added_SNR_db_median": 29.856834496316132,
+      "paired_abs_CFO_hz_median": 67.15053571795401,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.0001068400407773207
+    },
+    "practical_mid": {
+      "added_SNR_db_median": 25.7306912609709,
+      "paired_abs_CFO_hz_median": 70.93601617134637,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.00011127343491505916
+    },
+    "practical_low_suburban": {
+      "added_SNR_db_median": 22.49917119565506,
+      "paired_abs_CFO_hz_median": 84.54060441051703,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.00012505311191126224
+    },
+    "practical_high_urban": {
+      "added_SNR_db_median": 29.78163706042944,
+      "paired_abs_CFO_hz_median": 71.87025283195484,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.00010846704545992402
+    },
+    "practical_mid_urban": {
+      "added_SNR_db_median": 23.741667436858958,
+      "paired_abs_CFO_hz_median": 101.01985240684168,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.00015855123671128018
+    },
+    "practical_low_urban": {
+      "added_SNR_db_median": 5.903196754003666,
+      "paired_abs_CFO_hz_median": 167.23912429121503,
+      "noiseless_after_affine_and_chirp_gain_NMSE_median": 0.001234336047369126
+    }
+  }
+}

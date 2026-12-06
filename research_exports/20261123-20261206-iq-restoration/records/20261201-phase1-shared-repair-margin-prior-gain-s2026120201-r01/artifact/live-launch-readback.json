@@ -1,0 +1,86 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "RUNNING",
+    "phase": "predict",
+    "dataset": "wisig",
+    "worker": 2269004
+  },
+  "controller": {
+    "cwd_ok": true,
+    "command_ok": true
+  },
+  "worker": {
+    "cwd_ok": true,
+    "command_ok": true,
+    "gpu": 7,
+    "env_ok": true,
+    "active": [
+      7
+    ]
+  },
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 2248,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 900 0.1906127780675888 0.0 11.317608833312988 4.690518379211426",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1000 0.5591238737106323 0.0 2.718649387359619 0.34697550535202026",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1100 0.05353846028447151 0.0 2.2398788928985596 0.08548557758331299",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1200 0.4910595715045929 0.0 1.6517276763916016 0.1217128112912178"
+      ]
+    },
+    "fit-wisig.log": {
+      "bytes": 2282,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 900 0.6277016401290894 0.8826398849487305 11.544541358947754 0.14262482523918152",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1000 1.8149700164794922 1.5353031158447266 28.87531852722168 2.839341878890991",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1100 0.758055567741394 0.5637080669403076 4.434384346008301 0.24238091707229614",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1200 0.4406971335411072 0.0 18.504392623901367 1.5703388452529907"
+      ]
+    },
+    "predict-lora.log": {
+      "bytes": 566,
+      "last": [
+        "SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE lora PASS",
+        "SUBSPACE_SCREEN_PREDICTED lora clean 600",
+        "SUBSPACE_SCREEN_PREDICTED lora practical_low_urban 600"
+      ]
+    },
+    "predict-wisig.log": {
+      "bytes": 471,
+      "last": [
+        "SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE wisig PASS"
+      ]
+    }
+  },
+  "fits": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "steps": 1200,
+      "seconds": 428.678100803867,
+      "native_complex_source_input": [
+        2,
+        8192
+      ],
+      "native_complex_source_output": [
+        2,
+        8192
+      ]
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "steps": 1200,
+      "seconds": 424.44500790303573,
+      "native_complex_source_input": [
+        2,
+        256
+      ],
+      "native_complex_source_output": [
+        2,
+        256
+      ]
+    }
+  }
+}

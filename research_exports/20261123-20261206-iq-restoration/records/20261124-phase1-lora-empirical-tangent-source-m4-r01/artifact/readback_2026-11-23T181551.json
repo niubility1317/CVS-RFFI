@@ -1,0 +1,200 @@
+{
+  "time": "2026-11-23T18:15:51.450109+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpus": {
+      "full": 0,
+      "residual": 6
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "target_reads": 0,
+    "V_reads": 0,
+    "parameters": {
+      "matched": 36004,
+      "protected": 36004
+    },
+    "b1": {
+      "source_clean": {
+        "active": false,
+        "median_ms": 1.6934004379436374
+      },
+      "generic_disturbed": {
+        "active": true,
+        "median_ms": 8.97784810513258
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "bank",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 1788
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "evaluate-full.log": {
+      "bytes": 704,
+      "completed_views": 6
+    },
+    "fit_smoke-matched.log": {
+      "bytes": 521,
+      "completed_views": 0
+    },
+    "fit-protected.log": {
+      "bytes": 81664,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4760637283325195,
+          1.414709210395813,
+          0.19211798906326294,
+          0.08474612981081009
+        ],
+        "6000": [
+          1.4465832710266113,
+          1.3429147005081177,
+          0.19225190579891205,
+          0.08155541121959686
+        ],
+        "12000": [
+          1.412941575050354,
+          1.3097516298294067,
+          0.19444213807582855,
+          0.08242443948984146
+        ],
+        "20000": [
+          1.3598295450210571,
+          1.2074284553527832,
+          0.21633280813694,
+          0.09513238817453384
+        ],
+        "30000": [
+          1.3235907554626465,
+          1.1432956457138062,
+          0.22485065460205078,
+          0.09954346716403961
+        ]
+      }
+    },
+    "fit_smoke-protected.log": {
+      "bytes": 519,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "fit-matched.log": {
+      "bytes": 81951,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4754332304000854,
+          1.4197829961776733,
+          0.19062931835651398,
+          0.0469476655125618
+        ],
+        "6000": [
+          1.4476146697998047,
+          1.3410513401031494,
+          0.19177603721618652,
+          0.046932242810726166
+        ],
+        "12000": [
+          1.4177695512771606,
+          1.315528392791748,
+          0.19263505935668945,
+          0.046871770173311234
+        ],
+        "20000": [
+          1.3432327508926392,
+          1.1987107992172241,
+          0.21556130051612854,
+          0.055533912032842636
+        ],
+        "30000": [
+          1.3128255605697632,
+          1.1355245113372803,
+          0.22834055125713348,
+          0.06255418807268143
+        ]
+      }
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    },
+    "bank-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 1,
+  "scores_present": 0
+}

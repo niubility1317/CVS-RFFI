@@ -1,0 +1,208 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_RECEIVER_KEEP_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "receiver_radial": {
+        "lora": false,
+        "wisig": false
+      },
+      "receiver_complex": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 1356,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "RECEIVER_KEEP_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 858,
+      "holdout": {
+        "trusted_views": 996,
+        "counts": {
+          "final_radial": {
+            "repaired": 1,
+            "harmed": 1,
+            "both_miss_repaired": 0,
+            "safe_endpoint_harmed": 7
+          },
+          "final_complex": {
+            "repaired": 3,
+            "harmed": 4,
+            "both_miss_repaired": 1,
+            "safe_endpoint_harmed": 9
+          }
+        },
+        "edit_rms_percent": {
+          "final_radial": {
+            "p50": 0.10689878463745117,
+            "p95": 0.2868645489215851
+          },
+          "final_complex": {
+            "p50": 0.15313193202018738,
+            "p95": 0.41237613558769226
+          }
+        }
+      },
+      "prediction_seconds": 105.86246165959165
+    },
+    "wisig": {
+      "log_bytes": 1370,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "RECEIVER_KEEP_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 729,
+      "holdout": {
+        "trusted_views": 1008,
+        "counts": {
+          "final_radial": {
+            "repaired": 9,
+            "harmed": 4,
+            "both_miss_repaired": 5,
+            "safe_endpoint_harmed": 6
+          },
+          "final_complex": {
+            "repaired": 8,
+            "harmed": 4,
+            "both_miss_repaired": 3,
+            "safe_endpoint_harmed": 5
+          }
+        },
+        "edit_rms_percent": {
+          "final_radial": {
+            "p50": 2.484855890274048,
+            "p95": 3.544304370880127
+          },
+          "final_complex": {
+            "p50": 3.6105949878692627,
+            "p95": 4.000000476837158
+          }
+        }
+      },
+      "prediction_seconds": 20.859926810953766
+    }
+  },
+  "results": {
+    "lora": {
+      "receiver_radial": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 6,
+            "harmed": 5,
+            "net": 1,
+            "difference_pp": 0.013888888888888888
+          },
+          "practical_low_urban": {
+            "repaired": 2,
+            "harmed": 1,
+            "net": 1,
+            "difference_pp": 0.08333333333333333
+          }
+        },
+        "ci": [
+          -0.06944444444444445,
+          0.09722222222222222
+        ],
+        "passes": false
+      },
+      "receiver_complex": {
+        "metrics": {
+          "clean": {
+            "repaired": 1,
+            "harmed": 0,
+            "net": 1,
+            "difference_pp": 0.08333333333333333
+          },
+          "six_scene": {
+            "repaired": 19,
+            "harmed": 10,
+            "net": 9,
+            "difference_pp": 0.125
+          },
+          "practical_low_urban": {
+            "repaired": 6,
+            "harmed": 1,
+            "net": 5,
+            "difference_pp": 0.4166666666666667
+          }
+        },
+        "ci": [
+          -0.013888888888888888,
+          0.2777777777777778
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "receiver_radial": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 56,
+            "harmed": 37,
+            "net": 19,
+            "difference_pp": 0.17592592592592593
+          },
+          "practical_low_urban": {
+            "repaired": 19,
+            "harmed": 18,
+            "net": 1,
+            "difference_pp": 0.05555555555555555
+          }
+        },
+        "ci": [
+          -0.009490740740740727,
+          0.37962962962962965
+        ],
+        "passes": false
+      },
+      "receiver_complex": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 51,
+            "harmed": 48,
+            "net": 3,
+            "difference_pp": 0.027777777777777776
+          },
+          "practical_low_urban": {
+            "repaired": 19,
+            "harmed": 22,
+            "net": -3,
+            "difference_pp": -0.16666666666666666
+          }
+        },
+        "ci": [
+          -0.14814814814814814,
+          0.2222222222222222
+        ],
+        "passes": false
+      }
+    }
+  }
+}

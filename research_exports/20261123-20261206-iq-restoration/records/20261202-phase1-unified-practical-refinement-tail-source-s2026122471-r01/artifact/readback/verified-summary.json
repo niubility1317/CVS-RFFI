@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-02T14:27:37.770166+00:00",
+  "state": {
+    "status": "SOURCE_PRACTICAL_REFINEMENT_TAIL_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "refinement_full_tail": {
+        "lora": true,
+        "wisig": false
+      },
+      "refinement_conflict_tail": {
+        "lora": true,
+        "wisig": false
+      }
+    }
+  },
+  "controller": {
+    "alive": false
+  },
+  "sides": {
+    "lora": {
+      "identity": null,
+      "bytes": 846,
+      "smoke": true,
+      "views": 7,
+      "frozen": true,
+      "diagnostics": true,
+      "scores": true,
+      "tail": []
+    },
+    "wisig": {
+      "identity": null,
+      "bytes": 854,
+      "smoke": true,
+      "views": 7,
+      "frozen": true,
+      "diagnostics": true,
+      "scores": true,
+      "tail": []
+    }
+  },
+  "controller_error": [],
+  "score_error": []
+}

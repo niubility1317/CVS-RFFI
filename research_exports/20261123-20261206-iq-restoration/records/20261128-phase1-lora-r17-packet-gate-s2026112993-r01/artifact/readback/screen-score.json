@@ -1,0 +1,98 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "parent_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      296,
+      297,
+      298,
+      297,
+      298
+    ],
+    "practical_low_urban": [
+      151,
+      78,
+      194,
+      192,
+      194
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 67,
+      "harmed": 24,
+      "net": 43,
+      "half_nets": [
+        15,
+        28
+      ],
+      "ci95": [
+        25.0,
+        62.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 129,
+      "harmed": 13,
+      "net": 116,
+      "half_nets": [
+        61,
+        55
+      ],
+      "ci95": [
+        95.0,
+        136.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "parent_fusion": {
+      "repaired": 8,
+      "harmed": 6,
+      "net": 2,
+      "half_nets": [
+        -1,
+        3
+      ],
+      "ci95": [
+        -5.0,
+        9.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 2,
+    "lora_native_r17": 1,
+    "real_gain": 0,
+    "parent_fusion": 1
+  },
+  "promote": false,
+  "missing_controls": [
+    "same-contract LoRa DURA v1"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Fresh source V packets; E104 and parent selection used exposed source V; parent was net -9 vs real gain on its own source screen."
+}

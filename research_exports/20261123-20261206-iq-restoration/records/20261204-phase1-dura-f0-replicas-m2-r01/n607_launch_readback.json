@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-04T22:54:26+08:00",
+  "verdict": "VERIFIED",
+  "code_commit": "e4e49ed89ad6c422bfd81b2f2f76b57724201621",
+  "release_archive_transfer": "verified once by publisher",
+  "remote_compile": "PASS",
+  "controller_pid": 1826836,
+  "controller_cwd": "n607-project:/releases/20261204-phase1-dura-f0-replicas-m2-r01-release",
+  "run_root": "n607-project:/runs/20261204-phase1-dura-f0-replicas-m2-r01",
+  "smoke": {
+    "status": "PASS",
+    "source_count": 4,
+    "target_reads": 0
+  },
+  "training": {
+    "G_seed": 2026092702,
+    "gpu": 3,
+    "cwd_matches_release": true,
+    "stage": "coarse",
+    "epoch": 1,
+    "updates": 247,
+    "TX_labels_read": 0,
+    "F_reads": 0,
+    "target_reads": 0,
+    "gpu_memory_mib_snapshot": 9438
+  },
+  "queued_G_seeds": [
+    2026092703
+  ],
+  "target_prediction": "not started at observation time"
+}

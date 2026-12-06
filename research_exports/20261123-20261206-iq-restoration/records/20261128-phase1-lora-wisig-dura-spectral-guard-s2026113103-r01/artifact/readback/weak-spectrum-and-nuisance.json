@@ -1,0 +1,228 @@
+{
+  "spectral": {
+    "lora": {
+      "dataset": "lora",
+      "source_V_n": 24,
+      "source_truth_reads": 0,
+      "F_reads": 0,
+      "target_reads": 0,
+      "scope": "Frozen source low-urban first 24 physical IDs; per-packet lower-half FFT-bin power split",
+      "medians": {
+        "spectral_guard": {
+          "weak_relative_rms": 0.22631042450666428,
+          "strong_relative_rms": 0.16821875423192978,
+          "weak_edit_energy_share": 0.0009361389675177634
+        },
+        "packet_guard": {
+          "weak_relative_rms": 0.714902251958847,
+          "strong_relative_rms": 0.16791564971208572,
+          "weak_edit_energy_share": 0.010114910081028938
+        }
+      }
+    },
+    "wisig": {
+      "dataset": "wisig",
+      "source_V_n": 24,
+      "source_truth_reads": 0,
+      "F_reads": 0,
+      "target_reads": 0,
+      "scope": "Frozen source low-urban first 24 physical IDs; per-packet lower-half FFT-bin power split",
+      "medians": {
+        "spectral_guard": {
+          "weak_relative_rms": 0.15916994214057922,
+          "strong_relative_rms": 0.15250063687562943,
+          "weak_edit_energy_share": 0.051070477813482285
+        },
+        "packet_guard": {
+          "weak_relative_rms": 0.34289053082466125,
+          "strong_relative_rms": 0.1373935490846634,
+          "weak_edit_energy_share": 0.22751794010400772
+        }
+      }
+    }
+  },
+  "nuisance": {
+    "lora": {
+      "dataset": "lora",
+      "actual_source_V_n": 24,
+      "generic_simulations": 384,
+      "seed": 2026113183,
+      "F_reads": 0,
+      "source_truth_reads": 0,
+      "target_reads": 0,
+      "actual": {
+        "raw_nmse": {
+          "median": 1.9817726016044617,
+          "p10": 1.2872623443603517,
+          "p90": 2.1519198417663574
+        },
+        "whole_scalar_residual": {
+          "median": 0.9921715557575226,
+          "p10": 0.7108147799968719,
+          "p90": 0.9997365355491639
+        },
+        "block_scalar_residual": {
+          "median": 0.64198037981987,
+          "p10": 0.03633119743317366,
+          "p90": 0.9854558944702149
+        },
+        "adjacent_phase_drift": {
+          "median": 1.141252875328064,
+          "p10": 0.43921270668506623,
+          "p90": 2.650629138946533
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.2597818523645401,
+          "p10": 0.03002412710338831,
+          "p90": 0.8556915342807769
+        }
+      },
+      "generic": {
+        "raw_nmse": {
+          "median": 0.4094683825969696,
+          "p10": 0.004950161743909121,
+          "p90": 2.2476581573486327
+        },
+        "whole_scalar_residual": {
+          "median": 0.3427073061466217,
+          "p10": 0.004943564487621188,
+          "p90": 0.9900652945041656
+        },
+        "block_scalar_residual": {
+          "median": 0.15931888669729233,
+          "p10": 0.004938233690336347,
+          "p90": 0.7154643952846527
+        },
+        "adjacent_phase_drift": {
+          "median": 0.021662120707333088,
+          "p10": 5.264694493689608e-07,
+          "p90": 1.2187729477882383
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.033999571576714516,
+          "p10": 0.020064009539783,
+          "p90": 0.6659180045127868
+        }
+      },
+      "severity_matched_generic": {
+        "raw_nmse": {
+          "median": 1.0569101572036743,
+          "p10": 0.019485869631171233,
+          "p90": 2.1611534357070923
+        },
+        "whole_scalar_residual": {
+          "median": 0.760783463716507,
+          "p10": 0.019357806071639068,
+          "p90": 0.996699857711792
+        },
+        "block_scalar_residual": {
+          "median": 0.6039191484451294,
+          "p10": 0.019345105625689037,
+          "p90": 0.8328649401664734
+        },
+        "adjacent_phase_drift": {
+          "median": 0.03845621459186077,
+          "p10": 0.0031918529653921727,
+          "p90": 1.4301213145256042
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.029954416677355766,
+          "p10": 0.018387060984969138,
+          "p90": 0.14626251757144929
+        }
+      },
+      "severity_pair_median_error": 0.04697352647781372
+    },
+    "wisig": {
+      "dataset": "wisig",
+      "actual_source_V_n": 24,
+      "generic_simulations": 384,
+      "seed": 2026113183,
+      "F_reads": 0,
+      "source_truth_reads": 0,
+      "target_reads": 0,
+      "actual": {
+        "raw_nmse": {
+          "median": 2.08000910282135,
+          "p10": 1.8897393703460694,
+          "p90": 2.2053941011428835
+        },
+        "whole_scalar_residual": {
+          "median": 0.994143158197403,
+          "p10": 0.9870090126991272,
+          "p90": 0.9979708433151245
+        },
+        "block_scalar_residual": {
+          "median": 0.970161110162735,
+          "p10": 0.9429833173751831,
+          "p90": 0.9805274963378906
+        },
+        "adjacent_phase_drift": {
+          "median": 1.6774874329566956,
+          "p10": 1.124468231201172,
+          "p90": 2.2507460594177244
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.18147927522659302,
+          "p10": 0.12550722435116768,
+          "p90": 0.23845669031143188
+        }
+      },
+      "generic": {
+        "raw_nmse": {
+          "median": 0.3543533384799957,
+          "p10": 2.6820072787539392e-14,
+          "p90": 2.2913339614868162
+        },
+        "whole_scalar_residual": {
+          "median": 0.30520109832286835,
+          "p10": 2.37705414027475e-14,
+          "p90": 0.9733648240566254
+        },
+        "block_scalar_residual": {
+          "median": 0.11650213226675987,
+          "p10": 1.801222880700934e-14,
+          "p90": 0.6621354699134827
+        },
+        "adjacent_phase_drift": {
+          "median": 0.09185406565666199,
+          "p10": 1.4183809682322135e-08,
+          "p90": 1.1063628435134887
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.1456443965435028,
+          "p10": 0.06635291576385498,
+          "p90": 0.21872867196798318
+        }
+      },
+      "severity_matched_generic": {
+        "raw_nmse": {
+          "median": 1.2428026795387268,
+          "p10": 0.894564437866211,
+          "p90": 2.2814024448394776
+        },
+        "whole_scalar_residual": {
+          "median": 0.8542931079864502,
+          "p10": 0.6908885776996613,
+          "p90": 0.9823543965816498
+        },
+        "block_scalar_residual": {
+          "median": 0.7531750798225403,
+          "p10": 0.6171544671058655,
+          "p90": 0.8532751321792602
+        },
+        "adjacent_phase_drift": {
+          "median": 0.4177387207746506,
+          "p10": 0.1630137786269188,
+          "p90": 1.468151307106018
+        },
+        "adjacent_residual_coherence": {
+          "median": 0.1362191066145897,
+          "p10": 0.11167592331767082,
+          "p90": 0.17727754563093184
+        }
+      },
+      "severity_pair_median_error": 0.21411609649658203
+    }
+  }
+}

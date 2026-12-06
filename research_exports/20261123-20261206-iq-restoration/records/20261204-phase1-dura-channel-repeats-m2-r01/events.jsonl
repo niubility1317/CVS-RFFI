@@ -1,0 +1,4 @@
+{"at":"2026-12-04T15:02:16+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-12-04T15:05:38+00:00","status":"QUEUED","note":"控制器和发布读回已核实，等待GPU卡位及源域冒烟","evidence":["n607_launch_readback.json"],"row_id":null}
+{"at":"2026-12-04T15:20:20+00:00","status":"RUNNING","note":"Source no-query smoke passed; both registered prediction rows await GPU capacity.","evidence":["report.md"],"row_id":null}
+{"at":"2026-12-04T15:34:08+00:00","status":"ANALYZED","note":"Both registered channel seeds completed independent truth-last scoring.","evidence":["channel_summary.json"],"row_id":null}

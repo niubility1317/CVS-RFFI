@@ -1,0 +1,55 @@
+{
+  "status": "VERIFIED",
+  "commit": "ba9402551a4999af1c13718ac47fb1f86df05ddc",
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 3,
+      "cwd_match": true,
+      "worker_flags": [
+        "fixed_clean_cache",
+        "frozen_sources",
+        "native_jitter_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native24_jitter.log": {
+      "bytes": 571,
+      "last_line": "LORA_CLEAN95 phase_native24_jitter 11 968 None 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "actual_source_shift_examples": {
+    "n": 11,
+    "sample_count": [
+      675,
+      731,
+      684,
+      687,
+      665,
+      680,
+      699,
+      715,
+      699,
+      689,
+      679
+    ],
+    "U_seen": 0
+  }
+}

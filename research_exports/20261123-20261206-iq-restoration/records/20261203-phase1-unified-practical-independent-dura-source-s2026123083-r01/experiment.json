@@ -1,0 +1,256 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 从零拟合共用双阶段独立恢复器",
+  "description": "共享可独立部署的时频粗恢复、按包作用估计与两阶段展开。每阶段融合正实谱先验。每侧 5120 个源 U 包和两个 Practical 观测，先拟合波形和观测一致性再增加冻结教师监督。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active unified restoration goal; authorized source-U teachers and frozen source V truth-last protocol.",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01",
+    "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01"
+  ],
+  "code": {
+    "commit": "ad2088f72e419e00e7c4452ee9d05f34edaa470a",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account FP32, TF32 off, CUDA Graph, independent CPU source scoring",
+    "cwd": "n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_independent_dura_source.py",
+      "experiments/pamf_lora_main/unified_practical_independent_dura.py"
+    ]
+  },
+  "data": {
+    "contract_ref": "LoRa lora_rx5_main_v1:392005 and ManySig Main 7/63/30 F0:392005, existing validated source observations",
+    "representation": "LoRa native complex64 [B,8192], WiSig native float32 [B,2,256] I then Q; same independent two-stage graph.",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig source RX 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "physical_ids_ref": "Fresh receiver-balanced ordered U_s role indices and two registered Practical views; approved r2181 independent V cache.",
+    "exposure": "Repeated ordered source V development panel. Historical formal RX results are reported only as archived risk evidence.",
+    "completion_criterion": "Existing standard on complete legal strong branch: positive six-view paired lower bound, Clean and low urban net nonnegative, key RX and TX drops at most 1 pp. Also report both new arms versus direct incumbent.",
+    "dataset": "LoRa native Full and WiSig ManySig Main, Phase1 source only",
+    "roles": {
+      "fit": "5,120 lawful U_s physical fit packets, 1,024 per source receiver, and 640 disjoint U_s held out. Two Practical observations per packet including a low regime and independent source Clean teacher guidance.",
+      "validation": "Frozen source V exact ordered physical rows, LoRa 1,200, WiSig 1,800; Clean and six Practical.",
+      "scoring": "Connect only source V true TX in an independent CPU scorer after both predictions freeze."
+    }
+  },
+  "permissions": {
+    "regime": "Only same-contract W24 E104, Tri-SIG-TIME SSL F0 and the lawful original native strong endpoints generate labels or full-waveform references on U_s. All reference models and recognition heads remain frozen.",
+    "query_use": "Zero target reads. No source-U true TX. Frozen V outputs before source V truth connection.",
+    "claim_scope": "Source-only mechanism test. Historical DURA and other formal results are retrospective evidence only."
+  },
+  "checkpoint": {
+    "initialization": "Every independent restoration layer begins from a fresh identity-oriented initialization; lawful full native strong branches are loaded only to generate U_s waveform references.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Audited original native real gain / complete R17 frozen waveforms used only as references on independently chosen legal U_s"
+      },
+      {
+        "ref": "20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01",
+        "role": "Independent frozen V same-row comparisons, no candidate weight reuse"
+      }
+    ],
+    "selection_rule": "Fixed 600-step paired-waveform phase and 1,400-step teacher-guided phase. Freeze the sole final weights and both coarse and standalone posterior outputs. Use the established same-packet strong-branch acceptance and track source complementarity."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current unified restoration goal",
+    "gpu_policy": "LoRa GPU3; WiSig GPU7. One worker per card from this run; existing controller and CUDA contexts remain allocated.",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 experiments.pamf_lora_main.unified_practical_independent_dura_source",
+    "stop_rule": "Technical only: role or checkpoint mismatch, invalid fit or native waveform, missing frozen matrix or nonfinite native result or held-out role mismatch."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/state.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/model.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/source-selection.npz",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/model.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/source-selection.npz"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired gains/harms and confidence intervals",
+      "per-scene paired comparison and coverage of errors shared by the recorded original paths",
+      "by receiver, TX and day"
+    ],
+    "dimensions": [
+      "seven source views",
+      "per source RX",
+      "per TX",
+      "historical formal risk"
+    ],
+    "prediction_ref": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_independent_dura_source score n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "native_independent_two_stage",
+      "purpose": "Fit a full independent recovery on two registered Practical observations per source packet; freeze coarse and posterior outputs",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_independent_dura_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "steps": 2000,
+        "source_u": 5120,
+        "source_u_holdout": 640,
+        "source_v": 1200,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions"
+        ],
+        "readouts": [
+          "independent_coarse",
+          "independent_full"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026123083,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_independent_dura_source worker n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/model.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/source-selection.npz"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "native_independent_two_stage",
+      "purpose": "Fit a full independent recovery on two registered Practical observations per source packet; freeze coarse and posterior outputs",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_independent_dura_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 2000,
+        "source_u": 5120,
+        "source_u_holdout": 640,
+        "source_v": 1800,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions"
+        ],
+        "readouts": [
+          "independent_coarse",
+          "independent_full"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026123083,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_independent_dura_source worker n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/model.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/source-selection.npz"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "native_independent_two_stage",
+      "purpose": "Independent CPU source V scoring after both complete matrices freeze",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_independent_dura_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/score",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_independent_dura_source score n607-project:/releases/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/lora/source-scores.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One standard Practical and a different low suburban or low urban observation per packet. Independent V validation uses all seven scenes. No DURA control model weights, V examples or target data in fitting."
+  ],
+  "registered_at": "2026-12-02T20:20:48+00:00"
+}

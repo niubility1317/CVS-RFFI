@@ -1,0 +1,483 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "used_for_training": false,
+  "method": "correctness-union upper bound of frozen predictions; no deployed routing",
+  "source": "20261202-phase1-unified-r17-relative-map-4800-formal-s2026122941-r02",
+  "views": {
+    "clean": {
+      "all": {
+        "relative": {
+          "n": 168000,
+          "correct": 145128,
+          "dura_correct": 145514,
+          "net": -386,
+          "only_dura": 821,
+          "only_union": 435,
+          "interval_pp": [
+            -0.2720386904761905,
+            -0.1869047619047619
+          ]
+        },
+        "relative_or_raw": {
+          "n": 168000,
+          "correct": 145764,
+          "dura_correct": 145514,
+          "net": 250,
+          "only_dura": 260,
+          "only_union": 510,
+          "interval_pp": [
+            0.11726190476190476,
+            0.18035714285714285
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 168000,
+          "correct": 145763,
+          "dura_correct": 145514,
+          "net": 249,
+          "only_dura": 263,
+          "only_union": 512,
+          "interval_pp": [
+            0.11607142857142858,
+            0.17797619047619048
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 168000,
+          "correct": 147213,
+          "dura_correct": 145514,
+          "net": 1699,
+          "only_dura": 162,
+          "only_union": 1861,
+          "interval_pp": [
+            0.9595238095238096,
+            1.062514880952381
+          ]
+        }
+      },
+      "14-7": {
+        "relative": {
+          "n": 24000,
+          "correct": 18902,
+          "dura_correct": 19033,
+          "net": -131,
+          "only_dura": 215,
+          "only_union": 84,
+          "interval_pp": [
+            -0.6916666666666667,
+            -0.4
+          ]
+        },
+        "relative_or_raw": {
+          "n": 24000,
+          "correct": 19065,
+          "dura_correct": 19033,
+          "net": 32,
+          "only_dura": 66,
+          "only_union": 98,
+          "interval_pp": [
+            0.029166666666666667,
+            0.24583333333333332
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 24000,
+          "correct": 19066,
+          "dura_correct": 19033,
+          "net": 33,
+          "only_dura": 67,
+          "only_union": 100,
+          "interval_pp": [
+            0.03333333333333333,
+            0.24166666666666667
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 24000,
+          "correct": 19344,
+          "dura_correct": 19033,
+          "net": 311,
+          "only_dura": 40,
+          "only_union": 351,
+          "interval_pp": [
+            1.1333333333333333,
+            1.45
+          ]
+        }
+      },
+      "14-7_TX1": {
+        "relative": {
+          "n": 4000,
+          "correct": 3276,
+          "dura_correct": 3375,
+          "net": -99,
+          "only_dura": 100,
+          "only_union": 1,
+          "interval_pp": [
+            -3.0,
+            -2.0
+          ]
+        },
+        "relative_or_raw": {
+          "n": 4000,
+          "correct": 3362,
+          "dura_correct": 3375,
+          "net": -13,
+          "only_dura": 22,
+          "only_union": 9,
+          "interval_pp": [
+            -0.575,
+            -0.05
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 4000,
+          "correct": 3362,
+          "dura_correct": 3375,
+          "net": -13,
+          "only_dura": 22,
+          "only_union": 9,
+          "interval_pp": [
+            -0.6,
+            -0.05
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 4000,
+          "correct": 3375,
+          "dura_correct": 3375,
+          "net": 0,
+          "only_dura": 21,
+          "only_union": 21,
+          "interval_pp": [
+            -0.325,
+            0.325
+          ]
+        }
+      },
+      "relative_vs_raw": {
+        "relative_fixes_raw": 379,
+        "relative_harms_raw": 636,
+        "raw_correct": 145385,
+        "dura_correct": 145514
+      }
+    },
+    "practical_low_suburban": {
+      "all": {
+        "relative": {
+          "n": 168000,
+          "correct": 136790,
+          "dura_correct": 136621,
+          "net": 169,
+          "only_dura": 8085,
+          "only_union": 8254,
+          "interval_pp": [
+            -0.044642857142857144,
+            0.2511904761904762
+          ]
+        },
+        "relative_or_raw": {
+          "n": 168000,
+          "correct": 146297,
+          "dura_correct": 136621,
+          "net": 9676,
+          "only_dura": 4637,
+          "only_union": 14313,
+          "interval_pp": [
+            5.605952380952381,
+            5.914285714285715
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 168000,
+          "correct": 144607,
+          "dura_correct": 136621,
+          "net": 7986,
+          "only_dura": 3615,
+          "only_union": 11601,
+          "interval_pp": [
+            4.620223214285715,
+            4.898258928571428
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 168000,
+          "correct": 151780,
+          "dura_correct": 136621,
+          "net": 15159,
+          "only_dura": 2122,
+          "only_union": 17281,
+          "interval_pp": [
+            8.869613095238096,
+            9.173854166666667
+          ]
+        }
+      },
+      "14-7": {
+        "relative": {
+          "n": 24000,
+          "correct": 18274,
+          "dura_correct": 19969,
+          "net": -1695,
+          "only_dura": 2376,
+          "only_union": 681,
+          "interval_pp": [
+            -7.508333333333334,
+            -6.583333333333333
+          ]
+        },
+        "relative_or_raw": {
+          "n": 24000,
+          "correct": 19625,
+          "dura_correct": 19969,
+          "net": -344,
+          "only_dura": 1496,
+          "only_union": 1152,
+          "interval_pp": [
+            -1.854375,
+            -1.0208333333333333
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 24000,
+          "correct": 20030,
+          "dura_correct": 19969,
+          "net": 61,
+          "only_dura": 1074,
+          "only_union": 1135,
+          "interval_pp": [
+            -0.125,
+            0.6418749999999989
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 24000,
+          "correct": 20784,
+          "dura_correct": 19969,
+          "net": 815,
+          "only_dura": 740,
+          "only_union": 1555,
+          "interval_pp": [
+            2.9875,
+            3.7834374999999993
+          ]
+        }
+      },
+      "14-7_TX1": {
+        "relative": {
+          "n": 4000,
+          "correct": 3137,
+          "dura_correct": 3564,
+          "net": -427,
+          "only_dura": 566,
+          "only_union": 139,
+          "interval_pp": [
+            -11.925,
+            -9.35
+          ]
+        },
+        "relative_or_raw": {
+          "n": 4000,
+          "correct": 3356,
+          "dura_correct": 3564,
+          "net": -208,
+          "only_dura": 410,
+          "only_union": 202,
+          "interval_pp": [
+            -6.375,
+            -4.0
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 4000,
+          "correct": 3389,
+          "dura_correct": 3564,
+          "net": -175,
+          "only_dura": 341,
+          "only_union": 166,
+          "interval_pp": [
+            -5.5,
+            -3.325
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 4000,
+          "correct": 3592,
+          "dura_correct": 3564,
+          "net": 28,
+          "only_dura": 226,
+          "only_union": 254,
+          "interval_pp": [
+            -0.35,
+            1.775
+          ]
+        }
+      },
+      "relative_vs_raw": {
+        "relative_fixes_raw": 19046,
+        "relative_harms_raw": 9507,
+        "raw_correct": 127251,
+        "dura_correct": 136621
+      }
+    },
+    "practical_low_urban": {
+      "all": {
+        "relative": {
+          "n": 168000,
+          "correct": 115897,
+          "dura_correct": 115586,
+          "net": 311,
+          "only_dura": 15809,
+          "only_union": 16120,
+          "interval_pp": [
+            -0.025029761904761905,
+            0.40062499999999984
+          ]
+        },
+        "relative_or_raw": {
+          "n": 168000,
+          "correct": 130226,
+          "dura_correct": 115586,
+          "net": 14640,
+          "only_dura": 11340,
+          "only_union": 25980,
+          "interval_pp": [
+            8.500595238095238,
+            8.932142857142857
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 168000,
+          "correct": 130933,
+          "dura_correct": 115586,
+          "net": 15347,
+          "only_dura": 7850,
+          "only_union": 23197,
+          "interval_pp": [
+            8.93092261904762,
+            9.341681547619048
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 168000,
+          "correct": 144333,
+          "dura_correct": 115586,
+          "net": 28747,
+          "only_dura": 4906,
+          "only_union": 33653,
+          "interval_pp": [
+            16.89392857142857,
+            17.32857142857143
+          ]
+        }
+      },
+      "14-7": {
+        "relative": {
+          "n": 24000,
+          "correct": 15060,
+          "dura_correct": 16123,
+          "net": -1063,
+          "only_dura": 3187,
+          "only_union": 2124,
+          "interval_pp": [
+            -5.05,
+            -3.8541666666666665
+          ]
+        },
+        "relative_or_raw": {
+          "n": 24000,
+          "correct": 17265,
+          "dura_correct": 16123,
+          "net": 1142,
+          "only_dura": 2298,
+          "only_union": 3440,
+          "interval_pp": [
+            4.174895833333333,
+            5.3875
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 24000,
+          "correct": 17674,
+          "dura_correct": 16123,
+          "net": 1551,
+          "only_dura": 1652,
+          "only_union": 3203,
+          "interval_pp": [
+            5.908229166666667,
+            7.025
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 24000,
+          "correct": 19675,
+          "dura_correct": 16123,
+          "net": 3552,
+          "only_dura": 1085,
+          "only_union": 4637,
+          "interval_pp": [
+            14.228958333333333,
+            15.400104166666663
+          ]
+        }
+      },
+      "14-7_TX1": {
+        "relative": {
+          "n": 4000,
+          "correct": 2261,
+          "dura_correct": 2287,
+          "net": -26,
+          "only_dura": 627,
+          "only_union": 601,
+          "interval_pp": [
+            -2.275,
+            1.0256249999999967
+          ]
+        },
+        "relative_or_raw": {
+          "n": 4000,
+          "correct": 2711,
+          "dura_correct": 2287,
+          "net": 424,
+          "only_dura": 437,
+          "only_union": 861,
+          "interval_pp": [
+            8.849375,
+            12.325
+          ]
+        },
+        "relative_or_previous_fusions": {
+          "n": 4000,
+          "correct": 2473,
+          "dura_correct": 2287,
+          "net": 186,
+          "only_dura": 477,
+          "only_union": 663,
+          "interval_pp": [
+            3.05,
+            6.275
+          ]
+        },
+        "all_frozen_legal_outputs": {
+          "n": 4000,
+          "correct": 3078,
+          "dura_correct": 2287,
+          "net": 791,
+          "only_dura": 270,
+          "only_union": 1061,
+          "interval_pp": [
+            17.999375,
+            21.375624999999996
+          ]
+        }
+      },
+      "relative_vs_raw": {
+        "relative_fixes_raw": 43530,
+        "relative_harms_raw": 14329,
+        "raw_correct": 86696,
+        "dura_correct": 115586
+      }
+    }
+  }
+}

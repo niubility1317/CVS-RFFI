@@ -1,0 +1,225 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 邻点复数修正与源域缓存读取修复",
+  "description": "Fit one common native lag-filter residual with a real reusable source-U dual-branch and teacher cache; compare same-weight explicit-neighbour ablation.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01"
+  ],
+  "code": {
+    "commit": "e4fb710519084b664789a3e1ce917f2db55845a4",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account. FP32 and TF32 off. Fixed GPUs LoRa 5 and WiSig 7.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_lag_filter_source.py",
+      "experiments/pamf_lora_main/unified_lag_filter.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 lawful source U physical packets with same old pair renderer and exact teacher. Persist both Practical views and designated Clean preservation subset of frozen branch waveforms, original raw, and pseudo-identity metadata. Reload through frozen-scope cache reader before fitting.",
+      "validation": "1200 LoRa/1800 WiSig source V, both seven scenes, eleven archived controls and two new readouts. No target input in this run."
+    },
+    "physical_ids_ref": "Same source fit identities and paired observation seeds as recorded paired-wave source run. Same V physical order and source cache as eleven frozen controls.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "The fixed source V panel has been used for earlier diagnostics. Target exposure in this run is zero.",
+    "claim_scope": "Both native interfaces and source-only latency and paired accuracy. Historical priority RX scores remain report-only evidence."
+  },
+  "permissions": {
+    "regime": "Source-only two-dataset recovery",
+    "query_use": "None in current run",
+    "claim_scope": "Source U pseudo-labels from authorized fixed readers only; no actual source U TX, no source V during fit, no target IQ or truth."
+  },
+  "checkpoint": {
+    "initialization": "Both authorized complete native branches frozen. New residual head with zero output, no inherited trained residual weights.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-paired-wave-source-s2026122151-r01",
+        "role": "Frozen exact source fit recipe and eleven archived V controls."
+      },
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Same frozen source-qualified core of both native path outputs."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Both actual complete source-U raw/branch/teacher caches; no trained weights from failed r01."
+      }
+    ],
+    "selection_rule": "Fixed 360 steps, same seed/sampler/recognition and retention settings as matched earlier source run. Explicit ±1,±2,±4,±8 neighbour differences, 12% reference waveform RMS cap. Candidate plus same weights with derivative bases switched off. Existing source promotion rule."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-lag-filter",
+    "gpu_policy": "LoRa GPU5 training B4 predict B8; WiSig GPU7 B16/B32.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02 experiments.pamf_lora_main.unified_lag_filter_source",
+    "stop_rule": "Source role, checkpoint/cache/native smoke, nonfinite fit/inference, immutable root or source freeze/truth-side mismatch. Negative metrics do not stop healthy workers."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet Clean/six/low and group metrics",
+      "both original paths wrong and now correct",
+      "new harm to strong source reference",
+      "frozen software cache write, read and peak artifact size, preparation and fit time"
+    ],
+    "dimensions": [
+      "2 native datasets, 7 source views, 11 old controls and 2 new readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_lag_filter_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Native lag-residual filter",
+      "purpose": "Train once, isolate neighbour directions and record true reusable preparation speed.",
+      "config_ref": "experiments/pamf_lora_main/unified_lag_filter_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122171
+      },
+      "seed_notes": "Original matched source seed and fixed Practical rendered observations; new evaluation bootstrap seed 2026122171.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360
+      },
+      "budget_ref": "360 steps B4, source predictions B8; one zero-head and same-weight ablation after training",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_lag_filter_source worker n607-project:/releases/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Native lag-residual filter",
+      "purpose": "Train once, isolate neighbour directions and record true reusable preparation speed.",
+      "config_ref": "experiments/pamf_lora_main/unified_lag_filter_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122171
+      },
+      "seed_notes": "Original matched source seed and fixed Practical rendered observations; new evaluation bootstrap seed 2026122171.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00045,
+        "steps": 360
+      },
+      "budget_ref": "360 steps B16, source predictions B32; one zero-head and same-weight ablation after training",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_lag_filter_source worker n607-project:/releases/20261202-phase1-unified-practical-lag-filter-source-s2026122171-r02-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Cached source tensors are immutable run artifacts on N607, never committed.",
+    "Run reload validates the same source U physical ordering and frozen teacher/branch references before using waveform/score tensors.",
+    "Same-weight ablation removes only explicit neighbour direction terms; the filter still observes local lag features.",
+    "N607 torch expects filename str for mmap. r02 reads lawful extracted r01 source contexts under the exact same contract. Preserve original outputs and science."
+  ],
+  "replaces_run_id": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+  "registered_at": "2026-12-02T05:48:23+00:00"
+}

@@ -1,0 +1,127 @@
+{
+  "dataset": "LoRa",
+  "time": "2026-11-24T11:07:56.060984+00:00",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "target_truth_read": false
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_U": 12,
+    "active": 12,
+    "clean_active": 0,
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "target_reads": 0
+  },
+  "release_binding": true,
+  "code_commit": "3ee479140c533f3c14756460104736a75dd1bc23",
+  "workers": [
+    {
+      "stage": "smoke",
+      "row": "source",
+      "scheduled_gpu": "0",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-0",
+      "scheduled_gpu": "1",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-1",
+      "scheduled_gpu": "0",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-2",
+      "scheduled_gpu": "5",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-3",
+      "scheduled_gpu": "6",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-0",
+      "scheduled_gpu": "2",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-1",
+      "scheduled_gpu": "7",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-2",
+      "scheduled_gpu": "3",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-3",
+      "scheduled_gpu": "1",
+      "process": null,
+      "gpu_process": null
+    }
+  ],
+  "logs": {
+    "evaluate-residual-2.log": {
+      "bytes": 2184,
+      "views": 28
+    },
+    "evaluate-full-0.log": {
+      "bytes": 2062,
+      "views": 28
+    },
+    "evaluate-full-2.log": {
+      "bytes": 2061,
+      "views": 28
+    },
+    "evaluate-full-3.log": {
+      "bytes": 1656,
+      "views": 21
+    },
+    "evaluate-residual-0.log": {
+      "bytes": 2185,
+      "views": 28
+    },
+    "evaluate-residual-3.log": {
+      "bytes": 1748,
+      "views": 21
+    },
+    "evaluate-full-1.log": {
+      "bytes": 2098,
+      "views": 28
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "views": 0
+    },
+    "evaluate-residual-1.log": {
+      "bytes": 2219,
+      "views": 28
+    }
+  },
+  "closed_predictions": true,
+  "files": 1260
+}

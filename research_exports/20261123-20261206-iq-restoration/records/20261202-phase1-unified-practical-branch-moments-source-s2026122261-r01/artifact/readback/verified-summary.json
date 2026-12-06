@@ -1,0 +1,238 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_BRANCH_MOMENTS_SCORED",
+    "target_reads": 0,
+    "truth_last": true,
+    "passes": {
+      "moments_diagonal": {
+        "lora": false,
+        "wisig": false
+      },
+      "moments_correlated": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "lora": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35464,
+    "log_growth": 448,
+    "held": {
+      "held_after_moments": {
+        "aligned_mse": {
+          "anchor": 1.2314016819000244,
+          "moments_diagonal": 0.9888169169425964,
+          "moments_correlated": 0.9955497980117798,
+          "paired_clean_projection": 0.900188684463501
+        },
+        "moment_mse": 0.17150866985321045,
+        "repairs": {
+          "moments_diagonal": 62,
+          "moments_correlated": 65,
+          "paired_clean_projection": 53
+        },
+        "harms": {
+          "moments_diagonal": 256,
+          "moments_correlated": 232,
+          "paired_clean_projection": 156
+        }
+      },
+      "held_after_identity": {
+        "aligned_mse": {
+          "anchor": 1.2314016819000244,
+          "moments_diagonal": 0.994770348072052,
+          "moments_correlated": 1.001039743423462,
+          "paired_clean_projection": 0.900188684463501
+        },
+        "moment_mse": 0.17358240485191345,
+        "repairs": {
+          "moments_diagonal": 53,
+          "moments_correlated": 57,
+          "paired_clean_projection": 53
+        },
+        "harms": {
+          "moments_diagonal": 176,
+          "moments_correlated": 135,
+          "paired_clean_projection": 156
+        }
+      }
+    },
+    "time": {
+      "shape_cache_seconds": 2.0048532490618527,
+      "shape_seconds": 3.2535831900313497,
+      "identity_seconds": 33.910639287903905
+    },
+    "prediction_seconds": 97.93009081296623,
+    "results": {
+      "moments_diagonal": {
+        "scores": {
+          "clean": {
+            "repaired": 4,
+            "harmed": 11,
+            "net": -7,
+            "difference_pp": -0.5833333333333334
+          },
+          "six_scene": {
+            "repaired": 291,
+            "harmed": 1353,
+            "net": -1062,
+            "difference_pp": -14.75
+          },
+          "practical_low_urban": {
+            "repaired": 94,
+            "harmed": 219,
+            "net": -125,
+            "difference_pp": -10.416666666666666
+          }
+        },
+        "ci95_pp": [
+          -15.972222222222221,
+          -13.541666666666666
+        ],
+        "passes": false
+      },
+      "moments_correlated": {
+        "scores": {
+          "clean": {
+            "repaired": 4,
+            "harmed": 9,
+            "net": -5,
+            "difference_pp": -0.4166666666666667
+          },
+          "six_scene": {
+            "repaired": 290,
+            "harmed": 1096,
+            "net": -806,
+            "difference_pp": -11.194444444444445
+          },
+          "practical_low_urban": {
+            "repaired": 94,
+            "harmed": 185,
+            "net": -91,
+            "difference_pp": -7.583333333333333
+          }
+        },
+        "ci95_pp": [
+          -12.236458333333333,
+          -10.097222222222221
+        ],
+        "passes": false
+      }
+    }
+  },
+  "wisig": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35464,
+    "log_growth": 0,
+    "held": {
+      "held_after_moments": {
+        "aligned_mse": {
+          "anchor": 0.03374684974551201,
+          "moments_diagonal": 0.03289559856057167,
+          "moments_correlated": 0.03288957104086876,
+          "paired_clean_projection": 0.020747553557157516
+        },
+        "moment_mse": 0.003676777705550194,
+        "repairs": {
+          "moments_diagonal": 4,
+          "moments_correlated": 2,
+          "paired_clean_projection": 42
+        },
+        "harms": {
+          "moments_diagonal": 9,
+          "moments_correlated": 6,
+          "paired_clean_projection": 1
+        }
+      },
+      "held_after_identity": {
+        "aligned_mse": {
+          "anchor": 0.03374684974551201,
+          "moments_diagonal": 0.0333661250770092,
+          "moments_correlated": 0.03317473083734512,
+          "paired_clean_projection": 0.020747553557157516
+        },
+        "moment_mse": 0.0037847356870770454,
+        "repairs": {
+          "moments_diagonal": 9,
+          "moments_correlated": 8,
+          "paired_clean_projection": 42
+        },
+        "harms": {
+          "moments_diagonal": 10,
+          "moments_correlated": 8,
+          "paired_clean_projection": 1
+        }
+      }
+    },
+    "time": {
+      "shape_cache_seconds": 0.3875709078274667,
+      "shape_seconds": 3.1697202338837087,
+      "identity_seconds": 12.633038843981922
+    },
+    "prediction_seconds": 12.546219823881984,
+    "results": {
+      "moments_diagonal": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 42,
+            "harmed": 37,
+            "net": 5,
+            "difference_pp": 0.046296296296296294
+          },
+          "practical_low_urban": {
+            "repaired": 14,
+            "harmed": 20,
+            "net": -6,
+            "difference_pp": -0.3333333333333333
+          }
+        },
+        "ci95_pp": [
+          -0.12962962962962962,
+          0.22245370370370243
+        ],
+        "passes": false
+      },
+      "moments_correlated": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 34,
+            "harmed": 21,
+            "net": 13,
+            "difference_pp": 0.12037037037037036
+          },
+          "practical_low_urban": {
+            "repaired": 13,
+            "harmed": 12,
+            "net": 1,
+            "difference_pp": 0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.018518518518518517,
+          0.26851851851851855
+        ],
+        "passes": false
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01",
+  "group_id": "wisig-direct-r69-low-urban-continuation",
+  "display_name": "WiSig Adaptive 直蒸馏 R69 的 Low Urban 续训",
+  "description": "Prior-only continuation of the fixed direct R69 under two Full Low Urban strengths, with historical IQ replay and clean retention.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "WiSig",
+    "DURA",
+    "Main_split",
+    "practical",
+    "truth-last",
+    "adaptive",
+    "matched-replay"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261126-phase1-wisig-r17-direct-r69-adaptive-m1-r01",
+    "20261126-phase1-wisig-original-dura-operator-m1-r01"
+  ],
+  "authorization": "User requested Low Urban continuation and release, with Full-only target tests.",
+  "code": {
+    "commit": "93051483ce0709da8c27db72c869c9e5c25f1ea2",
+    "checkout": "n607-project:\\wisig-blind-dura-stress\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig / ManySig Main split",
+    "version": "F0 Main split frozen",
+    "representation": "float32 (2, 256) post-sync noeq; 25 MS/s",
+    "contract_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "physical_ids_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/train/physical_ids.npy; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/index.npz; fixed per-split wrappers",
+    "label_map_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700
+    },
+    "train_ratio": "63000 original L/U source records per epoch. 25% default Low Urban, 25% strong Low Urban, 37.5% mixed replay, 12.5% explicit clean.",
+    "capsule_id": null,
+    "split_id": "F0 Main split cross_rx=126000 and cross_both=42000",
+    "validation_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "support_query_ref": "N/A Phase1; experiment has no support set",
+    "leo_config_ref": "Source Full Low Urban post_sync/noeq with IQ-only simulator boundary and independent source namespace; usual default/strong Full Main tests and clean."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test only; CPU scorer receives truth after four Full shards close",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 simulator-based cross-receiver stress benchmark; historical target previously scored"
+  },
+  "checkpoint": {
+    "initialization": "Exact frozen direct R69 E20 weight copy; no intermediate stage weights. Freeze coarse and action estimation; continue only the two priors.",
+    "sources": [
+      {
+        "role": "frozen_source_initialization_and_replay_anchor",
+        "run": "20261126-phase1-wisig-r17-direct-r69-adaptive-m1-r01",
+        "stage": "r69",
+        "epoch": 20,
+        "updates": 4940
+      },
+      {
+        "role": "upstream_frozen_provenance_and_same_parent_eval_peer",
+        "run": "20261126-phase1-wisig-original-dura-operator-m1-r01",
+        "stage": "r17/r69"
+      }
+    ]
+  },
+  "execution": {
+    "host": "N607 ordinary account",
+    "launch_owner": "current Codex chat",
+    "gpu_policy": "Single source training card with 12 GiB free; choose by median utilization and memory. Up to two test cards.",
+    "remote_run_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01",
+    "remote_log_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/logs",
+    "local_artifact_root": "project:/local_artifacts/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_r69_low_urban dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01-release/runtime.json",
+    "stop_rule": "Stop this run for incompatible source contract, nonfinite loss/gradients, worker failure or incomplete predictions. Do not stop for results."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_low_urban/complete.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/first_update.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/training.jsonl",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/final.pt",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/complete.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/evaluation_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/predictions",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_F1",
+      "paired net correction",
+      "95% paired bootstrap interval",
+      "clean retention",
+      "Low Urban accuracy",
+      "source training wall time"
+    ],
+    "dimensions": [
+      "default/strong",
+      "Full Practical and clean",
+      "cross_rx/cross_both",
+      "six-scene mean",
+      "Low Urban",
+      "receiver",
+      "frozen PAMF seed"
+    ],
+    "prediction_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/predictions",
+    "scorer_ref": "wisig_dura_stress_score:score"
+  },
+  "rows": [
+    {
+      "row_id": "adaptive-direct-r69-low-urban-s2026092701",
+      "method": "adaptive_direct_r69_low_urban_prior_tune",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_r69_low_urban",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_runtime.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "none during continuation",
+        "source_low_urban_default_fraction": 0.25,
+        "source_low_urban_strong_fraction": 0.25,
+        "source_historical_replay_fraction": 0.375,
+        "source_explicit_clean_fraction": 0.125
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026112611,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Historical replay kept; source practical uses independent namespace, augmentation seed 2026112611, receiver seed 2026112612, shuffle seed 2026112613; PAMF seeds are readouts.",
+      "k": null,
+      "scenario": "Low Urban source continuation; default and strong Full Main tests",
+      "optimizer": "AdamW; weight decay 1e-4; clip 1; priors only; fresh optimizer state",
+      "lr": "2e-5 to 5e-5 in first 100 updates, cosine to 5e-6",
+      "epochs": 10,
+      "fl_rounds": null,
+      "budget_ref": "10 fixed epochs, 2470 updates after 4940 direct-distillation updates, batch 256",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/final.pt",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/logs/fit-low_urban.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_r69_low_urban dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_low_urban/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_smoke.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/first_update.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/training.jsonl",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/final.pt",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/student/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/evaluation_smoke.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/predictions",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Low Urban loss is paired IQ NMSE and 0.05 multiscale spectral loss. Mixed replay matches frozen direct R69 final IQ. Explicit clean uses IQ identity loss.",
+    "Freeze the final E10 checkpoint regardless of losses. Model still has 266951 parameters, two unfolded priors, and four CG steps.",
+    "Source R07 IQ and new simulated received IQ are permitted inputs. Simulator action/noise, TX truths, PAMF weights and test inputs are absent from training.",
+    "All input packets including clean pass through DURA before PAMF. Compare same frozen decisions for same-parent direct and staged R69."
+  ],
+  "registered_at": "2026-11-26T05:45:57.684178+00:00"
+}

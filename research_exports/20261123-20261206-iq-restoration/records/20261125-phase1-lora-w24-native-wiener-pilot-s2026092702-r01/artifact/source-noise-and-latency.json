@@ -1,0 +1,40 @@
+{
+  "no_f": true,
+  "target_reads": 0,
+  "no_TX": true,
+  "variance_probe": {
+    "practical_high": {
+      "n": 100,
+      "active": 95,
+      "noise_est_to_exact_quantiles": [
+        0.988057791278447,
+        1.041276063074907,
+        1.1249501559863033
+      ],
+      "recv_added_noise_SNR_median": 29.871768665557695
+    },
+    "practical_low_urban": {
+      "n": 100,
+      "active": 100,
+      "noise_est_to_exact_quantiles": [
+        0.9580713251579269,
+        1.0077038096413795,
+        1.047766433966964
+      ],
+      "recv_added_noise_SNR_median": 9.736494619679018
+    }
+  },
+  "b1_scope": "shared RTX3090 GPU 7, G-only, preloaded B1, wall synchronized",
+  "latency": {
+    "bypass": {
+      "n": 24,
+      "median_ms": 3.4722599666565657,
+      "p95_ms": 5.324975645635277
+    },
+    "low_urban_active": {
+      "n": 24,
+      "median_ms": 7.4382624588906765,
+      "p95_ms": 17.08326928783208
+    }
+  }
+}

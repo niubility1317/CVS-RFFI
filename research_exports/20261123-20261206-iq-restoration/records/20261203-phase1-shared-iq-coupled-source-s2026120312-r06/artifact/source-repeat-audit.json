@@ -1,0 +1,40 @@
+{
+  "lora": {
+    "count": 150,
+    "clean": {
+      "dominant_lag": 1024,
+      "dominant_count": 137,
+      "coherence_median": 0.9990471601486206,
+      "coherence_above_08": 150,
+      "consensus_edit_rms_median": 0.04482362046837807,
+      "diagnostic_projection_nmse_reduction_pct": null
+    },
+    "low": {
+      "dominant_lag": 1024,
+      "dominant_count": 63,
+      "coherence_median": 0.9083639979362488,
+      "coherence_above_08": 100,
+      "consensus_edit_rms_median": 0.40340837836265564,
+      "diagnostic_projection_nmse_reduction_pct": 48.483116149902344
+    }
+  },
+  "wisig": {
+    "count": 150,
+    "clean": {
+      "dominant_lag": 40,
+      "dominant_count": 53,
+      "coherence_median": 0.6919394135475159,
+      "coherence_above_08": 1,
+      "consensus_edit_rms_median": 0.7346428036689758,
+      "diagnostic_projection_nmse_reduction_pct": null
+    },
+    "low": {
+      "dominant_lag": 20,
+      "dominant_count": 42,
+      "coherence_median": 0.5725800395011902,
+      "coherence_above_08": 0,
+      "consensus_edit_rms_median": 0.843782901763916,
+      "diagnostic_projection_nmse_reduction_pct": 23.81509017944336
+    }
+  }
+}

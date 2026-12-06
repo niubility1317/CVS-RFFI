@@ -1,0 +1,357 @@
+{
+  "status": "TARGET_PILOT_SCORED",
+  "truth_last": true,
+  "dataset": "wisig",
+  "receiver": "1-1",
+  "n": 259,
+  "modes": [
+    "direct",
+    "r17",
+    "real_gain",
+    "dura_v1",
+    "fusion"
+  ],
+  "views": {
+    "clean": {
+      "correct": [
+        221,
+        221,
+        216,
+        219,
+        220
+      ],
+      "accuracy": [
+        0.8532818532818532,
+        0.8532818532818532,
+        0.833976833976834,
+        0.8455598455598455,
+        0.8494208494208494
+      ],
+      "pairs": {
+        "direct": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "half_nets": [
+            0,
+            -1
+          ],
+          "ci95": [
+            -3.0,
+            0.0
+          ]
+        },
+        "r17": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "half_nets": [
+            0,
+            -1
+          ],
+          "ci95": [
+            -3.0,
+            0.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 8,
+          "harmed": 4,
+          "net": 4,
+          "half_nets": [
+            0,
+            4
+          ],
+          "ci95": [
+            -3.0,
+            11.0
+          ]
+        },
+        "dura_v1": {
+          "repaired": 2,
+          "harmed": 1,
+          "net": 1,
+          "half_nets": [
+            1,
+            0
+          ],
+          "ci95": [
+            -2.0,
+            5.0
+          ]
+        }
+      },
+      "by_tx": {
+        "0": {
+          "n": 17,
+          "correct": [
+            17,
+            17,
+            17,
+            17,
+            17
+          ]
+        },
+        "1": {
+          "n": 48,
+          "correct": [
+            22,
+            22,
+            23,
+            22,
+            22
+          ]
+        },
+        "2": {
+          "n": 49,
+          "correct": [
+            39,
+            39,
+            34,
+            37,
+            38
+          ]
+        },
+        "3": {
+          "n": 48,
+          "correct": [
+            47,
+            47,
+            47,
+            47,
+            47
+          ]
+        },
+        "4": {
+          "n": 49,
+          "correct": [
+            49,
+            49,
+            49,
+            49,
+            49
+          ]
+        },
+        "5": {
+          "n": 48,
+          "correct": [
+            47,
+            47,
+            46,
+            47,
+            47
+          ]
+        }
+      },
+      "by_day": {
+        "2021_03_08": {
+          "n": 81,
+          "correct": [
+            71,
+            71,
+            71,
+            71,
+            71
+          ]
+        },
+        "2021_03_15": {
+          "n": 81,
+          "correct": [
+            68,
+            69,
+            61,
+            66,
+            68
+          ]
+        },
+        "2021_03_23": {
+          "n": 97,
+          "correct": [
+            82,
+            81,
+            84,
+            82,
+            81
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "correct": [
+        133,
+        180,
+        110,
+        176,
+        186
+      ],
+      "accuracy": [
+        0.5135135135135135,
+        0.694980694980695,
+        0.4247104247104247,
+        0.6795366795366795,
+        0.7181467181467182
+      ],
+      "pairs": {
+        "direct": {
+          "repaired": 69,
+          "harmed": 16,
+          "net": 53,
+          "half_nets": [
+            26,
+            27
+          ],
+          "ci95": [
+            36.0,
+            70.0
+          ]
+        },
+        "r17": {
+          "repaired": 9,
+          "harmed": 3,
+          "net": 6,
+          "half_nets": [
+            5,
+            1
+          ],
+          "ci95": [
+            0.0,
+            13.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 90,
+          "harmed": 14,
+          "net": 76,
+          "half_nets": [
+            35,
+            41
+          ],
+          "ci95": [
+            58.0,
+            94.0
+          ]
+        },
+        "dura_v1": {
+          "repaired": 28,
+          "harmed": 18,
+          "net": 10,
+          "half_nets": [
+            6,
+            4
+          ],
+          "ci95": [
+            -3.0,
+            23.0
+          ]
+        }
+      },
+      "by_tx": {
+        "0": {
+          "n": 17,
+          "correct": [
+            10,
+            15,
+            8,
+            14,
+            15
+          ]
+        },
+        "1": {
+          "n": 48,
+          "correct": [
+            14,
+            4,
+            9,
+            7,
+            8
+          ]
+        },
+        "2": {
+          "n": 49,
+          "correct": [
+            26,
+            41,
+            25,
+            43,
+            42
+          ]
+        },
+        "3": {
+          "n": 48,
+          "correct": [
+            20,
+            33,
+            21,
+            32,
+            33
+          ]
+        },
+        "4": {
+          "n": 49,
+          "correct": [
+            25,
+            47,
+            22,
+            48,
+            47
+          ]
+        },
+        "5": {
+          "n": 48,
+          "correct": [
+            38,
+            40,
+            25,
+            32,
+            41
+          ]
+        }
+      },
+      "by_day": {
+        "2021_03_08": {
+          "n": 81,
+          "correct": [
+            46,
+            57,
+            28,
+            61,
+            59
+          ]
+        },
+        "2021_03_15": {
+          "n": 81,
+          "correct": [
+            42,
+            54,
+            43,
+            47,
+            56
+          ]
+        },
+        "2021_03_23": {
+          "n": 97,
+          "correct": [
+            45,
+            69,
+            39,
+            68,
+            71
+          ]
+        }
+      }
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "r17": -1,
+    "real_gain": 4,
+    "dura_v1": 1
+  },
+  "available_control_screen_pass": false,
+  "unavailable_exact_checkpoint_reference": [],
+  "exposure": "development target pilot; excluded from any later reserved acceptance set",
+  "target_used_for_training_or_weight_selection": false,
+  "formal_acceptance_complete": false,
+  "predicted_blind_pool": 2000,
+  "prior_truth_exposure": "Selected WiSig positions exclude prior pilot prediction pools, but the WiSig truth file and historical Main test were already exposed; this is development testing, not independent blind acceptance."
+}

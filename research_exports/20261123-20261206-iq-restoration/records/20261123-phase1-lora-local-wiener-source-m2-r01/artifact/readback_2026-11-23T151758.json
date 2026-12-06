@@ -1,0 +1,81 @@
+{
+  "time": "2026-11-23T15:17:58.201629+00:00",
+  "state": {
+    "status": "SOURCE_SCORED"
+  },
+  "smoke": {
+    "status": "PASS",
+    "rows": 2,
+    "V_reads": 0,
+    "TX_reads": 0,
+    "target_reads": 0,
+    "b1_three_readouts": {
+      "source_clean": {
+        "median_ms": 2.349871094338596,
+        "active": false
+      },
+      "generic_disturbance": {
+        "median_ms": 11.171170976012945,
+        "active": true
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": null,
+  "workers": [
+    {
+      "step": "calibrate",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "2",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "score",
+      "scheduled_gpu": "None",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "score-source.log": {
+      "bytes": 32,
+      "completed_views": 0
+    },
+    "evaluate-full.log": {
+      "bytes": 756,
+      "completed_views": 7
+    },
+    "calibrate-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    }
+  },
+  "frozen_files": 2,
+  "scores_present": 2
+}

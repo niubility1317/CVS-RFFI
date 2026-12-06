@@ -1,0 +1,114 @@
+{
+  "dataset": "lora",
+  "receiver": "n210_2",
+  "source": "frozen_matched_risk_predictions_truth_last",
+  "run_ids": {
+    "repeat": {
+      "lora": "20261202-phase1-lora-recurrence-prior-s2026121321-r01",
+      "wisig": "20261202-phase1-wisig-recurrence-prior-s2026121329-r01"
+    },
+    "readout": {
+      "lora": "20261202-phase1-lora-fingerprint-support-s2026121301-r01",
+      "wisig": "20261202-phase1-wisig-fingerprint-support-s2026121309-r01"
+    },
+    "spectral": {
+      "lora": "20261202-phase1-lora-spectral-likelihood-s2026121281-r01",
+      "wisig": "20261202-phase1-wisig-spectral-likelihood-s2026121289-r01"
+    },
+    "coordinates": {
+      "lora": "20261202-phase1-lora-coordinate-prior-s2026121261-r01",
+      "wisig": "20261202-phase1-wisig-coordinate-prior-s2026121269-r01"
+    },
+    "full": {
+      "lora": "20261202-phase1-lora-full-posterior-s2026121241-r01",
+      "wisig": "20261202-phase1-wisig-full-posterior-s2026121249-r01"
+    },
+    "inverse": {
+      "lora": "20261202-phase1-lora-r17-inverse-prior-s2026121221-r01",
+      "wisig": "20261202-phase1-wisig-r17-inverse-prior-s2026121229-r01"
+    },
+    "source_support": {
+      "lora": "20261202-phase1-lora-r17-source-support-s2026121181-r01",
+      "wisig": "20261202-phase1-wisig-r17-source-support-s2026121189-r01"
+    }
+  },
+  "omitted": {},
+  "views": {
+    "clean": {
+      "count": 600,
+      "strong_name": "real_gain",
+      "strong_correct": 571,
+      "correct_by_method": {
+        "candidate": 576,
+        "direct": 576,
+        "dura": 576,
+        "real_gain": 571,
+        "original_anchor": 571,
+        "readout": 565,
+        "spectral": 579,
+        "coordinates": 578,
+        "full": 571,
+        "inverse": 571,
+        "source_support": 595
+      },
+      "best_case_union_fitted": 595,
+      "best_case_union_fitted_plus_anchor": 595,
+      "strong_correct_uncovered_by_entire_library": 0,
+      "not_covered_by_readout_or_anchor": 0,
+      "newly_recovered_from_readout_anchor_misses": 0,
+      "newest_correct_unique_in_legal_library": 0,
+      "newest_rescues_previously_uncovered_strong": 0,
+      "uncovered_strong_by_tx": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0
+      },
+      "diagnostic_only": true
+    },
+    "practical_low_urban": {
+      "count": 600,
+      "strong_name": "real_gain",
+      "strong_correct": 393,
+      "correct_by_method": {
+        "candidate": 310,
+        "direct": 300,
+        "dura": 302,
+        "real_gain": 393,
+        "original_anchor": 393,
+        "readout": 220,
+        "spectral": 333,
+        "coordinates": 254,
+        "full": 126,
+        "inverse": 332,
+        "source_support": 369
+      },
+      "best_case_union_fitted": 505,
+      "best_case_union_fitted_plus_anchor": 508,
+      "strong_correct_uncovered_by_entire_library": 0,
+      "not_covered_by_readout_or_anchor": 0,
+      "newly_recovered_from_readout_anchor_misses": 0,
+      "newest_correct_unique_in_legal_library": 3,
+      "newest_rescues_previously_uncovered_strong": 0,
+      "uncovered_strong_by_tx": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0
+      },
+      "diagnostic_only": true
+    }
+  }
+}

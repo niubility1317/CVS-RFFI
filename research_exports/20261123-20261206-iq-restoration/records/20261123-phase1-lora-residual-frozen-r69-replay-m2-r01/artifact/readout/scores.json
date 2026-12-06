@@ -1,0 +1,6095 @@
+{
+  "status": "ANALYZED",
+  "records": [
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 21824,
+          "macro_f1": 0.7207045446436092
+        },
+        "dura_half": {
+          "correct": 21785,
+          "macro_f1": 0.718401670628958
+        }
+      },
+      "repaired": 243,
+      "damaged": 282
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1624,
+          "macro_f1": 0.8099516879237306
+        },
+        "dura_half": {
+          "correct": 1623,
+          "macro_f1": 0.8074501976213619
+        }
+      },
+      "repaired": 18,
+      "damaged": 19
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1708,
+          "macro_f1": 0.8530394152945855
+        },
+        "dura_half": {
+          "correct": 1718,
+          "macro_f1": 0.8565668324693405
+        }
+      },
+      "repaired": 24,
+      "damaged": 14
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1661,
+          "macro_f1": 0.8281733110619538
+        },
+        "dura_half": {
+          "correct": 1655,
+          "macro_f1": 0.8230785396881048
+        }
+      },
+      "repaired": 12,
+      "damaged": 18
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1456,
+          "macro_f1": 0.7090095191406244
+        },
+        "dura_half": {
+          "correct": 1447,
+          "macro_f1": 0.7020441724192887
+        }
+      },
+      "repaired": 19,
+      "damaged": 28
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1561,
+          "macro_f1": 0.7786054233430105
+        },
+        "dura_half": {
+          "correct": 1559,
+          "macro_f1": 0.7765351033128983
+        }
+      },
+      "repaired": 16,
+      "damaged": 18
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1517,
+          "macro_f1": 0.7503683649267959
+        },
+        "dura_half": {
+          "correct": 1516,
+          "macro_f1": 0.7480328282681056
+        }
+      },
+      "repaired": 17,
+      "damaged": 18
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1579,
+          "macro_f1": 0.7871387416818426
+        },
+        "dura_half": {
+          "correct": 1588,
+          "macro_f1": 0.7892953145195203
+        }
+      },
+      "repaired": 26,
+      "damaged": 17
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1303,
+          "macro_f1": 0.6455572229187891
+        },
+        "dura_half": {
+          "correct": 1273,
+          "macro_f1": 0.6282757543094484
+        }
+      },
+      "repaired": 15,
+      "damaged": 45
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1363,
+          "macro_f1": 0.6655454992999026
+        },
+        "dura_half": {
+          "correct": 1362,
+          "macro_f1": 0.6632911805909331
+        }
+      },
+      "repaired": 13,
+      "damaged": 14
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1416,
+          "macro_f1": 0.6949882587301105
+        },
+        "dura_half": {
+          "correct": 1435,
+          "macro_f1": 0.7040500852166485
+        }
+      },
+      "repaired": 29,
+      "damaged": 10
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1362,
+          "macro_f1": 0.6687475833374656
+        },
+        "dura_half": {
+          "correct": 1379,
+          "macro_f1": 0.6768392038595218
+        }
+      },
+      "repaired": 39,
+      "damaged": 22
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1336,
+          "macro_f1": 0.6155398634941625
+        },
+        "dura_half": {
+          "correct": 1329,
+          "macro_f1": 0.6118663864332496
+        }
+      },
+      "repaired": 2,
+      "damaged": 9
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1330,
+          "macro_f1": 0.6158425022091701
+        },
+        "dura_half": {
+          "correct": 1303,
+          "macro_f1": 0.6030719744621094
+        }
+      },
+      "repaired": 0,
+      "damaged": 27
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1274,
+          "macro_f1": 0.5804118744358554
+        },
+        "dura_half": {
+          "correct": 1272,
+          "macro_f1": 0.5800946228706076
+        }
+      },
+      "repaired": 5,
+      "damaged": 7
+    },
+    {
+      "seed": 2026092701,
+      "view": "clean",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1334,
+          "macro_f1": 0.6645780930468869
+        },
+        "dura_half": {
+          "correct": 1326,
+          "macro_f1": 0.6615820156164061
+        }
+      },
+      "repaired": 8,
+      "damaged": 16
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 17688,
+          "macro_f1": 0.5881899810708939
+        },
+        "dura_half": {
+          "correct": 17826,
+          "macro_f1": 0.5892606700109225
+        }
+      },
+      "repaired": 1646,
+      "damaged": 1508
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1145,
+          "macro_f1": 0.5703370808559771
+        },
+        "dura_half": {
+          "correct": 1195,
+          "macro_f1": 0.5909793424502612
+        }
+      },
+      "repaired": 127,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1134,
+          "macro_f1": 0.5664766211692279
+        },
+        "dura_half": {
+          "correct": 1177,
+          "macro_f1": 0.5816704688063965
+        }
+      },
+      "repaired": 131,
+      "damaged": 88
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1113,
+          "macro_f1": 0.5547634163700215
+        },
+        "dura_half": {
+          "correct": 1171,
+          "macro_f1": 0.5752730570761015
+        }
+      },
+      "repaired": 160,
+      "damaged": 102
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1132,
+          "macro_f1": 0.5578179501745357
+        },
+        "dura_half": {
+          "correct": 1166,
+          "macro_f1": 0.5729149092675885
+        }
+      },
+      "repaired": 117,
+      "damaged": 83
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1181,
+          "macro_f1": 0.5874063882829217
+        },
+        "dura_half": {
+          "correct": 1118,
+          "macro_f1": 0.5519129545824415
+        }
+      },
+      "repaired": 88,
+      "damaged": 151
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1178,
+          "macro_f1": 0.58583531118296
+        },
+        "dura_half": {
+          "correct": 1089,
+          "macro_f1": 0.535754327940236
+        }
+      },
+      "repaired": 92,
+      "damaged": 181
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1180,
+          "macro_f1": 0.5868820532403723
+        },
+        "dura_half": {
+          "correct": 1198,
+          "macro_f1": 0.593570040075568
+        }
+      },
+      "repaired": 117,
+      "damaged": 99
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1205,
+          "macro_f1": 0.6004909540556396
+        },
+        "dura_half": {
+          "correct": 1221,
+          "macro_f1": 0.6044933559738502
+        }
+      },
+      "repaired": 94,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1227,
+          "macro_f1": 0.6104510515406711
+        },
+        "dura_half": {
+          "correct": 1230,
+          "macro_f1": 0.6114142167062672
+        }
+      },
+      "repaired": 103,
+      "damaged": 100
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1185,
+          "macro_f1": 0.5909784737554686
+        },
+        "dura_half": {
+          "correct": 1218,
+          "macro_f1": 0.6038185674067347
+        }
+      },
+      "repaired": 115,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1207,
+          "macro_f1": 0.6002775951466993
+        },
+        "dura_half": {
+          "correct": 1250,
+          "macro_f1": 0.6218589777890284
+        }
+      },
+      "repaired": 118,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1169,
+          "macro_f1": 0.5780929739099002
+        },
+        "dura_half": {
+          "correct": 1160,
+          "macro_f1": 0.5683221881466467
+        }
+      },
+      "repaired": 100,
+      "damaged": 109
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1218,
+          "macro_f1": 0.6026924238918789
+        },
+        "dura_half": {
+          "correct": 1196,
+          "macro_f1": 0.5867712279357415
+        }
+      },
+      "repaired": 98,
+      "damaged": 120
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1218,
+          "macro_f1": 0.598475912982072
+        },
+        "dura_half": {
+          "correct": 1241,
+          "macro_f1": 0.6023217225078066
+        }
+      },
+      "repaired": 104,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1196,
+          "macro_f1": 0.5949036291985983
+        },
+        "dura_half": {
+          "correct": 1196,
+          "macro_f1": 0.5917067686277446
+        }
+      },
+      "repaired": 82,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 16408,
+          "macro_f1": 0.5443876615442143
+        },
+        "dura_half": {
+          "correct": 16604,
+          "macro_f1": 0.5509809260193532
+        }
+      },
+      "repaired": 1837,
+      "damaged": 1641
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1079,
+          "macro_f1": 0.5377922003737672
+        },
+        "dura_half": {
+          "correct": 1150,
+          "macro_f1": 0.5734539875733471
+        }
+      },
+      "repaired": 169,
+      "damaged": 98
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1028,
+          "macro_f1": 0.5125701807858803
+        },
+        "dura_half": {
+          "correct": 1099,
+          "macro_f1": 0.5462827559086616
+        }
+      },
+      "repaired": 159,
+      "damaged": 88
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 972,
+          "macro_f1": 0.48292548038100697
+        },
+        "dura_half": {
+          "correct": 1057,
+          "macro_f1": 0.5239877961894845
+        }
+      },
+      "repaired": 176,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1092,
+          "macro_f1": 0.5404648472128868
+        },
+        "dura_half": {
+          "correct": 1098,
+          "macro_f1": 0.5471350390569133
+        }
+      },
+      "repaired": 107,
+      "damaged": 101
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1086,
+          "macro_f1": 0.5378204573768732
+        },
+        "dura_half": {
+          "correct": 1026,
+          "macro_f1": 0.50677712521868
+        }
+      },
+      "repaired": 110,
+      "damaged": 170
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1071,
+          "macro_f1": 0.5295988421392488
+        },
+        "dura_half": {
+          "correct": 996,
+          "macro_f1": 0.4894896860011877
+        }
+      },
+      "repaired": 98,
+      "damaged": 173
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1076,
+          "macro_f1": 0.5338450985780736
+        },
+        "dura_half": {
+          "correct": 1096,
+          "macro_f1": 0.5425523422202286
+        }
+      },
+      "repaired": 119,
+      "damaged": 99
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1121,
+          "macro_f1": 0.556920907023139
+        },
+        "dura_half": {
+          "correct": 1132,
+          "macro_f1": 0.5624575148955058
+        }
+      },
+      "repaired": 114,
+      "damaged": 103
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1162,
+          "macro_f1": 0.576524584062064
+        },
+        "dura_half": {
+          "correct": 1145,
+          "macro_f1": 0.5686780453047563
+        }
+      },
+      "repaired": 100,
+      "damaged": 117
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1114,
+          "macro_f1": 0.5550642906660601
+        },
+        "dura_half": {
+          "correct": 1131,
+          "macro_f1": 0.5613406145816767
+        }
+      },
+      "repaired": 122,
+      "damaged": 105
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1142,
+          "macro_f1": 0.5671671471164383
+        },
+        "dura_half": {
+          "correct": 1181,
+          "macro_f1": 0.5881557864323508
+        }
+      },
+      "repaired": 128,
+      "damaged": 89
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1105,
+          "macro_f1": 0.5498363896173838
+        },
+        "dura_half": {
+          "correct": 1082,
+          "macro_f1": 0.533110225941104
+        }
+      },
+      "repaired": 112,
+      "damaged": 135
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1122,
+          "macro_f1": 0.5574167240521125
+        },
+        "dura_half": {
+          "correct": 1134,
+          "macro_f1": 0.5618970842872449
+        }
+      },
+      "repaired": 114,
+      "damaged": 102
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1123,
+          "macro_f1": 0.5569724934239442
+        },
+        "dura_half": {
+          "correct": 1144,
+          "macro_f1": 0.5616668739345017
+        }
+      },
+      "repaired": 112,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1115,
+          "macro_f1": 0.5524265304728333
+        },
+        "dura_half": {
+          "correct": 1133,
+          "macro_f1": 0.5615769079932043
+        }
+      },
+      "repaired": 97,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15132,
+          "macro_f1": 0.5010534861924488
+        },
+        "dura_half": {
+          "correct": 15265,
+          "macro_f1": 0.506991873740817
+        }
+      },
+      "repaired": 1837,
+      "damaged": 1704
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 926,
+          "macro_f1": 0.4605444637627617
+        },
+        "dura_half": {
+          "correct": 970,
+          "macro_f1": 0.4821222738693436
+        }
+      },
+      "repaired": 156,
+      "damaged": 112
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 976,
+          "macro_f1": 0.48415246105054094
+        },
+        "dura_half": {
+          "correct": 1026,
+          "macro_f1": 0.5135472455406472
+        }
+      },
+      "repaired": 145,
+      "damaged": 95
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 897,
+          "macro_f1": 0.44612008267268954
+        },
+        "dura_half": {
+          "correct": 961,
+          "macro_f1": 0.47928752170547917
+        }
+      },
+      "repaired": 165,
+      "damaged": 101
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1001,
+          "macro_f1": 0.4982360107444781
+        },
+        "dura_half": {
+          "correct": 1030,
+          "macro_f1": 0.5153083538765273
+        }
+      },
+      "repaired": 110,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1007,
+          "macro_f1": 0.4984847881756866
+        },
+        "dura_half": {
+          "correct": 942,
+          "macro_f1": 0.4639935300773705
+        }
+      },
+      "repaired": 106,
+      "damaged": 171
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1006,
+          "macro_f1": 0.49631956092318974
+        },
+        "dura_half": {
+          "correct": 974,
+          "macro_f1": 0.48125487772771836
+        }
+      },
+      "repaired": 117,
+      "damaged": 149
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 999,
+          "macro_f1": 0.49524147513982086
+        },
+        "dura_half": {
+          "correct": 1027,
+          "macro_f1": 0.5111271590583624
+        }
+      },
+      "repaired": 143,
+      "damaged": 115
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1056,
+          "macro_f1": 0.5240145215928034
+        },
+        "dura_half": {
+          "correct": 1050,
+          "macro_f1": 0.5206379188626843
+        }
+      },
+      "repaired": 101,
+      "damaged": 107
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1062,
+          "macro_f1": 0.5262070332507904
+        },
+        "dura_half": {
+          "correct": 1058,
+          "macro_f1": 0.5244862459823374
+        }
+      },
+      "repaired": 123,
+      "damaged": 127
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1039,
+          "macro_f1": 0.5178793920457834
+        },
+        "dura_half": {
+          "correct": 1053,
+          "macro_f1": 0.5251422204713453
+        }
+      },
+      "repaired": 98,
+      "damaged": 84
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1033,
+          "macro_f1": 0.5112995628198113
+        },
+        "dura_half": {
+          "correct": 1070,
+          "macro_f1": 0.5324198237288169
+        }
+      },
+      "repaired": 127,
+      "damaged": 90
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1033,
+          "macro_f1": 0.512068661548991
+        },
+        "dura_half": {
+          "correct": 1018,
+          "macro_f1": 0.503743434424594
+        }
+      },
+      "repaired": 122,
+      "damaged": 137
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1003,
+          "macro_f1": 0.49754906970308516
+        },
+        "dura_half": {
+          "correct": 991,
+          "macro_f1": 0.49208818887452005
+        }
+      },
+      "repaired": 119,
+      "damaged": 131
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1037,
+          "macro_f1": 0.5143546739662467
+        },
+        "dura_half": {
+          "correct": 1050,
+          "macro_f1": 0.5189214126133204
+        }
+      },
+      "repaired": 112,
+      "damaged": 99
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1057,
+          "macro_f1": 0.5243076792814647
+        },
+        "dura_half": {
+          "correct": 1045,
+          "macro_f1": 0.5208594284524316
+        }
+      },
+      "repaired": 93,
+      "damaged": 105
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 17581,
+          "macro_f1": 0.5840469413703271
+        },
+        "dura_half": {
+          "correct": 17703,
+          "macro_f1": 0.5850433329815512
+        }
+      },
+      "repaired": 1630,
+      "damaged": 1508
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1161,
+          "macro_f1": 0.5794008164830582
+        },
+        "dura_half": {
+          "correct": 1197,
+          "macro_f1": 0.5923750959725682
+        }
+      },
+      "repaired": 134,
+      "damaged": 98
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1143,
+          "macro_f1": 0.5704240524418516
+        },
+        "dura_half": {
+          "correct": 1188,
+          "macro_f1": 0.5909969862684055
+        }
+      },
+      "repaired": 128,
+      "damaged": 83
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1107,
+          "macro_f1": 0.5524833331004152
+        },
+        "dura_half": {
+          "correct": 1175,
+          "macro_f1": 0.5805725115207425
+        }
+      },
+      "repaired": 151,
+      "damaged": 83
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1142,
+          "macro_f1": 0.5623742194952899
+        },
+        "dura_half": {
+          "correct": 1166,
+          "macro_f1": 0.5739356247076481
+        }
+      },
+      "repaired": 109,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1176,
+          "macro_f1": 0.5842468642088187
+        },
+        "dura_half": {
+          "correct": 1071,
+          "macro_f1": 0.5279717428877391
+        }
+      },
+      "repaired": 83,
+      "damaged": 188
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1144,
+          "macro_f1": 0.5669807251342677
+        },
+        "dura_half": {
+          "correct": 1096,
+          "macro_f1": 0.5392343895175306
+        }
+      },
+      "repaired": 101,
+      "damaged": 149
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1200,
+          "macro_f1": 0.5954255121753159
+        },
+        "dura_half": {
+          "correct": 1202,
+          "macro_f1": 0.5917251956873933
+        }
+      },
+      "repaired": 110,
+      "damaged": 108
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1166,
+          "macro_f1": 0.580205451026162
+        },
+        "dura_half": {
+          "correct": 1189,
+          "macro_f1": 0.5888117020151402
+        }
+      },
+      "repaired": 101,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1224,
+          "macro_f1": 0.6074000950788881
+        },
+        "dura_half": {
+          "correct": 1200,
+          "macro_f1": 0.5956508087892443
+        }
+      },
+      "repaired": 83,
+      "damaged": 107
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1185,
+          "macro_f1": 0.5904075601908039
+        },
+        "dura_half": {
+          "correct": 1223,
+          "macro_f1": 0.606817644678763
+        }
+      },
+      "repaired": 132,
+      "damaged": 94
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1184,
+          "macro_f1": 0.5895184025212338
+        },
+        "dura_half": {
+          "correct": 1202,
+          "macro_f1": 0.5959073175102146
+        }
+      },
+      "repaired": 100,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1185,
+          "macro_f1": 0.5841654271715778
+        },
+        "dura_half": {
+          "correct": 1165,
+          "macro_f1": 0.5687563933849821
+        }
+      },
+      "repaired": 82,
+      "damaged": 102
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1183,
+          "macro_f1": 0.5842480537146297
+        },
+        "dura_half": {
+          "correct": 1179,
+          "macro_f1": 0.5770703412500321
+        }
+      },
+      "repaired": 106,
+      "damaged": 110
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1180,
+          "macro_f1": 0.5802212858864129
+        },
+        "dura_half": {
+          "correct": 1223,
+          "macro_f1": 0.5955812287076654
+        }
+      },
+      "repaired": 110,
+      "damaged": 67
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_high_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1201,
+          "macro_f1": 0.5970781446087351
+        },
+        "dura_half": {
+          "correct": 1227,
+          "macro_f1": 0.6038535165955425
+        }
+      },
+      "repaired": 100,
+      "damaged": 74
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15056,
+          "macro_f1": 0.4998228350287808
+        },
+        "dura_half": {
+          "correct": 15504,
+          "macro_f1": 0.5137923307600294
+        }
+      },
+      "repaired": 1863,
+      "damaged": 1415
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 973,
+          "macro_f1": 0.48518334982874495
+        },
+        "dura_half": {
+          "correct": 1040,
+          "macro_f1": 0.5178774456378372
+        }
+      },
+      "repaired": 147,
+      "damaged": 80
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 951,
+          "macro_f1": 0.47260106974321614
+        },
+        "dura_half": {
+          "correct": 1003,
+          "macro_f1": 0.4992252728848138
+        }
+      },
+      "repaired": 137,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 873,
+          "macro_f1": 0.43539686057476523
+        },
+        "dura_half": {
+          "correct": 983,
+          "macro_f1": 0.48948129080773395
+        }
+      },
+      "repaired": 188,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 997,
+          "macro_f1": 0.49634414956140044
+        },
+        "dura_half": {
+          "correct": 1027,
+          "macro_f1": 0.5105763317548735
+        }
+      },
+      "repaired": 118,
+      "damaged": 88
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1020,
+          "macro_f1": 0.5061580493208304
+        },
+        "dura_half": {
+          "correct": 1005,
+          "macro_f1": 0.49803145898624435
+        }
+      },
+      "repaired": 125,
+      "damaged": 140
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 996,
+          "macro_f1": 0.49228225738408077
+        },
+        "dura_half": {
+          "correct": 974,
+          "macro_f1": 0.4799677010838666
+        }
+      },
+      "repaired": 126,
+      "damaged": 148
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1010,
+          "macro_f1": 0.502573322897372
+        },
+        "dura_half": {
+          "correct": 1046,
+          "macro_f1": 0.5186056240696624
+        }
+      },
+      "repaired": 123,
+      "damaged": 87
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1007,
+          "macro_f1": 0.5005214672846277
+        },
+        "dura_half": {
+          "correct": 1058,
+          "macro_f1": 0.5247485039073259
+        }
+      },
+      "repaired": 133,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1044,
+          "macro_f1": 0.5185276918692667
+        },
+        "dura_half": {
+          "correct": 1030,
+          "macro_f1": 0.5106438982810289
+        }
+      },
+      "repaired": 107,
+      "damaged": 121
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1017,
+          "macro_f1": 0.504817365240348
+        },
+        "dura_half": {
+          "correct": 1077,
+          "macro_f1": 0.5338012029096102
+        }
+      },
+      "repaired": 119,
+      "damaged": 59
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1027,
+          "macro_f1": 0.5096738412026875
+        },
+        "dura_half": {
+          "correct": 1066,
+          "macro_f1": 0.5299915177524179
+        }
+      },
+      "repaired": 102,
+      "damaged": 63
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1040,
+          "macro_f1": 0.5156042803449721
+        },
+        "dura_half": {
+          "correct": 1047,
+          "macro_f1": 0.5147657335544097
+        }
+      },
+      "repaired": 117,
+      "damaged": 110
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 998,
+          "macro_f1": 0.49394139841084633
+        },
+        "dura_half": {
+          "correct": 1011,
+          "macro_f1": 0.4960566188226119
+        }
+      },
+      "repaired": 121,
+      "damaged": 108
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1052,
+          "macro_f1": 0.5219777208999201
+        },
+        "dura_half": {
+          "correct": 1077,
+          "macro_f1": 0.5298673050770855
+        }
+      },
+      "repaired": 114,
+      "damaged": 89
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1051,
+          "macro_f1": 0.5233939895390558
+        },
+        "dura_half": {
+          "correct": 1060,
+          "macro_f1": 0.5260407840334922
+        }
+      },
+      "repaired": 86,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 12207,
+          "macro_f1": 0.4046974365506162
+        },
+        "dura_half": {
+          "correct": 12734,
+          "macro_f1": 0.4214836243363761
+        }
+      },
+      "repaired": 1754,
+      "damaged": 1227
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 761,
+          "macro_f1": 0.37787577611241857
+        },
+        "dura_half": {
+          "correct": 814,
+          "macro_f1": 0.4059206188409218
+        }
+      },
+      "repaired": 128,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 746,
+          "macro_f1": 0.37316962367721584
+        },
+        "dura_half": {
+          "correct": 811,
+          "macro_f1": 0.4051146494581621
+        }
+      },
+      "repaired": 132,
+      "damaged": 67
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 713,
+          "macro_f1": 0.35681946624610716
+        },
+        "dura_half": {
+          "correct": 773,
+          "macro_f1": 0.3859044787293303
+        }
+      },
+      "repaired": 130,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 813,
+          "macro_f1": 0.4084240558255541
+        },
+        "dura_half": {
+          "correct": 868,
+          "macro_f1": 0.4353581914114196
+        }
+      },
+      "repaired": 107,
+      "damaged": 52
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 830,
+          "macro_f1": 0.41017966616872287
+        },
+        "dura_half": {
+          "correct": 831,
+          "macro_f1": 0.4074009031581872
+        }
+      },
+      "repaired": 119,
+      "damaged": 118
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 810,
+          "macro_f1": 0.39982993119101107
+        },
+        "dura_half": {
+          "correct": 821,
+          "macro_f1": 0.40421344539343407
+        }
+      },
+      "repaired": 124,
+      "damaged": 113
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 816,
+          "macro_f1": 0.4038883965753371
+        },
+        "dura_half": {
+          "correct": 842,
+          "macro_f1": 0.4163865751120442
+        }
+      },
+      "repaired": 115,
+      "damaged": 89
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 850,
+          "macro_f1": 0.421147911793018
+        },
+        "dura_half": {
+          "correct": 867,
+          "macro_f1": 0.4291644633964834
+        }
+      },
+      "repaired": 105,
+      "damaged": 88
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 818,
+          "macro_f1": 0.4050439253743631
+        },
+        "dura_half": {
+          "correct": 844,
+          "macro_f1": 0.41604424699168857
+        }
+      },
+      "repaired": 111,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 843,
+          "macro_f1": 0.41837679221359253
+        },
+        "dura_half": {
+          "correct": 879,
+          "macro_f1": 0.43717764969447825
+        }
+      },
+      "repaired": 111,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 851,
+          "macro_f1": 0.42104566093256335
+        },
+        "dura_half": {
+          "correct": 894,
+          "macro_f1": 0.44319339945510433
+        }
+      },
+      "repaired": 111,
+      "damaged": 68
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 816,
+          "macro_f1": 0.4023629849457455
+        },
+        "dura_half": {
+          "correct": 834,
+          "macro_f1": 0.40850352112638655
+        }
+      },
+      "repaired": 124,
+      "damaged": 106
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 815,
+          "macro_f1": 0.4051503945587215
+        },
+        "dura_half": {
+          "correct": 855,
+          "macro_f1": 0.42317490801954216
+        }
+      },
+      "repaired": 117,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 868,
+          "macro_f1": 0.43195245177719893
+        },
+        "dura_half": {
+          "correct": 908,
+          "macro_f1": 0.4495248203198667
+        }
+      },
+      "repaired": 116,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092701,
+      "view": "practical_low_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 857,
+          "macro_f1": 0.4244202946681007
+        },
+        "dura_half": {
+          "correct": 893,
+          "macro_f1": 0.44058970843151013
+        }
+      },
+      "repaired": 104,
+      "damaged": 68
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 21109,
+          "macro_f1": 0.6971970628035974
+        },
+        "dura_half": {
+          "correct": 21056,
+          "macro_f1": 0.6947020294994621
+        }
+      },
+      "repaired": 202,
+      "damaged": 255
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1464,
+          "macro_f1": 0.7261905266502813
+        },
+        "dura_half": {
+          "correct": 1466,
+          "macro_f1": 0.725582341489154
+        }
+      },
+      "repaired": 13,
+      "damaged": 11
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1535,
+          "macro_f1": 0.762658426995523
+        },
+        "dura_half": {
+          "correct": 1527,
+          "macro_f1": 0.7582818109565184
+        }
+      },
+      "repaired": 7,
+      "damaged": 15
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1491,
+          "macro_f1": 0.7399734005342194
+        },
+        "dura_half": {
+          "correct": 1483,
+          "macro_f1": 0.7339122175322408
+        }
+      },
+      "repaired": 8,
+      "damaged": 16
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1380,
+          "macro_f1": 0.6744864382357877
+        },
+        "dura_half": {
+          "correct": 1380,
+          "macro_f1": 0.6716669393692352
+        }
+      },
+      "repaired": 16,
+      "damaged": 16
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1493,
+          "macro_f1": 0.7378903035082156
+        },
+        "dura_half": {
+          "correct": 1483,
+          "macro_f1": 0.7321108331866019
+        }
+      },
+      "repaired": 8,
+      "damaged": 18
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1417,
+          "macro_f1": 0.6947961688604322
+        },
+        "dura_half": {
+          "correct": 1411,
+          "macro_f1": 0.6910511789338213
+        }
+      },
+      "repaired": 5,
+      "damaged": 11
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1467,
+          "macro_f1": 0.7208601238811578
+        },
+        "dura_half": {
+          "correct": 1465,
+          "macro_f1": 0.7196135382734397
+        }
+      },
+      "repaired": 10,
+      "damaged": 12
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1313,
+          "macro_f1": 0.650141535066546
+        },
+        "dura_half": {
+          "correct": 1299,
+          "macro_f1": 0.6426816113757059
+        }
+      },
+      "repaired": 22,
+      "damaged": 36
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1328,
+          "macro_f1": 0.6572221118343319
+        },
+        "dura_half": {
+          "correct": 1329,
+          "macro_f1": 0.6577750157880758
+        }
+      },
+      "repaired": 9,
+      "damaged": 8
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1361,
+          "macro_f1": 0.6745959111063445
+        },
+        "dura_half": {
+          "correct": 1367,
+          "macro_f1": 0.6762241722924874
+        }
+      },
+      "repaired": 19,
+      "damaged": 13
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1346,
+          "macro_f1": 0.665422168769046
+        },
+        "dura_half": {
+          "correct": 1343,
+          "macro_f1": 0.6642439991938887
+        }
+      },
+      "repaired": 43,
+      "damaged": 46
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1388,
+          "macro_f1": 0.686405314178584
+        },
+        "dura_half": {
+          "correct": 1386,
+          "macro_f1": 0.6850743896476659
+        }
+      },
+      "repaired": 3,
+      "damaged": 5
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1417,
+          "macro_f1": 0.7053258669705178
+        },
+        "dura_half": {
+          "correct": 1401,
+          "macro_f1": 0.6960812819175806
+        }
+      },
+      "repaired": 12,
+      "damaged": 28
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1334,
+          "macro_f1": 0.6491671944301565
+        },
+        "dura_half": {
+          "correct": 1344,
+          "macro_f1": 0.6534453936165701
+        }
+      },
+      "repaired": 15,
+      "damaged": 5
+    },
+    {
+      "seed": 2026092702,
+      "view": "clean",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1375,
+          "macro_f1": 0.6774675603587752
+        },
+        "dura_half": {
+          "correct": 1372,
+          "macro_f1": 0.6751111806944944
+        }
+      },
+      "repaired": 12,
+      "damaged": 15
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 18131,
+          "macro_f1": 0.6019720744912277
+        },
+        "dura_half": {
+          "correct": 18025,
+          "macro_f1": 0.5987667558346864
+        }
+      },
+      "repaired": 1286,
+      "damaged": 1392
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1143,
+          "macro_f1": 0.566831365412199
+        },
+        "dura_half": {
+          "correct": 1195,
+          "macro_f1": 0.5924719527874122
+        }
+      },
+      "repaired": 137,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1161,
+          "macro_f1": 0.5774542026290705
+        },
+        "dura_half": {
+          "correct": 1193,
+          "macro_f1": 0.5935733218194092
+        }
+      },
+      "repaired": 108,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1085,
+          "macro_f1": 0.5388219966801439
+        },
+        "dura_half": {
+          "correct": 1168,
+          "macro_f1": 0.5790473789432149
+        }
+      },
+      "repaired": 156,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1156,
+          "macro_f1": 0.5674600401790342
+        },
+        "dura_half": {
+          "correct": 1162,
+          "macro_f1": 0.5731659502745613
+        }
+      },
+      "repaired": 72,
+      "damaged": 66
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1229,
+          "macro_f1": 0.6123203365080376
+        },
+        "dura_half": {
+          "correct": 1150,
+          "macro_f1": 0.5721522190581501
+        }
+      },
+      "repaired": 86,
+      "damaged": 165
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1215,
+          "macro_f1": 0.6028907834474346
+        },
+        "dura_half": {
+          "correct": 1138,
+          "macro_f1": 0.5641400549254826
+        }
+      },
+      "repaired": 82,
+      "damaged": 159
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1237,
+          "macro_f1": 0.6149585376471324
+        },
+        "dura_half": {
+          "correct": 1211,
+          "macro_f1": 0.6018536356627784
+        }
+      },
+      "repaired": 83,
+      "damaged": 109
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1217,
+          "macro_f1": 0.6046648190693598
+        },
+        "dura_half": {
+          "correct": 1220,
+          "macro_f1": 0.6045948746553339
+        }
+      },
+      "repaired": 73,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1224,
+          "macro_f1": 0.6089905339356152
+        },
+        "dura_half": {
+          "correct": 1218,
+          "macro_f1": 0.6074321602255666
+        }
+      },
+      "repaired": 64,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1214,
+          "macro_f1": 0.6049711554668483
+        },
+        "dura_half": {
+          "correct": 1235,
+          "macro_f1": 0.6128956318425862
+        }
+      },
+      "repaired": 87,
+      "damaged": 66
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1257,
+          "macro_f1": 0.626271032536285
+        },
+        "dura_half": {
+          "correct": 1255,
+          "macro_f1": 0.6246967042559856
+        }
+      },
+      "repaired": 71,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1254,
+          "macro_f1": 0.6244371201663104
+        },
+        "dura_half": {
+          "correct": 1185,
+          "macro_f1": 0.5915639183086572
+        }
+      },
+      "repaired": 63,
+      "damaged": 132
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1293,
+          "macro_f1": 0.644779279969071
+        },
+        "dura_half": {
+          "correct": 1246,
+          "macro_f1": 0.6209900362660714
+        }
+      },
+      "repaired": 76,
+      "damaged": 123
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1218,
+          "macro_f1": 0.6033709611781355
+        },
+        "dura_half": {
+          "correct": 1228,
+          "macro_f1": 0.6063948472449773
+        }
+      },
+      "repaired": 72,
+      "damaged": 62
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1228,
+          "macro_f1": 0.6090575272902256
+        },
+        "dura_half": {
+          "correct": 1221,
+          "macro_f1": 0.6044453170669278
+        }
+      },
+      "repaired": 56,
+      "damaged": 63
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 16723,
+          "macro_f1": 0.5535227075458269
+        },
+        "dura_half": {
+          "correct": 16875,
+          "macro_f1": 0.5597940650090847
+        }
+      },
+      "repaired": 1435,
+      "damaged": 1283
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1051,
+          "macro_f1": 0.5220623563872506
+        },
+        "dura_half": {
+          "correct": 1099,
+          "macro_f1": 0.547092717679377
+        }
+      },
+      "repaired": 133,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1052,
+          "macro_f1": 0.5230558980747196
+        },
+        "dura_half": {
+          "correct": 1118,
+          "macro_f1": 0.5571954432893832
+        }
+      },
+      "repaired": 127,
+      "damaged": 61
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 974,
+          "macro_f1": 0.48075139165243835
+        },
+        "dura_half": {
+          "correct": 1046,
+          "macro_f1": 0.5185208404903681
+        }
+      },
+      "repaired": 141,
+      "damaged": 69
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1091,
+          "macro_f1": 0.5402633062674783
+        },
+        "dura_half": {
+          "correct": 1108,
+          "macro_f1": 0.5511518736705188
+        }
+      },
+      "repaired": 96,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1110,
+          "macro_f1": 0.5484432222803695
+        },
+        "dura_half": {
+          "correct": 1062,
+          "macro_f1": 0.5245717429101827
+        }
+      },
+      "repaired": 91,
+      "damaged": 139
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1102,
+          "macro_f1": 0.5444793665712372
+        },
+        "dura_half": {
+          "correct": 1067,
+          "macro_f1": 0.5251031305927177
+        }
+      },
+      "repaired": 100,
+      "damaged": 135
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1090,
+          "macro_f1": 0.5403391475268876
+        },
+        "dura_half": {
+          "correct": 1114,
+          "macro_f1": 0.5530880709415462
+        }
+      },
+      "repaired": 95,
+      "damaged": 71
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1148,
+          "macro_f1": 0.5698624799119331
+        },
+        "dura_half": {
+          "correct": 1160,
+          "macro_f1": 0.5751455879829244
+        }
+      },
+      "repaired": 76,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1172,
+          "macro_f1": 0.5817803480790823
+        },
+        "dura_half": {
+          "correct": 1170,
+          "macro_f1": 0.5810530400994398
+        }
+      },
+      "repaired": 77,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1136,
+          "macro_f1": 0.5651465836988973
+        },
+        "dura_half": {
+          "correct": 1146,
+          "macro_f1": 0.5702894116295253
+        }
+      },
+      "repaired": 83,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1159,
+          "macro_f1": 0.5731997281767176
+        },
+        "dura_half": {
+          "correct": 1168,
+          "macro_f1": 0.5791229493237199
+        }
+      },
+      "repaired": 84,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1158,
+          "macro_f1": 0.5749663252319421
+        },
+        "dura_half": {
+          "correct": 1132,
+          "macro_f1": 0.5630243782031933
+        }
+      },
+      "repaired": 75,
+      "damaged": 101
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1173,
+          "macro_f1": 0.5826555496858343
+        },
+        "dura_half": {
+          "correct": 1143,
+          "macro_f1": 0.568332601071751
+        }
+      },
+      "repaired": 86,
+      "damaged": 116
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1140,
+          "macro_f1": 0.5645497117057259
+        },
+        "dura_half": {
+          "correct": 1157,
+          "macro_f1": 0.5732524598177285
+        }
+      },
+      "repaired": 93,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1167,
+          "macro_f1": 0.5793922908267163
+        },
+        "dura_half": {
+          "correct": 1185,
+          "macro_f1": 0.5887163124961923
+        }
+      },
+      "repaired": 78,
+      "damaged": 60
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15433,
+          "macro_f1": 0.5093218626218241
+        },
+        "dura_half": {
+          "correct": 15528,
+          "macro_f1": 0.5136346675293119
+        }
+      },
+      "repaired": 1490,
+      "damaged": 1395
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 951,
+          "macro_f1": 0.4727384088857975
+        },
+        "dura_half": {
+          "correct": 1006,
+          "macro_f1": 0.4994944533862543
+        }
+      },
+      "repaired": 141,
+      "damaged": 86
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 964,
+          "macro_f1": 0.47748557585375806
+        },
+        "dura_half": {
+          "correct": 983,
+          "macro_f1": 0.4898139458001838
+        }
+      },
+      "repaired": 108,
+      "damaged": 89
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 872,
+          "macro_f1": 0.43126124789909664
+        },
+        "dura_half": {
+          "correct": 949,
+          "macro_f1": 0.47025799813815256
+        }
+      },
+      "repaired": 137,
+      "damaged": 60
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1008,
+          "macro_f1": 0.49815330855507967
+        },
+        "dura_half": {
+          "correct": 1042,
+          "macro_f1": 0.5200664905393164
+        }
+      },
+      "repaired": 116,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1024,
+          "macro_f1": 0.5038736701415358
+        },
+        "dura_half": {
+          "correct": 985,
+          "macro_f1": 0.48587045071229146
+        }
+      },
+      "repaired": 94,
+      "damaged": 133
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1026,
+          "macro_f1": 0.505172636438005
+        },
+        "dura_half": {
+          "correct": 994,
+          "macro_f1": 0.48963796145925675
+        }
+      },
+      "repaired": 97,
+      "damaged": 129
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1015,
+          "macro_f1": 0.5000986409397739
+        },
+        "dura_half": {
+          "correct": 1040,
+          "macro_f1": 0.5150816782802431
+        }
+      },
+      "repaired": 98,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1048,
+          "macro_f1": 0.5172259391450061
+        },
+        "dura_half": {
+          "correct": 1047,
+          "macro_f1": 0.5170794784252368
+        }
+      },
+      "repaired": 72,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1092,
+          "macro_f1": 0.5385295219708405
+        },
+        "dura_half": {
+          "correct": 1072,
+          "macro_f1": 0.5289573405985702
+        }
+      },
+      "repaired": 87,
+      "damaged": 107
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1082,
+          "macro_f1": 0.5357317744422245
+        },
+        "dura_half": {
+          "correct": 1099,
+          "macro_f1": 0.5447400784401307
+        }
+      },
+      "repaired": 100,
+      "damaged": 83
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1068,
+          "macro_f1": 0.5284379937557213
+        },
+        "dura_half": {
+          "correct": 1084,
+          "macro_f1": 0.5369838776987126
+        }
+      },
+      "repaired": 101,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1080,
+          "macro_f1": 0.5321373776248184
+        },
+        "dura_half": {
+          "correct": 1050,
+          "macro_f1": 0.5197528457013773
+        }
+      },
+      "repaired": 85,
+      "damaged": 115
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1048,
+          "macro_f1": 0.5204893755182262
+        },
+        "dura_half": {
+          "correct": 1042,
+          "macro_f1": 0.5169335758258453
+        }
+      },
+      "repaired": 91,
+      "damaged": 97
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1068,
+          "macro_f1": 0.527344630104627
+        },
+        "dura_half": {
+          "correct": 1062,
+          "macro_f1": 0.5239514059114375
+        }
+      },
+      "repaired": 85,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1087,
+          "macro_f1": 0.5384489322321118
+        },
+        "dura_half": {
+          "correct": 1073,
+          "macro_f1": 0.5301280088554964
+        }
+      },
+      "repaired": 78,
+      "damaged": 92
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 17931,
+          "macro_f1": 0.5950732115435018
+        },
+        "dura_half": {
+          "correct": 17920,
+          "macro_f1": 0.5952308456488942
+        }
+      },
+      "repaired": 1257,
+      "damaged": 1268
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1163,
+          "macro_f1": 0.5780564405015066
+        },
+        "dura_half": {
+          "correct": 1201,
+          "macro_f1": 0.5960201739521961
+        }
+      },
+      "repaired": 113,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1172,
+          "macro_f1": 0.5830562395499694
+        },
+        "dura_half": {
+          "correct": 1210,
+          "macro_f1": 0.6011319625860255
+        }
+      },
+      "repaired": 102,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1087,
+          "macro_f1": 0.5393587468630713
+        },
+        "dura_half": {
+          "correct": 1146,
+          "macro_f1": 0.5680988265688789
+        }
+      },
+      "repaired": 135,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1150,
+          "macro_f1": 0.5616606848551746
+        },
+        "dura_half": {
+          "correct": 1178,
+          "macro_f1": 0.5798570539048941
+        }
+      },
+      "repaired": 91,
+      "damaged": 63
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1218,
+          "macro_f1": 0.6070141295760232
+        },
+        "dura_half": {
+          "correct": 1142,
+          "macro_f1": 0.5668183245617165
+        }
+      },
+      "repaired": 66,
+      "damaged": 142
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1187,
+          "macro_f1": 0.5880622941919655
+        },
+        "dura_half": {
+          "correct": 1121,
+          "macro_f1": 0.5536182025389474
+        }
+      },
+      "repaired": 82,
+      "damaged": 148
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1192,
+          "macro_f1": 0.5934051130478571
+        },
+        "dura_half": {
+          "correct": 1197,
+          "macro_f1": 0.5956536005973345
+        }
+      },
+      "repaired": 91,
+      "damaged": 86
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1209,
+          "macro_f1": 0.5997281343226952
+        },
+        "dura_half": {
+          "correct": 1204,
+          "macro_f1": 0.5974497030229732
+        }
+      },
+      "repaired": 65,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1219,
+          "macro_f1": 0.6051917332073928
+        },
+        "dura_half": {
+          "correct": 1220,
+          "macro_f1": 0.6075604188377661
+        }
+      },
+      "repaired": 77,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1232,
+          "macro_f1": 0.6133275953615007
+        },
+        "dura_half": {
+          "correct": 1234,
+          "macro_f1": 0.6133176676669787
+        }
+      },
+      "repaired": 75,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1225,
+          "macro_f1": 0.6091526137169079
+        },
+        "dura_half": {
+          "correct": 1233,
+          "macro_f1": 0.6130946370871629
+        }
+      },
+      "repaired": 83,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1206,
+          "macro_f1": 0.60133764131931
+        },
+        "dura_half": {
+          "correct": 1189,
+          "macro_f1": 0.5931514203496195
+        }
+      },
+      "repaired": 82,
+      "damaged": 99
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1259,
+          "macro_f1": 0.6274434726288964
+        },
+        "dura_half": {
+          "correct": 1234,
+          "macro_f1": 0.6146133981875298
+        }
+      },
+      "repaired": 65,
+      "damaged": 90
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1192,
+          "macro_f1": 0.5900871013092621
+        },
+        "dura_half": {
+          "correct": 1195,
+          "macro_f1": 0.5907543037976754
+        }
+      },
+      "repaired": 77,
+      "damaged": 74
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_high_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1220,
+          "macro_f1": 0.6059075333518132
+        },
+        "dura_half": {
+          "correct": 1216,
+          "macro_f1": 0.6025388865597641
+        }
+      },
+      "repaired": 53,
+      "damaged": 57
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15532,
+          "macro_f1": 0.5130100004429098
+        },
+        "dura_half": {
+          "correct": 15741,
+          "macro_f1": 0.5213644513658373
+        }
+      },
+      "repaired": 1431,
+      "damaged": 1222
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 959,
+          "macro_f1": 0.4747465898106915
+        },
+        "dura_half": {
+          "correct": 1029,
+          "macro_f1": 0.5112607300442371
+        }
+      },
+      "repaired": 134,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 952,
+          "macro_f1": 0.4717771579510406
+        },
+        "dura_half": {
+          "correct": 997,
+          "macro_f1": 0.49537094104907997
+        }
+      },
+      "repaired": 119,
+      "damaged": 74
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 897,
+          "macro_f1": 0.44096748426411986
+        },
+        "dura_half": {
+          "correct": 981,
+          "macro_f1": 0.4856879194715423
+        }
+      },
+      "repaired": 147,
+      "damaged": 63
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1029,
+          "macro_f1": 0.5066206426730255
+        },
+        "dura_half": {
+          "correct": 1028,
+          "macro_f1": 0.5098551936244188
+        }
+      },
+      "repaired": 77,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1045,
+          "macro_f1": 0.5152752654125383
+        },
+        "dura_half": {
+          "correct": 1024,
+          "macro_f1": 0.5071371105417645
+        }
+      },
+      "repaired": 90,
+      "damaged": 111
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1061,
+          "macro_f1": 0.5248864342094806
+        },
+        "dura_half": {
+          "correct": 1028,
+          "macro_f1": 0.5086732913615764
+        }
+      },
+      "repaired": 103,
+      "damaged": 136
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1034,
+          "macro_f1": 0.5114351063090193
+        },
+        "dura_half": {
+          "correct": 1074,
+          "macro_f1": 0.5326127993436198
+        }
+      },
+      "repaired": 104,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1046,
+          "macro_f1": 0.517003207915279
+        },
+        "dura_half": {
+          "correct": 1071,
+          "macro_f1": 0.5301320955557994
+        }
+      },
+      "repaired": 89,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1063,
+          "macro_f1": 0.5249448054776409
+        },
+        "dura_half": {
+          "correct": 1061,
+          "macro_f1": 0.5239225034609845
+        }
+      },
+      "repaired": 83,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1046,
+          "macro_f1": 0.5197705284105936
+        },
+        "dura_half": {
+          "correct": 1079,
+          "macro_f1": 0.5364012495714293
+        }
+      },
+      "repaired": 98,
+      "damaged": 65
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1083,
+          "macro_f1": 0.5355722227345672
+        },
+        "dura_half": {
+          "correct": 1071,
+          "macro_f1": 0.5321357012412252
+        }
+      },
+      "repaired": 63,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1082,
+          "macro_f1": 0.5361673726722326
+        },
+        "dura_half": {
+          "correct": 1040,
+          "macro_f1": 0.5155713428371379
+        }
+      },
+      "repaired": 79,
+      "damaged": 121
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1082,
+          "macro_f1": 0.5346677757150345
+        },
+        "dura_half": {
+          "correct": 1069,
+          "macro_f1": 0.5296641871066293
+        }
+      },
+      "repaired": 90,
+      "damaged": 103
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1075,
+          "macro_f1": 0.5309645759460186
+        },
+        "dura_half": {
+          "correct": 1086,
+          "macro_f1": 0.5367430754336013
+        }
+      },
+      "repaired": 73,
+      "damaged": 62
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1078,
+          "macro_f1": 0.5342773153445042
+        },
+        "dura_half": {
+          "correct": 1103,
+          "macro_f1": 0.5462224008075857
+        }
+      },
+      "repaired": 82,
+      "damaged": 57
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 12536,
+          "macro_f1": 0.41024138549512373
+        },
+        "dura_half": {
+          "correct": 12925,
+          "macro_f1": 0.42453081144873056
+        }
+      },
+      "repaired": 1437,
+      "damaged": 1048
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 774,
+          "macro_f1": 0.3784019260440215
+        },
+        "dura_half": {
+          "correct": 806,
+          "macro_f1": 0.39694992436825294
+        }
+      },
+      "repaired": 97,
+      "damaged": 65
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 797,
+          "macro_f1": 0.39109799243345006
+        },
+        "dura_half": {
+          "correct": 841,
+          "macro_f1": 0.41551406664423096
+        }
+      },
+      "repaired": 115,
+      "damaged": 71
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 729,
+          "macro_f1": 0.35829235727432274
+        },
+        "dura_half": {
+          "correct": 783,
+          "macro_f1": 0.38771076486429573
+        }
+      },
+      "repaired": 113,
+      "damaged": 59
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 834,
+          "macro_f1": 0.4085988970695761
+        },
+        "dura_half": {
+          "correct": 859,
+          "macro_f1": 0.42329128843133246
+        }
+      },
+      "repaired": 84,
+      "damaged": 59
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 855,
+          "macro_f1": 0.4154776294617889
+        },
+        "dura_half": {
+          "correct": 883,
+          "macro_f1": 0.4311571538639353
+        }
+      },
+      "repaired": 109,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 824,
+          "macro_f1": 0.39858797661213446
+        },
+        "dura_half": {
+          "correct": 801,
+          "macro_f1": 0.3872384810385613
+        }
+      },
+      "repaired": 89,
+      "damaged": 112
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 831,
+          "macro_f1": 0.4081863285118055
+        },
+        "dura_half": {
+          "correct": 844,
+          "macro_f1": 0.4155763830442017
+        }
+      },
+      "repaired": 83,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 888,
+          "macro_f1": 0.4351443530462091
+        },
+        "dura_half": {
+          "correct": 901,
+          "macro_f1": 0.4436345491924117
+        }
+      },
+      "repaired": 86,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 847,
+          "macro_f1": 0.4129707143887041
+        },
+        "dura_half": {
+          "correct": 850,
+          "macro_f1": 0.41632544069580923
+        }
+      },
+      "repaired": 84,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 853,
+          "macro_f1": 0.41851793495568457
+        },
+        "dura_half": {
+          "correct": 884,
+          "macro_f1": 0.4347695093841965
+        }
+      },
+      "repaired": 87,
+      "damaged": 56
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 822,
+          "macro_f1": 0.40501493276775513
+        },
+        "dura_half": {
+          "correct": 856,
+          "macro_f1": 0.42273880816620385
+        }
+      },
+      "repaired": 89,
+      "damaged": 55
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 854,
+          "macro_f1": 0.41799255590403783
+        },
+        "dura_half": {
+          "correct": 874,
+          "macro_f1": 0.43005036733691826
+        }
+      },
+      "repaired": 99,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 855,
+          "macro_f1": 0.42082196981746794
+        },
+        "dura_half": {
+          "correct": 888,
+          "macro_f1": 0.43769046563942127
+        }
+      },
+      "repaired": 113,
+      "damaged": 80
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 894,
+          "macro_f1": 0.4405765281299686
+        },
+        "dura_half": {
+          "correct": 930,
+          "macro_f1": 0.45844629737342224
+        }
+      },
+      "repaired": 86,
+      "damaged": 50
+    },
+    {
+      "seed": 2026092702,
+      "view": "practical_low_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 879,
+          "macro_f1": 0.43311191916634784
+        },
+        "dura_half": {
+          "correct": 925,
+          "macro_f1": 0.45539771782398486
+        }
+      },
+      "repaired": 103,
+      "damaged": 57
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 21557,
+          "macro_f1": 0.7092265709151532
+        },
+        "dura_half": {
+          "correct": 21466,
+          "macro_f1": 0.7055533047910943
+        }
+      },
+      "repaired": 157,
+      "damaged": 248
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1596,
+          "macro_f1": 0.7921461276442103
+        },
+        "dura_half": {
+          "correct": 1591,
+          "macro_f1": 0.7879148544039759
+        }
+      },
+      "repaired": 8,
+      "damaged": 13
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1688,
+          "macro_f1": 0.8404374731263541
+        },
+        "dura_half": {
+          "correct": 1667,
+          "macro_f1": 0.829126862020192
+        }
+      },
+      "repaired": 7,
+      "damaged": 28
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1637,
+          "macro_f1": 0.8150799305376555
+        },
+        "dura_half": {
+          "correct": 1626,
+          "macro_f1": 0.808330020299741
+        }
+      },
+      "repaired": 7,
+      "damaged": 18
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1486,
+          "macro_f1": 0.7303514453254693
+        },
+        "dura_half": {
+          "correct": 1480,
+          "macro_f1": 0.7262127466937176
+        }
+      },
+      "repaired": 6,
+      "damaged": 12
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1550,
+          "macro_f1": 0.7708020122272027
+        },
+        "dura_half": {
+          "correct": 1547,
+          "macro_f1": 0.7687656340109412
+        }
+      },
+      "repaired": 9,
+      "damaged": 12
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1492,
+          "macro_f1": 0.7381644004427821
+        },
+        "dura_half": {
+          "correct": 1485,
+          "macro_f1": 0.7336774973875866
+        }
+      },
+      "repaired": 10,
+      "damaged": 17
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1558,
+          "macro_f1": 0.772680499609391
+        },
+        "dura_half": {
+          "correct": 1540,
+          "macro_f1": 0.7623123962012551
+        }
+      },
+      "repaired": 7,
+      "damaged": 25
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1296,
+          "macro_f1": 0.6333623474223962
+        },
+        "dura_half": {
+          "correct": 1282,
+          "macro_f1": 0.6260435180458759
+        }
+      },
+      "repaired": 22,
+      "damaged": 36
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1349,
+          "macro_f1": 0.6549478786625695
+        },
+        "dura_half": {
+          "correct": 1346,
+          "macro_f1": 0.6525864484183811
+        }
+      },
+      "repaired": 11,
+      "damaged": 14
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1390,
+          "macro_f1": 0.6826345426111136
+        },
+        "dura_half": {
+          "correct": 1399,
+          "macro_f1": 0.6860205286857497
+        }
+      },
+      "repaired": 19,
+      "damaged": 10
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1343,
+          "macro_f1": 0.6584281266172975
+        },
+        "dura_half": {
+          "correct": 1355,
+          "macro_f1": 0.667269844611044
+        }
+      },
+      "repaired": 34,
+      "damaged": 22
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1304,
+          "macro_f1": 0.6001585677518222
+        },
+        "dura_half": {
+          "correct": 1302,
+          "macro_f1": 0.5989396127462753
+        }
+      },
+      "repaired": 3,
+      "damaged": 5
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1317,
+          "macro_f1": 0.6106801656389432
+        },
+        "dura_half": {
+          "correct": 1301,
+          "macro_f1": 0.601156234509032
+        }
+      },
+      "repaired": 4,
+      "damaged": 20
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1242,
+          "macro_f1": 0.5659328240331535
+        },
+        "dura_half": {
+          "correct": 1244,
+          "macro_f1": 0.5667966561575332
+        }
+      },
+      "repaired": 5,
+      "damaged": 3
+    },
+    {
+      "seed": 2026092703,
+      "view": "clean",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1309,
+          "macro_f1": 0.6432920716471887
+        },
+        "dura_half": {
+          "correct": 1301,
+          "macro_f1": 0.6387120264604453
+        }
+      },
+      "repaired": 5,
+      "damaged": 13
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 17968,
+          "macro_f1": 0.5957693936224734
+        },
+        "dura_half": {
+          "correct": 18111,
+          "macro_f1": 0.5942658296188214
+        }
+      },
+      "repaired": 1546,
+      "damaged": 1403
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1176,
+          "macro_f1": 0.5855534801384012
+        },
+        "dura_half": {
+          "correct": 1217,
+          "macro_f1": 0.6005825958155553
+        }
+      },
+      "repaired": 132,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1175,
+          "macro_f1": 0.585401202277719
+        },
+        "dura_half": {
+          "correct": 1219,
+          "macro_f1": 0.6001866250530841
+        }
+      },
+      "repaired": 123,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1111,
+          "macro_f1": 0.5522357086823748
+        },
+        "dura_half": {
+          "correct": 1199,
+          "macro_f1": 0.5876951097304782
+        }
+      },
+      "repaired": 157,
+      "damaged": 69
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1149,
+          "macro_f1": 0.5688188526441731
+        },
+        "dura_half": {
+          "correct": 1210,
+          "macro_f1": 0.5937227075088826
+        }
+      },
+      "repaired": 114,
+      "damaged": 53
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1201,
+          "macro_f1": 0.5975674794219953
+        },
+        "dura_half": {
+          "correct": 1131,
+          "macro_f1": 0.5563093317944294
+        }
+      },
+      "repaired": 80,
+      "damaged": 150
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1189,
+          "macro_f1": 0.5917018840253738
+        },
+        "dura_half": {
+          "correct": 1130,
+          "macro_f1": 0.554083248119032
+        }
+      },
+      "repaired": 106,
+      "damaged": 165
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1194,
+          "macro_f1": 0.593440686685662
+        },
+        "dura_half": {
+          "correct": 1222,
+          "macro_f1": 0.6028575143367619
+        }
+      },
+      "repaired": 118,
+      "damaged": 90
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1203,
+          "macro_f1": 0.5956388800150063
+        },
+        "dura_half": {
+          "correct": 1240,
+          "macro_f1": 0.6054637830792404
+        }
+      },
+      "repaired": 101,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1226,
+          "macro_f1": 0.6081124689941666
+        },
+        "dura_half": {
+          "correct": 1229,
+          "macro_f1": 0.6045286783193993
+        }
+      },
+      "repaired": 92,
+      "damaged": 89
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1211,
+          "macro_f1": 0.601983749276579
+        },
+        "dura_half": {
+          "correct": 1230,
+          "macro_f1": 0.6035542250091629
+        }
+      },
+      "repaired": 96,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1226,
+          "macro_f1": 0.6084363348193136
+        },
+        "dura_half": {
+          "correct": 1261,
+          "macro_f1": 0.6262522153274687
+        }
+      },
+      "repaired": 112,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1232,
+          "macro_f1": 0.6097959373903967
+        },
+        "dura_half": {
+          "correct": 1179,
+          "macro_f1": 0.5728836513436809
+        }
+      },
+      "repaired": 77,
+      "damaged": 130
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1258,
+          "macro_f1": 0.6203698000325663
+        },
+        "dura_half": {
+          "correct": 1222,
+          "macro_f1": 0.595205959347794
+        }
+      },
+      "repaired": 71,
+      "damaged": 107
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1215,
+          "macro_f1": 0.5958272758389466
+        },
+        "dura_half": {
+          "correct": 1218,
+          "macro_f1": 0.5868606418595815
+        }
+      },
+      "repaired": 83,
+      "damaged": 80
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1202,
+          "macro_f1": 0.5951319848305474
+        },
+        "dura_half": {
+          "correct": 1204,
+          "macro_f1": 0.5888135269558178
+        }
+      },
+      "repaired": 84,
+      "damaged": 82
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 16532,
+          "macro_f1": 0.5489553614079317
+        },
+        "dura_half": {
+          "correct": 16680,
+          "macro_f1": 0.5499108128005066
+        }
+      },
+      "repaired": 1589,
+      "damaged": 1441
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1082,
+          "macro_f1": 0.5397012448274782
+        },
+        "dura_half": {
+          "correct": 1136,
+          "macro_f1": 0.5616520562945195
+        }
+      },
+      "repaired": 138,
+      "damaged": 84
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1053,
+          "macro_f1": 0.525254996617363
+        },
+        "dura_half": {
+          "correct": 1092,
+          "macro_f1": 0.5399171455068271
+        }
+      },
+      "repaired": 130,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 991,
+          "macro_f1": 0.4930608583103158
+        },
+        "dura_half": {
+          "correct": 1066,
+          "macro_f1": 0.5251525026673931
+        }
+      },
+      "repaired": 148,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1066,
+          "macro_f1": 0.5303161438560653
+        },
+        "dura_half": {
+          "correct": 1100,
+          "macro_f1": 0.5428892645049034
+        }
+      },
+      "repaired": 95,
+      "damaged": 61
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1065,
+          "macro_f1": 0.528498133766101
+        },
+        "dura_half": {
+          "correct": 1024,
+          "macro_f1": 0.502994699447408
+        }
+      },
+      "repaired": 94,
+      "damaged": 135
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1079,
+          "macro_f1": 0.5354055298449796
+        },
+        "dura_half": {
+          "correct": 1052,
+          "macro_f1": 0.5151530123860347
+        }
+      },
+      "repaired": 122,
+      "damaged": 149
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1085,
+          "macro_f1": 0.5408803859691786
+        },
+        "dura_half": {
+          "correct": 1124,
+          "macro_f1": 0.5555460092051051
+        }
+      },
+      "repaired": 113,
+      "damaged": 74
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1129,
+          "macro_f1": 0.5610882731515959
+        },
+        "dura_half": {
+          "correct": 1142,
+          "macro_f1": 0.5624957625415223
+        }
+      },
+      "repaired": 98,
+      "damaged": 85
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1153,
+          "macro_f1": 0.5735668558514391
+        },
+        "dura_half": {
+          "correct": 1149,
+          "macro_f1": 0.5671832556460583
+        }
+      },
+      "repaired": 111,
+      "damaged": 115
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1113,
+          "macro_f1": 0.5538566392172789
+        },
+        "dura_half": {
+          "correct": 1128,
+          "macro_f1": 0.5567602054609775
+        }
+      },
+      "repaired": 96,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1139,
+          "macro_f1": 0.5663875461190729
+        },
+        "dura_half": {
+          "correct": 1144,
+          "macro_f1": 0.5666959112322902
+        }
+      },
+      "repaired": 92,
+      "damaged": 87
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1145,
+          "macro_f1": 0.570153780272592
+        },
+        "dura_half": {
+          "correct": 1090,
+          "macro_f1": 0.5364373286606275
+        }
+      },
+      "repaired": 72,
+      "damaged": 127
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1163,
+          "macro_f1": 0.5781916782945451
+        },
+        "dura_half": {
+          "correct": 1126,
+          "macro_f1": 0.5542158246031504
+        }
+      },
+      "repaired": 89,
+      "damaged": 126
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1128,
+          "macro_f1": 0.5574880579169857
+        },
+        "dura_half": {
+          "correct": 1145,
+          "macro_f1": 0.5595454867756998
+        }
+      },
+      "repaired": 97,
+      "damaged": 80
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1141,
+          "macro_f1": 0.5664890964125657
+        },
+        "dura_half": {
+          "correct": 1162,
+          "macro_f1": 0.5734986905737544
+        }
+      },
+      "repaired": 94,
+      "damaged": 73
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15327,
+          "macro_f1": 0.5084812860484582
+        },
+        "dura_half": {
+          "correct": 15331,
+          "macro_f1": 0.5063915251103571
+        }
+      },
+      "repaired": 1600,
+      "damaged": 1596
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 966,
+          "macro_f1": 0.4808178891247077
+        },
+        "dura_half": {
+          "correct": 995,
+          "macro_f1": 0.493090507266743
+        }
+      },
+      "repaired": 125,
+      "damaged": 96
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 969,
+          "macro_f1": 0.482968030309303
+        },
+        "dura_half": {
+          "correct": 1008,
+          "macro_f1": 0.5011002966251616
+        }
+      },
+      "repaired": 118,
+      "damaged": 79
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 859,
+          "macro_f1": 0.4279370200708336
+        },
+        "dura_half": {
+          "correct": 920,
+          "macro_f1": 0.45534242186288953
+        }
+      },
+      "repaired": 136,
+      "damaged": 75
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1032,
+          "macro_f1": 0.5126859514902354
+        },
+        "dura_half": {
+          "correct": 1045,
+          "macro_f1": 0.5182946087492987
+        }
+      },
+      "repaired": 101,
+      "damaged": 88
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1011,
+          "macro_f1": 0.5024196350924104
+        },
+        "dura_half": {
+          "correct": 959,
+          "macro_f1": 0.4712497251247757
+        }
+      },
+      "repaired": 104,
+      "damaged": 156
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1006,
+          "macro_f1": 0.49818415717145825
+        },
+        "dura_half": {
+          "correct": 948,
+          "macro_f1": 0.46369008229958497
+        }
+      },
+      "repaired": 101,
+      "damaged": 159
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1024,
+          "macro_f1": 0.5085142664897402
+        },
+        "dura_half": {
+          "correct": 1021,
+          "macro_f1": 0.5027827593376772
+        }
+      },
+      "repaired": 102,
+      "damaged": 105
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1050,
+          "macro_f1": 0.5203605951855568
+        },
+        "dura_half": {
+          "correct": 1050,
+          "macro_f1": 0.5172997368927696
+        }
+      },
+      "repaired": 94,
+      "damaged": 94
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1048,
+          "macro_f1": 0.5209201847716244
+        },
+        "dura_half": {
+          "correct": 1050,
+          "macro_f1": 0.5185990091027936
+        }
+      },
+      "repaired": 118,
+      "damaged": 116
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1066,
+          "macro_f1": 0.5315707308019152
+        },
+        "dura_half": {
+          "correct": 1058,
+          "macro_f1": 0.5261666409476689
+        }
+      },
+      "repaired": 95,
+      "damaged": 103
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1054,
+          "macro_f1": 0.5243704431576751
+        },
+        "dura_half": {
+          "correct": 1065,
+          "macro_f1": 0.5288138577142546
+        }
+      },
+      "repaired": 113,
+      "damaged": 102
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1066,
+          "macro_f1": 0.530054344675375
+        },
+        "dura_half": {
+          "correct": 1029,
+          "macro_f1": 0.5075898979935373
+        }
+      },
+      "repaired": 106,
+      "damaged": 143
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1055,
+          "macro_f1": 0.524175813612303
+        },
+        "dura_half": {
+          "correct": 1041,
+          "macro_f1": 0.5144156865565136
+        }
+      },
+      "repaired": 101,
+      "damaged": 115
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1076,
+          "macro_f1": 0.5332585277832975
+        },
+        "dura_half": {
+          "correct": 1082,
+          "macro_f1": 0.5325778303035495
+        }
+      },
+      "repaired": 93,
+      "damaged": 87
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_suburban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1045,
+          "macro_f1": 0.5184489735021731
+        },
+        "dura_half": {
+          "correct": 1060,
+          "macro_f1": 0.5246470196743891
+        }
+      },
+      "repaired": 93,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 17759,
+          "macro_f1": 0.588474708553074
+        },
+        "dura_half": {
+          "correct": 17864,
+          "macro_f1": 0.5850658425015799
+        }
+      },
+      "repaired": 1510,
+      "damaged": 1405
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1159,
+          "macro_f1": 0.5767693943320531
+        },
+        "dura_half": {
+          "correct": 1193,
+          "macro_f1": 0.5845447777419681
+        }
+      },
+      "repaired": 121,
+      "damaged": 87
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1158,
+          "macro_f1": 0.5772718583850331
+        },
+        "dura_half": {
+          "correct": 1186,
+          "macro_f1": 0.5818502286231818
+        }
+      },
+      "repaired": 115,
+      "damaged": 87
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1126,
+          "macro_f1": 0.559516497205738
+        },
+        "dura_half": {
+          "correct": 1178,
+          "macro_f1": 0.5792376997115787
+        }
+      },
+      "repaired": 136,
+      "damaged": 84
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1129,
+          "macro_f1": 0.556742665940386
+        },
+        "dura_half": {
+          "correct": 1170,
+          "macro_f1": 0.5728544400033686
+        }
+      },
+      "repaired": 106,
+      "damaged": 65
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1183,
+          "macro_f1": 0.5877598102099286
+        },
+        "dura_half": {
+          "correct": 1116,
+          "macro_f1": 0.5452552789925541
+        }
+      },
+      "repaired": 100,
+      "damaged": 167
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1155,
+          "macro_f1": 0.5718825016434284
+        },
+        "dura_half": {
+          "correct": 1118,
+          "macro_f1": 0.5460093018717356
+        }
+      },
+      "repaired": 86,
+      "damaged": 123
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1185,
+          "macro_f1": 0.5893496095598563
+        },
+        "dura_half": {
+          "correct": 1204,
+          "macro_f1": 0.5918789728422549
+        }
+      },
+      "repaired": 110,
+      "damaged": 91
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1175,
+          "macro_f1": 0.5802861278069525
+        },
+        "dura_half": {
+          "correct": 1201,
+          "macro_f1": 0.585939365924186
+        }
+      },
+      "repaired": 89,
+      "damaged": 63
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1221,
+          "macro_f1": 0.6065813550905893
+        },
+        "dura_half": {
+          "correct": 1211,
+          "macro_f1": 0.5915476710879463
+        }
+      },
+      "repaired": 86,
+      "damaged": 96
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1220,
+          "macro_f1": 0.6069079193818779
+        },
+        "dura_half": {
+          "correct": 1228,
+          "macro_f1": 0.6045125095225095
+        }
+      },
+      "repaired": 103,
+      "damaged": 95
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1196,
+          "macro_f1": 0.5936696957929379
+        },
+        "dura_half": {
+          "correct": 1228,
+          "macro_f1": 0.604199861544613
+        }
+      },
+      "repaired": 109,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1208,
+          "macro_f1": 0.5967616116605513
+        },
+        "dura_half": {
+          "correct": 1169,
+          "macro_f1": 0.5667331989821263
+        }
+      },
+      "repaired": 82,
+      "damaged": 121
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1229,
+          "macro_f1": 0.6066725868937205
+        },
+        "dura_half": {
+          "correct": 1216,
+          "macro_f1": 0.5945267910282325
+        }
+      },
+      "repaired": 91,
+      "damaged": 104
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1196,
+          "macro_f1": 0.5876907585806022
+        },
+        "dura_half": {
+          "correct": 1219,
+          "macro_f1": 0.5892833723314632
+        }
+      },
+      "repaired": 91,
+      "damaged": 68
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_high_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1219,
+          "macro_f1": 0.6060033715516172
+        },
+        "dura_half": {
+          "correct": 1227,
+          "macro_f1": 0.6022573987532366
+        }
+      },
+      "repaired": 85,
+      "damaged": 77
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 15386,
+          "macro_f1": 0.5093750661481503
+        },
+        "dura_half": {
+          "correct": 15619,
+          "macro_f1": 0.5142805683976873
+        }
+      },
+      "repaired": 1563,
+      "damaged": 1330
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 976,
+          "macro_f1": 0.48326393012893776
+        },
+        "dura_half": {
+          "correct": 1022,
+          "macro_f1": 0.5029882585375686
+        }
+      },
+      "repaired": 120,
+      "damaged": 74
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 984,
+          "macro_f1": 0.4877190861382917
+        },
+        "dura_half": {
+          "correct": 1033,
+          "macro_f1": 0.5095673023978861
+        }
+      },
+      "repaired": 130,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 917,
+          "macro_f1": 0.45647311524325557
+        },
+        "dura_half": {
+          "correct": 984,
+          "macro_f1": 0.487103005432437
+        }
+      },
+      "repaired": 143,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1005,
+          "macro_f1": 0.4985262948355752
+        },
+        "dura_half": {
+          "correct": 1037,
+          "macro_f1": 0.5128490245848056
+        }
+      },
+      "repaired": 104,
+      "damaged": 72
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1031,
+          "macro_f1": 0.5102880601687658
+        },
+        "dura_half": {
+          "correct": 991,
+          "macro_f1": 0.48683390760843215
+        }
+      },
+      "repaired": 89,
+      "damaged": 129
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1030,
+          "macro_f1": 0.508338682588572
+        },
+        "dura_half": {
+          "correct": 978,
+          "macro_f1": 0.47810501345948886
+        }
+      },
+      "repaired": 88,
+      "damaged": 140
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1021,
+          "macro_f1": 0.5075481772160436
+        },
+        "dura_half": {
+          "correct": 1025,
+          "macro_f1": 0.5049828481049574
+        }
+      },
+      "repaired": 97,
+      "damaged": 93
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1058,
+          "macro_f1": 0.5240152364124782
+        },
+        "dura_half": {
+          "correct": 1075,
+          "macro_f1": 0.527911548064089
+        }
+      },
+      "repaired": 82,
+      "damaged": 65
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1047,
+          "macro_f1": 0.5205756203681416
+        },
+        "dura_half": {
+          "correct": 1068,
+          "macro_f1": 0.526563299124796
+        }
+      },
+      "repaired": 114,
+      "damaged": 93
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1029,
+          "macro_f1": 0.5110687196144312
+        },
+        "dura_half": {
+          "correct": 1072,
+          "macro_f1": 0.527272936690433
+        }
+      },
+      "repaired": 107,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1064,
+          "macro_f1": 0.5281941064078186
+        },
+        "dura_half": {
+          "correct": 1073,
+          "macro_f1": 0.5324738191850994
+        }
+      },
+      "repaired": 93,
+      "damaged": 84
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1068,
+          "macro_f1": 0.5267533553943184
+        },
+        "dura_half": {
+          "correct": 1059,
+          "macro_f1": 0.5181913438311814
+        }
+      },
+      "repaired": 95,
+      "damaged": 104
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1045,
+          "macro_f1": 0.5168728780198579
+        },
+        "dura_half": {
+          "correct": 1046,
+          "macro_f1": 0.5145034209021098
+        }
+      },
+      "repaired": 107,
+      "damaged": 106
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1041,
+          "macro_f1": 0.5144976632823115
+        },
+        "dura_half": {
+          "correct": 1072,
+          "macro_f1": 0.5254266328456914
+        }
+      },
+      "repaired": 99,
+      "damaged": 68
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_mid_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 1070,
+          "macro_f1": 0.5310141327115853
+        },
+        "dura_half": {
+          "correct": 1084,
+          "macro_f1": 0.5359588967029203
+        }
+      },
+      "repaired": 95,
+      "damaged": 81
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "ALL",
+      "count": 30000,
+      "result": {
+        "direct": {
+          "correct": 12472,
+          "macro_f1": 0.4098502801087006
+        },
+        "dura_half": {
+          "correct": 12907,
+          "macro_f1": 0.4229248360372548
+        }
+      },
+      "repaired": 1544,
+      "damaged": 1109
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "b200_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 776,
+          "macro_f1": 0.3810031138187268
+        },
+        "dura_half": {
+          "correct": 813,
+          "macro_f1": 0.399210274522952
+        }
+      },
+      "repaired": 107,
+      "damaged": 70
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "b200_mini_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 811,
+          "macro_f1": 0.4001173286690336
+        },
+        "dura_half": {
+          "correct": 856,
+          "macro_f1": 0.4231082357625694
+        }
+      },
+      "repaired": 109,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "b210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 708,
+          "macro_f1": 0.3526527227432899
+        },
+        "dura_half": {
+          "correct": 762,
+          "macro_f1": 0.3768584952558852
+        }
+      },
+      "repaired": 118,
+      "damaged": 64
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "pluto_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 811,
+          "macro_f1": 0.4018308363690502
+        },
+        "dura_half": {
+          "correct": 868,
+          "macro_f1": 0.42923957825877646
+        }
+      },
+      "repaired": 108,
+      "damaged": 51
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "n210_1",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 842,
+          "macro_f1": 0.41581641763037525
+        },
+        "dura_half": {
+          "correct": 830,
+          "macro_f1": 0.4048373041077203
+        }
+      },
+      "repaired": 89,
+      "damaged": 101
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "n210_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 795,
+          "macro_f1": 0.3856966360801936
+        },
+        "dura_half": {
+          "correct": 799,
+          "macro_f1": 0.3843368678402556
+        }
+      },
+      "repaired": 104,
+      "damaged": 100
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "n210_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 836,
+          "macro_f1": 0.4107213175023727
+        },
+        "dura_half": {
+          "correct": 855,
+          "macro_f1": 0.4185047533270866
+        }
+      },
+      "repaired": 87,
+      "damaged": 68
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_2",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 853,
+          "macro_f1": 0.4195731226884277
+        },
+        "dura_half": {
+          "correct": 901,
+          "macro_f1": 0.441726045721067
+        }
+      },
+      "repaired": 107,
+      "damaged": 59
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_3",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 838,
+          "macro_f1": 0.4117295331093359
+        },
+        "dura_half": {
+          "correct": 871,
+          "macro_f1": 0.4255142586686089
+        }
+      },
+      "repaired": 105,
+      "damaged": 72
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_4",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 886,
+          "macro_f1": 0.43853518523802315
+        },
+        "dura_half": {
+          "correct": 906,
+          "macro_f1": 0.4454830707808039
+        }
+      },
+      "repaired": 98,
+      "damaged": 78
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_5",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 847,
+          "macro_f1": 0.41744529581558665
+        },
+        "dura_half": {
+          "correct": 857,
+          "macro_f1": 0.42230903457824465
+        }
+      },
+      "repaired": 90,
+      "damaged": 80
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_6",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 843,
+          "macro_f1": 0.41139196375284454
+        },
+        "dura_half": {
+          "correct": 865,
+          "macro_f1": 0.4217728738797664
+        }
+      },
+      "repaired": 98,
+      "damaged": 76
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_7",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 856,
+          "macro_f1": 0.42199754330635
+        },
+        "dura_half": {
+          "correct": 878,
+          "macro_f1": 0.43079116968052167
+        }
+      },
+      "repaired": 105,
+      "damaged": 83
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_8",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 906,
+          "macro_f1": 0.44400263170766585
+        },
+        "dura_half": {
+          "correct": 922,
+          "macro_f1": 0.4506066411020764
+        }
+      },
+      "repaired": 100,
+      "damaged": 84
+    },
+    {
+      "seed": 2026092703,
+      "view": "practical_low_urban",
+      "receiver": "rtl_9",
+      "count": 2000,
+      "result": {
+        "direct": {
+          "correct": 864,
+          "macro_f1": 0.4238126715915594
+        },
+        "dura_half": {
+          "correct": 924,
+          "macro_f1": 0.4533510915647619
+        }
+      },
+      "repaired": 119,
+      "damaged": 59
+    }
+  ],
+  "paired_ci_net_correct": {
+    "clean": [
+      -258.0,
+      -108.0
+    ],
+    "practical_high": [
+      -44.025,
+      383.02499999999986
+    ],
+    "practical_mid": [
+      284.975,
+      703.0249999999999
+    ],
+    "practical_low_suburban": [
+      14.0,
+      454.02499999999986
+    ],
+    "practical_high_urban": [
+      12.0,
+      429.0
+    ],
+    "practical_mid_urban": [
+      676.0,
+      1091.0249999999999
+    ],
+    "practical_low_urban": [
+      1154.0,
+      1536.0499999999997
+    ],
+    "six_scene": [
+      2692.95,
+      4008.149999999999
+    ]
+  },
+  "physical_bootstrap_replicates": 1600,
+  "truth_last": true,
+  "reader_seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "G_seed": 2026092702
+}

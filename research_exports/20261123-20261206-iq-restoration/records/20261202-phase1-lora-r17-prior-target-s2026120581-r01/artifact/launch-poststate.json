@@ -1,0 +1,121 @@
+{
+  "status": "VERIFIED",
+  "live_predict_worker_observed": true,
+  "initial": {
+    "dataset": "lora",
+    "state": null,
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-prior-target-s2026120581-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r17-prior-target-s2026120581-r01"
+    },
+    "logs": {
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  },
+  "active": {
+    "dataset": "lora",
+    "state": {
+      "status": "PREDICT",
+      "gpu": 5
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-prior-target-s2026120581-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r17-prior-target-s2026120581-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 922,
+        "tail": [
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283}",
+          "PAIR_SOURCE_STEP lora 1 1.606948733329773 0.9731239080429077",
+          "PAIR_SOURCE_AUXILIARY lora 1 1.2035508155822754",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 3621,
+        "tail": [
+          "PAIR_SOURCE_STEP lora 1150 1.4449115991592407 1.0850917100906372",
+          "PAIR_SOURCE_AUXILIARY lora 1150 0.7837356328964233",
+          "PAIR_SOURCE_STEP lora 1200 1.4519586563110352 1.8975273370742798",
+          "PAIR_SOURCE_AUXILIARY lora 1200 0.8824618458747864"
+        ]
+      },
+      "predict": {
+        "size": 422,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-prior-target-s2026120581-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stationary_prior_run predict n607-project:/releases/20261202-phase1-lora-r17-prior-target-s2026120581-r01-release/runtime.json",
+      "cuda": "5"
+    }
+  },
+  "final": {
+    "dataset": "lora",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 5
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-prior-target-s2026120581-r01-release",
+      "code_commit": "5cbd656aeb0718f4e96cf7f5b9db3bbb29af1b87",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r17-prior-target-s2026120581-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 922,
+        "tail": [
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283}",
+          "PAIR_SOURCE_STEP lora 1 1.606948733329773 0.9731239080429077",
+          "PAIR_SOURCE_AUXILIARY lora 1 1.2035508155822754",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 3621,
+        "tail": [
+          "PAIR_SOURCE_STEP lora 1150 1.4449115991592407 1.0850917100906372",
+          "PAIR_SOURCE_AUXILIARY lora 1150 0.7837356328964233",
+          "PAIR_SOURCE_STEP lora 1200 1.4519586563110352 1.8975273370742798",
+          "PAIR_SOURCE_AUXILIARY lora 1200 0.8824618458747864"
+        ]
+      },
+      "predict": {
+        "size": 536,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS lora",
+          "CROSSFIT_VIEW_PREDICTED clean 400",
+          "CROSSFIT_VIEW_PREDICTED practical_low_urban 400"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "held_samples_not_physical_packets": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 133,
+        "held_observation_nmse_median": {
+          "scalar": 0.028597457334399223,
+          "fir7": 0.028839383274316788
+        },
+        "decisions": {
+          "raw": {
+            "matches": 100,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "carrier_only": {
+            "matches": 99,
+            "repaired": 0,
+            "harmed": 1
+          },
+          "scalar": {
+            "matches": 100,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "fir7": {
+            "matches": 96,
+            "repaired": 7,
+            "harmed": 11
+          },
+          "oracle_half_residual": {
+            "matches": 116,
+            "repaired": 16,
+            "harmed": 0
+          },
+          "r22": {
+            "matches": 99,
+            "repaired": 2,
+            "harmed": 3
+          },
+          "known_clean": {
+            "matches": 133,
+            "repaired": 33,
+            "harmed": 0
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "held_observation_nmse_median": {
+          "scalar": 0.16758765280246735,
+          "fir7": 0.16790121793746948
+        },
+        "decisions": {
+          "raw": {
+            "matches": 66,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "carrier_only": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 2
+          },
+          "scalar": {
+            "matches": 65,
+            "repaired": 1,
+            "harmed": 2
+          },
+          "fir7": {
+            "matches": 61,
+            "repaired": 4,
+            "harmed": 9
+          },
+          "oracle_half_residual": {
+            "matches": 85,
+            "repaired": 21,
+            "harmed": 2
+          },
+          "r22": {
+            "matches": 70,
+            "repaired": 4,
+            "harmed": 0
+          },
+          "known_clean": {
+            "matches": 137,
+            "repaired": 71,
+            "harmed": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "held_samples_not_physical_packets": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 138,
+        "held_observation_nmse_median": {
+          "scalar": 0.011958204209804535,
+          "fir7": 0.008840511552989483
+        },
+        "decisions": {
+          "raw": {
+            "matches": 122,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "carrier_only": {
+            "matches": 122,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "scalar": {
+            "matches": 129,
+            "repaired": 8,
+            "harmed": 1
+          },
+          "fir7": {
+            "matches": 133,
+            "repaired": 11,
+            "harmed": 0
+          },
+          "oracle_half_residual": {
+            "matches": 124,
+            "repaired": 4,
+            "harmed": 2
+          },
+          "r22": {
+            "matches": 123,
+            "repaired": 1,
+            "harmed": 0
+          },
+          "known_clean": {
+            "matches": 138,
+            "repaired": 16,
+            "harmed": 0
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "held_observation_nmse_median": {
+          "scalar": 0.2693164646625519,
+          "fir7": 0.23516732454299927
+        },
+        "decisions": {
+          "raw": {
+            "matches": 86,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "carrier_only": {
+            "matches": 83,
+            "repaired": 1,
+            "harmed": 4
+          },
+          "scalar": {
+            "matches": 90,
+            "repaired": 14,
+            "harmed": 10
+          },
+          "fir7": {
+            "matches": 98,
+            "repaired": 21,
+            "harmed": 9
+          },
+          "oracle_half_residual": {
+            "matches": 90,
+            "repaired": 14,
+            "harmed": 10
+          },
+          "r22": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 1
+          },
+          "known_clean": {
+            "matches": 137,
+            "repaired": 51,
+            "harmed": 0
+          }
+        }
+      }
+    }
+  }
+]

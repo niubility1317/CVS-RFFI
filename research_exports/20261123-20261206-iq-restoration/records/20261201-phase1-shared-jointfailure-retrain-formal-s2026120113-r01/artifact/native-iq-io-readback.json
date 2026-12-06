@@ -1,0 +1,55 @@
+{
+  "status": "VERIFIED",
+  "run": "20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+  "checkpoint_source": "new fixed 1000-step source fits",
+  "scope": "actual frozen recovery and legitimate source U on CPU before recognizer",
+  "truth_read": false,
+  "io": {
+    "lora": {
+      "source_input_shape": [
+        2,
+        8192
+      ],
+      "source_input_dtype": "complex64",
+      "core_in": [
+        2,
+        8192
+      ],
+      "core_out": [
+        2,
+        8192
+      ],
+      "core_dtype": "torch.complex64",
+      "restored_iq_reference_layout": [
+        2,
+        8192
+      ],
+      "restored_iq_reference_dtype": "torch.complex64",
+      "finite": true
+    },
+    "wisig": {
+      "source_input_shape": [
+        2,
+        2,
+        256
+      ],
+      "source_input_dtype": "float32",
+      "core_in": [
+        2,
+        256
+      ],
+      "core_out": [
+        2,
+        256
+      ],
+      "core_dtype": "torch.complex64",
+      "restored_iq_reference_layout": [
+        2,
+        2,
+        256
+      ],
+      "restored_iq_reference_dtype": "torch.float32",
+      "finite": true
+    }
+  }
+}

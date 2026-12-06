@@ -1,0 +1,38 @@
+{
+  "updates": 1200,
+  "loss_by_segment": {
+    "1-200": {
+      "generic_median": 0.4573354125022888,
+      "identity_median": 0.0002917619131039828
+    },
+    "501-700": {
+      "generic_median": 0.04860520549118519,
+      "identity_median": 0.0013269903138279915
+    },
+    "1001-1200": {
+      "generic_median": 0.03631958179175854,
+      "identity_median": 0.0006839482230134308
+    }
+  },
+  "numerical_failures": 0,
+  "threshold": 0.0278614591807127,
+  "held_smoke": {
+    "n": 8,
+    "clean_threshold": 0.0278614591807127,
+    "changed": 8
+  },
+  "checks": {
+    "F_reads": 0,
+    "V_reads": 0,
+    "TX_reads": 0,
+    "target_reads": 0
+  },
+  "target_smoke": {
+    "status": "PASS",
+    "source_U_packets": 4,
+    "target_reads": 0,
+    "recognizer": "phase_native24"
+  },
+  "baseline_views": 26,
+  "candidate_views": 1
+}

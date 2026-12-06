@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-diagnostic-lora-rtl4-coordinate-clean-s2026121271-r01",
+  "commit": "2a207b24381177dd0134c5d3e461386f19cc893d",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS after import-path fix",
+  "worker_observation": "{'status': 'PREDICT', 'pid': 4111902, 'gpu': 5}\npredict.log 454 ['<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()', '  return self.fget.__get__(instance, owner)()', 'SOURCE_NO_QUERY_SMOKE_PASS lora']\nsource-b1.json 303 \nLIVE 4111902 n607-project:/releases/20261202-diagnostic-lora-rtl4-coordinate-clean-s2026121271-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_rtl4_coordinate_check predict n607-project:/releases/20261202-diagnostic-lora-rtl4-coordinate-clean-s2026121271-r01-release/runtime.json  ['4111902, 584']\n",
+  "finished_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 5
+  },
+  "truth_last": true,
+  "training_updates": 0
+}

@@ -1,0 +1,197 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-split-action-s2026115161-r01",
+  "group_id": "phase1-disjoint-observation-action-real-gain",
+  "display_name": "WISIG split observation action real-gain",
+  "description": "Fit each alternating observation fold separately in a widely linear 3-tap channel. Predict the opposite fold. Learn a bounded phase-preserving real gain from physical and spectral disagreement.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "real-gain",
+    "independent-action",
+    "source-clean-retention",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-r17-IQ-joint-compact-s2026092701-m2-r38",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "e3b78c4355029e7314964aefce5add3171d14175",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-split-action-s2026115161-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "WiSig 14-7 uses all 600 previous pair-rank replicate blind IDs disjoint from our PCG and block-validation panels, checked against shared 168000-ID index. Source and historical panel exposure disclosed.",
+    "label_map_ref": "Original six classes. Use only hidden-label U IQ to fit. True target TX opens only in the independent scorer.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "WiSig 5 RX x 3 days x 80 legal source U captures, six lawful residual/post-sync/noEQ simulator views. Cycle views in fixed order. Registered target benchmark IQ remains fixed."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "New gain fit is source U only with no F, TX, V, pseudo-labels, or target reads. The prediction uses current received IQ and frozen default head. Independent truth-last after both predictions are final."
+  },
+  "checkpoint": {
+    "initialization": "New phase-preserving 449-parameter head, identity initialization. Source-verified recovery anchor and proposal frozen.",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-r17-IQ-joint-compact-s2026092701-m2-r38",
+        "role": "Existing freeze used in waveform recovery"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "Existing freeze used in waveform recovery"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "Existing freeze used in waveform recovery"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "R38 dense_three_quarter exact source E20/4940 frozen, original source-selected R17 ancestry, source IQ regression without F/TX/V/target updates. Of two fixed R38 weights, three_quarter chosen by archived lawful source-only F50 validation on all seven views. The proposal is separately source-trained 1600-step packet plus 2000-step WiSig real gain. DURA v1 remains an engineering comparison only.",
+    "selection_rule": "Fixed step 640. No target signal/label or target score informs fit or checkpoint selection. Parent choices fixed before new predictions."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, min 4096 MiB. One worker; ordinary user.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-split-action-s2026115161-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-split-action-s2026115161-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-split-action-s2026115161-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_split_action_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-split-action-s2026115161-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on unexpected panel overlap, bad frozen provenance, OOM/insufficient capacity, failed real-source smoke, nonfinite training, malformed prediction or systemic errors."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "clean retention",
+      "gain diagnostics",
+      "fit seconds and GPU memory"
+    ],
+    "dimensions": [
+      "600 same physical packets on 14-7, clean and low urban, fixed paired halves. Compare direct, strong original DURA and real-gain controls, and frozen anchor."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-split-action-s2026115161-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_split_action_run score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_split_action",
+      "method": "Learn real gain from independently estimated cross-block channel responses",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_split_action_run.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-split-action-s2026115161-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 600,
+        "target_receiver": "14-7",
+        "fit_target_reads": 0,
+        "fit_F_reads": 0,
+        "fit_TX_reads": 0,
+        "fit_V_reads": 0,
+        "pseudo_labels": 0
+      },
+      "seeds": {
+        "model": 2026115161,
+        "data": 2026115161,
+        "split": 392005,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115161
+      },
+      "seed_notes": "Deterministically reused target view keys. Fit and evaluation seeds fixed before target reads. WiSig reserve fixed in full.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW cosine, 1e-4 weight decay, gradient clip 1",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "640 terminal steps; paired source normalized complex IQ error plus 3x clean departure from frozen anchor. LoRa batch 4; WiSig batch 15 with domain balance.",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-split-action-s2026115161-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-split-action-s2026115161-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_split_action_run dispatch n607-project:/releases/20261130-phase1-wisig-split-action-s2026115161-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "WiSig 14-7 uses all 600 previous pair-rank replicate blind IDs disjoint from our PCG and block-validation panels, checked against shared 168000-ID index. Source and historical panel exposure disclosed.",
+    "R38 dense_three_quarter exact source E20/4940 frozen, original source-selected R17 ancestry, source IQ regression without F/TX/V/target updates. Of two fixed R38 weights, three_quarter chosen by archived lawful source-only F50 validation on all seven views. The proposal is separately source-trained 1600-step packet plus 2000-step WiSig real gain. DURA v1 remains an engineering comparison only.",
+    "Each fold estimates main and image taps around identity from its own observed samples, with rank regularization, and predicts the other fold. The anchor and proposal are whole-packet outputs. Real FFT amplitude gain lies in [0.6,1.4]; there is no hard packet gate. LoRa uses 1024-sample observation blocks; WiSig uses 32-sample blocks.",
+    "WiSig 5 RX x 3 days x 80 legal source U captures, six lawful residual/post-sync/noEQ simulator views. Cycle views in fixed order.",
+    "To advance, low urban net >= 6 and each half >= 2, plus clean net >= -1, against each DURA and real-gain control. Otherwise retain negatives and stop candidate expansion.",
+    "All registered target panels are historically exposed. Predictions by each dataset with frozen original default F, no TX truth reads. Independent CPU scoring starts after both two-view outputs freeze."
+  ],
+  "registered_at": "2026-11-30T07:52:09+00:00"
+}

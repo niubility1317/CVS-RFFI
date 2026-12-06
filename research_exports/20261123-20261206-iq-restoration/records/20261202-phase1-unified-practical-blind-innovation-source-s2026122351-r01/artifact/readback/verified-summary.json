@@ -1,0 +1,188 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_BLIND_INNOVATION_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "blind_radial": {
+        "lora": false,
+        "wisig": false
+      },
+      "blind_complex": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 1621,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "BLIND_INNOVATION_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 434,
+      "holdout": {
+        "observed_neighbor_mse": 0.22891058027744293,
+        "observed_predictor_mse": 0.18769964575767517,
+        "trusted_cases": 996,
+        "repaired": {
+          "blind_radial": 3,
+          "blind_complex": 11
+        },
+        "harmed": {
+          "blind_radial": 4,
+          "blind_complex": 7
+        },
+        "both_branch_miss_repairs": {
+          "blind_radial": 3,
+          "blind_complex": 10
+        }
+      },
+      "prediction_seconds": 101.12485414277762
+    },
+    "wisig": {
+      "log_bytes": 1637,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "BLIND_INNOVATION_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 0,
+      "holdout": {
+        "observed_neighbor_mse": 0.7140664458274841,
+        "observed_predictor_mse": 0.437105655670166,
+        "trusted_cases": 1010,
+        "repaired": {
+          "blind_radial": 2,
+          "blind_complex": 3
+        },
+        "harmed": {
+          "blind_radial": 1,
+          "blind_complex": 1
+        },
+        "both_branch_miss_repairs": {
+          "blind_radial": 2,
+          "blind_complex": 3
+        }
+      },
+      "prediction_seconds": 11.33695813221857
+    }
+  },
+  "results": {
+    "lora": {
+      "blind_radial": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 27,
+            "harmed": 18,
+            "net": 9,
+            "difference_pp": 0.125
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 6,
+            "net": 5,
+            "difference_pp": 0.4166666666666667
+          }
+        },
+        "ci": [
+          -0.05555555555555555,
+          0.3194444444444444
+        ],
+        "passes": false
+      },
+      "blind_complex": {
+        "metrics": {
+          "clean": {
+            "repaired": 3,
+            "harmed": 1,
+            "net": 2,
+            "difference_pp": 0.16666666666666666
+          },
+          "six_scene": {
+            "repaired": 43,
+            "harmed": 39,
+            "net": 4,
+            "difference_pp": 0.05555555555555555
+          },
+          "practical_low_urban": {
+            "repaired": 15,
+            "harmed": 12,
+            "net": 3,
+            "difference_pp": 0.25
+          }
+        },
+        "ci": [
+          -0.20833333333333334,
+          0.3055555555555556
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "blind_radial": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 7,
+            "harmed": 12,
+            "net": -5,
+            "difference_pp": -0.046296296296296294
+          },
+          "practical_low_urban": {
+            "repaired": 5,
+            "harmed": 7,
+            "net": -2,
+            "difference_pp": -0.1111111111111111
+          }
+        },
+        "ci": [
+          -0.12962962962962962,
+          0.028009259259257995
+        ],
+        "passes": false
+      },
+      "blind_complex": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 6,
+            "harmed": 10,
+            "net": -4,
+            "difference_pp": -0.037037037037037035
+          },
+          "practical_low_urban": {
+            "repaired": 4,
+            "harmed": 6,
+            "net": -2,
+            "difference_pp": -0.1111111111111111
+          }
+        },
+        "ci": [
+          -0.1111111111111111,
+          0.037037037037037035
+        ],
+        "passes": false
+      }
+    }
+  }
+}

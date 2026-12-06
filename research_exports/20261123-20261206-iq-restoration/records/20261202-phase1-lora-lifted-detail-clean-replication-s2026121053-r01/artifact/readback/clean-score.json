@@ -1,0 +1,205 @@
+{
+  "status": "CLEAN_DIAGNOSTIC_TRUTH_LAST",
+  "dataset": "lora",
+  "receiver": "n210_2",
+  "count": 600,
+  "accuracy_percent": {
+    "candidate": 98.83333333333333,
+    "direct": 96.0,
+    "dura": 96.0,
+    "real_gain": 95.16666666666667,
+    "split_detail": 94.0,
+    "same_forward_anchor": 95.16666666666667
+  },
+  "pairs": {
+    "direct": {
+      "repaired": 17,
+      "harmed": 0,
+      "net": 17,
+      "half_nets": [
+        7,
+        10
+      ],
+      "difference_pp": 2.8333333333333335,
+      "ci95_difference_pp": [
+        1.5,
+        4.166666666666667
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 17,
+      "harmed": 0,
+      "net": 17,
+      "half_nets": [
+        7,
+        10
+      ],
+      "difference_pp": 2.8333333333333335,
+      "ci95_difference_pp": [
+        1.5,
+        4.166666666666667
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 22,
+      "harmed": 0,
+      "net": 22,
+      "half_nets": [
+        10,
+        12
+      ],
+      "difference_pp": 3.6666666666666665,
+      "ci95_difference_pp": [
+        2.1666666666666665,
+        5.166666666666667
+      ],
+      "passes": true
+    },
+    "split_detail": {
+      "repaired": 29,
+      "harmed": 0,
+      "net": 29,
+      "half_nets": [
+        12,
+        17
+      ],
+      "difference_pp": 4.833333333333333,
+      "ci95_difference_pp": [
+        3.1666666666666665,
+        6.5
+      ],
+      "passes": true
+    },
+    "same_forward_anchor": {
+      "repaired": 22,
+      "harmed": 0,
+      "net": 22,
+      "half_nets": [
+        10,
+        12
+      ],
+      "difference_pp": 3.6666666666666665,
+      "ci95_difference_pp": [
+        2.1666666666666665,
+        5.166666666666667
+      ],
+      "passes": true
+    }
+  },
+  "by_tx": {
+    "0": {
+      "count": 67,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "1": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "2": {
+      "count": 53,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "3": {
+      "count": 63,
+      "accuracy_percent": {
+        "candidate": 98.4126984126984,
+        "direct": 96.82539682539682,
+        "dura": 96.82539682539682,
+        "real_gain": 98.4126984126984,
+        "split_detail": 98.4126984126984,
+        "same_forward_anchor": 98.4126984126984
+      }
+    },
+    "4": {
+      "count": 54,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "5": {
+      "count": 57,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "6": {
+      "count": 58,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "7": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 90.32258064516128,
+        "direct": 64.51612903225806,
+        "dura": 64.51612903225806,
+        "real_gain": 54.83870967741935,
+        "split_detail": 43.54838709677419,
+        "same_forward_anchor": 54.83870967741935
+      }
+    },
+    "8": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "9": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "split_detail": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    }
+  },
+  "historic_exposure": true,
+  "training_updates": 0
+}

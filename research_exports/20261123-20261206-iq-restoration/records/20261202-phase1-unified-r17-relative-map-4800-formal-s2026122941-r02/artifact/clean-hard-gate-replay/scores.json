@@ -1,0 +1,112 @@
+{
+  "status": "ANALYZED",
+  "independent_truth_join": true,
+  "wisig_receiver": "14-7",
+  "lora": {
+    "exact_output_identity": true,
+    "zero_strength": {
+      "clean": 799,
+      "practical_low_urban": 0
+    }
+  },
+  "wisig": {
+    "clean": {
+      "packets": 1200,
+      "selected": 1160,
+      "correct": {
+        "direct": 958,
+        "dura": 965,
+        "real_gain": 941,
+        "unchanged_relative_map": 961,
+        "candidate": 977
+      },
+      "paired": {
+        "direct": {
+          "repaired": 20,
+          "harmed": 1,
+          "net": 19,
+          "ci95_pp": [
+            0.8333333333333334,
+            2.3333333333333335
+          ]
+        },
+        "dura": {
+          "repaired": 16,
+          "harmed": 4,
+          "net": 12,
+          "ci95_pp": [
+            0.25,
+            1.75
+          ]
+        },
+        "real_gain": {
+          "repaired": 49,
+          "harmed": 13,
+          "net": 36,
+          "ci95_pp": [
+            1.8333333333333333,
+            4.25
+          ]
+        },
+        "unchanged_relative_map": {
+          "repaired": 23,
+          "harmed": 7,
+          "net": 16,
+          "ci95_pp": [
+            0.5,
+            2.25
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "packets": 1200,
+      "selected": 0,
+      "correct": {
+        "direct": 589,
+        "dura": 830,
+        "real_gain": 493,
+        "unchanged_relative_map": 785,
+        "candidate": 785
+      },
+      "paired": {
+        "direct": {
+          "repaired": 304,
+          "harmed": 108,
+          "net": 196,
+          "ci95_pp": [
+            13.166666666666666,
+            19.583333333333332
+          ]
+        },
+        "dura": {
+          "repaired": 107,
+          "harmed": 152,
+          "net": -45,
+          "ci95_pp": [
+            -6.25,
+            -1.1666666666666667
+          ]
+        },
+        "real_gain": {
+          "repaired": 374,
+          "harmed": 82,
+          "net": 292,
+          "ci95_pp": [
+            21.333333333333332,
+            27.583333333333332
+          ]
+        },
+        "unchanged_relative_map": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

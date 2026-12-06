@@ -1,0 +1,125 @@
+{
+  "status": "SOURCE_U_TIMING_COMPLETE",
+  "side": "lora",
+  "packets": 60,
+  "gpu": "6",
+  "source_truth_reads": 0,
+  "target_reads": 0,
+  "training_updates": 0,
+  "results": {
+    "fir36": {
+      "aligned": {
+        "n": 30,
+        "timing_correct": 30,
+        "actual_error_p50_p95": [
+          1.381777584552765,
+          3.127402639389036
+        ],
+        "true_timing_error_p50_p95": [
+          1.381777584552765,
+          3.127402639389036
+        ]
+      },
+      "causal": {
+        "n": 30,
+        "timing_correct": 15,
+        "actual_error_p50_p95": [
+          1.460759699344635,
+          2.71378765106201
+        ],
+        "true_timing_error_p50_p95": [
+          1.3051992058753967,
+          2.4980924367904653
+        ]
+      },
+      "all": {
+        "n": 60,
+        "timing_correct": 45,
+        "actual_error_p50_p95": [
+          1.417731523513794,
+          3.0264160156249984
+        ],
+        "true_timing_error_p50_p95": [
+          1.3348920941352844,
+          2.7116449832916234
+        ]
+      }
+    },
+    "fir72": {
+      "aligned": {
+        "n": 30,
+        "timing_correct": 30,
+        "actual_error_p50_p95": [
+          1.3959711790084839,
+          3.3006421089172338
+        ],
+        "true_timing_error_p50_p95": [
+          1.3959711790084839,
+          3.3006421089172338
+        ]
+      },
+      "causal": {
+        "n": 30,
+        "timing_correct": 15,
+        "actual_error_p50_p95": [
+          1.4702317118644714,
+          2.8570531249046307
+        ],
+        "true_timing_error_p50_p95": [
+          1.3069873452186584,
+          2.657747125625609
+        ]
+      },
+      "all": {
+        "n": 60,
+        "timing_correct": 45,
+        "actual_error_p50_p95": [
+          1.4249103665351868,
+          3.194935822486876
+        ],
+        "true_timing_error_p50_p95": [
+          1.3464395999908447,
+          2.8922955513000463
+        ]
+      }
+    },
+    "parent": {
+      "aligned": {
+        "n": 30,
+        "timing_correct": 30,
+        "actual_error_p50_p95": [
+          1.3797248005867004,
+          2.991275668144224
+        ],
+        "true_timing_error_p50_p95": [
+          1.3797248005867004,
+          2.991275668144224
+        ]
+      },
+      "causal": {
+        "n": 30,
+        "timing_correct": 12,
+        "actual_error_p50_p95": [
+          1.4672163128852844,
+          2.6380669951438884
+        ],
+        "true_timing_error_p50_p95": [
+          1.3173565864562988,
+          2.499812245368956
+        ]
+      },
+      "all": {
+        "n": 60,
+        "timing_correct": 42,
+        "actual_error_p50_p95": [
+          1.444504737854004,
+          2.9374896287918077
+        ],
+        "true_timing_error_p50_p95": [
+          1.33766108751297,
+          2.743599033355711
+        ]
+      }
+    }
+  }
+}

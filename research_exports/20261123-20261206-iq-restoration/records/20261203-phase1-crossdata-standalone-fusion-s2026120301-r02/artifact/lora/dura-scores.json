@@ -1,0 +1,358 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "n_physical": 30000,
+  "accuracy": {
+    "clean": 0.8031333333333334,
+    "practical_high": 0.7527666666666667,
+    "practical_mid": 0.7101,
+    "practical_low_suburban": 0.6582,
+    "practical_high_urban": 0.7266333333333334,
+    "practical_mid_urban": 0.5587666666666666,
+    "practical_low_urban": 0.43143333333333334
+  },
+  "six_accuracy": 0.63965,
+  "macro_f1": {
+    "clean": 0.7989077487403533,
+    "practical_high": 0.7479755328376051,
+    "practical_mid": 0.7065914919212489,
+    "practical_low_suburban": 0.6559369677831521,
+    "practical_high_urban": 0.7231126941382664,
+    "practical_mid_urban": 0.559786509873851,
+    "practical_low_urban": 0.43403073954313853
+  },
+  "groups": {
+    "receiver": {
+      "b200_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1442,
+          "practical_high": 1360,
+          "practical_mid": 1296,
+          "practical_low_suburban": 1217,
+          "practical_high_urban": 1332,
+          "practical_mid_urban": 1000,
+          "practical_low_urban": 801
+        },
+        "six_correct": 7006
+      },
+      "b200_mini_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1533,
+          "practical_high": 1445,
+          "practical_mid": 1363,
+          "practical_low_suburban": 1234,
+          "practical_high_urban": 1395,
+          "practical_mid_urban": 1089,
+          "practical_low_urban": 839
+        },
+        "six_correct": 7365
+      },
+      "b210_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1472,
+          "practical_high": 1378,
+          "practical_mid": 1295,
+          "practical_low_suburban": 1174,
+          "practical_high_urban": 1351,
+          "practical_mid_urban": 1024,
+          "practical_low_urban": 788
+        },
+        "six_correct": 7010
+      },
+      "n210_1": {
+        "count": 2000,
+        "correct": {
+          "clean": 1655,
+          "practical_high": 1543,
+          "practical_mid": 1462,
+          "practical_low_suburban": 1314,
+          "practical_high_urban": 1481,
+          "practical_mid_urban": 1105,
+          "practical_low_urban": 862
+        },
+        "six_correct": 7767
+      },
+      "n210_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1632,
+          "practical_high": 1482,
+          "practical_mid": 1416,
+          "practical_low_suburban": 1337,
+          "practical_high_urban": 1451,
+          "practical_mid_urban": 1117,
+          "practical_low_urban": 901
+        },
+        "six_correct": 7704
+      },
+      "n210_3": {
+        "count": 2000,
+        "correct": {
+          "clean": 1605,
+          "practical_high": 1481,
+          "practical_mid": 1394,
+          "practical_low_suburban": 1278,
+          "practical_high_urban": 1431,
+          "practical_mid_urban": 1099,
+          "practical_low_urban": 838
+        },
+        "six_correct": 7521
+      },
+      "pluto_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1507,
+          "practical_high": 1440,
+          "practical_mid": 1375,
+          "practical_low_suburban": 1299,
+          "practical_high_urban": 1403,
+          "practical_mid_urban": 1082,
+          "practical_low_urban": 813
+        },
+        "six_correct": 7412
+      },
+      "rtl_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1611,
+          "practical_high": 1521,
+          "practical_mid": 1435,
+          "practical_low_suburban": 1324,
+          "practical_high_urban": 1466,
+          "practical_mid_urban": 1124,
+          "practical_low_urban": 890
+        },
+        "six_correct": 7760
+      },
+      "rtl_3": {
+        "count": 2000,
+        "correct": {
+          "clean": 1654,
+          "practical_high": 1588,
+          "practical_mid": 1474,
+          "practical_low_suburban": 1354,
+          "practical_high_urban": 1489,
+          "practical_mid_urban": 1156,
+          "practical_low_urban": 878
+        },
+        "six_correct": 7939
+      },
+      "rtl_4": {
+        "count": 2000,
+        "correct": {
+          "clean": 1562,
+          "practical_high": 1491,
+          "practical_mid": 1420,
+          "practical_low_suburban": 1341,
+          "practical_high_urban": 1423,
+          "practical_mid_urban": 1123,
+          "practical_low_urban": 866
+        },
+        "six_correct": 7664
+      },
+      "rtl_5": {
+        "count": 2000,
+        "correct": {
+          "clean": 1607,
+          "practical_high": 1514,
+          "practical_mid": 1450,
+          "practical_low_suburban": 1368,
+          "practical_high_urban": 1494,
+          "practical_mid_urban": 1112,
+          "practical_low_urban": 864
+        },
+        "six_correct": 7802
+      },
+      "rtl_6": {
+        "count": 2000,
+        "correct": {
+          "clean": 1713,
+          "practical_high": 1609,
+          "practical_mid": 1503,
+          "practical_low_suburban": 1380,
+          "practical_high_urban": 1548,
+          "practical_mid_urban": 1236,
+          "practical_low_urban": 880
+        },
+        "six_correct": 8156
+      },
+      "rtl_7": {
+        "count": 2000,
+        "correct": {
+          "clean": 1739,
+          "practical_high": 1611,
+          "practical_mid": 1517,
+          "practical_low_suburban": 1381,
+          "practical_high_urban": 1554,
+          "practical_mid_urban": 1203,
+          "practical_low_urban": 949
+        },
+        "six_correct": 8215
+      },
+      "rtl_8": {
+        "count": 2000,
+        "correct": {
+          "clean": 1692,
+          "practical_high": 1564,
+          "practical_mid": 1434,
+          "practical_low_suburban": 1376,
+          "practical_high_urban": 1495,
+          "practical_mid_urban": 1144,
+          "practical_low_urban": 871
+        },
+        "six_correct": 7884
+      },
+      "rtl_9": {
+        "count": 2000,
+        "correct": {
+          "clean": 1670,
+          "practical_high": 1556,
+          "practical_mid": 1469,
+          "practical_low_suburban": 1369,
+          "practical_high_urban": 1486,
+          "practical_mid_urban": 1149,
+          "practical_low_urban": 903
+        },
+        "six_correct": 7932
+      }
+    },
+    "transmitter": {
+      "31": {
+        "count": 3000,
+        "correct": {
+          "clean": 2833,
+          "practical_high": 2458,
+          "practical_mid": 2104,
+          "practical_low_suburban": 1727,
+          "practical_high_urban": 2284,
+          "practical_mid_urban": 1565,
+          "practical_low_urban": 1087
+        },
+        "six_correct": 11225
+      },
+      "32": {
+        "count": 3000,
+        "correct": {
+          "clean": 1383,
+          "practical_high": 1325,
+          "practical_mid": 1200,
+          "practical_low_suburban": 1084,
+          "practical_high_urban": 1372,
+          "practical_mid_urban": 1040,
+          "practical_low_urban": 846
+        },
+        "six_correct": 6867
+      },
+      "33": {
+        "count": 3000,
+        "correct": {
+          "clean": 2669,
+          "practical_high": 2458,
+          "practical_mid": 2292,
+          "practical_low_suburban": 2127,
+          "practical_high_urban": 2391,
+          "practical_mid_urban": 1787,
+          "practical_low_urban": 1369
+        },
+        "six_correct": 12424
+      },
+      "34": {
+        "count": 3000,
+        "correct": {
+          "clean": 1964,
+          "practical_high": 1780,
+          "practical_mid": 1584,
+          "practical_low_suburban": 1455,
+          "practical_high_urban": 1681,
+          "practical_mid_urban": 1202,
+          "practical_low_urban": 880
+        },
+        "six_correct": 8582
+      },
+      "35": {
+        "count": 3000,
+        "correct": {
+          "clean": 1805,
+          "practical_high": 1356,
+          "practical_mid": 1409,
+          "practical_low_suburban": 1403,
+          "practical_high_urban": 1360,
+          "practical_mid_urban": 1213,
+          "practical_low_urban": 1021
+        },
+        "six_correct": 7762
+      },
+      "36": {
+        "count": 3000,
+        "correct": {
+          "clean": 2733,
+          "practical_high": 2702,
+          "practical_mid": 2615,
+          "practical_low_suburban": 2455,
+          "practical_high_urban": 2624,
+          "practical_mid_urban": 2118,
+          "practical_low_urban": 1789
+        },
+        "six_correct": 14303
+      },
+      "37": {
+        "count": 3000,
+        "correct": {
+          "clean": 2940,
+          "practical_high": 2925,
+          "practical_mid": 2829,
+          "practical_low_suburban": 2680,
+          "practical_high_urban": 2809,
+          "practical_mid_urban": 2072,
+          "practical_low_urban": 1526
+        },
+        "six_correct": 14841
+      },
+      "38": {
+        "count": 3000,
+        "correct": {
+          "clean": 2477,
+          "practical_high": 2301,
+          "practical_mid": 2141,
+          "practical_low_suburban": 1917,
+          "practical_high_urban": 2206,
+          "practical_mid_urban": 1655,
+          "practical_low_urban": 1268
+        },
+        "six_correct": 11488
+      },
+      "39": {
+        "count": 3000,
+        "correct": {
+          "clean": 2371,
+          "practical_high": 2361,
+          "practical_mid": 2293,
+          "practical_low_suburban": 2197,
+          "practical_high_urban": 2234,
+          "practical_mid_urban": 1693,
+          "practical_low_urban": 1172
+        },
+        "six_correct": 11950
+      },
+      "40": {
+        "count": 3000,
+        "correct": {
+          "clean": 2919,
+          "practical_high": 2917,
+          "practical_mid": 2836,
+          "practical_low_suburban": 2701,
+          "practical_high_urban": 2838,
+          "practical_mid_urban": 2418,
+          "practical_low_urban": 1985
+        },
+        "six_correct": 15695
+      }
+    }
+  },
+  "dataset": "lora",
+  "method": "dura",
+  "exposure": "Historical full benchmark previously exposed."
+}

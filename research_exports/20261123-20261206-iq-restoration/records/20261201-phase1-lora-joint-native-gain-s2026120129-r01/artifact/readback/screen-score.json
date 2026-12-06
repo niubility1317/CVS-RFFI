@@ -1,0 +1,201 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "pluto_2",
+  "count": 700,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 89.0,
+      "practical_low_urban": 55.57142857142857
+    },
+    "direct": {
+      "clean": 88.57142857142857,
+      "practical_low_urban": 47.285714285714285
+    },
+    "dura": {
+      "clean": 88.57142857142857,
+      "practical_low_urban": 46.0
+    },
+    "real_gain": {
+      "clean": 89.0,
+      "practical_low_urban": 62.142857142857146
+    },
+    "original_anchor": {
+      "clean": 89.0,
+      "practical_low_urban": 62.142857142857146
+    },
+    "no_joint_gain": {
+      "clean": 89.0,
+      "practical_low_urban": 56.99999999999999
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 138,
+      "harmed": 80,
+      "net": 58,
+      "half_nets": [
+        26,
+        32
+      ],
+      "difference_pp": 8.285714285714286,
+      "ci95_difference_pp": [
+        4.428571428571429,
+        12.428571428571429
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 141,
+      "harmed": 74,
+      "net": 67,
+      "half_nets": [
+        34,
+        33
+      ],
+      "difference_pp": 9.571428571428571,
+      "ci95_difference_pp": [
+        5.571428571428571,
+        13.714285714285714
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 51,
+      "harmed": 97,
+      "net": -46,
+      "half_nets": [
+        -35,
+        -11
+      ],
+      "difference_pp": -6.571428571428571,
+      "ci95_difference_pp": [
+        -9.714285714285714,
+        -3.2821428571428766
+      ],
+      "passes": false
+    },
+    "original_anchor": {
+      "repaired": 51,
+      "harmed": 97,
+      "net": -46,
+      "half_nets": [
+        -35,
+        -11
+      ],
+      "difference_pp": -6.571428571428571,
+      "ci95_difference_pp": [
+        -9.714285714285714,
+        -3.2821428571428766
+      ],
+      "passes": false
+    },
+    "no_joint_gain": {
+      "repaired": 26,
+      "harmed": 36,
+      "net": -10,
+      "half_nets": [
+        -9,
+        -1
+      ],
+      "difference_pp": -1.4285714285714286,
+      "ci95_difference_pp": [
+        -3.5714285714285716,
+        0.7142857142857143
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 3,
+    "dura": 3,
+    "real_gain": 0,
+    "original_anchor": 0,
+    "no_joint_gain": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=7; clean net >=-2",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "clean_pairs": {
+    "direct": {
+      "repaired": 3,
+      "harmed": 0,
+      "net": 3,
+      "half_nets": [
+        1,
+        2
+      ],
+      "difference_pp": 0.42857142857142855,
+      "ci95_difference_pp": [
+        0.0,
+        1.0
+      ]
+    },
+    "dura": {
+      "repaired": 3,
+      "harmed": 0,
+      "net": 3,
+      "half_nets": [
+        1,
+        2
+      ],
+      "difference_pp": 0.42857142857142855,
+      "ci95_difference_pp": [
+        0.0,
+        1.0
+      ]
+    },
+    "real_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "original_anchor": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "no_joint_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "mean_relative_dose_tanh": {
+    "clean": 0.0015445271274074912,
+    "practical_low_urban": 0.09934642165899277
+  }
+}

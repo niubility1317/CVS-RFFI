@@ -1,0 +1,28 @@
+{
+  "dataset": "lora",
+  "run": "20261202-phase1-lora-r17-practical-flow-s2026121091-r02",
+  "state": {
+    "status": "PREDICT",
+    "gpu": 5
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r02-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_practical_flow_run predict n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r02-release/runtime.json",
+    "cuda": "5"
+  },
+  "submit": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r02-release",
+    "code_commit": "a4563589ccf196124e361ae2493d6c231b707580",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-practical-flow-s2026121091-r02"
+  },
+  "predict_before": 422,
+  "predict_after": 488,
+  "post": {
+    "status": "PREDICT",
+    "gpu": 5
+  },
+  "verification": "VERIFIED"
+}

@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-02T14:07:08.910317+00:00",
+  "state": {
+    "status": "SOURCE_PRACTICAL_PHASE_CYCLE_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "phase_consensus": {
+        "lora": false,
+        "wisig": false
+      },
+      "matched_nominal": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": {
+    "alive": false
+  },
+  "sides": {
+    "lora": {
+      "identity": null,
+      "bytes": 814,
+      "smoke": true,
+      "views": 7,
+      "frozen": true,
+      "diagnostics": true,
+      "scores": true,
+      "tail": []
+    },
+    "wisig": {
+      "identity": null,
+      "bytes": 822,
+      "smoke": true,
+      "views": 7,
+      "frozen": true,
+      "diagnostics": true,
+      "scores": true,
+      "tail": []
+    }
+  },
+  "controller_error": [],
+  "score_error": []
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-budget-shape-m7-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 单种子八轮预算和训练日程",
+  "description": "从同一合法 E140 权重开始，固定 10 类、5 源 RX、2026092702。N607 七组 704 步。比较 LR warmup、U 权重 ramp、跨 RX 对比损失、五 chirp、融合 224、初始学习率减半。对照为 8 轮余弦，本机比较原日程和 U ramp。与前轮 4 轮对照同时改变训练预算和余弦长度。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户要求使用原十类五源域单种子，尽快并行运行多组实验，并允许本机 GPU。",
+  "parent_run_ids": [
+    "20261122-phase1-lora-full-aligned-data-r01",
+    "20261122-phase1-lora-extended-supervision-m12-r01",
+    "20261122-phase1-lora-tri-repl-compatible-m2-r01",
+    "20261125-phase1-lora-pamf-tri-shape-loss-m8-r01"
+  ],
+  "code": {
+    "commit": "ed6e25bd4636fe94d3aa2a7b6a761bace97a9ef4",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 1200,
+    "views_ref": "n607-project:/runs/20261122-phase1-lora-full-aligned-data-r01/source_views",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "source-joint screen then frozen control and at most two candidates, independent truth-last",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "same-contract E140 supervised LoRa Tri, seed 2026092702; strict original load before shape change",
+    "sources": [
+      "n607-project:/runs/20261122-phase1-lora-extended-supervision-m12-r01/warmup/F/s2026092702-continued_sup"
+    ],
+    "selection_rule": "Final E8 source V 1200. S6 must improve; clean drop <= 2 percentage points, worst source RX clean drop <= 3 points. Rank by S6, then low urban and clean. Choose at most two plus matched control. Local pair source diagnostic only."
+  },
+  "execution": {
+    "host": "N607 and local RTX 5070 Ti",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_tuning_publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --budget",
+    "local_launch_command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning dispatch \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local_inputs\\local_runtime.json\"",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01",
+    "gpu_policy": "N607 GPU 0,1,2,4,3,5,6,7，最多六行同时且每卡一个本轮 worker，启动时要求实际剩余 >=12288 MiB。RTX 5070 Ti 按同一内存条件串行。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<method>/epochs.jsonl",
+    "F/<method>/model.pt",
+    "selection.json",
+    "predictions/<method>/",
+    "readout/scores.json",
+    "local-r01/F/<method>/epochs.jsonl"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro-F1",
+      "S6",
+      "low urban",
+      "worst RX",
+      "loss",
+      "U acceptance",
+      "repair/harm"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "receiver",
+      "transmitter",
+      "scene"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_tuning_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "n607-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {}
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[control]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-control.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/control",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-control.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-control.json\" control"
+    },
+    {
+      "row_id": "n607-warmup_lr",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup_lr": 44
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[warmup_lr]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-warmup_lr.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 1.5e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/warmup_lr",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-warmup_lr.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-warmup_lr.json\" warmup_lr"
+    },
+    {
+      "row_id": "n607-u_ramp",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "u_ramp": 4
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[u_ramp]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-u_ramp.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/u_ramp",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-u_ramp.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-u_ramp.json\" u_ramp"
+    },
+    {
+      "row_id": "n607-contrast_double",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "contrast_weight": 0.2
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[contrast_double]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-contrast_double.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/contrast_double",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-contrast_double.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-contrast_double.json\" contrast_double"
+    },
+    {
+      "row_id": "n607-five_chirps",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "chirps": [
+            0,
+            1,
+            2,
+            4,
+            5
+          ]
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[five_chirps]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-five_chirps.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/five_chirps",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-five_chirps.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-five_chirps.json\" five_chirps"
+    },
+    {
+      "row_id": "n607-fusion224",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "fusion_dim": 224
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[fusion224]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-fusion224.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/fusion224",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-fusion224.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-fusion224.json\" fusion224"
+    },
+    {
+      "row_id": "n607-lr_half",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 3e-05
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[lr_half]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-lr_half.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 3e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/F/lr_half",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/logs/train-lr_half.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-lr_half.json\" lr_half"
+    },
+    {
+      "row_id": "local-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {}
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[control]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/configs/train-control.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/F/control",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/logs/train-control.log",
+      "command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning train \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/configs/train-control.json\" control"
+    },
+    {
+      "row_id": "local-u_ramp",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {
+          "u_ramp": 4
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_tuning.py#ROWS2[u_ramp]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/configs/train-u_ramp.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/F/u_ramp",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/logs/train-u_ramp.log",
+      "command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning train \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-budget-shape-m7-r01\\local-r01/configs/train-u_ramp.json\" u_ramp"
+    }
+  ]
+}

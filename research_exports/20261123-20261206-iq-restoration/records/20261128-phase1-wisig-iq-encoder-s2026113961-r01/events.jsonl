@@ -1,0 +1,2 @@
+{"at":"2026-11-28T20:33:19+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-28T20:34:32+00:00","status":"RUNNING","note":"N607 GPU7 dispatcher 593881、worker 593969；真实源U batch20两阶段首步独立审查通过：自监督IQ编码器梯度有限非零，冻结后表征损失可向频率混合网络传梯度、编码器参数冻结，峰值228468736字节；训练不读取既有识别器、TX、V或目标。编码器1500步后固定，再训练恢复混合1500步，目标筛查s3969。归档 VERIFIED、编译 PASS。","evidence":["project:\\automation_reports\\CV-SincNet\\20261128-phase1-wisig-iq-encoder-s2026113961-r01\\report.md"],"row_id":null}

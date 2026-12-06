@@ -1,0 +1,57 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "wisig",
+    "run_id": "20261201-phase1-wisig-practical-fusion-s2026120449-r01",
+    "state": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "logs": {
+      "fit": [
+        469,
+        "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 6480"
+      ],
+      "smoke": [
+        569,
+        "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      ]
+    },
+    "panel": {
+      "receiver": "index-7",
+      "count": 1200,
+      "seed": 2026120449
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261201-phase1-wisig-practical-fusion-s2026120449-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.dura_real_gain_practical_fusion_run",
+        "fit",
+        "n607-project:/releases/20261201-phase1-wisig-practical-fusion-s2026120449-r01-release/runtime.json"
+      ],
+      "gpu": 3
+    }
+  },
+  "later": {
+    "dataset": "wisig",
+    "run_id": "20261201-phase1-wisig-practical-fusion-s2026120449-r01",
+    "state": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "logs": {
+      "fit": [
+        1178,
+        "PAIR_SOURCE_STEP wisig 500 0.2822829782962799 6.924592018127441"
+      ],
+      "smoke": [
+        569,
+        "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      ]
+    }
+  }
+}

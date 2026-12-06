@@ -1,0 +1,22 @@
+{
+  "previous_pid": 37272,
+  "cwd": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+  "argv": [
+    "<host-home>\\.conda\\envs\\ssr-gpu\\python.exe",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.native_iq_star_warm_delivery",
+    "watch-score",
+    "--submit",
+    "project:\\local_artifacts\\20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04\\release\\submit.json",
+    "--ssh-config",
+    "project:/tools/n607_ssh_config",
+    "--dataset",
+    "G:\\SAVE\\数据集\\F_Research_20261126\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "--output",
+    "project:\\local_artifacts\\20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04\\readout"
+  ],
+  "creationflags": "CREATE_NO_WINDOW",
+  "ssh": "Git OpenSSH with CREATE_NO_WINDOW",
+  "commit": "5bbd86c500885102b22413a6deb15a9d47c95dff"
+}

@@ -1,0 +1,51 @@
+{
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 3,
+      "cwd_match": true,
+      "worker_flags": [
+        "frozen_sources",
+        "nativewide_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    },
+    {
+      "gpu": 2,
+      "cwd_match": true,
+      "worker_flags": [
+        "frozen_sources",
+        "nativewide_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native16.log": {
+      "bytes": 315,
+      "last_line": "LORA_CLEAN95 phase_native16 7 616 None 0"
+    },
+    "train-phase_native24.log": {
+      "bytes": 274,
+      "last_line": "LORA_CLEAN95 phase_native24 6 528 None 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  }
+}

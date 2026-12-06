@@ -1,0 +1,161 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "outer_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1441,
+      "low_urban_correct": 177,
+      "six_corr": 112,
+      "six_harm": 65,
+      "net_six": 47,
+      "net_low": 27,
+      "CI95_net_six": [
+        20.0,
+        75.0
+      ],
+      "CI95_net_low": [
+        12.0,
+        42.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 14,
+        "b210_1": 9,
+        "pluto_1": -3,
+        "rtl_1": 17
+      }
+    },
+    "observed_dose": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 254,
+        "practical_low_suburban": 242,
+        "practical_high_urban": 266,
+        "practical_mid_urban": 203,
+        "practical_low_urban": 147
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 147,
+      "six_corr": 108,
+      "six_harm": 108,
+      "net_six": 0,
+      "net_low": -3,
+      "CI95_net_six": [
+        -31.0,
+        30.024999999999864
+      ],
+      "CI95_net_low": [
+        -19.025,
+        13.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 4,
+        "b200_mini_1": 2,
+        "b210_1": -1,
+        "pluto_1": -6,
+        "rtl_1": 1
+      }
+    }
+  },
+  "waveform": {
+    "candidate": "observed_dose",
+    "parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+    "gain_q10_q50_q90": {
+      "clean": [
+        0.5013959586620331,
+        0.5044962763786316,
+        0.5069795310497284
+      ],
+      "practical_high": [
+        0.5058456003665924,
+        0.5101289451122284,
+        0.5158140420913696
+      ],
+      "practical_mid": [
+        0.5104760944843292,
+        0.5174221396446228,
+        0.6422504365444184
+      ],
+      "practical_low_suburban": [
+        0.5167101740837097,
+        0.5297866463661194,
+        0.743352043628693
+      ],
+      "practical_high_urban": [
+        0.5059485077857971,
+        0.5100162923336029,
+        0.5617371380329136
+      ],
+      "practical_mid_urban": [
+        0.5105815172195435,
+        0.5263318717479706,
+        1.274701201915741
+      ],
+      "practical_low_urban": [
+        0.5196581363677979,
+        1.0236433744430542,
+        1.3443469524383547
+      ]
+    },
+    "route": "full_native"
+  },
+  "paired_contrasts": {
+    "observed_dose_vs_outer_half": {
+      "net_six": -47,
+      "net_low": -30,
+      "CI95_net_six": [
+        -72.025,
+        -22.0
+      ],
+      "CI95_net_low": [
+        -46.0,
+        -14.0
+      ]
+    }
+  }
+}

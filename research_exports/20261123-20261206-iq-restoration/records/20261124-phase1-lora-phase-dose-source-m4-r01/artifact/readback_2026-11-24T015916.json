@@ -1,0 +1,202 @@
+{
+  "time": "2026-11-24T01:59:16.392891+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpus": {
+      "full": 3,
+      "residual": 6
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "V_reads": 0,
+    "target_reads": 0,
+    "timing_b1_ms": {
+      "clean": 1.6172295436263084,
+      "generic_disturbed": 8.076332043856382
+    },
+    "params": {
+      "pooled": 9426,
+      "local": 9426
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 998
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 980
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-pooled.log": {
+      "bytes": 125,
+      "completed_views": 0
+    },
+    "evaluate-full.log": {
+      "bytes": 502,
+      "completed_views": 2
+    },
+    "fit-pooled.log": {
+      "bytes": 100263,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.06065264344215393,
+          0.06065059080719948,
+          3.068399667739868,
+          0.008356785401701927,
+          0.01026349700987339
+        ],
+        "6000": [
+          0.0606498122215271,
+          0.06064969301223755,
+          3.0683975219726562,
+          0.008357579819858074,
+          0.010264557786285877
+        ],
+        "12000": [
+          0.06064964830875397,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357621729373932,
+          0.010264637880027294
+        ],
+        "20000": [
+          0.06064964458346367,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357622660696507,
+          0.010264641605317593
+        ],
+        "30000": [
+          0.06064964458346367,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357622660696507,
+          0.010264641605317593
+        ]
+      }
+    },
+    "fit-local.log": {
+      "bytes": 100256,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.06065255403518677,
+          0.06065019220113754,
+          3.0684008598327637,
+          0.00835720170289278,
+          0.010257146321237087
+        ],
+        "6000": [
+          0.0606498084962368,
+          0.06064965948462486,
+          3.0683975219726562,
+          0.008357611484825611,
+          0.01026417501270771
+        ],
+        "12000": [
+          0.06064964830875397,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357622660696507,
+          0.010264614596962929
+        ],
+        "20000": [
+          0.06064964458346367,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357622660696507,
+          0.01026463694870472
+        ],
+        "30000": [
+          0.06064964458346367,
+          0.06064964458346367,
+          3.0683975219726562,
+          0.008357622660696507,
+          0.010264641605317593
+        ]
+      }
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 560,
+      "completed_views": 3
+    },
+    "fit_smoke-local.log": {
+      "bytes": 121,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

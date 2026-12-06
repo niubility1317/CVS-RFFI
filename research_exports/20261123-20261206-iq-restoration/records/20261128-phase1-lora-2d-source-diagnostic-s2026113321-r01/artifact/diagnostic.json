@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_DIAGNOSTIC_COMPLETE",
+  "source_U_count": 100,
+  "overlap_with_s3273_and_s3057_training": 0,
+  "inherited_exposure": "Frozen E104 and real-gain ancestors may have trained on these source U packets",
+  "F_access": "frozen E104 for source-only diagnostic",
+  "TX_truth_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0,
+  "results": {
+    "clean": {
+      "count": 100,
+      "reader_argmax_changes": 0,
+      "relative_edit_median": 0.021202092058956623,
+      "relative_edit_p90": 0.021661710180342197,
+      "waveform_nmse_baseline_mean": 0.0002843381583807059,
+      "waveform_nmse_candidate_mean": 0.0007669636595528573,
+      "by_receiver": {
+        "b200_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        },
+        "b200_mini_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        },
+        "b210_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        },
+        "pluto_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        },
+        "rtl_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        }
+      }
+    },
+    "practical_low_urban": {
+      "count": 100,
+      "reader_argmax_changes": 3,
+      "relative_edit_median": 0.0511089563369751,
+      "relative_edit_p90": 0.06269330158829689,
+      "waveform_nmse_baseline_mean": 1.595397413931787,
+      "waveform_nmse_candidate_mean": 1.5335078743472694,
+      "by_receiver": {
+        "b200_1": {
+          "count": 20,
+          "reader_argmax_changes": 1
+        },
+        "b200_mini_1": {
+          "count": 20,
+          "reader_argmax_changes": 1
+        },
+        "b210_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        },
+        "pluto_1": {
+          "count": 20,
+          "reader_argmax_changes": 1
+        },
+        "rtl_1": {
+          "count": 20,
+          "reader_argmax_changes": 0
+        }
+      }
+    }
+  },
+  "batch1_G_plus_F_ms": {
+    "median": 121.21583893895149,
+    "p90": 149.14022381417453,
+    "includes": "packet normalization, baseline gain, R07/2D gain, aperture transfer and frozen reader; warmup 3, repeats 20"
+  },
+  "peak_cuda_bytes": 72601600,
+  "candidate_gain_parameters": 139395,
+  "interpretation": "Source diagnostics only, not target recognition performance"
+}

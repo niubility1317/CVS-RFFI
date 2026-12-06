@@ -1,0 +1,15 @@
+{
+  "batch": 1,
+  "cuda": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "G": {
+    "median_ms": 61.080259969457984,
+    "p95_ms": 69.32461962569505
+  },
+  "GF": {
+    "median_ms": 107.41583653725684,
+    "p95_ms": 110.95165663864464
+  },
+  "host_to_device_included": false,
+  "context": "native8192 single source packet; eager solver"
+}

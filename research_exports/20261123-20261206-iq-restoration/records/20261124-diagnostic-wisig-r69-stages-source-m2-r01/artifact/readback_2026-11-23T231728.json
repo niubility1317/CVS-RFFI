@@ -1,0 +1,75 @@
+{
+  "time": "2026-11-23T23:17:28.385563+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpus": {
+      "full": 0,
+      "residual": 1
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "count": 4,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "parameters_added": 0
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 1206
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 1206
+      }
+    }
+  ],
+  "logs": {
+    "evaluate-full.log": {
+      "bytes": 140,
+      "completed_views": 3
+    },
+    "smoke-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 152,
+      "completed_views": 3
+    }
+  },
+  "frozen_files": 6,
+  "scores_present": false
+}

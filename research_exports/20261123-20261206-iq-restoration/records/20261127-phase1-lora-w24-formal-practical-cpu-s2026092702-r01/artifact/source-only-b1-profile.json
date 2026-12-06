@@ -1,0 +1,58 @@
+{
+  "status": "MEASURED",
+  "source_role": "U_s",
+  "target_reads": 0,
+  "label_reads": 0,
+  "formal_decision_parity": true,
+  "runtime_commit": "dd55d88d368f70fc967f3ce67f61004e64e82e4a",
+  "torch": "2.1.0+cu121",
+  "threads": 2,
+  "initialization_included": false,
+  "simulation_included": false,
+  "measurement": {
+    "clean": {
+      "direct": {
+        "n": 24,
+        "median_ms": 21.603695000000002,
+        "p95_ms": 23.3448664
+      },
+      "practical_matched_dose_half": {
+        "n": 24,
+        "median_ms": 57.656677,
+        "p95_ms": 68.27954455
+      },
+      "practical_exact_additive_half": {
+        "n": 24,
+        "median_ms": 55.360820000000004,
+        "p95_ms": 63.901549599999996
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "n": 24,
+        "median_ms": 21.559285000000003,
+        "p95_ms": 23.06825725
+      },
+      "practical_matched_dose_half": {
+        "n": 24,
+        "median_ms": 56.2240485,
+        "p95_ms": 64.04788785
+      },
+      "practical_exact_additive_half": {
+        "n": 24,
+        "median_ms": 57.8572305,
+        "p95_ms": 63.87105355
+      }
+    }
+  },
+  "epochs": {
+    "2026092702": 104
+  },
+  "source_frozen_G": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+  "steps": 24000,
+  "parameters": {
+    "practical_matched_dose": 111698,
+    "practical_exact_additive": 111698
+  },
+  "profile_commit": "d885b1fb2d18448ad9b13957dd646e611e286e37"
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-lora-dual-mix-replicate-s2026114617-r01",
+  "group_id": "phase1-lora-hard-margin-development-screen",
+  "display_name": "LoRa fixed original-restorer mix independent receiver replication",
+  "description": "Fixed s4569 source-trained native R17/realgain mix on 600 sampled rtl_6 packets.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "recognizer-guided",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-lora-dual-mix-s2026114569-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "2682ef0db26c4b68de561fed512f68abe9c2a5ab",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off, independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "600 of 2000 rtl_6 blind indices, selected without replacement by seed2026114617; historical full benchmark exposed.",
+    "label_map_ref": "Official ten-class labels connected after all six modes and both views freeze.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "rtl_6"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "not used by this run"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Original native 8192-point Full practical_low_urban post_sync/noEQ, same per-ID target channel_job and session/seed as historical full test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Six per-packet predictions, both views frozen before independent truth scoring.",
+    "external_method_exception": null,
+    "claim_scope": "Fixed source L and E104 U pseudo-label trained trio gate, current packet predictions only; no target fitting."
+  },
+  "checkpoint": {
+    "initialization": "Fixed source s4569 frequency mix with original native R17/realgain, LoRa adapted R69 and frozen E104.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-dual-mix-s2026114569-r01",
+        "role": "source-E104-guided final 3000-step original-restorer frequency mix"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "same-contract original LoRa native R17"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "same-contract LoRa real gain control"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "frozen E104/default head"
+      },
+      {
+        "ref": "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01",
+        "role": "exploratory source-only fusion control"
+      }
+    ],
+    "contract_check_ref": "Prior frozen checkpoints and same lora_rx5_main_v1:392005 role/receiver/ten-class identities; strict loads",
+    "provenance_verdict": "No cross-dataset checkpoint. LoRa source-only pretarget fixed weights; historic target results have been exposed and source V used by E104 selection.",
+    "selection_rule": "Fixed final 3000 source steps; each lowurban half net >=2 vs four main controls and clean >=-4 before truth scoring."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker; first GPU with >=8192 MiB free in order 5,7,2,3,6,1,4,0; concurrent WiSig worker preserved.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_lora_dual_mix_replicate publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, target contract mismatch, output collision, nonfinite outputs, incomplete predictions or scoring failure; preserve all other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "panel.json",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet accuracy",
+      "repaired/harmed/net",
+      "two half nets",
+      "2000 bootstrap 95% interval",
+      "pseudo accepted/exposed",
+      "source fit seconds",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "target rtl_6, 600 random physical packet indices; historical full benchmark exposed",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01/screen.npz",
+    "scorer_ref": "project:/local_artifacts/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01/readback/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora_original_dual_mix_receiver_replication",
+      "method": "Fixed source-trained real frequency mixture of original LoRa R17 and realgain.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_lora_dual_mix_replicate.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 600,
+        "target_receiver": "rtl_6",
+        "selector_seed": 2026114617,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026114569,
+        "split": 392005,
+        "data": 2026114617,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026114620
+      },
+      "seed_notes": "fixed source s4569; random 600/2000 rtl_6 seed2026114617, halves seed2026114620.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None during target prediction; fixed 3000-step source-only candidate.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No target training; 600 rtl_6 packets x two views x six modes.",
+      "output_root": "n607-project:/runs/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_lora_dual_mix_replicate predict n607-project:/releases/20261128-phase1-lora-dual-mix-replicate-s2026114617-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "panel.json",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historical full benchmark exposed rtl_6; no earlier goal target screen on this receiver was found.",
+    "Fixed candidate after b200_2 exposed-panel first screen, no target-dependent training or threshold fitting.",
+    "All modes and both views freeze before independent CPU truth-side scoring.",
+    "Each lowurban half net >=2 vs direct/R17/realgain/adapted-R69, clean net >=-4, with group harms reported."
+  ]
+}

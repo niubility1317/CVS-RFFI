@@ -1,0 +1,43 @@
+{
+  "status": "BENCHMARKED",
+  "trials": 40,
+  "warmups": 12,
+  "timings_ms": {
+    "G": {
+      "median": 355.6779162026942,
+      "p95": 470.1502481242642
+    },
+    "G_plus_F": {
+      "median": 372.3724982701242,
+      "p95": 491.2466808455065
+    }
+  },
+  "cuda_allocated_bytes": 39328768,
+  "source_only": true,
+  "fp32_tf32_off": true,
+  "gpu": 3,
+  "shared_gpu": true,
+  "fit": {
+    "status": "SOURCE_FROZEN",
+    "dataset": "wisig",
+    "seed": 2026115193,
+    "steps": 1200,
+    "source_U_count": 1200,
+    "domains": 15,
+    "target_reads": 0,
+    "training_F_reads": 0,
+    "training_TX_reads": 0,
+    "source_V_reads": 0,
+    "pseudo_labels": 0,
+    "batched_physical_pairs": false,
+    "training_param_count": 3359500,
+    "gain_param_count": 385,
+    "physical_param_count": 4665073,
+    "seconds": 710.5679732570425,
+    "preparation_seconds": 47.305551264900714,
+    "peak_cuda_bytes": 880844288,
+    "objective": "local_shape_objective",
+    "source_selection_seed": 2026115177,
+    "packet_rms_limit": 0.125
+  }
+}

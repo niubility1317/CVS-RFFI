@@ -1,0 +1,309 @@
+{
+  "side": "wisig",
+  "source_role": "V",
+  "truth_last": true,
+  "target_reads": 0,
+  "count": 600,
+  "scenes": {
+    "clean": {
+      "raw": {
+        "correct": 592,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.16666666666667052,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.5
+        ]
+      },
+      "full": {
+        "correct": 591,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 1,
+        "edit_rms_p50_p95": [
+          0.008958001621067524,
+          0.014275735476985574
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "r11_coupled": {
+        "correct": 591,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 1,
+        "edit_rms_p50_p95": [
+          0.016809364780783653,
+          0.02194753773510456
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 503,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 90,
+        "edit_rms_p50_p95": [
+          1.4104329347610474,
+          1.4850170314311981
+        ],
+        "delta_vs_r11_pp": -14.66666666666666,
+        "ci95_pp_vs_r11": [
+          -17.166666666666668,
+          -12.0
+        ]
+      },
+      "shift_interior_full_tail": {
+        "correct": 499,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 94,
+        "edit_rms_p50_p95": [
+          1.3335413932800293,
+          1.4099442481994628
+        ],
+        "delta_vs_r11_pp": -15.333333333333332,
+        "ci95_pp_vs_r11": [
+          -18.0,
+          -12.666666666666668
+        ]
+      },
+      "full_interior_shift_tail": {
+        "correct": 583,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 10,
+        "edit_rms_p50_p95": [
+          0.44979332387447357,
+          0.526353445649147
+        ],
+        "delta_vs_r11_pp": -1.3333333333333308,
+        "ci95_pp_vs_r11": [
+          -2.3333333333333335,
+          -0.41250000000002274
+        ]
+      },
+      "full_interior_zero_tail": {
+        "correct": 584,
+        "repaired_vs_raw": 2,
+        "harmed_vs_raw": 10,
+        "edit_rms_p50_p95": [
+          0.31319117546081543,
+          0.3532359257340431
+        ],
+        "delta_vs_r11_pp": -1.1666666666666603,
+        "ci95_pp_vs_r11": [
+          -2.166666666666667,
+          0.0
+        ]
+      }
+    },
+    "practical_low_suburban": {
+      "raw": {
+        "correct": 541,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.33333333333332993,
+        "ci95_pp_vs_r11": [
+          -0.5,
+          1.1666666666666667
+        ]
+      },
+      "full": {
+        "correct": 578,
+        "repaired_vs_raw": 45,
+        "harmed_vs_raw": 8,
+        "edit_rms_p50_p95": [
+          1.4080802202224731,
+          1.4786067962646483
+        ],
+        "delta_vs_r11_pp": 6.500000000000005,
+        "ci95_pp_vs_r11": [
+          4.333333333333334,
+          9.0
+        ]
+      },
+      "r11_coupled": {
+        "correct": 539,
+        "repaired_vs_raw": 2,
+        "harmed_vs_raw": 4,
+        "edit_rms_p50_p95": [
+          0.018120679073035717,
+          0.023602659627795217
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 517,
+        "repaired_vs_raw": 18,
+        "harmed_vs_raw": 42,
+        "edit_rms_p50_p95": [
+          1.4180801510810852,
+          1.4957893192768097
+        ],
+        "delta_vs_r11_pp": -3.6666666666666625,
+        "ci95_pp_vs_r11": [
+          -6.0,
+          -1.1666666666666667
+        ]
+      },
+      "shift_interior_full_tail": {
+        "correct": 554,
+        "repaired_vs_raw": 26,
+        "harmed_vs_raw": 13,
+        "edit_rms_p50_p95": [
+          1.416930079460144,
+          1.4902685105800628
+        ],
+        "delta_vs_r11_pp": 2.500000000000002,
+        "ci95_pp_vs_r11": [
+          0.5,
+          4.5
+        ]
+      },
+      "full_interior_shift_tail": {
+        "correct": 561,
+        "repaired_vs_raw": 42,
+        "harmed_vs_raw": 22,
+        "edit_rms_p50_p95": [
+          1.410222053527832,
+          1.4836242139339446
+        ],
+        "delta_vs_r11_pp": 3.6666666666666736,
+        "ci95_pp_vs_r11": [
+          1.1666666666666667,
+          6.333333333333334
+        ]
+      },
+      "full_interior_zero_tail": {
+        "correct": 566,
+        "repaired_vs_raw": 40,
+        "harmed_vs_raw": 15,
+        "edit_rms_p50_p95": [
+          1.3756794333457947,
+          1.446530956029892
+        ],
+        "delta_vs_r11_pp": 4.5000000000000036,
+        "ci95_pp_vs_r11": [
+          2.166666666666667,
+          7.000000000000001
+        ]
+      }
+    },
+    "practical_low_urban": {
+      "raw": {
+        "correct": 354,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          -1.1666666666666667,
+          1.1666666666666667
+        ]
+      },
+      "full": {
+        "correct": 506,
+        "repaired_vs_raw": 171,
+        "harmed_vs_raw": 19,
+        "edit_rms_p50_p95": [
+          1.4013824462890625,
+          1.4734130918979644
+        ],
+        "delta_vs_r11_pp": 25.333333333333343,
+        "ci95_pp_vs_r11": [
+          21.4125,
+          29.333333333333332
+        ]
+      },
+      "r11_coupled": {
+        "correct": 354,
+        "repaired_vs_raw": 7,
+        "harmed_vs_raw": 7,
+        "edit_rms_p50_p95": [
+          0.02160078939050436,
+          0.02545589422807097
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 345,
+        "repaired_vs_raw": 55,
+        "harmed_vs_raw": 64,
+        "edit_rms_p50_p95": [
+          1.4193795919418335,
+          1.4992408156394958
+        ],
+        "delta_vs_r11_pp": -1.5000000000000013,
+        "ci95_pp_vs_r11": [
+          -5.166666666666667,
+          2.0
+        ]
+      },
+      "shift_interior_full_tail": {
+        "correct": 382,
+        "repaired_vs_raw": 73,
+        "harmed_vs_raw": 45,
+        "edit_rms_p50_p95": [
+          1.415664792060852,
+          1.4914109706878662
+        ],
+        "delta_vs_r11_pp": 4.666666666666675,
+        "ci95_pp_vs_r11": [
+          1.3333333333333335,
+          8.166666666666666
+        ]
+      },
+      "full_interior_shift_tail": {
+        "correct": 497,
+        "repaired_vs_raw": 168,
+        "harmed_vs_raw": 25,
+        "edit_rms_p50_p95": [
+          1.4029191732406616,
+          1.4749269545078276
+        ],
+        "delta_vs_r11_pp": 23.83333333333334,
+        "ci95_pp_vs_r11": [
+          19.833333333333332,
+          27.833333333333332
+        ]
+      },
+      "full_interior_zero_tail": {
+        "correct": 495,
+        "repaired_vs_raw": 168,
+        "harmed_vs_raw": 27,
+        "edit_rms_p50_p95": [
+          1.3682573437690735,
+          1.4399494290351866
+        ],
+        "delta_vs_r11_pp": 23.5,
+        "ci95_pp_vs_r11": [
+          19.333333333333332,
+          27.666666666666668
+        ]
+      }
+    }
+  }
+}

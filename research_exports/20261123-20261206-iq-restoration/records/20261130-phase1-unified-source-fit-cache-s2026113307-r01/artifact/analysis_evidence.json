@@ -1,0 +1,72 @@
+{
+  "observed_at": "2026-11-30T23:16:52+08:00",
+  "release_archive": "VERIFIED",
+  "remote_compile": "PASS",
+  "code_commit": "4b923fdfeb801a41d11ad18d9bd98896d0be4669",
+  "state": {
+    "status": "COMPLETE",
+    "cache_ready": true
+  },
+  "fits": {
+    "lora": {
+      "status": "CACHE_READY",
+      "dataset": "lora",
+      "source_role": "U_s",
+      "packets": 2560,
+      "code_commit": "4b923fdfeb801a41d11ad18d9bd98896d0be4669",
+      "exact_readback": true,
+      "observed_seconds": 74.54198588710278,
+      "teacher_seconds": 28.05233637802303,
+      "write_seconds": 0.8460404677316546,
+      "load_seconds": 0.44572688499465585,
+      "file_bytes": 335772428,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0
+    },
+    "wisig": {
+      "status": "CACHE_READY",
+      "dataset": "wisig",
+      "source_role": "U_s",
+      "packets": 2560,
+      "code_commit": "4b923fdfeb801a41d11ad18d9bd98896d0be4669",
+      "exact_readback": true,
+      "observed_seconds": 15.496715152170509,
+      "teacher_seconds": 2.843887654133141,
+      "write_seconds": 0.028907473664730787,
+      "load_seconds": 0.017606085166335106,
+      "file_bytes": 10631948,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0
+    }
+  },
+  "artifact_bytes": {
+    "lora": 335772428,
+    "wisig": 10631948
+  },
+  "independent_fresh_consumers": {
+    "lora": {
+      "dataset": "lora",
+      "packet_shape": [
+        2560,
+        8192
+      ],
+      "loaded_seconds": 0.5299655771814287,
+      "independent_teacher_batch": 8,
+      "max_abs_logit_delta": 0,
+      "decisions_match": true
+    },
+    "wisig": {
+      "dataset": "wisig",
+      "packet_shape": [
+        2560,
+        256
+      ],
+      "loaded_seconds": 0.022864593658596277,
+      "independent_teacher_batch": 32,
+      "max_abs_logit_delta": 0,
+      "decisions_match": true
+    }
+  }
+}

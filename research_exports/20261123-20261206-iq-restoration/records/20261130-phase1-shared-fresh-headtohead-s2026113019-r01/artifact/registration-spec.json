@@ -1,0 +1,134 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-fresh-headtohead-s2026113019-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "两套融合重训的直接同包比较",
+  "description": "两套正式预测及四份独立评分完成后，在原评分侧比较 Extended 与 Innovation 的逐包结果。",
+  "kind": "analysis",
+  "stage": "Phase1",
+  "authorization": "沿用用户的双数据集正式评分和合规源域教师授权，权限范围保持原登记。",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r03",
+    "20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r03"
+  ],
+  "code": {
+    "commit": "cf5cf5f186b7b1618a5155b4c92a4ff254e32b31",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 已登记 Python 环境，本地 Phase1 Python，配对分析 CPU",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa 与 WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005 and WiSig Main original7/63/30",
+    "physical_ids_ref": "正式物理包和顺序沿用两套 r03 评分",
+    "exposure": "历史正式场景已曝光。源机制诊断无目标访问。"
+  },
+  "permissions": {
+    "regime": "truth_last_posthoc",
+    "query_use": "仅在两套四侧评分完成后独立回读既有真值"
+  },
+  "checkpoint": {
+    "initialization": "无新训练或权重更新",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r03",
+        "role": "固定已有上游"
+      },
+      {
+        "ref": "20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r03",
+        "role": "固定已有上游"
+      }
+    ],
+    "selection_rule": "预先登记，无新权重选模"
+  },
+  "execution": {
+    "host": "N607 与本地 LoRa",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe project:\\local_artifacts\\shared_goal_analysis_ops_20261130.py pair --commit cf5cf5f186b7b1618a5155b4c92a4ff254e32b31",
+    "gpu_policy": "CPU only",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-fresh-headtohead-s2026113019-r01",
+    "remote_log_root": "n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-fresh-headtohead-s2026113019-r01",
+    "stop_rule": "身份/覆盖/对照/物理顺序或计数不一致即停止相应分析。"
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet repaired/harmed/net",
+      "receiver-stratified 95% interval"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "两套融合重训的直接同包比较",
+      "purpose": "independent_analysis",
+      "config_ref": "experiments.pamf_lora_main.shared_fresh_pair_compare",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": 2026113021,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "固定母模型、划分、抽样和模拟种子。本分析无 support。源域诊断无目标评分种子。",
+      "optimizer": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "全量固定物理包",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-fresh-headtohead-s2026113019-r01\\lora",
+      "log_path": "project:\\local_artifacts\\20261130-phase1-shared-fresh-headtohead-s2026113019-r01\\watch.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.shared_fresh_pair_compare lora --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json --output project:\\local_artifacts\\20261130-phase1-shared-fresh-headtohead-s2026113019-r01\\lora --innovation-score-root project:\\local_artifacts\\20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r03\\local --extended-score-root project:\\local_artifacts\\20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r03\\local",
+      "expected_artifacts": [
+        "scores.json",
+        "report.md"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "两套融合重训的直接同包比较",
+      "purpose": "independent_analysis",
+      "config_ref": "experiments.pamf_lora_main.shared_fresh_pair_compare",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": 2026113021,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "固定母模型、划分、抽样和模拟种子。本分析无 support。源域诊断无目标评分种子。",
+      "optimizer": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "全量固定物理包",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-fresh-headtohead-s2026113019-r01",
+      "log_path": "n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_fresh_pair_compare dispatch n607-project:/releases/20261130-phase1-shared-fresh-headtohead-s2026113019-r01-release/runtime.json",
+      "expected_artifacts": [
+        "scores.json",
+        "report.md"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "scores.json",
+    "report.md"
+  ]
+}

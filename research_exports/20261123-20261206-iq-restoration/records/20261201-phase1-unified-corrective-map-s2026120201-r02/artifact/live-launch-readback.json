@@ -1,0 +1,86 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-corrective-map-s2026120201-r02",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "ALL_SCREEN_PREDICTIONS_FROZEN",
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ]
+  },
+  "controller": {
+    "exited": true
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 2312,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 900 0.2649212181568146 0.0 12.005387306213379 4.980453014373779",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1000 0.5604414939880371 0.0 3.2368857860565186 0.884200930595398",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1100 0.0758545845746994 0.0 2.204840660095215 0.04892389103770256",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1200 0.49311715364456177 0.0 1.9107890129089355 0.04692933335900307"
+      ]
+    },
+    "fit-wisig.log": {
+      "bytes": 2348,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 900 0.5627466440200806 0.8023574352264404 2.8201329708099365 0.07125509530305862",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1000 1.1197540760040283 1.3310588598251343 4.638674259185791 0.3117043972015381",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1100 0.7511481046676636 0.537989616394043 3.0367307662963867 0.15880410373210907",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1200 0.3510705828666687 0.0 29.085163116455078 1.014075517654419"
+      ]
+    },
+    "predict-lora.log": {
+      "bytes": 631,
+      "last": [
+        "UNIFIED_NATIVE_SOURCE_PARITY lora (2, 8192) torch.complex64 PASS",
+        "SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE lora PASS",
+        "SUBSPACE_SCREEN_PREDICTED lora clean 600",
+        "SUBSPACE_SCREEN_PREDICTED lora practical_low_urban 600"
+      ]
+    },
+    "predict-wisig.log": {
+      "bytes": 637,
+      "last": [
+        "UNIFIED_NATIVE_SOURCE_PARITY wisig (2, 2, 256) torch.float32 PASS",
+        "SUBSPACE_REAL_CHECKPOINT_SOURCE_SMOKE wisig PASS",
+        "SUBSPACE_SCREEN_PREDICTED wisig clean 5200",
+        "SUBSPACE_SCREEN_PREDICTED wisig practical_low_urban 5200"
+      ]
+    }
+  },
+  "fits": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "steps": 1200,
+      "seconds": 444.9020669129677,
+      "native_complex_source_input": [
+        2,
+        8192
+      ],
+      "native_complex_source_output": [
+        2,
+        8192
+      ]
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "steps": 1200,
+      "seconds": 456.1395340124145,
+      "native_complex_source_input": [
+        2,
+        256
+      ],
+      "native_complex_source_output": [
+        2,
+        256
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "wisig",
+    "status": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-trust-s2026120509-r01-release",
+      "code_commit": "c36ad0407c49687c59ea21eb9e7e56d33dfc910b",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-trust-s2026120509-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 885,
+        "last": "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15\nSOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487}\nPAIR_SOURCE_STEP wisig 1 0.0011728974059224129 0.032602570950984955\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      },
+      "fit": {
+        "bytes": 786,
+        "last": "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 6480\nSOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 5175, 'source_guard_calibration_rows': 1305, 'source_clean_strength_median': 0.0039605009369552135, 'source_clean_strength_p95': 0.008273553103208542, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 314.5230507715133}"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-trust-s2026120509-r01-release",
+      "cuda": "7"
+    }
+  },
+  "followup": {
+    "dataset": "wisig",
+    "status": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-trust-s2026120509-r01-release",
+      "code_commit": "c36ad0407c49687c59ea21eb9e7e56d33dfc910b",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-trust-s2026120509-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 885,
+        "last": "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15\nSOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487}\nPAIR_SOURCE_STEP wisig 1 0.0011728974059224129 0.032602570950984955\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      },
+      "fit": {
+        "bytes": 1177,
+        "last": "PAIR_SOURCE_STEP wisig 100 0.18285246193408966 0.9469640851020813\nPAIR_SOURCE_STEP wisig 150 0.04006511718034744 0.9165598750114441\nPAIR_SOURCE_STEP wisig 200 0.10535154491662979 1.155965805053711\nPAIR_SOURCE_STEP wisig 250 0.5374988913536072 0.3398835361003876"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-trust-s2026120509-r01-release",
+      "cuda": "7"
+    }
+  }
+}

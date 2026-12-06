@@ -1,0 +1,197 @@
+{
+  "time": "2026-11-24T07:00:56.702932+00:00",
+  "state": {
+    "status": "SOURCE_SCORED"
+  },
+  "smoke": {
+    "status": "PASS",
+    "V_reads": 0,
+    "target_reads": 0,
+    "timing_b1_ms": {
+      "clean": 2.461452502757311,
+      "generic_disturbed": 12.89816398639232
+    },
+    "params": {
+      "fixed": 29638,
+      "adaptive": 29638
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": null,
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "2",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "score",
+      "scheduled_gpu": "None",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "fit_smoke-adaptive.log": {
+      "bytes": 124,
+      "completed_views": 0
+    },
+    "score-source.log": {
+      "bytes": 32,
+      "completed_views": 0
+    },
+    "evaluate-full.log": {
+      "bytes": 754,
+      "completed_views": 7
+    },
+    "fit_smoke-fixed.log": {
+      "bytes": 142,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    },
+    "fit-adaptive.log": {
+      "bytes": 116651,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.29013726115226746,
+          0.34630340337753296,
+          -4.8377838134765625,
+          0.06893482059240341,
+          0.03560243546962738,
+          0.0
+        ],
+        "6000": [
+          0.21751715242862701,
+          0.24927429854869843,
+          -5.167147159576416,
+          0.053571831434965134,
+          0.06120755895972252,
+          0.0
+        ],
+        "12000": [
+          0.1983308047056198,
+          0.23582617938518524,
+          -5.220422267913818,
+          0.04388855770230293,
+          0.07180348038673401,
+          0.0
+        ],
+        "20000": [
+          0.19362805783748627,
+          0.198113352060318,
+          -5.238855361938477,
+          0.045789651572704315,
+          0.08979170769453049,
+          0.0
+        ],
+        "30000": [
+          0.19329945743083954,
+          0.18856003880500793,
+          -5.261003017425537,
+          0.04431862011551857,
+          0.09332521259784698,
+          0.0
+        ]
+      }
+    },
+    "fit-fixed.log": {
+      "bytes": 116107,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.2853182256221771,
+          0.31716278195381165,
+          -4.6376752853393555,
+          0.07738618552684784,
+          0.08108485490083694,
+          0.0
+        ],
+        "6000": [
+          0.2528229355812073,
+          0.30157434940338135,
+          -4.744607448577881,
+          0.07499480247497559,
+          0.09558617323637009,
+          0.0
+        ],
+        "12000": [
+          0.24146677553653717,
+          0.25873053073883057,
+          -4.766265392303467,
+          0.06842584908008575,
+          0.12798084318637848,
+          0.0
+        ],
+        "20000": [
+          0.24551880359649658,
+          0.23105791211128235,
+          -4.774232864379883,
+          0.06158414110541344,
+          0.1521412432193756,
+          0.0
+        ],
+        "30000": [
+          0.24827046692371368,
+          0.2266186624765396,
+          -4.799916744232178,
+          0.05825546383857727,
+          0.15759481489658356,
+          0.0
+        ]
+      }
+    }
+  },
+  "frozen_files": 2,
+  "scores_present": 2
+}

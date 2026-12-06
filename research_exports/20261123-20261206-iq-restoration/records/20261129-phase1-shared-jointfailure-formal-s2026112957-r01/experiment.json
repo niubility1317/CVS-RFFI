@@ -1,0 +1,251 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261129-phase1-shared-jointfailure-formal-s2026112957-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "双专家困难包共同恢复两数据集七景正式测试",
+  "description": "用户要求固定源末步后，LoRa 15 接收机与 WiSig Main 168000 包，七景五读数，全部预测冻结后独立评分。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户最新明确要求通过测试确认性能、源域只作参考；沿原小规模筛查预算，固定目标数据并做预测后独立评分。",
+  "parent_run_ids": [
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-diagnostic-lora-r69-full-w24-s2026112895-r01",
+    "20261128-phase1-shared-twoprior-realgain-s2026112901-r01",
+    "20261128-phase1-shared-convex-realgain-s2026112905-r01",
+    "20261128-phase1-shared-selector-realgain-s2026112909-r01",
+    "20261128-phase1-shared-consistency-selector-s2026112913-r01",
+    "20261128-phase1-shared-physics-route-s2026112933-r01",
+    "20261128-phase1-shared-confidence-route-s2026112925-r01",
+    "20261128-phase1-shared-teacher-selector-s2026112937-r01",
+    "20261128-phase1-shared-matched-mse-s2026112937-r01",
+    "20261128-phase1-shared-teacher-mixture-s2026112941-r01",
+    "20261128-phase1-shared-matched-mixture-s2026112941-r01",
+    "20261128-phase1-shared-teacher-direct-s2026112945-r01",
+    "20261128-phase1-shared-matched-direct-s2026112945-r01",
+    "20261128-phase1-shared-r17-teacher-direct-s2026112949-r01",
+    "20261128-diagnostic-shared-r17-scale-s2026112953-r01",
+    "20261128-phase1-shared-bounded-teacher-s2026112957-r01",
+    "20261128-phase1-shared-bounded2-teacher-s2026112957-r01",
+    "20261128-phase1-shared-bounded2-teacher-s2026112957-r01",
+    "20261128-phase1-shared-anchor5-consistency-s2026112957-r01",
+    "20261128-phase1-shared-practical-pairs-s2026112957-r01",
+    "20261128-phase1-shared-practical4k-s2026112957-r01",
+    "20261128-phase1-shared-practical-urban-s2026112957-r01",
+    "20261128-phase1-shared-practical-mse-s2026112957-r01",
+    "20261128-phase1-shared-trainprior-gain-s2026112957-r01",
+    "20261128-phase1-shared-boundedprior-gain-s2026112957-r01",
+    "20261128-phase1-shared-fullspectrum-gain-s2026112957-r01",
+    "20261128-phase1-shared-physicalsolve-gain-s2026112957-r01",
+    "20261128-phase1-shared-physicalsolve-target-pilot-s2026112957-r01",
+    "20261128-phase1-shared-physicalsolve-target-pilot-s2026112957-r02",
+    "20261128-phase1-shared-physicalsolve-target-pilot-s2026112957-r03",
+    "20261128-phase1-shared-phasetrack-gain-s2026112957-r01",
+    "20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+    "20261129-phase1-shared-hardpseudo-target-pilot-s2026112957-r01",
+    "20261129-phase1-shared-action-target-pilot-s2026112957-r01",
+    "20261129-phase1-shared-action-target-pilot-s2026112957-r02",
+    "20261129-phase1-shared-cleanteacher-target-pilot-s2026112957-r01",
+    "20261129-phase1-shared-jointreal-target-pilot-s2026112957-r01",
+    "20261129-phase1-shared-actionpair-target-pilot-s2026112957-r01",
+    "20261129-phase1-shared-anchormargin-target-pilot-s2026112957-r01"
+  ],
+  "code": {
+    "commit": "94b9a929229f53d8e74b0cc75720f53203670a99",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261129-phase1-shared-jointfailure-formal-s2026112957-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "Native LoRa 8192 / WiSig 256 complex IQ; shared action-aware MAP and real-gain restoration, independently trained weights.",
+    "source_receivers": [],
+    "target_receivers": [
+      "LoRa 15 registered Full receivers",
+      "WiSig Main all registered receivers in cross_rx and cross_both"
+    ],
+    "roles": {
+      "train": "none; fixed checkpoint",
+      "target_pilot": "LoRa b200_2 positions 200..399; WiSig RX0/1-1 among the same fixed 2000 cross_rx positions from the prior fullfusion pilot."
+    },
+    "physical_ids_ref": "LoRa 15 receivers x 2000 native Full packets; WiSig validated cross_rx 126000 and cross_both 42000, fixed all physical IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical LoRa Full, WiSig Main/truth file and prior target development pilots exposed. Report full and prior-development-excluded subsets separately."
+  },
+  "permissions": {
+    "regime": "frozen_target_test",
+    "query_use": "test_only",
+    "claim_scope": "User-authorized source-U clean teacher pseudo-labels and simulated received/clean pairs; no U TX truth, V, target IQ/truth/statistics, teacher updates, or cross-dataset checkpoint transfer."
+  },
+  "checkpoint": {
+    "initialization": "Separate fixed 1000-step source-U trained gain.pt, prior_all.pt, action.pt and real_expert.pt per dataset; original real-gain expert independently frozen for control.",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa native R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original full R17 and action"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa original real-gain checkpoint: frozen source hard-case reference and trainable expert initialization; matching target comparison"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig independently source-trained real-gain control"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig frozen DURA v1 same-packet screen predictions"
+      },
+      {
+        "ref": "20261128-diagnostic-lora-r69-full-w24-s2026112895-r01",
+        "role": "frozen same-ID LoRa-trained R69 architecture adaptation; distinct from original WiSig DURA v1 weights"
+      }
+    ],
+    "selection_rule": "Terminal 1000 source-only steps fixed in advance; no target IQ, labels, statistics or source V for training, threshold fitting or checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "N607 physical GPU 2/6, each >=8192 MiB free, one worker per GPU, preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01",
+    "remote_log_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01",
+    "local_artifact_root": "project:/local_artifacts/20261129-phase1-shared-jointfailure-formal-s2026112957-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.shared_jointfailure_formal publish --repo n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo --output project:/local_artifacts/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/release --context project:/local_artifacts/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on checkpoint or data contract mismatch, nonfinite result, failed real-checkpoint source smoke, incomplete matrix, premature truth access, occupied output root, or worker failure. Preserve partial outputs and other owners."
+  },
+  "expected_artifacts": [
+    "lora/<receiver>/<view>.npy",
+    "lora/complete.json",
+    "wisig/<split>/ids.npy",
+    "wisig/<split>/<view>.npy",
+    "wisig/complete.json",
+    "state.json",
+    "independent LoRa and WiSig scores after all predictions freeze"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "fixed two-half net",
+      "training seconds",
+      "peak GPU bytes",
+      "parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "seven views",
+      "all receivers",
+      "transmitter",
+      "available date",
+      "full and prior-development-excluded samples"
+    ],
+    "prediction_ref": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/{lora,wisig}/screen.npz",
+    "scorer_ref": "experiments/pamf_lora_main/shared_jointfailure_formal.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Fixed source-final joint expert failure DURA real-gain restoration and matched comparisons",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_jointfailure_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-shared-jointfailure-formal-s2026112957-r01-release/runtime.json",
+      "data_overrides": {
+        "target_receivers": "15 LoRa Full receivers",
+        "selection": "all 30000 registered physical packets",
+        "training": "none"
+      },
+      "seeds": {
+        "model": 2026112957,
+        "split": 392005,
+        "data": 2026112957,
+        "augmentation": 2026113018,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Support inapplicable; preregistered existing source V observations and fixed paired half permutation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "none; frozen inference only",
+      "budget_ref": "30000 packets x seven views x five readouts",
+      "output_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/lora",
+      "log_path": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_jointfailure_formal worker n607-project:/releases/20261129-phase1-shared-jointfailure-formal-s2026112957-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "<receiver>/<view>.npy",
+        "complete.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Fixed source-final joint expert failure DURA real-gain restoration and matched comparisons",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_jointfailure_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-shared-jointfailure-formal-s2026112957-r01-release/runtime.json",
+      "data_overrides": {
+        "target_receivers": "all registered WiSig Main cross_rx and cross_both receivers",
+        "selection": "126000 cross_rx plus 42000 cross_both physical packets",
+        "training": "none"
+      },
+      "seeds": {
+        "model": 2026112957,
+        "split": 392005,
+        "data": 2026112957,
+        "augmentation": 2026113018,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Support inapplicable; preregistered existing source V observations and fixed paired half permutation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "none; frozen inference only",
+      "budget_ref": "168000 packets x seven views x five readouts",
+      "output_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/wisig",
+      "log_path": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_jointfailure_formal worker n607-project:/releases/20261129-phase1-shared-jointfailure-formal-s2026112957-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "<split>/ids.npy",
+        "<split>/<view>.npy",
+        "complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "User on 2026-11-29 requests formal testing; this run proceeds directly after predetermined source-final weights freeze, irrespective of pilot outcomes.",
+    "Two datasets: all registered LoRa 15x2000 Full packets and WiSig Main cross_rx 126000 plus cross_both 42000; seven fixed views and same-packet direct, R17, legal real-gain, DURA/LoRa R69 adapter and candidate.",
+    "All predictions for both datasets, views and readouts must freeze and pass coverage validation before any formal truth connection; independent scorers report paired corrected/harmed/net and packet bootstrap uncertainty, RX/TX/day, six-scene equal mean, low urban and clean.",
+    "The fixed original WiSig DURA v1 checkpoint is not legally portable to LoRa; LoRa uses its independently source-trained R69 architecture adapter and marks the exact original checkpoint under LoRa contract unavailable.",
+    "Disclose previously exposed target development panels, historical LoRa Full and WiSig Main/truth; report all samples and separate previously unexposed-by-this-project subset without claiming fully blind evaluation.",
+    "No target sample, target truth or target statistics used for training, threshold fitting or weight selection. Results cannot flow back into this frozen model or matrix."
+  ],
+  "registered_at": "2026-11-29T01:07:05+00:00"
+}

@@ -1,0 +1,313 @@
+{
+  "status": "VERIFIED",
+  "state": {
+    "status": "SOURCE_COARSE_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "qualifying": {
+      "lora": false,
+      "wisig": false
+    },
+    "common_candidate": false
+  },
+  "datasets": {
+    "lora": {
+      "packets": 1200,
+      "fit": {
+        "status": "SOURCE_COARSE_FROZEN",
+        "dataset": "lora",
+        "code_commit": "a3c7d8d0362e0770fc73f6c23c3a9509e3c42567",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "anchor": 1,
+        "fit_packets": 2560,
+        "steps": 480,
+        "seed": 2026120311,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "reader_updated": false,
+        "parameters": 7060,
+        "cache_and_smoke_seconds": 2.8039684682153165,
+        "partner_seconds": 55.23558965977281,
+        "reference_seconds": 39.921955751255155,
+        "training_seconds": 119.75647780392319,
+        "peak_cuda_bytes": 1448353792
+      },
+      "prediction_seconds": 272.07109390059486,
+      "cumulative_view_seconds": {
+        "clean": 13.213883641641587,
+        "practical_high": 58.748345497995615,
+        "practical_mid": 100.09247480984777,
+        "practical_low_suburban": 142.6346785388887,
+        "practical_high_urban": 186.27576830983162,
+        "practical_mid_urban": 229.29934697784483,
+        "practical_low_urban": 270.7432280885987
+      },
+      "scores": {
+        "full": {
+          "clean": 98.66666666666667,
+          "six_scene": 83.48611111111111,
+          "practical_low_urban": 63.583333333333336
+        },
+        "coarse_fusion": {
+          "clean": 98.83333333333333,
+          "six_scene": 83.47222222222223,
+          "practical_low_urban": 63.666666666666664
+        }
+      },
+      "paired": {
+        "clean": {
+          "repaired": 2,
+          "harmed": 0,
+          "net": 2,
+          "difference_pp": 0.16666666666666666
+        },
+        "practical_high": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.08333333333333333
+        },
+        "practical_mid": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_suburban": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "difference_pp": 0.08333333333333333
+        },
+        "practical_high_urban": {
+          "repaired": 0,
+          "harmed": 2,
+          "net": -2,
+          "difference_pp": -0.16666666666666666
+        },
+        "practical_mid_urban": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_urban": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "difference_pp": 0.08333333333333333
+        },
+        "six_scene": {
+          "repaired": 3,
+          "harmed": 4,
+          "net": -1,
+          "difference_pp": -0.013888888888888888
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          0.4166666666666667
+        ],
+        "practical_high": [
+          -0.25,
+          0.0
+        ],
+        "practical_mid": [
+          0.0,
+          0.0
+        ],
+        "practical_low_suburban": [
+          0.0,
+          0.3333333333333333
+        ],
+        "practical_high_urban": [
+          -0.4166666666666667,
+          0.0
+        ],
+        "practical_mid_urban": [
+          -0.25,
+          0.25
+        ],
+        "practical_low_urban": [
+          0.0,
+          0.25
+        ],
+        "six_scene": [
+          -0.08333333333333333,
+          0.05555555555555556
+        ]
+      },
+      "worst_groups": {
+        "by_receiver": [
+          -0.06944444444444445,
+          "six_scene",
+          "b210_1"
+        ],
+        "by_transmitter": [
+          -0.423728813559322,
+          "six_scene",
+          "2"
+        ],
+        "by_day": [
+          -0.013888888888888888,
+          "six_scene",
+          "unavailable"
+        ]
+      }
+    },
+    "wisig": {
+      "packets": 1800,
+      "fit": {
+        "status": "SOURCE_COARSE_FROZEN",
+        "dataset": "wisig",
+        "code_commit": "a3c7d8d0362e0770fc73f6c23c3a9509e3c42567",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "anchor": 2,
+        "fit_packets": 2560,
+        "steps": 480,
+        "seed": 2026120311,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "reader_updated": false,
+        "parameters": 7060,
+        "cache_and_smoke_seconds": 2.4959803740493953,
+        "partner_seconds": 7.6072735521011055,
+        "reference_seconds": 9.25421803072095,
+        "training_seconds": 114.1636280999519,
+        "peak_cuda_bytes": 928372224
+      },
+      "prediction_seconds": 23.816173614934087,
+      "cumulative_view_seconds": {
+        "clean": 5.1101271118968725,
+        "practical_high": 8.360613156110048,
+        "practical_mid": 11.408900985959917,
+        "practical_low_suburban": 14.504220002796501,
+        "practical_high_urban": 17.70004141703248,
+        "practical_mid_urban": 20.73555209999904,
+        "practical_low_urban": 23.814663799013942
+      },
+      "scores": {
+        "full": {
+          "clean": 98.5,
+          "six_scene": 94.63888888888889,
+          "practical_low_urban": 87.44444444444444
+        },
+        "coarse_fusion": {
+          "clean": 98.5,
+          "six_scene": 94.64814814814815,
+          "practical_low_urban": 87.33333333333333
+        }
+      },
+      "paired": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_high": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "difference_pp": 0.05555555555555555
+        },
+        "practical_mid": {
+          "repaired": 2,
+          "harmed": 0,
+          "net": 2,
+          "difference_pp": 0.1111111111111111
+        },
+        "practical_low_suburban": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_high_urban": {
+          "repaired": 2,
+          "harmed": 1,
+          "net": 1,
+          "difference_pp": 0.05555555555555555
+        },
+        "practical_mid_urban": {
+          "repaired": 1,
+          "harmed": 2,
+          "net": -1,
+          "difference_pp": -0.05555555555555555
+        },
+        "practical_low_urban": {
+          "repaired": 1,
+          "harmed": 3,
+          "net": -2,
+          "difference_pp": -0.1111111111111111
+        },
+        "six_scene": {
+          "repaired": 7,
+          "harmed": 6,
+          "net": 1,
+          "difference_pp": 0.009259259259259259
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          0.0
+        ],
+        "practical_high": [
+          0.0,
+          0.16666666666666666
+        ],
+        "practical_mid": [
+          0.0,
+          0.2777777777777778
+        ],
+        "practical_low_suburban": [
+          0.0,
+          0.0
+        ],
+        "practical_high_urban": [
+          -0.1111111111111111,
+          0.2777777777777778
+        ],
+        "practical_mid_urban": [
+          -0.2222222222222222,
+          0.1111111111111111
+        ],
+        "practical_low_urban": [
+          -0.3333333333333333,
+          0.1111111111111111
+        ],
+        "six_scene": [
+          -0.05555555555555555,
+          0.08333333333333333
+        ]
+      },
+      "worst_groups": {
+        "by_receiver": [
+          -0.2777777777777778,
+          "practical_low_urban",
+          "3"
+        ],
+        "by_transmitter": [
+          -0.6825938566552902,
+          "practical_low_urban",
+          "3"
+        ],
+        "by_day": [
+          -0.16666666666666666,
+          "practical_low_urban",
+          "2"
+        ]
+      }
+    }
+  }
+}

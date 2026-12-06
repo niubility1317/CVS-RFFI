@@ -1,0 +1,31 @@
+2026-11-26T17:16:17+08:00
+{
+  "status": "SOURCE_TRAINING",
+  "phase": "r17_base"
+}
+    PID    PPID     ELAPSED STAT COMMAND
+ 958387  957803       01:10 Rl   <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 fit n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_runtime.json r17_base
+n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release
+0, GPU-56adac86-77cd-36c9-8770-dbf002650461
+1, GPU-a2d039ff-1792-4222-2b47-140429e10f94
+2, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562
+3, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97
+4, GPU-95d925a1-7218-ca7b-adef-164241f4f491
+5, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331
+6, GPU-5463e082-259e-537b-603a-01575d45801c
+7, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9
+GPU-56adac86-77cd-36c9-8770-dbf002650461, 958387, 1386 MiB
+542 runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs/fit-r17_base.log
+{
+  "phase": "r17_base",
+  "updates": 1,
+  "loss": 0.02723175659775734,
+  "gradient_norm": 0.04196924343705177,
+  "ancestry": {
+    "initialization": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/r17/final.pt",
+    "anchor": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/r17/final.pt",
+    "teacher": null,
+    "r07": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/action/final.pt"
+  }
+}
+

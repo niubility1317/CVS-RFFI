@@ -1,0 +1,189 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-anchored-spectral-source-s2026120221-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Common phase-preserving magnitude contribution at native output",
+  "description": "Keep the phase of the lawful stronger source recovery branch and introduce a bounded normalized spectral amplitude contrast from the other path.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "e75cb55649b8f28a56ec5ae6dc506f8b825d185f",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "Fresh 256 paired U_s source packets per dataset across Clean and all six practical scenarios."
+    },
+    "physical_ids_ref": "Screen seed 2026120222 after excluding fitted IDs and all prior U panels including the last relative routing screen.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Frozen source checkpoints and authorized teacher only. New U screen physically separate from fit. No source V, true U TX or target read."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen mechanism screen at native output, no training."
+  },
+  "checkpoint": {
+    "initialization": "Frozen lawful inherited r02 weights and their raw guard. Same common rule derived the recorded default expert using the relative router source U fit manifest.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Frozen local and posterior branches and 0.90 raw guard."
+      },
+      {
+        "ref": "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+        "role": "Only the legal source-only fit record determines which frozen branch has the highest fit proxy matches. No trained relative gate weights used."
+      }
+    ],
+    "selection_rule": "Both sides use alpha 0.125 or 0.25 applied to the strong branch spectrum with a strictly positive gain from the two RMS-normalized spectral magnitudes. Both arms inherit the same raw guard. Versus protected anchor each side must have Clean and Low urban no loss, summed six scenes at least +2, and at most -2 per other scene. If both strengths eligible, higher minimum side net then total net, otherwise 0.125 on exact tie."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-anchored-spectral-source-s2026120221-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-anchored-spectral-source-s2026120221-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-anchored-spectral-source-s2026120221-r01 experiments.pamf_lora_main.unified_anchored_spectral_probe",
+    "stop_rule": "Stop on nonmatching frozen weights, original source contract or anchor, no finite native smoke, conflicting output root, or lack of free GPU."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "lora/worker.log",
+    "wisig/screen.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Frozen same-packet paired improvements and harms vs protected anchor",
+      "Scene support and wall times"
+    ],
+    "dimensions": [
+      "LoRa and WiSig",
+      "Clean and all six practical",
+      "raw, protected anchor, bounded 0.125, bounded 0.25"
+    ],
+    "prediction_ref": "Per-row same-packet counts in screen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_anchored_spectral_probe.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Phase-preserving nonlearned amplitude contribution in common dual-path IQ network",
+      "purpose": "source-only amplitude mechanism falsification",
+      "config_ref": "experiments/pamf_lora_main/unified_anchored_spectral_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120222,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120222,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen base fit seed. The seventh-view physical panel is predeclared and disjoint.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No optimization; same frozen reference and fixed amplitude coefficients.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_anchored_spectral_probe worker n607-project:/releases/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Phase-preserving nonlearned amplitude contribution in common dual-path IQ network",
+      "purpose": "source-only amplitude mechanism falsification",
+      "config_ref": "experiments/pamf_lora_main/unified_anchored_spectral_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120222,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120222,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen base fit seed. The seventh-view physical panel is predeclared and disjoint.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No optimization; same frozen reference and fixed amplitude coefficients.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_anchored_spectral_probe worker n607-project:/releases/20261201-phase1-unified-anchored-spectral-source-s2026120221-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "No optimizer, runtime dataset label, exact channel components or identifier inside the restoration core.",
+    "The complex phase of the strongest branch is retained; the secondary input contributes magnitudes on the same native grid.",
+    "Focused bounds, phase invariance, identity and native input checks. Real checkpoint and teacher smoke first."
+  ],
+  "registered_at": "2026-12-01T02:21:09+00:00"
+}

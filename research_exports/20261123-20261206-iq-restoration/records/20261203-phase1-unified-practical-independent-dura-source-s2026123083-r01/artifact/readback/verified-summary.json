@@ -1,0 +1,39 @@
+{
+  "status": "VERIFIED",
+  "run": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+  "commit": "ad2088f72e419e00e7c4452ee9d05f34edaa470a",
+  "truth_last": true,
+  "target_reads": 0,
+  "qualification": {
+    "independent_coarse": {
+      "lora": false,
+      "wisig": false
+    },
+    "independent_full": {
+      "lora": false,
+      "wisig": false
+    }
+  },
+  "datasets": {
+    "lora": {
+      "independent_coarse": {
+        "net_vs_strong": "−21／−576／−179",
+        "six_scene_ci95_pp": "−8.9726 至 −7.0417"
+      },
+      "independent_full": {
+        "net_vs_strong": "−25／−541／−170",
+        "six_scene_ci95_pp": "−8.3889 至 −6.6521"
+      }
+    },
+    "wisig": {
+      "independent_coarse": {
+        "net_vs_strong": "−1,416／−4,481／−814",
+        "six_scene_ci95_pp": "−43.2597 至 −39.6850"
+      },
+      "independent_full": {
+        "net_vs_strong": "−3／−1,094／−463",
+        "six_scene_ci95_pp": "−10.8613 至 −9.4352"
+      }
+    }
+  }
+}

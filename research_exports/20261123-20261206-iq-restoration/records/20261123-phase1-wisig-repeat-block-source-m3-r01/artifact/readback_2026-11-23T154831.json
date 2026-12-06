@@ -1,0 +1,109 @@
+{
+  "time": "2026-11-23T15:48:31.110368+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpu": 6
+  },
+  "smoke": {
+    "status": "PASS",
+    "count": 4,
+    "target_reads": 0,
+    "V_reads": 0,
+    "b1": {
+      "clean": {
+        "active": false,
+        "median_ms": 0.9792115306481719
+      },
+      "generic_disturbed": {
+        "active": false,
+        "median_ms": 0.9756174404174089
+      }
+    }
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 380
+      }
+    }
+  ],
+  "logs": {
+    "smoke-repeat.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-repeat.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "fit-masked.log": {
+      "bytes": 4070,
+      "completed_views": 0,
+      "step": 1600,
+      "records": 33,
+      "finite": true
+    },
+    "fit_smoke-visible.log": {
+      "bytes": 122,
+      "completed_views": 0
+    },
+    "fit-visible.log": {
+      "bytes": 4100,
+      "completed_views": 0,
+      "step": 1600,
+      "records": 33,
+      "finite": true
+    },
+    "fit_smoke-masked.log": {
+      "bytes": 122,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": false
+}

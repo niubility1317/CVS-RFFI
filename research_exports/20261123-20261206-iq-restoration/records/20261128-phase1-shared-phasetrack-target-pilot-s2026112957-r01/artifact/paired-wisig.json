@@ -1,0 +1,34 @@
+{
+  "status": "PAIRED_TARGET_DEVELOPMENT_COMPARISON",
+  "truth_last_current_comparison": true,
+  "exposure": "same target labels and physicalsolve result were previously exposed",
+  "dataset": "wisig",
+  "reference": "physicalsolve",
+  "candidate": "phasetrack",
+  "results": {
+    "clean": {
+      "n": 286,
+      "physical_correct": 243,
+      "phase_correct": 243,
+      "repaired": 2,
+      "harmed": 2,
+      "net": 0,
+      "ci95": [
+        -4.0,
+        4.0
+      ]
+    },
+    "practical_low_urban": {
+      "n": 286,
+      "physical_correct": 191,
+      "phase_correct": 192,
+      "repaired": 1,
+      "harmed": 0,
+      "net": 1,
+      "ci95": [
+        0.0,
+        3.0
+      ]
+    }
+  }
+}

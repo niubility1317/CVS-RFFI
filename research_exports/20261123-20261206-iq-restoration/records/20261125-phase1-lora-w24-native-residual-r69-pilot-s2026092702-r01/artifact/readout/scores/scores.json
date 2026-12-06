@@ -1,0 +1,933 @@
+{
+  "status": "ANALYZED",
+  "scope": "single_seed_3000_pilot",
+  "truth_last": true,
+  "n_physical": 3000,
+  "n_six": 18000,
+  "direct_disagreements_vs_prior": 0,
+  "results": {
+    "direct": {
+      "correct_by_scene": {
+        "clean": 2848,
+        "practical_high": 2423,
+        "practical_mid": 2093,
+        "practical_low_suburban": 1827,
+        "practical_high_urban": 2325,
+        "practical_mid_urban": 1692,
+        "practical_low_urban": 1188
+      },
+      "net_six_vs_raw": 0,
+      "net_six_vs_dura": 68,
+      "net_low_vs_raw": 0,
+      "repairs_six": 0,
+      "harms_six": 0,
+      "CI95_six": {
+        "raw": [
+          0.0,
+          0.0
+        ],
+        "dura": [
+          -10.0,
+          144.0
+        ]
+      },
+      "net_six_by_rx": {
+        "b200_2": 0,
+        "b200_mini_2": 0,
+        "b210_2": 0,
+        "pluto_2": 0,
+        "n210_1": 0,
+        "n210_2": 0,
+        "n210_3": 0,
+        "rtl_2": 0,
+        "rtl_3": 0,
+        "rtl_4": 0,
+        "rtl_5": 0,
+        "rtl_6": 0,
+        "rtl_7": 0,
+        "rtl_8": 0,
+        "rtl_9": 0
+      }
+    },
+    "r69_gated_half": {
+      "correct_by_scene": {
+        "clean": 2848,
+        "practical_high": 2410,
+        "practical_mid": 2077,
+        "practical_low_suburban": 1817,
+        "practical_high_urban": 2294,
+        "practical_mid_urban": 1697,
+        "practical_low_urban": 1185
+      },
+      "net_six_vs_raw": -68,
+      "net_six_vs_dura": 0,
+      "net_low_vs_raw": -3,
+      "repairs_six": 556,
+      "harms_six": 624,
+      "CI95_six": {
+        "raw": [
+          -144.0,
+          10.0
+        ],
+        "dura": [
+          0.0,
+          0.0
+        ]
+      },
+      "net_six_by_rx": {
+        "b200_2": -2,
+        "b200_mini_2": -5,
+        "b210_2": 12,
+        "pluto_2": 1,
+        "n210_1": -6,
+        "n210_2": -7,
+        "n210_3": 15,
+        "rtl_2": -16,
+        "rtl_3": 2,
+        "rtl_4": -11,
+        "rtl_5": -8,
+        "rtl_6": -20,
+        "rtl_7": -22,
+        "rtl_8": -12,
+        "rtl_9": 11
+      }
+    },
+    "wide_dura_half": {
+      "correct_by_scene": {
+        "clean": 2848,
+        "practical_high": 2423,
+        "practical_mid": 2159,
+        "practical_low_suburban": 1896,
+        "practical_high_urban": 2322,
+        "practical_mid_urban": 1689,
+        "practical_low_urban": 1268
+      },
+      "net_six_vs_raw": 209,
+      "net_six_vs_dura": 277,
+      "net_low_vs_raw": 80,
+      "repairs_six": 981,
+      "harms_six": 772,
+      "CI95_six": {
+        "raw": [
+          117.975,
+          295.02499999999986
+        ],
+        "dura": [
+          157.0,
+          390.0
+        ]
+      },
+      "net_six_by_rx": {
+        "b200_2": 31,
+        "b200_mini_2": 25,
+        "b210_2": 9,
+        "pluto_2": 18,
+        "n210_1": 27,
+        "n210_2": 2,
+        "n210_3": -6,
+        "rtl_2": -2,
+        "rtl_3": 6,
+        "rtl_4": 0,
+        "rtl_5": 23,
+        "rtl_6": 29,
+        "rtl_7": 26,
+        "rtl_8": 24,
+        "rtl_9": -3
+      }
+    }
+  },
+  "activity": {
+    "b200_2/clean": [
+      0,
+      0
+    ],
+    "b200_2/practical_high": [
+      200,
+      0
+    ],
+    "b200_2/practical_mid": [
+      200,
+      94
+    ],
+    "b200_2/practical_low_suburban": [
+      200,
+      195
+    ],
+    "b200_2/practical_high_urban": [
+      200,
+      1
+    ],
+    "b200_2/practical_mid_urban": [
+      200,
+      134
+    ],
+    "b200_2/practical_low_urban": [
+      200,
+      199
+    ],
+    "b200_mini_2/clean": [
+      0,
+      0
+    ],
+    "b200_mini_2/practical_high": [
+      200,
+      0
+    ],
+    "b200_mini_2/practical_mid": [
+      200,
+      101
+    ],
+    "b200_mini_2/practical_low_suburban": [
+      200,
+      197
+    ],
+    "b200_mini_2/practical_high_urban": [
+      200,
+      2
+    ],
+    "b200_mini_2/practical_mid_urban": [
+      200,
+      130
+    ],
+    "b200_mini_2/practical_low_urban": [
+      200,
+      200
+    ],
+    "b210_2/clean": [
+      0,
+      0
+    ],
+    "b210_2/practical_high": [
+      200,
+      0
+    ],
+    "b210_2/practical_mid": [
+      200,
+      100
+    ],
+    "b210_2/practical_low_suburban": [
+      200,
+      195
+    ],
+    "b210_2/practical_high_urban": [
+      200,
+      1
+    ],
+    "b210_2/practical_mid_urban": [
+      200,
+      148
+    ],
+    "b210_2/practical_low_urban": [
+      200,
+      200
+    ],
+    "pluto_2/clean": [
+      0,
+      0
+    ],
+    "pluto_2/practical_high": [
+      200,
+      0
+    ],
+    "pluto_2/practical_mid": [
+      200,
+      99
+    ],
+    "pluto_2/practical_low_suburban": [
+      200,
+      190
+    ],
+    "pluto_2/practical_high_urban": [
+      200,
+      3
+    ],
+    "pluto_2/practical_mid_urban": [
+      200,
+      125
+    ],
+    "pluto_2/practical_low_urban": [
+      200,
+      200
+    ],
+    "n210_1/clean": [
+      0,
+      0
+    ],
+    "n210_1/practical_high": [
+      200,
+      0
+    ],
+    "n210_1/practical_mid": [
+      200,
+      79
+    ],
+    "n210_1/practical_low_suburban": [
+      200,
+      190
+    ],
+    "n210_1/practical_high_urban": [
+      200,
+      3
+    ],
+    "n210_1/practical_mid_urban": [
+      200,
+      121
+    ],
+    "n210_1/practical_low_urban": [
+      200,
+      198
+    ],
+    "n210_2/clean": [
+      0,
+      0
+    ],
+    "n210_2/practical_high": [
+      200,
+      0
+    ],
+    "n210_2/practical_mid": [
+      200,
+      98
+    ],
+    "n210_2/practical_low_suburban": [
+      200,
+      194
+    ],
+    "n210_2/practical_high_urban": [
+      200,
+      4
+    ],
+    "n210_2/practical_mid_urban": [
+      200,
+      137
+    ],
+    "n210_2/practical_low_urban": [
+      200,
+      196
+    ],
+    "n210_3/clean": [
+      0,
+      0
+    ],
+    "n210_3/practical_high": [
+      200,
+      0
+    ],
+    "n210_3/practical_mid": [
+      200,
+      96
+    ],
+    "n210_3/practical_low_suburban": [
+      200,
+      185
+    ],
+    "n210_3/practical_high_urban": [
+      200,
+      1
+    ],
+    "n210_3/practical_mid_urban": [
+      200,
+      140
+    ],
+    "n210_3/practical_low_urban": [
+      200,
+      199
+    ],
+    "rtl_2/clean": [
+      0,
+      0
+    ],
+    "rtl_2/practical_high": [
+      200,
+      0
+    ],
+    "rtl_2/practical_mid": [
+      200,
+      107
+    ],
+    "rtl_2/practical_low_suburban": [
+      200,
+      196
+    ],
+    "rtl_2/practical_high_urban": [
+      200,
+      3
+    ],
+    "rtl_2/practical_mid_urban": [
+      200,
+      132
+    ],
+    "rtl_2/practical_low_urban": [
+      200,
+      199
+    ],
+    "rtl_3/clean": [
+      0,
+      0
+    ],
+    "rtl_3/practical_high": [
+      200,
+      0
+    ],
+    "rtl_3/practical_mid": [
+      200,
+      99
+    ],
+    "rtl_3/practical_low_suburban": [
+      200,
+      192
+    ],
+    "rtl_3/practical_high_urban": [
+      200,
+      1
+    ],
+    "rtl_3/practical_mid_urban": [
+      200,
+      143
+    ],
+    "rtl_3/practical_low_urban": [
+      200,
+      200
+    ],
+    "rtl_4/clean": [
+      0,
+      0
+    ],
+    "rtl_4/practical_high": [
+      200,
+      0
+    ],
+    "rtl_4/practical_mid": [
+      200,
+      101
+    ],
+    "rtl_4/practical_low_suburban": [
+      200,
+      194
+    ],
+    "rtl_4/practical_high_urban": [
+      200,
+      2
+    ],
+    "rtl_4/practical_mid_urban": [
+      200,
+      144
+    ],
+    "rtl_4/practical_low_urban": [
+      200,
+      200
+    ],
+    "rtl_5/clean": [
+      0,
+      0
+    ],
+    "rtl_5/practical_high": [
+      200,
+      0
+    ],
+    "rtl_5/practical_mid": [
+      200,
+      123
+    ],
+    "rtl_5/practical_low_suburban": [
+      200,
+      198
+    ],
+    "rtl_5/practical_high_urban": [
+      200,
+      4
+    ],
+    "rtl_5/practical_mid_urban": [
+      200,
+      143
+    ],
+    "rtl_5/practical_low_urban": [
+      200,
+      200
+    ],
+    "rtl_6/clean": [
+      0,
+      0
+    ],
+    "rtl_6/practical_high": [
+      200,
+      0
+    ],
+    "rtl_6/practical_mid": [
+      200,
+      97
+    ],
+    "rtl_6/practical_low_suburban": [
+      200,
+      194
+    ],
+    "rtl_6/practical_high_urban": [
+      200,
+      4
+    ],
+    "rtl_6/practical_mid_urban": [
+      200,
+      138
+    ],
+    "rtl_6/practical_low_urban": [
+      200,
+      200
+    ],
+    "rtl_7/clean": [
+      0,
+      0
+    ],
+    "rtl_7/practical_high": [
+      200,
+      0
+    ],
+    "rtl_7/practical_mid": [
+      200,
+      112
+    ],
+    "rtl_7/practical_low_suburban": [
+      200,
+      195
+    ],
+    "rtl_7/practical_high_urban": [
+      200,
+      2
+    ],
+    "rtl_7/practical_mid_urban": [
+      200,
+      142
+    ],
+    "rtl_7/practical_low_urban": [
+      200,
+      199
+    ],
+    "rtl_8/clean": [
+      0,
+      0
+    ],
+    "rtl_8/practical_high": [
+      200,
+      0
+    ],
+    "rtl_8/practical_mid": [
+      200,
+      108
+    ],
+    "rtl_8/practical_low_suburban": [
+      200,
+      197
+    ],
+    "rtl_8/practical_high_urban": [
+      200,
+      2
+    ],
+    "rtl_8/practical_mid_urban": [
+      200,
+      137
+    ],
+    "rtl_8/practical_low_urban": [
+      200,
+      200
+    ],
+    "rtl_9/clean": [
+      0,
+      0
+    ],
+    "rtl_9/practical_high": [
+      200,
+      0
+    ],
+    "rtl_9/practical_mid": [
+      200,
+      92
+    ],
+    "rtl_9/practical_low_suburban": [
+      200,
+      195
+    ],
+    "rtl_9/practical_high_urban": [
+      200,
+      0
+    ],
+    "rtl_9/practical_mid_urban": [
+      200,
+      118
+    ],
+    "rtl_9/practical_low_urban": [
+      200,
+      199
+    ]
+  },
+  "processing_route": "native_residual_w24_v1",
+  "parity_scope": "clean_only",
+  "paired_by_scene": {
+    "direct": {
+      "clean": {
+        "net": 0,
+        "repairs": 0,
+        "harms": 0,
+        "CI95_net": [
+          0.0,
+          0.0
+        ],
+        "net_by_rx": {
+          "b200_2": 0,
+          "b200_mini_2": 0,
+          "b210_2": 0,
+          "pluto_2": 0,
+          "n210_1": 0,
+          "n210_2": 0,
+          "n210_3": 0,
+          "rtl_2": 0,
+          "rtl_3": 0,
+          "rtl_4": 0,
+          "rtl_5": 0,
+          "rtl_6": 0,
+          "rtl_7": 0,
+          "rtl_8": 0,
+          "rtl_9": 0
+        }
+      },
+      "practical_high": {
+        "net": 0,
+        "repairs": 0,
+        "harms": 0,
+        "CI95_net": [
+          0.0,
+          0.0
+        ],
+        "net_by_rx": {
+          "b200_2": 0,
+          "b200_mini_2": 0,
+          "b210_2": 0,
+          "pluto_2": 0,
+          "n210_1": 0,
+          "n210_2": 0,
+          "n210_3": 0,
+          "rtl_2": 0,
+          "rtl_3": 0,
+          "rtl_4": 0,
+          "rtl_5": 0,
+          "rtl_6": 0,
+          "rtl_7": 0,
+          "rtl_8": 0,
+          "rtl_9": 0
+        }
+      },
+      "practical_mid": {
+        "net": 66,
+        "repairs": 168,
+        "harms": 102,
+        "CI95_net": [
+          33.0,
+          97.0
+        ],
+        "net_by_rx": {
+          "b200_2": 9,
+          "b200_mini_2": 10,
+          "b210_2": -1,
+          "pluto_2": 5,
+          "n210_1": 7,
+          "n210_2": 4,
+          "n210_3": 2,
+          "rtl_2": -5,
+          "rtl_3": 9,
+          "rtl_4": 0,
+          "rtl_5": -2,
+          "rtl_6": 8,
+          "rtl_7": 13,
+          "rtl_8": 11,
+          "rtl_9": -4
+        }
+      },
+      "practical_low_suburban": {
+        "net": 69,
+        "repairs": 315,
+        "harms": 246,
+        "CI95_net": [
+          21.0,
+          112.0
+        ],
+        "net_by_rx": {
+          "b200_2": 3,
+          "b200_mini_2": 9,
+          "b210_2": 2,
+          "pluto_2": 8,
+          "n210_1": 14,
+          "n210_2": 2,
+          "n210_3": -7,
+          "rtl_2": 0,
+          "rtl_3": 11,
+          "rtl_4": 3,
+          "rtl_5": 8,
+          "rtl_6": 12,
+          "rtl_7": -1,
+          "rtl_8": 7,
+          "rtl_9": -2
+        }
+      },
+      "practical_high_urban": {
+        "net": -3,
+        "repairs": 3,
+        "harms": 6,
+        "CI95_net": [
+          -9.0,
+          2.0
+        ],
+        "net_by_rx": {
+          "b200_2": 0,
+          "b200_mini_2": -1,
+          "b210_2": 0,
+          "pluto_2": -1,
+          "n210_1": -1,
+          "n210_2": 0,
+          "n210_3": 0,
+          "rtl_2": 0,
+          "rtl_3": 0,
+          "rtl_4": 0,
+          "rtl_5": 1,
+          "rtl_6": 0,
+          "rtl_7": -1,
+          "rtl_8": 0,
+          "rtl_9": 0
+        }
+      },
+      "practical_mid_urban": {
+        "net": -3,
+        "repairs": 183,
+        "harms": 186,
+        "CI95_net": [
+          -41.0,
+          35.0
+        ],
+        "net_by_rx": {
+          "b200_2": 5,
+          "b200_mini_2": 0,
+          "b210_2": 1,
+          "pluto_2": -1,
+          "n210_1": 2,
+          "n210_2": 0,
+          "n210_3": -2,
+          "rtl_2": 1,
+          "rtl_3": -9,
+          "rtl_4": 3,
+          "rtl_5": 6,
+          "rtl_6": -3,
+          "rtl_7": -3,
+          "rtl_8": -4,
+          "rtl_9": 1
+        }
+      },
+      "practical_low_urban": {
+        "net": 80,
+        "repairs": 312,
+        "harms": 232,
+        "CI95_net": [
+          33.975,
+          125.02499999999986
+        ],
+        "net_by_rx": {
+          "b200_2": 14,
+          "b200_mini_2": 7,
+          "b210_2": 7,
+          "pluto_2": 7,
+          "n210_1": 5,
+          "n210_2": -4,
+          "n210_3": 1,
+          "rtl_2": 2,
+          "rtl_3": -5,
+          "rtl_4": -6,
+          "rtl_5": 10,
+          "rtl_6": 12,
+          "rtl_7": 18,
+          "rtl_8": 10,
+          "rtl_9": 2
+        }
+      }
+    },
+    "r69_gated_half": {
+      "clean": {
+        "net": 0,
+        "repairs": 0,
+        "harms": 0,
+        "CI95_net": [
+          0.0,
+          0.0
+        ],
+        "net_by_rx": {
+          "b200_2": 0,
+          "b200_mini_2": 0,
+          "b210_2": 0,
+          "pluto_2": 0,
+          "n210_1": 0,
+          "n210_2": 0,
+          "n210_3": 0,
+          "rtl_2": 0,
+          "rtl_3": 0,
+          "rtl_4": 0,
+          "rtl_5": 0,
+          "rtl_6": 0,
+          "rtl_7": 0,
+          "rtl_8": 0,
+          "rtl_9": 0
+        }
+      },
+      "practical_high": {
+        "net": 13,
+        "repairs": 85,
+        "harms": 72,
+        "CI95_net": [
+          -13.0,
+          38.0
+        ],
+        "net_by_rx": {
+          "b200_2": -1,
+          "b200_mini_2": 7,
+          "b210_2": -2,
+          "pluto_2": -5,
+          "n210_1": 1,
+          "n210_2": 4,
+          "n210_3": -4,
+          "rtl_2": 1,
+          "rtl_3": -6,
+          "rtl_4": 4,
+          "rtl_5": 4,
+          "rtl_6": 5,
+          "rtl_7": 6,
+          "rtl_8": -1,
+          "rtl_9": 0
+        }
+      },
+      "practical_mid": {
+        "net": 82,
+        "repairs": 234,
+        "harms": 152,
+        "CI95_net": [
+          45.0,
+          119.0
+        ],
+        "net_by_rx": {
+          "b200_2": 8,
+          "b200_mini_2": 7,
+          "b210_2": -3,
+          "pluto_2": 8,
+          "n210_1": 5,
+          "n210_2": 11,
+          "n210_3": 4,
+          "rtl_2": -3,
+          "rtl_3": 10,
+          "rtl_4": 3,
+          "rtl_5": 0,
+          "rtl_6": 9,
+          "rtl_7": 20,
+          "rtl_8": 13,
+          "rtl_9": -10
+        }
+      },
+      "practical_low_suburban": {
+        "net": 79,
+        "repairs": 355,
+        "harms": 276,
+        "CI95_net": [
+          28.975,
+          127.02499999999986
+        ],
+        "net_by_rx": {
+          "b200_2": 3,
+          "b200_mini_2": 12,
+          "b210_2": 4,
+          "pluto_2": 13,
+          "n210_1": 11,
+          "n210_2": -5,
+          "n210_3": -14,
+          "rtl_2": 5,
+          "rtl_3": 4,
+          "rtl_4": 5,
+          "rtl_5": 12,
+          "rtl_6": 18,
+          "rtl_7": 7,
+          "rtl_8": 10,
+          "rtl_9": -6
+        }
+      },
+      "practical_high_urban": {
+        "net": 28,
+        "repairs": 108,
+        "harms": 80,
+        "CI95_net": [
+          0.0,
+          55.0
+        ],
+        "net_by_rx": {
+          "b200_2": 4,
+          "b200_mini_2": 3,
+          "b210_2": 0,
+          "pluto_2": 1,
+          "n210_1": 2,
+          "n210_2": 6,
+          "n210_3": -1,
+          "rtl_2": 6,
+          "rtl_3": -1,
+          "rtl_4": 4,
+          "rtl_5": -4,
+          "rtl_6": 1,
+          "rtl_7": 1,
+          "rtl_8": 3,
+          "rtl_9": 3
+        }
+      },
+      "practical_mid_urban": {
+        "net": -8,
+        "repairs": 249,
+        "harms": 257,
+        "CI95_net": [
+          -54.0,
+          36.0
+        ],
+        "net_by_rx": {
+          "b200_2": 2,
+          "b200_mini_2": -4,
+          "b210_2": -6,
+          "pluto_2": -4,
+          "n210_1": 5,
+          "n210_2": -6,
+          "n210_3": -9,
+          "rtl_2": 8,
+          "rtl_3": -6,
+          "rtl_4": -1,
+          "rtl_5": 12,
+          "rtl_6": 6,
+          "rtl_7": -5,
+          "rtl_8": 0,
+          "rtl_9": 0
+        }
+      },
+      "practical_low_urban": {
+        "net": 83,
+        "repairs": 349,
+        "harms": 266,
+        "CI95_net": [
+          34.0,
+          131.0
+        ],
+        "net_by_rx": {
+          "b200_2": 17,
+          "b200_mini_2": 5,
+          "b210_2": 4,
+          "pluto_2": 4,
+          "n210_1": 9,
+          "n210_2": -1,
+          "n210_3": 3,
+          "rtl_2": -3,
+          "rtl_3": 3,
+          "rtl_4": -4,
+          "rtl_5": 7,
+          "rtl_6": 10,
+          "rtl_7": 19,
+          "rtl_8": 11,
+          "rtl_9": -1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "status": "VERIFIED",
+  "commit": "9656c1428062a7de445a1958a9697df45f924322",
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 7,
+      "cwd_match": true,
+      "worker_flags": [
+        "frozen_sources",
+        "native_lag_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    },
+    {
+      "gpu": 6,
+      "cwd_match": true,
+      "worker_flags": [
+        "frozen_sources",
+        "native_lag_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native32_lag14.log": {
+      "bytes": 449,
+      "last_line": "LORA_CLEAN95 phase_native32_lag14 9 792 None 0"
+    },
+    "train-phase_native24_lag8.log": {
+      "bytes": 349,
+      "last_line": "LORA_CLEAN95 phase_native24_lag8 7 616 None 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  }
+}

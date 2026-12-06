@@ -1,0 +1,30 @@
+{
+  "run": "20261202-phase1-lora-r17-timing-s2026120801-r01",
+  "dataset": "lora",
+  "remote_status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-timing-s2026120801-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_timing_refinement_run fit n607-project:/releases/20261202-phase1-lora-r17-timing-s2026120801-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-timing-s2026120801-r01-release",
+    "code_commit": "bff652f66e24a91314fad9f36959282c9ddc7c23",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-timing-s2026120801-r01"
+  },
+  "fit_bytes_before": 468,
+  "fit_bytes_now": 784,
+  "last_step": null,
+  "source_recovery_b1": {
+    "original_solve": 136.22739911079407,
+    "reused_solve": 126.38241425156593,
+    "reused_plus_timing": 132.7668409794569
+  }
+}

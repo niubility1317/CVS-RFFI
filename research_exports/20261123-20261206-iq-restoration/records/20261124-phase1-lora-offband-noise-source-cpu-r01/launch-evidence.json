@@ -1,0 +1,29 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-offband-noise-source-cpu-r01-release",
+  "code_commit": "6640ad102a0e1e2341ecd4ca057e0336c6248bce",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-offband-noise-source-cpu-r01",
+  "state": "SOURCE_DIAGNOSTIC_COMPLETE",
+  "smoke": {
+    "device": "CPU",
+    "status": "PASS"
+  },
+  "probe": {
+    "device": "CPU",
+    "first_progress": "OFFBAND_GENERIC_READY white 150"
+  },
+  "generic": [
+    "white",
+    "broad",
+    "narrow"
+  ],
+  "registered_routes": [
+    "full",
+    "residual"
+  ],
+  "probe_wall_seconds": 32.67422183603048,
+  "isolated_truth_labels_read": 0,
+  "target_reads": 0
+}

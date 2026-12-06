@@ -1,0 +1,109 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "dataset": "wisig",
+    "name": "20261202-phase1-wisig-r17-prior-formal-s2026120589-r01",
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+      "code_commit": "1ece61e47f023d167fff059d033803e18c8840d9",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01"
+    },
+    "state": {
+      "status": "PREDICT",
+      "pids": [
+        3167044,
+        3167045
+      ],
+      "gpus": [
+        7,
+        1
+      ]
+    },
+    "workers": [
+      {
+        "shard": 0,
+        "bytes": 422,
+        "views_done": 0,
+        "smoke": null,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ],
+        "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+        "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stationary_prior_formal predict n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release/runtime.json 0",
+        "cuda": "7"
+      },
+      {
+        "shard": 1,
+        "bytes": 422,
+        "views_done": 0,
+        "smoke": null,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ],
+        "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+        "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stationary_prior_formal predict n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release/runtime.json 1",
+        "cuda": "1"
+      }
+    ],
+    "complete": null
+  },
+  "followup": {
+    "dataset": "wisig",
+    "name": "20261202-phase1-wisig-r17-prior-formal-s2026120589-r01",
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+      "code_commit": "1ece61e47f023d167fff059d033803e18c8840d9",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01"
+    },
+    "state": {
+      "status": "PREDICT",
+      "pids": [
+        3167044,
+        3167045
+      ],
+      "gpus": [
+        7,
+        1
+      ]
+    },
+    "workers": [
+      {
+        "shard": 0,
+        "bytes": 591,
+        "views_done": 0,
+        "smoke": "R17_FORMAL_REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig 0 512",
+        "tail": [
+          "R17_FORMAL_PROGRESS clean 16384 84000",
+          "R17_FORMAL_PROGRESS clean 32768 84000",
+          "R17_FORMAL_PROGRESS clean 49152 84000"
+        ],
+        "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+        "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stationary_prior_formal predict n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release/runtime.json 0",
+        "cuda": "7"
+      },
+      {
+        "shard": 1,
+        "bytes": 591,
+        "views_done": 0,
+        "smoke": "R17_FORMAL_REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig 1 512",
+        "tail": [
+          "R17_FORMAL_PROGRESS clean 16384 84000",
+          "R17_FORMAL_PROGRESS clean 32768 84000",
+          "R17_FORMAL_PROGRESS clean 49152 84000"
+        ],
+        "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release",
+        "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stationary_prior_formal predict n607-project:/releases/20261202-phase1-wisig-r17-prior-formal-s2026120589-r01-release/runtime.json 1",
+        "cuda": "1"
+      }
+    ],
+    "complete": null
+  }
+}

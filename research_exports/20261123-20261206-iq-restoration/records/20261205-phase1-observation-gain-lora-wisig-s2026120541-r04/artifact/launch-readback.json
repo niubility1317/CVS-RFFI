@@ -1,0 +1,122 @@
+{
+  "remote_submit": {
+    "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release",
+    "code_commit": "58175e7cac6df2a89c769f0705508357d7c17376",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_lora_main.observation_gain_source",
+      "dispatch",
+      "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json"
+    ],
+    "gpu": ""
+  },
+  "state": {
+    "status": "RUNNING",
+    "gpu_assignments": {
+      "lora": [
+        7
+      ],
+      "wisig": [
+        2
+      ]
+    },
+    "target_reads": 0
+  },
+  "workers": [
+    {
+      "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_source",
+        "predict",
+        "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json",
+        "wisig"
+      ],
+      "gpu": "2",
+      "action": "predict",
+      "side": "wisig",
+      "arm": "None"
+    }
+  ],
+  "dispatcher": {
+    "bytes": 36,
+    "tail": [
+      "WORKER predict wisig None 3328892 2"
+    ]
+  },
+  "logs": {
+    "wisig/predict.log": {
+      "bytes": 457,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_V_PREDICTED wisig clean 600"
+      ]
+    }
+  },
+  "frozen_fits": {
+    "lora": [],
+    "wisig": []
+  },
+  "prediction_ready": {
+    "lora": false,
+    "wisig": false
+  },
+  "gpu_apps": [
+    "4190065, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1704 MiB",
+    "1909557, GPU-56adac86-77cd-36c9-8770-dbf002650461, 6462 MiB",
+    "1934724, GPU-56adac86-77cd-36c9-8770-dbf002650461, 664 MiB",
+    "2008013, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1506 MiB",
+    "2866093, GPU-56adac86-77cd-36c9-8770-dbf002650461, 7018 MiB",
+    "3328656, GPU-56adac86-77cd-36c9-8770-dbf002650461, 364 MiB",
+    "1909479, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 4952 MiB",
+    "1953636, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 306 MiB",
+    "2757377, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 934 MiB",
+    "3224808, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 3400 MiB",
+    "3242360, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 670 MiB",
+    "3251612, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 7192 MiB",
+    "3251571, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 1164 MiB",
+    "3251551, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 618 MiB",
+    "2863931, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7186 MiB",
+    "2897888, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 1138 MiB",
+    "2897886, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 3744 MiB",
+    "3250375, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7826 MiB",
+    "3328892, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 380 MiB",
+    "2866080, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6992 MiB",
+    "2866118, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6470 MiB",
+    "2905060, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1166 MiB",
+    "2905059, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 3290 MiB",
+    "3324034, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1236 MiB",
+    "2011854, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 5986 MiB",
+    "3251564, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 7310 MiB",
+    "3324599, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 484 MiB",
+    "1934410, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7714 MiB",
+    "1934772, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 300 MiB",
+    "2754677, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7134 MiB",
+    "2754604, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 882 MiB",
+    "2897967, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 1506 MiB",
+    "2897968, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 724 MiB",
+    "3283674, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 1264 MiB",
+    "2008097, GPU-5463e082-259e-537b-603a-01575d45801c, 362 MiB",
+    "2757442, GPU-5463e082-259e-537b-603a-01575d45801c, 2304 MiB",
+    "2907999, GPU-5463e082-259e-537b-603a-01575d45801c, 740 MiB",
+    "2907992, GPU-5463e082-259e-537b-603a-01575d45801c, 1324 MiB",
+    "3251553, GPU-5463e082-259e-537b-603a-01575d45801c, 7192 MiB",
+    "4190073, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 298 MiB",
+    "537057, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 766 MiB",
+    "2866147, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 6902 MiB",
+    "2866078, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 6446 MiB",
+    "3323898, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 1282 MiB"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "dataset": "lora",
+  "count": 256,
+  "source": "disjoint lawful U only",
+  "seed": 2026120271,
+  "target_reads": 0,
+  "true_TX_reads": 0,
+  "source_checkpoints_unchanged": true,
+  "used_in_selection": false,
+  "groups": {
+    "clean": {
+      "count": 31,
+      "nominal_mean": 2.7121448217639548e-05,
+      "calibrated_mean": 2.525092209144796e-05,
+      "improved": 23,
+      "response_mean_square": 1.075575279364491e-06
+    },
+    "impaired": {
+      "count": 225,
+      "nominal_mean": 0.2966876720595691,
+      "calibrated_mean": 0.2966298713866207,
+      "improved": 78,
+      "response_mean_square": 0.00010044562569722377
+    }
+  }
+}

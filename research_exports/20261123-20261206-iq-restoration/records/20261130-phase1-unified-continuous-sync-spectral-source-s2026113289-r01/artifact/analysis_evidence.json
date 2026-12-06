@@ -1,0 +1,357 @@
+{
+  "run_id": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+  "observed_at": "2026-11-30T22:50:01+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "9355cecd18e700cb3f634891fc65105f6894c321"
+  },
+  "weights": {
+    "lora": 239289,
+    "wisig": 239289
+  },
+  "fit": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "lora",
+      "code_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "seed": 2026113289,
+      "architecture": "UnifiedContinuousRestorer",
+      "parameters": 56513,
+      "trained_parameters": 21763,
+      "fit_source_u": 2560,
+      "steps": 800,
+      "batch": 8,
+      "parent_run": "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01",
+      "parent_commit": "ce1e983252c39cf1febb3ca70b05e0dd9befefb7",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "preparation_seconds": 111.05650300905108,
+      "train_seconds": 106.29098948510364,
+      "peak_cuda_bytes": 1317847552
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "wisig",
+      "code_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "seed": 2026113289,
+      "architecture": "UnifiedContinuousRestorer",
+      "parameters": 56513,
+      "trained_parameters": 21763,
+      "fit_source_u": 2560,
+      "steps": 800,
+      "batch": 32,
+      "parent_run": "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01",
+      "parent_commit": "ce1e983252c39cf1febb3ca70b05e0dd9befefb7",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "preparation_seconds": 22.99221083521843,
+      "train_seconds": 61.16901526087895,
+      "peak_cuda_bytes": 110897152
+    }
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "packets": 256,
+      "code_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "source_role": "U_s",
+      "selection": "learned continuous strengths",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 38.29191539110616,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 241,
+              "recovered": 0,
+              "lost": 15
+            },
+            "half": {
+              "matches": 251,
+              "recovered": 0,
+              "lost": 5
+            },
+            "full": {
+              "matches": 241,
+              "recovered": 0,
+              "lost": 15
+            },
+            "learned": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "oracle": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.05798839405179024,
+            "timing": 1.0604846920614364e-06,
+            "phase": 8.205372523661936e-07
+          },
+          "strength_median": {
+            "spectral": 0.05795746669173241,
+            "timing": 1.0547627198320697e-06,
+            "phase": 8.157622346516291e-07
+          }
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 229,
+              "recovered": 4,
+              "lost": 14
+            },
+            "half": {
+              "matches": 235,
+              "recovered": 2,
+              "lost": 6
+            },
+            "full": {
+              "matches": 229,
+              "recovered": 4,
+              "lost": 14
+            },
+            "learned": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "oracle": {
+            "matches": 243,
+            "recovered": 4,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.058050237596035004,
+            "timing": 1.0988276244461304e-06,
+            "phase": 8.513885632055462e-07
+          },
+          "strength_median": {
+            "spectral": 0.05800563097000122,
+            "timing": 1.050408059199981e-06,
+            "phase": 8.123245720526029e-07
+          }
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 136,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 123,
+              "recovered": 13,
+              "lost": 26
+            },
+            "half": {
+              "matches": 134,
+              "recovered": 8,
+              "lost": 10
+            },
+            "full": {
+              "matches": 123,
+              "recovered": 13,
+              "lost": 26
+            },
+            "learned": {
+              "matches": 138,
+              "recovered": 4,
+              "lost": 2
+            }
+          },
+          "oracle": {
+            "matches": 149,
+            "recovered": 13,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.06442499160766602,
+            "timing": 0.0008712777053005993,
+            "phase": 0.0008285032236017287
+          },
+          "strength_median": {
+            "spectral": 0.06051970645785332,
+            "timing": 2.7018572836823296e-06,
+            "phase": 2.1367550289141946e-06
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "packets": 256,
+      "code_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "source_role": "U_s",
+      "selection": "learned continuous strengths",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 4.388588165864348,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 254,
+              "recovered": 0,
+              "lost": 2
+            },
+            "half": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "full": {
+              "matches": 254,
+              "recovered": 0,
+              "lost": 2
+            },
+            "learned": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "oracle": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.03395813703536987,
+            "timing": 0.07812449336051941,
+            "phase": 0.02034197561442852
+          },
+          "strength_median": {
+            "spectral": 0.03261633962392807,
+            "timing": 0.07824214547872543,
+            "phase": 0.01779170334339142
+          }
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 249,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 247,
+              "recovered": 3,
+              "lost": 5
+            },
+            "half": {
+              "matches": 182,
+              "recovered": 1,
+              "lost": 68
+            },
+            "full": {
+              "matches": 244,
+              "recovered": 3,
+              "lost": 8
+            },
+            "learned": {
+              "matches": 242,
+              "recovered": 1,
+              "lost": 8
+            }
+          },
+          "oracle": {
+            "matches": 254,
+            "recovered": 5,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.059824928641319275,
+            "timing": 0.08153948187828064,
+            "phase": 0.07659348845481873
+          },
+          "strength_median": {
+            "spectral": 0.05917409434914589,
+            "timing": 0.0823173001408577,
+            "phase": 0.07745739072561264
+          }
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 156,
+              "recovered": 0,
+              "lost": 0
+            },
+            "spectral_full": {
+              "matches": 150,
+              "recovered": 10,
+              "lost": 16
+            },
+            "half": {
+              "matches": 133,
+              "recovered": 20,
+              "lost": 43
+            },
+            "full": {
+              "matches": 161,
+              "recovered": 28,
+              "lost": 23
+            },
+            "learned": {
+              "matches": 147,
+              "recovered": 9,
+              "lost": 18
+            }
+          },
+          "oracle": {
+            "matches": 202,
+            "recovered": 46,
+            "lost": 0
+          },
+          "strength_mean": {
+            "spectral": 0.06133328378200531,
+            "timing": 0.07875306159257889,
+            "phase": 0.08424076437950134
+          },
+          "strength_median": {
+            "spectral": 0.06134004145860672,
+            "timing": 0.07846140116453171,
+            "phase": 0.08255157619714737
+          }
+        }
+      }
+    }
+  }
+}

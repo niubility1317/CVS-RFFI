@@ -1,0 +1,26 @@
+{
+  "source_U_only": true,
+  "count": 256,
+  "target_reads": 0,
+  "full_vs_clean": {
+    "coherence_median": 0.040065939469493675,
+    "rms_ratio_median": 1.000000002452844,
+    "phase_abs_median_rad": 1.4609142116438412,
+    "relative_mse_median": 1.994121417344938,
+    "relative_mse_p90": 2.120445348475781
+  },
+  "residual_vs_clean": {
+    "coherence_median": 0.04006631763075905,
+    "rms_ratio_median": 1.0000000019668507,
+    "phase_abs_median_rad": 1.4738080916738299,
+    "relative_mse_median": 1.99435633800177,
+    "relative_mse_p90": 2.121072546109316
+  },
+  "full_vs_residual": {
+    "coherence_median": 0.999999987736998,
+    "rms_ratio_median": 1.0000000002504015,
+    "phase_abs_median_rad": 3.922897063904192e-05,
+    "relative_mse_median": 3.2208284045916654e-08,
+    "relative_mse_p90": 2.059990901267723e-06
+  }
+}

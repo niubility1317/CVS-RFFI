@@ -1,0 +1,66 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "truth_last": true,
+  "count": 600,
+  "receiver": "index-2",
+  "reference": "dura",
+  "sets": {
+    "anchors": {
+      "members": [
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 402,
+      "baseline_correct": 394,
+      "misses_among_baseline_correct": 64,
+      "complementary_correct": 72
+    },
+    "flow_and_anchors": {
+      "members": [
+        "candidate",
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 406,
+      "baseline_correct": 394,
+      "misses_among_baseline_correct": 62,
+      "complementary_correct": 74
+    },
+    "three_candidates_and_anchors": {
+      "members": [
+        "candidate",
+        "channel_refit",
+        "split_detail",
+        "original_anchor",
+        "real_gain"
+      ],
+      "correct": 406,
+      "baseline_correct": 394,
+      "misses_among_baseline_correct": 62,
+      "complementary_correct": 74
+    },
+    "three_candidates_anchors_and_direct": {
+      "members": [
+        "candidate",
+        "channel_refit",
+        "split_detail",
+        "original_anchor",
+        "real_gain",
+        "direct"
+      ],
+      "correct": 442,
+      "baseline_correct": 394,
+      "misses_among_baseline_correct": 52,
+      "complementary_correct": 100
+    }
+  },
+  "residual_reference_correct_not_covered_by_tx": {
+    "0": 4,
+    "1": 21,
+    "2": 8,
+    "3": 16,
+    "4": 1,
+    "5": 2
+  },
+  "historical_exposure": true
+}

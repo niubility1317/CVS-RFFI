@@ -1,0 +1,167 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10",
+  "group_id": "phase1-lora-star-b-source-optimization",
+  "display_name": "LoRa STAR B 源域过拟合优化单种子 PL",
+  "description": "针对 STAR B 源训练与验证差距，仅在模型 Adam 增加温和权重衰减，保持 B 核心和既有 PL。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "star-b",
+    "adam-weight-decay",
+    "semi-supervised",
+    "truth-last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-06 用户要求继续调整训练准确率偏低的方法，并明确 STAR 也要调优；STAR 的源训练和验证差距明显。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "STAR B fourth-chirp center 1ms 2×256 IQ, native unit-RMS IQ/FFT 2×2048 packing; original physical L/U/V and target IDs.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "STAR B source-only frozen teacher, dual-confidence threshold .9, dual BN and E76–E100 EMA; teacher freeze delayed to epoch 40, CE ramp ends epoch 55.",
+    "claim_scope": "STAR B LoRa transfer with existing warm40 teacher schedule and ordinary source-U permissions; target benchmark previously exposed."
+  },
+  "checkpoint": {
+    "initialization": "STAR B from scratch; teacher snapshot derived only from the current row epoch 40.",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch, no historical classifier weights used.",
+    "selection_rule": "STAR B fixed E76–E100 EMA, source-L BN re-estimation and source-V teacher temperature calibration; full source L/V evaluation after freeze."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex STAR B model-optimizer owner",
+    "gpu_policy": "One worker on N607 GPU7 with >=5000 MiB free and 12.5% CUDA allocator cap; preserve all other owners.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/logs",
+    "local_artifact_root": "project:/local_artifacts/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.native_iq_star_adamwd_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop this candidate only for source smoke, protocol, worker or frozen-prediction technical errors; preserve existing owners and prior STAR row."
+  },
+  "expected_artifacts": [
+    "actual-source L16/U32 GPU smoke with accepted-PL branch and checkpoint roundtrip",
+    "F/star_b-2026092702/resolved_config.json, epochs.jsonl, stage1.pt and complete.json",
+    "predictions/star_b-2026092702/complete.json with 15 receiver predictions",
+    "independent truth-last score and summary"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L accuracy/NLL",
+      "source V accuracy/NLL",
+      "PL accepted/exposed",
+      "clean target accuracy",
+      "macro F1",
+      "per RX and TX accuracy",
+      "duration",
+      "peak GPU memory"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.native_iq_star_adamwd_delivery watch-score; truth only after frozen 15-RX prediction"
+  },
+  "rows": [
+    {
+      "row_id": "star_b-2026092702",
+      "method": "STAR B native IQ/FFT, E40 teacher, original B dual-confidence PL and EMA, model Adam weight decay 1e-4",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_star_adamwd.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/F/star_b-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "100 epochs; L16/U32, model Adam lr .001 and weight_decay .0001; original domain Adam lr .01, teacher E40, CE ramp E55, original B dual-confidence PL .9, E76–E100 EMA and W24 source L/U satellite.",
+      "output_root": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/F/star_b-2026092702",
+      "log_path": "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/logs/train-star_b-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_star_adamwd train n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/configs/train-star_b-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/F/star_b-2026092702/complete.json",
+        "n607-project:/runs/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/predictions/star_b-2026092702/complete.json",
+        "project:/local_artifacts/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/readout/scores-star_b-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "At the prior frozen source checkpoint, full L/V accuracy was 96.93%/65.70%; the source validation subset peaked at 65.4% in epoch69 while training rose to 95.8% by epoch100. This suggests overfitting, but the precise cause is not proven.",
+    "Only model Adam weight decay changes from 0 to .0001; STAR B architecture, domain optimizer, dual BN, objectives, warm40 teacher, pseudo thresholds/weights, source satellite and EMA remain unchanged.",
+    "One model seed, scratch training and identical source physical split; no target result selected this optimizer change. The target benchmark and previous result were already exposed.",
+    "The all-accepted PL source smoke uses temporary threshold 0, while formal training retains .9."
+  ],
+  "registered_at": "2026-12-05T16:36:13+00:00"
+}

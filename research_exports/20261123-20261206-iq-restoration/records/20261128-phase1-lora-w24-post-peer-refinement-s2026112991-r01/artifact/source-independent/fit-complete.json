@@ -1,0 +1,92 @@
+{
+  "status": "SOURCE_FROZEN",
+  "base": "20261128-phase1-lora-w24-component-directions-s2026112991-r01",
+  "arms": [
+    "frequency_first",
+    "peer_first"
+  ],
+  "steps": 24000,
+  "model_seed": 2026112991,
+  "batch": 16,
+  "fit": 20000,
+  "held": 500,
+  "parameters": 8578,
+  "seconds": 2174.089366279077,
+  "peak_cuda": 4747065856,
+  "held_trajectory": {
+    "2000": [
+      {
+        "weak_spectrum": 0.0873987900018692,
+        "chirp_difference": 0.18316760075092314,
+        "component_direction": 0.09180012083053589,
+        "identity": 0.0
+      },
+      {
+        "weak_spectrum": 0.08738055604696274,
+        "chirp_difference": 0.18316809380054475,
+        "component_direction": 0.09174630510807037,
+        "identity": 0.0
+      }
+    ],
+    "6000": [
+      {
+        "weak_spectrum": 0.08703389638662339,
+        "chirp_difference": 0.18198983013629913,
+        "component_direction": 0.09155059731006622,
+        "identity": 0.0
+      },
+      {
+        "weak_spectrum": 0.08728821396827698,
+        "chirp_difference": 0.18301210713386534,
+        "component_direction": 0.09145113110542297,
+        "identity": 0.0
+      }
+    ],
+    "12000": [
+      {
+        "weak_spectrum": 0.0859049341082573,
+        "chirp_difference": 0.17835497355461122,
+        "component_direction": 0.09125878137350082,
+        "identity": 0.0
+      },
+      {
+        "weak_spectrum": 0.08714820969104767,
+        "chirp_difference": 0.18266293334960937,
+        "component_direction": 0.09135015231370926,
+        "identity": 0.0
+      }
+    ],
+    "18000": [
+      {
+        "weak_spectrum": 0.08570348465442658,
+        "chirp_difference": 0.17771990966796875,
+        "component_direction": 0.09103007864952087,
+        "identity": 0.0
+      },
+      {
+        "weak_spectrum": 0.0870374082326889,
+        "chirp_difference": 0.18253604817390442,
+        "component_direction": 0.09075299024581909,
+        "identity": 0.0
+      }
+    ],
+    "24000": [
+      {
+        "weak_spectrum": 0.08564304906129837,
+        "chirp_difference": 0.1775230368375778,
+        "component_direction": 0.09087543714046478,
+        "identity": 0.0
+      },
+      {
+        "weak_spectrum": 0.0870104798078537,
+        "chirp_difference": 0.18248765552043913,
+        "component_direction": 0.09053560119867325,
+        "identity": 0.0
+      }
+    ]
+  },
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0
+}

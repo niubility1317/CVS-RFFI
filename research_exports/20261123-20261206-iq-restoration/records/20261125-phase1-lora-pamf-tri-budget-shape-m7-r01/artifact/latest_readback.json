@@ -1,0 +1,72 @@
+{
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "submit": {
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release",
+    "code_commit": "ed6e25bd4636fe94d3aa2a7b6a761bace97a9ef4",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01"
+  },
+  "controller_cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release",
+  "workers": {
+    "train-control": {
+      "gpu": "5",
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.tri_tuning",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-control.json",
+        "control"
+      ]
+    },
+    "train-warmup_lr": {
+      "gpu": "3",
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.tri_tuning",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-warmup_lr.json",
+        "warmup_lr"
+      ]
+    },
+    "train-u_ramp": {
+      "gpu": "6",
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.tri_tuning",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-budget-shape-m7-r01/configs/train-u_ramp.json",
+        "u_ramp"
+      ]
+    }
+  },
+  "log_sizes": {
+    "train-warmup_lr.log": 486,
+    "train-u_ramp.log": 483,
+    "smoke-all.log": 422,
+    "train-control.log": 547
+  },
+  "training": {
+    "warmup_lr": 1,
+    "u_ramp": 1,
+    "control": 2
+  },
+  "last_lines": [
+    "REFINE_LAUNCHED smoke all 3240727 None",
+    "REFINE_LAUNCHED train control 3241398 5",
+    "REFINE_LAUNCHED train warmup_lr 3241953 3",
+    "REFINE_LAUNCHED train u_ramp 3242033 6"
+  ]
+}

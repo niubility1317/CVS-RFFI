@@ -1,0 +1,304 @@
+{
+  "status": "VERIFIED",
+  "reader_seed": 2026092701,
+  "target_reads": 0,
+  "rows": 1800,
+  "routes": {
+    "full": {
+      "boundary_overlap": {
+        "contrasts": [
+          "r69",
+          "paired_align",
+          "r69_edges",
+          "r69_overlap"
+        ],
+        "paired": {
+          "six": {
+            "net": -133,
+            "ci": [
+              -191.0,
+              -77.0
+            ]
+          },
+          "clean": {
+            "net": 0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_high": {
+            "net": -17,
+            "ci": [
+              -29.0,
+              -5.0
+            ]
+          },
+          "practical_mid": {
+            "net": -12,
+            "ci": [
+              -30.025,
+              5.024999999999864
+            ]
+          },
+          "practical_low_suburban": {
+            "net": -33,
+            "ci": [
+              -53.0,
+              -13.975000000000136
+            ]
+          },
+          "practical_high_urban": {
+            "net": -14,
+            "ci": [
+              -32.0,
+              3.0
+            ]
+          },
+          "practical_mid_urban": {
+            "net": -48,
+            "ci": [
+              -76.0,
+              -21.0
+            ]
+          },
+          "practical_low_urban": {
+            "net": -9,
+            "ci": [
+              -43.0,
+              24.0
+            ]
+          }
+        },
+        "six_by_rx": {
+          "1": -27,
+          "3": -29,
+          "4": -42,
+          "6": -25,
+          "8": -10
+        }
+      },
+      "overlap_amplitude_phase": {
+        "contrasts": [
+          "r69",
+          "r69_edges",
+          "r69_overlap_phase",
+          "r69_overlap_amplitude"
+        ],
+        "paired": {
+          "six": {
+            "net": 175,
+            "ci": [
+              111.0,
+              242.0
+            ]
+          },
+          "clean": {
+            "net": 0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_high": {
+            "net": 8,
+            "ci": [
+              0.0,
+              16.0
+            ]
+          },
+          "practical_mid": {
+            "net": 6,
+            "ci": [
+              -7.0,
+              20.0
+            ]
+          },
+          "practical_low_suburban": {
+            "net": 19,
+            "ci": [
+              0.0,
+              38.0
+            ]
+          },
+          "practical_high_urban": {
+            "net": 8,
+            "ci": [
+              -9.0,
+              26.0
+            ]
+          },
+          "practical_mid_urban": {
+            "net": 63,
+            "ci": [
+              28.0,
+              100.0
+            ]
+          },
+          "practical_low_urban": {
+            "net": 71,
+            "ci": [
+              31.975,
+              114.0
+            ]
+          }
+        },
+        "six_by_rx": {
+          "1": 35,
+          "3": 51,
+          "4": 31,
+          "6": 28,
+          "8": 30
+        }
+      }
+    },
+    "residual": {
+      "boundary_overlap": {
+        "contrasts": [
+          "r69",
+          "paired_align",
+          "r69_edges",
+          "r69_overlap"
+        ],
+        "paired": {
+          "six": {
+            "net": -132,
+            "ci": [
+              -189.025,
+              -75.0
+            ]
+          },
+          "clean": {
+            "net": 0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_high": {
+            "net": -17,
+            "ci": [
+              -29.0,
+              -5.0
+            ]
+          },
+          "practical_mid": {
+            "net": -9,
+            "ci": [
+              -28.0,
+              9.0
+            ]
+          },
+          "practical_low_suburban": {
+            "net": -29,
+            "ci": [
+              -48.025,
+              -9.0
+            ]
+          },
+          "practical_high_urban": {
+            "net": -15,
+            "ci": [
+              -33.0,
+              3.0
+            ]
+          },
+          "practical_mid_urban": {
+            "net": -51,
+            "ci": [
+              -79.0,
+              -24.975000000000136
+            ]
+          },
+          "practical_low_urban": {
+            "net": -11,
+            "ci": [
+              -45.0,
+              21.0
+            ]
+          }
+        },
+        "six_by_rx": {
+          "1": -26,
+          "3": -27,
+          "4": -39,
+          "6": -27,
+          "8": -13
+        }
+      },
+      "overlap_amplitude_phase": {
+        "contrasts": [
+          "r69",
+          "r69_edges",
+          "r69_overlap_phase",
+          "r69_overlap_amplitude"
+        ],
+        "paired": {
+          "six": {
+            "net": 186,
+            "ci": [
+              123.0,
+              255.0
+            ]
+          },
+          "clean": {
+            "net": 0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "practical_high": {
+            "net": 8,
+            "ci": [
+              0.0,
+              16.0
+            ]
+          },
+          "practical_mid": {
+            "net": 8,
+            "ci": [
+              -5.0,
+              22.0
+            ]
+          },
+          "practical_low_suburban": {
+            "net": 17,
+            "ci": [
+              -3.0,
+              36.0
+            ]
+          },
+          "practical_high_urban": {
+            "net": 9,
+            "ci": [
+              -7.0,
+              26.0
+            ]
+          },
+          "practical_mid_urban": {
+            "net": 70,
+            "ci": [
+              36.0,
+              108.0
+            ]
+          },
+          "practical_low_urban": {
+            "net": 74,
+            "ci": [
+              34.975,
+              116.02499999999986
+            ]
+          }
+        },
+        "six_by_rx": {
+          "1": 36,
+          "3": 46,
+          "4": 35,
+          "6": 32,
+          "8": 37
+        }
+      }
+    }
+  }
+}

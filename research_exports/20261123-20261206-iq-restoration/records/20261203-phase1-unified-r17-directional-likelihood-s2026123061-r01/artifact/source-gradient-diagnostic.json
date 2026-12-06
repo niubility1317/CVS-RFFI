@@ -1,0 +1,87 @@
+{
+  "status": "REAL_SOURCE_GRADIENT_DIAGNOSTIC",
+  "gpu": "1",
+  "unweighted": {
+    "output_finite": true,
+    "max_change": 0.0,
+    "factors": null,
+    "gradients": {
+      "temporal0": {
+        "finite": true,
+        "sum": 3.048572063446045
+      },
+      "temporal1": {
+        "finite": true,
+        "sum": 1.524285912513733
+      },
+      "spectral0": {
+        "finite": true,
+        "sum": 0.0
+      },
+      "spectral1": {
+        "finite": true,
+        "sum": 5.960464477539063e-08
+      },
+      "measurement0": {
+        "finite": true,
+        "sum": 0.581458568572998
+      },
+      "measurement1": {
+        "finite": true,
+        "sum": 0.2907298803329468
+      }
+    }
+  },
+  "directional": {
+    "output_finite": true,
+    "max_change": 0.0,
+    "factors": [
+      [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    ],
+    "gradients": {
+      "temporal0": {
+        "finite": true,
+        "sum": 3.048571825027466
+      },
+      "temporal1": {
+        "finite": true,
+        "sum": 1.5242860317230225
+      },
+      "spectral0": {
+        "finite": true,
+        "sum": 1.0728836059570312e-06
+      },
+      "spectral1": {
+        "finite": true,
+        "sum": 3.5762786865234375e-07
+      },
+      "measurement0": {
+        "finite": true,
+        "sum": 0.5814595222473145
+      },
+      "measurement1": {
+        "finite": true,
+        "sum": 0.29072946310043335
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "dataset": "WiSig",
+  "time": "2026-11-24T11:01:33.655689+00:00",
+  "state": {
+    "status": "PREDICTING"
+  },
+  "smoke": {
+    "status": "PASS",
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "source_u": 12,
+    "modified_in_probe": 0,
+    "timed_perturbed_active": false,
+    "recovery_b1_median_ms": {
+      "source_clean": {
+        "R69_ms": 4.5152760576456785,
+        "candidate_ms": 2.624582964926958
+      },
+      "source_perturbed": {
+        "R69_ms": 4.734862130135298,
+        "candidate_ms": 2.9753041453659534
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090",
+    "target_reads": 0
+  },
+  "release_binding": true,
+  "code_commit": "d1b0e1d731c2be8cf83f416aed441d81e61437cb",
+  "workers": [
+    {
+      "stage": "smoke",
+      "row": "source",
+      "scheduled_gpu": "6",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "predict",
+      "row": "full-cross_rx",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "cmd_ok": true,
+        "run_ok": true,
+        "gpu_ok": true
+      },
+      "gpu_process": {
+        "gpu": "6",
+        "mib": 4184
+      }
+    },
+    {
+      "stage": "predict",
+      "row": "full-cross_both",
+      "scheduled_gpu": "1",
+      "process": null,
+      "gpu_process": null
+    },
+    {
+      "stage": "predict",
+      "row": "residual-cross_rx",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "cmd_ok": true,
+        "run_ok": true,
+        "gpu_ok": true
+      },
+      "gpu_process": {
+        "gpu": "4",
+        "mib": 4184
+      }
+    },
+    {
+      "stage": "predict",
+      "row": "residual-cross_both",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "cmd_ok": true,
+        "run_ok": true,
+        "gpu_ok": true
+      },
+      "gpu_process": {
+        "gpu": "3",
+        "mib": 6048
+      }
+    }
+  ],
+  "logs": {
+    "predict-full-cross_both.log": {
+      "bytes": 894,
+      "views": 7
+    },
+    "predict-residual-cross_rx.log": {
+      "bytes": 618,
+      "views": 3
+    },
+    "predict-full-cross_rx.log": {
+      "bytes": 606,
+      "views": 3
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "views": 0
+    },
+    "predict-residual-cross_both.log": {
+      "bytes": 847,
+      "views": 6
+    }
+  },
+  "closed_shards": 1,
+  "scores_present": false
+}

@@ -1,0 +1,3 @@
+{"at":"2026-11-24T17:32:08+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T17:45:33+00:00","status":"RUNNING","note":"N607 远端 SHA/编译、真实源 smoke、控制器及 physical GPU0/GPU5 两行、日志增长已核实。该轮只接触源数据，完整验证为 12000 包。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T18:02:06+00:00","status":"ANALYZED","note":"两行完成 48 轮。256 点 E44 最佳 8565/12000，V 71.375%，L 80.250%。384 点 E48 最佳 8526/12000，V 71.050%，L 76.929%。对应关闭时频输入的 256 点原对照 V 66.925%，L 69.464%。只有源域证据。","evidence":["experiment.json","report.md"],"row_id":null}

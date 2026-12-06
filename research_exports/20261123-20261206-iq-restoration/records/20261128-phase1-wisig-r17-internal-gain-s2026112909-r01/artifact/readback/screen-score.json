@@ -1,0 +1,116 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      299,
+      299,
+      299,
+      299,
+      299,
+      299
+    ],
+    "practical_low_urban": [
+      173,
+      264,
+      138,
+      264,
+      264,
+      266
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 102,
+      "harmed": 9,
+      "net": 93,
+      "half_nets": [
+        46,
+        47
+      ],
+      "ci95": [
+        75.0,
+        112.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        0,
+        2
+      ],
+      "ci95": [
+        0.0,
+        5.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 135,
+      "harmed": 7,
+      "net": 128,
+      "half_nets": [
+        51,
+        77
+      ],
+      "ci95": [
+        110.0,
+        146.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 9,
+      "harmed": 7,
+      "net": 2,
+      "half_nets": [
+        5,
+        -3
+      ],
+      "ci95": [
+        -6.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "urban_fusion": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        0,
+        2
+      ],
+      "ci95": [
+        0.0,
+        5.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0,
+    "prior_fusion": 0,
+    "urban_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Physical IDs exclude our previous 3000 source V screens and one smoke packet; source V historically exposed."
+}

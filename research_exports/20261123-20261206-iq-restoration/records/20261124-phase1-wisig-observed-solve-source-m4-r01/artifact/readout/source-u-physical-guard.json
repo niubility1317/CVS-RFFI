@@ -1,0 +1,65 @@
+{
+  "status": "VERIFIED",
+  "source_U_calibration": 4096,
+  "V_reads": 0,
+  "F_reads": 0,
+  "TX_reads": 0,
+  "target_reads": 0,
+  "checkpoint_reads": 0,
+  "gate": [
+    0.3770815134048462,
+    1.198407530784607
+  ],
+  "panels": {
+    "unmodified_source_U": {
+      "count": 512,
+      "triggered": 0,
+      "shift": 0,
+      "repeat": 0,
+      "median": [
+        0.0,
+        0.007696021813899279
+      ]
+    },
+    "reflected_delay_12": {
+      "count": 512,
+      "triggered": 65,
+      "shift": 65,
+      "repeat": 0,
+      "median": [
+        0.3086322546005249,
+        0.06539276987314224
+      ]
+    },
+    "reflected_delay_28": {
+      "count": 512,
+      "triggered": 2,
+      "shift": 2,
+      "repeat": 0,
+      "median": [
+        0.2230842113494873,
+        0.05483377352356911
+      ]
+    },
+    "phase_curvature": {
+      "count": 512,
+      "triggered": 0,
+      "shift": 0,
+      "repeat": 0,
+      "median": [
+        0.05077633261680603,
+        0.013977592810988426
+      ]
+    },
+    "generic_disturbed": {
+      "count": 512,
+      "triggered": 183,
+      "shift": 183,
+      "repeat": 0,
+      "median": [
+        0.25891271233558655,
+        0.23607458174228668
+      ]
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "frozen_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 285,
+        "practical_mid": 254,
+        "practical_low_suburban": 245,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 221,
+        "practical_low_urban": 163
+      },
+      "six_correct": 1435,
+      "low_urban_correct": 163,
+      "six_corr": 139,
+      "six_harm": 98,
+      "net_six": 41,
+      "net_low": 13,
+      "CI95_net_six": [
+        6.0,
+        78.0
+      ],
+      "CI95_net_low": [
+        -2.0,
+        29.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 8,
+        "b200_mini_1": 17,
+        "b210_1": 15,
+        "pluto_1": 5,
+        "rtl_1": -4
+      }
+    },
+    "fixed_dose_direction": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 283,
+        "practical_mid": 259,
+        "practical_low_suburban": 249,
+        "practical_high_urban": 270,
+        "practical_mid_urban": 221,
+        "practical_low_urban": 168
+      },
+      "six_correct": 1450,
+      "low_urban_correct": 168,
+      "six_corr": 149,
+      "six_harm": 93,
+      "net_six": 56,
+      "net_low": 18,
+      "CI95_net_six": [
+        21.0,
+        91.0
+      ],
+      "CI95_net_low": [
+        3.0,
+        33.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 13,
+        "b200_mini_1": 14,
+        "b210_1": 11,
+        "pluto_1": 8,
+        "rtl_1": 10
+      }
+    },
+    "within_chirp": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 284,
+        "practical_mid": 264,
+        "practical_low_suburban": 241,
+        "practical_high_urban": 272,
+        "practical_mid_urban": 222,
+        "practical_low_urban": 170
+      },
+      "six_correct": 1453,
+      "low_urban_correct": 170,
+      "six_corr": 155,
+      "six_harm": 96,
+      "net_six": 59,
+      "net_low": 20,
+      "CI95_net_six": [
+        25.0,
+        92.0
+      ],
+      "CI95_net_low": [
+        4.0,
+        36.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 19,
+        "b200_mini_1": 14,
+        "b210_1": 19,
+        "pluto_1": 6,
+        "rtl_1": 1
+      }
+    },
+    "cross_chirp": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 282,
+        "practical_mid": 261,
+        "practical_low_suburban": 241,
+        "practical_high_urban": 271,
+        "practical_mid_urban": 220,
+        "practical_low_urban": 174
+      },
+      "six_correct": 1449,
+      "low_urban_correct": 174,
+      "six_corr": 159,
+      "six_harm": 104,
+      "net_six": 55,
+      "net_low": 24,
+      "CI95_net_six": [
+        21.0,
+        89.0
+      ],
+      "CI95_net_low": [
+        7.0,
+        41.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 12,
+        "b200_mini_1": 17,
+        "b210_1": 21,
+        "pluto_1": 4,
+        "rtl_1": 1
+      }
+    }
+  },
+  "waveform": {
+    "variant": "20261127-phase1-lora-w24-peer-spectral-direction-s2026112991-r01",
+    "base": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+    "received_only": true,
+    "matched_center_edge_energy": true
+  },
+  "paired_contrasts": {
+    "within_chirp_vs_fixed_dose_direction": {
+      "net_six": 3,
+      "net_low": 2,
+      "CI95_net_six": [
+        -15.0,
+        21.0
+      ],
+      "CI95_net_low": [
+        -7.0,
+        11.0
+      ]
+    },
+    "cross_chirp_vs_fixed_dose_direction": {
+      "net_six": -1,
+      "net_low": 6,
+      "CI95_net_six": [
+        -20.0,
+        18.0
+      ],
+      "CI95_net_low": [
+        -3.0,
+        16.0
+      ]
+    },
+    "cross_chirp_vs_within_chirp": {
+      "net_six": -4,
+      "net_low": 4,
+      "CI95_net_six": [
+        -18.0,
+        8.0
+      ],
+      "CI95_net_low": [
+        -3.0,
+        11.0
+      ]
+    }
+  }
+}

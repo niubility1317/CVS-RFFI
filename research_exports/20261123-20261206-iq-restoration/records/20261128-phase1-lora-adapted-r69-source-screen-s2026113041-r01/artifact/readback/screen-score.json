@@ -1,0 +1,97 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "group_fusion"
+  ],
+  "correct": {
+    "clean": [
+      286,
+      284,
+      287,
+      286,
+      286
+    ],
+    "practical_low_urban": [
+      141,
+      81,
+      189,
+      147,
+      188
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 66,
+      "harmed": 19,
+      "net": 47,
+      "half_nets": [
+        26,
+        21
+      ],
+      "ci95": [
+        30.0,
+        64.02499999999986
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 120,
+      "harmed": 13,
+      "net": 107,
+      "half_nets": [
+        56,
+        51
+      ],
+      "ci95": [
+        88.0,
+        127.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 4,
+      "harmed": 5,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -7.0,
+        5.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 61,
+      "harmed": 20,
+      "net": 41,
+      "half_nets": [
+        23,
+        18
+      ],
+      "ci95": [
+        25.0,
+        58.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 2,
+    "real_gain": -1,
+    "adapted_r69": 0
+  },
+  "promote": false,
+  "reason": "Control characterization only; parent failed its preregistered source screen.",
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate/half-dose, distinct from fixed WiSig DURA v1 weights/runtime",
+  "formal_acceptance_complete": false,
+  "exposure": "Fresh source V packets; parent and E104 source V selection exposed, historical target benchmark exposed."
+}

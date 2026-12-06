@@ -1,0 +1,250 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-full8-m2-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 384 点全前导长预算和 clean 测试",
+  "description": "384 点全前导 8 chirp，从随机初始化进行 64 轮纯有标签 CE 和 16 轮完整 REPL，普通 IQ 扰动为 0.003，星地增强批次为零。匹配对照使用原平均特征，候选增加首尾各自相对中间六 chirp 的 320→160 维增量。本机复验首尾候选。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户明确训练阶段不使用星地增强、只看 clean 测试成绩，完整源验证至少 95%。默认 N607，允许本机复验。",
+  "parent_run_ids": [
+    "20261122-phase1-lora-full-aligned-data-r01",
+    "20261125-phase1-lora-pamf-tri-clean95-m8-r01",
+    "20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01",
+    "20261125-phase1-lora-pamf-tri-clean-relativetone-m2-r01",
+    "20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01"
+  ],
+  "code": {
+    "commit": "e7deeaec803060bc36c8d5f8a9c3fd8e3ae6a2b7",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01-release",
+    "local_cwd": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01\\code"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "Reuses the immutable 384-all8 clean cache from the validated native 1 MHz source, or builds the same cache locally.",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "Only clean. Select source V winner and matching named control, then freeze both complete blind clean predictions before independent scoring. No target-guided selection.",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "按 12000 包源验证正确数与 NLL 在 E68、72、76、80 冻结。N607 固定对照和源最优在冻结后盲预测 30000 个 clean 包，全部预测冻结后才独立读取真值。本机仅源域。95% 目标对应至少 11400 个判对。"
+  },
+  "execution": {
+    "host": "N607 and local RTX 5070 Ti",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --edge",
+    "local_launch_command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_clean95 dispatch \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01\\local_inputs\\local_runtime.json\"",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01",
+    "gpu_policy": "N607 GPU6、3、5、0、4，至少 10000 MiB 实际剩余显存，最多两行，每张卡一行。本机 GPU0 仅一条新增训练，至少可用 8000 MiB。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership.",
+    "local_launch": "Native Windows Python with explicit torch cache: smoke, prepare registered source cache, then train edge_aware384."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "clean_cache/<size>/complete.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "paired repairs/harms",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "n607-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 64,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "ordinary_std": 0.003,
+          "edge_features": false
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#EDGE_ROWS[control]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/configs/train-control.json",
+      "epochs": 80,
+      "updates": 7040,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/F/control",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/logs/train-control.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/configs/train-control.json control",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-edge_aware384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 64,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "ordinary_std": 0.003,
+          "edge_features": true
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#EDGE_ROWS[edge_aware384]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/configs/train-edge_aware384.json",
+      "epochs": 80,
+      "updates": 7040,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/F/edge_aware384",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/logs/train-edge_aware384.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/configs/train-edge_aware384.json edge_aware384",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "local-edge_aware384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {
+          "warmup": 64,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "ordinary_std": 0.003,
+          "edge_features": true
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#EDGE_ROWS[edge_aware384]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01\\local_runtime.json",
+      "epochs": 80,
+      "updates": 7040,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:/local_artifacts/20261125-phase1-lora-pamf-tri-clean-full8-m2-r01/local-r01/F/edge_aware384",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01\\local.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-full8-m2-r01\\local_runtime.json edge_aware384",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "Prior references are only for physical source layout and clean cache origin, never for loading weights.",
+    "No satellite augmentation during warmup or REPL. Ordinary stochastic/noise and style training mechanics remain part of PAMF-Tri."
+  ]
+}

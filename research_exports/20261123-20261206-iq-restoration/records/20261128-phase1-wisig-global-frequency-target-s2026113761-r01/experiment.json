@@ -1,0 +1,270 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-global-frequency-target-s2026113761-r01",
+  "group_id": "phase1-wisig-multiscene-development-screen",
+  "display_name": "WiSig global phase-aware frequency target development screen",
+  "description": "Fixed source-U-trained s3753 global phase-aware mixture on exposed RX 1-1 target panel.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-wisig-r17-spectral-gain-s2026112877-r01",
+    "20261128-phase1-wisig-r17-full-source-s2026112889-r01",
+    "20261128-phase1-wisig-r17-urban-source-s2026112893-r01",
+    "20261128-phase1-wisig-r17-gain-dose-s2026112901-r01",
+    "20261128-phase1-wisig-r17-amplitude-gain-s2026112905-r01",
+    "20261128-phase1-wisig-r17-internal-gain-s2026112909-r01",
+    "20261128-phase1-wisig-r17-internal-joint-s2026112917-r01",
+    "20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "20261128-phase1-wisig-r07-action-strong-s2026112937-r01",
+    "20261128-phase1-wisig-r07-action-continue-s2026112945-r01",
+    "20261128-phase1-wisig-r02-coarse-joint-s2026112953-r01",
+    "20261128-phase1-wisig-r07-packet-contrast-s2026112969-r01",
+    "20261128-phase1-wisig-r17-packet-gate-s2026112985-r01",
+    "20261128-phase1-wisig-r17-consensus-s2026113009-r01",
+    "20261128-phase1-wisig-r07-group-robust-s2026113025-r01",
+    "20261128-phase1-wisig-r07-paired-residual-s2026113049-r01",
+    "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+    "20261128-phase1-wisig-r07-probe-continue-s2026113097-r01",
+    "20261128-phase1-wisig-r07-multiscene-probe-s2026113105-r01",
+    "20261128-phase1-wisig-dura-probe-mix-s2026113121-r01",
+    "20261128-phase1-wisig-r17-probe-target-s2026113137-r01",
+    "20261128-phase1-wisig-dura-probe-target-s2026113153-r01",
+    "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+    "20261128-phase1-wisig-physical-distill-target-s2026113177-r01",
+    "20261128-phase1-wisig-dura-anchor-gain-s2026113201-r01",
+    "20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+    "20261128-phase1-wisig-physical-gate-s2026113225-r01",
+    "20261128-phase1-wisig-physical-gate-target-s2026113241-r01",
+    "20261128-phase1-wisig-residual-contrast-s2026113257-r01",
+    "20261128-phase1-wisig-residual-contrast-target-s2026113265-r01",
+    "20261128-phase1-wisig-dura-r07-solve-target-s2026113281-r01",
+    "20261128-phase1-wisig-dura-r07-fourstep-target-s2026113289-r01",
+    "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+    "20261128-phase1-wisig-pair-consistency-target-s2026113305-r01",
+    "20261128-phase1-wisig-r07-multiscene-probe-s2026113105-r01",
+    "20261128-phase1-wisig-spectral-fidelity-s2026113377-r01",
+    "20261128-phase1-wisig-frequency-mix-s2026113465-r01",
+    "20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+    "20261128-phase1-wisig-phase-mix-s2026113577-r01",
+    "20261128-phase1-wisig-extrap-mix-s2026113617-r01",
+    "20261128-phase1-wisig-frequency-anchor-s2026113649-r01",
+    "20261128-phase1-wisig-received-gain-s2026113681-r01",
+    "20261128-phase1-wisig-frequency-oracle-s2026113713-r01",
+    "20261128-phase1-wisig-global-frequency-s2026113753-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "1deebe857d423d39d6c80842b3fa2edad0a958fa",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-global-frequency-target-s2026113761-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, original formal residual/post_sync/noEQ IQ; frozen current Tri-SIG-TIME SSL default head for every row.",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Reuse fixed 300 IDs of target RX1-1 s3137 panel; original selector seed 2026113139. The panel and historical target have already been exposed. No new physical IDs exposed.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "not used by target screen"
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Original formal residual/post_sync/noEQ/reflect; 25 MHz, target 2450 MHz versus source training 2462 MHz; reference SNR 30 dB. clean and practical_low_urban."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Previously exposed fixed Phase1 target IQ for frozen packet inference; independent CPU scorer reads labels only after all 16 modes and two views freeze.",
+    "external_method_exception": null,
+    "claim_scope": "Fixed source-only s3753 global mixture; no target fitting. Development panel and historic benchmark already exposed."
+  },
+  "checkpoint": {
+    "initialization": "Fixed new seeded s3753 source-U-IQ global mixture; fixed R17, DURA v1, and original default-head classifier.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-only realgain and prior physical-gain candidate as frozen controls; source V RX1 already exposed"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Full unroll_unshared R17 E20/4940; source-only TX-free F-free training"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source U-trained PacketUNet parent of realgain"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+        "role": "source U only physical-teacher learner final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-dura-anchor-gain-s2026113201-r01",
+        "role": "source U only DURA anchor packet real-gain final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-physical-gate-s2026113225-r01",
+        "role": "source U only packet physical gate fixed final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-residual-contrast-s2026113257-r01",
+        "role": "source U residual packet-contrast R07 and real gain, fixed final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+        "role": "source-only paired residual view R07 and packet real gain"
+      },
+      {
+        "ref": "20261128-phase1-wisig-frequency-mix-s2026113465-r01",
+        "role": "source-only frequency mixture fixed final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-global-frequency-s2026113753-r01",
+        "role": "source U IQ trained global real-frequency mixture, fixed final 1500 steps"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Before scoring require low-urban net >=2 in each fixed half vs four mandatory controls direct, DURA v1, original R17, WiSig realgain, and clean net >=-2 vs each. Report all 11 additional historical controls and all TX/day groups. Exposed-panel pass requires fixed-weight fresh receiver/IDs replication before full matrix; final acceptance unchanged."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 7,2,3,6,1,4,0,5; LoRa GPU5 protected.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-global-frequency-target-s2026113761-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_global_frequency_target publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-global-frequency-target-s2026113761-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, mismatched reference, output collision, nonfinite output, incomplete predictions or scorer failure. Preserve other owners and outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "select.log",
+    "panel.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "score.log",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "two half nets",
+      "2000 paired-bootstrap 95% interval",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "historically exposed target RX 1-1, 300 fixed IDs",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_global_frequency_development_screen",
+      "method": "Global relative-phase-aware real-frequency mixture of fixed DURA v1 and R17; source U IQ training, no classifier or TX labels.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_global_frequency_target.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-global-frequency-target-s2026113761-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 300,
+        "target_receiver": "1-1",
+        "reused_panel": "20261128-phase1-wisig-r17-probe-target-s2026113137-r01",
+        "selector_seed": 2026113139,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026113753,
+        "split": 392005,
+        "data": 2026113139,
+        "augmentation": 2026101902,
+        "support": null,
+        "evaluation": 2026113764
+      },
+      "seed_notes": "Fixed source model s3753, reused 300-packet exposed RX 1-1 panel, paired halves seed 2026113764.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; fixed trained gain inside physical unroll.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No target fit; 300 exposed packets x two views. 1500 x20 source U packets x two views plus inherited costs.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-global-frequency-target-s2026113761-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_global_frequency_target predict n607-project:/releases/20261128-phase1-wisig-global-frequency-target-s2026113761-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "select.log",
+        "panel.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "score.log",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historical benchmark and this RX1-1 panel already exposed; tests informed hypothesis but never enter source training or checkpoint selection.",
+    "Pretest four primary controls direct, WiSig R17, DURA v1 and matched WiSig realgain: require net >=2 each fixed half and clean net >=−2 vs each. Report 11 additional controls, TX/day and paired uncertainty.",
+    "A pass requires fixed-weight fresh-RX/goal-unused-ID replication before full matrix; all 16 modes and both views freeze before independent truth scoring."
+  ],
+  "registered_at": "2026-11-28T18:50:47+00:00"
+}

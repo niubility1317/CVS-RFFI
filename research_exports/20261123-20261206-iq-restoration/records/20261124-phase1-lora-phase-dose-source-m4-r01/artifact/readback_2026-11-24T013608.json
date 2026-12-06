@@ -1,0 +1,85 @@
+{
+  "time": "2026-11-24T01:36:08.527703+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "pooled": 4,
+      "local": 3
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 812
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 812
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-pooled.log": {
+      "bytes": 125,
+      "completed_views": 0
+    },
+    "fit-pooled.log": {
+      "bytes": 3561,
+      "completed_views": 0,
+      "step": 1400,
+      "records": 29,
+      "finite": true
+    },
+    "fit-local.log": {
+      "bytes": 3694,
+      "completed_views": 0,
+      "step": 1450,
+      "records": 30,
+      "finite": true
+    },
+    "fit_smoke-local.log": {
+      "bytes": 121,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

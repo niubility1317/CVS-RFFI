@@ -1,0 +1,786 @@
+{
+  "verified": "VERIFIED",
+  "run": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 523,
+      "wisig": 525
+    },
+    "time": "2026-12-01T02:52:40+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "84db36cbb82e92246915d83cc5439577fac815ab",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "selected": "raw_protection",
+      "source_screen_pass": true,
+      "comparison": {
+        "winner": {
+          "lora": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 2,
+              "practical_high": -5,
+              "practical_mid": -13,
+              "practical_low_suburban": -8,
+              "practical_high_urban": -8,
+              "practical_mid_urban": -3,
+              "practical_low_urban": -7
+            },
+            "sum_difference": -42
+          },
+          "wisig": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 0,
+              "practical_high": -3,
+              "practical_mid": -7,
+              "practical_low_suburban": -8,
+              "practical_high_urban": -5,
+              "practical_mid_urban": -2,
+              "practical_low_urban": -1
+            },
+            "sum_difference": -26
+          }
+        },
+        "raw_protection": {
+          "lora": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 2,
+              "practical_high": 0,
+              "practical_mid": 0,
+              "practical_low_suburban": 0,
+              "practical_high_urban": 0,
+              "practical_mid_urban": 1,
+              "practical_low_urban": 0
+            },
+            "sum_difference": 3
+          },
+          "wisig": {
+            "eligible": true,
+            "versus_reference": {
+              "clean": 0,
+              "practical_high": -1,
+              "practical_mid": -7,
+              "practical_low_suburban": -5,
+              "practical_high_urban": -5,
+              "practical_mid_urban": -2,
+              "practical_low_urban": 0
+            },
+            "sum_difference": -20
+          }
+        }
+      }
+    },
+    "fits": {
+      "lora": {},
+      "wisig": {}
+    },
+    "weights": {
+      "lora": 0,
+      "wisig": 0
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "84db36cbb82e92246915d83cc5439577fac815ab",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_role": "U_s",
+        "packets": 256,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "sample_seed": 2026120192,
+        "preparation_seconds": 58.21080103889108,
+        "scoring_seconds": 75.89894782798365,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "posterior": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "continuous": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "winner": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "routes": {
+              "winner": [
+                256,
+                0,
+                0
+              ],
+              "raw_protection": [
+                256,
+                0,
+                0
+              ]
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 241,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 248,
+                "recovered": 10,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 132,
+                "recovered": 3,
+                "lost": 112
+              },
+              "continuous": {
+                "matches": 233,
+                "recovered": 4,
+                "lost": 12
+              },
+              "winner": {
+                "matches": 243,
+                "recovered": 2,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 248,
+                "recovered": 10,
+                "lost": 3
+              }
+            },
+            "routes": {
+              "winner": [
+                250,
+                6,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          },
+          "practical_mid": {
+            "candidates": {
+              "raw": {
+                "matches": 217,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 235,
+                "recovered": 21,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 99,
+                "recovered": 10,
+                "lost": 128
+              },
+              "continuous": {
+                "matches": 224,
+                "recovered": 16,
+                "lost": 9
+              },
+              "winner": {
+                "matches": 222,
+                "recovered": 6,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 235,
+                "recovered": 21,
+                "lost": 3
+              }
+            },
+            "routes": {
+              "winner": [
+                228,
+                28,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          },
+          "practical_low_suburban": {
+            "candidates": {
+              "raw": {
+                "matches": 196,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 212,
+                "recovered": 26,
+                "lost": 10
+              },
+              "posterior": {
+                "matches": 79,
+                "recovered": 13,
+                "lost": 130
+              },
+              "continuous": {
+                "matches": 200,
+                "recovered": 14,
+                "lost": 10
+              },
+              "winner": {
+                "matches": 204,
+                "recovered": 12,
+                "lost": 4
+              },
+              "raw_protection": {
+                "matches": 212,
+                "recovered": 26,
+                "lost": 10
+              }
+            },
+            "routes": {
+              "winner": [
+                183,
+                73,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          },
+          "practical_high_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 221,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 233,
+                "recovered": 15,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 130,
+                "recovered": 10,
+                "lost": 101
+              },
+              "continuous": {
+                "matches": 224,
+                "recovered": 12,
+                "lost": 9
+              },
+              "winner": {
+                "matches": 225,
+                "recovered": 5,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 233,
+                "recovered": 15,
+                "lost": 3
+              }
+            },
+            "routes": {
+              "winner": [
+                227,
+                29,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          },
+          "practical_mid_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 169,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 194,
+                "recovered": 40,
+                "lost": 15
+              },
+              "posterior": {
+                "matches": 86,
+                "recovered": 21,
+                "lost": 104
+              },
+              "continuous": {
+                "matches": 179,
+                "recovered": 24,
+                "lost": 14
+              },
+              "winner": {
+                "matches": 191,
+                "recovered": 35,
+                "lost": 13
+              },
+              "raw_protection": {
+                "matches": 195,
+                "recovered": 40,
+                "lost": 14
+              }
+            },
+            "routes": {
+              "winner": [
+                141,
+                115,
+                0
+              ],
+              "raw_protection": [
+                1,
+                255,
+                0
+              ]
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 123,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 155,
+                "recovered": 52,
+                "lost": 20
+              },
+              "posterior": {
+                "matches": 71,
+                "recovered": 26,
+                "lost": 78
+              },
+              "continuous": {
+                "matches": 145,
+                "recovered": 42,
+                "lost": 20
+              },
+              "winner": {
+                "matches": 148,
+                "recovered": 44,
+                "lost": 19
+              },
+              "raw_protection": {
+                "matches": 155,
+                "recovered": 52,
+                "lost": 20
+              }
+            },
+            "routes": {
+              "winner": [
+                81,
+                175,
+                0
+              ],
+              "raw_protection": [
+                0,
+                256,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "84db36cbb82e92246915d83cc5439577fac815ab",
+        "parent": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "parent_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "source_role": "U_s",
+        "packets": 256,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "sample_seed": 2026120192,
+        "preparation_seconds": 37.18639247911051,
+        "scoring_seconds": 9.042988955043256,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "posterior": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "continuous": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "winner": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "routes": {
+              "winner": [
+                256,
+                0,
+                0
+              ],
+              "raw_protection": [
+                256,
+                0,
+                0
+              ]
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 246,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 248,
+                "recovered": 4,
+                "lost": 2
+              },
+              "posterior": {
+                "matches": 252,
+                "recovered": 8,
+                "lost": 2
+              },
+              "continuous": {
+                "matches": 235,
+                "recovered": 6,
+                "lost": 17
+              },
+              "winner": {
+                "matches": 249,
+                "recovered": 3,
+                "lost": 0
+              },
+              "raw_protection": {
+                "matches": 251,
+                "recovered": 5,
+                "lost": 0
+              }
+            },
+            "routes": {
+              "winner": [
+                247,
+                0,
+                9
+              ],
+              "raw_protection": [
+                0,
+                232,
+                24
+              ]
+            }
+          },
+          "practical_mid": {
+            "candidates": {
+              "raw": {
+                "matches": 237,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 232,
+                "recovered": 2,
+                "lost": 7
+              },
+              "posterior": {
+                "matches": 248,
+                "recovered": 14,
+                "lost": 3
+              },
+              "continuous": {
+                "matches": 223,
+                "recovered": 10,
+                "lost": 24
+              },
+              "winner": {
+                "matches": 241,
+                "recovered": 5,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 241,
+                "recovered": 8,
+                "lost": 4
+              }
+            },
+            "routes": {
+              "winner": [
+                239,
+                0,
+                17
+              ],
+              "raw_protection": [
+                0,
+                202,
+                54
+              ]
+            }
+          },
+          "practical_low_suburban": {
+            "candidates": {
+              "raw": {
+                "matches": 237,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 229,
+                "recovered": 3,
+                "lost": 11
+              },
+              "posterior": {
+                "matches": 253,
+                "recovered": 17,
+                "lost": 1
+              },
+              "continuous": {
+                "matches": 218,
+                "recovered": 9,
+                "lost": 28
+              },
+              "winner": {
+                "matches": 245,
+                "recovered": 9,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 248,
+                "recovered": 12,
+                "lost": 1
+              }
+            },
+            "routes": {
+              "winner": [
+                219,
+                0,
+                37
+              ],
+              "raw_protection": [
+                0,
+                162,
+                94
+              ]
+            }
+          },
+          "practical_high_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 236,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 232,
+                "recovered": 3,
+                "lost": 7
+              },
+              "posterior": {
+                "matches": 251,
+                "recovered": 16,
+                "lost": 1
+              },
+              "continuous": {
+                "matches": 229,
+                "recovered": 11,
+                "lost": 18
+              },
+              "winner": {
+                "matches": 246,
+                "recovered": 11,
+                "lost": 1
+              },
+              "raw_protection": {
+                "matches": 246,
+                "recovered": 13,
+                "lost": 3
+              }
+            },
+            "routes": {
+              "winner": [
+                231,
+                0,
+                25
+              ],
+              "raw_protection": [
+                0,
+                220,
+                36
+              ]
+            }
+          },
+          "practical_mid_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 186,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 172,
+                "recovered": 10,
+                "lost": 24
+              },
+              "posterior": {
+                "matches": 236,
+                "recovered": 58,
+                "lost": 8
+              },
+              "continuous": {
+                "matches": 212,
+                "recovered": 52,
+                "lost": 26
+              },
+              "winner": {
+                "matches": 234,
+                "recovered": 56,
+                "lost": 8
+              },
+              "raw_protection": {
+                "matches": 234,
+                "recovered": 56,
+                "lost": 8
+              }
+            },
+            "routes": {
+              "winner": [
+                147,
+                0,
+                109
+              ],
+              "raw_protection": [
+                0,
+                125,
+                131
+              ]
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 159,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 145,
+                "recovered": 16,
+                "lost": 30
+              },
+              "posterior": {
+                "matches": 225,
+                "recovered": 71,
+                "lost": 5
+              },
+              "continuous": {
+                "matches": 200,
+                "recovered": 64,
+                "lost": 23
+              },
+              "winner": {
+                "matches": 224,
+                "recovered": 69,
+                "lost": 4
+              },
+              "raw_protection": {
+                "matches": 225,
+                "recovered": 71,
+                "lost": 5
+              }
+            },
+            "routes": {
+              "winner": [
+                116,
+                0,
+                140
+              ],
+              "raw_protection": [
+                0,
+                83,
+                173
+              ]
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_INHERITED_ROUTING_REAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_INHERITED_ROUTING_SOURCE_SCREENED lora"
+      ],
+      "wisig": [
+        "UNIFIED_INHERITED_ROUTING_REAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_INHERITED_ROUTING_SOURCE_SCREENED wisig"
+      ]
+    },
+    "controller_log": []
+  }
+}

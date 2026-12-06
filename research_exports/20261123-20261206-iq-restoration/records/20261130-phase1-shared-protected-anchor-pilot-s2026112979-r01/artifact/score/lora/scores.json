@@ -1,0 +1,1328 @@
+{
+  "status": "ANALYZED",
+  "dataset": "lora",
+  "truth_last": true,
+  "packets": 200,
+  "modes": [
+    "direct",
+    "r17",
+    "real_gain",
+    "lora_r69_adapt",
+    "anchor",
+    "map1",
+    "map2",
+    "map3",
+    "final"
+  ],
+  "primary_reference": "real_gain",
+  "views": {
+    "clean": {
+      "correct": {
+        "direct": 200,
+        "r17": 200,
+        "real_gain": 200,
+        "lora_r69_adapt": 200,
+        "anchor": 200,
+        "map1": 200,
+        "map2": 200,
+        "map3": 200,
+        "final": 200,
+        "any_internal_exit": 200
+      },
+      "pairs": {
+        "direct": {
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "anchor": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "map1": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "map2": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "map3": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "final": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "any_internal_exit": {
+          "direct": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "r17": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 15,
+            "correct": {
+              "direct": 15,
+              "r17": 15,
+              "real_gain": 15,
+              "lora_r69_adapt": 15,
+              "anchor": 15,
+              "map1": 15,
+              "map2": 15,
+              "map3": 15,
+              "final": 15,
+              "any_internal_exit": 15
+            }
+          },
+          "1": {
+            "count": 15,
+            "correct": {
+              "direct": 15,
+              "r17": 15,
+              "real_gain": 15,
+              "lora_r69_adapt": 15,
+              "anchor": 15,
+              "map1": 15,
+              "map2": 15,
+              "map3": 15,
+              "final": 15,
+              "any_internal_exit": 15
+            }
+          },
+          "2": {
+            "count": 22,
+            "correct": {
+              "direct": 22,
+              "r17": 22,
+              "real_gain": 22,
+              "lora_r69_adapt": 22,
+              "anchor": 22,
+              "map1": 22,
+              "map2": 22,
+              "map3": 22,
+              "final": 22,
+              "any_internal_exit": 22
+            }
+          },
+          "3": {
+            "count": 18,
+            "correct": {
+              "direct": 18,
+              "r17": 18,
+              "real_gain": 18,
+              "lora_r69_adapt": 18,
+              "anchor": 18,
+              "map1": 18,
+              "map2": 18,
+              "map3": 18,
+              "final": 18,
+              "any_internal_exit": 18
+            }
+          },
+          "4": {
+            "count": 29,
+            "correct": {
+              "direct": 29,
+              "r17": 29,
+              "real_gain": 29,
+              "lora_r69_adapt": 29,
+              "anchor": 29,
+              "map1": 29,
+              "map2": 29,
+              "map3": 29,
+              "final": 29,
+              "any_internal_exit": 29
+            }
+          },
+          "5": {
+            "count": 20,
+            "correct": {
+              "direct": 20,
+              "r17": 20,
+              "real_gain": 20,
+              "lora_r69_adapt": 20,
+              "anchor": 20,
+              "map1": 20,
+              "map2": 20,
+              "map3": 20,
+              "final": 20,
+              "any_internal_exit": 20
+            }
+          },
+          "6": {
+            "count": 13,
+            "correct": {
+              "direct": 13,
+              "r17": 13,
+              "real_gain": 13,
+              "lora_r69_adapt": 13,
+              "anchor": 13,
+              "map1": 13,
+              "map2": 13,
+              "map3": 13,
+              "final": 13,
+              "any_internal_exit": 13
+            }
+          },
+          "7": {
+            "count": 15,
+            "correct": {
+              "direct": 15,
+              "r17": 15,
+              "real_gain": 15,
+              "lora_r69_adapt": 15,
+              "anchor": 15,
+              "map1": 15,
+              "map2": 15,
+              "map3": 15,
+              "final": 15,
+              "any_internal_exit": 15
+            }
+          },
+          "8": {
+            "count": 26,
+            "correct": {
+              "direct": 26,
+              "r17": 26,
+              "real_gain": 26,
+              "lora_r69_adapt": 26,
+              "anchor": 26,
+              "map1": 26,
+              "map2": 26,
+              "map3": 26,
+              "final": 26,
+              "any_internal_exit": 26
+            }
+          },
+          "9": {
+            "count": 27,
+            "correct": {
+              "direct": 27,
+              "r17": 27,
+              "real_gain": 27,
+              "lora_r69_adapt": 27,
+              "anchor": 27,
+              "map1": 27,
+              "map2": 27,
+              "map3": 27,
+              "final": 27,
+              "any_internal_exit": 27
+            }
+          }
+        },
+        "day": {
+          "date_unavailable": {
+            "count": 200,
+            "correct": {
+              "direct": 200,
+              "r17": 200,
+              "real_gain": 200,
+              "lora_r69_adapt": 200,
+              "anchor": 200,
+              "map1": 200,
+              "map2": 200,
+              "map3": 200,
+              "final": 200,
+              "any_internal_exit": 200
+            }
+          }
+        }
+      }
+    },
+    "practical_low_urban": {
+      "correct": {
+        "direct": 91,
+        "r17": 51,
+        "real_gain": 118,
+        "lora_r69_adapt": 95,
+        "anchor": 95,
+        "map1": 92,
+        "map2": 92,
+        "map3": 92,
+        "final": 92,
+        "any_internal_exit": 108
+      },
+      "pairs": {
+        "direct": {
+          "r17": {
+            "repaired": 60,
+            "harmed": 20,
+            "net": 40,
+            "half_nets": [
+              17,
+              23
+            ],
+            "ci95_packets": [
+              23.0,
+              56.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 14,
+            "harmed": 41,
+            "net": -27,
+            "half_nets": [
+              -12,
+              -15
+            ],
+            "ci95_packets": [
+              -41.0,
+              -13.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 1,
+            "harmed": 5,
+            "net": -4,
+            "half_nets": [
+              0,
+              -4
+            ],
+            "ci95_packets": [
+              -9.0,
+              0.024999999999863576
+            ]
+          },
+          "final": {
+            "repaired": 12,
+            "harmed": 13,
+            "net": -1,
+            "half_nets": [
+              1,
+              -2
+            ],
+            "ci95_packets": [
+              -11.0,
+              9.0
+            ]
+          }
+        },
+        "anchor": {
+          "direct": {
+            "repaired": 17,
+            "harmed": 13,
+            "net": 4,
+            "half_nets": [
+              1,
+              3
+            ],
+            "ci95_packets": [
+              -7.0,
+              15.0
+            ]
+          },
+          "r17": {
+            "repaired": 62,
+            "harmed": 18,
+            "net": 44,
+            "half_nets": [
+              18,
+              26
+            ],
+            "ci95_packets": [
+              27.975,
+              60.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 11,
+            "harmed": 34,
+            "net": -23,
+            "half_nets": [
+              -11,
+              -12
+            ],
+            "ci95_packets": [
+              -36.0,
+              -11.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 16,
+            "harmed": 16,
+            "net": 0,
+            "half_nets": [
+              1,
+              -1
+            ],
+            "ci95_packets": [
+              -11.0,
+              11.0
+            ]
+          },
+          "final": {
+            "repaired": 4,
+            "harmed": 1,
+            "net": 3,
+            "half_nets": [
+              2,
+              1
+            ],
+            "ci95_packets": [
+              -1.0,
+              8.0
+            ]
+          }
+        },
+        "map1": {
+          "direct": {
+            "repaired": 13,
+            "harmed": 12,
+            "net": 1,
+            "half_nets": [
+              -1,
+              2
+            ],
+            "ci95_packets": [
+              -9.0,
+              11.0
+            ]
+          },
+          "r17": {
+            "repaired": 60,
+            "harmed": 19,
+            "net": 41,
+            "half_nets": [
+              16,
+              25
+            ],
+            "ci95_packets": [
+              24.0,
+              57.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 9,
+            "harmed": 35,
+            "net": -26,
+            "half_nets": [
+              -13,
+              -13
+            ],
+            "ci95_packets": [
+              -38.0,
+              -14.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 12,
+            "harmed": 15,
+            "net": -3,
+            "half_nets": [
+              -1,
+              -2
+            ],
+            "ci95_packets": [
+              -13.0,
+              7.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "map2": {
+          "direct": {
+            "repaired": 13,
+            "harmed": 12,
+            "net": 1,
+            "half_nets": [
+              -1,
+              2
+            ],
+            "ci95_packets": [
+              -9.0,
+              11.0
+            ]
+          },
+          "r17": {
+            "repaired": 60,
+            "harmed": 19,
+            "net": 41,
+            "half_nets": [
+              16,
+              25
+            ],
+            "ci95_packets": [
+              24.0,
+              57.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 9,
+            "harmed": 35,
+            "net": -26,
+            "half_nets": [
+              -13,
+              -13
+            ],
+            "ci95_packets": [
+              -38.0,
+              -14.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 12,
+            "harmed": 15,
+            "net": -3,
+            "half_nets": [
+              -1,
+              -2
+            ],
+            "ci95_packets": [
+              -13.0,
+              7.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "map3": {
+          "direct": {
+            "repaired": 13,
+            "harmed": 12,
+            "net": 1,
+            "half_nets": [
+              -1,
+              2
+            ],
+            "ci95_packets": [
+              -9.0,
+              11.0
+            ]
+          },
+          "r17": {
+            "repaired": 60,
+            "harmed": 19,
+            "net": 41,
+            "half_nets": [
+              16,
+              25
+            ],
+            "ci95_packets": [
+              24.0,
+              57.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 9,
+            "harmed": 35,
+            "net": -26,
+            "half_nets": [
+              -13,
+              -13
+            ],
+            "ci95_packets": [
+              -38.0,
+              -14.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 12,
+            "harmed": 15,
+            "net": -3,
+            "half_nets": [
+              -1,
+              -2
+            ],
+            "ci95_packets": [
+              -13.0,
+              7.0
+            ]
+          },
+          "final": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "half_nets": [
+              0,
+              0
+            ],
+            "ci95_packets": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "final": {
+          "direct": {
+            "repaired": 13,
+            "harmed": 12,
+            "net": 1,
+            "half_nets": [
+              -1,
+              2
+            ],
+            "ci95_packets": [
+              -9.0,
+              11.0
+            ]
+          },
+          "r17": {
+            "repaired": 60,
+            "harmed": 19,
+            "net": 41,
+            "half_nets": [
+              16,
+              25
+            ],
+            "ci95_packets": [
+              24.0,
+              57.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 9,
+            "harmed": 35,
+            "net": -26,
+            "half_nets": [
+              -13,
+              -13
+            ],
+            "ci95_packets": [
+              -38.0,
+              -14.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 12,
+            "harmed": 15,
+            "net": -3,
+            "half_nets": [
+              -1,
+              -2
+            ],
+            "ci95_packets": [
+              -13.0,
+              7.0
+            ]
+          }
+        },
+        "any_internal_exit": {
+          "direct": {
+            "repaired": 17,
+            "harmed": 0,
+            "net": 17,
+            "half_nets": [
+              7,
+              10
+            ],
+            "ci95_packets": [
+              10.0,
+              25.0
+            ]
+          },
+          "r17": {
+            "repaired": 73,
+            "harmed": 16,
+            "net": 57,
+            "half_nets": [
+              24,
+              33
+            ],
+            "ci95_packets": [
+              40.0,
+              73.0
+            ]
+          },
+          "real_gain": {
+            "repaired": 20,
+            "harmed": 30,
+            "net": -10,
+            "half_nets": [
+              -5,
+              -5
+            ],
+            "ci95_packets": [
+              -23.0,
+              4.0
+            ]
+          },
+          "lora_r69_adapt": {
+            "repaired": 17,
+            "harmed": 4,
+            "net": 13,
+            "half_nets": [
+              7,
+              6
+            ],
+            "ci95_packets": [
+              4.0,
+              22.0
+            ]
+          },
+          "final": {
+            "repaired": 16,
+            "harmed": 0,
+            "net": 16,
+            "half_nets": [
+              8,
+              8
+            ],
+            "ci95_packets": [
+              9.0,
+              24.0
+            ]
+          }
+        }
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 15,
+            "correct": {
+              "direct": 6,
+              "r17": 2,
+              "real_gain": 7,
+              "lora_r69_adapt": 5,
+              "anchor": 9,
+              "map1": 8,
+              "map2": 8,
+              "map3": 8,
+              "final": 8,
+              "any_internal_exit": 10
+            }
+          },
+          "1": {
+            "count": 15,
+            "correct": {
+              "direct": 3,
+              "r17": 4,
+              "real_gain": 8,
+              "lora_r69_adapt": 3,
+              "anchor": 7,
+              "map1": 6,
+              "map2": 6,
+              "map3": 6,
+              "final": 6,
+              "any_internal_exit": 7
+            }
+          },
+          "2": {
+            "count": 22,
+            "correct": {
+              "direct": 13,
+              "r17": 4,
+              "real_gain": 14,
+              "lora_r69_adapt": 14,
+              "anchor": 9,
+              "map1": 10,
+              "map2": 10,
+              "map3": 10,
+              "final": 10,
+              "any_internal_exit": 14
+            }
+          },
+          "3": {
+            "count": 18,
+            "correct": {
+              "direct": 7,
+              "r17": 5,
+              "real_gain": 7,
+              "lora_r69_adapt": 7,
+              "anchor": 7,
+              "map1": 6,
+              "map2": 6,
+              "map3": 6,
+              "final": 6,
+              "any_internal_exit": 8
+            }
+          },
+          "4": {
+            "count": 29,
+            "correct": {
+              "direct": 10,
+              "r17": 5,
+              "real_gain": 12,
+              "lora_r69_adapt": 12,
+              "anchor": 10,
+              "map1": 10,
+              "map2": 10,
+              "map3": 10,
+              "final": 10,
+              "any_internal_exit": 11
+            }
+          },
+          "5": {
+            "count": 20,
+            "correct": {
+              "direct": 11,
+              "r17": 13,
+              "real_gain": 11,
+              "lora_r69_adapt": 11,
+              "anchor": 12,
+              "map1": 12,
+              "map2": 12,
+              "map3": 12,
+              "final": 12,
+              "any_internal_exit": 12
+            }
+          },
+          "6": {
+            "count": 13,
+            "correct": {
+              "direct": 5,
+              "r17": 1,
+              "real_gain": 10,
+              "lora_r69_adapt": 5,
+              "anchor": 8,
+              "map1": 7,
+              "map2": 7,
+              "map3": 7,
+              "final": 7,
+              "any_internal_exit": 8
+            }
+          },
+          "7": {
+            "count": 15,
+            "correct": {
+              "direct": 10,
+              "r17": 5,
+              "real_gain": 9,
+              "lora_r69_adapt": 10,
+              "anchor": 9,
+              "map1": 9,
+              "map2": 9,
+              "map3": 9,
+              "final": 9,
+              "any_internal_exit": 11
+            }
+          },
+          "8": {
+            "count": 26,
+            "correct": {
+              "direct": 11,
+              "r17": 8,
+              "real_gain": 22,
+              "lora_r69_adapt": 12,
+              "anchor": 9,
+              "map1": 9,
+              "map2": 9,
+              "map3": 9,
+              "final": 9,
+              "any_internal_exit": 11
+            }
+          },
+          "9": {
+            "count": 27,
+            "correct": {
+              "direct": 15,
+              "r17": 4,
+              "real_gain": 18,
+              "lora_r69_adapt": 16,
+              "anchor": 15,
+              "map1": 15,
+              "map2": 15,
+              "map3": 15,
+              "final": 15,
+              "any_internal_exit": 16
+            }
+          }
+        },
+        "day": {
+          "date_unavailable": {
+            "count": 200,
+            "correct": {
+              "direct": 91,
+              "r17": 51,
+              "real_gain": 118,
+              "lora_r69_adapt": 95,
+              "anchor": 95,
+              "map1": 92,
+              "map2": 92,
+              "map3": 92,
+              "final": 92,
+              "any_internal_exit": 108
+            }
+          }
+        }
+      }
+    }
+  },
+  "exploratory_oracle_only": true,
+  "upper_bound_above_screen_floor": false,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 2026112852,
+    "unit": "same physical packet",
+    "interval": "percentile 95%"
+  },
+  "target_feedback_to_weights": false,
+  "final_screen": {
+    "controls": {
+      "direct": {
+        "clean_net": 0,
+        "low_urban_half_nets": [
+          -1,
+          2
+        ],
+        "pass": false
+      },
+      "r17": {
+        "clean_net": 0,
+        "low_urban_half_nets": [
+          16,
+          25
+        ],
+        "pass": true
+      },
+      "real_gain": {
+        "clean_net": 0,
+        "low_urban_half_nets": [
+          -13,
+          -13
+        ],
+        "pass": false
+      },
+      "lora_r69_adapt": {
+        "clean_net": 0,
+        "low_urban_half_nets": [
+          -1,
+          -2
+        ],
+        "pass": false
+      }
+    },
+    "passed": false,
+    "half_margin_packets": 1,
+    "max_clean_loss_packets": 2
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "time": "2026-11-23T23:48:26.056021+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "diagonal": 6,
+      "coupled": 4
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 562
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 564
+      }
+    }
+  ],
+  "logs": {
+    "fit-diagonal.log": {
+      "bytes": 28843,
+      "completed_views": 0,
+      "step": 6000,
+      "records": 121,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.9249598979949951,
+          0.4957631230354309,
+          0.504754364490509,
+          0.4319240152835846,
+          0.41572481393814087,
+          0.5534515380859375,
+          0.8195794820785522,
+          0.2595384418964386,
+          0.4162197411060333,
+          0.10259993374347687
+        ],
+        "6000": [
+          1.784257411956787,
+          0.4413128197193146,
+          0.44407808780670166,
+          0.3975875973701477,
+          0.3815475106239319,
+          0.3740072548389435,
+          0.6657592058181763,
+          0.2769511342048645,
+          0.3672303557395935,
+          0.140328511595726
+        ]
+      }
+    },
+    "fit_smoke-coupled.log": {
+      "bytes": 232,
+      "completed_views": 0
+    },
+    "fit-coupled.log": {
+      "bytes": 22275,
+      "completed_views": 0,
+      "step": 4650,
+      "records": 94,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.87135648727417,
+          0.4874964654445648,
+          0.4902486205101013,
+          0.4310935437679291,
+          0.4076254665851593,
+          0.5445665717124939,
+          0.8092178106307983,
+          0.24709297716617584,
+          0.40239274501800537,
+          0.1130879819393158
+        ]
+      }
+    },
+    "fit_smoke-diagonal.log": {
+      "bytes": 230,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": false
+}

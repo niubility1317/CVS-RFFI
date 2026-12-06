@@ -1,0 +1,67 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-compound-views-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "ALL_SCREEN_PREDICTIONS_FROZEN",
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ]
+  },
+  "controller": {
+    "live": false
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 2336,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1100 0.5070704221725464 0.0 0.9717285633087158 0.04439924284815788",
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1200 1.1066499948501587 1.0516449213027954 2.4044740200042725 0.7726295590400696"
+      ]
+    },
+    "predict-lora.log": {
+      "bytes": 631,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED lora clean 600",
+        "SUBSPACE_SCREEN_PREDICTED lora practical_low_urban 600"
+      ]
+    },
+    "fit-wisig.log": {
+      "bytes": 2435,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1100 1.8971331119537354 2.1468772888183594 1.1341649293899536 0.0251036137342453",
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1200 1.608272671699524 2.3168935775756836 1.726980447769165 0.009016470983624458"
+      ]
+    },
+    "predict-wisig.log": {
+      "bytes": 637,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED wisig clean 5200",
+        "SUBSPACE_SCREEN_PREDICTED wisig practical_low_urban 5200"
+      ]
+    }
+  },
+  "markers": {
+    "wave": {
+      "lora": 1200,
+      "wisig": 1200
+    },
+    "guard": {},
+    "predictions": [
+      "lora",
+      "wisig"
+    ]
+  },
+  "log_growth": {
+    "fit-lora.log": 0,
+    "predict-lora.log": 55,
+    "fit-wisig.log": 0,
+    "predict-wisig.log": 637
+  }
+}

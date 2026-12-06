@@ -1,0 +1,38 @@
+{
+  "status": "VERIFIED",
+  "commit": "f265d0480b611e2ce549609e4ad4021f435db216",
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 3,
+      "cwd_match": true,
+      "worker_flags": [
+        "fixed_clean_cache",
+        "frozen_sources",
+        "native_rx_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native24_rx.log": {
+      "bytes": 785,
+      "last_line": "LORA_CLEAN95 phase_native24_rx 16 1408 0.9020833373069763 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  }
+}

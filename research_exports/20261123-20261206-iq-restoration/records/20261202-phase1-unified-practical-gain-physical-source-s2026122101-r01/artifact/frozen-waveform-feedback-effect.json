@@ -1,0 +1,68 @@
+{
+  "lora": {
+    "source_role": "U_s",
+    "packets": 96,
+    "target_reads": 0,
+    "dataset": "lora",
+    "measurements": {
+      "total_percent": {
+        "median": 0.015336297452449799,
+        "p95": 0.030144240707159042,
+        "maximum": 0.03637489676475525
+      },
+      "between_fitted_arms_percent": {
+        "median": 5.504572982317768e-06,
+        "p95": 1.457739926991053e-05,
+        "maximum": 1.813790004234761e-05
+      },
+      "same_weight_feedback_percent": {
+        "median": 2.9042973892501323e-06,
+        "p95": 4.883090241492027e-06,
+        "maximum": 5.50134200238972e-06
+      },
+      "gain_percent": {
+        "median": 0.00695026246830821,
+        "p95": 0.00922325812280178,
+        "maximum": 0.009857616387307644
+      },
+      "step_percent": {
+        "median": 0.01887866109609604,
+        "p95": 0.053291209042072296,
+        "maximum": 0.056652963161468506
+      }
+    }
+  },
+  "wisig": {
+    "source_role": "U_s",
+    "packets": 96,
+    "target_reads": 0,
+    "dataset": "wisig",
+    "measurements": {
+      "total_percent": {
+        "median": 0.1025976687669754,
+        "p95": 0.12308264523744583,
+        "maximum": 0.1449139267206192
+      },
+      "between_fitted_arms_percent": {
+        "median": 0.00041143299313262105,
+        "p95": 0.0005423084949143231,
+        "maximum": 0.0006021009758114815
+      },
+      "same_weight_feedback_percent": {
+        "median": 0.0003679720393847674,
+        "p95": 0.0004268874181434512,
+        "maximum": 0.00045295426389202476
+      },
+      "gain_percent": {
+        "median": 0.04445948079228401,
+        "p95": 0.05740366876125336,
+        "maximum": 0.07679930329322815
+      },
+      "step_percent": {
+        "median": 0.44398781657218933,
+        "p95": 0.4513408839702606,
+        "maximum": 0.45383885502815247
+      }
+    }
+  }
+}

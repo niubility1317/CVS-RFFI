@@ -1,0 +1,30 @@
+{
+  "status": "VERIFIED",
+  "commit": "76606dd0f31835f22bfeb04d1fba9ee12edc87a2",
+  "github_upstream_match": true,
+  "local_gpu": "RTX 5070 Ti",
+  "first": {
+    "epoch": 1,
+    "step": 70,
+    "source_L_loss": 2.388122081756592,
+    "source_l_band_scaled_examples": 283
+  },
+  "smoke": {
+    "status": "PASS",
+    "input": [
+      8,
+      2,
+      432
+    ],
+    "held_rx": "rtl_1",
+    "V_reads": 0,
+    "U_reads": 0,
+    "target_reads": 0,
+    "gradient": 25.75090217590332,
+    "raw_head_ce": null
+  },
+  "source_only": true,
+  "V_reads_during_fit": 0,
+  "retained_original_samples_each_end": 24,
+  "augmentation_fraction": 0.125
+}

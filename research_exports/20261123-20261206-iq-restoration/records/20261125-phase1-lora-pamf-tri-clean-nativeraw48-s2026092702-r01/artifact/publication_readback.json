@@ -1,0 +1,50 @@
+{
+  "status": "VERIFIED_REMOTE_RUN",
+  "git_upstream": "VERIFIED",
+  "commit": "a67361e1e7aa6a76286bf0a226d1d78d1d025b3a",
+  "smoke": {
+    "status": "PASS",
+    "U_truth_reads": 0,
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 3,
+      "cwd_match": true,
+      "worker_flags": [
+        "fixed_clean_cache",
+        "frozen_sources",
+        "native_raw48_study",
+        "parent_root",
+        "run_root",
+        "scratch",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-phase_native24_raw48.log": {
+      "bytes": 263,
+      "last_line": "LORA_CLEAN95 phase_native24_raw48 5 440 None 0"
+    }
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "actual": {
+    "epoch": 9,
+    "step": 792,
+    "L_loss": 1.009209051050923,
+    "U_loss": 0,
+    "U_seen": 0,
+    "U_accepted": 0,
+    "lr": 0.0002951557877698735,
+    "warm_raw_ce_loss": 1.6000587235797534
+  },
+  "git_upstream_oid": "a67361e1e7aa6a76286bf0a226d1d78d1d025b3a"
+}

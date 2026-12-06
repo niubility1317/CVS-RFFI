@@ -1,0 +1,3 @@
+{"at":"2026-11-28T21:59:36+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-28T22:00:40+00:00","status":"RUNNING","note":"Fixed s4073 parallel target prediction; both freeze before scoring","evidence":["N607 predictor 725835 GPU5","archive SHA verified, remote compile PASS"],"row_id":null}
+{"at":"2026-11-28T22:03:50+00:00","status":"ANALYZED","note":"Both frozen target panels independently scored; prespecified replication failed","evidence":["project:\\local_artifacts\\20261128-phase1-lora-clean-listwise-guard-s2026114113-r01\\readback\\screen-score.json","project:\\local_artifacts\\20261128-phase1-lora-clean-listwise-guard-s2026114113-r01\\readback\\tx-groups.json"],"row_id":null}

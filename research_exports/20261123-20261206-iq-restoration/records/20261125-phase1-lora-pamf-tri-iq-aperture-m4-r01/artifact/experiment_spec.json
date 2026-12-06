@@ -1,0 +1,304 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 原始 IQ 分辨率 192/256/384/512",
+  "description": "固定 10 类、5 源 RX、六 chirp 和 seed 2026092702。同一物理包、同信道实现、同一段 1 ms，在 1 MHz 原始采集或原生速率模拟后的输出上独立抗混叠重采样至 192/256/384/512 点。源 L 2800、U 25200、分层源 V1200。所有行四轮 352 步，U 批量 32。N607 四行，本机对照 256/384。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户要求使用原十类五源域单种子，尽快并行运行多组实验，并允许本机 GPU。",
+  "parent_run_ids": [
+    "20261122-phase1-lora-full-aligned-data-r01",
+    "20261122-phase1-lora-extended-supervision-m12-r01",
+    "20261122-phase1-lora-tri-repl-compatible-m2-r01",
+    "20261125-phase1-lora-pamf-tri-shape-loss-m8-r01"
+  ],
+  "code": {
+    "commit": "f5690b894f7125c897a946a0e18ae78625b0e811",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 1200,
+    "views_ref": "Aligned native 1 MHz waveform through the registered Full post-sync no-EQ channel; same physical crops and simulator seeds. No reuse of the 256-point array to derive another sampling grid.",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "source-joint screen then frozen control and at most two candidates, independent truth-last",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "same-contract E140 supervised LoRa Tri, seed 2026092702; strict original load before shape change",
+    "sources": [
+      "n607-project:/runs/20261122-phase1-lora-extended-supervision-m12-r01/warmup/F/s2026092702-continued_sup"
+    ],
+    "selection_rule": "Final E4 source V 1200. S6 must improve; clean drop <= 2 percentage points, worst source RX clean drop <= 3 points. Rank by S6, then low urban and clean. Choose at most two plus matched control. Local pair source diagnostic only."
+  },
+  "execution": {
+    "host": "N607 and local RTX 5070 Ti",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_tuning_publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --aperture",
+    "local_launch_command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning dispatch \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local_inputs\\local_runtime.json\"",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01",
+    "gpu_policy": "N607 one worker per GPU, at most four; >=14500 MiB free. Source preprocessing up to three independent CPU workers, each six pool children. Local GPU0 serial >=12288 MiB free, 256/384; six source CPU children.",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership.",
+    "phase_order": "real same-contract no-query smoke, prepare L/U/source V caches, four matched F rows, source-only selection, selected blind target grids, prediction, independent scorer"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<method>/epochs.jsonl",
+    "F/<method>/model.pt",
+    "selection.json",
+    "predictions/<method>/",
+    "readout/scores.json",
+    "local-r01/F/<method>/epochs.jsonl",
+    "native_cache/<n>/complete.json",
+    "native_target/<n>/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro-F1",
+      "S6",
+      "low urban",
+      "worst RX",
+      "loss",
+      "U acceptance",
+      "repair/harm"
+    ],
+    "dimensions": [
+      "method",
+      "seed",
+      "receiver",
+      "transmitter",
+      "scene"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_tuning_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "n607-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "samples": 256
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[control]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-control.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/F/control",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/logs/train-control.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-control.json\" control",
+      "unlabeled_batch": 32
+    },
+    {
+      "row_id": "n607-iq192",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "samples": 192
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[iq192]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq192.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/F/iq192",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/logs/train-iq192.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq192.json\" iq192",
+      "unlabeled_batch": 32
+    },
+    {
+      "row_id": "n607-iq384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "samples": 384
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[iq384]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq384.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/F/iq384",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/logs/train-iq384.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq384.json\" iq384",
+      "unlabeled_batch": 32
+    },
+    {
+      "row_id": "n607-iq512",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "samples": 512
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[iq512]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq512.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/F/iq512",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/logs/train-iq512.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_tuning train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01/configs/train-iq512.json\" iq512",
+      "unlabeled_batch": 32
+    },
+    {
+      "row_id": "local-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {
+          "samples": 256
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[control]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/configs/train-control.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/F/control",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/logs/train-control.log",
+      "command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning train \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/configs/train-control.json\" control",
+      "unlabeled_batch": 32
+    },
+    {
+      "row_id": "local-iq384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {
+          "samples": 384
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_length.py#ROWS[iq384]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/configs/train-iq384.json",
+      "epochs": 4,
+      "updates": 352,
+      "optimizer": "Adam",
+      "learning_rate": {
+        "start": 6e-05,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/F/iq384",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/logs/train-iq384.log",
+      "command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_tuning train \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-iq-aperture-m4-r01\\local-r01/configs/train-iq384.json\" iq384",
+      "unlabeled_batch": 32
+    }
+  ]
+}

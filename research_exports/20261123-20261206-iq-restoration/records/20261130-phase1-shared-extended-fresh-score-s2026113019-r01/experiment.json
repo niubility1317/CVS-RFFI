@@ -1,0 +1,187 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-extended-fresh-score-s2026113019-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "extended: two-dataset fresh score after user request",
+  "description": "Independent from-scratch source-U training for LoRa and WiSig; same shared architecture per variant; fresh fixed seed.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "User requested both datasets be retrained and formally tested; all predictions are fixed before independent truth scoring.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-extended-fresh-formal-s2026113019-r01"
+  ],
+  "code": {
+    "commit": "ddbaf45897630b05f7633e445936e2d9f1e55ea3",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-extended-fresh-score-s2026113019-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "Native LoRa 8192 / WiSig 256 complex IQ; shared action-aware MAP and real-gain restoration, independently trained weights.",
+    "source_receivers": [],
+    "target_receivers": [
+      "LoRa 15 registered Full receivers",
+      "WiSig Main all registered receivers in cross_rx and cross_both"
+    ],
+    "roles": {
+      "train": "none; frozen source checkpoint",
+      "target_test": "all registered target packets, seven views"
+    },
+    "physical_ids_ref": "LoRa 15 receivers x 2000 native Full packets; WiSig validated cross_rx 126000 and cross_both 42000, fixed all physical IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical LoRa Full, WiSig Main, previous target pilots and prior formal fusion scores exposed before this candidate was fixed."
+  },
+  "permissions": {
+    "regime": "frozen_target_test",
+    "query_use": "test_only",
+    "claim_scope": "Test-only target IQ for fixed source-final candidate; no target data used for training or checkpoint selection; truth opens after all predictions freeze."
+  },
+  "checkpoint": {
+    "initialization": "Independent random initialization; fixed LoRa and R17-teacher WiSig source-final checkpoints, no target selection.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-extended-fresh-train-s2026113019-r01",
+        "role": "both independently trained candidates"
+      },
+      {
+        "ref": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+        "role": "matched frozen controls"
+      }
+    ],
+    "selection_rule": "Fixed final training step, no source V or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "CPU independent truth-last scoring, LoRa local and WiSig N607",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-extended-fresh-score-s2026113019-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-extended-fresh-score-s2026113019-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-shared-extended-fresh-score-s2026113019-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.shared_retrain_pair publish --repo n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-shared-extended-fresh-score-s2026113019-r01/release --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config --variant extended --phase score",
+    "stop_rule": "If either dataset prediction fails, matrix is incomplete, IDs do not match, or any scorer fails, stop scoring and retain evidence; no early truth connection or overwrite."
+  },
+  "expected_artifacts": [
+    "wisig/scores.json",
+    "local/lora/scores.json",
+    "state.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "fixed two-half net",
+      "training seconds",
+      "peak GPU bytes",
+      "parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "seven views",
+      "all receivers",
+      "transmitter",
+      "available date",
+      "full and prior-development-excluded samples"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-shared-extended-fresh-formal-s2026113019-r01",
+    "scorer_ref": "experiments.pamf_lora_main.shared_retrain_pair"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Source expert distilled shared physical real-gain restoration",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_retrain_pair.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-extended-fresh-score-s2026113019-r01-release/runtime.json",
+      "data_overrides": {
+        "selection": "all registered test physical packets",
+        "candidate": "fixed source U expert-distilled scratch output",
+        "control_reuse": "four matched rows from fully frozen jointfailure formal matrix",
+        "truth_open": "only after both full datasets and all seven views frozen",
+        "prediction_source": "20261130-phase1-shared-extended-fresh-formal-s2026113019-r01"
+      },
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": 2026113021,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Model 2026113019; source data 2026113021; source augmentation 2026113020; split 392005.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "none",
+      "budget_ref": "Full seven-view registered matrix; fixed source-final checkpoint",
+      "output_root": "project:/local_artifacts/20261130-phase1-shared-extended-fresh-score-s2026113019-r01/local/lora",
+      "log_path": "project:/local_artifacts/20261130-phase1-shared-extended-fresh-score-s2026113019-r01/local-watcher.stderr.log",
+      "command": "experiments.pamf_lora_main.shared_retrain_pair independent lora score after all predictions fixed",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Source expert distilled shared physical real-gain restoration",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_retrain_pair.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-extended-fresh-score-s2026113019-r01-release/runtime.json",
+      "data_overrides": {
+        "selection": "all registered test physical packets",
+        "candidate": "fixed source U expert-distilled scratch output",
+        "control_reuse": "four matched rows from fully frozen jointfailure formal matrix",
+        "truth_open": "only after both full datasets and all seven views frozen",
+        "prediction_source": "20261130-phase1-shared-extended-fresh-formal-s2026113019-r01"
+      },
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": 2026113021,
+        "augmentation": 2026113020,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Model 2026113019; source data 2026113021; source augmentation 2026113020; split 392005.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "none",
+      "budget_ref": "Full seven-view registered matrix; fixed source-final checkpoint",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-extended-fresh-score-s2026113019-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-extended-fresh-score-s2026113019-r01/wisig-score.log",
+      "command": "experiments.pamf_lora_main.shared_retrain_pair independent wisig score after all predictions fixed",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Registration entered after launch; preregistered design and matrix committed before launch.",
+    "Historical target data exposed; developmental formal evaluation.",
+    "docs/goals/SHARED_TWO_FRESH_RETRAINS_20261130.md"
+  ],
+  "registered_at": "2026-11-29T22:50:20+00:00"
+}

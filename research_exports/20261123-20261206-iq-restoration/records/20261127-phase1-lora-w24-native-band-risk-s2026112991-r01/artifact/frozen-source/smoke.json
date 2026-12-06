@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_packets": 2,
+  "target_reads": 0,
+  "source_truth_reads": 0,
+  "parent_steps": 40000,
+  "parameters": 1271038,
+  "ungated": true,
+  "candidate_steps": 24000,
+  "candidate_parameters": {
+    "native_band_control": 111698,
+    "native_band_risk": 111698
+  },
+  "b1_ungated_g_only": {
+    "native_band_control": {
+      "median_ms": 14.599589630961418,
+      "p95_ms": 18.597628921270367
+    },
+    "native_band_risk": {
+      "median_ms": 14.868960715830326,
+      "p95_ms": 16.198148555122316
+    }
+  }
+}

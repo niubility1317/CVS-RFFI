@@ -1,0 +1,200 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01",
+  "group_id": "lora-w24-source-native-two-routes",
+  "display_name": "LoRa Full 与原生 Residual 同一恢复器源域配对",
+  "description": "同一冻结增强 W24 和终点恢复权重比较源域 Full 与原生 Residual。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "w24",
+    "source_only",
+    "native_residual",
+    "truth_last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261125-phase1-lora-dura-w24-train-s2026112991-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "接续任务 01a208a9-57df-7f82-a078-cd9477adf998 使用 W24 原配方继续研发",
+  "code": {
+    "commit": "fd449cb9bdcd2583d2ba87eb84befcf0498040bf",
+    "checkout": "n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010",
+    "environment": "N607 registered LoRa FP32 environment and frozen W24 source release",
+    "cwd": "n607-project:/releases/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "Eight native 1 MS/s chirps in both routes; W24 8x2x432, 300 fixed source V IDs.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids; target order is the registered per-receiver packet_indices permutation",
+    "label_map_ref": "official LoRa transmitter 31-40 mapped to 0-9 by independent score",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "historical 7/63/30; frozen evaluation only",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE registered physical source V; 300 sampled indices and IDs",
+    "support_query_ref": null,
+    "leo_config_ref": "Registered Full plus native_residual_w24_v1 source-only candidate, clean and six practical."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source-V diagnostics only; no target data or labels."
+  },
+  "checkpoint": {
+    "initialization": "Frozen E104 and terminal 40000-step W24 DURA; existing fixed complex response as auxiliary control.",
+    "sources": [
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+      "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+      "20261123-phase1-lora-dura-complex-response-m1-r01"
+    ],
+    "contract_check_ref": "source_contract plus frozen per-checkpoint source provenance and W24 selection",
+    "provenance_verdict": "Same validated physical LoRa source split; exact E104 receipt and W24 commit; no target for inference or scores.",
+    "selection_rule": "Same frozen G, F, threshold and half update in both routes; no new training."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 01a208a9-57df-7f82-a078-cd9477adf998",
+    "gpu_policy": "GPU 0,5,3 with >=12GiB and 8 CPU channel workers; independent CPU score.",
+    "remote_run_root": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01",
+    "remote_log_root": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01",
+    "local_artifact_root": "project:/local_artifacts/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_native_residual_source publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/release",
+    "stop_rule": "Wait 30m for GPU. Stop on source/no-query smoke, legality, numeric, clean identity or frozen score validation failure."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "two route predictions.npz",
+    "two route source-predictions.json",
+    "two route source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source_IQ_SNR",
+      "paired_CFO",
+      "waveform_residual_NMSE",
+      "accuracy",
+      "net_correction",
+      "paired_interval"
+    ],
+    "dimensions": [
+      "route",
+      "view",
+      "rx",
+      "readout"
+    ],
+    "prediction_ref": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/{full_native,native_residual_w24_v1}/predictions.npz",
+    "scorer_ref": "python -m experiments.pamf_lora_main.w24_native_residual_source score-source <runtime>"
+  },
+  "rows": [
+    {
+      "row_id": "source-v-full_native",
+      "method": "identical 40000 G/E104 source V readout",
+      "purpose": "same-route direct/prior/G matched source comparison",
+      "config_ref": "experiments.pamf_lora_main.w24_native_residual_source",
+      "resolved_config_ref": "n607-project:/releases/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01-release/runtime.json",
+      "data_overrides": {
+        "route": "full_native",
+        "panel_per_rx": 60,
+        "modes": [
+          "direct",
+          "prior_complex_response_half",
+          "wide_dura_half"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "Frozen W24 seed, split and Full stream entropy given; no new training, support or independent scoring seed.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 source V packets x seven views, no updates.",
+      "output_root": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/full_native",
+      "log_path": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/predict-source.log; n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/score-source.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_native_residual_source publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "two route predictions.npz",
+        "two route source-predictions.json",
+        "two route source-scores.json"
+      ]
+    },
+    {
+      "row_id": "source-v-native_residual_w24_v1",
+      "method": "identical 40000 G/E104 source V readout",
+      "purpose": "same-route direct/prior/G matched source comparison",
+      "config_ref": "experiments.pamf_lora_main.w24_native_residual_source",
+      "resolved_config_ref": "n607-project:/releases/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01-release/runtime.json",
+      "data_overrides": {
+        "route": "native_residual_w24_v1",
+        "panel_per_rx": 60,
+        "modes": [
+          "direct",
+          "prior_complex_response_half",
+          "wide_dura_half"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "Frozen W24 seed, split and Full stream entropy given; no new training, support or independent scoring seed.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 source V packets x seven views, no updates.",
+      "output_root": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/native_residual_w24_v1",
+      "log_path": "n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/predict-source.log; n607-project:/runs/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/score-source.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_native_residual_source publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "two route predictions.npz",
+        "two route source-predictions.json",
+        "two route source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source V physical rows common to both routes. Fixed source G threshold, no per-route tuning.",
+    "Earlier 256 kHz comparison remains a distinct diagnostic. Full and Residual clean must give identical decisions."
+  ]
+}

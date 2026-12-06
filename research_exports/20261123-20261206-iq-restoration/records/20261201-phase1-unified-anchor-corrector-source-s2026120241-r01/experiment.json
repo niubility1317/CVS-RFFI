@@ -1,0 +1,206 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-anchor-corrector-source-s2026120241-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Common protected anchor with exact-confirmed bounded waveform correction",
+  "description": "Fit a shared local time-frequency correction architecture on top of the stronger lawful source branch. The other frozen path enters via normalized local amplitude and coherence differences.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-branch-confidence-s2026120231-r01"
+  ],
+  "code": {
+    "commit": "e4a8a5cf94e5551331b30e21b94e159e44e83a62",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "Fixed 2,560 legal source U observed / clean cache. Fit only nonprotected rows. Actual teacher hit with small projected IQ move is required for a nonzero target.",
+      "screen": "256 fresh source U IDs, Clean + six practical. Compare frozen corrected and protected anchor by agreement with clean direct teacher outputs."
+    },
+    "physical_ids_ref": "Original lawful source fit cache; screen seed 2026120242 excludes all earlier U panels including 2026120222.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Reused fixed source U fitting cache. Frozen evaluation is physically disjoint from fit and prior screens. Source V and targets not read in this run."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Small source-only two-dataset falsification of the waveform corrector. Real recognition labels are hidden."
+  },
+  "checkpoint": {
+    "initialization": "Freeze legal inherited r02 and source-selected recovery anchor. Same modifier initialization on each side: zero output and shared STFT network with three relative-spectrum channels.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Both native recovery branches and their raw guard."
+      },
+      {
+        "ref": "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+        "role": "Use source-only fit record to pick default branch. No relative head state used."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Lawful source U exact IQ pairs and same-contract frozen clean logits for teacher supervision."
+      }
+    ],
+    "selection_rule": "Keep the original IQ at the same 0.90 guard in all arms. Otherwise permit bounded RMS 0.03 local correction of the fixed strong branch. Precompute 0.01/0.03 projected proposals under frozen teacher and use only exact forward matches to the already-frozen same-packet clean class as nonzero targets. Repeat each verified repair once during sampling. Eligible on each separate 256-packet source screen if Clean and Low urban are nonnegative, practical six total at least +2, and every practical row >=-2 vs the protected anchor. Both sides must pass."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-anchor-corrector-source-s2026120241-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-anchor-corrector-source-s2026120241-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-anchor-corrector-source-s2026120241-r01 experiments.pamf_lora_main.unified_anchor_corrector",
+    "stop_rule": "Stop on incompatible checkpoint or legal cache, nonfinite output or gradient, failed native checkpoint smoke, duplicate output or missing prescribed source rows."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/modifier.pt",
+    "lora/screen.json",
+    "lora/worker.log",
+    "wisig/fit.json",
+    "wisig/modifier.pt",
+    "wisig/screen.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Exact teacher-repair target capacity and accepted counts",
+      "Paired frozen output protection on all seven source scenes",
+      "Normalized residual RMS and wall clock timings"
+    ],
+    "dimensions": [
+      "LoRa and WiSig",
+      "Clean and six practical views",
+      "protected stronger branch vs fixed full learned modifier"
+    ],
+    "prediction_ref": "Per-view truth-blind paired counts in screen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_anchor_corrector.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Shared overlapping-STFT complex modifier with fixed strong IQ anchor and second-path context.",
+      "purpose": "independent seven-view source falsification",
+      "config_ref": "experiments/pamf_lora_main/unified_anchor_corrector.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120242,
+        "fit_source": 2560,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120241,
+        "split": 392005,
+        "data": 2026120242,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same fixed lawful base run. Heads start with identity edit. Fit targets are precomputed using exact forward teacher for real IQ; no TX truth or V.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 0.0008 to 0.00008, weight decay 1e-4, clip 1.",
+      "budget_ref": "600 optimizer steps, only modifier, frozen targets reused in every step.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_anchor_corrector worker n607-project:/releases/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "modifier.pt",
+        "screen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Shared overlapping-STFT complex modifier with fixed strong IQ anchor and second-path context.",
+      "purpose": "independent seven-view source falsification",
+      "config_ref": "experiments/pamf_lora_main/unified_anchor_corrector.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120242,
+        "fit_source": 2560,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120241,
+        "split": 392005,
+        "data": 2026120242,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same fixed lawful base run. Heads start with identity edit. Fit targets are precomputed using exact forward teacher for real IQ; no TX truth or V.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 0.0008 to 0.00008, weight decay 1e-4, clip 1.",
+      "budget_ref": "600 optimizer steps, only modifier, frozen targets reused in every step.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_anchor_corrector worker n607-project:/releases/20261201-phase1-unified-anchor-corrector-source-s2026120241-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "modifier.pt",
+        "screen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Only three new conditioning channels use the other path. Relative magnitudes and complex coherence are computed at the same native IQ points.",
+    "Confirmed repairs contribute their smallest successful proposal. Zero residual preserves the fixed anchor on unverified fits.",
+    "Focused native interface, bounded correction, zero initialization, true forward confirmation and backward compatibility checks. Real checkpoint smoke first."
+  ],
+  "registered_at": "2026-12-01T02:40:32+00:00"
+}

@@ -1,0 +1,256 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "n_physical": 168000,
+  "accuracy": {
+    "clean": 0.856297619047619,
+    "practical_high": 0.7981904761904762,
+    "practical_mid": 0.7709404761904762,
+    "practical_low_suburban": 0.7459761904761905,
+    "practical_high_urban": 0.7622440476190476,
+    "practical_mid_urban": 0.6086190476190476,
+    "practical_low_urban": 0.48641666666666666
+  },
+  "six_accuracy": 0.6953978174603175,
+  "macro_f1": {
+    "clean": 0.8537397250717396,
+    "practical_high": 0.7953741019787787,
+    "practical_mid": 0.7681378134469935,
+    "practical_low_suburban": 0.7433647009696419,
+    "practical_high_urban": 0.7597278449897225,
+    "practical_mid_urban": 0.6093264897689065,
+    "practical_low_urban": 0.49012385722304447
+  },
+  "groups": {
+    "receiver": {
+      "1-1": {
+        "count": 24000,
+        "correct": {
+          "clean": 19157,
+          "practical_high": 18348,
+          "practical_mid": 17734,
+          "practical_low_suburban": 17144,
+          "practical_high_urban": 17501,
+          "practical_mid_urban": 14098,
+          "practical_low_urban": 11300
+        },
+        "six_correct": 96125
+      },
+      "14-7": {
+        "count": 24000,
+        "correct": {
+          "clean": 18656,
+          "practical_high": 15991,
+          "practical_mid": 15696,
+          "practical_low_suburban": 15122,
+          "practical_high_urban": 15316,
+          "practical_mid_urban": 12382,
+          "practical_low_urban": 9915
+        },
+        "six_correct": 84422
+      },
+      "2-1": {
+        "count": 24000,
+        "correct": {
+          "clean": 22152,
+          "practical_high": 20441,
+          "practical_mid": 19716,
+          "practical_low_suburban": 19128,
+          "practical_high_urban": 19600,
+          "practical_mid_urban": 15707,
+          "practical_low_urban": 12684
+        },
+        "six_correct": 107276
+      },
+      "20-1": {
+        "count": 24000,
+        "correct": {
+          "clean": 19773,
+          "practical_high": 19500,
+          "practical_mid": 18636,
+          "practical_low_suburban": 18035,
+          "practical_high_urban": 18579,
+          "practical_mid_urban": 14471,
+          "practical_low_urban": 11476
+        },
+        "six_correct": 100697
+      },
+      "7-14": {
+        "count": 24000,
+        "correct": {
+          "clean": 22580,
+          "practical_high": 20413,
+          "practical_mid": 19694,
+          "practical_low_suburban": 18903,
+          "practical_high_urban": 19569,
+          "practical_mid_urban": 15704,
+          "practical_low_urban": 12510
+        },
+        "six_correct": 106793
+      },
+      "7-7": {
+        "count": 24000,
+        "correct": {
+          "clean": 20601,
+          "practical_high": 20207,
+          "practical_mid": 19324,
+          "practical_low_suburban": 18653,
+          "practical_high_urban": 19134,
+          "practical_mid_urban": 15097,
+          "practical_low_urban": 11847
+        },
+        "six_correct": 104262
+      },
+      "8-8": {
+        "count": 24000,
+        "correct": {
+          "clean": 20939,
+          "practical_high": 19196,
+          "practical_mid": 18718,
+          "practical_low_suburban": 18339,
+          "practical_high_urban": 18358,
+          "practical_mid_urban": 14789,
+          "practical_low_urban": 11986
+        },
+        "six_correct": 101386
+      }
+    },
+    "label": {
+      "0": {
+        "count": 28000,
+        "correct": {
+          "clean": 27446,
+          "practical_high": 24044,
+          "practical_mid": 23298,
+          "practical_low_suburban": 22604,
+          "practical_high_urban": 22822,
+          "practical_mid_urban": 17654,
+          "practical_low_urban": 13616
+        },
+        "six_correct": 124038
+      },
+      "1": {
+        "count": 28000,
+        "correct": {
+          "clean": 18090,
+          "practical_high": 14787,
+          "practical_mid": 14549,
+          "practical_low_suburban": 14515,
+          "practical_high_urban": 14327,
+          "practical_mid_urban": 12369,
+          "practical_low_urban": 10656
+        },
+        "six_correct": 81203
+      },
+      "2": {
+        "count": 28000,
+        "correct": {
+          "clean": 22853,
+          "practical_high": 21239,
+          "practical_mid": 20614,
+          "practical_low_suburban": 19939,
+          "practical_high_urban": 20499,
+          "practical_mid_urban": 17379,
+          "practical_low_urban": 14735
+        },
+        "six_correct": 114405
+      },
+      "3": {
+        "count": 28000,
+        "correct": {
+          "clean": 20453,
+          "practical_high": 20472,
+          "practical_mid": 19116,
+          "practical_low_suburban": 17695,
+          "practical_high_urban": 19145,
+          "practical_mid_urban": 13914,
+          "practical_low_urban": 10385
+        },
+        "six_correct": 100727
+      },
+      "4": {
+        "count": 28000,
+        "correct": {
+          "clean": 27957,
+          "practical_high": 27509,
+          "practical_mid": 26447,
+          "practical_low_suburban": 25646,
+          "practical_high_urban": 25747,
+          "practical_mid_urban": 18769,
+          "practical_low_urban": 13933
+        },
+        "six_correct": 138051
+      },
+      "5": {
+        "count": 28000,
+        "correct": {
+          "clean": 27059,
+          "practical_high": 26045,
+          "practical_mid": 25494,
+          "practical_low_suburban": 24925,
+          "practical_high_urban": 25517,
+          "practical_mid_urban": 22163,
+          "practical_low_urban": 18393
+        },
+        "six_correct": 142537
+      }
+    },
+    "day": {
+      "2021_03_01": {
+        "count": 42000,
+        "correct": {
+          "clean": 34108,
+          "practical_high": 32970,
+          "practical_mid": 31858,
+          "practical_low_suburban": 30705,
+          "practical_high_urban": 31381,
+          "practical_mid_urban": 25053,
+          "practical_low_urban": 19958
+        },
+        "six_correct": 171925
+      },
+      "2021_03_08": {
+        "count": 42000,
+        "correct": {
+          "clean": 36566,
+          "practical_high": 33957,
+          "practical_mid": 32868,
+          "practical_low_suburban": 31831,
+          "practical_high_urban": 32479,
+          "practical_mid_urban": 26206,
+          "practical_low_urban": 21163
+        },
+        "six_correct": 178504
+      },
+      "2021_03_15": {
+        "count": 42000,
+        "correct": {
+          "clean": 35581,
+          "practical_high": 33565,
+          "practical_mid": 32372,
+          "practical_low_suburban": 31385,
+          "practical_high_urban": 32039,
+          "practical_mid_urban": 25524,
+          "practical_low_urban": 20430
+        },
+        "six_correct": 175315
+      },
+      "2021_03_23": {
+        "count": 42000,
+        "correct": {
+          "clean": 37603,
+          "practical_high": 33604,
+          "practical_mid": 32420,
+          "practical_low_suburban": 31403,
+          "practical_high_urban": 32158,
+          "practical_mid_urban": 25465,
+          "practical_low_urban": 20167
+        },
+        "six_correct": 175217
+      }
+    }
+  },
+  "dataset": "wisig",
+  "method": "gain",
+  "exposure": "Historical full benchmark previously exposed."
+}

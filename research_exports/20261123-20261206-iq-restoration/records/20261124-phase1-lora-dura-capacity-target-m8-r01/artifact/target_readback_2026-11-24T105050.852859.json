@@ -1,0 +1,29 @@
+{
+  "dataset": "LoRa",
+  "time": "2026-11-24T10:50:50.852859+00:00",
+  "state": {
+    "status": "FAILED",
+    "error": "No-query LoRa replay smoke failed"
+  },
+  "smoke": null,
+  "release_binding": true,
+  "code_commit": "dd90312faf59237dceb90e01a8501a992cf35f2a",
+  "workers": [
+    {
+      "stage": "smoke",
+      "row": "source",
+      "scheduled_gpu": "5",
+      "process": null,
+      "gpu_process": null
+    }
+  ],
+  "logs": {
+    "smoke-source.log": {
+      "bytes": 859,
+      "views": 0,
+      "error": "ModuleNotFoundError: No module named 'experiments.pamf_lora_main.weak_guard'"
+    }
+  },
+  "closed_predictions": false,
+  "files": 0
+}

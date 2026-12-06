@@ -1,0 +1,22 @@
+{
+  "state": {
+    "status": "FIT",
+    "gpu": 7
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01-release",
+    "code_commit": "5d67de5b335a9d04f2286d64453a6012406519e7",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_robust_likelihood_run fit n607-project:/releases/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01-release/runtime.json",
+    "cuda": "7"
+  },
+  "fit_bytes": 1271,
+  "status": "VERIFIED",
+  "utc": "2026-12-02T05:05:37.903850+00:00"
+}

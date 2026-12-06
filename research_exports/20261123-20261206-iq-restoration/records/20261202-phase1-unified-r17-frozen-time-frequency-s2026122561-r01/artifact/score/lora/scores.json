@@ -1,0 +1,498 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "pluto_2",
+  "count": 720,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 90.69444444444444,
+      "practical_low_urban": 61.66666666666667
+    },
+    "direct": {
+      "clean": 90.69444444444444,
+      "practical_low_urban": 46.111111111111114
+    },
+    "dura": {
+      "clean": 90.69444444444444,
+      "practical_low_urban": 47.22222222222222
+    },
+    "real_gain": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 62.5
+    },
+    "increment_parent": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 62.5
+    },
+    "observation_anchor": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 62.5
+    },
+    "short_1200": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 62.77777777777778
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 163,
+      "harmed": 51,
+      "net": 112,
+      "half_nets": [
+        58,
+        54
+      ],
+      "difference_pp": 15.555555555555555,
+      "ci95_difference_pp": [
+        11.663194444444445,
+        19.305555555555557
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 157,
+      "harmed": 53,
+      "net": 104,
+      "half_nets": [
+        51,
+        53
+      ],
+      "difference_pp": 14.444444444444445,
+      "ci95_difference_pp": [
+        10.555555555555555,
+        18.194444444444443
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 15,
+      "harmed": 21,
+      "net": -6,
+      "half_nets": [
+        -3,
+        -3
+      ],
+      "difference_pp": -0.8333333333333334,
+      "ci95_difference_pp": [
+        -2.5,
+        0.8333333333333334
+      ],
+      "passes": false
+    },
+    "increment_parent": {
+      "repaired": 0,
+      "harmed": 6,
+      "net": -6,
+      "half_nets": [
+        -4,
+        -2
+      ],
+      "difference_pp": -0.8333333333333334,
+      "ci95_difference_pp": [
+        -1.5277777777777777,
+        -0.2777777777777778
+      ],
+      "passes": false
+    },
+    "observation_anchor": {
+      "repaired": 15,
+      "harmed": 21,
+      "net": -6,
+      "half_nets": [
+        -3,
+        -3
+      ],
+      "difference_pp": -0.8333333333333334,
+      "ci95_difference_pp": [
+        -2.5,
+        0.8333333333333334
+      ],
+      "passes": false
+    },
+    "short_1200": {
+      "repaired": 24,
+      "harmed": 32,
+      "net": -8,
+      "half_nets": [
+        -7,
+        -1
+      ],
+      "difference_pp": -1.1111111111111112,
+      "ci95_difference_pp": [
+        -3.0555555555555554,
+        0.8333333333333334
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "dura": 0,
+    "real_gain": -1,
+    "increment_parent": -1,
+    "observation_anchor": -1,
+    "short_1200": -1
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=8; clean net >=-2",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "run_id": "20261202-phase1-unified-r17-frozen-time-frequency-s2026122561-r01",
+  "paired_by_view": {
+    "clean": {
+      "direct": {
+        "repaired": 2,
+        "harmed": 2,
+        "net": 0,
+        "half_nets": [
+          1,
+          -1
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          -0.5555555555555556,
+          0.5555555555555556
+        ],
+        "passes": false
+      },
+      "dura": {
+        "repaired": 2,
+        "harmed": 2,
+        "net": 0,
+        "half_nets": [
+          1,
+          -1
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          -0.5555555555555556,
+          0.5555555555555556
+        ],
+        "passes": false
+      },
+      "real_gain": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "half_nets": [
+          0,
+          -1
+        ],
+        "difference_pp": -0.1388888888888889,
+        "ci95_difference_pp": [
+          -0.4166666666666667,
+          0.0
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "half_nets": [
+          0,
+          -1
+        ],
+        "difference_pp": -0.1388888888888889,
+        "ci95_difference_pp": [
+          -0.4166666666666667,
+          0.0
+        ],
+        "passes": false
+      },
+      "observation_anchor": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "half_nets": [
+          0,
+          -1
+        ],
+        "difference_pp": -0.1388888888888889,
+        "ci95_difference_pp": [
+          -0.4166666666666667,
+          0.0
+        ],
+        "passes": false
+      },
+      "short_1200": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "half_nets": [
+          0,
+          -1
+        ],
+        "difference_pp": -0.1388888888888889,
+        "ci95_difference_pp": [
+          -0.4166666666666667,
+          0.0
+        ],
+        "passes": false
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "repaired": 163,
+        "harmed": 51,
+        "net": 112,
+        "half_nets": [
+          58,
+          54
+        ],
+        "difference_pp": 15.555555555555555,
+        "ci95_difference_pp": [
+          11.663194444444445,
+          19.305555555555557
+        ],
+        "passes": true
+      },
+      "dura": {
+        "repaired": 157,
+        "harmed": 53,
+        "net": 104,
+        "half_nets": [
+          51,
+          53
+        ],
+        "difference_pp": 14.444444444444445,
+        "ci95_difference_pp": [
+          10.555555555555555,
+          18.194444444444443
+        ],
+        "passes": true
+      },
+      "real_gain": {
+        "repaired": 15,
+        "harmed": 21,
+        "net": -6,
+        "half_nets": [
+          -3,
+          -3
+        ],
+        "difference_pp": -0.8333333333333334,
+        "ci95_difference_pp": [
+          -2.5,
+          0.8333333333333334
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 0,
+        "harmed": 6,
+        "net": -6,
+        "half_nets": [
+          -4,
+          -2
+        ],
+        "difference_pp": -0.8333333333333334,
+        "ci95_difference_pp": [
+          -1.5277777777777777,
+          -0.2777777777777778
+        ],
+        "passes": false
+      },
+      "observation_anchor": {
+        "repaired": 15,
+        "harmed": 21,
+        "net": -6,
+        "half_nets": [
+          -3,
+          -3
+        ],
+        "difference_pp": -0.8333333333333334,
+        "ci95_difference_pp": [
+          -2.5,
+          0.8333333333333334
+        ],
+        "passes": false
+      },
+      "short_1200": {
+        "repaired": 24,
+        "harmed": 32,
+        "net": -8,
+        "half_nets": [
+          -7,
+          -1
+        ],
+        "difference_pp": -1.1111111111111112,
+        "ci95_difference_pp": [
+          -3.0555555555555554,
+          0.8333333333333334
+        ],
+        "passes": false
+      }
+    }
+  },
+  "tx_accuracy": {
+    "clean": {
+      "0": {
+        "count": 66,
+        "correct": {
+          "candidate": 66,
+          "increment_parent": 66,
+          "real_gain": 66
+        }
+      },
+      "1": {
+        "count": 71,
+        "correct": {
+          "candidate": 71,
+          "increment_parent": 71,
+          "real_gain": 71
+        }
+      },
+      "2": {
+        "count": 75,
+        "correct": {
+          "candidate": 75,
+          "increment_parent": 75,
+          "real_gain": 75
+        }
+      },
+      "3": {
+        "count": 68,
+        "correct": {
+          "candidate": 68,
+          "increment_parent": 68,
+          "real_gain": 68
+        }
+      },
+      "4": {
+        "count": 70,
+        "correct": {
+          "candidate": 70,
+          "increment_parent": 70,
+          "real_gain": 70
+        }
+      },
+      "5": {
+        "count": 65,
+        "correct": {
+          "candidate": 65,
+          "increment_parent": 65,
+          "real_gain": 65
+        }
+      },
+      "6": {
+        "count": 77,
+        "correct": {
+          "candidate": 77,
+          "increment_parent": 77,
+          "real_gain": 77
+        }
+      },
+      "7": {
+        "count": 76,
+        "correct": {
+          "candidate": 76,
+          "increment_parent": 76,
+          "real_gain": 76
+        }
+      },
+      "8": {
+        "count": 67,
+        "correct": {
+          "candidate": 0,
+          "increment_parent": 1,
+          "real_gain": 1
+        }
+      },
+      "9": {
+        "count": 85,
+        "correct": {
+          "candidate": 85,
+          "increment_parent": 85,
+          "real_gain": 85
+        }
+      }
+    },
+    "practical_low_urban": {
+      "0": {
+        "count": 66,
+        "correct": {
+          "candidate": 42,
+          "increment_parent": 42,
+          "real_gain": 37
+        }
+      },
+      "1": {
+        "count": 71,
+        "correct": {
+          "candidate": 39,
+          "increment_parent": 39,
+          "real_gain": 40
+        }
+      },
+      "2": {
+        "count": 75,
+        "correct": {
+          "candidate": 39,
+          "increment_parent": 41,
+          "real_gain": 44
+        }
+      },
+      "3": {
+        "count": 68,
+        "correct": {
+          "candidate": 28,
+          "increment_parent": 29,
+          "real_gain": 27
+        }
+      },
+      "4": {
+        "count": 70,
+        "correct": {
+          "candidate": 39,
+          "increment_parent": 41,
+          "real_gain": 41
+        }
+      },
+      "5": {
+        "count": 65,
+        "correct": {
+          "candidate": 50,
+          "increment_parent": 50,
+          "real_gain": 54
+        }
+      },
+      "6": {
+        "count": 77,
+        "correct": {
+          "candidate": 57,
+          "increment_parent": 57,
+          "real_gain": 56
+        }
+      },
+      "7": {
+        "count": 76,
+        "correct": {
+          "candidate": 59,
+          "increment_parent": 59,
+          "real_gain": 55
+        }
+      },
+      "8": {
+        "count": 67,
+        "correct": {
+          "candidate": 26,
+          "increment_parent": 27,
+          "real_gain": 29
+        }
+      },
+      "9": {
+        "count": 85,
+        "correct": {
+          "candidate": 65,
+          "increment_parent": 65,
+          "real_gain": 67
+        }
+      }
+    }
+  }
+}

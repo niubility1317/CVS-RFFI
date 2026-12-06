@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      298,
+      297,
+      297,
+      297
+    ],
+    "practical_low_urban": [
+      146,
+      73,
+      184,
+      178
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 55,
+      "harmed": 23,
+      "net": 32,
+      "half_nets": [
+        17,
+        15
+      ],
+      "ci95": [
+        17.0,
+        48.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 128,
+      "harmed": 23,
+      "net": 105,
+      "half_nets": [
+        59,
+        46
+      ],
+      "ci95": [
+        84.0,
+        126.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 3,
+      "harmed": 9,
+      "net": -6,
+      "half_nets": [
+        -3,
+        -3
+      ],
+      "ci95": [
+        -13.0,
+        1.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "lora_native_r17": 0,
+    "real_gain": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "same-contract LoRa DURA v1"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Different physical V IDs from first screen; W24 model selection saw source V historically."
+}

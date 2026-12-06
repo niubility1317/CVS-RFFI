@@ -1,0 +1,350 @@
+{
+  "lora": {
+    "individual": {
+      "gain_up": {
+        "decision_changes": [
+          0,
+          0,
+          0
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          0,
+          0
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      },
+      "gain_down": {
+        "decision_changes": [
+          0,
+          0,
+          0
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          0,
+          0
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      },
+      "coarse_average": {
+        "decision_changes": [
+          0,
+          0,
+          0
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          0,
+          0
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      },
+      "output_average": {
+        "decision_changes": [
+          0,
+          0,
+          0
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          0,
+          0
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      },
+      "branch_agreement": {
+        "decision_changes": [
+          0,
+          0,
+          0
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          0,
+          0
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "capped_union": {
+      "full_wrong": [
+        16,
+        59,
+        117,
+        177,
+        101,
+        298,
+        437
+      ],
+      "other_only_correct": [
+        4,
+        14,
+        25,
+        39,
+        24,
+        59,
+        67
+      ],
+      "both_original_wrong": [
+        12,
+        45,
+        92,
+        138,
+        77,
+        239,
+        370
+      ],
+      "new_repair_both_wrong": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "no_original_or_candidate_correct": [
+        12,
+        45,
+        92,
+        138,
+        77,
+        239,
+        370
+      ],
+      "full_correct_harmed_by_some": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "packet_rms_scaling": 0,
+    "posterior_rms_scaling": 1,
+    "packet_phase_frame": true,
+    "posterior_minimum_variance": false
+  },
+  "wisig": {
+    "individual": {
+      "gain_up": {
+        "decision_changes": [
+          0,
+          1039,
+          458
+        ],
+        "new_repair_both_wrong": [
+          0,
+          81,
+          39
+        ],
+        "full_correct_harmed": [
+          0,
+          766,
+          323
+        ],
+        "full_wrong_repaired": [
+          0,
+          128,
+          51
+        ]
+      },
+      "gain_down": {
+        "decision_changes": [
+          11,
+          3014,
+          690
+        ],
+        "new_repair_both_wrong": [
+          4,
+          125,
+          45
+        ],
+        "full_correct_harmed": [
+          3,
+          2670,
+          545
+        ],
+        "full_wrong_repaired": [
+          5,
+          163,
+          56
+        ]
+      },
+      "coarse_average": {
+        "decision_changes": [
+          0,
+          96,
+          48
+        ],
+        "new_repair_both_wrong": [
+          0,
+          19,
+          6
+        ],
+        "full_correct_harmed": [
+          0,
+          51,
+          27
+        ],
+        "full_wrong_repaired": [
+          0,
+          30,
+          10
+        ]
+      },
+      "output_average": {
+        "decision_changes": [
+          0,
+          131,
+          57
+        ],
+        "new_repair_both_wrong": [
+          0,
+          22,
+          6
+        ],
+        "full_correct_harmed": [
+          0,
+          66,
+          32
+        ],
+        "full_wrong_repaired": [
+          0,
+          40,
+          11
+        ]
+      },
+      "branch_agreement": {
+        "decision_changes": [
+          0,
+          5,
+          3
+        ],
+        "new_repair_both_wrong": [
+          0,
+          0,
+          0
+        ],
+        "full_correct_harmed": [
+          0,
+          5,
+          3
+        ],
+        "full_wrong_repaired": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "capped_union": {
+      "full_wrong": [
+        27,
+        34,
+        56,
+        71,
+        48,
+        144,
+        226
+      ],
+      "other_only_correct": [
+        3,
+        7,
+        13,
+        17,
+        10,
+        32,
+        49
+      ],
+      "both_original_wrong": [
+        24,
+        27,
+        43,
+        54,
+        38,
+        112,
+        177
+      ],
+      "new_repair_both_wrong": [
+        0,
+        2,
+        5,
+        4,
+        0,
+        11,
+        9
+      ],
+      "no_original_or_candidate_correct": [
+        24,
+        25,
+        38,
+        50,
+        38,
+        101,
+        168
+      ],
+      "full_correct_harmed_by_some": [
+        0,
+        2,
+        6,
+        10,
+        5,
+        21,
+        40
+      ]
+    },
+    "packet_rms_scaling": 1,
+    "posterior_rms_scaling": 0,
+    "packet_phase_frame": false,
+    "posterior_minimum_variance": true
+  }
+}

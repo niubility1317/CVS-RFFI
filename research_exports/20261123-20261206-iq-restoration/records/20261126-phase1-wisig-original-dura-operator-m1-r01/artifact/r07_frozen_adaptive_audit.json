@@ -1,0 +1,61 @@
+{
+  "source_physical_rows": 128,
+  "training_E20": {
+    "epoch": 20,
+    "updates": 4940,
+    "loss": 0.02927071386386478,
+    "L_exposures": 126000,
+    "U_exposures": 1134000,
+    "seconds": 5052.435373753309,
+    "parameters": 2157547,
+    "TX_labels_read": 0,
+    "F_reads": 0,
+    "target_reads": 0,
+    "action_error": 0.0253605349536926,
+    "log_variance_error": 0.039101788727063984
+  },
+  "results": {
+    "practical_high": {
+      "probe_mean": 0.007331620794502669,
+      "probe_p95": 0.021077658049762225,
+      "noise_median": 0.8925274610519409,
+      "noise_p95": 2.406413400173187
+    },
+    "practical_high_urban": {
+      "probe_mean": 0.013145783012078027,
+      "probe_p95": 0.08839253894984721,
+      "noise_median": 0.8304456174373627,
+      "noise_p95": 2.5525237083435037
+    },
+    "practical_low_suburban": {
+      "probe_mean": 0.011809546901076828,
+      "probe_p95": 0.04206795543432232,
+      "noise_median": 0.7548969089984894,
+      "noise_p95": 1.9599211931228635
+    },
+    "practical_low_urban": {
+      "probe_mean": 0.07169585579322302,
+      "probe_p95": 0.2709102407097815,
+      "noise_median": 0.48117147386074066,
+      "noise_p95": 1.4822499454021447
+    },
+    "practical_mid": {
+      "probe_mean": 0.00905641992449091,
+      "probe_p95": 0.022314187884330736,
+      "noise_median": 0.620113879442215,
+      "noise_p95": 1.9922174215316768
+    },
+    "practical_mid_urban": {
+      "probe_mean": 0.050990655955956754,
+      "probe_p95": 0.16521998569369317,
+      "noise_median": 0.63691645860672,
+      "noise_p95": 1.959657615423202
+    },
+    "six_practical": {
+      "probe_mean": 0.02733831373022137,
+      "probe_p95": 0.11463493928313255,
+      "noise_median": 0.6669571399688721,
+      "noise_p95": 2.0836771726608276
+    }
+  }
+}

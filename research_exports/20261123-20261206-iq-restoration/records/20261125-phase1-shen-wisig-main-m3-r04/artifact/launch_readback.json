@@ -1,0 +1,45 @@
+{
+  "observed": "2026-11-25T03:09:50.404190+08:00",
+  "run": "20261125-phase1-shen-wisig-main-m3-r04",
+  "delivery": "VERIFIED",
+  "release_archive_match": true,
+  "remote_compile": "PASS",
+  "source_smoke": {
+    "status": "PASS",
+    "source_packets": 6,
+    "target_reads": 0
+  },
+  "state": {
+    "status": "RUNNING",
+    "stage": "train",
+    "seed": 2026092701,
+    "gpu": "1",
+    "worker": 3336870,
+    "log": "n607-project:/runs/20261125-phase1-shen-wisig-main-m3-r04/logs/train-s2026092701.log",
+    "cwd": "n607-project:/releases/20261125-phase1-shen-wisig-main-m3-r04-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.shen_wisig.runner",
+      "train",
+      "--config",
+      "n607-project:/runs/20261125-phase1-shen-wisig-main-m3-r04/s2026092701/train.json",
+      "--device",
+      "cuda:0"
+    ]
+  },
+  "gpu_process": [
+    "3336870, 1198"
+  ],
+  "epoch": 7,
+  "current_epoch": {
+    "epoch": 7,
+    "loss": 4.066921192956349,
+    "accuracy": 0.4417460317460317,
+    "val_loss": 2.9633382523148146,
+    "val_accuracy": 0.5352592592592592,
+    "val_rx_accuracy": 0.019185185185185184,
+    "lr": 0.001
+  }
+}

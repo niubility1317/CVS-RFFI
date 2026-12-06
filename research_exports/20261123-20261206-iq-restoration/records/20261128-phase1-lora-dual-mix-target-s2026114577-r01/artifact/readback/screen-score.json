@@ -1,0 +1,114 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 600,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      600,
+      600,
+      599,
+      600,
+      599,
+      599
+    ],
+    "practical_low_urban": [
+      280,
+      157,
+      357,
+      280,
+      361,
+      362
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 121,
+      "harmed": 39,
+      "net": 82,
+      "half_nets": [
+        36,
+        46
+      ],
+      "ci95": [
+        59.0,
+        105.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 247,
+      "harmed": 42,
+      "net": 205,
+      "half_nets": [
+        109,
+        96
+      ],
+      "ci95": [
+        177.0,
+        232.02499999999986
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 7,
+      "harmed": 2,
+      "net": 5,
+      "half_nets": [
+        2,
+        3
+      ],
+      "ci95": [
+        0.0,
+        11.0
+      ],
+      "passes": true
+    },
+    "adapted_r69": {
+      "repaired": 118,
+      "harmed": 36,
+      "net": 82,
+      "half_nets": [
+        38,
+        44
+      ],
+      "ci95": [
+        60.0,
+        106.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 7,
+      "harmed": 6,
+      "net": 1,
+      "half_nets": [
+        -1,
+        2
+      ],
+      "ci95": [
+        -6.0,
+        8.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "lora_native_r17": -1,
+    "real_gain": 0,
+    "adapted_r69": -1,
+    "parent_fusion": 0
+  },
+  "promote": true,
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historic target benchmark and both 300-packet development panels previously exposed; all earlier panels excluded from held-out analysis."
+}

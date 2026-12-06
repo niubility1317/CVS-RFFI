@@ -1,0 +1,585 @@
+{
+  "status": "MATCHED_DIAGNOSTIC_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 1200,
+  "truth_last": true,
+  "diagnostic_only": true,
+  "previously_scored_panel": true,
+  "accuracy_percent": {
+    "direct": {
+      "clean": 78.25,
+      "practical_low_urban": 44.583333333333336
+    },
+    "dura": {
+      "clean": 78.5,
+      "practical_low_urban": 66.08333333333334
+    },
+    "real_gain": {
+      "clean": 76.16666666666667,
+      "practical_low_urban": 35.5
+    },
+    "r69_coarse": {
+      "clean": 15.75,
+      "practical_low_urban": 20.833333333333336
+    },
+    "r69_prior1": {
+      "clean": 18.0,
+      "practical_low_urban": 47.75
+    },
+    "r69_map1": {
+      "clean": 78.83333333333333,
+      "practical_low_urban": 62.5
+    },
+    "r69_prior2": {
+      "clean": 28.166666666666668,
+      "practical_low_urban": 55.08333333333333
+    },
+    "r17_coarse": {
+      "clean": 77.33333333333333,
+      "practical_low_urban": 53.333333333333336
+    },
+    "r17_prior1": {
+      "clean": 56.00000000000001,
+      "practical_low_urban": 39.58333333333333
+    },
+    "r17_map1": {
+      "clean": 78.41666666666667,
+      "practical_low_urban": 54.25
+    },
+    "r17_prior2": {
+      "clean": 45.75,
+      "practical_low_urban": 43.75
+    },
+    "r17_map2": {
+      "clean": 78.41666666666667,
+      "practical_low_urban": 49.916666666666664
+    },
+    "r17_prior3": {
+      "clean": 33.916666666666664,
+      "practical_low_urban": 49.166666666666664
+    },
+    "r17_map3": {
+      "clean": 78.41666666666667,
+      "practical_low_urban": 59.75
+    },
+    "r69_map2": {
+      "clean": 78.5,
+      "practical_low_urban": 66.08333333333334
+    }
+  },
+  "paired": {
+    "r69_prior1__vs__r69_coarse": {
+      "clean": {
+        "repaired": 216,
+        "harmed": 189,
+        "net": 27,
+        "half_nets": [
+          21,
+          6
+        ],
+        "difference_pp": 2.25,
+        "ci95_difference_pp": [
+          -1.0833333333333333,
+          5.583333333333333
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 512,
+        "harmed": 189,
+        "net": 323,
+        "half_nets": [
+          156,
+          167
+        ],
+        "difference_pp": 26.916666666666668,
+        "ci95_difference_pp": [
+          22.916666666666668,
+          31.166666666666668
+        ],
+        "passes": true
+      }
+    },
+    "r69_map1__vs__r69_prior1": {
+      "clean": {
+        "repaired": 783,
+        "harmed": 53,
+        "net": 730,
+        "half_nets": [
+          347,
+          383
+        ],
+        "difference_pp": 60.833333333333336,
+        "ci95_difference_pp": [
+          57.666666666666664,
+          63.916666666666664
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 244,
+        "harmed": 67,
+        "net": 177,
+        "half_nets": [
+          85,
+          92
+        ],
+        "difference_pp": 14.75,
+        "ci95_difference_pp": [
+          11.916666666666666,
+          17.5
+        ],
+        "passes": true
+      }
+    },
+    "r69_prior2__vs__r69_map1": {
+      "clean": {
+        "repaired": 112,
+        "harmed": 720,
+        "net": -608,
+        "half_nets": [
+          -289,
+          -319
+        ],
+        "difference_pp": -50.666666666666664,
+        "ci95_difference_pp": [
+          -54.333333333333336,
+          -47.0
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 193,
+        "harmed": 282,
+        "net": -89,
+        "half_nets": [
+          -22,
+          -67
+        ],
+        "difference_pp": -7.416666666666667,
+        "ci95_difference_pp": [
+          -10.91875,
+          -3.9166666666666665
+        ],
+        "passes": false
+      }
+    },
+    "r69_map2__vs__r69_prior2": {
+      "clean": {
+        "repaired": 716,
+        "harmed": 112,
+        "net": 604,
+        "half_nets": [
+          284,
+          320
+        ],
+        "difference_pp": 50.333333333333336,
+        "ci95_difference_pp": [
+          46.583333333333336,
+          54.0
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 236,
+        "harmed": 104,
+        "net": 132,
+        "half_nets": [
+          53,
+          79
+        ],
+        "difference_pp": 11.0,
+        "ci95_difference_pp": [
+          8.0,
+          13.916666666666666
+        ],
+        "passes": true
+      }
+    },
+    "r17_prior1__vs__r17_coarse": {
+      "clean": {
+        "repaired": 43,
+        "harmed": 299,
+        "net": -256,
+        "half_nets": [
+          -125,
+          -131
+        ],
+        "difference_pp": -21.333333333333332,
+        "ci95_difference_pp": [
+          -24.166666666666668,
+          -18.5
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 156,
+        "harmed": 321,
+        "net": -165,
+        "half_nets": [
+          -91,
+          -74
+        ],
+        "difference_pp": -13.75,
+        "ci95_difference_pp": [
+          -17.333333333333332,
+          -10.25
+        ],
+        "passes": false
+      }
+    },
+    "r17_map1__vs__r17_prior1": {
+      "clean": {
+        "repaired": 306,
+        "harmed": 37,
+        "net": 269,
+        "half_nets": [
+          136,
+          133
+        ],
+        "difference_pp": 22.416666666666668,
+        "ci95_difference_pp": [
+          19.583333333333332,
+          25.166666666666668
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 188,
+        "harmed": 12,
+        "net": 176,
+        "half_nets": [
+          91,
+          85
+        ],
+        "difference_pp": 14.666666666666666,
+        "ci95_difference_pp": [
+          12.5,
+          16.75
+        ],
+        "passes": true
+      }
+    },
+    "r17_prior2__vs__r17_map1": {
+      "clean": {
+        "repaired": 36,
+        "harmed": 428,
+        "net": -392,
+        "half_nets": [
+          -199,
+          -193
+        ],
+        "difference_pp": -32.666666666666664,
+        "ci95_difference_pp": [
+          -35.583333333333336,
+          -29.583333333333332
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 69,
+        "harmed": 195,
+        "net": -126,
+        "half_nets": [
+          -69,
+          -57
+        ],
+        "difference_pp": -10.5,
+        "ci95_difference_pp": [
+          -13.0,
+          -8.0
+        ],
+        "passes": false
+      }
+    },
+    "r17_map2__vs__r17_prior2": {
+      "clean": {
+        "repaired": 428,
+        "harmed": 36,
+        "net": 392,
+        "half_nets": [
+          199,
+          193
+        ],
+        "difference_pp": 32.666666666666664,
+        "ci95_difference_pp": [
+          29.583333333333332,
+          35.583333333333336
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 93,
+        "harmed": 19,
+        "net": 74,
+        "half_nets": [
+          46,
+          28
+        ],
+        "difference_pp": 6.166666666666667,
+        "ci95_difference_pp": [
+          4.5,
+          7.833333333333333
+        ],
+        "passes": true
+      }
+    },
+    "r17_prior3__vs__r17_map2": {
+      "clean": {
+        "repaired": 14,
+        "harmed": 548,
+        "net": -534,
+        "half_nets": [
+          -257,
+          -277
+        ],
+        "difference_pp": -44.5,
+        "ci95_difference_pp": [
+          -47.5,
+          -41.58125000000001
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 204,
+        "harmed": 213,
+        "net": -9,
+        "half_nets": [
+          4,
+          -13
+        ],
+        "difference_pp": -0.75,
+        "ci95_difference_pp": [
+          -4.083333333333333,
+          2.5
+        ],
+        "passes": false
+      }
+    },
+    "r17_map3__vs__r17_prior3": {
+      "clean": {
+        "repaired": 548,
+        "harmed": 14,
+        "net": 534,
+        "half_nets": [
+          257,
+          277
+        ],
+        "difference_pp": 44.5,
+        "ci95_difference_pp": [
+          41.58125,
+          47.5
+        ],
+        "passes": true
+      },
+      "practical_low_urban": {
+        "repaired": 150,
+        "harmed": 23,
+        "net": 127,
+        "half_nets": [
+          62,
+          65
+        ],
+        "difference_pp": 10.583333333333334,
+        "ci95_difference_pp": [
+          8.666666666666666,
+          12.583333333333334
+        ],
+        "passes": true
+      }
+    },
+    "r69_coarse__vs__r17_coarse": {
+      "clean": {
+        "repaired": 39,
+        "harmed": 778,
+        "net": -739,
+        "half_nets": [
+          -356,
+          -383
+        ],
+        "difference_pp": -61.583333333333336,
+        "ci95_difference_pp": [
+          -64.75,
+          -58.333333333333336
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 128,
+        "harmed": 518,
+        "net": -390,
+        "half_nets": [
+          -192,
+          -198
+        ],
+        "difference_pp": -32.5,
+        "ci95_difference_pp": [
+          -36.333333333333336,
+          -28.75
+        ],
+        "passes": false
+      }
+    },
+    "r69_prior1__vs__r17_prior1": {
+      "clean": {
+        "repaired": 95,
+        "harmed": 551,
+        "net": -456,
+        "half_nets": [
+          -210,
+          -246
+        ],
+        "difference_pp": -38.0,
+        "ci95_difference_pp": [
+          -41.583333333333336,
+          -34.416666666666664
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 289,
+        "harmed": 191,
+        "net": 98,
+        "half_nets": [
+          55,
+          43
+        ],
+        "difference_pp": 8.166666666666666,
+        "ci95_difference_pp": [
+          4.414583333333334,
+          11.666666666666666
+        ],
+        "passes": true
+      }
+    },
+    "r69_map1__vs__r17_map1": {
+      "clean": {
+        "repaired": 12,
+        "harmed": 7,
+        "net": 5,
+        "half_nets": [
+          1,
+          4
+        ],
+        "difference_pp": 0.4166666666666667,
+        "ci95_difference_pp": [
+          -0.25,
+          1.0833333333333333
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 218,
+        "harmed": 119,
+        "net": 99,
+        "half_nets": [
+          49,
+          50
+        ],
+        "difference_pp": 8.25,
+        "ci95_difference_pp": [
+          5.25,
+          11.25
+        ],
+        "passes": true
+      }
+    },
+    "r69_prior2__vs__r17_prior2": {
+      "clean": {
+        "repaired": 262,
+        "harmed": 473,
+        "net": -211,
+        "half_nets": [
+          -89,
+          -122
+        ],
+        "difference_pp": -17.583333333333332,
+        "ci95_difference_pp": [
+          -21.835416666666664,
+          -13.25
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 388,
+        "harmed": 252,
+        "net": 136,
+        "half_nets": [
+          96,
+          40
+        ],
+        "difference_pp": 11.333333333333334,
+        "ci95_difference_pp": [
+          7.333333333333333,
+          15.418749999999989
+        ],
+        "passes": true
+      }
+    },
+    "r69_map2__vs__r17_map2": {
+      "clean": {
+        "repaired": 8,
+        "harmed": 7,
+        "net": 1,
+        "half_nets": [
+          -4,
+          5
+        ],
+        "difference_pp": 0.08333333333333333,
+        "ci95_difference_pp": [
+          -0.5,
+          0.6666666666666666
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 305,
+        "harmed": 111,
+        "net": 194,
+        "half_nets": [
+          103,
+          91
+        ],
+        "difference_pp": 16.166666666666668,
+        "ci95_difference_pp": [
+          13.0,
+          19.333333333333332
+        ],
+        "passes": true
+      }
+    },
+    "r69_map2__vs__r17_map3": {
+      "clean": {
+        "repaired": 8,
+        "harmed": 7,
+        "net": 1,
+        "half_nets": [
+          -4,
+          5
+        ],
+        "difference_pp": 0.08333333333333333,
+        "ci95_difference_pp": [
+          -0.5,
+          0.6666666666666666
+        ],
+        "passes": false
+      },
+      "practical_low_urban": {
+        "repaired": 155,
+        "harmed": 79,
+        "net": 76,
+        "half_nets": [
+          37,
+          39
+        ],
+        "difference_pp": 6.333333333333333,
+        "ci95_difference_pp": [
+          3.8333333333333335,
+          8.916666666666666
+        ],
+        "passes": true
+      }
+    }
+  }
+}

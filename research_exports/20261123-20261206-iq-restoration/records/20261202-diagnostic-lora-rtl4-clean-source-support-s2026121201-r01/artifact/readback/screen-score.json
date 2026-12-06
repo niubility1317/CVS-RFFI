@@ -1,0 +1,180 @@
+{
+  "status": "CLEAN_DIAGNOSTIC_TRUTH_LAST",
+  "dataset": "lora",
+  "receiver": "rtl_4",
+  "count": 600,
+  "accuracy_percent": {
+    "candidate": 90.83333333333333,
+    "direct": 91.0,
+    "dura": 91.0,
+    "real_gain": 92.0,
+    "same_forward_anchor": 92.0
+  },
+  "pairs": {
+    "direct": {
+      "repaired": 12,
+      "harmed": 13,
+      "net": -1,
+      "half_nets": [
+        -2,
+        1
+      ],
+      "difference_pp": -0.16666666666666666,
+      "ci95_difference_pp": [
+        -1.8333333333333333,
+        1.3333333333333333
+      ],
+      "passes": false
+    },
+    "dura": {
+      "repaired": 12,
+      "harmed": 13,
+      "net": -1,
+      "half_nets": [
+        -2,
+        1
+      ],
+      "difference_pp": -0.16666666666666666,
+      "ci95_difference_pp": [
+        -1.8333333333333333,
+        1.3333333333333333
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 9,
+      "harmed": 16,
+      "net": -7,
+      "half_nets": [
+        -6,
+        -1
+      ],
+      "difference_pp": -1.1666666666666667,
+      "ci95_difference_pp": [
+        -2.8333333333333335,
+        0.5
+      ],
+      "passes": false
+    },
+    "same_forward_anchor": {
+      "repaired": 9,
+      "harmed": 16,
+      "net": -7,
+      "half_nets": [
+        -6,
+        -1
+      ],
+      "difference_pp": -1.1666666666666667,
+      "ci95_difference_pp": [
+        -2.8333333333333335,
+        0.5
+      ],
+      "passes": false
+    }
+  },
+  "by_tx": {
+    "0": {
+      "count": 53,
+      "accuracy_percent": {
+        "candidate": 88.67924528301887,
+        "direct": 92.45283018867924,
+        "dura": 92.45283018867924,
+        "real_gain": 92.45283018867924,
+        "same_forward_anchor": 92.45283018867924
+      }
+    },
+    "1": {
+      "count": 65,
+      "accuracy_percent": {
+        "candidate": 86.15384615384616,
+        "direct": 84.61538461538461,
+        "dura": 84.61538461538461,
+        "real_gain": 84.61538461538461,
+        "same_forward_anchor": 84.61538461538461
+      }
+    },
+    "2": {
+      "count": 58,
+      "accuracy_percent": {
+        "candidate": 86.20689655172413,
+        "direct": 91.37931034482759,
+        "dura": 91.37931034482759,
+        "real_gain": 91.37931034482759,
+        "same_forward_anchor": 91.37931034482759
+      }
+    },
+    "3": {
+      "count": 69,
+      "accuracy_percent": {
+        "candidate": 92.7536231884058,
+        "direct": 88.40579710144928,
+        "dura": 88.40579710144928,
+        "real_gain": 89.85507246376811,
+        "same_forward_anchor": 89.85507246376811
+      }
+    },
+    "4": {
+      "count": 56,
+      "accuracy_percent": {
+        "candidate": 73.21428571428571,
+        "direct": 62.5,
+        "dura": 62.5,
+        "real_gain": 64.28571428571429,
+        "same_forward_anchor": 64.28571428571429
+      }
+    },
+    "5": {
+      "count": 69,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "6": {
+      "count": 47,
+      "accuracy_percent": {
+        "candidate": 97.87234042553192,
+        "direct": 97.87234042553192,
+        "dura": 97.87234042553192,
+        "real_gain": 97.87234042553192,
+        "same_forward_anchor": 97.87234042553192
+      }
+    },
+    "7": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    },
+    "8": {
+      "count": 58,
+      "accuracy_percent": {
+        "candidate": 81.03448275862068,
+        "direct": 91.37931034482759,
+        "dura": 91.37931034482759,
+        "real_gain": 98.27586206896551,
+        "same_forward_anchor": 98.27586206896551
+      }
+    },
+    "9": {
+      "count": 63,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "same_forward_anchor": 100.0
+      }
+    }
+  },
+  "historic_exposure": true,
+  "training_updates": 0,
+  "truth_last": true
+}

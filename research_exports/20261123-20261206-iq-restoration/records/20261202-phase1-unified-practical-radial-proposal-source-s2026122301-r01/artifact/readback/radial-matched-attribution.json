@@ -1,0 +1,46 @@
+{
+  "lora": {
+    "per_scene_class_changes": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ]
+  },
+  "wisig": {
+    "per_scene_class_changes": [
+      0,
+      2,
+      1,
+      2,
+      1,
+      0,
+      1
+    ],
+    "low_urban_source_TX3": {
+      "source_packets": 293,
+      "parent_harms": 9,
+      "readouts": {
+        "observed_amplitude_proposal": {
+          "old_harms_recovered": 0,
+          "new_harms": 1,
+          "harmed_as": {
+            "0": 3,
+            "1": 7
+          }
+        },
+        "dual_amplitude_proposal": {
+          "old_harms_recovered": 0,
+          "new_harms": 1,
+          "harmed_as": {
+            "0": 3,
+            "1": 7
+          }
+        }
+      }
+    }
+  }
+}

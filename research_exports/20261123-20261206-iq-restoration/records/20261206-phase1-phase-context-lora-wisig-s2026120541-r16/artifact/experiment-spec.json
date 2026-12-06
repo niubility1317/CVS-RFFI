@@ -1,0 +1,306 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-phase-context-lora-wisig-s2026120541-r16",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Shared long-lag receive-phase context with matched supervision",
+  "description": "r15 shows the current estimator largely remains near zero on held-out LoRa. Both variants add the same N/32, N/16 and N/8 lag correlations using the same native-length rule; compare phase supervision weights 0.5 and 4. LoRa and WiSig train separately from scratch.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "phase-frequency",
+    "long-context"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-phase-frequency-lora-wisig-s2026120541-r14",
+    "20261206-diagnostic-phase-estimate-lora-wisig-s2026120541-r15"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标要求根据已核实同权重机制证据改进，用户授权两侧并行版本。",
+  "code": {
+    "commit": "2564c97af111c681bbe5e1ec852fd0a72f64348f",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same source V 600 physical packets per dataset, three scenes; matched r14 phase05 baseline frozen before truth.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "Each dataset and variant from scratch, shared architecture and rule; no historical restorer or recognizer used in training.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-phase-frequency-lora-wisig-s2026120541-r14/SIDE/phase05/model.pt",
+        "role": "Frozen source-only parent for evaluation and equal-edit controls; excluded from training."
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "Freeze each from-scratch fit after 640 updates; advance only if both datasets meet every pre-registered source criterion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa GPU6 and GPU4; WiSig GPU0 and GPU3; one task worker per GPU and free-memory precheck.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-phase-context-lora-wisig-s2026120541-r16",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/state.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/score.log",
+    "n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/submit.json",
+    "n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/controller.log",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same-packet paired accuracy versus r14 phase05 and registered controls",
+      "learned vs fixed and disabled gain",
+      "worst receiver and TX/day groups",
+      "training cost and B1 latency"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-context05",
+      "method": "context05",
+      "purpose": "Shared long-lag features with phase-frequency supervision weight 0.5",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context05/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "long"
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context05",
+      "log_path": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context05/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json lora context05",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context05/model.pt",
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context05/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-context40",
+      "method": "context40",
+      "purpose": "Shared long-lag features with phase-frequency supervision weight 4.0",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context40/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 4,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 4.0,
+        "solve_strength": 0.7,
+        "phase_context": "long"
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context40",
+      "log_path": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context40/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json lora context40",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context40/model.pt",
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/lora/context40/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-context05",
+      "method": "context05",
+      "purpose": "Shared long-lag features with phase-frequency supervision weight 0.5",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context05/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "long"
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context05",
+      "log_path": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context05/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json wisig context05",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context05/model.pt",
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context05/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-context40",
+      "method": "context40",
+      "purpose": "Shared long-lag features with phase-frequency supervision weight 4.0",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context40/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 3,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 4.0,
+        "solve_strength": 0.7,
+        "phase_context": "long"
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context40",
+      "log_path": "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context40/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-phase-context-lora-wisig-s2026120541-r16-release/runtime.json wisig context40",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context40/model.pt",
+        "n607-project:/runs/20261206-phase1-phase-context-lora-wisig-s2026120541-r16/wisig/context40/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Two datasets remain disjoint and train separate independently initialized weights.",
+    "Long context adds correlations at N/32, N/16, N/8; for WiSig one added lag duplicates the original lag 16. All correlations use the original N denominator.",
+    "Both variants share architecture and all other rules across datasets; context05 changes only phase context versus r14 phase05.",
+    "Source gate: three views within 0.5 pp of strongest registered control; RX/TX groups >=50 packets no worse than 3 pp; hard-view paired 95% lower bound >0 against all required controls including equal-edit and no greater raw-correct harm; both sides pass before three-seed formal.",
+    "Freeze both source-V prediction sets before independent truth-side scoring; zero target access."
+  ]
+}

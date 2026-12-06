@@ -1,0 +1,32 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-guarded-map-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "FAILED",
+    "error": "fit worker failed for lora"
+  },
+  "controller": {
+    "live": false
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 4131,
+      "last": [
+        "    return evidence, delta, probability>=PSEUDO_MIN, torch.as_tensor(quiet, device=DEVICE)",
+        "RuntimeError: Could not infer dtype of numpy.bool"
+      ]
+    }
+  },
+  "markers": {
+    "wave": {
+      "lora": 1200
+    },
+    "guard": {},
+    "predictions": []
+  },
+  "log_growth": {
+    "fit-lora.log": 1812
+  }
+}

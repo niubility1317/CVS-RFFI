@@ -1,0 +1,79 @@
+{
+  "state": {
+    "status": "SOURCE_FROZEN",
+    "method": "complex_direction",
+    "target_reads": 0
+  },
+  "fits": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "run_id": "20261201-phase1-unified-best-train-s2026120131-r01",
+      "code_commit": "45145e0ce4ea575fba169ae6ac355555cb040519",
+      "dataset": "lora",
+      "method": "complex_direction",
+      "architecture": "UnifiedComplexDirectionRestorer",
+      "initialization": "fresh_identity_heads",
+      "seed": 2026120131,
+      "steps": 1200,
+      "batch": 8,
+      "fit_source_u": 5120,
+      "reused_source_u": 2560,
+      "new_source_u": 2560,
+      "selection": "20261201-phase1-unified-formal-selection-s2026120121-r01",
+      "selection_excluded": true,
+      "source_target_ancestor": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+      "parameters": 13243,
+      "teacher_in_optimizer": false,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "extra_source_coverage": {
+        "raw_disagreements": 600,
+        "radial_repairs": 464,
+        "complex_repairs": 581,
+        "selected_repairs": 581,
+        "selected_improvements": 600
+      },
+      "cached_preparation_seconds": 40.72348045697436,
+      "observation_seconds": 79.49042909964919,
+      "target_seconds": 44.95646200608462,
+      "training_seconds": 23.53338061692193,
+      "peak_cuda_bytes": 2905759744
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "run_id": "20261201-phase1-unified-best-train-s2026120131-r01",
+      "code_commit": "45145e0ce4ea575fba169ae6ac355555cb040519",
+      "dataset": "wisig",
+      "method": "complex_direction",
+      "architecture": "UnifiedComplexDirectionRestorer",
+      "initialization": "fresh_identity_heads",
+      "seed": 2026120131,
+      "steps": 1200,
+      "batch": 32,
+      "fit_source_u": 5120,
+      "reused_source_u": 2560,
+      "new_source_u": 2560,
+      "selection": "20261201-phase1-unified-formal-selection-s2026120121-r01",
+      "selection_excluded": true,
+      "source_target_ancestor": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+      "parameters": 13243,
+      "teacher_in_optimizer": false,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "extra_source_coverage": {
+        "raw_disagreements": 371,
+        "radial_repairs": 140,
+        "complex_repairs": 216,
+        "selected_repairs": 216,
+        "selected_improvements": 371
+      },
+      "cached_preparation_seconds": 67.09081752318889,
+      "observation_seconds": 9.00484893284738,
+      "target_seconds": 3.2171979541890323,
+      "training_seconds": 21.786006080918014,
+      "peak_cuda_bytes": 137113088
+    }
+  }
+}

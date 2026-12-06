@@ -1,0 +1,190 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-lora-phase-rank-target-s2026114657-r01",
+  "group_id": "phase1-lora-hard-margin-development-screen",
+  "display_name": "LoRa real-gain phase-preserving correction fresh target screen",
+  "description": "Fixed source s4649 native real-gain phase-preserving correction on 500 remaining b200_2 packets.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "recognizer-guided",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-lora-phase-rank-s2026114649-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "14470c74442759b4455f4c5fb9c6b891cb79ff95",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off, independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-lora-phase-rank-target-s2026114657-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "b200_2 500 indices selected seed2026114657 after excluding 1500 goal IDs; historical full benchmark exposed.",
+    "label_map_ref": "Official ten-class labels connected after all six modes and both views freeze.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "not used by this run"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Original native 8192-point Full practical_low_urban post_sync/noEQ, same per-ID target channel_job and session/seed as historical full test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Six per-packet predictions, both views frozen before independent truth scoring.",
+    "external_method_exception": null,
+    "claim_scope": "Fixed LoRa source-L and authorized E104-U pseudo-label trained positive real gain; no target fitting."
+  },
+  "checkpoint": {
+    "initialization": "Fixed s4649 source-only real-gain phase correction with original LoRa R17, LoRa adapted R69 and W24 E104.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-phase-rank-s2026114649-r01",
+        "role": "source-E104-guided final 3000-step positive real spectral correction"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "same-contract original LoRa native R17"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "same-contract LoRa real gain control"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "frozen E104/default head"
+      },
+      {
+        "ref": "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01",
+        "role": "exploratory source-only fusion control"
+      }
+    ],
+    "contract_check_ref": "Prior frozen checkpoints and same lora_rx5_main_v1:392005 role/receiver/ten-class identities; strict loads",
+    "provenance_verdict": "No cross-dataset checkpoint. LoRa source-only pretarget fixed weights; historic target results have been exposed and source V used by E104 selection.",
+    "selection_rule": "Fixed final 3000 source updates; primary realgain/adapted-R69 lowurban each half >=2 and clean >=-4; direct/R17 reported."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker; first GPU with >=8192 MiB free in order 5,7,2,3,6,1,4,0; concurrent WiSig worker preserved.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-lora-phase-rank-target-s2026114657-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-lora-phase-rank-target-s2026114657-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-lora-phase-rank-target-s2026114657-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_lora_phase_rank_target publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-lora-phase-rank-target-s2026114657-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, target contract mismatch, output collision, nonfinite outputs, incomplete predictions or scoring failure; preserve all other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "panel.json",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet accuracy",
+      "repaired/harmed/net",
+      "two half nets",
+      "2000 bootstrap 95% interval",
+      "pseudo accepted/exposed",
+      "source fit seconds",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "b200_2 500 physical packets excluding earlier goal IDs; historical full benchmark exposed",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-lora-phase-rank-target-s2026114657-r01/screen.npz",
+    "scorer_ref": "project:/local_artifacts/20261128-phase1-lora-phase-rank-target-s2026114657-r01/readback/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora_phase_rank_fresh_500_screen",
+      "method": "Fixed E104-guided positive real correction preserving native LoRa real-gain phase.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_lora_phase_rank_target.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-lora-phase-rank-target-s2026114657-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 500,
+        "target_receiver": "b200_2",
+        "selector_seed": 2026114657,
+        "historical_target_exposure": true,
+        "excluded_prior_goal_ids": 1500
+      },
+      "seeds": {
+        "model": 2026114649,
+        "split": 392005,
+        "data": 2026114657,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026114660
+      },
+      "seed_notes": "fixed s4649; 500 remaining b200_2 indices seed2026114657 and halves seed2026114660.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None during target prediction; fixed 3000-step source-only candidate.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No target training; remaining 500 b200_2 packets x two views x six modes.",
+      "output_root": "n607-project:/runs/20261128-phase1-lora-phase-rank-target-s2026114657-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-lora-phase-rank-target-s2026114657-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_lora_phase_rank_target predict n607-project:/releases/20261128-phase1-lora-phase-rank-target-s2026114657-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "panel.json",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historic full benchmark and b200_2 exposed; prior 1500 goal physical IDs excluded.",
+    "All six modes and both views freeze before independent CPU truth-side scoring.",
+    "Real gain and LoRa adapted R69 each lowurban half >=2 and clean >=-4; direct/R17 reported; independent RX replication required."
+  ]
+}

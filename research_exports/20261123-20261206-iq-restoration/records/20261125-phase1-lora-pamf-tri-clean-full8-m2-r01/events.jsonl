@@ -1,0 +1,3 @@
+{"at":"2026-11-24T18:07:41+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T18:10:13+00:00","status":"RUNNING","note":"归档 SHA 和 N607 编译 VERIFIED。真实源 smoke、两条远端训练和增长日志已核实。本机独立归档通过源 smoke 和 40,000 包 clean 缓存准备，GPU0 启动新增候选。独立评分器等待合法 clean 预测全部冻结。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T18:38:52+00:00","status":"ANALYZED","note":"两行正式 clean 独立评分完成。首尾候选 N607 L 99.929%、V 95.650%、clean 90.663%，本机 L 99.929%、V 95.925%。目标证据为 30,000 包 truth-last。","evidence":["experiment.json","report.md"],"row_id":null}

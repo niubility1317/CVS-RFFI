@@ -1,0 +1,240 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "anchor_fusion",
+    "gate_fusion",
+    "contrast_fusion",
+    "solve2_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      252,
+      252,
+      251,
+      245,
+      252,
+      252,
+      254,
+      254,
+      251,
+      252,
+      251,
+      252,
+      252
+    ],
+    "practical_low_urban": [
+      172,
+      212,
+      210,
+      154,
+      209,
+      212,
+      211,
+      215,
+      212,
+      211,
+      211,
+      212,
+      212
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 67,
+      "harmed": 27,
+      "net": 40,
+      "half_nets": [
+        15,
+        25
+      ],
+      "ci95": [
+        22.0,
+        59.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 15,
+      "harmed": 15,
+      "net": 0,
+      "half_nets": [
+        -2,
+        2
+      ],
+      "ci95": [
+        -10.0,
+        11.0
+      ],
+      "passes": false
+    },
+    "dura_v1": {
+      "repaired": 8,
+      "harmed": 6,
+      "net": 2,
+      "half_nets": [
+        -3,
+        5
+      ],
+      "ci95": [
+        -5.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 79,
+      "harmed": 21,
+      "net": 58,
+      "half_nets": [
+        20,
+        38
+      ],
+      "ci95": [
+        39.0,
+        77.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 19,
+      "harmed": 16,
+      "net": 3,
+      "half_nets": [
+        0,
+        3
+      ],
+      "ci95": [
+        -9.0,
+        15.0
+      ],
+      "passes": false
+    },
+    "urban_fusion": {
+      "repaired": 16,
+      "harmed": 16,
+      "net": 0,
+      "half_nets": [
+        -2,
+        2
+      ],
+      "ci95": [
+        -11.0,
+        11.0
+      ],
+      "passes": false
+    },
+    "action_fusion": {
+      "repaired": 15,
+      "harmed": 14,
+      "net": 1,
+      "half_nets": [
+        -2,
+        3
+      ],
+      "ci95": [
+        -9.0,
+        12.0
+      ],
+      "passes": false
+    },
+    "probe_fusion": {
+      "repaired": 13,
+      "harmed": 16,
+      "net": -3,
+      "half_nets": [
+        -4,
+        1
+      ],
+      "ci95": [
+        -13.0,
+        8.0
+      ],
+      "passes": false
+    },
+    "anchor_fusion": {
+      "repaired": 7,
+      "harmed": 7,
+      "net": 0,
+      "half_nets": [
+        -2,
+        2
+      ],
+      "ci95": [
+        -7.0,
+        8.0
+      ],
+      "passes": false
+    },
+    "gate_fusion": {
+      "repaired": 10,
+      "harmed": 9,
+      "net": 1,
+      "half_nets": [
+        -1,
+        2
+      ],
+      "ci95": [
+        -8.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "contrast_fusion": {
+      "repaired": 15,
+      "harmed": 14,
+      "net": 1,
+      "half_nets": [
+        0,
+        1
+      ],
+      "ci95": [
+        -9.0,
+        12.0
+      ],
+      "passes": false
+    },
+    "solve2_fusion": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "dura_v1": 1,
+    "real_gain": 7,
+    "prior_fusion": 0,
+    "urban_fusion": 0,
+    "action_fusion": -2,
+    "probe_fusion": -2,
+    "anchor_fusion": 1,
+    "gate_fusion": 0,
+    "contrast_fusion": 1,
+    "solve2_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical full target benchmark exposed; target receiver metadata accessed only for panel selection; TX truth independently connected after both views and all modes froze. This panel excludes the previous 2100 target screening IDs; all eight panels must be excluded from held-out subset analysis."
+}

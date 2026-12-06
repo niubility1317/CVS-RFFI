@@ -1,0 +1,214 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_COHERENT_STAGE_MERGE_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "agreement_group_merge": {
+        "lora": false,
+        "wisig": false
+      },
+      "pooled_stage_merge": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 1127,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "COHERENT_STAGE_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 667,
+      "optimization_steps": 240,
+      "holdout": {
+        "trusted": 498,
+        "low_urban": {
+          "agreement_group_merge": {
+            "full": {
+              "repaired": 3,
+              "harmed": 6,
+              "net": -3
+            },
+            "half": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            }
+          },
+          "pooled_stage_merge": {
+            "full": {
+              "repaired": 3,
+              "harmed": 6,
+              "net": -3
+            },
+            "half": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            }
+          }
+        }
+      },
+      "prediction_seconds": 110.57154216617346
+    },
+    "wisig": {
+      "log_bytes": 1139,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "COHERENT_STAGE_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 539,
+      "optimization_steps": 240,
+      "holdout": {
+        "trusted": 504,
+        "low_urban": {
+          "agreement_group_merge": {
+            "full": {
+              "repaired": 10,
+              "harmed": 6,
+              "net": 4
+            },
+            "half": {
+              "repaired": 4,
+              "harmed": 2,
+              "net": 2
+            }
+          },
+          "pooled_stage_merge": {
+            "full": {
+              "repaired": 11,
+              "harmed": 8,
+              "net": 3
+            },
+            "half": {
+              "repaired": 5,
+              "harmed": 4,
+              "net": 1
+            }
+          }
+        }
+      },
+      "prediction_seconds": 32.063131720758975
+    }
+  },
+  "results": {
+    "lora": {
+      "agreement_group_merge": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 29,
+            "harmed": 22,
+            "net": 7,
+            "difference_pp": 0.09722222222222222
+          },
+          "practical_low_urban": {
+            "repaired": 10,
+            "harmed": 10,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          -0.09722222222222222,
+          0.2777777777777778
+        ],
+        "passes": false
+      },
+      "pooled_stage_merge": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 30,
+            "harmed": 21,
+            "net": 9,
+            "difference_pp": 0.125
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 10,
+            "net": 1,
+            "difference_pp": 0.08333333333333333
+          }
+        },
+        "ci": [
+          -0.06944444444444445,
+          0.3194444444444444
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "agreement_group_merge": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 83,
+            "harmed": 54,
+            "net": 29,
+            "difference_pp": 0.26851851851851855
+          },
+          "practical_low_urban": {
+            "repaired": 33,
+            "harmed": 27,
+            "net": 6,
+            "difference_pp": 0.3333333333333333
+          }
+        },
+        "ci": [
+          0.046296296296296294,
+          0.5
+        ],
+        "passes": false
+      },
+      "pooled_stage_merge": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 83,
+            "harmed": 58,
+            "net": 25,
+            "difference_pp": 0.23148148148148148
+          },
+          "practical_low_urban": {
+            "repaired": 30,
+            "harmed": 27,
+            "net": 3,
+            "difference_pp": 0.16666666666666666
+          }
+        },
+        "ci": [
+          0.0,
+          0.4722222222222222
+        ],
+        "passes": false
+      }
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+  "group_id": "phase1-joint-native-recovery-positive-spectral-gain",
+  "display_name": "WISIG 原生恢复链联合训练与逐频实增益",
+  "description": "保留相同逐频实增益头，以 DURA 反投影响应形成正增益。LoRa 联合微调原生核心且固定 R02/R07 证据支。WiSig 联合训练全部原 R02/R07/R17，增益进入三个 MAP 的观测权重。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "joint-restoration",
+    "spectral-real-gain",
+    "source-coverage",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "2ae5b51ac5a395edf494e55883a3dd5835875e64",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-wisig-joint-native-gain-s2026120141-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "RX14-7 沿用困难接收机，排除已登记同机 16800 个开发包，在剩余 7200 个位置独立固定 1200。",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "15 个 WiSig 源 RX/date，各 2400 个不同合法隐藏 U，共 36000。每包两份独立 25 MHz/2450 MHz residual/post-sync/no-EQ 源观测。每份访问一次。模拟器按合同使用 FP64 中间输入的单位 RMS；独立源会话和随机数，不读取目标或仿真精确作用。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Training uses hidden source clean/ref IQ and authorized same-contract generated received IQ. Original R17 supplies previously frozen waveform references. No F/TX/pseudo-labels/source V or target fitting."
+  },
+  "checkpoint": {
+    "initialization": "原合法未压缩 R17 E20/4940 初始化，重新训练全部 R02/R07/三阶段 R17 先验和新增逐频头。逐频头从零末层开始，首次输出复现原恢复。",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Source-selected uncompressed R17 E20/4940, initializes same-contract R02/R07 and three prior modules; frozen duplicate supplies source waveform references."
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Only original uncompressed WiSig R17 E20/4940, fixed in the legal registered source scope, initialized into the original graph and frozen for source waveform references. No historical R65/R69 checkpoint. F50 on frozen predictions only.",
+    "selection_rule": "按唯一预设终步冻结，不使用测试选模。所有历史探索权重和 R69 均未载入本轮训练。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+    "local_artifact_root": "project:/local_artifacts/20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_joint_recovery_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261201-phase1-wisig-joint-native-gain-s2026120141-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "不匹配契约、真实源烟测失败、不有限损失或梯度、预置物理包或冻结输出不完整时停止并保存。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "实际目标两景准确率",
+      "逐包净改对及 bootstrap",
+      "关闭训练后的频域增益",
+      "恢复耗时参数与内存"
+    ],
+    "dimensions": [
+      "14-7 固定 1200 个物理包，clean 和 practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_joint_recovery_run score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_native_joint_frequency_gain",
+      "method": "Joint native restorer and positive frequency gain",
+      "purpose": "candidate",
+      "config_ref": "experiments.pamf_lora_main.dura_real_gain_joint_recovery_run",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-wisig-joint-native-gain-s2026120141-r01-release/runtime.json",
+      "data_overrides": {
+        "physical_panel_count": 1200,
+        "source_U_count": 36000,
+        "F_feature_calls": 0,
+        "source_forward_observation_views": 2,
+        "fit_target_reads": 0,
+        "fit_TX_reads": 0,
+        "pseudo_labels": 0
+      },
+      "seeds": {
+        "model": 2026120141,
+        "split": 392005,
+        "data": 2026120141,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026120141
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW R02 1e-5/R07 2e-5/R17 3e-5/实增益 2e-4，WD 1e-4 clip 1。",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "2400 步，每步 30 个分组 U，两轮各覆盖 36000 个，分别使用两份源模拟观测。F-free。终点/首 MAP 的波形与非线性特征、原 clean 锚点和无真参数的观测重投影。",
+      "output_root": "n607-project:/runs/20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-wisig-joint-native-gain-s2026120141-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_joint_recovery_run dispatch n607-project:/releases/20261201-phase1-wisig-joint-native-gain-s2026120141-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "保留相同逐频实增益头，以 DURA 反投影响应形成正增益。LoRa 联合微调原生核心且固定 R02/R07 证据支。WiSig 联合训练全部原 R02/R07/R17，增益进入三个 MAP 的观测权重。",
+    "RX14-7 沿用困难接收机，排除已登记同机 16800 个开发包，在剩余 7200 个位置独立固定 1200。",
+    "低城区相对 DURA/实增益分别净增至少 12 包，两半各至少 4；clean 最多净少 3。",
+    "两边全部主和辅助预测冻结后独立 CPU 评分。完整历史基准早已公开；此次选择优先使用本目标未参与筛查的物理行。"
+  ],
+  "registered_at": "2026-12-01T02:15:58+00:00"
+}

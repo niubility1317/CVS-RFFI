@@ -1,0 +1,200 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+  "group_id": "phase1-real-spectral-anchor-prior",
+  "display_name": "WISIG DURA with real spectral anchor prior",
+  "description": "DURA R02 estimates the coarse reconstruction and R07 estimates the per-packet widely-linear receive action. R17 starts at the frozen same-contract anchor and uses two CG steps per stage with an additional positive spectral quadratic penalty around that anchor. The anchor precision is predicted from current packet spectra and R07 innovation. The original data likelihood and its scalar variance are retained.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "paired-clean",
+    "real-gain",
+    "physical-retrain",
+    "truth-last",
+    "wisig",
+    "local-complex-shape",
+    "packetwise-rms",
+    "source-channel-reprojection",
+    "phase-resolved-cue",
+    "spectral-anchor-prior",
+    "positive-real-prior-precision"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "64f2b799174cbbb092ab35c06207cc92a7b19365",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "RX14-7 is the registered difficult receiver with 24,000 matched packets. Exclude 7,200 prior physical IDs, then sample 1,200 of the remaining 16,800. No target data for fit.",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "6,000 exact unique hidden source U packets (15 RX/day groups x 400), one independent 25 MHz/2450 MHz residual/post-sync/no-EQ observation per packet. Six scenes evenly allocated, three visits. Cache only the immutable original R17 anchors of identical legal source pairs."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "WiSig source IQ-only. Only deterministic local nonlinear IQ descriptors; no recognition weight, label or pseudo-label enters fit. Both frozen recovered target predictions precede independent scoring."
+  },
+  "checkpoint": {
+    "initialization": "Frozen original uncompressed R17 source E20/4940 anchor and same lawful original R17 components. New 257-parameter spectral head with last layer zeroed.",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Verified same-contract source artifact"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Both physical initialization and immutable anchor are original source-selected R17 unroll_unshared E20/4940. The anchor is a separately frozen copy. No R38 or deployed DURA v1 used by the candidate.",
+    "selection_rule": "Fixed terminal 1,200 source updates. Original R02/R07/R17 variant without prior target checkpoint loading. Per-bin prior precision is parameterized by 1 times exp of a bounded learned log-gain; two CG updates per stage."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_spectral_prior_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on incompatible checkpoint, output collision, bad panel, failed source-only smoke, nonfinite objective or gradients, or malformed target predictions."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "corrected/harmed/net with paired 95% bootstrap",
+      "gain diagnostics",
+      "fit seconds and CUDA allocation",
+      "source-only B1 recovery and frozen default-head latency"
+    ],
+    "dimensions": [
+      "14-7: 1,200 matched packets each, clean and practical_low_urban."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_spectral_prior_run score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_real_spectral_anchor_prior",
+      "method": "R02/R07/R17 with per-frequency real tether to frozen IQ anchor in the normal equations",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_cue_fit.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 1200,
+        "target_receiver": "14-7",
+        "fit_F_reads": 0,
+        "fit_TX_reads": 0,
+        "fit_target_reads": 0,
+        "fit_V_reads": 0,
+        "pseudo_labels": 0,
+        "source_selection_seed": 2026115429,
+        "exact_action_reads": 0,
+        "unique_source_packets": 6000,
+        "source_observations_per_packet": 1,
+        "source_visits_per_packet": 3,
+        "prior_strength": 1.0,
+        "fit_F_forwards": 0
+      },
+      "seeds": {
+        "model": 2026115429,
+        "split": 392005,
+        "data": 2026115429,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115429
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 1e-4 decay, joint clip=1. R02 2e-6; R07/R17 2e-5; gains 2e-4.",
+      "lr": 2e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1,200 fixed source updates. Loss uses paired source time-domain normalized error, power-balanced spectral residual, regret relative to anchor and clean anchor preservation. LoRa additionally uses 2,400 authorized frozen E104 feature forwards; WiSig F-free.",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_spectral_prior_run dispatch n607-project:/releases/20261130-phase1-wisig-spectral-anchor-prior-s2026115429-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "DURA R02 estimates the coarse reconstruction and R07 estimates the per-packet widely-linear receive action. R17 starts at the frozen same-contract anchor and uses two CG steps per stage with an additional positive spectral quadratic penalty around that anchor. The anchor precision is predicted from current packet spectra and R07 innovation. The original data likelihood and its scalar variance are retained.",
+    "RX14-7 is the registered difficult receiver with 24,000 matched packets. Exclude 7,200 prior physical IDs, then sample 1,200 of the remaining 16,800. No target data for fit.",
+    "Known prior development exclusions: 20261128-phase1-wisig-extrap-replicate-s2026113641-r01, 20261128-phase1-wisig-global-contrast-replicate-s2026113865-r01, 20261128-phase1-wisig-sample-risk-replicate-s2026113953-r01, 20261128-phase1-wisig-broad-groups-target-s2026114409-r01, 20261128-phase1-wisig-domain-robust-replicate-s2026114585-r01, 20261128-phase1-wisig-pair-rank-replicate-s2026114625-r01, 20261130-phase1-wisig-paired-channel-s2026115289-r01, 20261130-phase1-wisig-cue-gain-s2026115321-r01, 20261130-phase1-wisig-spectral-likelihood-s2026115369-r01, 20261130-phase1-wisig-broad-likelihood-s2026115393-r01",
+    "Against each of the matched DURA and real-gain controls: low urban net >=12 and each fixed 600-half >=4. Clean net >=-3. Full only if the respective dataset passes.",
+    "Historical full benchmark exposure exists. Registered target IDs and no target IQ/truth/statistics are used to form the panel before access; no result feeds back into this run."
+  ],
+  "registered_at": "2026-11-30T12:25:01+00:00"
+}

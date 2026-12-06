@@ -1,0 +1,119 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-spectral-speed-s2026113031-r02",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "Bilateral exact replay speed measurements",
+  "description": "Use the same frozen lawful source packets and checkpoints to compare runtime and exact equality.",
+  "authorization": "Current source-only shared restoration optimization; no target access.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-spectral-retention-train-s2026113031-r01"
+  ],
+  "code": {
+    "commit": "bce76b74f7fec5df5c42796a58146f710e24d331",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-spectral-speed-s2026113031-r02-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "first registered U_s IDs, training and pilot-sized batches",
+    "roles": {
+      "source": "U_s"
+    },
+    "exposure": "source only; no target observations accessed"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "same fixed final source gain and frozen branches on both code paths",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-spectral-retention-train-s2026113031-r01",
+        "role": "unchanged source checkpoint"
+      }
+    ],
+    "selection_rule": "Same exact rooted source state. Fixed FP32 gradient tolerance rtol=1e-5, atol=2e-6 with same-path repeat; predictions, waveforms, counts and loss remain exact."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 5 sequential rows",
+    "launch_command": "N607 release of experiments.pamf_lora_main.shared_spectral_speed_probe dispatch; CUDA_VISIBLE_DEVICES=5 per worker",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-spectral-speed-s2026113031-r02",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-spectral-speed-s2026113031-r02",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-spectral-speed-s2026113031-r02",
+    "stop_rule": "Wrong source, unavailable GPU, waveform/loss/prediction parity, FP32 gradient tolerance, or execution failure."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "exact waveform, predictions, training loss, gradients and source counts",
+      "median and P95 synchronous train step and pilot batches"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "diagnostic",
+      "method": "Exact source-only archived and optimized paths",
+      "config_ref": "experiments.pamf_lora_main.shared_spectral_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-spectral-speed-s2026113031-r02-release/runtime.json",
+      "seeds": {
+        "model": 2026113031,
+        "split": 392005,
+        "data": 2026113033,
+        "augmentation": 2026113032,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen exact source weights and fixed lawful source packets.",
+      "scenario": [
+        "source-only training step and pilot forward"
+      ],
+      "budget_ref": "3 warmups, 20 paired measurements",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-spectral-speed-s2026113031-r02\\lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-spectral-speed-s2026113031-r02/lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_spectral_speed_probe worker n607-project:/releases/20261130-phase1-shared-spectral-speed-s2026113031-r02-release/runtime.json lora",
+      "expected_artifacts": [
+        "measurements.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "diagnostic",
+      "method": "Exact source-only archived and optimized paths",
+      "config_ref": "experiments.pamf_lora_main.shared_spectral_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-spectral-speed-s2026113031-r02-release/runtime.json",
+      "seeds": {
+        "model": 2026113031,
+        "split": 2026092701,
+        "data": 2026113033,
+        "augmentation": 2026113032,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen exact source weights and fixed lawful source packets.",
+      "scenario": [
+        "source-only training step and pilot forward"
+      ],
+      "budget_ref": "3 warmups, 20 paired measurements",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-spectral-speed-s2026113031-r02\\wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-spectral-speed-s2026113031-r02/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_spectral_speed_probe worker n607-project:/releases/20261130-phase1-shared-spectral-speed-s2026113031-r02-release/runtime.json wisig",
+      "expected_artifacts": [
+        "measurements.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "lora.json",
+    "wisig.json"
+  ],
+  "replaces_run_id": "20261130-phase1-shared-spectral-speed-s2026113031-r01",
+  "registered_at": "2026-11-30T11:18:14+00:00"
+}

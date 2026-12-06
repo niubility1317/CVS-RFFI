@@ -1,0 +1,203 @@
+{
+  "time": "2026-11-23T20:23:50.049804+00:00",
+  "state": {
+    "status": "SOURCE_SCORED"
+  },
+  "smoke": {
+    "status": "PASS",
+    "target_reads": 0,
+    "V_reads": 0,
+    "parameters": {
+      "waveform": 5797,
+      "relation": 5797
+    },
+    "b1": {
+      "source_clean": {
+        "active": false,
+        "median_ms": 3.731942386366427
+      },
+      "generic_disturbed": {
+        "active": true,
+        "median_ms": 9.899774915538728
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": null,
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "score",
+      "scheduled_gpu": "None",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "score-source.log": {
+      "bytes": 32,
+      "completed_views": 0
+    },
+    "fit-relation.log": {
+      "bytes": 110651,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.754490613937378,
+          1.1548885107040405,
+          0.08399442583322525,
+          -3.710933208465576,
+          3.355055332183838,
+          2.5472359657287598
+        ],
+        "6000": [
+          1.6953246593475342,
+          1.0779401063919067,
+          0.08064046502113342,
+          -4.050953388214111,
+          3.1652679443359375,
+          2.3989946842193604
+        ],
+        "12000": [
+          1.6889562606811523,
+          1.050803542137146,
+          0.07972443103790283,
+          -4.040962219238281,
+          3.1450841426849365,
+          2.364445924758911
+        ],
+        "20000": [
+          1.687312126159668,
+          1.0258089303970337,
+          0.07930504530668259,
+          -4.065889358520508,
+          3.142719030380249,
+          2.345747232437134
+        ],
+        "30000": [
+          1.6862846612930298,
+          0.996096134185791,
+          0.07872830331325531,
+          -4.092322826385498,
+          3.131394863128662,
+          2.3245034217834473
+        ]
+      }
+    },
+    "evaluate-full.log": {
+      "bytes": 754,
+      "completed_views": 7
+    },
+    "fit_smoke-relation.log": {
+      "bytes": 132,
+      "completed_views": 0
+    },
+    "fit_smoke-waveform.log": {
+      "bytes": 132,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "fit-waveform.log": {
+      "bytes": 110675,
+      "completed_views": 0,
+      "step": 40000,
+      "records": 801,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.7749015092849731,
+          1.1611990928649902,
+          0.08951782435178757,
+          -3.914120674133301,
+          3.529334306716919,
+          2.7520811557769775
+        ],
+        "6000": [
+          1.6993447542190552,
+          1.0414555072784424,
+          0.08220882713794708,
+          -4.531546115875244,
+          3.326495409011841,
+          2.5909807682037354
+        ],
+        "12000": [
+          1.6906131505966187,
+          0.9899516105651855,
+          0.08019576221704483,
+          -4.652584552764893,
+          3.3187713623046875,
+          2.5634210109710693
+        ],
+        "20000": [
+          1.6874648332595825,
+          0.9738442301750183,
+          0.0790039524435997,
+          -4.71146297454834,
+          3.311218023300171,
+          2.54175066947937
+        ],
+        "30000": [
+          1.686266541481018,
+          0.967303454875946,
+          0.07867886871099472,
+          -4.766214847564697,
+          3.307490825653076,
+          2.5312469005584717
+        ]
+      }
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    }
+  },
+  "frozen_files": 2,
+  "scores_present": 2
+}

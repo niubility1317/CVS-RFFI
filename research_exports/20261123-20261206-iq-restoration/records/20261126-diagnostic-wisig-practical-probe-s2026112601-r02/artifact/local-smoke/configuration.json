@@ -1,0 +1,32 @@
+{
+  "choices": [
+    {
+      "arm": "relative_source",
+      "ridge": 120.0,
+      "objective": 0.2839766579345931,
+      "metrics": "mean, P95, high-guard mean, high-guard P95",
+      "held_proxy": [
+        0.13972874680403413,
+        0.5769916445222358,
+        0.4050703060026892,
+        1.094566206383227
+      ]
+    },
+    {
+      "arm": "relative_weak_tail",
+      "ridge": 120.0,
+      "objective": 0.8031764803046546,
+      "metrics": "mean, P95, high-guard mean, high-guard P95",
+      "held_proxy": [
+        0.15202997053126013,
+        0.6373450020442073,
+        0.44121822494650004,
+        1.1364668003903067
+      ]
+    }
+  ],
+  "weak_guard": 0.033737078412564216,
+  "physical_fit": 96,
+  "physical_hold": 48,
+  "high_guard_views": 148
+}

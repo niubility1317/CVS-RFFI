@@ -1,0 +1,108 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s_diagnostic_only",
+    "fit_physical": 1000,
+    "heldout_physical": 600,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "restorer_weight_writes": 0,
+    "step_budget": 480,
+    "results": {
+      "clean_false_positive": 0,
+      "clean_count": 600,
+      "panels": {
+        "low_suburban_aligned": {
+          "n": 177,
+          "predicted_shifts": 0,
+          "raw": 132,
+          "learned": 132,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_suburban_causal": {
+          "n": 212,
+          "predicted_shifts": 190,
+          "raw": 28,
+          "learned": 159,
+          "known_correctable": 139,
+          "repaired": 134,
+          "harmed": 3
+        },
+        "low_urban_aligned": {
+          "n": 184,
+          "predicted_shifts": 0,
+          "raw": 89,
+          "learned": 89,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_causal": {
+          "n": 186,
+          "predicted_shifts": 84,
+          "raw": 34,
+          "learned": 79,
+          "known_correctable": 63,
+          "repaired": 46,
+          "harmed": 1
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s_diagnostic_only",
+    "fit_physical": 1000,
+    "heldout_physical": 600,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "restorer_weight_writes": 0,
+    "step_budget": 480,
+    "results": {
+      "clean_false_positive": 0,
+      "clean_count": 600,
+      "panels": {
+        "low_suburban_aligned": {
+          "n": 179,
+          "predicted_shifts": 0,
+          "raw": 155,
+          "learned": 155,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_suburban_causal": {
+          "n": 202,
+          "predicted_shifts": 0,
+          "raw": 186,
+          "learned": 186,
+          "known_correctable": 8,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_aligned": {
+          "n": 188,
+          "predicted_shifts": 0,
+          "raw": 107,
+          "learned": 107,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_causal": {
+          "n": 174,
+          "predicted_shifts": 0,
+          "raw": 114,
+          "learned": 114,
+          "known_correctable": 16,
+          "repaired": 0,
+          "harmed": 0
+        }
+      }
+    }
+  }
+]

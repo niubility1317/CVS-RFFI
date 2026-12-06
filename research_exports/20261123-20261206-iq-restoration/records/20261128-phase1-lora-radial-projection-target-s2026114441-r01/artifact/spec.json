@@ -1,0 +1,180 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-lora-radial-projection-target-s2026114441-r01",
+  "group_id": "phase1-lora-hard-margin-development-screen",
+  "display_name": "LoRa phase-preserving physical radial projection",
+  "description": "No-training R17 physical recovery projected as bounded real per-frequency gain along the fixed real-gain output, screened on exposed b200_2 panel.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "recognizer-guided",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "62b336c86fec5497d2b32abb237adfe3f144f4de",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off, independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-lora-radial-projection-target-s2026114441-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "Reuse fixed 300 blind indices of b200_2 s3145-r02 panel, original selector seed 2026113147. Historic target and panel already exposed. No new physical IDs exposed; 500 b200_2 packets remain unexposed by this goal.",
+    "label_map_ref": "Official ten-class labels connected after all six modes and both views freeze.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "not used by this run"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Original native 8192-point Full practical_low_urban post_sync/noEQ, same per-ID target channel_job and session/seed as historical full test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Six per-packet predictions, both views frozen before independent truth scoring.",
+    "external_method_exception": null,
+    "claim_scope": "No training or fitting; fixed original native R17 and original LoRa real-gain weights, deterministic per-packet 8x1024 spectral radial projection with gain in [0.75,1.25]."
+  },
+  "checkpoint": {
+    "initialization": "Frozen source-trained LoRa R17 and real-gain; frozen E104/default head; no new weights.",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "fixed native R17 physical recovery"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "fixed real-gain anchor"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "frozen E104/default head"
+      }
+    ],
+    "contract_check_ref": "Prior frozen checkpoints and same lora_rx5_main_v1:392005 role/receiver/ten-class identities; strict loads",
+    "provenance_verdict": "No cross-dataset checkpoint. LoRa source-only pretarget fixed weights; historic target results have been exposed and source V used by E104 selection.",
+    "selection_rule": "No training or target-derived hyperparameter. Before scoring fixed strength 0.25, ratio clamp [0,2]; four primary controls each half >=2 and clean >=-2."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker; first GPU with >=8192 MiB free in order 5,7,2,3,6,1,4,0; concurrent WiSig worker preserved.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-lora-radial-projection-target-s2026114441-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_lora_radial_projection_target publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-lora-radial-projection-target-s2026114441-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, target contract mismatch, output collision, nonfinite outputs, incomplete predictions or scoring failure; preserve all other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "panel.json",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet accuracy",
+      "repaired/harmed/net",
+      "two half nets",
+      "2000 bootstrap 95% interval",
+      "pseudo accepted/exposed",
+      "source fit seconds",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "target b200_2, 300 fixed blind indices",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora_radial_projection_development",
+      "method": "Project source-frozen R17 output along real-gain complex spectral phase; blend 0.25 with positive real gain [0.75,1.25].",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_lora_radial_projection_target.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-lora-radial-projection-target-s2026114441-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 300,
+        "target_receiver": "b200_2",
+        "reused_panel": "20261128-phase1-lora-r07-probe-target-s2026113145-r02",
+        "selector_seed": 2026113147,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026113147,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026114444
+      },
+      "seed_notes": "No new training; fixed b200_2 developmental panel; half permutation seed 2026114444.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; fixed deterministic spectral projection.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No training; 300 packets x two views x five modes; original parent source training costs inherited.",
+      "output_root": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-lora-radial-projection-target-s2026114441-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_lora_radial_projection_target predict n607-project:/releases/20261128-phase1-lora-radial-projection-target-s2026114441-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "panel.json",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historically exposed full target and development panel; no target fitting, threshold fitting or target-selected checkpoint.",
+    "No new training; fixed R17 and real-gain weights and projection strength 0.25 chosen before target evaluation.",
+    "All five modes and both views freeze before independent truth scoring; fixed-weight RX replication required on first-stage pass."
+  ]
+}

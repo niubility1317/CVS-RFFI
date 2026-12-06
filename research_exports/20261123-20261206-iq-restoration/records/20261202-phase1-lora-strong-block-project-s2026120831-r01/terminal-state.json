@@ -1,0 +1,69 @@
+{
+  "dataset": "lora",
+  "state": {
+    "status": "FAILED",
+    "error": "smoke failed. Preserve partial artifacts."
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release",
+    "code_commit": "d89286d354765b7fc8dcbcdd285a95699f7d4c1e",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-strong-block-project-s2026120831-r01"
+  },
+  "logs": {
+    "smoke": {
+      "size": 4012,
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 196, in _run_module_as_main",
+        "    return _run_code(code, main_globals, None,",
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 86, in _run_code",
+        "    exec(code, run_globals)",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_block_projection_run.py\", line 199, in <module>",
+        "    main()",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_block_projection_run.py\", line 195, in main",
+        "    fit(rt, smoke=args.action == 'smoke')",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_block_projection_run.py\", line 85, in fit",
+        "    upstream, data, ids, original, teacher = base.bind_source(rt)",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_unified_branch_refit.py\", line 82, in bind_source",
+        "    original = upstream(rt)",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_unified_branch_refit.py\", line 73, in upstream",
+        "    from experiments.pamf_lora_main import unified_inherited_routing_screen as original",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_inherited_routing_screen.py\", line 13, in <module>",
+        "    from experiments.pamf_lora_main import unified_inherited_fusion_screen as parent",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_inherited_fusion_screen.py\", line 14, in <module>",
+        "    from experiments.pamf_lora_main import unified_packet_anchor_screen as prior",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_packet_anchor_screen.py\", line 14, in <module>",
+        "    from experiments.pamf_lora_main import unified_reference_stage_probe as stages",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_reference_stage_probe.py\", line 13, in <module>",
+        "    from experiments.pamf_lora_main import unified_physical_cascade_screen as previous",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_physical_cascade_screen.py\", line 14, in <module>",
+        "    from experiments.pamf_lora_main import unified_physical_source_cache as physical",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_physical_source_cache.py\", line 13, in <module>",
+        "    from experiments.pamf_lora_main import unified_expert_mechanism_probe as experts",
+        "  File \"n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/experiments/pamf_lora_main/unified_expert_mechanism_probe.py\", line 14, in <module>",
+        "    from experiments.pamf_lora_main.dura_real_gain_fit import LORA_GAIN, WISIG_PARENT, lora_prior, wisig_models",
+        "ImportError: cannot import name 'lora_prior' from 'experiments.pamf_lora_main.dura_real_gain_fit' (n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_fit.py)"
+      ]
+    },
+    "controller": {
+      "size": 1169,
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 196, in _run_module_as_main",
+        "    return _run_code(code, main_globals, None,",
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 86, in _run_code",
+        "    exec(code, run_globals)",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_block_projection_run.py\", line 199, in <module>",
+        "    main()",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_block_projection_run.py\", line 190, in main",
+        "    run_stages(args.runtime, rt, __spec__.name, previous.panel, gpu_index=GPUS[d],",
+        "  File \"n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r01-release/experiments/pamf_lora_main/dura_real_gain_paired_run.py\", line 404, in run_stages",
+        "    raise RuntimeError(f'{stage} failed. Preserve partial artifacts.')",
+        "RuntimeError: smoke failed. Preserve partial artifacts."
+      ]
+    }
+  }
+}

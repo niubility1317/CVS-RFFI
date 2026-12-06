@@ -1,0 +1,261 @@
+{
+  "status": "COMPLETE",
+  "source_role": "held_out_U_IQ",
+  "proxy": "agreement_with_clean_frozen_reader",
+  "source_truth_reads": 0,
+  "target_reads": 0,
+  "data_mixed": false,
+  "held_out_physical_packets": 60,
+  "results": {
+    "practical_low_suburban": {
+      "r83_overlap100": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.9450851500034332,
+          0.9878998100757599,
+          0.9965550184249878
+        ],
+        "overlap_delta_vs_parent_median": 0.0,
+        "overlap_delta_vs_parent_median_ci95": [
+          0.0,
+          0.0
+        ],
+        "band_relative_error_median": [
+          0.1569221392273903,
+          0.9086212515830994,
+          0.9858085811138153,
+          0.9833745956420898,
+          0.9772783517837524,
+          0.9845588207244873,
+          0.9080639779567719,
+          0.16319436579942703
+        ],
+        "local_error_median": 0.010468114167451859,
+        "local_delta_vs_parent_median": 0.0,
+        "local_delta_vs_parent_median_ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_local_error_median": 1.2985595276404638e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.010343730449676514,
+        "known_noise_output_nmse_median": 0.005786370253190398,
+        "clean_decision_matches": 51,
+        "known_noise_clean_decision_matches": 56,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 5,
+          "harmed": 0,
+          "net": 5,
+          "delta_pp": 8.333333333333334
+        }
+      },
+      "local025": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.9478080630302429,
+          0.9879977405071259,
+          0.9977360963821411
+        ],
+        "overlap_delta_vs_parent_median": -0.00019699335098266602,
+        "overlap_delta_vs_parent_median_ci95": [
+          -0.00048467516899108887,
+          1.6391277313232422e-05
+        ],
+        "band_relative_error_median": [
+          0.15802764147520065,
+          0.908305287361145,
+          0.9865968227386475,
+          0.9834649860858917,
+          0.9769050180912018,
+          0.9845276474952698,
+          0.9138594567775726,
+          0.16354528814554214
+        ],
+        "local_error_median": 0.010375019162893295,
+        "local_delta_vs_parent_median": -7.726135663688183e-05,
+        "local_delta_vs_parent_median_ci95": [
+          -0.00011040642857551575,
+          -5.292193964123726e-05
+        ],
+        "clean_local_error_median": 1.3408950053417357e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.01029666280373931,
+        "known_noise_output_nmse_median": 0.005711570382118225,
+        "clean_decision_matches": 51,
+        "known_noise_clean_decision_matches": 56,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 5,
+          "harmed": 0,
+          "net": 5,
+          "delta_pp": 8.333333333333334
+        }
+      },
+      "local100": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.9634088993072509,
+          0.9878727197647095,
+          0.9975343108177185
+        ],
+        "overlap_delta_vs_parent_median": 0.00021755695343017578,
+        "overlap_delta_vs_parent_median_ci95": [
+          -0.00018912553787231445,
+          0.0011542439460754395
+        ],
+        "band_relative_error_median": [
+          0.1643446460366249,
+          0.9136618971824646,
+          0.9877095520496368,
+          0.9847859740257263,
+          0.9800410270690918,
+          0.9863145649433136,
+          0.9110278487205505,
+          0.1673923209309578
+        ],
+        "local_error_median": 0.010253933724015951,
+        "local_delta_vs_parent_median": -0.00020738993771374226,
+        "local_delta_vs_parent_median_ci95": [
+          -0.0002974690869450569,
+          -0.00013886019587516785
+        ],
+        "clean_local_error_median": 1.573139661559253e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.010202923323959112,
+        "known_noise_output_nmse_median": 0.005644835764542222,
+        "clean_decision_matches": 52,
+        "known_noise_clean_decision_matches": 55,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 3,
+          "harmed": 0,
+          "net": 3,
+          "delta_pp": 5.0
+        }
+      }
+    },
+    "practical_low_urban": {
+      "r83_overlap100": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.7232379913330078,
+          0.9518870115280151,
+          1.0010794281959534
+        ],
+        "overlap_delta_vs_parent_median": 0.0,
+        "overlap_delta_vs_parent_median_ci95": [
+          0.0,
+          0.0
+        ],
+        "band_relative_error_median": [
+          0.1191646009683609,
+          0.7781066000461578,
+          0.8497993648052216,
+          0.8494263589382172,
+          0.8468746840953827,
+          0.8024848699569702,
+          0.7885685563087463,
+          0.11190985888242722
+        ],
+        "local_error_median": 0.39742520451545715,
+        "local_delta_vs_parent_median": 0.0,
+        "local_delta_vs_parent_median_ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_local_error_median": 1.2985595276404638e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.39352379739284515,
+        "known_noise_output_nmse_median": 0.24039161205291748,
+        "clean_decision_matches": 37,
+        "known_noise_clean_decision_matches": 37,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 3,
+          "harmed": 3,
+          "net": 0,
+          "delta_pp": 0.0
+        }
+      },
+      "local025": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.727298903465271,
+          0.9545431733131409,
+          1.004221546649933
+        ],
+        "overlap_delta_vs_parent_median": 0.0005890130996704102,
+        "overlap_delta_vs_parent_median_ci95": [
+          -6.943941116333008e-06,
+          0.0016811050474643623
+        ],
+        "band_relative_error_median": [
+          0.11767121404409409,
+          0.7693109810352325,
+          0.850719153881073,
+          0.8480854332447052,
+          0.8409824371337891,
+          0.7979426085948944,
+          0.7865743637084961,
+          0.10986984148621559
+        ],
+        "local_error_median": 0.3933154493570328,
+        "local_delta_vs_parent_median": -0.004168525338172913,
+        "local_delta_vs_parent_median_ci95": [
+          -0.00835224986076355,
+          -0.0013373345136642456
+        ],
+        "clean_local_error_median": 1.3408950053417357e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.3896430432796478,
+        "known_noise_output_nmse_median": 0.23802342265844345,
+        "clean_decision_matches": 37,
+        "known_noise_clean_decision_matches": 37,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 3,
+          "harmed": 3,
+          "net": 0,
+          "delta_pp": 0.0
+        }
+      },
+      "local100": {
+        "count": 60,
+        "overlap_relative_error_p10_p50_p90": [
+          0.737755823135376,
+          0.9559555351734161,
+          1.0055977940559386
+        ],
+        "overlap_delta_vs_parent_median": 0.006541460752487183,
+        "overlap_delta_vs_parent_median_ci95": [
+          0.0019123554229736328,
+          0.00843656063079834
+        ],
+        "band_relative_error_median": [
+          0.117381751537323,
+          0.7706571519374847,
+          0.8578036427497864,
+          0.8514190018177032,
+          0.8492138385772705,
+          0.8039332628250122,
+          0.7852196395397186,
+          0.108539629727602
+        ],
+        "local_error_median": 0.3912496864795685,
+        "local_delta_vs_parent_median": -0.008077174425125122,
+        "local_delta_vs_parent_median_ci95": [
+          -0.014936000108718872,
+          -0.0009974054992198944
+        ],
+        "clean_local_error_median": 1.573139661559253e-05,
+        "clean_input_decision_preserved": 60,
+        "output_nmse_median": 0.3890029788017273,
+        "known_noise_output_nmse_median": 0.23469895869493484,
+        "clean_decision_matches": 36,
+        "known_noise_clean_decision_matches": 37,
+        "known_noise_vs_learned_proxy": {
+          "repaired": 3,
+          "harmed": 2,
+          "net": 1,
+          "delta_pp": 1.6666666666666667
+        }
+      }
+    }
+  }
+}

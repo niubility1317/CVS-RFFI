@@ -1,0 +1,201 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+  "group_id": "phase1-real-spectral-anchor-prior",
+  "display_name": "LORA DURA with real spectral anchor prior",
+  "description": "DURA R02 estimates the coarse reconstruction and R07 estimates the per-packet widely-linear receive action. R17 starts at the frozen same-contract anchor and uses two CG steps per stage with an additional positive spectral quadratic penalty around that anchor. The anchor precision is predicted from current packet spectra and R07 innovation. The original data likelihood and its scalar variance are retained.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "paired-clean",
+    "real-gain",
+    "physical-retrain",
+    "truth-last",
+    "lora",
+    "local-complex-shape",
+    "packetwise-rms",
+    "readout-aperture",
+    "source-channel-reprojection",
+    "phase-resolved-cue",
+    "spectral-anchor-prior",
+    "positive-real-prior-precision"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "64f2b799174cbbb092ab35c06207cc92a7b19365",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "RTL-SDR 2 is one of the least-exposed registered development receivers and is the first of those by ordinal. Exclude its earlier 300 blind order positions using the fixed source-independent panel; sample 1,200 of the remaining 1,700.",
+    "label_map_ref": "Hidden U carries no TX/pseudo labels during fit. Only authorized frozen E104 clean/restored features are used. The independent scorer opens target truth.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "rtl_2"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "6,000 hidden source U packets (5 RX x 1,200), one legal generic W24 observation per packet. One third of draws use independent passband-matched colored noise SNR [-8,4] dB and cutoff [75,200] kHz. No practical or exact actions."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Existing LoRa W24 feature-only exception in docs/PROJECT_PROTOCOL.md. Only paired U clean and generic disturbed restored source IQ feed the frozen reader. No logits loss, labels or pseudo-labels. Both frozen recovered target predictions precede independent scoring."
+  },
+  "checkpoint": {
+    "initialization": "Frozen original native real-gain anchor and lawful original LoRa native R17 components. New 257-parameter spectral head with last layer zeroed.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "Verified same-contract source artifact"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "Verified same-contract source artifact"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "Authorization-limited frozen E104 packet-feature teacher and original default recognition head."
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Frozen native real-gain anchor 36k extension/94k ancestry with authorized historical E104 training. Trainable physical branch initializes from source native R02/R07/R17 train (32k ancestor updates). Coarse stays frozen. E104 original default head is loaded for prediction only.",
+    "selection_rule": "Fixed terminal 1,200 source updates. Original R02/R07/R17 variant without prior target checkpoint loading. Per-bin prior precision is parameterized by 6 times exp of a bounded learned log-gain; two CG updates per stage."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 5, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_spectral_prior_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset lora",
+    "stop_rule": "Stop on incompatible checkpoint, output collision, bad panel, failed source-only smoke, nonfinite objective or gradients, or malformed target predictions."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "corrected/harmed/net with paired 95% bootstrap",
+      "gain diagnostics",
+      "fit seconds and CUDA allocation",
+      "source-only B1 recovery and frozen default-head latency"
+    ],
+    "dimensions": [
+      "rtl_2: 1,200 matched packets each, clean and practical_low_urban."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_spectral_prior_run score"
+  },
+  "rows": [
+    {
+      "row_id": "lora_real_spectral_anchor_prior",
+      "method": "R02/R07/R17 with per-frequency real tether to frozen IQ anchor in the normal equations",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_cue_fit.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 1200,
+        "target_receiver": "rtl_2",
+        "fit_F_reads": 1,
+        "fit_TX_reads": 0,
+        "fit_target_reads": 0,
+        "fit_V_reads": 0,
+        "pseudo_labels": 0,
+        "source_selection_seed": 2026115417,
+        "exact_action_reads": 0,
+        "unique_source_packets": 6000,
+        "source_observations_per_packet": 1,
+        "source_visits_per_packet": 1,
+        "prior_strength": 6.0,
+        "fit_F_forwards": 2400
+      },
+      "seeds": {
+        "model": 2026115417,
+        "split": 392005,
+        "data": 2026115417,
+        "augmentation": 2026115424,
+        "support": null,
+        "evaluation": 2026115417
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 1e-4 decay, joint clip=1. R02 2e-6; R07/R17 2e-5; gains 2e-4.",
+      "lr": 2e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1,200 fixed source updates. Loss uses paired source time-domain normalized error, power-balanced spectral residual, regret relative to anchor and clean anchor preservation. LoRa additionally uses 2,400 authorized frozen E104 feature forwards; WiSig F-free.",
+      "output_root": "n607-project:/runs/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_spectral_prior_run dispatch n607-project:/releases/20261130-phase1-lora-spectral-anchor-prior-s2026115417-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "DURA R02 estimates the coarse reconstruction and R07 estimates the per-packet widely-linear receive action. R17 starts at the frozen same-contract anchor and uses two CG steps per stage with an additional positive spectral quadratic penalty around that anchor. The anchor precision is predicted from current packet spectra and R07 innovation. The original data likelihood and its scalar variance are retained.",
+    "RTL-SDR 2 is one of the least-exposed registered development receivers and is the first of those by ordinal. Exclude its earlier 300 blind order positions using the fixed source-independent panel; sample 1,200 of the remaining 1,700.",
+    "Known prior development exclusions: 20261128-phase1-lora-spectral-route-replicate-s2026114217-r01",
+    "Against each of the matched DURA and real-gain controls: low urban net >=12 and each fixed 600-half >=4. Clean net >=-3. Full only if the respective dataset passes.",
+    "Historical full benchmark exposure exists. Registered target IDs and no target IQ/truth/statistics are used to form the panel before access; no result feeds back into this run."
+  ],
+  "registered_at": "2026-11-30T12:25:01+00:00"
+}

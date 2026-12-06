@@ -1,0 +1,46 @@
+{
+  "truth_last": true,
+  "method": "phase05 minus phase0; source-RX stratified bootstrap 1500; truth accessed after both frozen",
+  "results": {
+    "lora": {
+      "clean": {
+        "repaired": 2,
+        "harmed": 28,
+        "delta_pp": -4.3333333333,
+        "ci95_pp": [
+          -6.1666666667,
+          -2.6666666667
+        ]
+      },
+      "hard": {
+        "repaired": 49,
+        "harmed": 67,
+        "delta_pp": -1.5,
+        "ci95_pp": [
+          -3.25,
+          0.1666666667
+        ]
+      }
+    },
+    "wisig": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "hard": {
+        "repaired": 0,
+        "harmed": 1,
+        "delta_pp": -0.0833333333,
+        "ci95_pp": [
+          -0.25,
+          0.0
+        ]
+      }
+    }
+  }
+}

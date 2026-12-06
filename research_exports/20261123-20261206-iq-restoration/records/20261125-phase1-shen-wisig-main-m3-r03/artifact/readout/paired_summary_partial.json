@@ -1,0 +1,48 @@
+{
+  "observed": "2026-11-25T03:00:50.181896+08:00",
+  "state": {
+    "status": "WAITING_FOR_GPU",
+    "stage": "train",
+    "seed": 2026092702
+  },
+  "paired": {
+    "2026092701": {
+      "r02": {
+        "clean": 47.91190476190476,
+        "practical_high": 50.4547619047619,
+        "practical_mid": 49.032738095238095,
+        "practical_low_suburban": 47.566071428571426,
+        "practical_high_urban": 49.038690476190474,
+        "practical_mid_urban": 42.47261904761905,
+        "practical_low_urban": 36.92440476190476,
+        "S6": 45.914880952380955
+      },
+      "r03": {
+        "clean": 65.14404761904761,
+        "practical_high": 59.93928571428572,
+        "practical_mid": 57.27916666666667,
+        "practical_low_suburban": 54.55714285714286,
+        "practical_high_urban": 57.69464285714285,
+        "practical_mid_urban": 47.74702380952381,
+        "practical_low_urban": 39.94583333333333,
+        "S6": 52.86051587301587
+      },
+      "delta_pp": {
+        "clean": 17.232142857142854,
+        "practical_high": 9.484523809523814,
+        "practical_mid": 8.246428571428574,
+        "practical_low_suburban": 6.991071428571431,
+        "practical_high_urban": 8.655952380952378,
+        "practical_mid_urban": 5.274404761904762,
+        "practical_low_urban": 3.0214285714285722,
+        "S6": 6.945634920634916
+      },
+      "frozen_epoch": 50,
+      "source_v": 96.95925925925926,
+      "matched_ids": {
+        "cross_rx": 126000,
+        "cross_both": 42000
+      }
+    }
+  }
+}

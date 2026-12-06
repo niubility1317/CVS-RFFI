@@ -1,0 +1,130 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-fixed-batch-check-s2026113019-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "大批推理固定测试包逐包等值",
+  "description": "Compare inference batching on fixed per-row historical target observations, with same frozen Innovation and default head.",
+  "authorization": "Shared restoration task supports Phase1 frozen predictions on these registered test observations. No target truth or fitting.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "20261130-phase1-shared-batch-speed-s2026113019-r01"
+  ],
+  "code": {
+    "commit": "582f685f135f37cd822088302f4786640f3573f0",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "LoRa b200_2 physical positions 1200..1327 in registered native order; WiSig first 1024 canonical blind cross_rx IDs.",
+    "roles": {
+      "source": "source-U real-checkpoint smoke only",
+      "target": "immutable Phase1 physical observations, prediction only"
+    },
+    "exposure": "Both Full/Main target matrices have already been scored historically. This is a technical sample only, with no truth connection."
+  },
+  "permissions": {
+    "regime": "phase1_frozen_prediction",
+    "query_use": "none; fixed Phase1 prediction only; no target truth or tuning"
+  },
+  "checkpoint": {
+    "initialization": "Same frozen Innovation candidate and default classification head as the historical full r02.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "matching previously frozen candidate predictions"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-train-s2026113019-r01",
+        "role": "same source-frozen restoration parameters"
+      },
+      {
+        "ref": "W24 E104 / Tri-SIG-TIME SSL F0",
+        "role": "dataset's frozen default classification head"
+      }
+    ],
+    "selection_rule": "Two batch sizes fixed using the separate source speed benchmark. Require exactly equal class indices against same-run original and archived original. Fixed sample independent of target outcomes."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 7; two sequential dataset rows; four CPU threads for LoRa channel",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe dispatch n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-fixed-batch-check-s2026113019-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-fixed-batch-check-s2026113019-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-fixed-batch-check-s2026113019-r01",
+    "stop_rule": "Wrong checkpoint, contract, count, shape, GPU or observation ID stops this diagnostic. Any class mismatch is recorded and prevents treating the faster route as equivalent."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "archived same-packet default-head prediction differences",
+      "paired inference timing on registered target IQ",
+      "observation preparation time"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "diagnostic",
+      "method": "Frozen Innovation inference, compare original to batch 16",
+      "config_ref": "experiments.pamf_lora_main.shared_io_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Frozen model seed and dataset split. Deterministic canonical target positions and existing scenario observations. No retraining.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "2 warmups plus 3 interleaved paired timings per view, original and selected larger batch",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-fixed-batch-check-s2026113019-r01\\lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-fixed-batch-check-s2026113019-r01/lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe worker n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "lora.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "diagnostic",
+      "method": "Frozen Innovation inference, compare original to batch 128",
+      "config_ref": "experiments.pamf_lora_main.shared_io_speed_probe",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen model seed and dataset split. Deterministic canonical target positions and existing scenario observations. No retraining.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "2 warmups plus 3 interleaved paired timings per view, original and selected larger batch",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-fixed-batch-check-s2026113019-r01\\wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-fixed-batch-check-s2026113019-r01/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_io_speed_probe worker n607-project:/releases/20261130-phase1-shared-fixed-batch-check-s2026113019-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "wisig.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "lora.json",
+    "wisig.json"
+  ]
+}

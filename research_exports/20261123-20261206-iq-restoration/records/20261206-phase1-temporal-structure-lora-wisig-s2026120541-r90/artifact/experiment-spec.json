@@ -1,0 +1,392 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "短滞后复数关系保护的双侧训练",
+  "description": "Two fixed versions add relative short-lag complex-product preservation on restored observed and clean IQ at weights .25 and 1.0, on same r83 overlap100 architecture and training budget. Separate own-side source-U data and random weights; source-V independent truth-last, no target.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "output-coordinate",
+    "clean-identity"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-overlap-noise-lora-wisig-s2026120541-r83",
+    "20261206-diagnostic-noise-identity-lora-wisig-s2026120541-r86",
+    "20261206-diagnostic-known-action-lora-wisig-s2026120541-r87"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标要求根据已核实同权重机制证据改进，用户授权两侧并行版本。",
+  "code": {
+    "commit": "4f77b61e20eb8a006c6be942fc821126f6ae5cdc",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same 600 source-V packets per dataset, three scenes; r30 frame16 is matched Clean weight-16 parent.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "Fresh random initialization each dataset and candidate; own-side r83 overlap100 frozen comparison only.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-overlap-noise-lora-wisig-s2026120541-r83/SIDE/overlap100/model.pt",
+        "role": "Matched own-side frozen parent for paired comparison, no initialization or teacher."
+      }
+    ],
+    "contract_check_ref": "r83 own-side U-only independent training, same source-V split and frozen default head; SOURCE_SCORED and target_reads zero.",
+    "provenance_verdict": "VERIFIED own-side r83 overlap100 matched reference only; candidates from scratch.",
+    "selection_rule": "Predeclare lag-product loss weights .25 and 1.0 on both datasets, same-side matched r83 overlap100 comparison."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa GPU1/6 >=4096 MiB; WiSig GPU0/3 >=3072 MiB; one run worker per GPU with CPU mmap source streaming. Other owners unchanged.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/state.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/score.log",
+    "n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/submit.json",
+    "n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/controller.log",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean and two difficult source-V views; paired repair/harm and receiver-stratified 95% intervals vs same-side matched r83 overlap100 and registered strong controls.",
+      "Equal-edit, RX/TX/day groups, distinct packets, temporal loss, elapsed time and peak GPU allocation."
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-temporal025",
+      "method": "temporal025",
+      "purpose": "Train common short-lag complex structure loss on observed-restored and Clean own-side source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 1,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "temporal_bilinear_weight": 0.25
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal025",
+      "log_path": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json lora temporal025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal025/model.pt",
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal025/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-temporal100",
+      "method": "temporal100",
+      "purpose": "Train common short-lag complex structure loss on observed-restored and Clean own-side source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "temporal_bilinear_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal100",
+      "log_path": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json lora temporal100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal100/model.pt",
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/lora/temporal100/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-temporal025",
+      "method": "temporal025",
+      "purpose": "Train common short-lag complex structure loss on observed-restored and Clean own-side source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "temporal_bilinear_weight": 0.25
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal025",
+      "log_path": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json wisig temporal025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal025/model.pt",
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal025/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-temporal100",
+      "method": "temporal100",
+      "purpose": "Train common short-lag complex structure loss on observed-restored and Clean own-side source U.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 3,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "temporal_bilinear_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal100",
+      "log_path": "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90-release/runtime.json wisig temporal100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal100/model.pt",
+        "n607-project:/runs/20261206-phase1-temporal-structure-lora-wisig-s2026120541-r90/wisig/temporal100/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Own-side source-U only, fresh independent weights per dataset and variant, identical model and objective across both datasets.",
+    "Temporal loss compares complex lag-1 and lag-4 products normalized by reference product energy, for both restored timed reference and Clean waveform; global constant phase invariant.",
+    "Existing signal-overlap noise loss stays 1.0; temporal loss weights .25/1.0, same .5 timing and 1280 x batch20 full training.",
+    "Same-side frozen r83 overlap100 comparator, source predictions both sides frozen before independent source truth; target reads zero."
+  ]
+}

@@ -1,0 +1,1123 @@
+{
+  "status": "SOURCE_V_CONFIDENCE_SCORED",
+  "count": 1800,
+  "dataset": "wisig",
+  "anchor": "posterior",
+  "truth_last": true,
+  "target_reads": 0,
+  "optimizer_steps": 0,
+  "views": {
+    "clean": {
+      "disagreements": 8,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 2,
+            "harmed": 0,
+            "auc": null
+          },
+          "local": {
+            "repaired": 3,
+            "harmed": 3,
+            "auc": 0.3333333333333333
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 2,
+            "harmed": 0,
+            "auc": null
+          },
+          "local": {
+            "repaired": 3,
+            "harmed": 3,
+            "auc": 0.3333333333333333
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 5,
+          "repaired": 2,
+          "harmed": 2,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 3,
+          "repaired": 1,
+          "harmed": 2,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 1,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 5,
+          "repaired": 2,
+          "harmed": 2,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 4,
+          "repaired": 1,
+          "harmed": 2,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 1,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 1,
+        "harmed": 0
+      }
+    },
+    "practical_high": {
+      "disagreements": 82,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 7,
+            "harmed": 47,
+            "auc": 0.5866261398176292
+          },
+          "local": {
+            "repaired": 7,
+            "harmed": 55,
+            "auc": 0.6883116883116883
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 7,
+            "harmed": 47,
+            "auc": 0.7021276595744681
+          },
+          "local": {
+            "repaired": 7,
+            "harmed": 55,
+            "auc": 0.7948051948051948
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 12,
+          "repaired": 1,
+          "harmed": 9,
+          "net": -8,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -3,
+            "4": -1,
+            "6": 0,
+            "8": -4
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 9,
+          "repaired": 1,
+          "harmed": 6,
+          "net": -5,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -2,
+            "4": 0,
+            "6": 0,
+            "8": -3
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 5,
+          "repaired": 0,
+          "harmed": 3,
+          "net": -3,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": -3
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 1,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": -1
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 12,
+          "repaired": 1,
+          "harmed": 9,
+          "net": -8,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -3,
+            "4": -1,
+            "6": 0,
+            "8": -4
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 10,
+          "repaired": 1,
+          "harmed": 7,
+          "net": -6,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -2,
+            "4": 0,
+            "6": 0,
+            "8": -4
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 3,
+          "repaired": 0,
+          "harmed": 2,
+          "net": -2,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": -2
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 6,
+        "harmed": 36
+      }
+    },
+    "practical_mid": {
+      "disagreements": 177,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 14,
+            "harmed": 103,
+            "auc": 0.8321775312066574
+          },
+          "local": {
+            "repaired": 13,
+            "harmed": 122,
+            "auc": 0.8039092055485498
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 14,
+            "harmed": 103,
+            "auc": 0.8030513176144244
+          },
+          "local": {
+            "repaired": 13,
+            "harmed": 122,
+            "auc": 0.8209331651954602
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 14,
+          "repaired": 6,
+          "harmed": 4,
+          "net": 2,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -1,
+            "4": 1,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 11,
+          "repaired": 6,
+          "harmed": 2,
+          "net": 4,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -1,
+            "4": 1,
+            "6": 0,
+            "8": 3
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 7,
+          "repaired": 3,
+          "harmed": 1,
+          "net": 2,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -1,
+            "4": 1,
+            "6": 0,
+            "8": 2
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 1,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 14,
+          "repaired": 7,
+          "harmed": 3,
+          "net": 4,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": 0,
+            "4": 1,
+            "6": 0,
+            "8": 2
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 12,
+          "repaired": 6,
+          "harmed": 2,
+          "net": 4,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -1,
+            "4": 1,
+            "6": 0,
+            "8": 3
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 3,
+          "repaired": 3,
+          "harmed": 0,
+          "net": 3,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 1,
+            "6": 0,
+            "8": 2
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 1,
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 9,
+        "harmed": 51
+      }
+    },
+    "practical_low_suburban": {
+      "disagreements": 232,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 21,
+            "harmed": 122,
+            "auc": 0.6623731459797033
+          },
+          "local": {
+            "repaired": 17,
+            "harmed": 163,
+            "auc": 0.7517141826055576
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 21,
+            "harmed": 122,
+            "auc": 0.695160031225605
+          },
+          "local": {
+            "repaired": 17,
+            "harmed": 163,
+            "auc": 0.7167087693973295
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 14,
+          "repaired": 5,
+          "harmed": 6,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": -3,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 7,
+          "repaired": 2,
+          "harmed": 3,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": -3,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 5,
+          "repaired": 1,
+          "harmed": 2,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -2,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 3,
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 16,
+          "repaired": 6,
+          "harmed": 7,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": 0,
+            "4": -3,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 11,
+          "repaired": 4,
+          "harmed": 5,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": -3,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 5,
+          "repaired": 1,
+          "harmed": 3,
+          "net": -2,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -3,
+            "6": 1,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 2,
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 1,
+            "8": 0
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 12,
+        "harmed": 64
+      }
+    },
+    "practical_high_urban": {
+      "disagreements": 194,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 13,
+            "harmed": 115,
+            "auc": 0.6909698996655519
+          },
+          "local": {
+            "repaired": 10,
+            "harmed": 146,
+            "auc": 0.7568493150684932
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 13,
+            "harmed": 115,
+            "auc": 0.6668896321070235
+          },
+          "local": {
+            "repaired": 10,
+            "harmed": 146,
+            "auc": 0.7383561643835617
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 9,
+          "repaired": 2,
+          "harmed": 5,
+          "net": -3,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": -1,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 7,
+          "repaired": 2,
+          "harmed": 3,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 4,
+          "repaired": 0,
+          "harmed": 3,
+          "net": -3,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 14,
+          "repaired": 4,
+          "harmed": 8,
+          "net": -4,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": -2,
+            "4": 1,
+            "6": 0,
+            "8": -1
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 8,
+          "repaired": 2,
+          "harmed": 5,
+          "net": -3,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": -1,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 4,
+          "repaired": 0,
+          "harmed": 4,
+          "net": -4,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": -1
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 0
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 9,
+        "harmed": 56
+      }
+    },
+    "practical_mid_urban": {
+      "disagreements": 620,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 29,
+            "harmed": 368,
+            "auc": 0.7382871064467766
+          },
+          "local": {
+            "repaired": 32,
+            "harmed": 442,
+            "auc": 0.7451216063348416
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 29,
+            "harmed": 368,
+            "auc": 0.7643365817091454
+          },
+          "local": {
+            "repaired": 32,
+            "harmed": 442,
+            "auc": 0.7461114253393665
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 11,
+          "repaired": 3,
+          "harmed": 5,
+          "net": -2,
+          "net_by_source_receiver": {
+            "1": -1,
+            "3": -2,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 8,
+          "repaired": 2,
+          "harmed": 4,
+          "net": -2,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -2,
+            "4": -1,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 4,
+          "repaired": 1,
+          "harmed": 2,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -2,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 2,
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 28,
+          "repaired": 14,
+          "harmed": 8,
+          "net": 6,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 1,
+            "4": 1,
+            "6": 1,
+            "8": 3
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 16,
+          "repaired": 8,
+          "harmed": 3,
+          "net": 5,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -3,
+            "4": 4,
+            "6": 1,
+            "8": 3
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 3,
+          "repaired": 2,
+          "harmed": 0,
+          "net": 2,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 2
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 2,
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": 0,
+            "6": 0,
+            "8": 1
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 11,
+        "harmed": 134
+      }
+    },
+    "practical_low_urban": {
+      "disagreements": 967,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 53,
+            "harmed": 546,
+            "auc": 0.6459326836685327
+          },
+          "local": {
+            "repaired": 49,
+            "harmed": 666,
+            "auc": 0.6548997977569406
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 53,
+            "harmed": 546,
+            "auc": 0.6823208238302578
+          },
+          "local": {
+            "repaired": 49,
+            "harmed": 666,
+            "auc": 0.6993319850462708
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 37,
+          "repaired": 6,
+          "harmed": 15,
+          "net": -9,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -3,
+            "4": -6,
+            "6": 1,
+            "8": -1
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 28,
+          "repaired": 5,
+          "harmed": 10,
+          "net": -5,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -2,
+            "4": -3,
+            "6": 0,
+            "8": 0
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 14,
+          "repaired": 2,
+          "harmed": 5,
+          "net": -3,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -3,
+            "4": -2,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 3,
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 44,
+          "repaired": 12,
+          "harmed": 17,
+          "net": -5,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -2,
+            "4": -7,
+            "6": 2,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 31,
+          "repaired": 7,
+          "harmed": 12,
+          "net": -5,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -3,
+            "4": -5,
+            "6": 0,
+            "8": 2
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 14,
+          "repaired": 3,
+          "harmed": 4,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -1,
+            "4": -3,
+            "6": 1,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 1,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -1,
+            "6": 0,
+            "8": 0
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 22,
+        "harmed": 180
+      }
+    },
+    "six_practical": {
+      "disagreements": 2272,
+      "diagnostics": {
+        "own_top_score": {
+          "raw": {
+            "repaired": 137,
+            "harmed": 1301,
+            "auc": 0.6951699142153425
+          },
+          "local": {
+            "repaired": 128,
+            "harmed": 1594,
+            "auc": 0.7200733218318696
+          }
+        },
+        "two_branch_class_support": {
+          "raw": {
+            "repaired": 137,
+            "harmed": 1301,
+            "auc": 0.7170116193607388
+          },
+          "local": {
+            "repaired": 128,
+            "harmed": 1594,
+            "auc": 0.7382910523839398
+          }
+        }
+      },
+      "policies": {
+        "own_top_score/0.00": {
+          "switches": 97,
+          "repaired": 23,
+          "harmed": 44,
+          "net": -21,
+          "net_by_source_receiver": {
+            "1": -2,
+            "3": -9,
+            "4": -9,
+            "6": 2,
+            "8": -3
+          }
+        },
+        "own_top_score/0.05": {
+          "switches": 70,
+          "repaired": 18,
+          "harmed": 28,
+          "net": -10,
+          "net_by_source_receiver": {
+            "1": -1,
+            "3": -6,
+            "4": -6,
+            "6": 1,
+            "8": 2
+          }
+        },
+        "own_top_score/0.15": {
+          "switches": 39,
+          "repaired": 7,
+          "harmed": 16,
+          "net": -9,
+          "net_by_source_receiver": {
+            "1": -1,
+            "3": -6,
+            "4": -4,
+            "6": 1,
+            "8": 1
+          }
+        },
+        "own_top_score/0.30": {
+          "switches": 10,
+          "repaired": 3,
+          "harmed": 3,
+          "net": 0,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -2,
+            "6": 1,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.00": {
+          "switches": 128,
+          "repaired": 44,
+          "harmed": 52,
+          "net": -8,
+          "net_by_source_receiver": {
+            "1": 1,
+            "3": -6,
+            "4": -8,
+            "6": 4,
+            "8": 1
+          }
+        },
+        "two_branch_class_support/0.05": {
+          "switches": 88,
+          "repaired": 28,
+          "harmed": 34,
+          "net": -6,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": -9,
+            "4": -3,
+            "6": 2,
+            "8": 4
+          }
+        },
+        "two_branch_class_support/0.15": {
+          "switches": 32,
+          "repaired": 9,
+          "harmed": 13,
+          "net": -4,
+          "net_by_source_receiver": {
+            "1": -1,
+            "3": -1,
+            "4": -6,
+            "6": 2,
+            "8": 2
+          }
+        },
+        "two_branch_class_support/0.30": {
+          "switches": 6,
+          "repaired": 3,
+          "harmed": 2,
+          "net": 1,
+          "net_by_source_receiver": {
+            "1": 0,
+            "3": 0,
+            "4": -2,
+            "6": 1,
+            "8": 2
+          }
+        }
+      },
+      "two_alternatives_agree": {
+        "repaired": 69,
+        "harmed": 521
+      }
+    }
+  }
+}

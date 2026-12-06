@@ -1,0 +1,727 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "target_reads": 0,
+  "n_per_view": 160,
+  "modes": [
+    "direct",
+    "dura",
+    "real_gain",
+    "shared_frequency_gain",
+    "shared_packet_gain"
+  ],
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "results": {
+    "lora": {
+      "candidates": {
+        "shared_frequency_gain": {
+          "correct": {
+            "clean": {
+              "direct": 156,
+              "dura": 157,
+              "real_gain": 159,
+              "shared_frequency_gain": 156
+            },
+            "practical_low_urban": {
+              "direct": 71,
+              "dura": 24,
+              "real_gain": 96,
+              "shared_frequency_gain": 71
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 1,
+                "net": -1,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 57,
+                "harms": 10,
+                "net": 47,
+                "ci95": [
+                  33.0,
+                  61.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 3,
+                "net": -3,
+                "ci95": [
+                  -7.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 10,
+                "harms": 35,
+                "net": -25,
+                "ci95": [
+                  -38.0,
+                  -12.0
+                ]
+              }
+            }
+          },
+          "clean_pass": false,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "shared_packet_gain": {
+          "correct": {
+            "clean": {
+              "direct": 156,
+              "dura": 157,
+              "real_gain": 159,
+              "shared_packet_gain": 156
+            },
+            "practical_low_urban": {
+              "direct": 71,
+              "dura": 24,
+              "real_gain": 96,
+              "shared_packet_gain": 71
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 1,
+                "net": -1,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 57,
+                "harms": 10,
+                "net": 47,
+                "ci95": [
+                  33.0,
+                  61.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 3,
+                "net": -3,
+                "ci95": [
+                  -7.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 10,
+                "harms": 35,
+                "net": -25,
+                "ci95": [
+                  -38.0,
+                  -12.0
+                ]
+              }
+            }
+          },
+          "clean_pass": false,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 14,
+              "real_gain": 14,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 4,
+              "dura": 6,
+              "real_gain": 10,
+              "shared_frequency_gain": 4,
+              "shared_packet_gain": 4
+            }
+          }
+        },
+        "1": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 14,
+              "real_gain": 14,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 2,
+              "dura": 0,
+              "real_gain": 8,
+              "shared_frequency_gain": 2,
+              "shared_packet_gain": 2
+            }
+          }
+        },
+        "2": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 14,
+              "real_gain": 14,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 7,
+              "dura": 1,
+              "real_gain": 7,
+              "shared_frequency_gain": 7,
+              "shared_packet_gain": 7
+            }
+          }
+        },
+        "3": {
+          "n": 21,
+          "correct": {
+            "clean": {
+              "direct": 18,
+              "dura": 18,
+              "real_gain": 20,
+              "shared_frequency_gain": 18,
+              "shared_packet_gain": 18
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 2,
+              "real_gain": 7,
+              "shared_frequency_gain": 6,
+              "shared_packet_gain": 6
+            }
+          }
+        },
+        "4": {
+          "n": 12,
+          "correct": {
+            "clean": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 12,
+              "shared_frequency_gain": 12,
+              "shared_packet_gain": 12
+            },
+            "practical_low_urban": {
+              "direct": 4,
+              "dura": 1,
+              "real_gain": 7,
+              "shared_frequency_gain": 4,
+              "shared_packet_gain": 4
+            }
+          }
+        },
+        "5": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 14,
+              "real_gain": 14,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 8,
+              "dura": 9,
+              "real_gain": 8,
+              "shared_frequency_gain": 8,
+              "shared_packet_gain": 8
+            }
+          }
+        },
+        "6": {
+          "n": 21,
+          "correct": {
+            "clean": {
+              "direct": 21,
+              "dura": 21,
+              "real_gain": 21,
+              "shared_frequency_gain": 21,
+              "shared_packet_gain": 21
+            },
+            "practical_low_urban": {
+              "direct": 8,
+              "dura": 1,
+              "real_gain": 14,
+              "shared_frequency_gain": 8,
+              "shared_packet_gain": 8
+            }
+          }
+        },
+        "7": {
+          "n": 14,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 14,
+              "real_gain": 14,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 2,
+              "real_gain": 6,
+              "shared_frequency_gain": 6,
+              "shared_packet_gain": 6
+            }
+          }
+        },
+        "8": {
+          "n": 15,
+          "correct": {
+            "clean": {
+              "direct": 14,
+              "dura": 15,
+              "real_gain": 15,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            },
+            "practical_low_urban": {
+              "direct": 9,
+              "dura": 1,
+              "real_gain": 12,
+              "shared_frequency_gain": 9,
+              "shared_packet_gain": 9
+            }
+          }
+        },
+        "9": {
+          "n": 21,
+          "correct": {
+            "clean": {
+              "direct": 21,
+              "dura": 21,
+              "real_gain": 21,
+              "shared_frequency_gain": 21,
+              "shared_packet_gain": 21
+            },
+            "practical_low_urban": {
+              "direct": 17,
+              "dura": 1,
+              "real_gain": 17,
+              "shared_frequency_gain": 17,
+              "shared_packet_gain": 17
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 1,
+        "practical_low_urban": 55
+      },
+      "corrected_when_both_wrong": {
+        "shared_frequency_gain": {
+          "clean": 0,
+          "practical_low_urban": 7
+        },
+        "shared_packet_gain": {
+          "clean": 0,
+          "practical_low_urban": 7
+        }
+      }
+    },
+    "wisig": {
+      "candidates": {
+        "shared_frequency_gain": {
+          "correct": {
+            "clean": {
+              "direct": 158,
+              "dura": 158,
+              "real_gain": 158,
+              "shared_frequency_gain": 157
+            },
+            "practical_low_urban": {
+              "direct": 87,
+              "dura": 129,
+              "real_gain": 82,
+              "shared_frequency_gain": 84
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 1,
+                "net": -1,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 10,
+                "harms": 13,
+                "net": -3,
+                "ci95": [
+                  -12.0,
+                  6.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 1,
+                "net": -1,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 5,
+                "harms": 50,
+                "net": -45,
+                "ci95": [
+                  -58.0,
+                  -32.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 1,
+                "net": -1,
+                "ci95": [
+                  -3.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 16,
+                "harms": 14,
+                "net": 2,
+                "ci95": [
+                  -9.0,
+                  13.0
+                ]
+              }
+            }
+          },
+          "clean_pass": false,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "shared_packet_gain": {
+          "correct": {
+            "clean": {
+              "direct": 158,
+              "dura": 158,
+              "real_gain": 158,
+              "shared_packet_gain": 158
+            },
+            "practical_low_urban": {
+              "direct": 87,
+              "dura": 129,
+              "real_gain": 82,
+              "shared_packet_gain": 87
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 5,
+                "harms": 47,
+                "net": -42,
+                "ci95": [
+                  -55.0,
+                  -30.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 14,
+                "harms": 9,
+                "net": 5,
+                "ci95": [
+                  -5.0,
+                  14.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 30,
+          "correct": {
+            "clean": {
+              "direct": 30,
+              "dura": 30,
+              "real_gain": 30,
+              "shared_frequency_gain": 29,
+              "shared_packet_gain": 30
+            },
+            "practical_low_urban": {
+              "direct": 16,
+              "dura": 19,
+              "real_gain": 15,
+              "shared_frequency_gain": 16,
+              "shared_packet_gain": 16
+            }
+          }
+        },
+        "1": {
+          "n": 22,
+          "correct": {
+            "clean": {
+              "direct": 22,
+              "dura": 22,
+              "real_gain": 22,
+              "shared_frequency_gain": 22,
+              "shared_packet_gain": 22
+            },
+            "practical_low_urban": {
+              "direct": 9,
+              "dura": 14,
+              "real_gain": 11,
+              "shared_frequency_gain": 11,
+              "shared_packet_gain": 9
+            }
+          }
+        },
+        "2": {
+          "n": 28,
+          "correct": {
+            "clean": {
+              "direct": 28,
+              "dura": 28,
+              "real_gain": 28,
+              "shared_frequency_gain": 28,
+              "shared_packet_gain": 28
+            },
+            "practical_low_urban": {
+              "direct": 12,
+              "dura": 22,
+              "real_gain": 10,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 12
+            }
+          }
+        },
+        "3": {
+          "n": 26,
+          "correct": {
+            "clean": {
+              "direct": 26,
+              "dura": 26,
+              "real_gain": 26,
+              "shared_frequency_gain": 26,
+              "shared_packet_gain": 26
+            },
+            "practical_low_urban": {
+              "direct": 11,
+              "dura": 22,
+              "real_gain": 10,
+              "shared_frequency_gain": 10,
+              "shared_packet_gain": 11
+            }
+          }
+        },
+        "4": {
+          "n": 24,
+          "correct": {
+            "clean": {
+              "direct": 24,
+              "dura": 24,
+              "real_gain": 24,
+              "shared_frequency_gain": 24,
+              "shared_packet_gain": 24
+            },
+            "practical_low_urban": {
+              "direct": 14,
+              "dura": 24,
+              "real_gain": 12,
+              "shared_frequency_gain": 14,
+              "shared_packet_gain": 14
+            }
+          }
+        },
+        "5": {
+          "n": 30,
+          "correct": {
+            "clean": {
+              "direct": 28,
+              "dura": 28,
+              "real_gain": 28,
+              "shared_frequency_gain": 28,
+              "shared_packet_gain": 28
+            },
+            "practical_low_urban": {
+              "direct": 25,
+              "dura": 28,
+              "real_gain": 24,
+              "shared_frequency_gain": 19,
+              "shared_packet_gain": 25
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 1,
+          "net": -1,
+          "ci95": [
+            -3.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 10,
+          "harms": 13,
+          "net": -3,
+          "ci95": [
+            -12.0,
+            6.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 2,
+        "practical_low_urban": 26
+      },
+      "corrected_when_both_wrong": {
+        "shared_frequency_gain": {
+          "clean": 0,
+          "practical_low_urban": 4
+        },
+        "shared_packet_gain": {
+          "clean": 0,
+          "practical_low_urban": 5
+        }
+      }
+    }
+  }
+}

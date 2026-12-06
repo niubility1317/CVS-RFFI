@@ -1,0 +1,367 @@
+{
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 503,
+      "wisig": 505
+    },
+    "time": "2026-12-01T01:31:10+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "f695b6ca56d405824bab54fd33f6f9edee63369d",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "cache_ready": true
+    },
+    "fits": {
+      "lora": {
+        "status": "CACHE_READY",
+        "code_commit": "f695b6ca56d405824bab54fd33f6f9edee63369d",
+        "dataset": "lora",
+        "source_role": "U_s",
+        "expert": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "packets": 2560,
+        "exact_readback": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "bytes": 168062212,
+        "generation_seconds": 41.83142513688654,
+        "write_seconds": 0.521617772988975,
+        "load_seconds": 0.31588558107614517,
+        "views": {
+          "practical_high": {
+            "packets": 427,
+            "raw_matches": 396,
+            "expert": {
+              "matches": 405,
+              "recovered": 14,
+              "lost": 5
+            },
+            "synchronized": {
+              "matches": 397,
+              "recovered": 1,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.0007440157933160663,
+            "median_relative_error_after": 0.0007439706241711974,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.007651032414287329,
+            "median_coherence": 0.999627947807312
+          },
+          "practical_mid": {
+            "packets": 427,
+            "raw_matches": 359,
+            "expert": {
+              "matches": 391,
+              "recovered": 36,
+              "lost": 4
+            },
+            "synchronized": {
+              "matches": 359,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.002005393384024501,
+            "median_relative_error_after": 0.0020052301697432995,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.0101422518491745,
+            "median_coherence": 0.9989973902702332
+          },
+          "practical_low_suburban": {
+            "packets": 427,
+            "raw_matches": 322,
+            "expert": {
+              "matches": 361,
+              "recovered": 54,
+              "lost": 15
+            },
+            "synchronized": {
+              "matches": 322,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.004532411694526672,
+            "median_relative_error_after": 0.004531884100288153,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.014197919517755508,
+            "median_coherence": 0.9977339506149292
+          },
+          "practical_high_urban": {
+            "packets": 427,
+            "raw_matches": 390,
+            "expert": {
+              "matches": 396,
+              "recovered": 10,
+              "lost": 4
+            },
+            "synchronized": {
+              "matches": 390,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.0007772230310365558,
+            "median_relative_error_after": 0.0007772198878228664,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.007601927034556866,
+            "median_coherence": 0.9996113777160645
+          },
+          "practical_mid_urban": {
+            "packets": 426,
+            "raw_matches": 260,
+            "expert": {
+              "matches": 305,
+              "recovered": 68,
+              "lost": 23
+            },
+            "synchronized": {
+              "matches": 260,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.004642018117010593,
+            "median_relative_error_after": 0.004642017651349306,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.02161134034395218,
+            "median_coherence": 0.9976546764373779
+          },
+          "practical_low_urban": {
+            "packets": 426,
+            "raw_matches": 192,
+            "expert": {
+              "matches": 263,
+              "recovered": 98,
+              "lost": 27
+            },
+            "synchronized": {
+              "matches": 192,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_relative_error_before": 0.19286055862903595,
+            "median_relative_error_after": 0.19285471737384796,
+            "median_shift": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.07263816148042679,
+            "median_coherence": 0.9022040963172913
+          }
+        }
+      },
+      "wisig": {
+        "status": "CACHE_READY",
+        "code_commit": "f695b6ca56d405824bab54fd33f6f9edee63369d",
+        "dataset": "wisig",
+        "source_role": "U_s",
+        "expert": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "packets": 2560,
+        "exact_readback": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "bytes": 5451012,
+        "generation_seconds": 12.98727993806824,
+        "write_seconds": 0.016018236987292767,
+        "load_seconds": 0.009905965998768806,
+        "views": {
+          "practical_high": {
+            "packets": 427,
+            "raw_matches": 412,
+            "expert": {
+              "matches": 419,
+              "recovered": 10,
+              "lost": 3
+            },
+            "synchronized": {
+              "matches": 412,
+              "recovered": 7,
+              "lost": 7
+            },
+            "median_relative_error_before": 1.9815592765808105,
+            "median_relative_error_after": 0.1913350224494934,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 2.6418914794921875,
+            "median_coherence": 0.9499263763427734
+          },
+          "practical_mid": {
+            "packets": 427,
+            "raw_matches": 396,
+            "expert": {
+              "matches": 421,
+              "recovered": 27,
+              "lost": 2
+            },
+            "synchronized": {
+              "matches": 393,
+              "recovered": 15,
+              "lost": 18
+            },
+            "median_relative_error_before": 1.9964568614959717,
+            "median_relative_error_after": 0.20003223419189453,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 3.11806583404541,
+            "median_coherence": 0.9470784068107605
+          },
+          "practical_low_suburban": {
+            "packets": 427,
+            "raw_matches": 389,
+            "expert": {
+              "matches": 422,
+              "recovered": 33,
+              "lost": 0
+            },
+            "synchronized": {
+              "matches": 389,
+              "recovered": 18,
+              "lost": 18
+            },
+            "median_relative_error_before": 1.989369511604309,
+            "median_relative_error_after": 0.199942484498024,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 3.481401205062866,
+            "median_coherence": 0.9456081986427307
+          },
+          "practical_high_urban": {
+            "packets": 427,
+            "raw_matches": 403,
+            "expert": {
+              "matches": 421,
+              "recovered": 20,
+              "lost": 2
+            },
+            "synchronized": {
+              "matches": 408,
+              "recovered": 14,
+              "lost": 9
+            },
+            "median_relative_error_before": 1.9984042644500732,
+            "median_relative_error_after": 0.19562485814094543,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 2.6384952068328857,
+            "median_coherence": 0.9496603012084961
+          },
+          "practical_mid_urban": {
+            "packets": 426,
+            "raw_matches": 305,
+            "expert": {
+              "matches": 390,
+              "recovered": 92,
+              "lost": 7
+            },
+            "synchronized": {
+              "matches": 315,
+              "recovered": 36,
+              "lost": 26
+            },
+            "median_relative_error_before": 1.9965548515319824,
+            "median_relative_error_after": 0.21951419115066528,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 5.491602420806885,
+            "median_coherence": 0.9338175654411316
+          },
+          "practical_low_urban": {
+            "packets": 426,
+            "raw_matches": 246,
+            "expert": {
+              "matches": 372,
+              "recovered": 134,
+              "lost": 8
+            },
+            "synchronized": {
+              "matches": 292,
+              "recovered": 65,
+              "lost": 19
+            },
+            "median_relative_error_before": 1.9955741167068481,
+            "median_relative_error_after": 0.4467938244342804,
+            "median_shift": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 21.931928634643555,
+            "median_coherence": 0.8079044222831726
+          }
+        }
+      }
+    },
+    "weights": {
+      "lora": 168062212,
+      "wisig": 5451012
+    },
+    "results": {
+      "lora": {},
+      "wisig": {}
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_PHYSICAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_PHYSICAL_SOURCE_CACHE_READY lora"
+      ],
+      "wisig": [
+        "UNIFIED_PHYSICAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_PHYSICAL_SOURCE_CACHE_READY wisig"
+      ]
+    },
+    "controller_log": []
+  },
+  "independent_fresh_consumers": {
+    "lora": {
+      "dataset": "lora",
+      "shape": [
+        2560,
+        8192
+      ],
+      "load_to_gpu_seconds": 0.2436101520434022,
+      "checked_pairs": 8,
+      "max_abs_logit_delta": 0
+    },
+    "wisig": {
+      "dataset": "wisig",
+      "shape": [
+        2560,
+        256
+      ],
+      "load_to_gpu_seconds": 0.011610596906393766,
+      "checked_pairs": 32,
+      "max_abs_logit_delta": 0
+    }
+  },
+  "launch_snapshot": {
+    "time": "2026-12-01T01:29:54+08:00",
+    "workers": {
+      "lora": true,
+      "wisig": false
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": false
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_PHYSICAL_SOURCE_SMOKE lora PASS"
+      ],
+      "wisig": [
+        "UNIFIED_PHYSICAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_PHYSICAL_SOURCE_CACHE_READY wisig"
+      ]
+    }
+  },
+  "same_row_counts_verified": true
+}

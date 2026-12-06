@@ -1,0 +1,56 @@
+{
+  "status": "ANALYZED",
+  "source_packets": 100,
+  "fit_pool_overlap": 0,
+  "source_truth_reads": 0,
+  "target_reads": 0,
+  "oracle_scope": "isolated source U simulator noise only",
+  "ordered_features": [
+    "aperture",
+    "native"
+  ],
+  "scenes": {
+    "practical_high": {
+      "packet_noise_power_spearman": [
+        0.8232463246324632,
+        0.9661806180618061
+      ],
+      "within_packet_log_noise_power_pearson_median": [
+        0.5944806933403015,
+        0.029474379494786263
+      ],
+      "within_packet_noise_complex_coherence_median": [
+        0.7551231980323792,
+        0.0645846426486969
+      ]
+    },
+    "practical_mid_urban": {
+      "packet_noise_power_spearman": [
+        0.9746894689468946,
+        0.9906270627062705
+      ],
+      "within_packet_log_noise_power_pearson_median": [
+        0.7583946883678436,
+        0.02464277856051922
+      ],
+      "within_packet_noise_complex_coherence_median": [
+        0.8535977303981781,
+        0.06859854236245155
+      ]
+    },
+    "practical_low_urban": {
+      "packet_noise_power_spearman": [
+        0.998187818781878,
+        0.9990399039903989
+      ],
+      "within_packet_log_noise_power_pearson_median": [
+        0.7925386130809784,
+        0.01785892527550459
+      ],
+      "within_packet_noise_complex_coherence_median": [
+        0.8829692900180817,
+        0.07098594307899475
+      ]
+    }
+  }
+}

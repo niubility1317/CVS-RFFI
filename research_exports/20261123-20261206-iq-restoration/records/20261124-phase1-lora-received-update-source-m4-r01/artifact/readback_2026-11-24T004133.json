@@ -1,0 +1,103 @@
+{
+  "time": "2026-11-24T00:41:33.989458+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "scalar": 3,
+      "directional": 6
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 826
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 826
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-directional.log": {
+      "bytes": 116,
+      "completed_views": 0
+    },
+    "fit-scalar.log": {
+      "bytes": 13209,
+      "completed_views": 0,
+      "step": 5450,
+      "records": 110,
+      "finite": true,
+      "held": {
+        "1800": [
+          3.1534736156463623,
+          3.1534740924835205,
+          0.6469144821166992,
+          0.018461916595697403,
+          -5.335120677947998
+        ]
+      }
+    },
+    "fit_smoke-scalar.log": {
+      "bytes": 116,
+      "completed_views": 0
+    },
+    "fit-directional.log": {
+      "bytes": 11380,
+      "completed_views": 0,
+      "step": 4700,
+      "records": 95,
+      "finite": true,
+      "held": {
+        "1800": [
+          3.1535210609436035,
+          3.1535229682922363,
+          0.6469159126281738,
+          0.018510669469833374,
+          -5.175503730773926
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

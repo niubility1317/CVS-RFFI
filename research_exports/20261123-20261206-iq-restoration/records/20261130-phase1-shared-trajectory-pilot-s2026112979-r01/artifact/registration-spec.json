@@ -1,0 +1,163 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-trajectory-pilot-s2026112979-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "共同恢复的展开阶段同包诊断",
+  "description": "复用两套已曝光小面板，比较固定 Innovation R17 的各内部恢复阶段。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "既有共同恢复目标测试权限内，复用已曝光固定两景物理样本。无源训练或阈值拟合。",
+  "parent_run_ids": [
+    "20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01",
+    "20261130-phase1-shared-innovation-r17-formal-s2026112979-r02"
+  ],
+  "code": {
+    "commit": "afd3871b5f42976df624b7c6c7d7ab5b389b9cf8",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-trajectory-pilot-s2026112979-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "Native LoRa 8192 / WiSig 256 complex IQ; shared action-aware MAP and real-gain restoration, independently trained weights.",
+    "source_receivers": [],
+    "target_receivers": [
+      "LoRa b200_2",
+      "WiSig RX0"
+    ],
+    "roles": {
+      "train": "none; fixed checkpoint",
+      "target_pilot": "LoRa b200_2 positions 200..399; WiSig RX0/1-1 among the same fixed 2000 cross_rx positions from the prior fullfusion pilot."
+    },
+    "physical_ids_ref": "LoRa positions 200:400; WiSig exact previous fullfusion 2000 eligible positions, fixed before this candidate result.",
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ],
+    "exposure": "原开发测试物理包与观测完全复用，历史 Full 和 Main 已曝光。"
+  },
+  "permissions": {
+    "regime": "frozen_target_test",
+    "query_use": "test_only",
+    "claim_scope": "固定旧 Innovation R17，双侧预测冻结后独立评分。事后可达上限用于研发诊断。"
+  },
+  "checkpoint": {
+    "initialization": "固定旧 Innovation R17，从头源 U 训练，诊断无权重修改",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01",
+        "role": "LoRa frozen mother"
+      },
+      {
+        "ref": "n607-project:/runs/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+        "role": "WiSig frozen mother"
+      },
+      {
+        "ref": "n607-project:/runs/20261129-phase1-shared-jointfailure-target-pilot-s2026112957-r01",
+        "role": "same-packet controls"
+      }
+    ],
+    "selection_rule": "固定源终步及预先登记的全部出口"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 7 single worker sequential with 8192 MiB free",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-trajectory-pilot-s2026112979-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe project:\\local_artifacts\\run_shared_trajectory_pilot_20261130.py launch --commit afd3871b5f42976df624b7c6c7d7ab5b389b9cf8 --gpu 7",
+    "stop_rule": "数据身份、默认头、原始对照、冻结和合同错误或 worker 失败时停止。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/predictions.npz",
+    "wisig/predictions.npz",
+    "score/lora/report.md",
+    "score/wisig/report.md"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包改对、改错与配对区间",
+      "任一内部读出正确的事后上限"
+    ],
+    "dimensions": [
+      "clean",
+      "practical_low_urban",
+      "fixed receiver",
+      "TX",
+      "available day"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "固定 Innovation R17 恢复轨迹和原默认头",
+      "purpose": "development",
+      "config_ref": "experiments.pamf_lora_main.shared_trajectory_pilot_predict",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-trajectory-pilot-s2026112979-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112852,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "原盲样本位置固定。无新采样、训练或 support。",
+      "budget_ref": "LoRa 200 包，WiSig 2,000 包盲预测且 1-1 共 259 包独立评分。",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01/lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_trajectory_pilot_predict worker n607-project:/releases/20261130-phase1-shared-trajectory-pilot-s2026112979-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "frozen.json",
+        "predictions.npz",
+        "scores.json",
+        "report.md"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "固定 Innovation R17 恢复轨迹和原默认头",
+      "purpose": "development",
+      "config_ref": "experiments.pamf_lora_main.shared_trajectory_pilot_predict",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-trajectory-pilot-s2026112979-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112852,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "原盲样本位置固定。无新采样、训练或 support。",
+      "budget_ref": "LoRa 200 包，WiSig 2,000 包盲预测且 1-1 共 259 包独立评分。",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-trajectory-pilot-s2026112979-r01/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_trajectory_pilot_predict worker n607-project:/releases/20261130-phase1-shared-trajectory-pilot-s2026112979-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "frozen.json",
+        "predictions.npz",
+        "scores.json",
+        "report.md"
+      ]
+    }
+  ],
+  "notes": [
+    "Hypothesis: directly improving restored classification on source cases where both original R17 and original real-gain experts miss the confident clean teacher pseudo-label can produce new corrections beyond branch routing.",
+    "Use authorized source U clean teacher pseudo-label confidence >=0.95, compute both original expert decisions at deployment-consistent amplitude, add 0.5 times pseudo-label CE on joint expert failures. Retain original source waveform/clean preservation, teacher KL, anchor-margin and source-pseudo losses.",
+    "Common physical solver, action estimator, three priors and real-gain architecture; train independent dataset weights from lawful same-contract original parents; terminal step 1000 fixed. LoRa anchor and WiSig anchor reflect previous exposed source V selection and must be disclosed.",
+    "No U true TX, source V, target IQ, labels or target statistics are read for training or weight/threshold selection. Previous target development results and source V were exposed before this hypothesis.",
+    "Previously exposed LoRa b200_2 200..399 and WiSig fullfusion RX0 pool. Truth-last low-urban fixed-half net >=2 versus every available control and clean loss <=2; reserved replication precedes formal expansion.",
+    "Both source expert forwards and four extra teacher passes are training costs; direct restored IQ is inferred without confidence routing. Full train cost and end-to-end latency to be measured."
+  ]
+}

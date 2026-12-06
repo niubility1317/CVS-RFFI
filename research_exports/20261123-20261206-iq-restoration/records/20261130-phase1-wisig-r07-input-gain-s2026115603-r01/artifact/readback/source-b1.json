@@ -1,0 +1,15 @@
+{
+  "source_only": true,
+  "dataset": "wisig",
+  "trials": 12,
+  "warmups": 4,
+  "recovery_ms": {
+    "median": 77.56074937060475,
+    "p95": 101.99983136262743
+  },
+  "recovery_and_default_head_ms": {
+    "median": 98.36813807487488,
+    "p95": 125.16459140460937
+  },
+  "peak_cuda_bytes": 54563840
+}

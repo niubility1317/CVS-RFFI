@@ -1,0 +1,405 @@
+{
+  "side": "wisig",
+  "source_role": "V",
+  "truth_last": true,
+  "target_reads": 0,
+  "count": 600,
+  "scenes": {
+    "clean": {
+      "raw": {
+        "correct": 592,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.16666666666667052,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.5
+        ]
+      },
+      "full": {
+        "correct": 591,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 1,
+        "edit_rms_p50_p95": [
+          0.008958001621067524,
+          0.014275735476985574
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ],
+        "canonical_edit_rms_p50_p95": [
+          1.3823333382606506,
+          1.4069530844688416
+        ]
+      },
+      "r11_coupled": {
+        "correct": 591,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 1,
+        "edit_rms_p50_p95": [
+          0.016809364780783653,
+          0.02194753773510456
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 503,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 90,
+        "edit_rms_p50_p95": [
+          1.4104329347610474,
+          1.4850170314311981
+        ],
+        "delta_vs_r11_pp": -14.66666666666666,
+        "ci95_pp_vs_r11": [
+          -17.166666666666668,
+          -12.0
+        ]
+      },
+      "level_phase_matched_full": {
+        "correct": 473,
+        "repaired_vs_raw": 2,
+        "harmed_vs_raw": 121,
+        "edit_rms_p50_p95": [
+          0.7995834052562714,
+          2.0047105073928835
+        ],
+        "delta_vs_r11_pp": -19.666666666666664,
+        "ci95_pp_vs_r11": [
+          -22.833333333333332,
+          -16.412500000000023
+        ]
+      },
+      "aligned_cap_05": {
+        "correct": 500,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 93,
+        "edit_rms_p50_p95": [
+          1.3661898374557495,
+          1.4843689441680907
+        ],
+        "delta_vs_r11_pp": -15.16666666666666,
+        "ci95_pp_vs_r11": [
+          -17.666666666666668,
+          -12.333333333333334
+        ]
+      },
+      "aligned_cap_15": {
+        "correct": 469,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 124,
+        "edit_rms_p50_p95": [
+          1.2762304544448853,
+          1.4885904788970947
+        ],
+        "delta_vs_r11_pp": -20.333333333333336,
+        "ci95_pp_vs_r11": [
+          -23.333333333333332,
+          -17.166666666666668
+        ]
+      },
+      "aligned_cap_30": {
+        "correct": 409,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 184,
+        "edit_rms_p50_p95": [
+          1.1558853387832642,
+          1.505780917406082
+        ],
+        "delta_vs_r11_pp": -30.333333333333336,
+        "ci95_pp_vs_r11": [
+          -34.0,
+          -26.666666666666668
+        ]
+      },
+      "aligned_cap_60": {
+        "correct": 364,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 229,
+        "edit_rms_p50_p95": [
+          0.9508610367774963,
+          1.5901684582233429
+        ],
+        "delta_vs_r11_pp": -37.83333333333333,
+        "ci95_pp_vs_r11": [
+          -42.16666666666667,
+          -34.0
+        ]
+      }
+    },
+    "practical_low_suburban": {
+      "raw": {
+        "correct": 541,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.33333333333332993,
+        "ci95_pp_vs_r11": [
+          -0.5,
+          1.1666666666666667
+        ]
+      },
+      "full": {
+        "correct": 578,
+        "repaired_vs_raw": 45,
+        "harmed_vs_raw": 8,
+        "edit_rms_p50_p95": [
+          1.4080802202224731,
+          1.4786067962646483
+        ],
+        "delta_vs_r11_pp": 6.500000000000005,
+        "ci95_pp_vs_r11": [
+          4.333333333333334,
+          9.0
+        ],
+        "canonical_edit_rms_p50_p95": [
+          0.45085977017879486,
+          0.7769836664199826
+        ]
+      },
+      "r11_coupled": {
+        "correct": 539,
+        "repaired_vs_raw": 2,
+        "harmed_vs_raw": 4,
+        "edit_rms_p50_p95": [
+          0.018120679073035717,
+          0.023602659627795217
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 517,
+        "repaired_vs_raw": 18,
+        "harmed_vs_raw": 42,
+        "edit_rms_p50_p95": [
+          1.4180801510810852,
+          1.4957893192768097
+        ],
+        "delta_vs_r11_pp": -3.6666666666666625,
+        "ci95_pp_vs_r11": [
+          -6.0,
+          -1.1666666666666667
+        ]
+      },
+      "level_phase_matched_full": {
+        "correct": 559,
+        "repaired_vs_raw": 35,
+        "harmed_vs_raw": 17,
+        "edit_rms_p50_p95": [
+          1.4129487872123718,
+          1.4894415438175201
+        ],
+        "delta_vs_r11_pp": 3.3333333333333326,
+        "ci95_pp_vs_r11": [
+          1.0,
+          5.92083333333331
+        ]
+      },
+      "aligned_cap_05": {
+        "correct": 515,
+        "repaired_vs_raw": 14,
+        "harmed_vs_raw": 40,
+        "edit_rms_p50_p95": [
+          1.4097711443901062,
+          1.4883698999881745
+        ],
+        "delta_vs_r11_pp": -4.0000000000000036,
+        "ci95_pp_vs_r11": [
+          -6.166666666666667,
+          -1.6666666666666667
+        ]
+      },
+      "aligned_cap_15": {
+        "correct": 505,
+        "repaired_vs_raw": 15,
+        "harmed_vs_raw": 51,
+        "edit_rms_p50_p95": [
+          1.3990131616592407,
+          1.4727928340435028
+        ],
+        "delta_vs_r11_pp": -5.666666666666664,
+        "ci95_pp_vs_r11": [
+          -8.166666666666666,
+          -2.833333333333333
+        ]
+      },
+      "aligned_cap_30": {
+        "correct": 516,
+        "repaired_vs_raw": 21,
+        "harmed_vs_raw": 46,
+        "edit_rms_p50_p95": [
+          1.3956302404403687,
+          1.476018673181534
+        ],
+        "delta_vs_r11_pp": -3.833333333333333,
+        "ci95_pp_vs_r11": [
+          -6.333333333333334,
+          -1.1666666666666667
+        ]
+      },
+      "aligned_cap_60": {
+        "correct": 553,
+        "repaired_vs_raw": 29,
+        "harmed_vs_raw": 17,
+        "edit_rms_p50_p95": [
+          1.411708652973175,
+          1.4894415438175201
+        ],
+        "delta_vs_r11_pp": 2.3333333333333317,
+        "ci95_pp_vs_r11": [
+          0.16666666666666669,
+          4.666666666666667
+        ]
+      }
+    },
+    "practical_low_urban": {
+      "raw": {
+        "correct": 354,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          -1.1666666666666667,
+          1.1666666666666667
+        ]
+      },
+      "full": {
+        "correct": 506,
+        "repaired_vs_raw": 171,
+        "harmed_vs_raw": 19,
+        "edit_rms_p50_p95": [
+          1.4013824462890625,
+          1.4734130918979644
+        ],
+        "delta_vs_r11_pp": 25.333333333333343,
+        "ci95_pp_vs_r11": [
+          21.4125,
+          29.333333333333332
+        ],
+        "canonical_edit_rms_p50_p95": [
+          0.6788933575153351,
+          1.2092285871505737
+        ]
+      },
+      "r11_coupled": {
+        "correct": 354,
+        "repaired_vs_raw": 7,
+        "harmed_vs_raw": 7,
+        "edit_rms_p50_p95": [
+          0.02160078939050436,
+          0.02545589422807097
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 345,
+        "repaired_vs_raw": 55,
+        "harmed_vs_raw": 64,
+        "edit_rms_p50_p95": [
+          1.4193795919418335,
+          1.4992408156394958
+        ],
+        "delta_vs_r11_pp": -1.5000000000000013,
+        "ci95_pp_vs_r11": [
+          -5.166666666666667,
+          2.0
+        ]
+      },
+      "level_phase_matched_full": {
+        "correct": 458,
+        "repaired_vs_raw": 129,
+        "harmed_vs_raw": 25,
+        "edit_rms_p50_p95": [
+          1.4149001836776733,
+          1.4876034736633301
+        ],
+        "delta_vs_r11_pp": 17.333333333333336,
+        "ci95_pp_vs_r11": [
+          13.5,
+          21.166666666666668
+        ]
+      },
+      "aligned_cap_05": {
+        "correct": 341,
+        "repaired_vs_raw": 51,
+        "harmed_vs_raw": 64,
+        "edit_rms_p50_p95": [
+          1.4068636298179626,
+          1.4897278428077698
+        ],
+        "delta_vs_r11_pp": -2.166666666666661,
+        "ci95_pp_vs_r11": [
+          -5.666666666666666,
+          1.5
+        ]
+      },
+      "aligned_cap_15": {
+        "correct": 345,
+        "repaired_vs_raw": 52,
+        "harmed_vs_raw": 61,
+        "edit_rms_p50_p95": [
+          1.387519359588623,
+          1.4719593822956085
+        ],
+        "delta_vs_r11_pp": -1.5000000000000013,
+        "ci95_pp_vs_r11": [
+          -5.0,
+          2.166666666666667
+        ]
+      },
+      "aligned_cap_30": {
+        "correct": 358,
+        "repaired_vs_raw": 71,
+        "harmed_vs_raw": 67,
+        "edit_rms_p50_p95": [
+          1.378925383090973,
+          1.4697639524936676
+        ],
+        "delta_vs_r11_pp": 0.666666666666671,
+        "ci95_pp_vs_r11": [
+          -3.0875,
+          4.666666666666667
+        ]
+      },
+      "aligned_cap_60": {
+        "correct": 415,
+        "repaired_vs_raw": 100,
+        "harmed_vs_raw": 39,
+        "edit_rms_p50_p95": [
+          1.3867359161376953,
+          1.4824352204799651
+        ],
+        "delta_vs_r11_pp": 10.166666666666668,
+        "ci95_pp_vs_r11": [
+          6.5,
+          14.166666666666666
+        ]
+      }
+    }
+  }
+}

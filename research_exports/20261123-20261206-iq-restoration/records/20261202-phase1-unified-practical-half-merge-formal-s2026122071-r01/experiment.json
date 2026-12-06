@@ -1,0 +1,435 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 半强度合并共同版本正式重训与七景复测",
+  "description": "User-directed formal train and test of the current selected common recipe. Refit both source preservation objectives from the original source-qualified matched initialization, reuse paired source preparation, and combine with fixed strength 0.5.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261201-phase1-unified-inherited-routing-formal-s2026120191-r01"
+  ],
+  "code": {
+    "commit": "510c251971c508878b5f242e7ef0ec1bf39c6e62",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, CUDA FP32 TF32 off. Windows local CPU joins LoRa truth after both matrices freeze.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_merge_formal.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native 8192 complex64 samples; WiSig native float32 I then Q, [B,2,256]; no sampling-grid change.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "training": "Clean and exactly six Practical on the same 2560 lawful source U physical packets per side; one fixed low-urban observation per packet, frozen W24 E104/Tri-SIG-TIME SSL F0 pseudolabel teacher. No source V or target inputs.",
+      "prediction": "Original frozen LoRa Full 30,000 and WiSig Main cross_rx 126,000 plus cross_both 42,000, each Clean and all six Practical. Both fresh source fits frozen first.",
+      "scoring": "After both native matrices freeze use exact old raw/recovery predictions as paired controls, then independent CPU truth side for LoRa and WiSig."
+    },
+    "physical_ids_ref": "Previously registered LoRa Full 15 receivers x 2000 and WiSig Main 126000/42000. New WiSig shards are contiguous disjoint slices reassembled in original order and checked against matched control IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical target used for comparison in prior runs. Current model selected on source comparisons only. Formal developer evaluation with past exposure recorded, no new independent blind-holdout claim.",
+    "claim_scope": "Complete paired seven-view selected-method formal retraining and evaluation on both registered datasets; no redraw of the formal panel."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "prediction_only",
+    "claim_scope": "Frozen candidate and existing per-dataset default F; matching seven views. Scores and group analysis on fixed predictions only."
+  },
+  "checkpoint": {
+    "initialization": "Re-fit both original grouped-preservation arms from the legal inherited source-only native branch bundle. WiSig DURA v1 is an archived control prediction only.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Source-qualified frozen local/physical initialized backbone, dataset-specific legal weights, same architecture."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Source ranking and fixed original training recipe; its stage-fit weights are not loaded into the formal fit."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+        "role": "Locked half-strength source replication, strongest common evidence so far."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Frozen coarse/refinement source attribution, neither stage-only method superseded the selected common method."
+      }
+    ],
+    "selection_rule": "Select half-strength once, for both datasets, before target reads. LoRa expanded six +0.0048 pp, WiSig +0.1925 pp with positive paired lower bound, WiSig low +0.5833 pp. Prior source all-conditions threshold not met. User directed a formal test of the best current recipe. Fixed 360 updates per arm, last step, equal arm average then 0.5 from the original initialization. No target-dependent choice, checkpoint or repeat."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "Train LoRa=1 and WiSig=5. Formal LoRa=1/7/2/0 and WiSig=5/6 in two equal 84,000-packet job loads, 6 LoRa CPU renderer workers per shard. Scoring on CPU. One worker per card for this run.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_practical_merge_formal publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Systemic technical failure only, including illegal checkpoint or role, no-query mismatch, nonfinite waveform, malformed split, missing/overlapping prediction, immutable-root collision or independent truth mismatch. Preserve all completed artifacts. All formal predictions must freeze before either truth job."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/complete.json",
+    "wisig/complete.json",
+    "lora-latency.json",
+    "wisig-latency.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "seven-view accuracy and equal six Practical mean",
+      "paired repairs, harms, net and 95% paired intervals",
+      "per receiver/transmitter/day",
+      "Clean and low urban",
+      "native checkpoint parity",
+      "B1 restoration and end-to-end latency"
+    ],
+    "dimensions": [
+      "LoRa Full 30000, WiSig Main 168000, original 7 views",
+      "4 LoRa shards and 2 balanced WiSig shards",
+      "native candidate versus default LoRa real gain and WiSig DURA v1 with remaining paired readouts retained"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+    "scorer_ref": "experiments/pamf_lora_main/shared_jointfailure_formal_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "train-lora",
+      "method": "Practical half-strength merge",
+      "purpose": "formal source-only refit",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 720,
+        "initial_lr": 0.00012,
+        "weight_decay": 0.0001
+      },
+      "budget_ref": "GPU 1, 2560 source U packets, 360 steps per arm, 720 optimizer steps, fixed final checkpoint.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-train-s2026122071-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-train-s2026122071-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker-train n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "train-wisig",
+      "method": "Practical half-strength merge",
+      "purpose": "formal source-only refit",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 720,
+        "initial_lr": 0.00012,
+        "weight_decay": 0.0001
+      },
+      "budget_ref": "GPU 5, 2560 source U packets, 360 steps per arm, 720 optimizer steps, fixed final checkpoint.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-train-s2026122071-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-train-s2026122071-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker-train n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "predict-lora",
+      "method": "Practical half-strength merge",
+      "purpose": "formal target IQ prediction",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30000 fixed physical packets, each with seven views in 4 fragments.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/candidate/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/lora-0.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora-0",
+      "expected_artifacts": [
+        "lora-0.json",
+        "lora-1.json",
+        "lora-2.json",
+        "lora-3.json",
+        "complete.json"
+      ],
+      "prediction_shards": [
+        {
+          "row_id": "lora-0",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora-0",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/lora-0.log",
+          "budget_ref": "GPU 1, 8000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "lora-0.json"
+          ]
+        },
+        {
+          "row_id": "lora-1",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora-1",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/lora-1.log",
+          "budget_ref": "GPU 7, 8000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "lora-1.json"
+          ]
+        },
+        {
+          "row_id": "lora-2",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora-2",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/lora-2.log",
+          "budget_ref": "GPU 2, 8000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "lora-2.json"
+          ]
+        },
+        {
+          "row_id": "lora-3",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json lora-3",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/lora-3.log",
+          "budget_ref": "GPU 0, 6000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "lora-3.json"
+          ]
+        }
+      ]
+    },
+    {
+      "row_id": "predict-wisig",
+      "method": "Practical half-strength merge",
+      "purpose": "formal target IQ prediction",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168000 fixed physical packets, each with seven views in 2 fragments.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/candidate/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/wisig-0.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json wisig-0",
+      "expected_artifacts": [
+        "wisig-0.json",
+        "wisig-1.json",
+        "complete.json"
+      ],
+      "prediction_shards": [
+        {
+          "row_id": "wisig-0",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json wisig-0",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/wisig-0.log",
+          "budget_ref": "GPU 5, 84000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "wisig-0.json"
+          ]
+        },
+        {
+          "row_id": "wisig-1",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal worker n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json wisig-1",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01/wisig-1.log",
+          "budget_ref": "GPU 6, 84000 physical packets x 7 views.",
+          "expected_artifacts": [
+            "wisig-1.json"
+          ]
+        }
+      ]
+    },
+    {
+      "row_id": "score-lora",
+      "method": "Practical half-strength merge",
+      "purpose": "independent truth-side CPU",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30,000 physical packets x 7 views, independent local truth.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01\\local-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01\\local-score\\state.json",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_practical_merge_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01 --local-root project:\\local_artifacts\\20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01\\local-score --dataset \"G:\\SAVE\\数据集\\F_Research_20261126\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "score-wisig",
+      "method": "Practical half-strength merge",
+      "purpose": "independent truth-side CPU",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168,000 physical packets x 7 views, independent N607 truth.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-score-s2026122071-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-half-merge-score-s2026122071-r01/wisig-score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_formal score-wisig n607-project:/releases/20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01-release/runtime.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "N607 LoRa shards GPU 3/7/2/1 and WiSig GPU 5/6. Real frozen source smoke before any target IQ. Batch 8 LoRa / 64 WiSig requires matching source decisions against 4 / 32.",
+    "WiSig full registered observations and existing control predictions are reused. LoRa simulation uses per-GPU persistent four-process renderer. Each candidate physical packet and scene is predicted once.",
+    "Strict fixed same-packet seven views, one immutable output root per phase. Both complete before independent truth-last. CPU WiSig on N607 and CPU LoRa on local Windows.",
+    "Formal acceptance compares each dataset's practical mean, low urban, clean, and group losses against the matched strongest controls; include RX/TX/available day, paired percentile intervals, and restored B1/G+F latency."
+  ],
+  "registered_at": "2026-12-02T02:50:26+00:00"
+}

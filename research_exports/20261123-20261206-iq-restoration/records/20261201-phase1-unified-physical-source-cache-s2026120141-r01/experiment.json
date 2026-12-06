@@ -1,0 +1,198 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Reusable physical expert IQ and matched source synchronization factors",
+  "description": "Cache expert waveforms, exact source fixed-head readouts, and shared delay/phase/ramp factors for both data sets.",
+  "kind": "data",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-expert-mechanism-source-s2026120141-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "f695b6ca56d405824bab54fd33f6f9edee63369d",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-physical-source-cache-s2026120141-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa8192 / WiSig256, identical UnifiedJointClockRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 prior lawful source U training physical packets, same six deterministic practical views.",
+      "screen": "256 wholly unused source U physical packets per side, clean, High and Low urban."
+    },
+    "physical_ids_ref": "Original combined source fit and disjoint new screen seed 2026113308.",
+    "views": [
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "No trainable model. Reuse the same lawful source expert in the predecessor mechanism probe.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "Same-contract LoRa frequency_inphase_native 36000 fixed, pretarget qualified parent and existing source smoke."
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig source-selected unroll_unshared E20/4940 physical solution."
+      },
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "Authorized fixed source heads and clean source consistency reference."
+      }
+    ],
+    "selection_rule": "No selection. Extract shared synchronization factors from each exact matched source observation and expert waveform."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_physical_source_cache publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261201-phase1-unified-physical-source-cache-s2026120141-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop if immutable fit cache, packet order, legal expert reference, native IQ, source smoke, finite numerics or exact cache readback fail."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/cache.json",
+    "lora/physical.pt",
+    "wisig/cache.json",
+    "wisig/physical.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "fixed same-source readback",
+      "per-view expert and common synchronization-only paired decisions",
+      "waveform residual before and after synchronization",
+      "elapsed generation/write/loading"
+    ],
+    "dimensions": [
+      "dataset",
+      "six fixed interleaved practical views of allowed source fitting IDs"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_physical_source_cache.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "One-time lawful physical outputs and observed-to-expert phase/time decomposition.",
+      "purpose": "diagnostic",
+      "config_ref": "experiments/pamf_lora_main/unified_physical_source_cache.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-physical-source-cache-s2026120141-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 0,
+        "screen_source": 0,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": null,
+        "probe_per_view": null,
+        "source_fit_inputs": 2560
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Use exact existing 2560 combined-fit order and observation draws for the data set.",
+      "scenario": [
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No optimization. 2560 fixed fit packets, one expert and common synchronized waveform rating per packet.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_physical_source_cache worker n607-project:/releases/20261201-phase1-unified-physical-source-cache-s2026120141-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "cache.json",
+        "physical.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "One-time lawful physical outputs and observed-to-expert phase/time decomposition.",
+      "purpose": "diagnostic",
+      "config_ref": "experiments/pamf_lora_main/unified_physical_source_cache.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-physical-source-cache-s2026120141-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 0,
+        "screen_source": 0,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": null,
+        "probe_per_view": null,
+        "source_fit_inputs": 2560
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Use exact existing 2560 combined-fit order and observation draws for the data set.",
+      "scenario": [
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No optimization. 2560 fixed fit packets, one expert and common synchronized waveform rating per packet.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-physical-source-cache-s2026120141-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_physical_source_cache worker n607-project:/releases/20261201-phase1-unified-physical-source-cache-s2026120141-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "cache.json",
+        "physical.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Use exact authorized old source cache and frozen experts in their original source contracts. No real source U TX, source V, target or oracle channel components.",
+    "Apply paired calibration by searching shifts within plus/minus 32 samples and integer phase slopes within plus/minus 8 cycles per packet, then remove the fitted constant rotation.",
+    "Cache physical expert IQ, action parameters (including phase correlation), exact frozen recognition scores for expert and synchronized waveform, and exact physical order. Only on N607.",
+    "Source fitting diagnostics use clean frozen pseudo-reference and are not independent deployment results.",
+    "Local native-width known shift/ramp inverse, wrong-ID negative, readback and one bounded independent launch review pass."
+  ],
+  "registered_at": "2026-11-30T17:30:04+00:00"
+}

@@ -1,0 +1,530 @@
+{
+  "kind": "source_screen",
+  "combined_source_screen_pass": false,
+  "targets_accessed": false,
+  "rows": {
+    "lora": {
+      "run_id": "20261130-phase1-unified-window-restorer-source-s2026113191-r02",
+      "release": {
+        "archive": "VERIFIED",
+        "compile": "PASS",
+        "commit": "d283a4ef6286a2acb680fb0ad571b93cf9eb9c84"
+      },
+      "observed_at": "2026-11-30T21:06:55+08:00",
+      "state": {
+        "status": "COMPLETE",
+        "source_screen_pass": false
+      },
+      "proof": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "architecture": "UnifiedWindowRestorer",
+        "code_commit": "d283a4ef6286a2acb680fb0ad571b93cf9eb9c84",
+        "seed": 2026113191,
+        "steps": 800,
+        "batch": 4,
+        "fit_source_u": 1536,
+        "disjoint_screen_source_u": 128,
+        "soft_clean_teacher": true,
+        "F_trained": false,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "parameters": 5907,
+        "peak_cuda_bytes": 398871040,
+        "setup_seconds": 67.90501655591652,
+        "training_seconds": 106.24672468192875
+      },
+      "screen": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "packets": 128,
+        "source_role": "U_s",
+        "training_commit": "d283a4ef6286a2acb680fb0ad571b93cf9eb9c84",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "observable": "agreement with the same clean frozen default head",
+        "passes": false,
+        "screen_seconds": 40.540538979228586,
+        "views": {
+          "clean": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 128,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 116,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 126,
+                "recovered": 0,
+                "lost": 2
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 116,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0.00182315893471241
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 128,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 116,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0.00182132120244205
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 127,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 116,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.9525714378687553e-06
+            }
+          },
+          "practical_high": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 120,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 113,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.8122704029083252
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 118,
+                "recovered": 1,
+                "lost": 3
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 112,
+                "recovered": 0,
+                "lost": 1
+              },
+              "median_nmse": 1.736807942390442
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 118,
+                "recovered": 0,
+                "lost": 2
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 112,
+                "recovered": 0,
+                "lost": 1
+              },
+              "median_nmse": 1.7368497848510742
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 119,
+                "recovered": 1,
+                "lost": 2
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 112,
+                "recovered": 0,
+                "lost": 1
+              },
+              "median_nmse": 1.8122270107269287
+            }
+          },
+          "practical_low_urban": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 54,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 50,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.9771397113800049
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 55,
+                "recovered": 1,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 51,
+                "recovered": 1,
+                "lost": 0
+              },
+              "median_nmse": 1.9002671241760254
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 56,
+                "recovered": 2,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 52,
+                "recovered": 2,
+                "lost": 0
+              },
+              "median_nmse": 1.900545358657837
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 54,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 116,
+                "matches": 50,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.976849913597107
+            }
+          }
+        }
+      },
+      "checkpoint_bytes": 29877
+    },
+    "wisig": {
+      "run_id": "20261130-phase1-unified-window-restorer-source-s2026113191-r01",
+      "release": {
+        "archive": "VERIFIED",
+        "compile": "PASS",
+        "commit": "a261021d6ceed92b63682695e5cbc46b3f293e23"
+      },
+      "observed_at": "2026-11-30T21:06:55+08:00",
+      "state": {
+        "status": "FAILED",
+        "exit_codes": {
+          "lora": -15,
+          "wisig": 0
+        }
+      },
+      "proof": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "architecture": "UnifiedWindowRestorer",
+        "code_commit": "a261021d6ceed92b63682695e5cbc46b3f293e23",
+        "seed": 2026113191,
+        "steps": 800,
+        "batch": 32,
+        "fit_source_u": 1536,
+        "disjoint_screen_source_u": 128,
+        "soft_clean_teacher": true,
+        "F_trained": false,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "parameters": 5907,
+        "peak_cuda_bytes": 122063360,
+        "setup_seconds": 13.37099806079641,
+        "training_seconds": 57.19127426715568
+      },
+      "screen": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "packets": 128,
+        "source_role": "U_s",
+        "training_commit": "a261021d6ceed92b63682695e5cbc46b3f293e23",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "observable": "agreement with the same clean frozen default head",
+        "passes": false,
+        "screen_seconds": 2.861617871094495,
+        "views": {
+          "clean": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 128,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 127,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0.002468670252710581
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 127,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 0.0023334319703280926
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 128,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 9.705360571388155e-05
+            }
+          },
+          "practical_high": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 120,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 118,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.9912147521972656
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 119,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 118,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.9446728229522705
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 119,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 118,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.943901777267456
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 121,
+                "recovered": 1,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 119,
+                "recovered": 1,
+                "lost": 0
+              },
+              "median_nmse": 1.9910569190979004
+            }
+          },
+          "practical_low_urban": {
+            "raw": {
+              "all": {
+                "packets": 128,
+                "matches": 75,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 74,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse": 1.990082025527954
+            },
+            "window/fused": {
+              "all": {
+                "packets": 128,
+                "matches": 77,
+                "recovered": 4,
+                "lost": 2
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 76,
+                "recovered": 4,
+                "lost": 2
+              },
+              "median_nmse": 1.9243226051330566
+            },
+            "window/amplitude": {
+              "all": {
+                "packets": 128,
+                "matches": 76,
+                "recovered": 4,
+                "lost": 3
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 75,
+                "recovered": 4,
+                "lost": 3
+              },
+              "median_nmse": 1.9235167503356934
+            },
+            "window/phase": {
+              "all": {
+                "packets": 128,
+                "matches": 74,
+                "recovered": 0,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 124,
+                "matches": 73,
+                "recovered": 0,
+                "lost": 1
+              },
+              "median_nmse": 1.9910024404525757
+            }
+          }
+        }
+      },
+      "checkpoint_bytes": 29877
+    }
+  },
+  "prior_wall_times": [
+    {
+      "run": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+      "dataset": "lora",
+      "code_commit": "8ca59f1489a4de191945a9328f2e2eee4c5cdb1b",
+      "steps": 400,
+      "batch": 2,
+      "fit_samples": 256,
+      "setup": 31.58636708231643,
+      "training": 168.72293453477323,
+      "screen": 87.71537313517183,
+      "allocated": 1271197696
+    },
+    {
+      "run": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+      "dataset": "wisig",
+      "code_commit": "8ca59f1489a4de191945a9328f2e2eee4c5cdb1b",
+      "steps": 400,
+      "batch": 16,
+      "fit_samples": 256,
+      "setup": 6.408900315873325,
+      "training": 161.74258035002276,
+      "screen": 8.199022205080837,
+      "allocated": 383929344
+    },
+    {
+      "run": "20261130-phase1-unified-input-measurement-source-s2026113151-r01",
+      "dataset": "lora",
+      "code_commit": "be0dd605abbb2884fc038f64b0034cbdf56c2d1e",
+      "steps": 400,
+      "batch": 2,
+      "fit_samples": 256,
+      "setup": 34.7017484982498,
+      "training": 174.81491376878694,
+      "screen": 101.9994683326222,
+      "allocated": 1272574464
+    },
+    {
+      "run": "20261130-phase1-unified-input-measurement-source-s2026113151-r01",
+      "dataset": "wisig",
+      "code_commit": "be0dd605abbb2884fc038f64b0034cbdf56c2d1e",
+      "steps": 400,
+      "batch": 16,
+      "fit_samples": 256,
+      "setup": 4.535161959938705,
+      "training": 151.08818639395759,
+      "screen": 8.884148417040706,
+      "allocated": 384323072
+    }
+  ]
+}

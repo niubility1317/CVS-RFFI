@@ -1,0 +1,151 @@
+{
+  "status": "VERIFIED",
+  "initial_fit": {
+    "submit": {
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-identity-action-source-m2-r01-release",
+      "code_commit": "70cb35d9c358ba2523375b2576d95ddc49e58c49",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261124-phase1-lora-dura-identity-action-source-m2-r01"
+    },
+    "controller": {
+      "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_identity_action_source dispatch n607-project:/releases/20261124-phase1-lora-dura-identity-action-source-m2-r01-release/runtime.json",
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-identity-action-source-m2-r01-release",
+      "cuda": [
+        "CUDA_VISIBLE_DEVICES="
+      ]
+    },
+    "jobs": {
+      "smoke-source": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 459,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "LORA_ANTITHETIC_REAL_CHECKPOINT_PASS"
+        ]
+      },
+      "fit-identity_action": {
+        "gpu": 3,
+        "identity": {
+          "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_identity_action_source fit n607-project:/runs/20261124-phase1-lora-dura-identity-action-source-m2-r01/configs/fit-identity_action.json identity_action",
+          "cwd": "n607-project:/releases/20261124-phase1-lora-dura-identity-action-source-m2-r01-release",
+          "cuda": [
+            "CUDA_VISIBLE_DEVICES=3"
+          ]
+        },
+        "bytes": 615,
+        "last": [
+          "CHANNEL_BLIND_FIT 1 2.755194902420044 2.755194664001465 3.220790386199951 1.9771342277526855 2.7385659217834473 0.13974657654762268 2.0977160930633545 0.2764502167701721 1.75031316280365 1.313011646270752 1.0584875345230103 1.6815004348754883 0.17557235062122345 0.17557235062122345 0.17557235062122345",
+          "CHANNEL_BLIND_FIT 50 2.7364981174468994 2.7191925048828125 3.0011544227600098 1.4205050468444824 2.6062686443328857 0.055840395390987396 1.672784447669983 0.3060756325721741 2.0407400131225586 1.1452337503433228 0.9336416721343994 1.5289121866226196 0.061129797250032425 0.060460276901721954 0.06124568730592728"
+        ]
+      }
+    },
+    "state": null,
+    "files": {
+      "smoke.json": 128
+    }
+  },
+  "parameters": {
+    "stored": 614939,
+    "used": 578223,
+    "unused_action_decoder": 31468,
+    "unused_global_head_rows": 5248
+  },
+  "dependent_local_score_session": 95610,
+  "completion": {
+    "submit": {
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-identity-action-source-m2-r01-release",
+      "code_commit": "70cb35d9c358ba2523375b2576d95ddc49e58c49",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261124-phase1-lora-dura-identity-action-source-m2-r01"
+    },
+    "controller": null,
+    "jobs": {
+      "smoke-source": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 459,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "LORA_ANTITHETIC_REAL_CHECKPOINT_PASS"
+        ]
+      },
+      "fit-identity_action": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 15208,
+        "last": [
+          "CHANNEL_BLIND_FIT 2300 1.280078649520874 0.4499199688434601 2.7521281242370605 1.5963408946990967 2.2122035026550293 0.1512220799922943 1.785532832145691 0.20958352088928223 1.8302459716796875 0.6978622674942017 0.6479302644729614 0.6356637477874756 0.020304609090089798 0.029136965051293373 0.01926504075527191",
+          "CHANNEL_BLIND_FIT 2350 1.0917621850967407 0.4281509220600128 2.467439889907837 1.5292413234710693 1.7998466491699219 0.10908257961273193 1.514538049697876 0.17598554491996765 1.569684386253357 0.5239487290382385 0.8173962235450745 0.6329572796821594 0.029095226898789406 0.03186943009495735 0.03937692195177078",
+          "CHANNEL_BLIND_FIT 2400 1.1518644094467163 0.3570277988910675 2.409721851348877 1.463770866394043 1.8087410926818848 0.13091222941875458 1.703316569328308 0.14872682094573975 1.4333795309066772 0.5608950257301331 0.49465370178222656 0.46944183111190796 0.027142735198140144 0.034252431243658066 0.022955570369958878"
+        ]
+      },
+      "timing-source": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 422,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ]
+      },
+      "evaluate-full": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 754,
+        "last": [
+          "COMPLEX_VECTOR_SOURCE full practical_high_urban 92",
+          "COMPLEX_VECTOR_SOURCE full practical_mid_urban 396",
+          "COMPLEX_VECTOR_SOURCE full practical_low_urban 641"
+        ]
+      },
+      "evaluate-residual": {
+        "gpu": 7,
+        "identity": null,
+        "bytes": 782,
+        "last": [
+          "COMPLEX_VECTOR_SOURCE residual practical_high_urban 67",
+          "COMPLEX_VECTOR_SOURCE residual practical_mid_urban 803",
+          "COMPLEX_VECTOR_SOURCE residual practical_low_urban 899"
+        ]
+      },
+      "evaluate-reserve": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 624,
+        "last": [
+          "LORA_CLEAN_RESERVE_PREDICTED 7680",
+          "LORA_CLEAN_RESERVE_PREDICTED 9596",
+          "LORA_CLEAN_RESERVE_FROZEN 11100"
+        ]
+      },
+      "score-source": {
+        "gpu": null,
+        "identity": null,
+        "bytes": 64,
+        "last": [
+          "LORA_RESTORATION_SOURCE_SCORED",
+          "LORA_CLEAN_COMPLETE_SCORED 12000"
+        ]
+      }
+    },
+    "state": {
+      "status": "SOURCE_SCORED"
+    },
+    "files": {
+      "state.json": 32,
+      "smoke.json": 128,
+      "b1.json": 680,
+      "identity_action-complete.json": 854,
+      "full-source-scores.json": 11448,
+      "residual-source-scores.json": 11515,
+      "clean-complete-scores.json": 3711
+    }
+  }
+}

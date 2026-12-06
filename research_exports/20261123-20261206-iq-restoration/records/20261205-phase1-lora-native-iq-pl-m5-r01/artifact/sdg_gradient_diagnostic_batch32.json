@@ -1,0 +1,27 @@
+{
+  "source_only": true,
+  "target_reads": 0,
+  "U_truth_reads": 0,
+  "trained_updates": 0,
+  "records": [
+    {
+      "batch": 32,
+      "identity_ce": {
+        "value": 2.30551815032959,
+        "backbone_grad_norm": 0.006701364181935787
+      },
+      "supervised_contrast": {
+        "value": 4.128970146179199,
+        "backbone_grad_norm": 0.049013908952474594
+      },
+      "adversarial_contrast_weighted": {
+        "value": 1.6077861785888672,
+        "backbone_grad_norm": 0.02839014306664467
+      },
+      "satellite_ce_weighted": {
+        "value": 1.1536778211593628,
+        "backbone_grad_norm": 0.007008542772382498
+      }
+    }
+  ]
+}

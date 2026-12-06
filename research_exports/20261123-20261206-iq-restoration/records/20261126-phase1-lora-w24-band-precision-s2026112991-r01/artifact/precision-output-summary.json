@@ -1,0 +1,49 @@
+{
+  "source_packets_per_scene": 300,
+  "target_reads": 0,
+  "labels_read": 0,
+  "F_reads": 0,
+  "parent_exact": true,
+  "measured": {
+    "clean": {
+      "precision_shared": {
+        "relative_output_rms_q10_q50_q90": [
+          1.044354075929732e-05,
+          4.813021769223269e-05,
+          6.633574303123168e-05
+        ],
+        "geometric_gain_median": 0.7241094410419464,
+        "within_band_log_gain_std_median": 0
+      },
+      "precision_resolved": {
+        "relative_output_rms_q10_q50_q90": [
+          8.253280157077825e-06,
+          4.004790389444679e-05,
+          5.471623662742786e-05
+        ],
+        "geometric_gain_median": 0.7805161774158478,
+        "within_band_log_gain_std_median": 0.06963904574513435
+      }
+    },
+    "practical_low_urban": {
+      "precision_shared": {
+        "relative_output_rms_q10_q50_q90": [
+          0.00011213927282369696,
+          0.00018902595184044912,
+          0.0002932080620666966
+        ],
+        "geometric_gain_median": 1.0186300873756409,
+        "within_band_log_gain_std_median": 0
+      },
+      "precision_resolved": {
+        "relative_output_rms_q10_q50_q90": [
+          0.0001675993247772567,
+          0.0005605579062830657,
+          0.0008311511017382146
+        ],
+        "geometric_gain_median": 0.9748431146144867,
+        "within_band_log_gain_std_median": 0.06921438872814178
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "status": "CLEAN_DIAGNOSTIC_TRUTH_LAST",
+  "dataset": "lora",
+  "receiver": "n210_2",
+  "count": 600,
+  "accuracy_percent": {
+    "candidate": 99.16666666666667,
+    "direct": 96.0,
+    "dura": 96.0,
+    "real_gain": 95.16666666666667,
+    "previous_seed": 98.83333333333333
+  },
+  "pairs": {
+    "direct": {
+      "repaired": 19,
+      "harmed": 0,
+      "net": 19,
+      "half_nets": [
+        8,
+        11
+      ],
+      "difference_pp": 3.1666666666666665,
+      "ci95_difference_pp": [
+        1.8333333333333333,
+        4.666666666666667
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 19,
+      "harmed": 0,
+      "net": 19,
+      "half_nets": [
+        8,
+        11
+      ],
+      "difference_pp": 3.1666666666666665,
+      "ci95_difference_pp": [
+        1.8333333333333333,
+        4.666666666666667
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 24,
+      "harmed": 0,
+      "net": 24,
+      "half_nets": [
+        11,
+        13
+      ],
+      "difference_pp": 4.0,
+      "ci95_difference_pp": [
+        2.5,
+        5.666666666666667
+      ],
+      "passes": true
+    },
+    "previous_seed": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        1,
+        1
+      ],
+      "difference_pp": 0.3333333333333333,
+      "ci95_difference_pp": [
+        0.0,
+        0.8333333333333334
+      ],
+      "passes": false
+    }
+  },
+  "by_tx": {
+    "0": {
+      "count": 67,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "1": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "2": {
+      "count": 53,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "3": {
+      "count": 63,
+      "accuracy_percent": {
+        "candidate": 98.4126984126984,
+        "direct": 96.82539682539682,
+        "dura": 96.82539682539682,
+        "real_gain": 98.4126984126984,
+        "previous_seed": 98.4126984126984
+      }
+    },
+    "4": {
+      "count": 54,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "5": {
+      "count": 57,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "6": {
+      "count": 58,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "7": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 93.54838709677419,
+        "direct": 64.51612903225806,
+        "dura": 64.51612903225806,
+        "real_gain": 54.83870967741935,
+        "previous_seed": 90.32258064516128
+      }
+    },
+    "8": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    },
+    "9": {
+      "count": 62,
+      "accuracy_percent": {
+        "candidate": 100.0,
+        "direct": 100.0,
+        "dura": 100.0,
+        "real_gain": 100.0,
+        "previous_seed": 100.0
+      }
+    }
+  },
+  "historic_exposure": true,
+  "training_updates": 0,
+  "comparison": "independent_source_retraining_vs_previous_frozen_seed_same_preregistered_packets",
+  "source_seed_candidate": 2026121071,
+  "source_seed_previous": 2026121011
+}

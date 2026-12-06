@@ -1,0 +1,168 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      248,
+      249,
+      248,
+      247,
+      249,
+      249,
+      249,
+      248,
+      249
+    ],
+    "practical_low_urban": [
+      168,
+      210,
+      218,
+      154,
+      207,
+      210,
+      211,
+      212,
+      214
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 66,
+      "harmed": 20,
+      "net": 46,
+      "half_nets": [
+        20,
+        26
+      ],
+      "ci95": [
+        28.0,
+        62.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 4,
+      "harmed": 0,
+      "net": 4,
+      "half_nets": [
+        2,
+        2
+      ],
+      "ci95": [
+        1.0,
+        8.0
+      ],
+      "passes": true
+    },
+    "dura_v1": {
+      "repaired": 17,
+      "harmed": 21,
+      "net": -4,
+      "half_nets": [
+        1,
+        -5
+      ],
+      "ci95": [
+        -16.0,
+        8.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 79,
+      "harmed": 19,
+      "net": 60,
+      "half_nets": [
+        27,
+        33
+      ],
+      "ci95": [
+        42.0,
+        78.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 9,
+      "harmed": 2,
+      "net": 7,
+      "half_nets": [
+        4,
+        3
+      ],
+      "ci95": [
+        1.0,
+        14.0
+      ],
+      "passes": true
+    },
+    "urban_fusion": {
+      "repaired": 4,
+      "harmed": 0,
+      "net": 4,
+      "half_nets": [
+        2,
+        2
+      ],
+      "ci95": [
+        1.0,
+        8.0
+      ],
+      "passes": true
+    },
+    "action_fusion": {
+      "repaired": 4,
+      "harmed": 1,
+      "net": 3,
+      "half_nets": [
+        2,
+        1
+      ],
+      "ci95": [
+        -1.0,
+        8.0
+      ],
+      "passes": false
+    },
+    "probe_fusion": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        1,
+        1
+      ],
+      "ci95": [
+        0.0,
+        5.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 1,
+    "wisig_r17": 0,
+    "dura_v1": 1,
+    "real_gain": 2,
+    "prior_fusion": 0,
+    "urban_fusion": 0,
+    "action_fusion": 0,
+    "probe_fusion": 1
+  },
+  "promote": false,
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical full target benchmark exposed; target receiver metadata accessed only for panel selection; TX truth independently connected after both views and all modes froze. Screening IDs must be excluded from any held-out subset analysis."
+}

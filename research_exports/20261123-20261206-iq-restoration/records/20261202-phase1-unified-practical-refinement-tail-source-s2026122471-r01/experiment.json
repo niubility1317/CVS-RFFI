@@ -1,0 +1,214 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 单独后段恢复与末端增益冲突衰减",
+  "description": "加载既有冻结后段替换与全包末端头。比较直接转移正实增益与按同点反向幅度变动的局部能量压衰。两侧共用窗口和前向。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active source-only common restoration research goal. Fixed source U smoke and independent source V seven scenes.",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+    "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+    "20261202-phase1-unified-practical-stage-repair-attribution-source-s2026122461-r01"
+  ],
+  "code": {
+    "commit": "f8bd3426d289ddf9374e1e1d33b6674e2d258dca",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 TF32 off CUDA Graph, independent CPU source V scorer.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_refinement_tail_source.py",
+      "experiments/pamf_lora_main/unified_refinement_tail.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "No fitting. Use only original lawful source U for actual checkpoint smoke.",
+      "validation": "The fixed disjoint-from-fit source V small panel, LoRa 1,200 and WiSig 1,800, five source RX each."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Repeated ordered V panel, used for frozen prediction and independent source truth only. Formal historical exposures are recorded separately.",
+    "claim_scope": "Two fixed cascade outputs, Clean and six Practical source V only. Previous formal priority receiver results tracked independently."
+  },
+  "permissions": {
+    "regime": "Only approved source U smoke and frozen same-contract weights. Source V IQ prediction followed by independent score. No source TX in U or target.",
+    "query_use": "No target/query access",
+    "claim_scope": "Seven-view source comparison only."
+  },
+  "checkpoint": {
+    "initialization": "Frozen original two-branch backbone, lawful r2091 refinement-only graft and r2291 terminal gain head.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Frozen stage graft 7a14291cc6bbb18a7254f11fc8b7bbb93ed86ea6"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Frozen packet-average amplitude gain 0b8a086fdaf3e916dc67810109d5176e93f58f85"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+        "role": "Exact archived full, other, half-strength and refinement-only source decisions"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+        "role": "Exact archived terminal-only and complete-cascade source decisions"
+      }
+    ],
+    "selection_rule": "Fixed whole tail and 33-sample conflict-attenuated readouts. Candidate eligibility by unchanged source V per-dataset gate."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-coherent-stage-merge",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01 experiments.pamf_lora_main.unified_refinement_tail_source",
+    "gpu_policy": "LoRa GPU7 and WiSig GPU1, one run worker per GPU.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "stop_rule": "Stop exact owned job only for wrong contract, nonfinite waveforms, broken native replay, physical row mismatch, or reproducible technical failure. Preserve unaffected runs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.json",
+    "predictions-frozen.json",
+    "source-scores.json",
+    "gain-diagnostics.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net, repairs and harms",
+      "per-receiver and transmitter",
+      "mean local attenuation over samples by packet and seven scenes",
+      "history from eight prior formal receivers"
+    ],
+    "dimensions": [
+      "1,200 LoRa and 1,800 WiSig source V packets, seven fixed views",
+      "full/half/refinement/terminal/cascade plus two fixed candidates"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "scorer_ref": "experiments/pamf_lora_main/unified_refinement_tail_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "frozen_refinement_and_terminal",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "No new model fit and no change of original waveform scenes.",
+      "optimizer": null,
+      "budget_ref": "GPU 7, zero updates and two readouts on same registered source V packets.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_source worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "gain-diagnostics.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "frozen_refinement_and_terminal",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "No new model fit and no change of original waveform scenes.",
+      "optimizer": null,
+      "budget_ref": "GPU 1, zero updates and two readouts on same registered source V packets.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_source worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "gain-diagnostics.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Apply the same positive real terminal gain to both datasets, keeping refinement phase.",
+    "Attenuation uses original-reference-normalized amplitude deltas and a shared 33-sample average.",
+    "Only standard original batch sizes, two candidate waveforms per packet, reuse all existing frozen comparators."
+  ],
+  "registered_at": "2026-12-02T14:26:14+00:00"
+}

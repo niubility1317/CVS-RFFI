@@ -1,0 +1,355 @@
+{
+  "status": "SCORED",
+  "oracle_last": true,
+  "target_reads": 0,
+  "seed": 2026112511,
+  "packets": 60,
+  "labels": [
+    "practical/default/full/practical_low_urban",
+    "practical/default/residual/practical_low_urban",
+    "practical/strong/full/practical_low_urban",
+    "practical/strong/residual/practical_low_urban",
+    "practical/default/full/practical_low_urban/double_power",
+    "practical/default/residual/practical_low_urban/double_power",
+    "practical/strong/full/practical_low_urban/double_power"
+  ],
+  "results": {
+    "joint_sparse": {
+      "practical/default/full/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.014001871687335405,
+          "median": 0.006898996919688496,
+          "p90": 0.030224878312609733,
+          "p95": 0.05966868027980042,
+          "maximum": 0.09918822654059947
+        },
+        "noise_abs_db": {
+          "mean": 0.2793276762381502,
+          "median": 0.25345666846823467,
+          "p90": 0.5385650291221875,
+          "p95": 0.5825043901160251,
+          "maximum": 0.9155910672449553
+        }
+      },
+      "practical/default/residual/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.013999850512625898,
+          "median": 0.006900828434840222,
+          "p90": 0.030213396594206073,
+          "p95": 0.05947700398114439,
+          "maximum": 0.09914198581733165
+        },
+        "noise_abs_db": {
+          "mean": 0.2794168867457681,
+          "median": 0.25454320884652515,
+          "p90": 0.5385628855901505,
+          "p95": 0.5825002222242249,
+          "maximum": 0.9156426738238677
+        }
+      },
+      "practical/strong/full/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.06358281253359897,
+          "median": 0.025355322386038062,
+          "p90": 0.1384021732290156,
+          "p95": 0.2594642577446816,
+          "maximum": 0.8427518990902075
+        },
+        "noise_abs_db": {
+          "mean": 0.26964314940371437,
+          "median": 0.20385703244249903,
+          "p90": 0.5289450390098468,
+          "p95": 0.6718250656896538,
+          "maximum": 1.0009299754832943
+        }
+      },
+      "practical/strong/residual/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.0635811972252994,
+          "median": 0.025337637703337808,
+          "p90": 0.1384820070072581,
+          "p95": 0.2591450235194082,
+          "maximum": 0.8426854862656026
+        },
+        "noise_abs_db": {
+          "mean": 0.2696764553263328,
+          "median": 0.20384831424680466,
+          "p90": 0.528901881947032,
+          "p95": 0.6717707766121895,
+          "maximum": 1.0009545471690056
+        }
+      },
+      "practical/default/full/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.026975686448313718,
+          "median": 0.01240160741588487,
+          "p90": 0.07241719102596395,
+          "p95": 0.09167648110136117,
+          "maximum": 0.24672582718846858
+        },
+        "noise_abs_db": {
+          "mean": 0.2632171377664737,
+          "median": 0.2350112947067961,
+          "p90": 0.5244888225813189,
+          "p95": 0.6044013528921202,
+          "maximum": 0.9732505568825668
+        }
+      },
+      "practical/default/residual/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.026988109621852597,
+          "median": 0.012396408068359961,
+          "p90": 0.07247219621394503,
+          "p95": 0.09166282943658156,
+          "maximum": 0.2464830830544949
+        },
+        "noise_abs_db": {
+          "mean": 0.2632962679784361,
+          "median": 0.23509865264085672,
+          "p90": 0.5246462590571906,
+          "p95": 0.6043517526585407,
+          "maximum": 0.9732852872937425
+        }
+      },
+      "practical/strong/full/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.11779039151301594,
+          "median": 0.04343027876346767,
+          "p90": 0.29798425748662793,
+          "p95": 0.40177415877580325,
+          "maximum": 1.2084312111720972
+        },
+        "noise_abs_db": {
+          "mean": 0.28650576523690297,
+          "median": 0.24560165095921105,
+          "p90": 0.5455337902173595,
+          "p95": 0.7050817202959652,
+          "maximum": 1.0335479193961326
+        }
+      }
+    },
+    "low_urban_marginal": {
+      "practical/default/full/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.010815052217587325,
+          "median": 0.0067071924371022405,
+          "p90": 0.0229565929044007,
+          "p95": 0.04689606922973692,
+          "maximum": 0.07493749748998006
+        },
+        "noise_abs_db": {
+          "mean": 0.2793276762381502,
+          "median": 0.25345666846823467,
+          "p90": 0.5385650291221875,
+          "p95": 0.5825043901160251,
+          "maximum": 0.9155910672449553
+        }
+      },
+      "practical/default/residual/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.010814916790815525,
+          "median": 0.006707906841935113,
+          "p90": 0.022961624493140462,
+          "p95": 0.04688155292421789,
+          "maximum": 0.07491048257606871
+        },
+        "noise_abs_db": {
+          "mean": 0.2794168867457681,
+          "median": 0.25454320884652515,
+          "p90": 0.5385628855901505,
+          "p95": 0.5825002222242249,
+          "maximum": 0.9156426738238677
+        }
+      },
+      "practical/strong/full/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.03099679199517182,
+          "median": 0.01536453989123442,
+          "p90": 0.07672249886323948,
+          "p95": 0.114497165018074,
+          "maximum": 0.23934869486143862
+        },
+        "noise_abs_db": {
+          "mean": 0.26964314940371437,
+          "median": 0.20385703244249903,
+          "p90": 0.5289450390098468,
+          "p95": 0.6718250656896538,
+          "maximum": 1.0009299754832943
+        }
+      },
+      "practical/strong/residual/practical_low_urban": {
+        "waveform_nmse": {
+          "mean": 0.03099424745491846,
+          "median": 0.015361134819105508,
+          "p90": 0.07671527145792295,
+          "p95": 0.11449126196536243,
+          "maximum": 0.23926632595111402
+        },
+        "noise_abs_db": {
+          "mean": 0.2696764553263328,
+          "median": 0.20384831424680466,
+          "p90": 0.528901881947032,
+          "p95": 0.6717707766121895,
+          "maximum": 1.0009545471690056
+        }
+      },
+      "practical/default/full/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.018272126236196107,
+          "median": 0.00934624868064999,
+          "p90": 0.04114851497598961,
+          "p95": 0.07912468012693494,
+          "maximum": 0.1347881469510072
+        },
+        "noise_abs_db": {
+          "mean": 0.2632171377664737,
+          "median": 0.2350112947067961,
+          "p90": 0.5244888225813189,
+          "p95": 0.6044013528921202,
+          "maximum": 0.9732505568825668
+        }
+      },
+      "practical/default/residual/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.01828223700449653,
+          "median": 0.00934822071347409,
+          "p90": 0.04113728420616386,
+          "p95": 0.07911503153430224,
+          "maximum": 0.1347212632729721
+        },
+        "noise_abs_db": {
+          "mean": 0.2632962679784361,
+          "median": 0.23509865264085672,
+          "p90": 0.5246462590571906,
+          "p95": 0.6043517526585407,
+          "maximum": 0.9732852872937425
+        }
+      },
+      "practical/strong/full/practical_low_urban/double_power": {
+        "waveform_nmse": {
+          "mean": 0.052294183219776434,
+          "median": 0.026287883471422586,
+          "p90": 0.13197486026466712,
+          "p95": 0.2208561085988324,
+          "maximum": 0.3446453701224023
+        },
+        "noise_abs_db": {
+          "mean": 0.28650576523690297,
+          "median": 0.24560165095921105,
+          "p90": 0.5455337902173595,
+          "p95": 0.7050817202959652,
+          "maximum": 1.0335479193961326
+        }
+      }
+    }
+  },
+  "average_weight": {
+    "practical/default/full/practical_low_urban": 0.19490431747736234,
+    "practical/default/residual/practical_low_urban": 0.19490189307182598,
+    "practical/strong/full/practical_low_urban": 0.36619197139496845,
+    "practical/strong/residual/practical_low_urban": 0.3661928454815444,
+    "practical/default/full/practical_low_urban/double_power": 0.27792399103536664,
+    "practical/default/residual/practical_low_urban/double_power": 0.2779223431554587,
+    "practical/strong/full/practical_low_urban/double_power": 0.44349521407305004
+  },
+  "paired_intervals": {
+    "practical/default/full/practical_low_urban": [
+      [
+        -0.003695024563368952,
+        0.00018420976635416097
+      ],
+      [
+        -0.02106921567007526,
+        0.001253309370092874
+      ],
+      [
+        -0.0282663899711684,
+        0.0007550374929293467
+      ]
+    ],
+    "practical/default/residual/practical_low_urban": [
+      [
+        -0.0037084791108043737,
+        0.00018122344887697584
+      ],
+      [
+        -0.021074289465517586,
+        0.001255089649092555
+      ],
+      [
+        -0.028304590232764548,
+        0.0007532323347641395
+      ]
+    ],
+    "practical/strong/full/practical_low_urban": [
+      [
+        -0.019533947525034897,
+        -0.00026572639631956916
+      ],
+      [
+        -0.190789973521664,
+        -0.019154107464184077
+      ],
+      [
+        -0.37781711491610726,
+        -0.026103033983155517
+      ]
+    ],
+    "practical/strong/residual/practical_low_urban": [
+      [
+        -0.01952061753417548,
+        -0.0002665295350842093
+      ],
+      [
+        -0.1910128031800377,
+        -0.01921116267539316
+      ],
+      [
+        -0.37789057194572206,
+        -0.026145483761762966
+      ]
+    ],
+    "practical/default/full/practical_low_urban/double_power": [
+      [
+        -0.007541727646352182,
+        -0.00013858140917785092
+      ],
+      [
+        -0.03753331487234865,
+        -0.009279120217380596
+      ],
+      [
+        -0.08885119231125227,
+        -0.011678420304851861
+      ]
+    ],
+    "practical/default/residual/practical_low_urban/double_power": [
+      [
+        -0.0075366794215277096,
+        -0.00011062491016719869
+      ],
+      [
+        -0.03756057415565044,
+        -0.009281164814598807
+      ],
+      [
+        -0.0885059069907019,
+        -0.0116723510586864
+      ]
+    ],
+    "practical/strong/full/practical_low_urban/double_power": [
+      [
+        -0.034925312155641285,
+        -0.0014539489640369007
+      ],
+      [
+        -0.41977324478892086,
+        -0.06054679139155783
+      ],
+      [
+        -0.5233744844884065,
+        -0.08089663429974525
+      ]
+    ]
+  }
+}

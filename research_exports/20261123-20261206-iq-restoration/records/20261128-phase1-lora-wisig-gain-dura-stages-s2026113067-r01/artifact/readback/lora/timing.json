@@ -1,0 +1,15 @@
+{
+  "scope": "B1 two stages including priors and CG, frozen inputs/context",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "stage_frequency": {
+      "median_ms": 35.72769742459059,
+      "p95_ms": 40.7014689873904
+    },
+    "stage_packet": {
+      "median_ms": 22.663199109956622,
+      "p95_ms": 38.739975984208286
+    }
+  }
+}

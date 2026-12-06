@@ -1,0 +1,211 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 在后段波形上重算末端增益",
+  "description": "同一冻结末端头以仅后段恢复后的波形为输入来重算正实增益。主读出为重算结果，两项逐包等 RMS 控制使用新旧增益方向的较小 RMS。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active common restoration goal, fixed source-only comparison with no fitting and actual source U no-query smoke.",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+    "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01"
+  ],
+  "code": {
+    "commit": "d5de12e38156ee520e2070144f0b228fb9da926f",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 TF32 off CUDA Graph, independent CPU source V scoring.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_recomputed_tail_source.py",
+      "experiments/pamf_lora_main/unified_recomputed_tail.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "No fitting or calibration. Actual checkpoint smoke uses only previously approved source U.",
+      "validation": "Fixed source V 1,200 LoRa and 1,800 WiSig physical packets, five source receivers per dataset, same ordered seven views."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Repeated ordered V panel, used for frozen prediction and independent source truth only. Formal historical exposures are recorded separately.",
+    "claim_scope": "Source-only post-refinement amplitude estimate and matched-dose controls. Previous target RX reviewed only from frozen reports."
+  },
+  "permissions": {
+    "regime": "Frozen legal weights, no real source U TX, no target, fixed source V predictions before independent truth.",
+    "query_use": "No target/query access",
+    "claim_scope": "Seven-view source comparison only."
+  },
+  "checkpoint": {
+    "initialization": "Frozen r2091 refinement graft, r2291 terminal gain and native backbone, verified by existing r2471 loader.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+        "role": "Exact archived per-packet controls, code f8bd3426d289ddf9374e1e1d33b6674e2d258dca"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Lawful original refinement-only graft, code 7a14291cc6bbb18a7254f11fc8b7bbb93ed86ea6"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Frozen terminal head code 0b8a086fdaf3e916dc67810109d5176e93f58f85"
+      }
+    ],
+    "selection_rule": "Direct recomputation is the deployable candidate. Two common-minimum RMS matched edits are diagnostic. The source gate remains those of both same-row panels."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-coherent-stage-merge",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01 experiments.pamf_lora_main.unified_recomputed_tail_source",
+    "gpu_policy": "LoRa GPU7 and WiSig GPU1, one worker per GPU for this run.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+    "stop_rule": "Stop exact owned job only for wrong contract, failed native smoke, nonfinite outputs or unclosed physical-row prediction matrix. Preserve unrelated work."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.json",
+    "dose-diagnostics.json",
+    "predictions-frozen.json",
+    "source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same packet repairs/harms",
+      "95% paired intervals",
+      "equal-dose direction comparison",
+      "all source RX/TX and prior formal worst receiver review"
+    ],
+    "dimensions": [
+      "1,200 LoRa and 1,800 WiSig source V",
+      "Clean and six Practical",
+      "one deployable and two equal-dose reads"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+    "scorer_ref": "experiments/pamf_lora_main/unified_recomputed_tail_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "refinement_anchored_terminal_gain",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_recomputed_tail_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Use exact existing physical rows and source bootstrap seed. No new model seed.",
+      "optimizer": null,
+      "budget_ref": "GPU 7, zero fit steps, three candidate waveforms evaluated.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_recomputed_tail_source worker n607-project:/releases/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "dose-diagnostics.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "refinement_anchored_terminal_gain",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_recomputed_tail_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Use exact existing physical rows and source bootstrap seed. No new model seed.",
+      "optimizer": null,
+      "budget_ref": "GPU 1, zero fit steps, three candidate waveforms evaluated.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_recomputed_tail_source worker n607-project:/releases/20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "dose-diagnostics.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No target, new fitting or extra propagation environment.",
+    "The recomputed deployment executes one refinement and one terminal operation. Only the two matched controls compute an additional original-anchor proposal.",
+    "Neither dose control increases either original RMS. A numerical tolerance of 1e-6 times the refinement RMS is checked on actual IQ output.",
+    "Use standard native batches and verify unchanged ancestral categories through existing frozen witness."
+  ],
+  "registered_at": "2026-12-02T14:39:37+00:00"
+}

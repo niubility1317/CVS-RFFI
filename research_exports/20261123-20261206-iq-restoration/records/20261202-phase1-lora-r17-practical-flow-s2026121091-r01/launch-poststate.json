@@ -1,0 +1,29 @@
+{
+  "dataset": "lora",
+  "run": "20261202-phase1-lora-r17-practical-flow-s2026121091-r01",
+  "retry": "20261202-phase1-lora-r17-practical-flow-s2026121091-r02",
+  "state": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_practical_flow_run fit n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r01-release/runtime.json",
+    "cuda": "5"
+  },
+  "submit": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-practical-flow-s2026121091-r01-release",
+    "code_commit": "a6a0d7f3dfb790fb520881fee9d0b2f10d78cb6a",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-practical-flow-s2026121091-r01"
+  },
+  "fit_before": 422,
+  "fit_after": 946,
+  "post": {
+    "status": "FAILED",
+    "error": "predict failed. Preserve partial artifacts."
+  },
+  "verification": "VERIFIED"
+}

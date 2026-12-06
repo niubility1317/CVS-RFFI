@@ -1,0 +1,215 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-joint-map-source-s2026122361-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 双方向联合 MAP 修正",
+  "description": "在完整源域强分支输出上做稳健的局部 MAP，单方向组使用观测残差的伴随投影，联合组增加另一恢复分支的对齐互补方向。两组共用接收作用、噪声方差、同一观测及相同 8% RMS 上限。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01"
+  ],
+  "code": {
+    "commit": "7a0b9c82904504d349e21b0633825bbb915cacfd",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, frozen legal source branch controls, original numerical policy and parallel two native GPU workers.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_joint_map_correction_source.py",
+      "experiments/pamf_lora_main/unified_stage_tail_cascade.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "Zero optimizer steps. Registered lawful source U pairs are used only for first native checkpoint smoke and waveform budget telemetry.",
+      "validation": "Previously registered blind V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Reuse seven scenes and frozen conforming source outputs. Independent CPU truth after both native matrices."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "The V panel has earlier source experiments. Historical formal receiver data and scores are evidence for separate report only. Current target access zero.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Use unchanged lawful full original R17 and realgain. Historical DURA checkpoint is not used. There are no new trained weights.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+        "role": "Frozen legal source inference controls, commit c2083aaa3d00efd8ac3bbbb21fde7e48c8177aeb."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Historic half-strength decisions are a frozen control."
+      }
+    ],
+    "selection_rule": "Fixed physical and joint subspace solutions, same 8% maximum RMS. Same source criterion against full original branch for both datasets. Compare common failure recovery and receiver groups."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-joint-map",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-joint-map-source-s2026122361-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-joint-map-source-s2026122361-r01 experiments.pamf_lora_main.unified_joint_map_correction_source",
+    "gpu_policy": "GPU0 LoRa and GPU1 WiSig, one owned worker per GPU; same cached input and original branch outputs across the two adjustments.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-joint-map-source-s2026122361-r01",
+    "stop_rule": "Stop only the affected owned worker on contract/provenance violation, nonfinite execution, incompatible native IQ, colliding output, or incomplete prediction freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "native waveform consistency and real U edit magnitude",
+      "seven Practical source V independent paired recognition scores",
+      "all source RX/TX/day and historical formal receiver paired gap",
+      "common misses recovered among native realgain, R17 and half strength"
+    ],
+    "dimensions": [
+      "1200 LoRa source V packets",
+      "1800 WiSig source V packets",
+      "Clean and six Practical",
+      "observation direction alone and joint two directions"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_joint_map_correction_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "NativeJointMapCorrection",
+      "purpose": "Single observation direction versus regularized simultaneous two-direction solve, no fitting.",
+      "config_ref": "experiments/pamf_lora_main/unified_joint_map_correction_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0,
+        "gpu": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122361
+      },
+      "seed_notes": "Frozen controls have original seed. No new model optimization. Paired bootstrap seed 2026122361.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Zero optimizer steps. GPU0, one cached comparison.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_joint_map_correction_source worker n607-project:/releases/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "NativeJointMapCorrection",
+      "purpose": "Single observation direction versus regularized simultaneous two-direction solve, no fitting.",
+      "config_ref": "experiments/pamf_lora_main/unified_joint_map_correction_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0,
+        "gpu": 1
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122361
+      },
+      "seed_notes": "Frozen controls have original seed. No new model optimization. Paired bootstrap seed 2026122361.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Zero optimizer steps. GPU1, one cached comparison.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_joint_map_correction_source worker n607-project:/releases/20261202-phase1-unified-practical-joint-map-source-s2026122361-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ]
+}

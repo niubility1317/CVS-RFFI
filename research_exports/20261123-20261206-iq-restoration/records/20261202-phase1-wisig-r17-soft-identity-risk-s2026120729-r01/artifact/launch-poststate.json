@@ -1,0 +1,22 @@
+{
+  "state": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-soft-identity-risk-s2026120729-r01-release",
+    "code_commit": "fe7cd77ab815ba847aa511c90a884d9fd065228b",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-soft-identity-risk-s2026120729-r01"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-soft-identity-risk-s2026120729-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_soft_identity_risk_run fit n607-project:/releases/20261202-phase1-wisig-r17-soft-identity-risk-s2026120729-r01-release/runtime.json",
+    "cuda": "5"
+  },
+  "fit_bytes": 1304,
+  "status": "VERIFIED",
+  "utc": "2026-12-02T04:29:07.710710+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "control": "DURA v1 fixed Graph-RR",
+  "candidate": "20261128-phase1-wisig-r07-group-robust-s2026113025-r01",
+  "correct": {
+    "clean": {
+      "dura": 299,
+      "candidate": 298
+    },
+    "practical_low_urban": {
+      "dura": 262,
+      "candidate": 265
+    }
+  },
+  "low_urban_pair": {
+    "repaired": 14,
+    "harmed": 11,
+    "net": 3,
+    "half_nets": [
+      3,
+      0
+    ],
+    "ci95": [
+      -6.0,
+      13.0
+    ],
+    "passes": false
+  },
+  "clean_net": -1,
+  "promote": false,
+  "formal_acceptance_complete": false,
+  "exposure": "Source V and historical target benchmark previously exposed."
+}

@@ -1,0 +1,17 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-wisig-expanded-stage-priors-s2026121469-r01",
+  "gpu": 1,
+  "dispatcher": 246558,
+  "fit_pid": 247396,
+  "cwd": "n607-project:/releases/20261202-phase1-wisig-expanded-stage-priors-s2026121469-r01-release",
+  "real_source_no_query_smoke": "PASS",
+  "train_cmd": "python -u -m experiments.pamf_lora_main.dura_real_gain_iq_supplement_run fit n607-project:/releases/20261202-phase1-wisig-expanded-stage-priors-s2026121469-r01-release/runtime.json",
+  "fit_gpu_readback_mib": 586,
+  "fit_log_growth_bytes": [
+    469,
+    1168
+  ],
+  "new_iq_only_source": 6480,
+  "new_pair_visits": 7200
+}

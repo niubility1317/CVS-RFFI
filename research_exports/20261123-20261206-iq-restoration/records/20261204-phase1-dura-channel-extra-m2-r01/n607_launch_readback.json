@@ -1,0 +1,55 @@
+{
+  "status": "RUNNING",
+  "code_commit": "9457b1b537be01745af75ce86e7f03f989a79945",
+  "jobs": {
+    "smoke": {
+      "status": "COMPLETE",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261204-phase1-dura-channel-extra-m2-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.channel_extra_realizations",
+        "smoke",
+        "--config",
+        "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/smoke-config.json"
+      ],
+      "log": "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/logs/smoke.log",
+      "exit_code": 0
+    },
+    "predict-2026120404": {
+      "status": "RUNNING",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261204-phase1-dura-channel-extra-m2-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.channel_extra_realizations",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/predict-2026120404.json"
+      ],
+      "log": "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/logs/predict-2026120404.log"
+    },
+    "predict-2026120405": {
+      "status": "RUNNING",
+      "gpu": 6,
+      "cwd": "n607-project:/releases/20261204-phase1-dura-channel-extra-m2-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.channel_extra_realizations",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/predict-2026120405.json"
+      ],
+      "log": "n607-project:/runs/20261204-phase1-dura-channel-extra-m2-r01/logs/predict-2026120405.log"
+    }
+  },
+  "queued_predict": [],
+  "queued_score": [],
+  "updated_at": 1796397508.5669227
+}

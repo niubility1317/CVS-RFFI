@@ -1,0 +1,362 @@
+{
+  "status": "SOURCE_SCORED",
+  "truth_last": true,
+  "target_reads": 0,
+  "physical_packets": 120,
+  "results": {
+    "clean": {
+      "counts": {
+        "learned": 109,
+        "fir": 103,
+        "ramp_fir": 103,
+        "windowed_ramp_fir": 103,
+        "exact": 118
+      },
+      "contrasts": {
+        "fir_vs_learned": {
+          "repaired": 5,
+          "harmed": 11,
+          "net": -6,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -11.666666666666666,
+            1.2708333333332198
+          ]
+        },
+        "ramp_fir_vs_learned": {
+          "repaired": 5,
+          "harmed": 11,
+          "net": -6,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -11.666666666666666,
+            1.2708333333332198
+          ]
+        },
+        "windowed_ramp_fir_vs_learned": {
+          "repaired": 5,
+          "harmed": 11,
+          "net": -6,
+          "delta_pp": -5.0,
+          "ci95_pp": [
+            -11.666666666666666,
+            1.2708333333332198
+          ]
+        },
+        "exact_vs_learned": {
+          "repaired": 9,
+          "harmed": 0,
+          "net": 9,
+          "delta_pp": 7.5,
+          "ci95_pp": [
+            3.3333333333333335,
+            12.5
+          ]
+        },
+        "ramp_fir_vs_fir": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "windowed_ramp_fir_vs_ramp_fir": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "exact_vs_windowed_ramp_fir": {
+          "repaired": 16,
+          "harmed": 1,
+          "net": 15,
+          "delta_pp": 12.5,
+          "ci95_pp": [
+            6.666666666666667,
+            19.166666666666668
+          ]
+        }
+      },
+      "rx": {
+        "b200_1": {
+          "learned": 22,
+          "fir": 19,
+          "ramp_fir": 19,
+          "windowed_ramp_fir": 19,
+          "exact": 24
+        },
+        "b200_mini_1": {
+          "learned": 23,
+          "fir": 22,
+          "ramp_fir": 22,
+          "windowed_ramp_fir": 22,
+          "exact": 24
+        },
+        "b210_1": {
+          "learned": 22,
+          "fir": 20,
+          "ramp_fir": 20,
+          "windowed_ramp_fir": 20,
+          "exact": 24
+        },
+        "pluto_1": {
+          "learned": 20,
+          "fir": 21,
+          "ramp_fir": 21,
+          "windowed_ramp_fir": 21,
+          "exact": 23
+        },
+        "rtl_1": {
+          "learned": 22,
+          "fir": 21,
+          "ramp_fir": 21,
+          "windowed_ramp_fir": 21,
+          "exact": 23
+        }
+      }
+    },
+    "practical_low_suburban": {
+      "counts": {
+        "learned": 113,
+        "fir": 79,
+        "ramp_fir": 88,
+        "windowed_ramp_fir": 91,
+        "exact": 116
+      },
+      "contrasts": {
+        "fir_vs_learned": {
+          "repaired": 2,
+          "harmed": 36,
+          "net": -34,
+          "delta_pp": -28.333333333333332,
+          "ci95_pp": [
+            -37.5,
+            -20.0
+          ]
+        },
+        "ramp_fir_vs_learned": {
+          "repaired": 1,
+          "harmed": 26,
+          "net": -25,
+          "delta_pp": -20.833333333333332,
+          "ci95_pp": [
+            -28.333333333333332,
+            -13.333333333333334
+          ]
+        },
+        "windowed_ramp_fir_vs_learned": {
+          "repaired": 1,
+          "harmed": 23,
+          "net": -22,
+          "delta_pp": -18.333333333333332,
+          "ci95_pp": [
+            -25.833333333333336,
+            -11.666666666666666
+          ]
+        },
+        "exact_vs_learned": {
+          "repaired": 5,
+          "harmed": 2,
+          "net": 3,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            -1.6666666666666667,
+            6.666666666666667
+          ]
+        },
+        "ramp_fir_vs_fir": {
+          "repaired": 19,
+          "harmed": 10,
+          "net": 9,
+          "delta_pp": 7.5,
+          "ci95_pp": [
+            -1.6666666666666667,
+            16.666666666666664
+          ]
+        },
+        "windowed_ramp_fir_vs_ramp_fir": {
+          "repaired": 3,
+          "harmed": 0,
+          "net": 3,
+          "delta_pp": 2.5,
+          "ci95_pp": [
+            0.0,
+            5.833333333333333
+          ]
+        },
+        "exact_vs_windowed_ramp_fir": {
+          "repaired": 25,
+          "harmed": 0,
+          "net": 25,
+          "delta_pp": 20.833333333333332,
+          "ci95_pp": [
+            14.166666666666666,
+            27.500000000000004
+          ]
+        }
+      },
+      "rx": {
+        "b200_1": {
+          "learned": 22,
+          "fir": 14,
+          "ramp_fir": 16,
+          "windowed_ramp_fir": 17,
+          "exact": 23
+        },
+        "b200_mini_1": {
+          "learned": 24,
+          "fir": 16,
+          "ramp_fir": 21,
+          "windowed_ramp_fir": 22,
+          "exact": 24
+        },
+        "b210_1": {
+          "learned": 23,
+          "fir": 16,
+          "ramp_fir": 16,
+          "windowed_ramp_fir": 16,
+          "exact": 24
+        },
+        "pluto_1": {
+          "learned": 22,
+          "fir": 16,
+          "ramp_fir": 15,
+          "windowed_ramp_fir": 16,
+          "exact": 23
+        },
+        "rtl_1": {
+          "learned": 22,
+          "fir": 17,
+          "ramp_fir": 20,
+          "windowed_ramp_fir": 20,
+          "exact": 22
+        }
+      }
+    },
+    "practical_low_urban": {
+      "counts": {
+        "learned": 101,
+        "fir": 56,
+        "ramp_fir": 75,
+        "windowed_ramp_fir": 80,
+        "exact": 106
+      },
+      "contrasts": {
+        "fir_vs_learned": {
+          "repaired": 3,
+          "harmed": 48,
+          "net": -45,
+          "delta_pp": -37.5,
+          "ci95_pp": [
+            -46.666666666666664,
+            -28.333333333333332
+          ]
+        },
+        "ramp_fir_vs_learned": {
+          "repaired": 5,
+          "harmed": 31,
+          "net": -26,
+          "delta_pp": -21.666666666666668,
+          "ci95_pp": [
+            -30.833333333333336,
+            -12.5
+          ]
+        },
+        "windowed_ramp_fir_vs_learned": {
+          "repaired": 6,
+          "harmed": 27,
+          "net": -21,
+          "delta_pp": -17.5,
+          "ci95_pp": [
+            -26.666666666666668,
+            -9.166666666666666
+          ]
+        },
+        "exact_vs_learned": {
+          "repaired": 10,
+          "harmed": 5,
+          "net": 5,
+          "delta_pp": 4.166666666666667,
+          "ci95_pp": [
+            -1.6666666666666667,
+            10.833333333333334
+          ]
+        },
+        "ramp_fir_vs_fir": {
+          "repaired": 24,
+          "harmed": 5,
+          "net": 19,
+          "delta_pp": 15.833333333333334,
+          "ci95_pp": [
+            7.895833333333334,
+            24.166666666666668
+          ]
+        },
+        "windowed_ramp_fir_vs_ramp_fir": {
+          "repaired": 6,
+          "harmed": 1,
+          "net": 5,
+          "delta_pp": 4.166666666666667,
+          "ci95_pp": [
+            0.0,
+            8.333333333333332
+          ]
+        },
+        "exact_vs_windowed_ramp_fir": {
+          "repaired": 27,
+          "harmed": 1,
+          "net": 26,
+          "delta_pp": 21.666666666666668,
+          "ci95_pp": [
+            14.166666666666666,
+            30.0
+          ]
+        }
+      },
+      "rx": {
+        "b200_1": {
+          "learned": 19,
+          "fir": 14,
+          "ramp_fir": 15,
+          "windowed_ramp_fir": 15,
+          "exact": 20
+        },
+        "b200_mini_1": {
+          "learned": 21,
+          "fir": 12,
+          "ramp_fir": 17,
+          "windowed_ramp_fir": 18,
+          "exact": 21
+        },
+        "b210_1": {
+          "learned": 21,
+          "fir": 11,
+          "ramp_fir": 14,
+          "windowed_ramp_fir": 16,
+          "exact": 23
+        },
+        "pluto_1": {
+          "learned": 19,
+          "fir": 7,
+          "ramp_fir": 12,
+          "windowed_ramp_fir": 13,
+          "exact": 20
+        },
+        "rtl_1": {
+          "learned": 21,
+          "fir": 12,
+          "ramp_fir": 17,
+          "windowed_ramp_fir": 18,
+          "exact": 22
+        }
+      }
+    }
+  }
+}

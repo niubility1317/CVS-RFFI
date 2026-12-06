@@ -1,0 +1,211 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-component-dose-source-s2026122111-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 冻结增益与物理分量的等 RMS 重放",
+  "description": "Inspect a fixed stronger native edit without training. Split the existing frozen within-stage coupled trajectory into its gain and physical contributions, and compare the same registered amplitudes under both native interfaces.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-gain-physical-source-s2026122101-r01"
+  ],
+  "code": {
+    "commit": "34246a2c6e14ca4f33eb4c75f636800c3603ddfa",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 TF32 off. Two GPU workers LoRa B8 GPU2 and WiSig B32 GPU6. All five dose waveforms share one frozen trajectory.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_component_dose.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "No optimization. Run one actual-source U smoke for each native layout using the registered frozen coupled head.",
+      "validation": "Reuse the registered 1200 LoRa and 1800 WiSig source V physical packets and Clean plus six Practical observations. Ten old controls and errors copied unchanged. Both complete predictions close before independent CPU source truth."
+    },
+    "physical_ids_ref": "Same physical panel and observations as previous frozen within-stage coupling comparison.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "This source V panel has been used for earlier frozen diagnostics. No target access.",
+    "claim_scope": "Compare fixed waveform RMS effects, actual net corrections and subgroup retention. The candidate-union count is an oracle diagnostic calculated only after source truth and is not a deployment rule."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U-only fit on permission-checked paired IQ and frozen W24 E104 / Tri-SIG-TIME SSL F0. Source V fit and target reads are zero, independent truth-last score on both frozen V panels."
+  },
+  "checkpoint": {
+    "initialization": "No new fit. Use the coupled head from the verified previous source-U-only run, plus its recorded lawful inherited backbone and source-selected strong output.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-gain-physical-source-s2026122101-r01",
+        "role": "Frozen matched coupled source head, unchanged initial backbone and 10 cached comparison modes."
+      }
+    ],
+    "selection_rule": "Fixed total recorded-direction doses 0.5%, 2%, 5% of strong-reference RMS, plus realized gain-only and physical-only components at 2%. Compare all arms on the same source panel with fixed source thresholds; independent CPU source truth only after both complete. No formal task in this matrix."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "LoRa GPU2 and WiSig GPU6. One run worker per card; simultaneous prediction and CPU score after both freeze.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-component-dose-source-s2026122111-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-component-dose-source-s2026122111-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-component-dose-source-s2026122111-r01 experiments.pamf_lora_main.unified_practical_component_dose",
+    "stop_rule": "Only technical or input-scope failure: wrong checkpoint, native/paired outcome mismatch, nonfinite dose waveform, incomplete registered source prediction or CPU truth mismatch. Preserve all outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired seven-view accuracy and RX/TX groups",
+      "physical packet stratified 95% paired intervals",
+      "joint vs separate components at 2%, positive and negative decision counts",
+      "potential repairs from union after frozen independent score"
+    ],
+    "dimensions": [
+      "two native datasets",
+      "10 exact cached comparison modes and 5 fixed amplitude outputs",
+      "seven registered source views"
+    ],
+    "prediction_ref": "source-predictions.npz and corresponding frozen manifest.",
+    "scorer_ref": "experiments/pamf_lora_main/unified_practical_component_dose.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Five fixed RMS-based native waveform readouts",
+      "purpose": "Distinguish weak realized amplitude from unusable learned directions.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_component_dose.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122101,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "No random optimizer. Same registered source V view seeds, frozen parent model 2026122101 and bootstrap 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU2, prediction B8; zero updates and frozen same-packet seven-view scoring.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_component_dose worker n607-project:/releases/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Five fixed RMS-based native waveform readouts",
+      "purpose": "Distinguish weak realized amplitude from unusable learned directions.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_component_dose.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122101,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "No random optimizer. Same registered source V view seeds, frozen parent model 2026122101 and bootstrap 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "GPU6, prediction B32; zero updates and frozen same-packet seven-view scoring.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_component_dose worker n607-project:/releases/20261202-phase1-unified-practical-component-dose-source-s2026122111-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-02T03:53:46+00:00"
+}

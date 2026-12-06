@@ -1,0 +1,128 @@
+{
+  "status": {
+    "status": "FAILED",
+    "error": "smoke checkpoints exited 1"
+  },
+  "controller": null,
+  "workers": {
+    "fit-smoke/default": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 108,
+      "tail": [
+        "WISIG_STRESS_FIT default 1 7.578357219696045 3.8593307780101895",
+        "SOURCE_IQ_SMOKE_PASS default target_reads=0"
+      ]
+    },
+    "source-iq/cpu": {
+      "process": null,
+      "gpu": "None",
+      "log_size": 208,
+      "tail": [
+        "STRONG_SOURCE_IQ 4 full",
+        "STRONG_SOURCE_IQ 4 residual"
+      ]
+    },
+    "fit-smoke/strong": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 105,
+      "tail": [
+        "WISIG_STRESS_FIT strong 1 8.068978309631348 2.673276438843459",
+        "SOURCE_IQ_SMOKE_PASS strong target_reads=0"
+      ]
+    },
+    "fit/default": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 27034,
+      "tail": [
+        "WISIG_STRESS_FIT default 39900 3.1984939575195312 8819.707525376929",
+        "WISIG_STRESS_FIT default 40000 3.009695529937744 8841.670463446993"
+      ]
+    },
+    "fit/strong": {
+      "process": null,
+      "gpu": "6",
+      "log_size": 26613,
+      "tail": [
+        "WISIG_STRESS_FIT strong 39900 3.550426483154297 9200.348471299978",
+        "WISIG_STRESS_FIT strong 40000 3.363996982574463 9222.636134525063"
+      ]
+    },
+    "smoke/checkpoints": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 4399,
+      "tail": [
+        "    def forward_iq_pair(self,x):return self._native_type.forward_iq_pair(self,x)",
+        "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/experiments/adv3b02_xuc/code/model.py\", line 308, in forward_iq_pair",
+        "    filters = self._filters(device=x.device, dtype=torch.float32)",
+        "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/experiments/cric_dura_comparison/frozen_inference.py\", line 12, in frozen_filters",
+        "    return CoordinateSinc._filters(self, device, dtype)",
+        "  File \"n607-project:/releases/cvs_SIGTIME_RDrop_AF50_20261015_r02/experiments/cvs_rdrop_sinc_units/coordinate.py\", line 24, in _filters",
+        "    version=(device.type,device.index,self.low_coordinate.dtype,self.low_coordinate._version,self.band_coordinate._version,self.low_origin_hz._version,self.band_origin_hz._version,self.t_._version,self.window_._version)",
+        "RuntimeError: Inference tensors do not track version counter."
+      ]
+    }
+  },
+  "frozen": [
+    {
+      "status": "SOURCE_FROZEN",
+      "profile": "default",
+      "steps": 40000,
+      "seed": 2026092701,
+      "batch": 16,
+      "threshold": 1.1751679182052612,
+      "fit_count": 52604,
+      "params": 1264702,
+      "seconds": 8841.854139136849,
+      "peak_mib": 199.88134765625,
+      "calibration_count": 4096,
+      "source_epochs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "target_reads": 0,
+      "TX_reads": 0,
+      "F_reads": 0,
+      "simulator_parameter_reads": 0
+    },
+    {
+      "status": "SOURCE_FROZEN",
+      "profile": "strong",
+      "steps": 40000,
+      "seed": 2026092701,
+      "batch": 16,
+      "threshold": 1.1751679182052612,
+      "fit_count": 52604,
+      "params": 1264702,
+      "seconds": 9222.814493678045,
+      "peak_mib": 199.88134765625,
+      "calibration_count": 4096,
+      "source_epochs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "target_reads": 0,
+      "TX_reads": 0,
+      "F_reads": 0,
+      "simulator_parameter_reads": 0
+    }
+  ],
+  "predictions": 0,
+  "checkpoint_smoke": null,
+  "scored": false,
+  "last_controller": [
+    "    dispatch(rt)",
+    "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/experiments/pamf_unrolled_restore/wisig_dura_stress.py\", line 198, in dispatch",
+    "    schedule(rt, [('smoke', 'checkpoints')], launch)",
+    "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/experiments/pamf_lora_main/packet_runner.py\", line 196, in schedule",
+    "    raise RuntimeError(f'{k} {n} exited {code}')",
+    "RuntimeError: smoke checkpoints exited 1"
+  ]
+}

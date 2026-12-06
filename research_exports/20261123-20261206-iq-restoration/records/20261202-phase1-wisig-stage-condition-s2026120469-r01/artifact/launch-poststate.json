@@ -1,0 +1,70 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "wisig",
+    "status": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-condition-s2026120469-r01-release",
+      "code_commit": "aaea0945a1aae3a7ac87922e4a6ffc873140d4d1",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-condition-s2026120469-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 572,
+        "last": "  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15\nPAIR_SOURCE_STEP wisig 1 0.001172897987999022 0.025031358003616333\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      },
+      "fit": {
+        "bytes": 469,
+        "last": "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 6480"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-condition-s2026120469-r01-release",
+      "cuda": "3"
+    }
+  },
+  "followup": {
+    "dataset": "wisig",
+    "status": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-condition-s2026120469-r01-release",
+      "code_commit": "aaea0945a1aae3a7ac87922e4a6ffc873140d4d1",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-condition-s2026120469-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 572,
+        "last": "  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15\nPAIR_SOURCE_STEP wisig 1 0.001172897987999022 0.025031358003616333\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      },
+      "fit": {
+        "bytes": 1526,
+        "last": "PAIR_SOURCE_STEP wisig 600 0.8595126271247864 1.0124690532684326\nPAIR_SOURCE_STEP wisig 650 0.007586802821606398 0.013071863912045956\nPAIR_SOURCE_STEP wisig 700 0.11536065489053726 0.4929802119731903\nPAIR_SOURCE_STEP wisig 750 0.9231168627738953 0.2726597487926483"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-condition-s2026120469-r01-release",
+      "cuda": "3"
+    }
+  }
+}

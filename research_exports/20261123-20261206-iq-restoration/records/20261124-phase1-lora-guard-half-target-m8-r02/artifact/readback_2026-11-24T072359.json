@@ -1,0 +1,134 @@
+{
+  "time": "2026-11-24T07:23:59.455944+00:00",
+  "state": {
+    "status": "PREDICT",
+    "gpus": {
+      "full-0": 4,
+      "full-1": 1,
+      "full-2": 2,
+      "full-3": 5,
+      "residual-0": 0,
+      "residual-1": 7,
+      "residual-2": 3,
+      "residual-3": 6
+    }
+  },
+  "active": [
+    {
+      "stage": "evaluate",
+      "row": "full-0",
+      "gpu": 4,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-1",
+      "gpu": 1,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-2",
+      "gpu": 2,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "full-3",
+      "gpu": 5,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-0",
+      "gpu": 0,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-1",
+      "gpu": 7,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-2",
+      "gpu": 3,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    },
+    {
+      "stage": "evaluate",
+      "row": "residual-3",
+      "gpu": 6,
+      "cwd_ok": true,
+      "argv_ok": true,
+      "device_ok": true
+    }
+  ],
+  "logs": {
+    "evaluate-residual-2.log": {
+      "bytes": 586,
+      "views": 3
+    },
+    "evaluate-full-0.log": {
+      "bytes": 574,
+      "views": 3
+    },
+    "evaluate-full-2.log": {
+      "bytes": 574,
+      "views": 3
+    },
+    "evaluate-full-3.log": {
+      "bytes": 577,
+      "views": 3
+    },
+    "evaluate-residual-0.log": {
+      "bytes": 653,
+      "views": 4
+    },
+    "evaluate-residual-3.log": {
+      "bytes": 589,
+      "views": 3
+    },
+    "evaluate-full-1.log": {
+      "bytes": 589,
+      "views": 3
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "views": 0
+    },
+    "evaluate-residual-1.log": {
+      "bytes": 538,
+      "views": 2
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_U": 12,
+    "active": 12,
+    "clean_active": 0,
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "target_reads": 0
+  },
+  "files": 144,
+  "final": null
+}

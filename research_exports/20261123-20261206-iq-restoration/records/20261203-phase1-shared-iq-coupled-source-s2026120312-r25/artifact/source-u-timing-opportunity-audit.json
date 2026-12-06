@@ -1,0 +1,112 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "lag": 24,
+    "known_source_origin_only_for_diagnostic": true,
+    "cases": {
+      "low_suburban_aligned": {
+        "selected": 240,
+        "accepted": 227,
+        "raw_correct": 171,
+        "advance_correct": 32,
+        "repaired": 2,
+        "harmed": 141,
+        "both_wrong": 54,
+        "stable_correct": 30,
+        "decision_changes": 191
+      },
+      "low_suburban_causal": {
+        "selected": 240,
+        "accepted": 218,
+        "raw_correct": 33,
+        "advance_correct": 172,
+        "repaired": 140,
+        "harmed": 1,
+        "both_wrong": 45,
+        "stable_correct": 32,
+        "decision_changes": 170
+      },
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 229,
+        "raw_correct": 112,
+        "advance_correct": 31,
+        "repaired": 16,
+        "harmed": 97,
+        "both_wrong": 101,
+        "stable_correct": 15,
+        "decision_changes": 203
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 230,
+        "raw_correct": 45,
+        "advance_correct": 124,
+        "repaired": 94,
+        "harmed": 15,
+        "both_wrong": 91,
+        "stable_correct": 30,
+        "decision_changes": 187
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "lag": 24,
+    "known_source_origin_only_for_diagnostic": true,
+    "cases": {
+      "low_suburban_aligned": {
+        "selected": 240,
+        "accepted": 236,
+        "raw_correct": 221,
+        "advance_correct": 172,
+        "repaired": 3,
+        "harmed": 52,
+        "both_wrong": 12,
+        "stable_correct": 169,
+        "decision_changes": 60
+      },
+      "low_suburban_causal": {
+        "selected": 240,
+        "accepted": 205,
+        "raw_correct": 185,
+        "advance_correct": 185,
+        "repaired": 5,
+        "harmed": 5,
+        "both_wrong": 15,
+        "stable_correct": 180,
+        "decision_changes": 19
+      },
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 233,
+        "raw_correct": 140,
+        "advance_correct": 120,
+        "repaired": 22,
+        "harmed": 42,
+        "both_wrong": 71,
+        "stable_correct": 98,
+        "decision_changes": 105
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 203,
+        "raw_correct": 120,
+        "advance_correct": 123,
+        "repaired": 22,
+        "harmed": 19,
+        "both_wrong": 61,
+        "stable_correct": 101,
+        "decision_changes": 70
+      }
+    }
+  }
+]

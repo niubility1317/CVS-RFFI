@@ -1,0 +1,222 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_ENVELOPE_PRESERVATION_SCORED",
+    "target_reads": 0,
+    "truth_last": true,
+    "passes": {
+      "slow_amplitude": {
+        "lora": false,
+        "wisig": false
+      },
+      "slow_plus_quarter_detail": {
+        "lora": true,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "lora": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35848,
+    "log_growth": 551,
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "previous_full": 4,
+          "previous_slow": 0,
+          "previous_detail": 5,
+          "slow_amplitude": 0,
+          "slow_plus_quarter_detail": 5
+        },
+        "harmed": {
+          "previous_full": 6,
+          "previous_slow": 1,
+          "previous_detail": 7,
+          "slow_amplitude": 1,
+          "slow_plus_quarter_detail": 4
+        },
+        "prior_harms_reverted": {
+          "previous_slow": 5,
+          "previous_detail": 0,
+          "slow_amplitude": 5,
+          "slow_plus_quarter_detail": 3
+        },
+        "median_edit_rms": {
+          "previous_full": 0.0029515339992940426,
+          "previous_slow": 0.0005796728073619306,
+          "previous_detail": 0.002891998505219817,
+          "slow_amplitude": 0.0010460219345986843,
+          "slow_plus_quarter_detail": 0.0020069023594260216
+        },
+        "trusted_views": 992,
+        "trusted_anchor_errors": 238
+      }
+    },
+    "time": {
+      "optimization_seconds": 58.65409066900611,
+      "audit_seconds": 33.63031834922731
+    },
+    "prediction_seconds": 96.79241028195247,
+    "results": {
+      "slow_amplitude": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 1,
+            "harmed": 3,
+            "net": -2,
+            "difference_pp": -0.027777777777777776
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci95_pp": [
+          -0.08333333333333333,
+          0.027777777777777776
+        ],
+        "passes": false
+      },
+      "slow_plus_quarter_detail": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 25,
+            "harmed": 10,
+            "net": 15,
+            "difference_pp": 0.20833333333333334
+          },
+          "practical_low_urban": {
+            "repaired": 6,
+            "harmed": 1,
+            "net": 5,
+            "difference_pp": 0.4166666666666667
+          }
+        },
+        "ci95_pp": [
+          0.041666666666666664,
+          0.3611111111111111
+        ],
+        "passes": true
+      }
+    }
+  },
+  "wisig": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35848,
+    "log_growth": 65,
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "previous_full": 8,
+          "previous_slow": 1,
+          "previous_detail": 8,
+          "slow_amplitude": 3,
+          "slow_plus_quarter_detail": 6
+        },
+        "harmed": {
+          "previous_full": 3,
+          "previous_slow": 1,
+          "previous_detail": 3,
+          "slow_amplitude": 4,
+          "slow_plus_quarter_detail": 4
+        },
+        "prior_harms_reverted": {
+          "previous_slow": 3,
+          "previous_detail": 0,
+          "slow_amplitude": 1,
+          "slow_plus_quarter_detail": 0
+        },
+        "median_edit_rms": {
+          "previous_full": 0.012527573853731155,
+          "previous_slow": 0.002352403476834297,
+          "previous_detail": 0.012079395353794098,
+          "slow_amplitude": 0.01223009917885065,
+          "slow_plus_quarter_detail": 0.0139820771291852
+        },
+        "trusted_views": 1004,
+        "trusted_anchor_errors": 80
+      }
+    },
+    "time": {
+      "optimization_seconds": 24.17329511512071,
+      "audit_seconds": 2.0152898002415895
+    },
+    "prediction_seconds": 11.41788497986272,
+    "results": {
+      "slow_amplitude": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 8,
+            "harmed": 7,
+            "net": 1,
+            "difference_pp": 0.009259259259259259
+          },
+          "practical_low_urban": {
+            "repaired": 3,
+            "harmed": 2,
+            "net": 1,
+            "difference_pp": 0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.055787037037037024,
+          0.07407407407407407
+        ],
+        "passes": false
+      },
+      "slow_plus_quarter_detail": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 18,
+            "harmed": 15,
+            "net": 3,
+            "difference_pp": 0.027777777777777776
+          },
+          "practical_low_urban": {
+            "repaired": 9,
+            "harmed": 8,
+            "net": 1,
+            "difference_pp": 0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.07407407407407407,
+          0.12962962962962962
+        ],
+        "passes": false
+      }
+    }
+  }
+}

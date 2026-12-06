@@ -1,0 +1,3 @@
+{"at":"2026-12-02T02:53:00+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-12-02T02:55:38+00:00","status":"QUEUED","note":"VERIFIED release archive and compile; exact N607 dispatcher PID/CWD/argv match. Awaiting eligible GPU.","evidence":["project:/local_artifacts/20261202-phase1-unified-r17-prior-4800-formal-s2026120581-r01/last-monitor.json"],"row_id":null}
+{"at":"2026-12-02T03:18:35+00:00","status":"REPLACED","note":"VERIFIED empty dispatcher was retired without launching a worker. Corrected training concurrency policy is recorded in r02. All artifacts preserved.","evidence":["project:/local_artifacts/20261202-phase1-unified-r17-prior-4800-formal-s2026120581-r01/replacement-readback.json"],"row_id":null}

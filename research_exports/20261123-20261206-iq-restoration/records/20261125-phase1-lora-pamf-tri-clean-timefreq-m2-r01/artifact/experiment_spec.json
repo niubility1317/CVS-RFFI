@@ -1,0 +1,168 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 从零 clean 时频形状筛选",
+  "description": "保持与正式从零对照相同的源数据、种子、32 轮有标签 CE 与 16 轮完整原 REPL。在六个原始 chirp 的每个窗内计算局部短时谱及相邻时窗对数功率差，增加到对齐特征后进入原头。实际输入为 256 或 384 点。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户明确训练阶段不使用星地增强、只看 clean 测试成绩，完整源验证至少 95%。默认 N607，允许本机复验。",
+  "parent_run_ids": [
+    "20261122-phase1-lora-full-aligned-data-r01",
+    "20261125-phase1-lora-pamf-tri-clean95-m8-r01",
+    "20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01"
+  ],
+  "code": {
+    "commit": "9abc9494afb5f60ba258a3331d2c7747a318cfdf",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "Reuses all-clean IQ caches re-sampled directly from authorized 1 MHz source captures. Current run owns no satellite path.",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "Source-only screening; no target data path, inference, or scorer.",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "Select only source V 12000 results from E36/40/44/48. Compare to the matched random-initialization clean control of 20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --timefreq",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01",
+    "gpu_policy": "N607 physical GPUs 0,5,4,6,2,1,7, up to two workers, one per card with >=10000 MiB available.",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<method>/best.pt",
+    "F/<method>/epochs.jsonl",
+    "F/<method>/complete.json",
+    "selection.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L clean",
+      "full V clean",
+      "NLL",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "Source-only study"
+  },
+  "rows": [
+    {
+      "row_id": "n607-timefreq256",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 32,
+          "time_frequency": true,
+          "samples": 256
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TIMEFREQ_ROWS[timefreq256]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/configs/train-timefreq256.json",
+      "epochs": 48,
+      "updates": 4224,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/F/timefreq256",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/logs/train-timefreq256.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/configs/train-timefreq256.json\" timefreq256",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-timefreq384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 32,
+          "samples": 384,
+          "time_frequency": true
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TIMEFREQ_ROWS[timefreq384]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/configs/train-timefreq384.json",
+      "epochs": 48,
+      "updates": 4224,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/F/timefreq384",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/logs/train-timefreq384.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-timefreq-m2-r01/configs/train-timefreq384.json\" timefreq384",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "Prior references are only for physical source layout and clean cache origin, never for loading weights.",
+    "No satellite augmentation during warmup or REPL. Ordinary stochastic/noise and style training mechanics remain part of PAMF-Tri."
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-learned-radial-target-s2026114529-r01",
+  "group_id": "phase1-wisig-multiscene-development-screen",
+  "display_name": "WiSig learned radial gain 600-packet screen",
+  "description": "Fixed s4521 source-trained phase-preserving gain on union of two exposed RX1-1 300-packet development panels.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261128-phase1-wisig-learned-radial-s2026114521-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "3882a72c3fc76e7bb3c8fc4116eac154e5e04f49",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-learned-radial-target-s2026114529-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, original formal residual/post_sync/noEQ IQ; frozen current Tri-SIG-TIME SSL default head for every row.",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Union of s3137 and s3153 disjoint 300-packet RX1-1 panels, shuffled seed2026114529; historical full benchmark exposed.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "not used by target screen"
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Original formal residual/post_sync/noEQ/reflect; 25 MHz, target 2450 MHz versus source training 2462 MHz; reference SNR 30 dB. clean and practical_low_urban."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Previously exposed fixed Phase1 target IQ for frozen packet inference; independent CPU scorer reads labels only after all 16 modes and two views freeze.",
+    "external_method_exception": null,
+    "claim_scope": "No training or fitting; fixed source-trained WiSig DURA/R17, deterministic 8x32 per-packet spectral projection with real gain [0.75,1.25]."
+  },
+  "checkpoint": {
+    "initialization": "Fixed source s4521 learned radial gain, original DURA v1 and R17; frozen default head.",
+    "sources": [
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "role": "fixed DURA v1 anchor"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "fixed source-only R17 physical recovery"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "fixed WiSig source-trained real-gain comparison"
+      },
+      {
+        "ref": "20261128-phase1-wisig-learned-radial-s2026114521-r01",
+        "role": "source-U-only final 3000-step bounded radial gain"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Fixed final 3000 source updates; four primary controls each lowurban half >=2 and clean >=-4 before independent truth scoring."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 7,2,3,6,1,4,0,5; LoRa GPU5 protected.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-learned-radial-target-s2026114529-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_learned_radial_target publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-learned-radial-target-s2026114529-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, mismatched reference, output collision, nonfinite output, incomplete predictions or scorer failure. Preserve other owners and outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "select.log",
+    "panel.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "score.log",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "two half nets",
+      "2000 paired-bootstrap 95% interval",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "target RX1-1, 600 previously exposed physical packets",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_learned_radial_600_screen",
+      "method": "Fixed source-trained gain along DURA phase, using fixed R17 amplitude direction.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_learned_radial_target.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-learned-radial-target-s2026114529-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 600,
+        "target_receiver": "1-1",
+        "reused_panels": [
+          "20261128-phase1-wisig-r17-probe-target-s2026113137-r01",
+          "20261128-phase1-wisig-dura-probe-target-s2026113153-r01"
+        ],
+        "selector_seed": 2026114529,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026114521,
+        "split": 392005,
+        "data": 2026114529,
+        "augmentation": 2026101902,
+        "support": null,
+        "evaluation": 2026114532
+      },
+      "seed_notes": "Fixed s4521; two previously exposed RX1-1 panels shuffled seed2026114529, half seed2026114532.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; fixed deterministic spectral projection.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No target training; 600 previously exposed packets x two views x five modes.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-learned-radial-target-s2026114529-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_learned_radial_target predict n607-project:/releases/20261128-phase1-wisig-learned-radial-target-s2026114529-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "select.log",
+        "panel.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "score.log",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historic full target and both development panels exposed; no new target IDs in first screen.",
+    "All five modes and two views freeze before independent CPU truth scoring.",
+    "Each lowurban half net >=2 vs each primary, clean >=-4; separate new RX fixed-weight replication before formal full."
+  ],
+  "registered_at": "2026-11-29T04:54:21+00:00"
+}

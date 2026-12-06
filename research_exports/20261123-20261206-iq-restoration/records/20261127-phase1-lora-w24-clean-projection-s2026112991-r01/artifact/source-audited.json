@@ -1,0 +1,7992 @@
+{
+  "source_state": {
+    "status": "SOURCE_SCORED",
+    "promote": false,
+    "arms": [
+      "projection_control",
+      "projection_clean_aux"
+    ],
+    "steps": 48000
+  },
+  "n_packets": 300,
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "modes": [
+    "direct",
+    "all_half",
+    "projection_control_half",
+    "projection_clean_aux_half",
+    "projection_control_full",
+    "projection_clean_aux_full",
+    "frozen_unet_half",
+    "outer_parent_half"
+  ],
+  "score": {
+    "status": "ANALYZED",
+    "n_packets": 300,
+    "n_practical": 1800,
+    "source_truth_last": true,
+    "target_reads": 0,
+    "scores": {
+      "direct": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 284,
+          "practical_mid": 254,
+          "practical_low_suburban": 237,
+          "practical_high_urban": 265,
+          "practical_mid_urban": 204,
+          "practical_low_urban": 150
+        },
+        "six_correct": 1394,
+        "low_urban_correct": 150,
+        "six_corr": 0,
+        "six_harm": 0,
+        "net_six": 0,
+        "net_low": 0,
+        "CI95_net_six": [
+          0.0,
+          0.0
+        ],
+        "CI95_net_low": [
+          0.0,
+          0.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 0,
+          "b200_mini_1": 0,
+          "b210_1": 0,
+          "pluto_1": 0,
+          "rtl_1": 0
+        }
+      },
+      "all_half": {
+        "by_scene": {
+          "clean": 293,
+          "practical_high": 280,
+          "practical_mid": 259,
+          "practical_low_suburban": 247,
+          "practical_high_urban": 269,
+          "practical_mid_urban": 215,
+          "practical_low_urban": 164
+        },
+        "six_correct": 1434,
+        "low_urban_correct": 164,
+        "six_corr": 97,
+        "six_harm": 57,
+        "net_six": 40,
+        "net_low": 14,
+        "CI95_net_six": [
+          17.0,
+          65.0
+        ],
+        "CI95_net_low": [
+          1.0,
+          27.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 11,
+          "b200_mini_1": 10,
+          "b210_1": 8,
+          "pluto_1": 4,
+          "rtl_1": 7
+        }
+      },
+      "projection_control_half": {
+        "by_scene": {
+          "clean": 296,
+          "practical_high": 279,
+          "practical_mid": 257,
+          "practical_low_suburban": 227,
+          "practical_high_urban": 264,
+          "practical_mid_urban": 208,
+          "practical_low_urban": 153
+        },
+        "six_correct": 1388,
+        "low_urban_correct": 153,
+        "six_corr": 94,
+        "six_harm": 100,
+        "net_six": -6,
+        "net_low": 3,
+        "CI95_net_six": [
+          -35.0,
+          23.0
+        ],
+        "CI95_net_low": [
+          -13.0,
+          20.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": -6,
+          "b200_mini_1": 7,
+          "b210_1": -3,
+          "pluto_1": 2,
+          "rtl_1": -6
+        }
+      },
+      "projection_clean_aux_half": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 281,
+          "practical_mid": 258,
+          "practical_low_suburban": 234,
+          "practical_high_urban": 268,
+          "practical_mid_urban": 207,
+          "practical_low_urban": 159
+        },
+        "six_correct": 1407,
+        "low_urban_correct": 159,
+        "six_corr": 96,
+        "six_harm": 83,
+        "net_six": 13,
+        "net_low": 9,
+        "CI95_net_six": [
+          -15.0,
+          42.0
+        ],
+        "CI95_net_low": [
+          -6.0,
+          25.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": -4,
+          "b200_mini_1": 9,
+          "b210_1": 8,
+          "pluto_1": 0,
+          "rtl_1": 0
+        }
+      },
+      "projection_control_full": {
+        "by_scene": {
+          "clean": 295,
+          "practical_high": 272,
+          "practical_mid": 237,
+          "practical_low_suburban": 215,
+          "practical_high_urban": 253,
+          "practical_mid_urban": 178,
+          "practical_low_urban": 123
+        },
+        "six_correct": 1278,
+        "low_urban_correct": 123,
+        "six_corr": 79,
+        "six_harm": 195,
+        "net_six": -116,
+        "net_low": -27,
+        "CI95_net_six": [
+          -151.0,
+          -82.0
+        ],
+        "CI95_net_low": [
+          -44.0,
+          -9.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": -32,
+          "b200_mini_1": -14,
+          "b210_1": -23,
+          "pluto_1": -27,
+          "rtl_1": -20
+        }
+      },
+      "projection_clean_aux_full": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 273,
+          "practical_mid": 247,
+          "practical_low_suburban": 216,
+          "practical_high_urban": 263,
+          "practical_mid_urban": 184,
+          "practical_low_urban": 120
+        },
+        "six_correct": 1303,
+        "low_urban_correct": 120,
+        "six_corr": 79,
+        "six_harm": 170,
+        "net_six": -91,
+        "net_low": -30,
+        "CI95_net_six": [
+          -125.0,
+          -58.0
+        ],
+        "CI95_net_low": [
+          -47.0,
+          -12.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": -26,
+          "b200_mini_1": -20,
+          "b210_1": -16,
+          "pluto_1": -18,
+          "rtl_1": -11
+        }
+      },
+      "frozen_unet_half": {
+        "by_scene": {
+          "clean": 296,
+          "practical_high": 275,
+          "practical_mid": 258,
+          "practical_low_suburban": 243,
+          "practical_high_urban": 265,
+          "practical_mid_urban": 207,
+          "practical_low_urban": 181
+        },
+        "six_correct": 1429,
+        "low_urban_correct": 181,
+        "six_corr": 143,
+        "six_harm": 108,
+        "net_six": 35,
+        "net_low": 31,
+        "CI95_net_six": [
+          1.0,
+          69.0
+        ],
+        "CI95_net_low": [
+          15.0,
+          47.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 10,
+          "b200_mini_1": 10,
+          "b210_1": 5,
+          "pluto_1": -2,
+          "rtl_1": 12
+        }
+      },
+      "outer_parent_half": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 282,
+          "practical_mid": 259,
+          "practical_low_suburban": 243,
+          "practical_high_urban": 267,
+          "practical_mid_urban": 213,
+          "practical_low_urban": 177
+        },
+        "six_correct": 1441,
+        "low_urban_correct": 177,
+        "six_corr": 112,
+        "six_harm": 65,
+        "net_six": 47,
+        "net_low": 27,
+        "CI95_net_six": [
+          20.0,
+          75.0
+        ],
+        "CI95_net_low": [
+          12.0,
+          42.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 10,
+          "b200_mini_1": 14,
+          "b210_1": 9,
+          "pluto_1": -3,
+          "rtl_1": 17
+        }
+      }
+    },
+    "waveform": {
+      "route": "full_native",
+      "source_frozen_G": "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+      "activation": {
+        "clean": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_high": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_mid": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_low_suburban": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_high_urban": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_mid_urban": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ],
+        "practical_low_urban": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          300,
+          300
+        ]
+      },
+      "ungated": true,
+      "amplitudes": [
+        0.5,
+        1.0
+      ],
+      "candidate_run": "20261127-phase1-lora-w24-clean-projection-s2026112991-r01",
+      "candidate_steps": 48000
+    },
+    "paired_contrasts": {
+      "projection_clean_aux_half_vs_projection_control_half": {
+        "net_six": 19,
+        "net_low": 6,
+        "CI95_net_six": [
+          -4.0,
+          42.0
+        ],
+        "CI95_net_low": [
+          -6.0,
+          19.0
+        ]
+      },
+      "projection_clean_aux_full_vs_projection_control_full": {
+        "net_six": 25,
+        "net_low": -3,
+        "CI95_net_six": [
+          -7.0,
+          57.024999999999864
+        ],
+        "CI95_net_low": [
+          -16.0,
+          9.0
+        ]
+      },
+      "projection_clean_aux_half_vs_direct": {
+        "net_six": 13,
+        "net_low": 9,
+        "CI95_net_six": [
+          -15.0,
+          42.0
+        ],
+        "CI95_net_low": [
+          -6.0,
+          25.0
+        ]
+      },
+      "projection_clean_aux_half_vs_frozen_unet_half": {
+        "net_six": -22,
+        "net_low": -22,
+        "CI95_net_six": [
+          -53.0,
+          10.0
+        ],
+        "CI95_net_low": [
+          -39.0,
+          -6.0
+        ]
+      },
+      "projection_clean_aux_half_vs_outer_parent_half": {
+        "net_six": -34,
+        "net_low": -18,
+        "CI95_net_six": [
+          -62.0,
+          -5.0
+        ],
+        "CI95_net_low": [
+          -33.0,
+          -2.0
+        ]
+      }
+    }
+  },
+  "frozen_w24_smoke": {
+    "status": "PASS",
+    "source_packets": 2,
+    "target_reads": 0,
+    "source_truth_reads": 0,
+    "parent_steps": 40000,
+    "parameters": 1271038,
+    "ungated": true,
+    "candidate_steps": 48000,
+    "candidate_parameters": {
+      "projection_control": 346154,
+      "projection_clean_aux": 346154
+    },
+    "b1_ungated_g_only": {
+      "projection_control": {
+        "median_ms": 9.493571007624269,
+        "p95_ms": 12.235050182789562
+      },
+      "projection_clean_aux": {
+        "median_ms": 9.672401007264853,
+        "p95_ms": 11.516705481335519
+      }
+    }
+  },
+  "training": {
+    "projection_control": {
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "seed": 2026112991,
+        "steps": 48000,
+        "fit_per_rx": 4000,
+        "calibration_per_rx": 500,
+        "held_per_rx": 100,
+        "F_reads": 0,
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "practical_reads": 0,
+        "trace_reads": 0,
+        "batch": 16,
+        "estimator": "w24_projection_control",
+        "threshold": null,
+        "held_waveform": [
+          0.9581521153450012,
+          0.9826312065124512,
+          0.028698887676000595,
+          1.0275516510009766,
+          1.0060850381851196,
+          0.02070145308971405,
+          0.06001194939017296,
+          0.0,
+          0.5338712930679321
+        ],
+        "n_fit": 20000,
+        "n_calibration": 0,
+        "n_held": 500,
+        "worker_seconds": 2889.3133575608954,
+        "bf16_training_convolutions": true,
+        "input_gate": false,
+        "prior_count": 0,
+        "clean_prior_gradient_norms": [
+          0.18232829491269012,
+          0.05935051960737428,
+          0.16497656724400483
+        ],
+        "parameters": 346154,
+        "initialization": "random",
+        "clean_projection_loss": false,
+        "consistency_passes": 2,
+        "held_trajectory": {
+          "2000": [
+            0.996488094329834,
+            1.023645281791687,
+            0.029458800330758095,
+            1.0044509172439575,
+            1.0199967622756958,
+            0.026252364739775658,
+            0.061736464500427246,
+            0.0,
+            0.27779439091682434
+          ],
+          "6000": [
+            0.9783844351768494,
+            1.0048009157180786,
+            0.029209673404693604,
+            1.0409821271896362,
+            1.010182499885559,
+            0.024943817406892776,
+            0.06111215054988861,
+            0.0,
+            0.7131937742233276
+          ],
+          "12000": [
+            0.967887818813324,
+            0.9928480982780457,
+            0.029008734971284866,
+            1.0120900869369507,
+            1.0113121271133423,
+            0.021990230306982994,
+            0.06068579480051994,
+            0.0,
+            0.5181500911712646
+          ],
+          "18000": [
+            0.9626886248588562,
+            0.9872912168502808,
+            0.028847012668848038,
+            1.0297648906707764,
+            1.008273959159851,
+            0.022221658378839493,
+            0.06032171845436096,
+            0.0,
+            0.573750913143158
+          ],
+          "24000": [
+            0.9633458256721497,
+            0.98871910572052,
+            0.028873292729258537,
+            1.0213963985443115,
+            1.01067316532135,
+            0.020285209640860558,
+            0.06033696234226227,
+            0.0,
+            0.47777286171913147
+          ],
+          "36000": [
+            0.9592844247817993,
+            0.9838418364524841,
+            0.028739770874381065,
+            1.0257847309112549,
+            1.0073210000991821,
+            0.02060735411942005,
+            0.060089174658060074,
+            0.0,
+            0.5154747366905212
+          ],
+          "42000": [
+            0.958465039730072,
+            0.9828572869300842,
+            0.028712697327136993,
+            1.0258076190948486,
+            1.0058993101119995,
+            0.020591050386428833,
+            0.060036420822143555,
+            0.0,
+            0.5516899228096008
+          ]
+        },
+        "peak_cuda_allocated_bytes": 1777785856
+      },
+      "held": {
+        "2000": {
+          "outer_half": 0.996488094329834,
+          "inner_half": 1.023645281791687,
+          "half_complex_mse": 0.029458800330758095,
+          "full_waveform": 1.0044509172439575,
+          "time_half": 1.0199967622756958,
+          "weak_transfer": 0.026252364739775658,
+          "same_packet_consistency": 0.061736464500427246,
+          "identity": 0.0,
+          "clean_projection": 0.27779439091682434
+        },
+        "6000": {
+          "outer_half": 0.9783844351768494,
+          "inner_half": 1.0048009157180786,
+          "half_complex_mse": 0.029209673404693604,
+          "full_waveform": 1.0409821271896362,
+          "time_half": 1.010182499885559,
+          "weak_transfer": 0.024943817406892776,
+          "same_packet_consistency": 0.06111215054988861,
+          "identity": 0.0,
+          "clean_projection": 0.7131937742233276
+        },
+        "12000": {
+          "outer_half": 0.967887818813324,
+          "inner_half": 0.9928480982780457,
+          "half_complex_mse": 0.029008734971284866,
+          "full_waveform": 1.0120900869369507,
+          "time_half": 1.0113121271133423,
+          "weak_transfer": 0.021990230306982994,
+          "same_packet_consistency": 0.06068579480051994,
+          "identity": 0.0,
+          "clean_projection": 0.5181500911712646
+        },
+        "18000": {
+          "outer_half": 0.9626886248588562,
+          "inner_half": 0.9872912168502808,
+          "half_complex_mse": 0.028847012668848038,
+          "full_waveform": 1.0297648906707764,
+          "time_half": 1.008273959159851,
+          "weak_transfer": 0.022221658378839493,
+          "same_packet_consistency": 0.06032171845436096,
+          "identity": 0.0,
+          "clean_projection": 0.573750913143158
+        },
+        "24000": {
+          "outer_half": 0.9633458256721497,
+          "inner_half": 0.98871910572052,
+          "half_complex_mse": 0.028873292729258537,
+          "full_waveform": 1.0213963985443115,
+          "time_half": 1.01067316532135,
+          "weak_transfer": 0.020285209640860558,
+          "same_packet_consistency": 0.06033696234226227,
+          "identity": 0.0,
+          "clean_projection": 0.47777286171913147
+        },
+        "36000": {
+          "outer_half": 0.9592844247817993,
+          "inner_half": 0.9838418364524841,
+          "half_complex_mse": 0.028739770874381065,
+          "full_waveform": 1.0257847309112549,
+          "time_half": 1.0073210000991821,
+          "weak_transfer": 0.02060735411942005,
+          "same_packet_consistency": 0.060089174658060074,
+          "identity": 0.0,
+          "clean_projection": 0.5154747366905212
+        },
+        "42000": {
+          "outer_half": 0.958465039730072,
+          "inner_half": 0.9828572869300842,
+          "half_complex_mse": 0.028712697327136993,
+          "full_waveform": 1.0258076190948486,
+          "time_half": 1.0058993101119995,
+          "weak_transfer": 0.020591050386428833,
+          "same_packet_consistency": 0.060036420822143555,
+          "identity": 0.0,
+          "clean_projection": 0.5516899228096008
+        }
+      }
+    },
+    "projection_clean_aux": {
+      "fit": {
+        "status": "SOURCE_FROZEN",
+        "seed": 2026112991,
+        "steps": 48000,
+        "fit_per_rx": 4000,
+        "calibration_per_rx": 500,
+        "held_per_rx": 100,
+        "F_reads": 0,
+        "TX_reads": 0,
+        "V_reads": 0,
+        "target_reads": 0,
+        "practical_reads": 0,
+        "trace_reads": 0,
+        "batch": 16,
+        "estimator": "w24_projection_clean_aux",
+        "threshold": null,
+        "held_waveform": [
+          0.9676424860954285,
+          0.9910804629325867,
+          0.02283337339758873,
+          1.020850419998169,
+          1.012555718421936,
+          0.026558291167020798,
+          0.048014260828495026,
+          0.0,
+          0.054839517921209335
+        ],
+        "n_fit": 20000,
+        "n_calibration": 0,
+        "n_held": 500,
+        "worker_seconds": 3895.1142497831024,
+        "bf16_training_convolutions": true,
+        "input_gate": false,
+        "prior_count": 0,
+        "clean_prior_gradient_norms": [
+          0.3150859351663121,
+          0.1359901745498767,
+          0.6336986583502511
+        ],
+        "parameters": 346154,
+        "initialization": "random",
+        "clean_projection_loss": true,
+        "consistency_passes": 2,
+        "held_trajectory": {
+          "2000": [
+            1.007187008857727,
+            1.0350275039672852,
+            0.029595550149679184,
+            0.9783386588096619,
+            1.0272465944290161,
+            0.013955171220004559,
+            0.06204228475689888,
+            0.0,
+            0.0667366236448288
+          ],
+          "6000": [
+            0.997439444065094,
+            1.0241650342941284,
+            0.028349049389362335,
+            0.9943550229072571,
+            1.019323706626892,
+            0.01755172200500965,
+            0.0594705194234848,
+            0.0,
+            0.06479588150978088
+          ],
+          "12000": [
+            0.9833304286003113,
+            1.0086363554000854,
+            0.026093000546097755,
+            1.008507490158081,
+            1.0129499435424805,
+            0.023315411061048508,
+            0.054763417690992355,
+            0.0,
+            0.061783067882061005
+          ],
+          "18000": [
+            0.9759960174560547,
+            1.000661849975586,
+            0.024572070688009262,
+            1.018290638923645,
+            1.0115116834640503,
+            0.02789315953850746,
+            0.051550302654504776,
+            0.0,
+            0.06218700855970383
+          ],
+          "24000": [
+            0.9728531837463379,
+            0.997542142868042,
+            0.024027355015277863,
+            1.0126243829727173,
+            1.0143249034881592,
+            0.02534288913011551,
+            0.050414443016052246,
+            0.0,
+            0.05840695649385452
+          ],
+          "36000": [
+            0.969164252281189,
+            0.9926663041114807,
+            0.023095449432730675,
+            1.0191129446029663,
+            1.0121350288391113,
+            0.026371261104941368,
+            0.04855102673172951,
+            0.0,
+            0.0556953065097332
+          ],
+          "42000": [
+            0.9682163000106812,
+            0.9917919635772705,
+            0.02305838093161583,
+            1.0158331394195557,
+            1.0129939317703247,
+            0.025606021285057068,
+            0.04847895726561546,
+            0.0,
+            0.05521507188677788
+          ]
+        },
+        "peak_cuda_allocated_bytes": 1730248192
+      },
+      "held": {
+        "2000": {
+          "outer_half": 1.007187008857727,
+          "inner_half": 1.0350275039672852,
+          "half_complex_mse": 0.029595550149679184,
+          "full_waveform": 0.9783386588096619,
+          "time_half": 1.0272465944290161,
+          "weak_transfer": 0.013955171220004559,
+          "same_packet_consistency": 0.06204228475689888,
+          "identity": 0.0,
+          "clean_projection": 0.0667366236448288
+        },
+        "6000": {
+          "outer_half": 0.997439444065094,
+          "inner_half": 1.0241650342941284,
+          "half_complex_mse": 0.028349049389362335,
+          "full_waveform": 0.9943550229072571,
+          "time_half": 1.019323706626892,
+          "weak_transfer": 0.01755172200500965,
+          "same_packet_consistency": 0.0594705194234848,
+          "identity": 0.0,
+          "clean_projection": 0.06479588150978088
+        },
+        "12000": {
+          "outer_half": 0.9833304286003113,
+          "inner_half": 1.0086363554000854,
+          "half_complex_mse": 0.026093000546097755,
+          "full_waveform": 1.008507490158081,
+          "time_half": 1.0129499435424805,
+          "weak_transfer": 0.023315411061048508,
+          "same_packet_consistency": 0.054763417690992355,
+          "identity": 0.0,
+          "clean_projection": 0.061783067882061005
+        },
+        "18000": {
+          "outer_half": 0.9759960174560547,
+          "inner_half": 1.000661849975586,
+          "half_complex_mse": 0.024572070688009262,
+          "full_waveform": 1.018290638923645,
+          "time_half": 1.0115116834640503,
+          "weak_transfer": 0.02789315953850746,
+          "same_packet_consistency": 0.051550302654504776,
+          "identity": 0.0,
+          "clean_projection": 0.06218700855970383
+        },
+        "24000": {
+          "outer_half": 0.9728531837463379,
+          "inner_half": 0.997542142868042,
+          "half_complex_mse": 0.024027355015277863,
+          "full_waveform": 1.0126243829727173,
+          "time_half": 1.0143249034881592,
+          "weak_transfer": 0.02534288913011551,
+          "same_packet_consistency": 0.050414443016052246,
+          "identity": 0.0,
+          "clean_projection": 0.05840695649385452
+        },
+        "36000": {
+          "outer_half": 0.969164252281189,
+          "inner_half": 0.9926663041114807,
+          "half_complex_mse": 0.023095449432730675,
+          "full_waveform": 1.0191129446029663,
+          "time_half": 1.0121350288391113,
+          "weak_transfer": 0.026371261104941368,
+          "same_packet_consistency": 0.04855102673172951,
+          "identity": 0.0,
+          "clean_projection": 0.0556953065097332
+        },
+        "42000": {
+          "outer_half": 0.9682163000106812,
+          "inner_half": 0.9917919635772705,
+          "half_complex_mse": 0.02305838093161583,
+          "full_waveform": 1.0158331394195557,
+          "time_half": 1.0129939317703247,
+          "weak_transfer": 0.025606021285057068,
+          "same_packet_consistency": 0.04847895726561546,
+          "identity": 0.0,
+          "clean_projection": 0.05521507188677788
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "projection_control_half_vs_direct": {
+      "all": {
+        "clean": {
+          "repairs": 0,
+          "harms": 1,
+          "net": -1
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 8,
+          "net": -5
+        },
+        "practical_mid": {
+          "repairs": 12,
+          "harms": 9,
+          "net": 3
+        },
+        "practical_low_suburban": {
+          "repairs": 9,
+          "harms": 19,
+          "net": -10
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 7,
+          "net": -1
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 21,
+          "net": 4
+        },
+        "practical_low_urban": {
+          "repairs": 39,
+          "harms": 36,
+          "net": 3
+        },
+        "six": {
+          "repairs": 94,
+          "harms": 100,
+          "net": -6
+        }
+      },
+      "ci95": {
+        "clean": [
+          -3.0,
+          0.0
+        ],
+        "practical_high": [
+          -12.0,
+          1.0
+        ],
+        "practical_mid": [
+          -6.0,
+          12.0
+        ],
+        "practical_low_suburban": [
+          -20.0,
+          0.0
+        ],
+        "practical_high_urban": [
+          -8.0,
+          6.0
+        ],
+        "practical_mid_urban": [
+          -9.0,
+          17.0
+        ],
+        "practical_low_urban": [
+          -13.0,
+          20.0
+        ],
+        "six": [
+          -35.0,
+          23.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 7,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 4,
+            "net": 2
+          },
+          "six": {
+            "repairs": 16,
+            "harms": 22,
+            "net": -6
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 4,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 11,
+            "harms": 4,
+            "net": 7
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 15,
+            "net": 7
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 5,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 6,
+            "net": 2
+          },
+          "six": {
+            "repairs": 18,
+            "harms": 21,
+            "net": -3
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 3,
+            "net": 4
+          },
+          "practical_low_urban": {
+            "repairs": 10,
+            "harms": 11,
+            "net": -1
+          },
+          "six": {
+            "repairs": 24,
+            "harms": 22,
+            "net": 2
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 11,
+            "net": -7
+          },
+          "six": {
+            "repairs": 14,
+            "harms": 20,
+            "net": -6
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 6,
+            "net": -6
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 23,
+            "net": -19
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 4,
+            "net": 6
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 9,
+            "net": 4
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 7,
+            "net": -6
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 11,
+            "net": -6
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 13,
+            "net": -5
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 5,
+            "net": 1
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 6,
+            "net": 7
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 4,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 7,
+            "harms": 1,
+            "net": 6
+          },
+          "six": {
+            "repairs": 16,
+            "harms": 8,
+            "net": 8
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 11,
+            "net": -5
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 1,
+            "net": 7
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 4,
+            "net": 11
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 11,
+            "net": -7
+          }
+        }
+      }
+    },
+    "projection_control_half_vs_all_half": {
+      "all": {
+        "clean": {
+          "repairs": 4,
+          "harms": 1,
+          "net": 3
+        },
+        "practical_high": {
+          "repairs": 6,
+          "harms": 7,
+          "net": -1
+        },
+        "practical_mid": {
+          "repairs": 12,
+          "harms": 14,
+          "net": -2
+        },
+        "practical_low_suburban": {
+          "repairs": 10,
+          "harms": 30,
+          "net": -20
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 11,
+          "net": -5
+        },
+        "practical_mid_urban": {
+          "repairs": 18,
+          "harms": 25,
+          "net": -7
+        },
+        "practical_low_urban": {
+          "repairs": 34,
+          "harms": 45,
+          "net": -11
+        },
+        "six": {
+          "repairs": 86,
+          "harms": 132,
+          "net": -46
+        }
+      },
+      "ci95": {
+        "clean": [
+          -1.0,
+          8.0
+        ],
+        "practical_high": [
+          -8.0,
+          6.0
+        ],
+        "practical_mid": [
+          -11.0,
+          7.024999999999864
+        ],
+        "practical_low_suburban": [
+          -31.0,
+          -8.0
+        ],
+        "practical_high_urban": [
+          -13.0,
+          3.0
+        ],
+        "practical_mid_urban": [
+          -20.0,
+          5.0
+        ],
+        "practical_low_urban": [
+          -29.0,
+          6.0
+        ],
+        "six": [
+          -77.0,
+          -18.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 9,
+            "net": -7
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 8,
+            "net": -6
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 8,
+            "net": -2
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 30,
+            "net": -17
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 7,
+            "net": 1
+          },
+          "six": {
+            "repairs": 20,
+            "harms": 23,
+            "net": -3
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 7,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 8,
+            "net": -7
+          },
+          "practical_low_urban": {
+            "repairs": 9,
+            "harms": 7,
+            "net": 2
+          },
+          "six": {
+            "repairs": 16,
+            "harms": 27,
+            "net": -11
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 1,
+            "net": 6
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 10,
+            "net": -2
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 24,
+            "net": -2
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 13,
+            "net": -10
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 28,
+            "net": -13
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 24,
+            "net": -19
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 7,
+            "net": 2
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 12,
+            "net": 1
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 13,
+            "net": -7
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 4,
+            "harms": 0,
+            "net": 4
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 7,
+            "net": -6
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 14,
+            "net": -2
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 9,
+            "net": -1
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 8,
+            "net": -4
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 18,
+            "net": -11
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "six": {
+            "repairs": 1,
+            "harms": 19,
+            "net": -18
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 10,
+            "harms": 1,
+            "net": 9
+          },
+          "six": {
+            "repairs": 21,
+            "harms": 3,
+            "net": 18
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 9,
+            "net": -7
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 13,
+            "net": -9
+          }
+        }
+      }
+    },
+    "projection_control_half_vs_outer_parent_half": {
+      "all": {
+        "clean": {
+          "repairs": 0,
+          "harms": 1,
+          "net": -1
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 6,
+          "net": -3
+        },
+        "practical_mid": {
+          "repairs": 9,
+          "harms": 11,
+          "net": -2
+        },
+        "practical_low_suburban": {
+          "repairs": 11,
+          "harms": 27,
+          "net": -16
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 9,
+          "net": -3
+        },
+        "practical_mid_urban": {
+          "repairs": 22,
+          "harms": 27,
+          "net": -5
+        },
+        "practical_low_urban": {
+          "repairs": 21,
+          "harms": 45,
+          "net": -24
+        },
+        "six": {
+          "repairs": 72,
+          "harms": 125,
+          "net": -53
+        }
+      },
+      "ci95": {
+        "clean": [
+          -3.0,
+          0.0
+        ],
+        "practical_high": [
+          -9.0,
+          3.0
+        ],
+        "practical_mid": [
+          -11.0,
+          6.0
+        ],
+        "practical_low_suburban": [
+          -28.0,
+          -4.0
+        ],
+        "practical_high_urban": [
+          -11.0,
+          5.0
+        ],
+        "practical_mid_urban": [
+          -18.0,
+          8.0
+        ],
+        "practical_low_urban": [
+          -39.0,
+          -9.0
+        ],
+        "six": [
+          -82.0,
+          -25.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 7,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 8,
+            "net": -4
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 26,
+            "net": -16
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 6,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 8,
+            "net": -3
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 24,
+            "net": -7
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 8,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 6,
+            "net": -2
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 24,
+            "net": -12
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 2,
+            "net": 5
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 9,
+            "net": -1
+          },
+          "six": {
+            "repairs": 23,
+            "harms": 18,
+            "net": 5
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 14,
+            "net": -14
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 33,
+            "net": -23
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 21,
+            "net": -12
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 7,
+            "net": 2
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 1,
+            "net": 4
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 7,
+            "net": 6
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "six": {
+            "repairs": 3,
+            "harms": 13,
+            "net": -10
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 7,
+            "net": -7
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 22,
+            "net": -13
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 8,
+            "net": 0
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 6,
+            "net": -2
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 16,
+            "net": -7
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 11,
+            "net": -9
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 7,
+            "net": 1
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 9,
+            "net": -8
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 13,
+            "net": -11
+          }
+        }
+      }
+    },
+    "projection_control_half_vs_frozen_unet_half": {
+      "all": {
+        "clean": {
+          "repairs": 1,
+          "harms": 1,
+          "net": 0
+        },
+        "practical_high": {
+          "repairs": 13,
+          "harms": 9,
+          "net": 4
+        },
+        "practical_mid": {
+          "repairs": 13,
+          "harms": 14,
+          "net": -1
+        },
+        "practical_low_suburban": {
+          "repairs": 15,
+          "harms": 31,
+          "net": -16
+        },
+        "practical_high_urban": {
+          "repairs": 8,
+          "harms": 9,
+          "net": -1
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 24,
+          "net": 1
+        },
+        "practical_low_urban": {
+          "repairs": 23,
+          "harms": 51,
+          "net": -28
+        },
+        "six": {
+          "repairs": 97,
+          "harms": 138,
+          "net": -41
+        }
+      },
+      "ci95": {
+        "clean": [
+          -3.0,
+          3.0
+        ],
+        "practical_high": [
+          -5.0,
+          13.0
+        ],
+        "practical_mid": [
+          -10.0,
+          9.0
+        ],
+        "practical_low_suburban": [
+          -29.0,
+          -3.0
+        ],
+        "practical_high_urban": [
+          -9.0,
+          7.0
+        ],
+        "practical_mid_urban": [
+          -12.0,
+          15.0
+        ],
+        "practical_low_urban": [
+          -46.0,
+          -11.0
+        ],
+        "six": [
+          -75.0,
+          -8.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 9,
+            "net": -7
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 11,
+            "net": -5
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 31,
+            "net": -16
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 8,
+            "harms": 4,
+            "net": 4
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 10,
+            "net": -7
+          },
+          "six": {
+            "repairs": 21,
+            "harms": 24,
+            "net": -3
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 3,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 7,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 11,
+            "net": -7
+          },
+          "six": {
+            "repairs": 19,
+            "harms": 27,
+            "net": -8
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 8,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 9,
+            "harms": 3,
+            "net": 6
+          },
+          "practical_low_urban": {
+            "repairs": 7,
+            "harms": 8,
+            "net": -1
+          },
+          "six": {
+            "repairs": 27,
+            "harms": 23,
+            "net": 4
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 11,
+            "net": -8
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 33,
+            "net": -18
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 7,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 24,
+            "net": -15
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          },
+          "six": {
+            "repairs": 14,
+            "harms": 9,
+            "net": 5
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 13,
+            "net": -2
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 7,
+            "net": -7
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 8,
+            "net": -7
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 16,
+            "net": -11
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 8,
+            "harms": 0,
+            "net": 8
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 7,
+            "harms": 0,
+            "net": 7
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 5,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "six": {
+            "repairs": 28,
+            "harms": 15,
+            "net": 13
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 10,
+            "net": -4
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 12,
+            "net": -7
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 6,
+            "net": -6
+          },
+          "six": {
+            "repairs": 0,
+            "harms": 23,
+            "net": -23
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 14,
+            "harms": 6,
+            "net": 8
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 6,
+            "net": -5
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 10,
+            "net": -5
+          }
+        }
+      }
+    },
+    "projection_clean_aux_half_vs_direct": {
+      "all": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0
+        },
+        "practical_high": {
+          "repairs": 2,
+          "harms": 5,
+          "net": -3
+        },
+        "practical_mid": {
+          "repairs": 11,
+          "harms": 7,
+          "net": 4
+        },
+        "practical_low_suburban": {
+          "repairs": 14,
+          "harms": 17,
+          "net": -3
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 3,
+          "net": 3
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 22,
+          "net": 3
+        },
+        "practical_low_urban": {
+          "repairs": 38,
+          "harms": 29,
+          "net": 9
+        },
+        "six": {
+          "repairs": 96,
+          "harms": 83,
+          "net": 13
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          0.0
+        ],
+        "practical_high": [
+          -9.0,
+          2.0
+        ],
+        "practical_mid": [
+          -4.0,
+          12.024999999999864
+        ],
+        "practical_low_suburban": [
+          -14.0,
+          8.0
+        ],
+        "practical_high_urban": [
+          -3.0,
+          9.0
+        ],
+        "practical_mid_urban": [
+          -10.0,
+          16.0
+        ],
+        "practical_low_urban": [
+          -6.0,
+          25.0
+        ],
+        "six": [
+          -15.0,
+          42.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 15,
+            "net": -4
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 6,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 13,
+            "harms": 3,
+            "net": 10
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 13,
+            "net": 9
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 4,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 10,
+            "harms": 5,
+            "net": 5
+          },
+          "six": {
+            "repairs": 23,
+            "harms": 15,
+            "net": 8
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 6,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 5,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 7,
+            "harms": 8,
+            "net": -1
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 22,
+            "net": 0
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 10,
+            "net": -4
+          },
+          "six": {
+            "repairs": 18,
+            "harms": 18,
+            "net": 0
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 7,
+            "net": 2
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 6,
+            "harms": 1,
+            "net": 5
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 6,
+            "net": 5
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 0,
+            "net": 4
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "six": {
+            "repairs": 14,
+            "harms": 6,
+            "net": 8
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 12,
+            "net": -8
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 13,
+            "net": -7
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 4,
+            "net": 2
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 6,
+            "net": 6
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 1,
+            "net": 5
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 6,
+            "net": 9
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 5,
+            "net": 3
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 1,
+            "net": 7
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 6,
+            "net": 9
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 6,
+            "net": -5
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 16,
+            "net": -14
+          }
+        }
+      }
+    },
+    "projection_clean_aux_half_vs_all_half": {
+      "all": {
+        "clean": {
+          "repairs": 4,
+          "harms": 0,
+          "net": 4
+        },
+        "practical_high": {
+          "repairs": 6,
+          "harms": 5,
+          "net": 1
+        },
+        "practical_mid": {
+          "repairs": 10,
+          "harms": 11,
+          "net": -1
+        },
+        "practical_low_suburban": {
+          "repairs": 9,
+          "harms": 22,
+          "net": -13
+        },
+        "practical_high_urban": {
+          "repairs": 7,
+          "harms": 8,
+          "net": -1
+        },
+        "practical_mid_urban": {
+          "repairs": 13,
+          "harms": 21,
+          "net": -8
+        },
+        "practical_low_urban": {
+          "repairs": 34,
+          "harms": 39,
+          "net": -5
+        },
+        "six": {
+          "repairs": 79,
+          "harms": 106,
+          "net": -27
+        }
+      },
+      "ci95": {
+        "clean": [
+          1.0,
+          8.0
+        ],
+        "practical_high": [
+          -5.0,
+          8.0
+        ],
+        "practical_mid": [
+          -9.024999999999999,
+          8.0
+        ],
+        "practical_low_suburban": [
+          -24.0,
+          -3.0
+        ],
+        "practical_high_urban": [
+          -9.0,
+          7.0
+        ],
+        "practical_mid_urban": [
+          -19.0,
+          3.0
+        ],
+        "practical_low_urban": [
+          -21.0,
+          11.0
+        ],
+        "six": [
+          -54.0,
+          0.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 9,
+            "net": -5
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 27,
+            "net": -15
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 11,
+            "harms": 7,
+            "net": 4
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 18,
+            "net": -1
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 11,
+            "harms": 6,
+            "net": 5
+          },
+          "six": {
+            "repairs": 18,
+            "harms": 18,
+            "net": 0
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 6,
+            "net": -2
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 19,
+            "net": -4
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 11,
+            "net": -7
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 24,
+            "net": -7
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 10,
+            "net": 2
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 6,
+            "net": 1
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 8,
+            "net": 5
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 6,
+            "net": -6
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 14,
+            "net": -9
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 4,
+            "harms": 0,
+            "net": 4
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 5,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 13,
+            "net": -4
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 8,
+            "net": -2
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 8,
+            "net": -5
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 15,
+            "net": -10
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "six": {
+            "repairs": 0,
+            "harms": 10,
+            "net": -10
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 10,
+            "harms": 1,
+            "net": 9
+          },
+          "six": {
+            "repairs": 20,
+            "harms": 4,
+            "net": 16
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 11,
+            "net": -10
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 18,
+            "net": -16
+          }
+        }
+      }
+    },
+    "projection_clean_aux_half_vs_outer_parent_half": {
+      "all": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0
+        },
+        "practical_high": {
+          "repairs": 4,
+          "harms": 5,
+          "net": -1
+        },
+        "practical_mid": {
+          "repairs": 11,
+          "harms": 12,
+          "net": -1
+        },
+        "practical_low_suburban": {
+          "repairs": 12,
+          "harms": 21,
+          "net": -9
+        },
+        "practical_high_urban": {
+          "repairs": 7,
+          "harms": 6,
+          "net": 1
+        },
+        "practical_mid_urban": {
+          "repairs": 21,
+          "harms": 27,
+          "net": -6
+        },
+        "practical_low_urban": {
+          "repairs": 27,
+          "harms": 45,
+          "net": -18
+        },
+        "six": {
+          "repairs": 82,
+          "harms": 116,
+          "net": -34
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          0.0
+        ],
+        "practical_high": [
+          -7.0,
+          5.0
+        ],
+        "practical_mid": [
+          -10.0,
+          9.0
+        ],
+        "practical_low_suburban": [
+          -20.0,
+          2.0
+        ],
+        "practical_high_urban": [
+          -6.0,
+          9.0
+        ],
+        "practical_mid_urban": [
+          -19.0,
+          6.0
+        ],
+        "practical_low_urban": [
+          -33.0,
+          -2.0
+        ],
+        "six": [
+          -62.0,
+          -5.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 10,
+            "net": -7
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 25,
+            "net": -14
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 7,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 8,
+            "harms": 8,
+            "net": 0
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 22,
+            "net": -5
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 7,
+            "harms": 6,
+            "net": 1
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 18,
+            "net": -1
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 5,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 7,
+            "net": -1
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 19,
+            "net": 3
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 5,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 14,
+            "net": -11
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 32,
+            "net": -17
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 18,
+            "harms": 9,
+            "net": 9
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 9,
+            "net": 1
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 1,
+            "net": 4
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 5,
+            "net": 10
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 6,
+            "net": -6
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 16,
+            "net": -12
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 6,
+            "net": -5
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 22,
+            "net": -15
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 8,
+            "net": -1
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 5,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 13,
+            "net": -6
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 6,
+            "net": -1
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 8,
+            "net": -1
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 12,
+            "net": -11
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 20,
+            "net": -18
+          }
+        }
+      }
+    },
+    "projection_clean_aux_half_vs_frozen_unet_half": {
+      "all": {
+        "clean": {
+          "repairs": 1,
+          "harms": 0,
+          "net": 1
+        },
+        "practical_high": {
+          "repairs": 13,
+          "harms": 7,
+          "net": 6
+        },
+        "practical_mid": {
+          "repairs": 15,
+          "harms": 15,
+          "net": 0
+        },
+        "practical_low_suburban": {
+          "repairs": 13,
+          "harms": 22,
+          "net": -9
+        },
+        "practical_high_urban": {
+          "repairs": 9,
+          "harms": 6,
+          "net": 3
+        },
+        "practical_mid_urban": {
+          "repairs": 24,
+          "harms": 24,
+          "net": 0
+        },
+        "practical_low_urban": {
+          "repairs": 27,
+          "harms": 49,
+          "net": -22
+        },
+        "six": {
+          "repairs": 101,
+          "harms": 123,
+          "net": -22
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          3.0
+        ],
+        "practical_high": [
+          -3.0,
+          15.0
+        ],
+        "practical_mid": [
+          -10.0,
+          11.0
+        ],
+        "practical_low_suburban": [
+          -20.0,
+          3.0
+        ],
+        "practical_high_urban": [
+          -4.0,
+          10.0
+        ],
+        "practical_mid_urban": [
+          -13.0,
+          13.0
+        ],
+        "practical_low_urban": [
+          -39.0,
+          -6.0
+        ],
+        "six": [
+          -53.0,
+          10.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 5,
+            "harms": 1,
+            "net": 4
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 11,
+            "net": -8
+          },
+          "six": {
+            "repairs": 15,
+            "harms": 29,
+            "net": -14
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 10,
+            "net": -4
+          },
+          "six": {
+            "repairs": 19,
+            "harms": 20,
+            "net": -1
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 10,
+            "net": -4
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 19,
+            "net": 3
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid": {
+            "repairs": 5,
+            "harms": 0,
+            "net": 5
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 4,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 7,
+            "net": -1
+          },
+          "six": {
+            "repairs": 23,
+            "harms": 21,
+            "net": 2
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 8,
+            "net": -4
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 8,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 11,
+            "net": -5
+          },
+          "six": {
+            "repairs": 22,
+            "harms": 34,
+            "net": -12
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 3,
+            "net": 1
+          },
+          "six": {
+            "repairs": 20,
+            "harms": 14,
+            "net": 6
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 7,
+            "net": 4
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 1,
+            "net": 4
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 10,
+            "net": 2
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 8,
+            "net": -8
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 7,
+            "net": -5
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 18,
+            "net": -13
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 7,
+            "harms": 0,
+            "net": 7
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 7,
+            "harms": 0,
+            "net": 7
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "six": {
+            "repairs": 25,
+            "harms": 14,
+            "net": 11
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 10,
+            "net": -5
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 6,
+            "net": -3
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 11,
+            "net": -6
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "six": {
+            "repairs": 1,
+            "harms": 16,
+            "net": -15
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 7,
+            "net": 6
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 8,
+            "net": -8
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 16,
+            "net": -12
+          }
+        }
+      }
+    },
+    "projection_clean_aux_half_vs_projection_control_half": {
+      "all": {
+        "clean": {
+          "repairs": 1,
+          "harms": 0,
+          "net": 1
+        },
+        "practical_high": {
+          "repairs": 6,
+          "harms": 4,
+          "net": 2
+        },
+        "practical_mid": {
+          "repairs": 9,
+          "harms": 8,
+          "net": 1
+        },
+        "practical_low_suburban": {
+          "repairs": 16,
+          "harms": 9,
+          "net": 7
+        },
+        "practical_high_urban": {
+          "repairs": 5,
+          "harms": 1,
+          "net": 4
+        },
+        "practical_mid_urban": {
+          "repairs": 14,
+          "harms": 15,
+          "net": -1
+        },
+        "practical_low_urban": {
+          "repairs": 25,
+          "harms": 19,
+          "net": 6
+        },
+        "six": {
+          "repairs": 75,
+          "harms": 56,
+          "net": 19
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          3.0
+        ],
+        "practical_high": [
+          -4.0,
+          9.0
+        ],
+        "practical_mid": [
+          -7.0,
+          9.0
+        ],
+        "practical_low_suburban": [
+          -3.0,
+          17.0
+        ],
+        "practical_high_urban": [
+          0.0,
+          9.0
+        ],
+        "practical_mid_urban": [
+          -11.0,
+          9.0
+        ],
+        "practical_low_urban": [
+          -6.0,
+          19.0
+        ],
+        "six": [
+          -4.0,
+          42.0
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_suburban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 7,
+            "net": -3
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 15,
+            "net": 2
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 11,
+            "harms": 9,
+            "net": 2
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 3,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 6,
+            "net": 11
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 7,
+            "net": -4
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 6,
+            "net": 0
+          },
+          "six": {
+            "repairs": 16,
+            "harms": 18,
+            "net": -2
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "six": {
+            "repairs": 14,
+            "harms": 8,
+            "net": 6
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 6,
+            "harms": 0,
+            "net": 6
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 0,
+            "net": 6
+          },
+          "six": {
+            "repairs": 23,
+            "harms": 2,
+            "net": 21
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 5,
+            "net": -1
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 5,
+            "net": 4
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "six": {
+            "repairs": 4,
+            "harms": 6,
+            "net": -2
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "six": {
+            "repairs": 9,
+            "harms": 11,
+            "net": -2
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 5,
+            "net": 1
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 8,
+            "net": -1
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 4,
+            "net": 1
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 2,
+            "net": 8
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "six": {
+            "repairs": 2,
+            "harms": 9,
+            "net": -7
+          }
+        }
+      }
+    },
+    "projection_clean_aux_full_vs_projection_control_full": {
+      "all": {
+        "clean": {
+          "repairs": 2,
+          "harms": 0,
+          "net": 2
+        },
+        "practical_high": {
+          "repairs": 14,
+          "harms": 13,
+          "net": 1
+        },
+        "practical_mid": {
+          "repairs": 21,
+          "harms": 11,
+          "net": 10
+        },
+        "practical_low_suburban": {
+          "repairs": 18,
+          "harms": 17,
+          "net": 1
+        },
+        "practical_high_urban": {
+          "repairs": 18,
+          "harms": 8,
+          "net": 10
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 19,
+          "net": 6
+        },
+        "practical_low_urban": {
+          "repairs": 19,
+          "harms": 22,
+          "net": -3
+        },
+        "six": {
+          "repairs": 115,
+          "harms": 90,
+          "net": 25
+        }
+      },
+      "ci95": {
+        "clean": [
+          0.0,
+          5.0
+        ],
+        "practical_high": [
+          -9.0,
+          11.0
+        ],
+        "practical_mid": [
+          -1.0,
+          21.0
+        ],
+        "practical_low_suburban": [
+          -11.0,
+          12.0
+        ],
+        "practical_high_urban": [
+          0.0,
+          20.0
+        ],
+        "practical_mid_urban": [
+          -7.0,
+          19.0
+        ],
+        "practical_low_urban": [
+          -16.0,
+          9.0
+        ],
+        "six": [
+          -7.0,
+          57.024999999999864
+        ]
+      },
+      "rx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 6,
+            "harms": 2,
+            "net": 4
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 4,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 5,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 4,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 5,
+            "harms": 5,
+            "net": 0
+          },
+          "six": {
+            "repairs": 30,
+            "harms": 24,
+            "net": 6
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 7,
+            "net": -5
+          },
+          "practical_mid": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "practical_low_suburban": {
+            "repairs": 3,
+            "harms": 5,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 4,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "six": {
+            "repairs": 17,
+            "harms": 23,
+            "net": -6
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 2,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 2,
+            "net": 5
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 4,
+            "net": -1
+          },
+          "six": {
+            "repairs": 21,
+            "harms": 14,
+            "net": 7
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 8,
+            "harms": 2,
+            "net": 6
+          },
+          "practical_low_suburban": {
+            "repairs": 5,
+            "harms": 3,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 7,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          },
+          "six": {
+            "repairs": 27,
+            "harms": 18,
+            "net": 9
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_high_urban": {
+            "repairs": 4,
+            "harms": 0,
+            "net": 4
+          },
+          "practical_mid_urban": {
+            "repairs": 5,
+            "harms": 2,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "six": {
+            "repairs": 20,
+            "harms": 11,
+            "net": 9
+          }
+        }
+      },
+      "tx": {
+        "0": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 6,
+            "harms": 2,
+            "net": 4
+          },
+          "practical_mid": {
+            "repairs": 12,
+            "harms": 1,
+            "net": 11
+          },
+          "practical_low_suburban": {
+            "repairs": 8,
+            "harms": 1,
+            "net": 7
+          },
+          "practical_high_urban": {
+            "repairs": 8,
+            "harms": 0,
+            "net": 8
+          },
+          "practical_mid_urban": {
+            "repairs": 7,
+            "harms": 1,
+            "net": 6
+          },
+          "practical_low_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "six": {
+            "repairs": 45,
+            "harms": 6,
+            "net": 39
+          }
+        },
+        "1": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 2,
+            "net": -2
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "six": {
+            "repairs": 7,
+            "harms": 11,
+            "net": -4
+          }
+        },
+        "2": {
+          "clean": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 3,
+            "harms": 0,
+            "net": 3
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 3,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "six": {
+            "repairs": 12,
+            "harms": 6,
+            "net": 6
+          }
+        },
+        "3": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_mid": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 4,
+            "net": -4
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "practical_low_urban": {
+            "repairs": 3,
+            "harms": 3,
+            "net": 0
+          },
+          "six": {
+            "repairs": 5,
+            "harms": 17,
+            "net": -12
+          }
+        },
+        "4": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 6,
+            "net": -4
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 5,
+            "net": -5
+          },
+          "practical_low_suburban": {
+            "repairs": 4,
+            "harms": 2,
+            "net": 2
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 3,
+            "harms": 1,
+            "net": 2
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "six": {
+            "repairs": 13,
+            "harms": 19,
+            "net": -6
+          }
+        },
+        "5": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "six": {
+            "repairs": 10,
+            "harms": 6,
+            "net": 4
+          }
+        },
+        "6": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_mid_urban": {
+            "repairs": 4,
+            "harms": 1,
+            "net": 3
+          },
+          "practical_low_urban": {
+            "repairs": 0,
+            "harms": 3,
+            "net": -3
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 6,
+            "net": 0
+          }
+        },
+        "7": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 2,
+            "net": 0
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_urban": {
+            "repairs": 1,
+            "harms": 1,
+            "net": 0
+          },
+          "six": {
+            "repairs": 6,
+            "harms": 3,
+            "net": 3
+          }
+        },
+        "8": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_low_suburban": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 3,
+            "net": -2
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 4,
+            "net": -2
+          },
+          "six": {
+            "repairs": 3,
+            "harms": 9,
+            "net": -6
+          }
+        },
+        "9": {
+          "clean": {
+            "repairs": 0,
+            "harms": 0,
+            "net": 0
+          },
+          "practical_high": {
+            "repairs": 0,
+            "harms": 1,
+            "net": -1
+          },
+          "practical_mid": {
+            "repairs": 1,
+            "harms": 0,
+            "net": 1
+          },
+          "practical_low_suburban": {
+            "repairs": 2,
+            "harms": 3,
+            "net": -1
+          },
+          "practical_high_urban": {
+            "repairs": 2,
+            "harms": 0,
+            "net": 2
+          },
+          "practical_mid_urban": {
+            "repairs": 1,
+            "harms": 2,
+            "net": -1
+          },
+          "practical_low_urban": {
+            "repairs": 2,
+            "harms": 1,
+            "net": 1
+          },
+          "six": {
+            "repairs": 8,
+            "harms": 7,
+            "net": 1
+          }
+        }
+      }
+    }
+  }
+}

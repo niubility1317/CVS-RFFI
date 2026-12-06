@@ -1,0 +1,214 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_SIGNED_SHIFT_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "signed_shift": {
+        "lora": false,
+        "wisig": false
+      },
+      "positive_shift": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 1120,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "SIGNED_SHIFT_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 659,
+      "optimization_steps": 240,
+      "holdout": {
+        "trusted_views": 1096,
+        "reverse_repairs": 20,
+        "forward_repairs": 23,
+        "reverse_harms": 34,
+        "forward_harms": 39,
+        "opposite_only_repairs": 20,
+        "low_opposite_only": 12
+      },
+      "chosen": {
+        "signed_shift": {
+          "threshold": 1.0,
+          "negative": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "low_net": 0,
+          "clean_net": 0,
+          "selected": 0
+        },
+        "positive_shift": {
+          "threshold": 1.0,
+          "negative": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "low_net": 0,
+          "clean_net": 0,
+          "selected": 0
+        }
+      },
+      "prediction_seconds": 119.37147256592289
+    },
+    "wisig": {
+      "log_bytes": 1135,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "SIGNED_SHIFT_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 408,
+      "optimization_steps": 240,
+      "holdout": {
+        "trusted_views": 1112,
+        "reverse_repairs": 10,
+        "forward_repairs": 5,
+        "reverse_harms": 10,
+        "forward_harms": 5,
+        "opposite_only_repairs": 10,
+        "low_opposite_only": 8
+      },
+      "chosen": {
+        "signed_shift": {
+          "threshold": 1.0,
+          "negative": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "low_net": 0,
+          "clean_net": 0,
+          "selected": 0
+        },
+        "positive_shift": {
+          "threshold": 1.0,
+          "negative": 0,
+          "repaired": 0,
+          "harmed": 0,
+          "low_net": 0,
+          "clean_net": 0,
+          "selected": 0
+        }
+      },
+      "prediction_seconds": 28.917784097604454
+    }
+  },
+  "results": {
+    "lora": {
+      "signed_shift": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "positive_shift": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "signed_shift": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "positive_shift": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      }
+    }
+  }
+}

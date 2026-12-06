@@ -1,0 +1,221 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Inherited native packet and unfolded posterior fusion",
+  "description": "One same-shape Packet U-Net with in-phase spectral innovation, plus one same-shape R17 three-stage posterior path, with a source-trained IQ-only waveform mixture.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r01",
+    "20261201-phase1-unified-packet-anchor-source-s2026120161-r01",
+    "20261201-phase1-unified-reference-stage-source-s2026120151-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 prior lawful source U training physical packets, same six deterministic practical views.",
+      "screen": "256 wholly unused source U physical packets per side, clean, High and Low urban."
+    },
+    "physical_ids_ref": "2,560 cached source U fitting packets and a fixed 512-row clean preservation subset per side. Independent 256-source screen at seed 2026120172, excluding earlier fitting and screening panels including seeds 2026120152 and 2026120162.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Prior target and source experiments exposed. No target access in this run. Separate disjoint source screen."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "Strict transfer of legally qualified same-dataset weights into identical module states. Readback must match each native old branch within 3e-6 absolute and 2e-5 relative per I/Q component on first real source batch. Only fusion head fitted.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01 frequency_inphase_native",
+        "role": "LoRa Packet U-Net, source trained real gain and registered native phase calibration"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01 fixed raw_r02, raw_r07 and raw_r17",
+        "role": "LoRa same-source posterior branch, original normalization, action buffer and stage priors"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02 WiSig fixed 1600 and 20261128-phase1-dura-realgain-crossdata-s2026112845-r02 source fixed 2000",
+        "role": "WiSig locally trained Packet U-Net and real gain. Retain all four original positional rows on the common width allocation."
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17 E20/4940",
+        "role": "WiSig same-contract original source-selected R17; frozen coarse, action buffer and stage priors"
+      },
+      {
+        "ref": "W24 E104 and Tri-SIG-TIME SSL F0",
+        "role": "Frozen authorized source guidance on received IQ, clean pseudolabel and actual fused waveform. No target and no update."
+      }
+    ],
+    "selection_rule": "Freeze step 760. Only continuous weighted restored IQ is primary. Eligible when both sides attain Low urban +6 or greater, High nonnegative and clean -2 or greater against raw. Hard highest-weight route and oracle union are diagnostics."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "launch_command": "\"project:\\local_envs\\phase1-cu128\\Scripts\\python.exe\" \"-X\" \"utf8\" \"project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py\" \"n607-project:\\unified-restoration\\CVS-RFFI-repo\" \"project:\\local_artifacts\\20261201-phase1-unified-inherited-fusion-source-s2026120171-r02\" \"project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json\" \"project:\\tools\\n607_ssh_config\" \"20261201-phase1-unified-inherited-fusion-source-s2026120171-r02\" \"experiments.pamf_lora_main.unified_inherited_fusion_screen\"",
+    "stop_rule": "Stop affected row on any wrong source/checkpoint, native old-to-new branch parity mismatch, invalid input/output shape or type, nonfinite loss or gradient, or immutable output collision."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/model.pt",
+    "lora/screen.json",
+    "wisig/fit.json",
+    "wisig/model.pt",
+    "wisig/screen.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Source matched per-packet decision gains and losses",
+      "Old-to-new reference IQ parity",
+      "Fusion weights by scene and reference union ceiling",
+      "Fitting and scoring times"
+    ],
+    "dimensions": [
+      "dataset",
+      "Clean, practical High and Low urban",
+      "raw, Packet U-Net/real gain, R17 posterior, continuous fusion, highest weighted diagnostic"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_inherited_fusion_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Native same-shape real gain packet path, R17 posterior path, learned IQ-only simplex mixture of both corrections and original.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_fusion_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 2560,
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120172,
+        "n_clean_preservation_subset": 512
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seeded gate 2026120171; final phase and independent screen seed 2026120172.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "stage_max_lrs": [
+          0.0015,
+          0.00035
+        ],
+        "end_lr_ratio": 0.1,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "600 offline source preference updates and 160 updates via actual fused IQ through frozen recognizer. Batch 8. Frozen branches and source recognizers.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_inherited_fusion_screen worker n607-project:/releases/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt",
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Native same-shape real gain packet path, R17 posterior path, learned IQ-only simplex mixture of both corrections and original.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_fusion_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 2560,
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120172,
+        "n_clean_preservation_subset": 512
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Seeded gate 2026120171; final phase and independent screen seed 2026120172.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "stage_max_lrs": [
+          0.0015,
+          0.00035
+        ],
+        "end_lr_ratio": 0.1,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "600 offline source preference updates and 160 updates via actual fused IQ through frozen recognizer. Batch 32. Frozen branches and source recognizers.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_inherited_fusion_screen worker n607-project:/releases/20261201-phase1-unified-inherited-fusion-source-s2026120171-r02-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt",
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Fit on cached valid source U IQ plus offline IQ branch values, no truth source U TX, V or target access. Frozen anchor and posterior readouts are computed and reused once before fitting.",
+    "Input shape matches LoRa 8192 complex and WiSig 256 IQ with I,Q channels. No dataset name, label or scenario is observed at unified forward. Parameters and calibrated buffers are independent for the two datasets.",
+    "N607 physical cards 3/5. Real checkpoint branch parity and cached readout parity before start. Focused local shape/part isolation, negative tests and single P0/P1 passed.",
+    "Same source mask and controlled native observation. No formal testing starts before both registered restored rows meet the source advance rule.",
+    "R01 real source smoke failed for distinct eagerly loaded archived LoRa types and original WiSig FP32 variance arithmetic order. Retain identical IQ tolerance, source data, seeds, training, screening and scope. Focused local and targeted independent review PASS."
+  ],
+  "replaces_run_id": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r01",
+  "registered_at": "2026-11-30T18:35:44+00:00"
+}

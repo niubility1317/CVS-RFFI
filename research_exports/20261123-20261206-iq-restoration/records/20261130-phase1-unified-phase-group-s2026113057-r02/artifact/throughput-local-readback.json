@@ -1,0 +1,52 @@
+{
+  "synthetic_only": true,
+  "training": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "precision": "FP32; TF32 disabled",
+    "stages": {
+      "lora": {
+        "reference_ms": [
+          334.6273133220772,
+          307.77608666879433
+        ],
+        "physical_only_ms": [
+          269.0914666590591,
+          273.62571333845455
+        ],
+        "speedup": 1.1836798680185776,
+        "batch": 2,
+        "native_length": 8192
+      },
+      "wisig": {
+        "reference_ms": [
+          303.9295266537617,
+          303.84857333265245
+        ],
+        "physical_only_ms": [
+          280.17224000456434,
+          295.8875000011176
+        ],
+        "speedup": 1.0550608865330866,
+        "batch": 16,
+        "native_length": 256
+      }
+    }
+  },
+  "channel": {
+    "timings": {
+      "threads": [
+        4.981413800036535,
+        3.371064100181684
+      ],
+      "processes": [
+        2.378121699905023,
+        2.1730420000385493
+      ]
+    },
+    "speedup": 1.8352400508735331,
+    "bit_identical_packets": 192,
+    "exact_samples_per_packet": 8192,
+    "workers": 4,
+    "scene": "practical_low_urban"
+  }
+}

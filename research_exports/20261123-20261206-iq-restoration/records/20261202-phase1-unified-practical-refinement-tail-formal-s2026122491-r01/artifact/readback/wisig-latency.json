@@ -1,0 +1,19 @@
+{
+  "batch": 1,
+  "iterations": 50,
+  "warmup": 16,
+  "input": "source_U",
+  "tf32": false,
+  "restoration": {
+    "p50_ms": 24.989580502733588,
+    "p95_ms": 26.89821133390069
+  },
+  "recognition": {
+    "p50_ms": 20.833383314311504,
+    "p95_ms": 23.394114361144602
+  },
+  "restored_recognition": {
+    "p50_ms": 40.28642154298723,
+    "p95_ms": 43.407503492198884
+  }
+}

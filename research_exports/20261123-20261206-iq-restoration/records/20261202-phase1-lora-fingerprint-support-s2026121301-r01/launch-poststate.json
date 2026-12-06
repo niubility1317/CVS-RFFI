@@ -1,0 +1,16 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-lora-fingerprint-support-s2026121301-r01",
+  "commit": "ad4c0749c10aee1cfa2e0f909f4fe2780ea858cc",
+  "dataset": "lora",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4140535, 'gpu': 5}\nsmoke 609 COUPLED_SOURCE_EPOCH lora 1 1 [0.009020701050758362, 0.10489144921302795]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora\nfit 463   return self.fget.__get__(instance, owner)()\nCOUPLED_SOURCE_OBSERVATIONS lora 16 3840\nLIVE 4140535 n607-project:/releases/20261202-phase1-lora-fingerprint-support-s2026121301-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_fingerprint_support_run fit n607-project:/releases/20261202-phase1-lora-fingerprint-support-s2026121301-r01-release/runtime.json ['4140535, 1578']",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 5
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

@@ -1,0 +1,114 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      300,
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "practical_low_urban": [
+      140,
+      90,
+      173,
+      139,
+      179,
+      178
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 58,
+      "harmed": 20,
+      "net": 38,
+      "half_nets": [
+        19,
+        19
+      ],
+      "ci95": [
+        21.0,
+        55.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 114,
+      "harmed": 26,
+      "net": 88,
+      "half_nets": [
+        40,
+        48
+      ],
+      "ci95": [
+        67.0,
+        110.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 5,
+      "harmed": 0,
+      "net": 5,
+      "half_nets": [
+        4,
+        1
+      ],
+      "ci95": [
+        1.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 60,
+      "harmed": 21,
+      "net": 39,
+      "half_nets": [
+        20,
+        19
+      ],
+      "ci95": [
+        23.0,
+        56.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        0,
+        -1
+      ],
+      "ci95": [
+        -3.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 0,
+    "real_gain": 0,
+    "adapted_r69": 0,
+    "parent_fusion": 0
+  },
+  "promote": false,
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historic target benchmark and this development panel previously exposed; all five earlier panels remain excluded from held-out subset analysis."
+}

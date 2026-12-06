@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 360,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      360,
+      360,
+      360,
+      360
+    ],
+    "practical_low_urban": [
+      200,
+      332,
+      190,
+      329
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 134,
+      "harmed": 5,
+      "net": 129,
+      "half_nets": [
+        67,
+        62
+      ],
+      "ci95": [
+        111.0,
+        148.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 4,
+      "harmed": 7,
+      "net": -3,
+      "half_nets": [
+        1,
+        -4
+      ],
+      "ci95": [
+        -10.0,
+        3.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 149,
+      "harmed": 10,
+      "net": 139,
+      "half_nets": [
+        71,
+        68
+      ],
+      "ci95": [
+        120.0,
+        160.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "caveat": "source V receiver and historical benchmark already exposed"
+}

@@ -1,0 +1,788 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "b210_2",
+  "count": 800,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 100.0,
+      "practical_low_urban": 31.5
+    },
+    "direct": {
+      "clean": 99.625,
+      "practical_low_urban": 46.0
+    },
+    "dura": {
+      "clean": 99.625,
+      "practical_low_urban": 45.25
+    },
+    "real_gain": {
+      "clean": 100.0,
+      "practical_low_urban": 60.62499999999999
+    },
+    "first": {
+      "clean": 100.0,
+      "practical_low_urban": 31.374999999999996
+    },
+    "observation_anchor": {
+      "clean": 100.0,
+      "practical_low_urban": 60.62499999999999
+    },
+    "without_spectral_edit": {
+      "clean": 100.0,
+      "practical_low_urban": 31.0
+    },
+    "fixed_variance": {
+      "clean": 100.0,
+      "practical_low_urban": 32.5
+    },
+    "recognizer_guided": {
+      "clean": 100.0,
+      "practical_low_urban": 60.0
+    },
+    "increment_parent": {
+      "clean": 100.0,
+      "practical_low_urban": 58.875
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 111,
+      "harmed": 227,
+      "net": -116,
+      "half_nets": [
+        -57,
+        -59
+      ],
+      "difference_pp": -14.5,
+      "ci95_difference_pp": [
+        -18.75,
+        -10.25
+      ],
+      "passes": false
+    },
+    "dura": {
+      "repaired": 112,
+      "harmed": 222,
+      "net": -110,
+      "half_nets": [
+        -58,
+        -52
+      ],
+      "difference_pp": -13.75,
+      "ci95_difference_pp": [
+        -17.875,
+        -9.371875000000017
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 51,
+      "harmed": 284,
+      "net": -233,
+      "half_nets": [
+        -120,
+        -113
+      ],
+      "difference_pp": -29.125,
+      "ci95_difference_pp": [
+        -33.0,
+        -25.125
+      ],
+      "passes": false
+    },
+    "first": {
+      "repaired": 91,
+      "harmed": 90,
+      "net": 1,
+      "half_nets": [
+        12,
+        -11
+      ],
+      "difference_pp": 0.125,
+      "ci95_difference_pp": [
+        -3.0,
+        3.375
+      ],
+      "passes": false
+    },
+    "observation_anchor": {
+      "repaired": 51,
+      "harmed": 284,
+      "net": -233,
+      "half_nets": [
+        -120,
+        -113
+      ],
+      "difference_pp": -29.125,
+      "ci95_difference_pp": [
+        -33.0,
+        -25.125
+      ],
+      "passes": false
+    },
+    "without_spectral_edit": {
+      "repaired": 7,
+      "harmed": 3,
+      "net": 4,
+      "half_nets": [
+        2,
+        2
+      ],
+      "difference_pp": 0.5,
+      "ci95_difference_pp": [
+        -0.25,
+        1.25
+      ],
+      "passes": false
+    },
+    "fixed_variance": {
+      "repaired": 9,
+      "harmed": 17,
+      "net": -8,
+      "half_nets": [
+        -2,
+        -6
+      ],
+      "difference_pp": -1.0,
+      "ci95_difference_pp": [
+        -2.25,
+        0.25
+      ],
+      "passes": false
+    },
+    "recognizer_guided": {
+      "repaired": 57,
+      "harmed": 285,
+      "net": -228,
+      "half_nets": [
+        -115,
+        -113
+      ],
+      "difference_pp": -28.5,
+      "ci95_difference_pp": [
+        -32.5,
+        -24.375
+      ],
+      "passes": false
+    },
+    "increment_parent": {
+      "repaired": 59,
+      "harmed": 278,
+      "net": -219,
+      "half_nets": [
+        -108,
+        -111
+      ],
+      "difference_pp": -27.375,
+      "ci95_difference_pp": [
+        -31.378125,
+        -23.25
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 3,
+    "dura": 3,
+    "real_gain": 0,
+    "first": 0,
+    "observation_anchor": 0,
+    "without_spectral_edit": 0,
+    "fixed_variance": 0,
+    "recognizer_guided": 0,
+    "increment_parent": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=8; clean net >=-2",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "run_id": "20261202-phase1-unified-r17-waveform-trajectory-s2026122681-r02",
+  "paired_by_view": {
+    "clean": {
+      "direct": {
+        "repaired": 3,
+        "harmed": 0,
+        "net": 3,
+        "half_nets": [
+          3,
+          0
+        ],
+        "difference_pp": 0.375,
+        "ci95_difference_pp": [
+          0.0,
+          0.875
+        ],
+        "passes": false
+      },
+      "dura": {
+        "repaired": 3,
+        "harmed": 0,
+        "net": 3,
+        "half_nets": [
+          3,
+          0
+        ],
+        "difference_pp": 0.375,
+        "ci95_difference_pp": [
+          0.0,
+          0.875
+        ],
+        "passes": false
+      },
+      "real_gain": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "first": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "observation_anchor": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "without_spectral_edit": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "fixed_variance": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "recognizer_guided": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "repaired": 111,
+        "harmed": 227,
+        "net": -116,
+        "half_nets": [
+          -57,
+          -59
+        ],
+        "difference_pp": -14.5,
+        "ci95_difference_pp": [
+          -18.75,
+          -10.25
+        ],
+        "passes": false
+      },
+      "dura": {
+        "repaired": 112,
+        "harmed": 222,
+        "net": -110,
+        "half_nets": [
+          -58,
+          -52
+        ],
+        "difference_pp": -13.75,
+        "ci95_difference_pp": [
+          -17.875,
+          -9.371875000000017
+        ],
+        "passes": false
+      },
+      "real_gain": {
+        "repaired": 51,
+        "harmed": 284,
+        "net": -233,
+        "half_nets": [
+          -120,
+          -113
+        ],
+        "difference_pp": -29.125,
+        "ci95_difference_pp": [
+          -33.0,
+          -25.125
+        ],
+        "passes": false
+      },
+      "first": {
+        "repaired": 91,
+        "harmed": 90,
+        "net": 1,
+        "half_nets": [
+          12,
+          -11
+        ],
+        "difference_pp": 0.125,
+        "ci95_difference_pp": [
+          -3.0,
+          3.375
+        ],
+        "passes": false
+      },
+      "observation_anchor": {
+        "repaired": 51,
+        "harmed": 284,
+        "net": -233,
+        "half_nets": [
+          -120,
+          -113
+        ],
+        "difference_pp": -29.125,
+        "ci95_difference_pp": [
+          -33.0,
+          -25.125
+        ],
+        "passes": false
+      },
+      "without_spectral_edit": {
+        "repaired": 7,
+        "harmed": 3,
+        "net": 4,
+        "half_nets": [
+          2,
+          2
+        ],
+        "difference_pp": 0.5,
+        "ci95_difference_pp": [
+          -0.25,
+          1.25
+        ],
+        "passes": false
+      },
+      "fixed_variance": {
+        "repaired": 9,
+        "harmed": 17,
+        "net": -8,
+        "half_nets": [
+          -2,
+          -6
+        ],
+        "difference_pp": -1.0,
+        "ci95_difference_pp": [
+          -2.25,
+          0.25
+        ],
+        "passes": false
+      },
+      "recognizer_guided": {
+        "repaired": 57,
+        "harmed": 285,
+        "net": -228,
+        "half_nets": [
+          -115,
+          -113
+        ],
+        "difference_pp": -28.5,
+        "ci95_difference_pp": [
+          -32.5,
+          -24.375
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 59,
+        "harmed": 278,
+        "net": -219,
+        "half_nets": [
+          -108,
+          -111
+        ],
+        "difference_pp": -27.375,
+        "ci95_difference_pp": [
+          -31.378125,
+          -23.25
+        ],
+        "passes": false
+      }
+    }
+  },
+  "tx_accuracy": {
+    "clean": {
+      "0": {
+        "count": 77,
+        "correct": {
+          "candidate": 77,
+          "direct": 77,
+          "dura": 77,
+          "real_gain": 77,
+          "first": 77,
+          "observation_anchor": 77,
+          "without_spectral_edit": 77,
+          "fixed_variance": 77,
+          "recognizer_guided": 77,
+          "increment_parent": 77
+        }
+      },
+      "1": {
+        "count": 69,
+        "correct": {
+          "candidate": 69,
+          "direct": 69,
+          "dura": 69,
+          "real_gain": 69,
+          "first": 69,
+          "observation_anchor": 69,
+          "without_spectral_edit": 69,
+          "fixed_variance": 69,
+          "recognizer_guided": 69,
+          "increment_parent": 69
+        }
+      },
+      "2": {
+        "count": 84,
+        "correct": {
+          "candidate": 84,
+          "direct": 84,
+          "dura": 84,
+          "real_gain": 84,
+          "first": 84,
+          "observation_anchor": 84,
+          "without_spectral_edit": 84,
+          "fixed_variance": 84,
+          "recognizer_guided": 84,
+          "increment_parent": 84
+        }
+      },
+      "3": {
+        "count": 69,
+        "correct": {
+          "candidate": 69,
+          "direct": 69,
+          "dura": 69,
+          "real_gain": 69,
+          "first": 69,
+          "observation_anchor": 69,
+          "without_spectral_edit": 69,
+          "fixed_variance": 69,
+          "recognizer_guided": 69,
+          "increment_parent": 69
+        }
+      },
+      "4": {
+        "count": 82,
+        "correct": {
+          "candidate": 82,
+          "direct": 82,
+          "dura": 82,
+          "real_gain": 82,
+          "first": 82,
+          "observation_anchor": 82,
+          "without_spectral_edit": 82,
+          "fixed_variance": 82,
+          "recognizer_guided": 82,
+          "increment_parent": 82
+        }
+      },
+      "5": {
+        "count": 90,
+        "correct": {
+          "candidate": 90,
+          "direct": 90,
+          "dura": 90,
+          "real_gain": 90,
+          "first": 90,
+          "observation_anchor": 90,
+          "without_spectral_edit": 90,
+          "fixed_variance": 90,
+          "recognizer_guided": 90,
+          "increment_parent": 90
+        }
+      },
+      "6": {
+        "count": 92,
+        "correct": {
+          "candidate": 92,
+          "direct": 92,
+          "dura": 92,
+          "real_gain": 92,
+          "first": 92,
+          "observation_anchor": 92,
+          "without_spectral_edit": 92,
+          "fixed_variance": 92,
+          "recognizer_guided": 92,
+          "increment_parent": 92
+        }
+      },
+      "7": {
+        "count": 92,
+        "correct": {
+          "candidate": 92,
+          "direct": 92,
+          "dura": 92,
+          "real_gain": 92,
+          "first": 92,
+          "observation_anchor": 92,
+          "without_spectral_edit": 92,
+          "fixed_variance": 92,
+          "recognizer_guided": 92,
+          "increment_parent": 92
+        }
+      },
+      "8": {
+        "count": 67,
+        "correct": {
+          "candidate": 67,
+          "direct": 64,
+          "dura": 64,
+          "real_gain": 67,
+          "first": 67,
+          "observation_anchor": 67,
+          "without_spectral_edit": 67,
+          "fixed_variance": 67,
+          "recognizer_guided": 67,
+          "increment_parent": 67
+        }
+      },
+      "9": {
+        "count": 78,
+        "correct": {
+          "candidate": 78,
+          "direct": 78,
+          "dura": 78,
+          "real_gain": 78,
+          "first": 78,
+          "observation_anchor": 78,
+          "without_spectral_edit": 78,
+          "fixed_variance": 78,
+          "recognizer_guided": 78,
+          "increment_parent": 78
+        }
+      }
+    },
+    "practical_low_urban": {
+      "0": {
+        "count": 77,
+        "correct": {
+          "candidate": 4,
+          "direct": 36,
+          "dura": 31,
+          "real_gain": 40,
+          "first": 16,
+          "observation_anchor": 40,
+          "without_spectral_edit": 5,
+          "fixed_variance": 6,
+          "recognizer_guided": 40,
+          "increment_parent": 40
+        }
+      },
+      "1": {
+        "count": 69,
+        "correct": {
+          "candidate": 22,
+          "direct": 28,
+          "dura": 28,
+          "real_gain": 37,
+          "first": 18,
+          "observation_anchor": 37,
+          "without_spectral_edit": 21,
+          "fixed_variance": 21,
+          "recognizer_guided": 36,
+          "increment_parent": 37
+        }
+      },
+      "2": {
+        "count": 84,
+        "correct": {
+          "candidate": 30,
+          "direct": 36,
+          "dura": 38,
+          "real_gain": 50,
+          "first": 33,
+          "observation_anchor": 50,
+          "without_spectral_edit": 30,
+          "fixed_variance": 36,
+          "recognizer_guided": 49,
+          "increment_parent": 42
+        }
+      },
+      "3": {
+        "count": 69,
+        "correct": {
+          "candidate": 14,
+          "direct": 25,
+          "dura": 21,
+          "real_gain": 30,
+          "first": 13,
+          "observation_anchor": 30,
+          "without_spectral_edit": 14,
+          "fixed_variance": 13,
+          "recognizer_guided": 31,
+          "increment_parent": 32
+        }
+      },
+      "4": {
+        "count": 82,
+        "correct": {
+          "candidate": 34,
+          "direct": 33,
+          "dura": 43,
+          "real_gain": 44,
+          "first": 22,
+          "observation_anchor": 44,
+          "without_spectral_edit": 34,
+          "fixed_variance": 35,
+          "recognizer_guided": 43,
+          "increment_parent": 43
+        }
+      },
+      "5": {
+        "count": 90,
+        "correct": {
+          "candidate": 11,
+          "direct": 51,
+          "dura": 48,
+          "real_gain": 61,
+          "first": 8,
+          "observation_anchor": 61,
+          "without_spectral_edit": 11,
+          "fixed_variance": 10,
+          "recognizer_guided": 61,
+          "increment_parent": 56
+        }
+      },
+      "6": {
+        "count": 92,
+        "correct": {
+          "candidate": 82,
+          "direct": 55,
+          "dura": 48,
+          "real_gain": 72,
+          "first": 77,
+          "observation_anchor": 72,
+          "without_spectral_edit": 82,
+          "fixed_variance": 80,
+          "recognizer_guided": 71,
+          "increment_parent": 72
+        }
+      },
+      "7": {
+        "count": 92,
+        "correct": {
+          "candidate": 20,
+          "direct": 37,
+          "dura": 32,
+          "real_gain": 52,
+          "first": 38,
+          "observation_anchor": 52,
+          "without_spectral_edit": 18,
+          "fixed_variance": 22,
+          "recognizer_guided": 51,
+          "increment_parent": 54
+        }
+      },
+      "8": {
+        "count": 67,
+        "correct": {
+          "candidate": 10,
+          "direct": 24,
+          "dura": 29,
+          "real_gain": 50,
+          "first": 6,
+          "observation_anchor": 50,
+          "without_spectral_edit": 10,
+          "fixed_variance": 11,
+          "recognizer_guided": 50,
+          "increment_parent": 46
+        }
+      },
+      "9": {
+        "count": 78,
+        "correct": {
+          "candidate": 25,
+          "direct": 43,
+          "dura": 44,
+          "real_gain": 49,
+          "first": 20,
+          "observation_anchor": 49,
+          "without_spectral_edit": 23,
+          "fixed_variance": 26,
+          "recognizer_guided": 48,
+          "increment_parent": 49
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 253,
+        "practical_mid": 207,
+        "practical_low_suburban": 193,
+        "practical_high_urban": 237,
+        "practical_mid_urban": 180,
+        "practical_low_urban": 127
+      },
+      "six_correct": 1197,
+      "low_urban_correct": 127,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "center_only": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 290,
+        "practical_mid": 287,
+        "practical_low_suburban": 285,
+        "practical_high_urban": 287,
+        "practical_mid_urban": 266,
+        "practical_low_urban": 253
+      },
+      "six_correct": 1668,
+      "low_urban_correct": 253,
+      "six_corr": 505,
+      "six_harm": 34,
+      "net_six": 471,
+      "net_low": 126,
+      "CI95_net_six": [
+        425.975,
+        516.0
+      ],
+      "CI95_net_low": [
+        107.0,
+        146.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 93,
+        "b200_mini_1": 104,
+        "b210_1": 92,
+        "pluto_1": 100,
+        "rtl_1": 82
+      }
+    },
+    "edges_only": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 256,
+        "practical_mid": 209,
+        "practical_low_suburban": 196,
+        "practical_high_urban": 239,
+        "practical_mid_urban": 183,
+        "practical_low_urban": 134
+      },
+      "six_correct": 1217,
+      "low_urban_correct": 134,
+      "six_corr": 72,
+      "six_harm": 52,
+      "net_six": 20,
+      "net_low": 7,
+      "CI95_net_six": [
+        -3.0,
+        43.0
+      ],
+      "CI95_net_low": [
+        -3.0,
+        18.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 2,
+        "b200_mini_1": 7,
+        "b210_1": -4,
+        "pluto_1": 9,
+        "rtl_1": 6
+      }
+    },
+    "outer_chirps_only": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 287,
+        "practical_mid": 270,
+        "practical_low_suburban": 268,
+        "practical_high_urban": 278,
+        "practical_mid_urban": 236,
+        "practical_low_urban": 204
+      },
+      "six_correct": 1543,
+      "low_urban_correct": 204,
+      "six_corr": 402,
+      "six_harm": 56,
+      "net_six": 346,
+      "net_low": 77,
+      "CI95_net_six": [
+        301.0,
+        392.02499999999986
+      ],
+      "CI95_net_low": [
+        58.0,
+        97.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 56,
+        "b200_mini_1": 82,
+        "b210_1": 79,
+        "pluto_1": 80,
+        "rtl_1": 49
+      }
+    },
+    "inner_chirps_only": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 261,
+        "practical_mid": 215,
+        "practical_low_suburban": 209,
+        "practical_high_urban": 242,
+        "practical_mid_urban": 224,
+        "practical_low_urban": 171
+      },
+      "six_correct": 1322,
+      "low_urban_correct": 171,
+      "six_corr": 206,
+      "six_harm": 81,
+      "net_six": 125,
+      "net_low": 44,
+      "CI95_net_six": [
+        88.0,
+        160.0
+      ],
+      "CI95_net_low": [
+        28.0,
+        59.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 21,
+        "b200_mini_1": 26,
+        "b210_1": 21,
+        "pluto_1": 27,
+        "rtl_1": 30
+      }
+    },
+    "all_fixed_rms": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 293,
+        "practical_mid": 282,
+        "practical_low_suburban": 289,
+        "practical_high_urban": 287,
+        "practical_mid_urban": 272,
+        "practical_low_urban": 269
+      },
+      "six_correct": 1692,
+      "low_urban_correct": 269,
+      "six_corr": 525,
+      "six_harm": 30,
+      "net_six": 495,
+      "net_low": 142,
+      "CI95_net_six": [
+        446.0,
+        540.0249999999999
+      ],
+      "CI95_net_low": [
+        123.0,
+        160.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 98,
+        "b200_mini_1": 113,
+        "b210_1": 99,
+        "pluto_1": 100,
+        "rtl_1": 85
+      }
+    },
+    "all_own_rms": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 293,
+        "practical_mid": 282,
+        "practical_low_suburban": 289,
+        "practical_high_urban": 287,
+        "practical_mid_urban": 273,
+        "practical_low_urban": 268
+      },
+      "six_correct": 1692,
+      "low_urban_correct": 268,
+      "six_corr": 525,
+      "six_harm": 30,
+      "net_six": 495,
+      "net_low": 141,
+      "CI95_net_six": [
+        446.975,
+        541.0
+      ],
+      "CI95_net_low": [
+        122.0,
+        159.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 97,
+        "b200_mini_1": 113,
+        "b210_1": 99,
+        "pluto_1": 100,
+        "rtl_1": 86
+      }
+    }
+  },
+  "waveform": {
+    "route": "native_residual_w24_v1",
+    "source_oracle_only": true,
+    "direct_parity": true,
+    "normalization": "observed_center_rms_except_all_own_rms"
+  },
+  "paired_contrasts": {
+    "all_fixed_rms_vs_center_only": {
+      "net_six": 24,
+      "net_low": 16,
+      "CI95_net_six": [
+        4.0,
+        44.0
+      ],
+      "CI95_net_low": [
+        4.0,
+        27.0
+      ]
+    },
+    "all_fixed_rms_vs_edges_only": {
+      "net_six": 475,
+      "net_low": 135,
+      "CI95_net_six": [
+        425.0,
+        522.0
+      ],
+      "CI95_net_low": [
+        116.0,
+        154.0
+      ]
+    },
+    "all_own_rms_vs_all_fixed_rms": {
+      "net_six": 0,
+      "net_low": -1,
+      "CI95_net_six": [
+        -3.0,
+        3.0
+      ],
+      "CI95_net_low": [
+        -3.0,
+        0.0
+      ]
+    },
+    "all_fixed_rms_vs_inner_chirps_only": {
+      "net_six": 370,
+      "net_low": 98,
+      "CI95_net_six": [
+        325.975,
+        416.0
+      ],
+      "CI95_net_low": [
+        80.0,
+        116.0
+      ]
+    }
+  }
+}

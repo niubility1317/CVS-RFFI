@@ -1,0 +1,46 @@
+{
+  "truth_last": true,
+  "method": "r28 spec3 minus r26 soft3, matched physical IDs/RX/day, RX-stratified bootstrap 1500",
+  "results": {
+    "lora": {
+      "clean": {
+        "repaired": 10,
+        "harmed": 7,
+        "delta_pp": 0.5,
+        "ci95_pp": [
+          -0.8333333333,
+          1.8333333333
+        ]
+      },
+      "hard": {
+        "repaired": 45,
+        "harmed": 35,
+        "delta_pp": 0.8333333333,
+        "ci95_pp": [
+          -0.5,
+          2.25
+        ]
+      }
+    },
+    "wisig": {
+      "clean": {
+        "repaired": 1,
+        "harmed": 0,
+        "delta_pp": 0.1666666667,
+        "ci95_pp": [
+          0.0,
+          0.5
+        ]
+      },
+      "hard": {
+        "repaired": 11,
+        "harmed": 21,
+        "delta_pp": -0.8333333333,
+        "ci95_pp": [
+          -1.75,
+          0.0833333333
+        ]
+      }
+    }
+  }
+}

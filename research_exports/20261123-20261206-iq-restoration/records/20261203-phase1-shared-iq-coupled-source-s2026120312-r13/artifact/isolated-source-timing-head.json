@@ -1,0 +1,55 @@
+{
+  "data": {
+    "lora": {
+      "fit_physical_packets": 1040,
+      "held_out_physical_packets": 240,
+      "clean_shifted": 0,
+      "delayed": 240,
+      "delayed_shifted": 208,
+      "aligned_shifted": 8,
+      "auc": 0.9807552099227905,
+      "scenes": {
+        "low_suburban": {
+          "delayed": 94,
+          "aligned": 64,
+          "delayed_shifted": 91,
+          "aligned_shifted": 2
+        },
+        "low_urban": {
+          "delayed": 77,
+          "aligned": 88,
+          "delayed_shifted": 52,
+          "aligned_shifted": 6
+        }
+      }
+    },
+    "wisig": {
+      "fit_physical_packets": 1040,
+      "held_out_physical_packets": 240,
+      "clean_shifted": 2,
+      "delayed": 240,
+      "delayed_shifted": 209,
+      "aligned_shifted": 3,
+      "auc": 0.9834548830986023,
+      "scenes": {
+        "low_suburban": {
+          "delayed": 94,
+          "aligned": 64,
+          "delayed_shifted": 93,
+          "aligned_shifted": 0
+        },
+        "low_urban": {
+          "delayed": 77,
+          "aligned": 88,
+          "delayed_shifted": 52,
+          "aligned_shifted": 2
+        }
+      }
+    }
+  },
+  "source_role": "U_s",
+  "source_TX_reads": 0,
+  "source_V_reads": 0,
+  "target_reads": 0,
+  "used_by_candidate": false
+}

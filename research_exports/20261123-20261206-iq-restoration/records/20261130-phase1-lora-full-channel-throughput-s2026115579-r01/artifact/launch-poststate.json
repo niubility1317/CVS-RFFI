@@ -1,0 +1,7 @@
+{
+  "chunk_id": "abcb5c",
+  "wall_time_seconds": 0.5673823,
+  "exit_code": 0,
+  "original_token_count": 249,
+  "output": "submit.json {\n  \"pid\": 547785,\n  \"cwd\": \"n607-project:/releases/20261130-phase1-lora-full-channel-throughput-s2026115579-r01-release\",\n  \"code_commit\": \"d2b210569b37868c53cb4bbd9b0c65344fbc8d71\",\n  \"archive_transfer\": \"VERIFIED\",\n  \"remote_compile\": \"PASS\",\n  \"status\": \"SUBMITTED_NOT_YET_VERIFIED\",\n  \"run_root\": \"n607-project:/runs/20261130-phase1-lora-full-channel-throughput-s2026115579-r01\"\n}\n\nstate.json {\n  \"status\": \"BENCH\",\n  \"pids\": {\n    \"lora\": 547801\n  },\n  \"gpus\": {\n    \"lora\": 5\n  }\n}\n\nlora LIVE 547801 n607-project:/releases/20261130-phase1-lora-full-channel-throughput-s2026115579-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_increment_speed bench n607-project:/releases/20261130-phase1-lora-full-channel-throughput-s2026115579-r01-release/runtime.json lora  CUDA_VISIBLE_DEVICES=5\nlora LOGSIZE 0\n"
+}

@@ -1,0 +1,3 @@
+{"at":"2026-11-24T16:44:56+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T16:46:27+00:00","status":"RUNNING","note":"VERIFIED: GPU4 training subprocess and real source readback. Source smoke passed. The old waiting-only queue was replaced.","evidence":["project:/local_artifacts/20261125-phase1-shen-wisig-main-m3-r02/launch_readback.json"],"row_id":null}
+{"at":"2026-11-24T17:06:16+00:00","status":"ANALYZED","note":"VERIFIED: all three models trained 50 epochs, emitted fourteen frozen view/population predictions each, and were independently truth-last scored. Combined clean 49.0355%, S6 47.7202%.","evidence":["project:/local_artifacts/20261125-phase1-shen-wisig-main-m3-r02/readout/summary.json"],"row_id":null}

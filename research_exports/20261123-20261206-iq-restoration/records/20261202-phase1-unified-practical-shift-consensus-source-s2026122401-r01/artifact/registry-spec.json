@@ -1,0 +1,216 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 对称采样偏移的双分支恢复融合",
+  "description": "冻结原双分支和识别器。在强分支上对称移动接收样本 ±3 点，恢复后逆移位回原网格。比较局部置信平均和另一物理分支引导混合。原波形首尾各三点保持，最终改动限幅 4% RMS。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-receiver-keep-source-s2026122397-r01"
+  ],
+  "code": {
+    "commit": "d2455e4338f4b88457774a3ce4b773b2ec2557da",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, frozen source-only strong and alternate branches. FP32 original policy. CUDA Graph source V prediction.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_shift_consensus_source.py",
+      "experiments/pamf_lora_main/unified_shift_consensus.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "No new fit or optimizer. Registered blind source U cache is used only for a real no-query native boundary and fixed-anchor smoke.",
+      "validation": "Fixed blind source V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Seven same-packet scenarios. Independent CPU scoring after both predictions freeze."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "The joint fixed source V matrices are previously used. Historical formal receive groups are external diagnostic evidence. No target access.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Preserve both lawful frozen IQ recovery branches. Received IQ only at deployment, with frozen classifiers purely for source verification and scoring.",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "No source U true TX, train, calibration, source V fitting or target data. Fixed shifts are internal input transformations of the same Practical observation."
+  },
+  "checkpoint": {
+    "initialization": "Original same-contract full real gain and full R17, fixed source-selected strong branch. No new learned weights.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Fixed blind source U IQ for real smoke."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-receiver-keep-source-s2026122397-r01",
+        "role": "Same-contract frozen source V controls and geometry, commit ba27e7753ad79ae670aee42e3722e6c6288cf934."
+      }
+    ],
+    "selection_rule": "Both preregistered readouts frozen without optimization, screened with the unchanged matched Ph1 source criterion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-shift-consensus",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01 experiments.pamf_lora_main.unified_shift_consensus_source",
+    "gpu_policy": "GPU7 LoRa, GPU1 WiSig. One owned worker per GPU. Left and right shift in one native anchor-branch batch, output caching and graph replay.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+    "stop_rule": "Stop only owned work on incompatible native I/Q, lineage/read scope errors, nonfinite output, edit limit failure, output collision or incomplete matrices."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "lora/output-edits.json",
+    "wisig/output-edits.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet seven source accuracies and paired confidence intervals",
+      "source RX/TX/day incl. recurring low-urban harms and previously common wrong packets",
+      "actual final IQ p50/p95/max and source prediction time"
+    ],
+    "dimensions": [
+      "1200 LoRa source V physical packets",
+      "1800 WiSig source V physical packets",
+      "five source receivers per side",
+      "Clean and six Practical conditions",
+      "midpoint or alternate branch guided local fusion"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_shift_consensus_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "NativeShiftConsensus",
+      "purpose": "Compare the fixed shift-pair midpoint and a matched alternate-branch guided correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_shift_consensus_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Existing original data, native cache and frozen control order. No new training random choices.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Two signed 3-sample transforms in one frozen strong-branch call. CUDA Graph prediction on GPU7.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_shift_consensus_source worker n607-project:/releases/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "NativeShiftConsensus",
+      "purpose": "Compare the fixed shift-pair midpoint and a matched alternate-branch guided correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_shift_consensus_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Existing original data, native cache and frozen control order. No new training random choices.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Two signed 3-sample transforms in one frozen strong-branch call. CUDA Graph prediction on GPU1.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_shift_consensus_source worker n607-project:/releases/20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json"
+      ]
+    }
+  ]
+}

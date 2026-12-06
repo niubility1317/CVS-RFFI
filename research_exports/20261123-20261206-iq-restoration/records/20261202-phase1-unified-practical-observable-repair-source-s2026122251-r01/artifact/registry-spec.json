@@ -1,0 +1,226 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 可观测波形方向的连续投影修复",
+  "description": "Project source teacher gradients into a shared observable IQ basis, fit realized demonstration coefficients, and compare continuous versus source-calibrated repairs.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-multiscale-repair-source-s2026122241-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01"
+  ],
+  "code": {
+    "commit": "7c13208f82a2fca0df4b0d7f3eba3dfa479191ce",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32/TF32 off, LoRa GPU5 and WiSig GPU7.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_observable_repair_source.py",
+      "experiments/pamf_lora_main/unified_observable_repair.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "Matched 2,560 legal source U packet IDs and two original Practical observations; 2,048 separate physical packets for fit and 512 for calibration, with Clean positions tied to original packet subset. No true TX, source V or target.",
+      "validation": "Original source V clean+6 Practical, 27 archived readouts, only after per-dataset weight and threshold freeze. Independent CPU truth after both complete matrices."
+    },
+    "physical_ids_ref": "Existing verified U source and separate prediction-only V cache, exact per-dataset identity/order/scene/branch/source reader contract.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Previously reported source V panel. No target access.",
+    "claim_scope": "Generate new observed IQ residuals from 6 continuous per-segment actions. Compare held-out execution, same-packet V errors and grouped regressions."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Verified frozen strong and alternate branches. New 5,415-parameter segmented IQ encoder, zero residual initialization.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Same-contract original 2560 source U physical IDs, Practical paired frozen branches plus W24 E104 or Tri-SIG-TIME SSL F0 teacher outputs. No paired Clean target waveform input to demonstrations."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+        "role": "Immutable same-packet source V branch cache, prediction-only after freeze."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-multiscale-repair-source-s2026122241-r01",
+        "role": "27 frozen same-packet source V controls. Head initialized from scratch rather than from that experiment."
+      }
+    ],
+    "selection_rule": "Teacher follows gradient in actual 6x8 coefficient space and tries 3/9/18% RMS; minimum-RMS exact repair with confidence≥0.80 and logit gap≥0.02 gives action target. AdamW 480 steps .001. Separate potential head and action regression on real repairing options. Calibrated threshold from physical U holdout only. Existing source promotion unchanged."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-observable-repair",
+    "gpu_policy": "LoRa GPU5 and WiSig GPU7. Cached policy fit B64, prediction/demo B8 or B32, teacher holdout B16.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01 experiments.pamf_lora_main.unified_observable_repair_source",
+    "stop_rule": "Mismatched data provenance, native check or finite numerical failure, colliding output, or incomplete blind freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/head.pt",
+    "wisig/head.pt",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "lora/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Exact teacher repair coverage and fitted coefficient transfer on disjoint U controls",
+      "same-packet V repairs and harms; group worst receiver/transmitter",
+      "native identity, support, and training/validation runtime"
+    ],
+    "dimensions": [
+      "two native data contracts, clean plus six Practical, 27 exact archive controls and two new readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_observable_repair_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Six observable actions with eight coefficient segments",
+      "purpose": "Use executable teacher actions and physically held-out calibration to measure selection and continuous correction separately.",
+      "config_ref": "experiments/pamf_lora_main/unified_observable_repair_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "source_u_smoke_packets": 8,
+        "chooser_fit_packets": 2048,
+        "chooser_calibration_packets": 512
+      },
+      "seeds": {
+        "model": 2026122251,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Same original split and impairment; coefficient fit and U physical split seed 2026122251, evaluation bootstrap seed 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B4; B8 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_observable_repair_source worker n607-project:/releases/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Six observable actions with eight coefficient segments",
+      "purpose": "Use executable teacher actions and physically held-out calibration to measure selection and continuous correction separately.",
+      "config_ref": "experiments/pamf_lora_main/unified_observable_repair_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0,
+        "source_u_smoke_packets": 32,
+        "chooser_fit_packets": 2048,
+        "chooser_calibration_packets": 512
+      },
+      "seeds": {
+        "model": 2026122251,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Same original split and impairment; coefficient fit and U physical split seed 2026122251, evaluation bootstrap seed 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B16; B32 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_observable_repair_source worker n607-project:/releases/20261202-phase1-unified-practical-observable-repair-source-s2026122251-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both held source matrices freeze before one independent CPU truth scorer.",
+    "Target weakest receiver checks continue under their previous approved independent historical audit. No target read in this source study."
+  ],
+  "registered_at": "2026-12-02T07:32:05+00:00"
+}

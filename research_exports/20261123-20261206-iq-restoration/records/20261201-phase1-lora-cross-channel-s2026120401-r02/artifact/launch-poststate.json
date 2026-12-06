@@ -1,0 +1,58 @@
+{
+  "status": "VERIFIED",
+  "worker": {
+    "dataset": "lora",
+    "run_id": "20261201-phase1-lora-cross-channel-s2026120401-r02",
+    "state": {
+      "status": "PREDICT",
+      "arm": "candidate",
+      "gpu": 5
+    },
+    "logs": {
+      "candidate": [
+        1295,
+        "CROSS_CHANNEL_PREDICTED lora candidate legacy_sat/storm_mp 160"
+      ]
+    },
+    "panel": {
+      "receiver": "rtl_4",
+      "count": 160,
+      "seed": 2026120401
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r02-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.dura_real_gain_cross_channel_screen",
+        "predict",
+        "n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r02-release/runtime.json",
+        "candidate"
+      ],
+      "cuda_index": 5
+    }
+  },
+  "subsequent": {
+    "dataset": "lora",
+    "run_id": "20261201-phase1-lora-cross-channel-s2026120401-r02",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 5
+    },
+    "logs": {
+      "dura": [
+        1139,
+        "CROSS_CHANNEL_PREDICTED lora dura narrowband/stress 160"
+      ],
+      "candidate": [
+        1770,
+        "CROSS_CHANNEL_PREDICTED lora candidate narrowband/stress 160"
+      ],
+      "real_gain": [
+        1199,
+        "CROSS_CHANNEL_PREDICTED lora real_gain narrowband/stress 160"
+      ]
+    }
+  }
+}

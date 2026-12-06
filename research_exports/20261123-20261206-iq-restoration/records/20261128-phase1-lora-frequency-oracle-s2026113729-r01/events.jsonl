@@ -1,0 +1,2 @@
+{"at":"2026-11-28T18:36:57+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-28T18:38:10+00:00","status":"RUNNING","note":"N607 GPU5 dispatcher 411031、worker 411052；独立审查发现 NumPy/Torch 索引不兼容，已修复并用真实源 U/权重定向复核，8192 点 batch4 前反向通过、峰值 133614592 字节。归档校验 VERIFIED、远端编译 PASS。500 U 模拟配对，父分支继承合法 E104 指导，本训练阶段不读 F 输出、U TX、V 或目标；固定 1500 步后目标筛查 s3737。","evidence":["project:\\automation_reports\\CV-SincNet\\20261128-phase1-lora-frequency-oracle-s2026113729-r01\\report.md"],"row_id":null}

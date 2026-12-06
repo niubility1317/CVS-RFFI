@@ -1,0 +1,98 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "prior_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "practical_low_urban": [
+      171,
+      272,
+      155,
+      265,
+      272
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 105,
+      "harmed": 4,
+      "net": 101,
+      "half_nets": [
+        58,
+        43
+      ],
+      "ci95": [
+        84.0,
+        118.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 122,
+      "harmed": 5,
+      "net": 117,
+      "half_nets": [
+        63,
+        54
+      ],
+      "ci95": [
+        100.0,
+        135.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 8,
+      "harmed": 1,
+      "net": 7,
+      "half_nets": [
+        7,
+        0
+      ],
+      "ci95": [
+        1.0,
+        13.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0,
+    "prior_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Physical IDs exclude our previous 1800 source V screens; source V historically exposed."
+}

@@ -1,0 +1,434 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "used_for_fitting": false,
+  "sources": [
+    "soft_identity",
+    "20261202-phase1-wisig-original-front-formal-s2026121479-r01",
+    "20261128-phase1-wisig-dura-formal-control-s2026114425-r01",
+    "20261128-phase1-wisig-realgain-formal-control-s2026114417-r01"
+  ],
+  "method": "oracle correctness union; retrospective diagnostics only",
+  "all": {
+    "two_fusion_branches": {
+      "clean": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 145759,
+        "dura_correct": 145514,
+        "candidate_only": 508,
+        "dura_only": 263,
+        "net": 245,
+        "difference_pp": 0.14583333333333334,
+        "ci95_difference_pp": [
+          0.11369047619047619,
+          0.17857142857142858
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 141173,
+        "dura_correct": 136621,
+        "candidate_only": 9704,
+        "dura_only": 5152,
+        "net": 4552,
+        "difference_pp": 2.7095238095238097,
+        "ci95_difference_pp": [
+          2.557142857142857,
+          2.8500148809523806
+        ]
+      },
+      "low_urban": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 123470,
+        "dura_correct": 115586,
+        "candidate_only": 18511,
+        "dura_only": 10627,
+        "net": 7884,
+        "difference_pp": 4.692857142857143,
+        "ci95_difference_pp": [
+          4.495833333333334,
+          4.890491071428571
+        ]
+      },
+      "six_scene": {
+        "physical_count": 168000,
+        "count": 1008000,
+        "covered": 824311,
+        "dura_correct": 800080,
+        "candidate_only": 61466,
+        "dura_only": 37235,
+        "net": 24231,
+        "difference_pp": 2.4038690476190476,
+        "ci95_difference_pp": [
+          2.3320411706349207,
+          2.482142857142857
+        ]
+      }
+    },
+    "four_legal_branches": {
+      "clean": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 147211,
+        "dura_correct": 145514,
+        "candidate_only": 1859,
+        "dura_only": 162,
+        "net": 1697,
+        "difference_pp": 1.0101190476190476,
+        "ci95_difference_pp": [
+          0.9589285714285715,
+          1.0613095238095238
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 150192,
+        "dura_correct": 136621,
+        "candidate_only": 16411,
+        "dura_only": 2840,
+        "net": 13571,
+        "difference_pp": 8.07797619047619,
+        "ci95_difference_pp": [
+          7.925595238095238,
+          8.226205357142858
+        ]
+      },
+      "low_urban": {
+        "physical_count": 168000,
+        "count": 168000,
+        "covered": 140208,
+        "dura_correct": 115586,
+        "candidate_only": 31014,
+        "dura_only": 6392,
+        "net": 24622,
+        "difference_pp": 14.655952380952382,
+        "ci95_difference_pp": [
+          14.444642857142858,
+          14.876800595238095
+        ]
+      },
+      "six_scene": {
+        "physical_count": 168000,
+        "count": 1008000,
+        "covered": 886583,
+        "dura_correct": 800080,
+        "candidate_only": 108058,
+        "dura_only": 21555,
+        "net": 86503,
+        "difference_pp": 8.581646825396826,
+        "ci95_difference_pp": [
+          8.490672123015873,
+          8.673025793650794
+        ]
+      }
+    }
+  },
+  "14-7": {
+    "two_fusion_branches": {
+      "clean": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 19066,
+        "dura_correct": 19033,
+        "candidate_only": 100,
+        "dura_only": 67,
+        "net": 33,
+        "difference_pp": 0.1375,
+        "ci95_difference_pp": [
+          0.03333333333333333,
+          0.24166666666666667
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 19417,
+        "dura_correct": 19969,
+        "candidate_only": 957,
+        "dura_only": 1509,
+        "net": -552,
+        "difference_pp": -2.3,
+        "ci95_difference_pp": [
+          -2.691666666666667,
+          -1.924895833333334
+        ]
+      },
+      "low_urban": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 16420,
+        "dura_correct": 16123,
+        "candidate_only": 2457,
+        "dura_only": 2160,
+        "net": 297,
+        "difference_pp": 1.2375,
+        "ci95_difference_pp": [
+          0.6958333333333333,
+          1.8166666666666667
+        ]
+      },
+      "six_scene": {
+        "physical_count": 24000,
+        "count": 144000,
+        "covered": 113538,
+        "dura_correct": 116106,
+        "candidate_only": 7118,
+        "dura_only": 9686,
+        "net": -2568,
+        "difference_pp": -1.7833333333333334,
+        "ci95_difference_pp": [
+          -1.9930729166666667,
+          -1.5701041666666669
+        ]
+      }
+    },
+    "four_legal_branches": {
+      "clean": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 19344,
+        "dura_correct": 19033,
+        "candidate_only": 351,
+        "dura_only": 40,
+        "net": 311,
+        "difference_pp": 1.2958333333333334,
+        "ci95_difference_pp": [
+          1.1291666666666667,
+          1.4541666666666666
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 20436,
+        "dura_correct": 19969,
+        "candidate_only": 1466,
+        "dura_only": 999,
+        "net": 467,
+        "difference_pp": 1.9458333333333333,
+        "ci95_difference_pp": [
+          1.5498958333333333,
+          2.3541666666666665
+        ]
+      },
+      "low_urban": {
+        "physical_count": 24000,
+        "count": 24000,
+        "covered": 18959,
+        "dura_correct": 16123,
+        "candidate_only": 4211,
+        "dura_only": 1375,
+        "net": 2836,
+        "difference_pp": 11.816666666666666,
+        "ci95_difference_pp": [
+          11.2415625,
+          12.416666666666666
+        ]
+      },
+      "six_scene": {
+        "physical_count": 24000,
+        "count": 144000,
+        "covered": 121241,
+        "dura_correct": 116106,
+        "candidate_only": 11491,
+        "dura_only": 6356,
+        "net": 5135,
+        "difference_pp": 3.5659722222222223,
+        "ci95_difference_pp": [
+          3.3493055555555555,
+          3.7743229166666667
+        ]
+      }
+    }
+  },
+  "14-7_TX1": {
+    "two_fusion_branches": {
+      "clean": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 3362,
+        "dura_correct": 3375,
+        "candidate_only": 9,
+        "dura_only": 22,
+        "net": -13,
+        "difference_pp": -0.325,
+        "ci95_difference_pp": [
+          -0.6,
+          -0.05
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 3023,
+        "dura_correct": 3564,
+        "candidate_only": 75,
+        "dura_only": 616,
+        "net": -541,
+        "difference_pp": -13.525,
+        "ci95_difference_pp": [
+          -14.775,
+          -12.35
+        ]
+      },
+      "low_urban": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 1716,
+        "dura_correct": 2287,
+        "candidate_only": 213,
+        "dura_only": 784,
+        "net": -571,
+        "difference_pp": -14.275,
+        "ci95_difference_pp": [
+          -15.75,
+          -12.875
+        ]
+      },
+      "six_scene": {
+        "physical_count": 4000,
+        "count": 24000,
+        "covered": 17567,
+        "dura_correct": 20243,
+        "candidate_only": 541,
+        "dura_only": 3217,
+        "net": -2676,
+        "difference_pp": -11.15,
+        "ci95_difference_pp": [
+          -11.6875,
+          -10.608229166666668
+        ]
+      }
+    },
+    "four_legal_branches": {
+      "clean": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 3375,
+        "dura_correct": 3375,
+        "candidate_only": 21,
+        "dura_only": 21,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          -0.325,
+          0.325
+        ]
+      },
+      "low_suburban": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 3369,
+        "dura_correct": 3564,
+        "candidate_only": 205,
+        "dura_only": 400,
+        "net": -195,
+        "difference_pp": -4.875,
+        "ci95_difference_pp": [
+          -6.15,
+          -3.6493750000000036
+        ]
+      },
+      "low_urban": {
+        "physical_count": 4000,
+        "count": 4000,
+        "covered": 2638,
+        "dura_correct": 2287,
+        "candidate_only": 797,
+        "dura_only": 446,
+        "net": 351,
+        "difference_pp": 8.775,
+        "ci95_difference_pp": [
+          7.024375000000001,
+          10.475
+        ]
+      },
+      "six_scene": {
+        "physical_count": 4000,
+        "count": 24000,
+        "covered": 19835,
+        "dura_correct": 20243,
+        "candidate_only": 1720,
+        "dura_only": 2128,
+        "net": -408,
+        "difference_pp": -1.7,
+        "ci95_difference_pp": [
+          -2.2251041666666667,
+          -1.1707291666666673
+        ]
+      }
+    }
+  },
+  "formal_low_suburban_tx1_confusion": {
+    "direct": [
+      203,
+      2007,
+      29,
+      1680,
+      71,
+      10
+    ],
+    "dura": [
+      21,
+      3564,
+      8,
+      389,
+      15,
+      3
+    ],
+    "real_gain": [
+      138,
+      1626,
+      94,
+      1914,
+      172,
+      56
+    ],
+    "soft_identity": [
+      16,
+      2393,
+      3,
+      1574,
+      14,
+      0
+    ],
+    "original_front": [
+      25,
+      2908,
+      1,
+      1053,
+      12,
+      1
+    ]
+  },
+  "screen_low_suburban_tx1_confusion": {
+    "candidate": [
+      1,
+      63,
+      0,
+      78,
+      0,
+      0
+    ],
+    "no_shared_prior_": [
+      1,
+      63,
+      0,
+      78,
+      0,
+      0
+    ],
+    "source_budget_": [
+      1,
+      95,
+      0,
+      46,
+      0,
+      0
+    ]
+  }
+}

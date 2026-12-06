@@ -1,0 +1,103 @@
+{
+  "time": "2026-11-23T17:50:05.617476+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "matched": 6,
+      "protected": 1
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "bank",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 908
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 930
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-matched.log": {
+      "bytes": 521,
+      "completed_views": 0
+    },
+    "fit-protected.log": {
+      "bytes": 4801,
+      "completed_views": 0,
+      "step": 2100,
+      "records": 43,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4760637283325195,
+          1.414709210395813,
+          0.19211798906326294,
+          0.08474612981081009
+        ]
+      }
+    },
+    "fit_smoke-protected.log": {
+      "bytes": 519,
+      "completed_views": 0
+    },
+    "fit-matched.log": {
+      "bytes": 3924,
+      "completed_views": 0,
+      "step": 1700,
+      "records": 35,
+      "finite": true
+    },
+    "bank-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

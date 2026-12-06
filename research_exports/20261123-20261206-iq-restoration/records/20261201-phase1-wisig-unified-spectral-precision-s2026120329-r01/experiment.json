@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+  "group_id": "phase1-unified-spectral-map-prior-precision",
+  "display_name": "WiSig 实增益与 MAP 频域先验",
+  "description": "源域已冻结的原统一恢复器为初始权重。实增益分支和 R02/R07 用逐包观测产生共享特征。一个新频域头给三段 R17 的 MAP 先验输出 0.5 至 2 倍的正实精度，同时给原实增益输出施加 0.9 至 1.1 倍保相位调节。头以单位乘子起始。似然、三段两步 CG、原相位跟踪和原门控沿用父版。路由仍以 0.90 为直通阈值，否则选择权重较高的完整恢复分支。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "recovery",
+    "unified",
+    "source-teacher",
+    "DURA",
+    "real-gain",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested deep optimization of the shared unified version. Existing shared-source teacher authorization from 2026-11-28 applies.",
+  "code": {
+    "commit": "47429667a8e927401cd83fc7a6ffc8dbf4450f55",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "float32 [B,2,256], Tri-SIG-TIME SSL F0 original default head",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "固定接收机 14-7 的 1,200 个包。以数据覆盖、两条同口径对照齐备和可用发展包容量为依据，排除本目标此前登记的 20,400 个同接收机包。历史全量已经评分曝光。评测 clean 和 practical_low_urban。直通、正式原统一版、DURA、匹配实增益和新版两条独立分支按同包比较。双侧全部预测冻结后再接独立真值。对 DURA 和实增益分别要求低城区总净增至少 12 包、各固定半区净增至少 4 包，clean 最多净损 3 包。只有通过才打开对应全接收机七景预测。",
+    "label_map_ref": "Only frozen WiSig Tri-SIG-TIME SSL F0 soft distributions and target truth-last scoring.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "WiSig 使用两份按合法源 RX 和日期会话生成的 25 MHz／2,450 MHz residual/post-sync/no-EQ 观测。"
+  },
+  "permissions": {
+    "regime": "frozen_recognizer_guided_legal_source_U",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Target truth-last after both predicted panels, all history exposure disclosed."
+  },
+  "checkpoint": {
+    "initialization": "Exact legal unified parent; spectral head starts with unit multipliers.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "qualified source-only inherited unified branches and gate"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "same-contract legal source U pairs and fixed teacher outputs"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Existing lawful native branches and frozen authorized default head. DURA v1 only used for evaluation.",
+    "selection_rule": "Freeze only final 960th source-only update; fixed historical routing rule."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU7, >=8192 MiB free",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_spectral_precision_run dispatch n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release/runtime.json",
+    "stop_rule": "数据身份或源输入不符、真实权重烟测失败、非有限损失或梯度、原生 I/Q 契约不符或预测不完整时停止该 run 并保留产物。预期产物包括登记面板、训练和预测日志、冻结权重、两景预测、实测时延及独立评分。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "smoke.log",
+    "fit.log",
+    "model.pt",
+    "fit.json",
+    "source-b1.json",
+    "predict.log",
+    "screen.npz",
+    "state.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "两景准确率",
+      "同包改对改错与配对区间",
+      "半区净变化",
+      "参数显存和时延"
+    ],
+    "dimensions": [
+      "one receiver per dataset, clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01/screen.npz",
+    "scorer_ref": "project:\\local_artifacts\\20261201-phase1-lora-unified-spectral-precision-s2026120321-r01\\independent_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_spectral_prior_precision",
+      "method": "unified_spectral_map_prior_precision",
+      "purpose": "candidate",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release/runtime.json",
+      "data_overrides": {
+        "receiver": "14-7",
+        "count": 1200,
+        "batch": 20,
+        "source_views": 2,
+        "U_s_cache": 2560
+      },
+      "seeds": {
+        "model": 2026120329,
+        "data": 2026120329,
+        "split": null,
+        "augmentation": null,
+        "evaluation": 2026120329,
+        "support": null
+      },
+      "seed_notes": "Registered matched-source namespaces and fixed target complement. Source views never come from target observations.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW spectral head 0.0005; R17 priors 0.000025; WD 0.0001; clip 1.",
+      "lr": 0.0005,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "960 fixed source updates",
+      "output_root": "n607-project:/runs/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_spectral_precision_run dispatch n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "smoke.log",
+        "fit.log",
+        "model.pt",
+        "fit.json",
+        "source-b1.json",
+        "predict.log",
+        "screen.npz",
+        "state.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "数据身份或源输入不符、真实权重烟测失败、非有限损失或梯度、原生 I/Q 契约不符或预测不完整时停止该 run 并保留产物。预期产物包括登记面板、训练和预测日志、冻结权重、两景预测、实测时延及独立评分。"
+  ],
+  "registered_at": "2026-12-01T13:36:17+00:00"
+}

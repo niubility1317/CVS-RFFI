@@ -1,0 +1,256 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-unified-practical-residual-precision-source-s2026122041-r01",
+  "commit": "972a5c2ddfe6cefd2651499f836b851cbeb7d175",
+  "same_rows_and_anchor_prediction_as_prior": true,
+  "state": {
+    "status": "SOURCE_PRACTICAL_PRECISION_SCORED",
+    "truth_last": true,
+    "target_reads": 0
+  },
+  "candidate_promoted": false,
+  "sources": {
+    "lora": {
+      "packets": 1200,
+      "paired_full": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_high": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_mid": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_suburban": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_high_urban": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_mid_urban": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_low_urban": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "six_scene": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        }
+      },
+      "ci95_full": {
+        "clean": [
+          0.0,
+          0.0
+        ],
+        "practical_high": [
+          0.0,
+          0.0
+        ],
+        "practical_mid": [
+          0.0,
+          0.0
+        ],
+        "practical_low_suburban": [
+          0.0,
+          0.0
+        ],
+        "practical_high_urban": [
+          0.0,
+          0.0
+        ],
+        "practical_mid_urban": [
+          0.0,
+          0.0
+        ],
+        "practical_low_urban": [
+          0.0,
+          0.0
+        ],
+        "six_scene": [
+          0.0,
+          0.0
+        ]
+      },
+      "six_uniform": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0
+      },
+      "ci95_uniform": [
+        0.0,
+        0.0
+      ],
+      "low_worst_rx": [
+        0.0,
+        "b200_1",
+        240
+      ],
+      "low_worst_tx": [
+        0.0,
+        "0",
+        134
+      ],
+      "changed_prediction": {
+        "weighted_vs_full": {
+          "all": 0,
+          "low_urban": 0
+        },
+        "weighted_vs_uniform": {
+          "all": 0,
+          "low_urban": 0
+        }
+      },
+      "fit_seconds": 124.5572510859929,
+      "pred_seconds": 187.6159415305592,
+      "shift_abs_mean": 0.006940958555787802,
+      "within_packet_sd_mean": 4.474680463317782e-05
+    },
+    "wisig": {
+      "packets": 1800,
+      "paired_full": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_high": {
+          "repaired": 1,
+          "harmed": 1,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "practical_mid": {
+          "repaired": 6,
+          "harmed": 1,
+          "net": 5,
+          "difference_pp": 0.2777777777777778
+        },
+        "practical_low_suburban": {
+          "repaired": 4,
+          "harmed": 3,
+          "net": 1,
+          "difference_pp": 0.05555555555555555
+        },
+        "practical_high_urban": {
+          "repaired": 3,
+          "harmed": 2,
+          "net": 1,
+          "difference_pp": 0.05555555555555555
+        },
+        "practical_mid_urban": {
+          "repaired": 12,
+          "harmed": 7,
+          "net": 5,
+          "difference_pp": 0.2777777777777778
+        },
+        "practical_low_urban": {
+          "repaired": 6,
+          "harmed": 16,
+          "net": -10,
+          "difference_pp": -0.5555555555555556
+        },
+        "six_scene": {
+          "repaired": 32,
+          "harmed": 30,
+          "net": 2,
+          "difference_pp": 0.018518518518518517
+        }
+      },
+      "ci95_full": {
+        "clean": [
+          0.0,
+          0.0
+        ],
+        "practical_high": [
+          -0.16666666666666666,
+          0.16666666666666666
+        ],
+        "practical_mid": [
+          0.0,
+          0.5555555555555556
+        ],
+        "practical_low_suburban": [
+          -0.2222222222222222,
+          0.3333333333333333
+        ],
+        "practical_high_urban": [
+          -0.16666666666666666,
+          0.2791666666666591
+        ],
+        "practical_mid_urban": [
+          -0.16666666666666666,
+          0.7777777777777778
+        ],
+        "practical_low_urban": [
+          -1.0555555555555556,
+          -0.05555555555555555
+        ],
+        "six_scene": [
+          -0.12962962962962962,
+          0.1759259259259259
+        ]
+      },
+      "six_uniform": {
+        "repaired": 14,
+        "harmed": 10,
+        "net": 4,
+        "difference_pp": 0.037037037037037035
+      },
+      "ci95_uniform": [
+        -0.05555555555555556,
+        0.12962962962962962
+      ],
+      "low_worst_rx": [
+        -1.3888888888888888,
+        "4",
+        360
+      ],
+      "low_worst_tx": [
+        -1.3651877133105803,
+        "3",
+        293
+      ],
+      "changed_prediction": {
+        "weighted_vs_full": {
+          "all": 75,
+          "low_urban": 30
+        },
+        "weighted_vs_uniform": {
+          "all": 27,
+          "low_urban": 5
+        }
+      },
+      "fit_seconds": 118.98479083599523,
+      "pred_seconds": 25.915994558949023,
+      "shift_abs_mean": 0.13083836436271667,
+      "within_packet_sd_mean": 0.04955511912703514
+    }
+  }
+}

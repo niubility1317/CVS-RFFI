@@ -1,0 +1,220 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-shared-iq-coupled-source-s2026120312-r07",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "整包相干重复方向的共享 IQ 恢复源筛查",
+  "description": "原生时域先验新增当前包的相位对齐重复方向作为额外观测量，复用原创新量输入通道。新增参数为 0，LoRa 和 WiSig 分别从零训练。旧 r06 指导组冻结并仅用于等预算、同强度比较。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "matched-structure",
+    "periodic-innovation",
+    "loRa-full",
+    "wisig-main"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r06"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前共享 IQ 研发授权及 docs/PROJECT_PROTOCOL.md 的 2026-11-28 双侧源 U 教师授权。恢复器独立从零训练。只对合法源 U 的模拟配对使用同侧冻结默认头，不读源 U 的真实 TX、源 V 或目标作拟合。",
+  "code": {
+    "commit": "97c57cacb7d61fabe21b5c91159a04a833aa43f4",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 with TF32 off",
+    "cwd": "n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r07-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/shared_iq_restorer_recipe.json",
+      "experiments/pamf_lora_main/shared_iq_restorer_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/SIDE/source-selection.npz 与 n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "未进入恢复器训练",
+      "U_s": "与 r06 相同的 5 RX × 256 个合法物理包、两视图、同源规则并隐藏 TX。",
+      "V": "与 r06 相同的已曝光源开发面板。训练不读 V；冻结预测后由独立 scorer 连接标签。"
+    },
+    "train_ratio": "WiSig 外层 7/63/30，LoRa 原生合同 L_s 2800 / U_s 25200 / V 12000；两侧各抽 U_s 1280 包",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r06 中原固定 600 包源 V 及对应三景接收 IQ，同包比较。",
+    "support_query_ref": null,
+    "leo_config_ref": "训用六档共享合成扰动。源 V 复用相同固定原生 practical 接收观测。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问；仅独立 scorer 在两侧完整预测矩阵冻结后连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子源开发筛查。已曝光源 V；未通过源筛查线时不进入正式目标。"
+  },
+  "checkpoint": {
+    "initialization": "两组均为同一共享两阶段恢复器从零初始化，不加载旧恢复器、旧恢复波形、已有恢复器校准或优化器。",
+    "sources": [
+      {
+        "ref": "LoRa satellite-augmented W24 E104 / w24_factor_audit.load_classifier",
+        "role": "只在指导组用同契约冻结 W24 原头，不更新，代码校验约定源角色、E104、seed、零目标访问。W24 导数取固定 FIR 几何，前向仍走原生精确输入；不构造旧恢复器，也不加载其检查点。"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0 / 20261125-phase1-wisig-native-fir-source-m4-r01-release",
+        "role": "只在指导组用既有 392005 Main 源合同冻结 F0 默认头及其原生输入梯度。"
+      },
+      {
+        "ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r06",
+        "role": "各侧本合同从零训练的冻结指导恢复器，作为预测阶段参考，训练、初始化和当前候选推理不读取。"
+      }
+    ],
+    "contract_check_ref": "原 LoRa lora_rx5_main_v1 W24 E104 与 WiSig ManySig Main 392005 F0，见共享教师授权及既有 reader 冻结来源。",
+    "provenance_verdict": "匹配源角色、已登记默认头、零目标曝光于拟合祖先；恢复器全部重新初始化。",
+    "selection_rule": "新方案和旧指导参考均固定 640 次更新后最后一步。主候选满足两侧原强对照逐景非劣、困难均值相对 r06 指导／同编辑量指导／固定融合的正配对区间及误改条件才晋级。同权重关重复提示仅用于归因。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 当前共享 IQ 目标",
+    "gpu_policy": "LoRa GPU 7；WiSig GPU 2，各一个工作任务；其他 owner 不修改。",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07",
+    "local_artifact_root": "project:\\local_artifacts\\20261203-phase1-shared-iq-coupled-source-s2026120312-r07",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_iq_restorer_source dispatch n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r07-release/runtime.json",
+    "stop_rule": "仅遇系统失败、数据权限或合同错、无有限真实识别器输入梯度、输出无法冻结时中止；保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/state.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/score.log",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/prepare.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/prediction.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/predictions.npz",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/source-scores.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/source-selection.npz",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/model.pt",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/fit.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/prepare.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/prediction.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/predictions.npz",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/source-scores.json",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/source-selection.npz",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/model.pt",
+    "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/fit.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包净纠错与改对／改错",
+      "分层按物理包配对 95% 区间",
+      "组别最差差距",
+      "共同错包纠正覆盖及判决类别集中",
+      "实际编辑量",
+      "展开求解增益保留",
+      "模块初始梯度、参数量、有效更新、CUDA 峰值及延迟"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "readout",
+      "scene",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_iq_restorer_source score n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r07-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-coupled",
+      "method": "teacher_guided_periodic_innovation",
+      "purpose": "新共享候选；与旧 r06 冻结指导组、同权重关停及同编辑量参考比较",
+      "config_ref": "experiments/pamf_lora_main/shared_iq_restorer_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/shared_iq_restorer_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": true,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120312,
+        "split": 392005,
+        "data": 2026120313,
+        "augmentation": 2026120318,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "无 Phase2 support；batch seed 2026120314，验证 ID 沿用 r05。",
+      "output_root": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled",
+      "log_path": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_iq_restorer_source fit n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r07-release/runtime.json lora coupled",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/model.pt",
+        "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/lora/coupled/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-coupled",
+      "method": "teacher_guided_periodic_innovation",
+      "purpose": "新共享候选；与旧 r06 冻结指导组、同权重关停及同编辑量参考比较",
+      "config_ref": "experiments/pamf_lora_main/shared_iq_restorer_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/shared_iq_restorer_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": true,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120312,
+        "split": 392005,
+        "data": 2026120313,
+        "augmentation": 2026120318,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "无 Phase2 support；batch seed 2026120314，验证 ID 沿用 r05。",
+      "output_root": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled",
+      "log_path": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_iq_restorer_source fit n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r07-release/runtime.json wisig coupled",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/model.pt",
+        "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r07/wisig/coupled/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "低视图的合法源 U 诊断表明整包相位对齐的时移重复方向可解释配对波形误差。本次训练只把同一固定公式的有界相干度平方加权重复方向送入时域先验。范围为原生采样点 8 至半包，变长仅进入直接公式。谱增益、作用估计、CG 和最终限幅均沿 r06。",
+    "拟合使用原同侧冻结分类头和 r06 的相同数据生成、训练预算及教师定义。对照以 r06 最后一步冻结产物重放相同 V 观测，无额外训练开销。另评分同权重去除周期方向和同编辑量对照。",
+    "阈值沿 r06。目标 IQ、真值和统计仍不读取。已曝光源 V 面板用于研发筛查而非盲测。"
+  ],
+  "registered_at": "2026-12-03T10:22:05+00:00"
+}

@@ -1,0 +1,601 @@
+{
+  "state": {
+    "status": "COMPLETE",
+    "selected": "complex_direction",
+    "rankings": {
+      "joint_clock": {
+        "clean_min": 0,
+        "worst_six_sum": -3,
+        "pooled_six_sum": -3,
+        "low_min": -4,
+        "meets_clean": true
+      },
+      "replica": {
+        "clean_min": 0,
+        "worst_six_sum": -2,
+        "pooled_six_sum": -1,
+        "low_min": -4,
+        "meets_clean": true
+      },
+      "repeat_gain": {
+        "clean_min": -1,
+        "worst_six_sum": -2,
+        "pooled_six_sum": -1,
+        "low_min": -4,
+        "meets_clean": true
+      },
+      "gain_control": {
+        "clean_min": -1,
+        "worst_six_sum": -3,
+        "pooled_six_sum": -3,
+        "low_min": -4,
+        "meets_clean": true
+      },
+      "continuous": {
+        "clean_min": 0,
+        "worst_six_sum": -25,
+        "pooled_six_sum": -26,
+        "low_min": -3,
+        "meets_clean": true
+      },
+      "complex_direction": {
+        "clean_min": 0,
+        "worst_six_sum": -2,
+        "pooled_six_sum": -1,
+        "low_min": 0,
+        "meets_clean": true
+      }
+    }
+  },
+  "results": {
+    "lora": {
+      "status": "SOURCE_SELECTION_READY",
+      "dataset": "lora",
+      "code_commit": "f2e7f7983c7e47c59e0f005c3299465940b649d2",
+      "packets": 256,
+      "source_role": "U_s",
+      "target_reads": 0,
+      "source_v_reads": 0,
+      "source_tx_reads": 0,
+      "seed": 2026120121,
+      "simulation_seconds": 56.44785714196041,
+      "score_seconds": 60.78264179127291,
+      "views": {
+        "clean": {
+          "raw": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "replica": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "gain_control": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "continuous": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "complex_direction": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "matches": 240,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 239,
+            "recovered": 0,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 240,
+            "recovered": 0,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 239,
+            "recovered": 0,
+            "lost": 1
+          },
+          "gain_control": {
+            "matches": 239,
+            "recovered": 0,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 239,
+            "recovered": 0,
+            "lost": 1
+          },
+          "complex_direction": {
+            "matches": 240,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_mid": {
+          "raw": {
+            "matches": 207,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 207,
+            "recovered": 1,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 208,
+            "recovered": 2,
+            "lost": 1
+          },
+          "repeat_gain": {
+            "matches": 208,
+            "recovered": 1,
+            "lost": 0
+          },
+          "gain_control": {
+            "matches": 208,
+            "recovered": 2,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 207,
+            "recovered": 1,
+            "lost": 1
+          },
+          "complex_direction": {
+            "matches": 207,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_low_suburban": {
+          "raw": {
+            "matches": 193,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 194,
+            "recovered": 2,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 194,
+            "recovered": 2,
+            "lost": 1
+          },
+          "repeat_gain": {
+            "matches": 194,
+            "recovered": 3,
+            "lost": 2
+          },
+          "gain_control": {
+            "matches": 194,
+            "recovered": 3,
+            "lost": 2
+          },
+          "continuous": {
+            "matches": 193,
+            "recovered": 1,
+            "lost": 1
+          },
+          "complex_direction": {
+            "matches": 192,
+            "recovered": 0,
+            "lost": 1
+          }
+        },
+        "practical_high_urban": {
+          "raw": {
+            "matches": 229,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 229,
+            "recovered": 1,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 229,
+            "recovered": 1,
+            "lost": 1
+          },
+          "repeat_gain": {
+            "matches": 230,
+            "recovered": 2,
+            "lost": 1
+          },
+          "gain_control": {
+            "matches": 230,
+            "recovered": 2,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 229,
+            "recovered": 1,
+            "lost": 1
+          },
+          "complex_direction": {
+            "matches": 229,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_mid_urban": {
+          "raw": {
+            "matches": 160,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 159,
+            "recovered": 1,
+            "lost": 2
+          },
+          "replica": {
+            "matches": 158,
+            "recovered": 1,
+            "lost": 3
+          },
+          "repeat_gain": {
+            "matches": 156,
+            "recovered": 0,
+            "lost": 4
+          },
+          "gain_control": {
+            "matches": 155,
+            "recovered": 0,
+            "lost": 5
+          },
+          "continuous": {
+            "matches": 159,
+            "recovered": 1,
+            "lost": 2
+          },
+          "complex_direction": {
+            "matches": 159,
+            "recovered": 0,
+            "lost": 1
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "matches": 115,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 116,
+            "recovered": 1,
+            "lost": 0
+          },
+          "replica": {
+            "matches": 116,
+            "recovered": 1,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 115,
+            "recovered": 1,
+            "lost": 1
+          },
+          "gain_control": {
+            "matches": 115,
+            "recovered": 1,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 116,
+            "recovered": 1,
+            "lost": 0
+          },
+          "complex_direction": {
+            "matches": 115,
+            "recovered": 0,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SELECTION_READY",
+      "dataset": "wisig",
+      "code_commit": "f2e7f7983c7e47c59e0f005c3299465940b649d2",
+      "packets": 256,
+      "source_role": "U_s",
+      "target_reads": 0,
+      "source_v_reads": 0,
+      "source_tx_reads": 0,
+      "seed": 2026120121,
+      "simulation_seconds": 39.299585417844355,
+      "score_seconds": 4.929129348136485,
+      "views": {
+        "clean": {
+          "raw": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "replica": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 255,
+            "recovered": 0,
+            "lost": 1
+          },
+          "gain_control": {
+            "matches": 255,
+            "recovered": 0,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "complex_direction": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "matches": 235,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 234,
+            "recovered": 0,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 233,
+            "recovered": 0,
+            "lost": 2
+          },
+          "repeat_gain": {
+            "matches": 233,
+            "recovered": 1,
+            "lost": 3
+          },
+          "gain_control": {
+            "matches": 233,
+            "recovered": 1,
+            "lost": 3
+          },
+          "continuous": {
+            "matches": 235,
+            "recovered": 3,
+            "lost": 3
+          },
+          "complex_direction": {
+            "matches": 235,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_mid": {
+          "raw": {
+            "matches": 223,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 224,
+            "recovered": 1,
+            "lost": 0
+          },
+          "replica": {
+            "matches": 225,
+            "recovered": 2,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 226,
+            "recovered": 3,
+            "lost": 0
+          },
+          "gain_control": {
+            "matches": 226,
+            "recovered": 3,
+            "lost": 0
+          },
+          "continuous": {
+            "matches": 218,
+            "recovered": 5,
+            "lost": 10
+          },
+          "complex_direction": {
+            "matches": 223,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_low_suburban": {
+          "raw": {
+            "matches": 226,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 226,
+            "recovered": 1,
+            "lost": 1
+          },
+          "replica": {
+            "matches": 226,
+            "recovered": 1,
+            "lost": 1
+          },
+          "repeat_gain": {
+            "matches": 227,
+            "recovered": 1,
+            "lost": 0
+          },
+          "gain_control": {
+            "matches": 227,
+            "recovered": 1,
+            "lost": 0
+          },
+          "continuous": {
+            "matches": 223,
+            "recovered": 6,
+            "lost": 9
+          },
+          "complex_direction": {
+            "matches": 226,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_high_urban": {
+          "raw": {
+            "matches": 235,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 236,
+            "recovered": 1,
+            "lost": 0
+          },
+          "replica": {
+            "matches": 237,
+            "recovered": 2,
+            "lost": 0
+          },
+          "repeat_gain": {
+            "matches": 238,
+            "recovered": 3,
+            "lost": 0
+          },
+          "gain_control": {
+            "matches": 237,
+            "recovered": 3,
+            "lost": 1
+          },
+          "continuous": {
+            "matches": 228,
+            "recovered": 3,
+            "lost": 10
+          },
+          "complex_direction": {
+            "matches": 235,
+            "recovered": 0,
+            "lost": 0
+          }
+        },
+        "practical_mid_urban": {
+          "raw": {
+            "matches": 190,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 190,
+            "recovered": 6,
+            "lost": 6
+          },
+          "replica": {
+            "matches": 190,
+            "recovered": 6,
+            "lost": 6
+          },
+          "repeat_gain": {
+            "matches": 190,
+            "recovered": 7,
+            "lost": 7
+          },
+          "gain_control": {
+            "matches": 190,
+            "recovered": 7,
+            "lost": 7
+          },
+          "continuous": {
+            "matches": 183,
+            "recovered": 8,
+            "lost": 15
+          },
+          "complex_direction": {
+            "matches": 191,
+            "recovered": 1,
+            "lost": 0
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "matches": 158,
+            "recovered": 0,
+            "lost": 0
+          },
+          "joint_clock": {
+            "matches": 154,
+            "recovered": 3,
+            "lost": 7
+          },
+          "replica": {
+            "matches": 154,
+            "recovered": 3,
+            "lost": 7
+          },
+          "repeat_gain": {
+            "matches": 154,
+            "recovered": 3,
+            "lost": 7
+          },
+          "gain_control": {
+            "matches": 154,
+            "recovered": 3,
+            "lost": 7
+          },
+          "continuous": {
+            "matches": 155,
+            "recovered": 4,
+            "lost": 7
+          },
+          "complex_direction": {
+            "matches": 158,
+            "recovered": 0,
+            "lost": 0
+          }
+        }
+      }
+    }
+  },
+  "code_commit": "f2e7f7983c7e47c59e0f005c3299465940b649d2"
+}

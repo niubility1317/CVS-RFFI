@@ -1,0 +1,38 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-private-dose-direction-source-m2-r02-release",
+  "code_commit": "d1bf1576b43aed0278a966d9d270b0849acf47f5",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-private-dose-direction-source-m2-r02",
+  "state": "SOURCE_SCORED",
+  "smoke": {
+    "gpu": 3,
+    "status": "PASS",
+    "mixed_telemetry": true
+  },
+  "timing": {
+    "gpu": 3
+  },
+  "prediction_workers": [
+    {
+      "route": "full",
+      "gpu": 3,
+      "memory_mib": 1570
+    },
+    {
+      "route": "residual",
+      "gpu": 6,
+      "memory_mib": 1374
+    }
+  ],
+  "reserve": {
+    "gpu": 3,
+    "frozen_n": 11100
+  },
+  "scorer": {
+    "device": "CPU",
+    "scored_clean_n": 12000,
+    "truth_after_complete_predictions": true
+  }
+}

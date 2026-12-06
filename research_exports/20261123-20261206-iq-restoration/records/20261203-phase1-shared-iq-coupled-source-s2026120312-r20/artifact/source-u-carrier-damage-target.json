@@ -1,0 +1,69 @@
+{
+  "source_role": "U_s",
+  "source_tx_reads": 0,
+  "source_v_reads": 0,
+  "target_reads": 0,
+  "is_damage_target_only": true,
+  "summary": {
+    "lora": {
+      "suburban_aligned": {
+        "n": 400,
+        "offset_nonzero": 350,
+        "raw_median": 1.0,
+        "carrier_equivalent_median": 0.16300532221794128,
+        "target_threshold_downcross": 204
+      },
+      "suburban_causal": {
+        "n": 460,
+        "offset_nonzero": 399,
+        "raw_median": 0.9605463743209839,
+        "carrier_equivalent_median": 0.15210625529289246,
+        "target_threshold_downcross": 251
+      },
+      "urban_aligned": {
+        "n": 438,
+        "offset_nonzero": 394,
+        "raw_median": 1.0,
+        "carrier_equivalent_median": 0.45298320055007935,
+        "target_threshold_downcross": 84
+      },
+      "urban_causal": {
+        "n": 407,
+        "offset_nonzero": 372,
+        "raw_median": 1.0,
+        "carrier_equivalent_median": 0.4742279350757599,
+        "target_threshold_downcross": 93
+      }
+    },
+    "wisig": {
+      "suburban_aligned": {
+        "n": 400,
+        "offset_nonzero": 0,
+        "raw_median": 0.10691536217927933,
+        "carrier_equivalent_median": 0.10691536217927933,
+        "target_threshold_downcross": 0
+      },
+      "suburban_causal": {
+        "n": 460,
+        "offset_nonzero": 2,
+        "raw_median": 0.10472740232944489,
+        "carrier_equivalent_median": 0.10472740232944489,
+        "target_threshold_downcross": 0
+      },
+      "urban_aligned": {
+        "n": 438,
+        "offset_nonzero": 16,
+        "raw_median": 0.614585280418396,
+        "carrier_equivalent_median": 0.614585280418396,
+        "target_threshold_downcross": 0
+      },
+      "urban_causal": {
+        "n": 407,
+        "offset_nonzero": 15,
+        "raw_median": 0.5892444849014282,
+        "carrier_equivalent_median": 0.5892444849014282,
+        "target_threshold_downcross": 0
+      }
+    }
+  }
+}

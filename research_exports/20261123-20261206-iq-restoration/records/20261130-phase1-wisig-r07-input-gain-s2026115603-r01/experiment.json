@@ -1,0 +1,189 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+  "group_id": "phase1-r07-input-real-gain",
+  "display_name": "WISIG R07 信道估计前的实增益融合",
+  "description": "逐频有界实增益先修正 R02 送往 R07 的输入。仅更新 R07 两个输出头、首先验和新增实增益。约束估计作用从合法 clean IQ 重现受扰观测，并用同包残差给方差提供停梯度目标。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "R02",
+    "R07",
+    "R17",
+    "real-gain",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "6517ba246e1d1d90b4e7b29af472fa49284af044",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-r07-input-gain-s2026115603-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "WiSig RX14-7 固定困难接收机，排除本目标历次明确登记的 13200 个同机包，从剩余 10800 包中固定 1200。",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "合法源 U 12000 个，15 个接收机与日期各 800 个。按预设六场景分配一条 25 MHz/2450 MHz residual/post-sync/no-EQ 观测，每包固定三次访问。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Training uses hidden source clean/ref IQ and authorized same-contract generated received IQ. Original R17 supplies previously frozen waveform references. No F/TX/pseudo-labels/source V or target fitting."
+  },
+  "checkpoint": {
+    "initialization": "原始合法未压缩 R17 E20/4940（与 R02/R07 训练阶段契约相同），同权重未改的旧端点仅做源 clean 保持和目标比较。新实增益头从零输出开始。",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Source-selected uncompressed R17 E20/4940, initializes same-contract R02/R07 and three prior modules; frozen duplicate supplies source waveform references."
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Only original uncompressed WiSig R17 E20/4940, fixed in the legal registered source scope, initialized into the original graph and frozen for source waveform references. No historical R65/R69 checkpoint. F50 on frozen predictions only.",
+    "selection_rule": "只保存第 2400 步。源 V、目标、R69 权重、标签和伪标签均不参与选模与训练。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_r07_input_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-r07-input-gain-s2026115603-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "同契约校验、不覆盖、真实源 smoke、非有限损失或梯度、两景任一预测或附加读出不完整时终止并保留。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "低城区和 clean 冻结默认头准确率",
+      "同包改对/改错/净纠错和配对 95% 区间",
+      "同包原锚点、首 MAP、关闭输入增益的匹配诊断",
+      "部署 G+默认头实测时延",
+      "训练准备、耗时、参数和显存"
+    ],
+    "dimensions": [
+      "14-7 各固定 1200 包，clean 与 practical_low_urban。"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_r07_input_run score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_r07_input_real_gain",
+      "method": "共享实频率头修改 R02，传入 R07；重拟合两通道作用头、方差头和首先验；CG 保持原两步更新。",
+      "purpose": "candidate",
+      "config_ref": "experiments.pamf_lora_main.dura_real_gain_r07_input_run",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-r07-input-gain-s2026115603-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 1200,
+        "target_receiver": "14-7",
+        "source_selection_seed": 2026115603,
+        "unique_source_packets": 12000,
+        "source_visits_per_packet": 3,
+        "fit_F_calls": 0,
+        "pseudo_labels": 0,
+        "phase1_target_training_reads": 0,
+        "fit_V_reads": 0
+      },
+      "seeds": {
+        "model": 2026115603,
+        "split": 392005,
+        "data": 2026115603,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115603
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW，新增实增益 2e-4，R07 两头和首先验 2e-5，WD 1e-4，全局梯度裁剪 1。",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "2400 步，每步每组 1 包，冻结 R02 与旧 clean 锚点离线缓存。终点和首 MAP 的 IQ 及非线性统计、clean 锚点、信道重投影和停梯度方差。WiSig 保留原三阶段两次 CG，全程 F-free。",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-r07-input-gain-s2026115603-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-r07-input-gain-s2026115603-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_r07_input_run dispatch n607-project:/releases/20261130-phase1-wisig-r07-input-gain-s2026115603-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "逐频有界实增益先修正 R02 送往 R07 的输入。仅更新 R07 两个输出头、首先验和新增实增益。约束估计作用从合法 clean IQ 重现受扰观测，并用同包残差给方差提供停梯度目标。",
+    "WiSig RX14-7 固定困难接收机，排除本目标历次明确登记的 13200 个同机包，从剩余 10800 包中固定 1200。",
+    "相对同口径 DURA 和实增益分别要求低城区净增至少 12 包，两个固定半区各至少 4 包，clean 最多净少 3 包。通过后才扩大。",
+    "完整历史有曝光，且其他路线可能使用同数据集。两套方法的主预测和辅助向量冻结后独立评分。R69 只作固定正式对照。"
+  ],
+  "registered_at": "2026-11-30T15:00:09+00:00"
+}

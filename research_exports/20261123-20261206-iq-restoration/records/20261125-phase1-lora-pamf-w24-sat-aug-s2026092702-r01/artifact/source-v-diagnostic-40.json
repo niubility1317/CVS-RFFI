@@ -1,0 +1,37 @@
+{
+  "n": 40,
+  "purpose": "paired source-V diagnostic only",
+  "seed": 2026112532,
+  "processing_route": "full_native",
+  "truth_opened_after_predictions": true,
+  "correct": {
+    "clean": {
+      "direct": 40,
+      "complex_response_half_center": 40
+    },
+    "practical_high": {
+      "direct": 37,
+      "complex_response_half_center": 37
+    },
+    "practical_mid": {
+      "direct": 35,
+      "complex_response_half_center": 36
+    },
+    "practical_low_suburban": {
+      "direct": 30,
+      "complex_response_half_center": 31
+    },
+    "practical_high_urban": {
+      "direct": 34,
+      "complex_response_half_center": 33
+    },
+    "practical_mid_urban": {
+      "direct": 26,
+      "complex_response_half_center": 26
+    },
+    "practical_low_urban": {
+      "direct": 23,
+      "complex_response_half_center": 23
+    }
+  }
+}

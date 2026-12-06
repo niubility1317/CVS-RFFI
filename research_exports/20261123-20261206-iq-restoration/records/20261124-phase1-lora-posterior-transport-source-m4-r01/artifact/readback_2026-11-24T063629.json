@@ -1,0 +1,121 @@
+{
+  "time": "2026-11-24T06:36:29.411324+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "fixed": 0,
+      "adaptive": 5
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 1004
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 1008
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-adaptive.log": {
+      "bytes": 124,
+      "completed_views": 0
+    },
+    "fit_smoke-fixed.log": {
+      "bytes": 142,
+      "completed_views": 0
+    },
+    "fit-adaptive.log": {
+      "bytes": 26884,
+      "completed_views": 0,
+      "step": 9200,
+      "records": 185,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.29013726115226746,
+          0.34630340337753296,
+          -4.8377838134765625,
+          0.06893482059240341,
+          0.03560243546962738,
+          0.0
+        ],
+        "6000": [
+          0.21751715242862701,
+          0.24927429854869843,
+          -5.167147159576416,
+          0.053571831434965134,
+          0.06120755895972252,
+          0.0
+        ]
+      }
+    },
+    "fit-fixed.log": {
+      "bytes": 28167,
+      "completed_views": 0,
+      "step": 9700,
+      "records": 195,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.2853182256221771,
+          0.31716278195381165,
+          -4.6376752853393555,
+          0.07738618552684784,
+          0.08108485490083694,
+          0.0
+        ],
+        "6000": [
+          0.2528229355812073,
+          0.30157434940338135,
+          -4.744607448577881,
+          0.07499480247497559,
+          0.09558617323637009,
+          0.0
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

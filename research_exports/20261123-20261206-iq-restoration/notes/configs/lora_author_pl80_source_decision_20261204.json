@@ -1,0 +1,24 @@
+{
+  "decision_time_utc": "2026-12-04T10:02:10Z",
+  "basis": "Source-only U_s confidence diagnostic from r03 seed 2026092702 checkpoint E108; no target prediction or truth accessed at decision time.",
+  "source_examples": 1024,
+  "quantiles": {
+    "0.5": 0.7045838534832001,
+    "0.75": 0.8263278752565384,
+    "0.9": 0.879916262626648,
+    "0.95": 0.9159127682447431,
+    "0.99": 0.9326211661100388
+  },
+  "accepted_counts": {
+    "0.5": 871,
+    "0.6": 665,
+    "0.7": 520,
+    "0.8": 322,
+    "0.9": 72,
+    "0.95": 0
+  },
+  "r03_pl_training_accepted": 0,
+  "r04_threshold": 0.8,
+  "reason": "Select a fixed ordinary PL threshold with substantial observed source-U coverage; training-time acceptance remains measured under AWGN.",
+  "permissions": "No U_s TX labels or target samples used. r04 trains from scratch and compares to the existing matched r03 supervised rows."
+}

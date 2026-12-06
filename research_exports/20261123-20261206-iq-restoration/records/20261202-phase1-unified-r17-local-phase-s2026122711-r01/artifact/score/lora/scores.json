@@ -1,0 +1,648 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "b210_2",
+  "count": 800,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 100.0,
+      "practical_low_urban": 59.5
+    },
+    "direct": {
+      "clean": 99.5,
+      "practical_low_urban": 46.0
+    },
+    "dura": {
+      "clean": 99.5,
+      "practical_low_urban": 46.75
+    },
+    "real_gain": {
+      "clean": 100.0,
+      "practical_low_urban": 59.875
+    },
+    "first": {
+      "clean": 100.0,
+      "practical_low_urban": 59.25
+    },
+    "increment_parent": {
+      "clean": 100.0,
+      "practical_low_urban": 59.25
+    },
+    "phase_projection_disabled": {
+      "clean": 100.0,
+      "practical_low_urban": 59.62499999999999
+    },
+    "spectral_disabled": {
+      "clean": 100.0,
+      "practical_low_urban": 59.12500000000001
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 168,
+      "harmed": 60,
+      "net": 108,
+      "half_nets": [
+        57,
+        51
+      ],
+      "difference_pp": 13.5,
+      "ci95_difference_pp": [
+        9.875,
+        17.128124999999983
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 162,
+      "harmed": 60,
+      "net": 102,
+      "half_nets": [
+        60,
+        42
+      ],
+      "difference_pp": 12.75,
+      "ci95_difference_pp": [
+        9.371875,
+        16.25
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 11,
+      "harmed": 14,
+      "net": -3,
+      "half_nets": [
+        1,
+        -4
+      ],
+      "difference_pp": -0.375,
+      "ci95_difference_pp": [
+        -1.625,
+        0.75
+      ],
+      "passes": false
+    },
+    "first": {
+      "repaired": 6,
+      "harmed": 4,
+      "net": 2,
+      "half_nets": [
+        1,
+        1
+      ],
+      "difference_pp": 0.25,
+      "ci95_difference_pp": [
+        -0.5,
+        1.125
+      ],
+      "passes": false
+    },
+    "increment_parent": {
+      "repaired": 7,
+      "harmed": 5,
+      "net": 2,
+      "half_nets": [
+        2,
+        0
+      ],
+      "difference_pp": 0.25,
+      "ci95_difference_pp": [
+        -0.625,
+        1.125
+      ],
+      "passes": false
+    },
+    "phase_projection_disabled": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        0,
+        -1
+      ],
+      "difference_pp": -0.125,
+      "ci95_difference_pp": [
+        -0.3781249999999999,
+        0.0
+      ],
+      "passes": false
+    },
+    "spectral_disabled": {
+      "repaired": 8,
+      "harmed": 5,
+      "net": 3,
+      "half_nets": [
+        2,
+        1
+      ],
+      "difference_pp": 0.375,
+      "ci95_difference_pp": [
+        -0.5,
+        1.25
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 4,
+    "dura": 4,
+    "real_gain": 0,
+    "first": 0,
+    "increment_parent": 0,
+    "phase_projection_disabled": 0,
+    "spectral_disabled": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=8; clean net >=-2",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "run_id": "20261202-phase1-unified-r17-local-phase-s2026122711-r01",
+  "paired_by_view": {
+    "clean": {
+      "direct": {
+        "repaired": 4,
+        "harmed": 0,
+        "net": 4,
+        "half_nets": [
+          1,
+          3
+        ],
+        "difference_pp": 0.5,
+        "ci95_difference_pp": [
+          0.125,
+          1.0
+        ],
+        "passes": false
+      },
+      "dura": {
+        "repaired": 4,
+        "harmed": 0,
+        "net": 4,
+        "half_nets": [
+          1,
+          3
+        ],
+        "difference_pp": 0.5,
+        "ci95_difference_pp": [
+          0.125,
+          1.0
+        ],
+        "passes": false
+      },
+      "real_gain": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "first": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "phase_projection_disabled": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "spectral_disabled": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "repaired": 168,
+        "harmed": 60,
+        "net": 108,
+        "half_nets": [
+          57,
+          51
+        ],
+        "difference_pp": 13.5,
+        "ci95_difference_pp": [
+          9.875,
+          17.128124999999983
+        ],
+        "passes": true
+      },
+      "dura": {
+        "repaired": 162,
+        "harmed": 60,
+        "net": 102,
+        "half_nets": [
+          60,
+          42
+        ],
+        "difference_pp": 12.75,
+        "ci95_difference_pp": [
+          9.371875,
+          16.25
+        ],
+        "passes": true
+      },
+      "real_gain": {
+        "repaired": 11,
+        "harmed": 14,
+        "net": -3,
+        "half_nets": [
+          1,
+          -4
+        ],
+        "difference_pp": -0.375,
+        "ci95_difference_pp": [
+          -1.625,
+          0.75
+        ],
+        "passes": false
+      },
+      "first": {
+        "repaired": 6,
+        "harmed": 4,
+        "net": 2,
+        "half_nets": [
+          1,
+          1
+        ],
+        "difference_pp": 0.25,
+        "ci95_difference_pp": [
+          -0.5,
+          1.125
+        ],
+        "passes": false
+      },
+      "increment_parent": {
+        "repaired": 7,
+        "harmed": 5,
+        "net": 2,
+        "half_nets": [
+          2,
+          0
+        ],
+        "difference_pp": 0.25,
+        "ci95_difference_pp": [
+          -0.625,
+          1.125
+        ],
+        "passes": false
+      },
+      "phase_projection_disabled": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "half_nets": [
+          0,
+          -1
+        ],
+        "difference_pp": -0.125,
+        "ci95_difference_pp": [
+          -0.3781249999999999,
+          0.0
+        ],
+        "passes": false
+      },
+      "spectral_disabled": {
+        "repaired": 8,
+        "harmed": 5,
+        "net": 3,
+        "half_nets": [
+          2,
+          1
+        ],
+        "difference_pp": 0.375,
+        "ci95_difference_pp": [
+          -0.5,
+          1.25
+        ],
+        "passes": false
+      }
+    }
+  },
+  "tx_accuracy": {
+    "clean": {
+      "0": {
+        "count": 80,
+        "correct": {
+          "candidate": 80,
+          "direct": 80,
+          "dura": 80,
+          "real_gain": 80,
+          "first": 80,
+          "increment_parent": 80,
+          "phase_projection_disabled": 80,
+          "spectral_disabled": 80
+        }
+      },
+      "1": {
+        "count": 88,
+        "correct": {
+          "candidate": 88,
+          "direct": 88,
+          "dura": 88,
+          "real_gain": 88,
+          "first": 88,
+          "increment_parent": 88,
+          "phase_projection_disabled": 88,
+          "spectral_disabled": 88
+        }
+      },
+      "2": {
+        "count": 84,
+        "correct": {
+          "candidate": 84,
+          "direct": 84,
+          "dura": 84,
+          "real_gain": 84,
+          "first": 84,
+          "increment_parent": 84,
+          "phase_projection_disabled": 84,
+          "spectral_disabled": 84
+        }
+      },
+      "3": {
+        "count": 85,
+        "correct": {
+          "candidate": 85,
+          "direct": 85,
+          "dura": 85,
+          "real_gain": 85,
+          "first": 85,
+          "increment_parent": 85,
+          "phase_projection_disabled": 85,
+          "spectral_disabled": 85
+        }
+      },
+      "4": {
+        "count": 85,
+        "correct": {
+          "candidate": 85,
+          "direct": 84,
+          "dura": 84,
+          "real_gain": 85,
+          "first": 85,
+          "increment_parent": 85,
+          "phase_projection_disabled": 85,
+          "spectral_disabled": 85
+        }
+      },
+      "5": {
+        "count": 73,
+        "correct": {
+          "candidate": 73,
+          "direct": 73,
+          "dura": 73,
+          "real_gain": 73,
+          "first": 73,
+          "increment_parent": 73,
+          "phase_projection_disabled": 73,
+          "spectral_disabled": 73
+        }
+      },
+      "6": {
+        "count": 62,
+        "correct": {
+          "candidate": 62,
+          "direct": 62,
+          "dura": 62,
+          "real_gain": 62,
+          "first": 62,
+          "increment_parent": 62,
+          "phase_projection_disabled": 62,
+          "spectral_disabled": 62
+        }
+      },
+      "7": {
+        "count": 76,
+        "correct": {
+          "candidate": 76,
+          "direct": 76,
+          "dura": 76,
+          "real_gain": 76,
+          "first": 76,
+          "increment_parent": 76,
+          "phase_projection_disabled": 76,
+          "spectral_disabled": 76
+        }
+      },
+      "8": {
+        "count": 91,
+        "correct": {
+          "candidate": 91,
+          "direct": 88,
+          "dura": 88,
+          "real_gain": 91,
+          "first": 91,
+          "increment_parent": 91,
+          "phase_projection_disabled": 91,
+          "spectral_disabled": 91
+        }
+      },
+      "9": {
+        "count": 76,
+        "correct": {
+          "candidate": 76,
+          "direct": 76,
+          "dura": 76,
+          "real_gain": 76,
+          "first": 76,
+          "increment_parent": 76,
+          "phase_projection_disabled": 76,
+          "spectral_disabled": 76
+        }
+      }
+    },
+    "practical_low_urban": {
+      "0": {
+        "count": 80,
+        "correct": {
+          "candidate": 32,
+          "direct": 28,
+          "dura": 25,
+          "real_gain": 34,
+          "first": 33,
+          "increment_parent": 33,
+          "phase_projection_disabled": 32,
+          "spectral_disabled": 33
+        }
+      },
+      "1": {
+        "count": 88,
+        "correct": {
+          "candidate": 44,
+          "direct": 42,
+          "dura": 37,
+          "real_gain": 45,
+          "first": 44,
+          "increment_parent": 44,
+          "phase_projection_disabled": 44,
+          "spectral_disabled": 45
+        }
+      },
+      "2": {
+        "count": 84,
+        "correct": {
+          "candidate": 51,
+          "direct": 36,
+          "dura": 39,
+          "real_gain": 51,
+          "first": 50,
+          "increment_parent": 50,
+          "phase_projection_disabled": 51,
+          "spectral_disabled": 49
+        }
+      },
+      "3": {
+        "count": 85,
+        "correct": {
+          "candidate": 34,
+          "direct": 27,
+          "dura": 28,
+          "real_gain": 32,
+          "first": 32,
+          "increment_parent": 33,
+          "phase_projection_disabled": 34,
+          "spectral_disabled": 33
+        }
+      },
+      "4": {
+        "count": 85,
+        "correct": {
+          "candidate": 49,
+          "direct": 34,
+          "dura": 41,
+          "real_gain": 48,
+          "first": 49,
+          "increment_parent": 49,
+          "phase_projection_disabled": 49,
+          "spectral_disabled": 49
+        }
+      },
+      "5": {
+        "count": 73,
+        "correct": {
+          "candidate": 55,
+          "direct": 52,
+          "dura": 54,
+          "real_gain": 55,
+          "first": 55,
+          "increment_parent": 56,
+          "phase_projection_disabled": 55,
+          "spectral_disabled": 56
+        }
+      },
+      "6": {
+        "count": 62,
+        "correct": {
+          "candidate": 46,
+          "direct": 30,
+          "dura": 25,
+          "real_gain": 46,
+          "first": 45,
+          "increment_parent": 45,
+          "phase_projection_disabled": 46,
+          "spectral_disabled": 45
+        }
+      },
+      "7": {
+        "count": 76,
+        "correct": {
+          "candidate": 41,
+          "direct": 35,
+          "dura": 32,
+          "real_gain": 41,
+          "first": 39,
+          "increment_parent": 40,
+          "phase_projection_disabled": 41,
+          "spectral_disabled": 40
+        }
+      },
+      "8": {
+        "count": 91,
+        "correct": {
+          "candidate": 71,
+          "direct": 37,
+          "dura": 40,
+          "real_gain": 74,
+          "first": 73,
+          "increment_parent": 71,
+          "phase_projection_disabled": 71,
+          "spectral_disabled": 69
+        }
+      },
+      "9": {
+        "count": 76,
+        "correct": {
+          "candidate": 53,
+          "direct": 47,
+          "dura": 53,
+          "real_gain": 53,
+          "first": 54,
+          "increment_parent": 53,
+          "phase_projection_disabled": 54,
+          "spectral_disabled": 54
+        }
+      }
+    }
+  }
+}

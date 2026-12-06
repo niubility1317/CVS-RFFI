@@ -1,0 +1,317 @@
+{
+  "run_id": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+  "observed_at": "2026-11-30T23:08:40+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8"
+  },
+  "weights": {
+    "lora": 239289,
+    "wisig": 239289
+  },
+  "fit": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "lora",
+      "code_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+      "seed": 2026113307,
+      "architecture": "UnifiedJointClockRestorer",
+      "parameters": 56513,
+      "trained_parameters": 21763,
+      "fit_source_u": 2560,
+      "steps": 600,
+      "batch": 4,
+      "joint_threshold": 0.55,
+      "parent_run": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+      "frozen_parent_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "preparation_seconds": 114.71755992388353,
+      "training_seconds": 79.37147594010457,
+      "peak_cuda_bytes": 1318083584
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "wisig",
+      "code_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+      "seed": 2026113307,
+      "architecture": "UnifiedJointClockRestorer",
+      "parameters": 56513,
+      "trained_parameters": 21763,
+      "fit_source_u": 2560,
+      "steps": 600,
+      "batch": 32,
+      "joint_threshold": 0.55,
+      "parent_run": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+      "frozen_parent_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "preparation_seconds": 22.843586002942175,
+      "training_seconds": 43.55005209799856,
+      "peak_cuda_bytes": 151291392
+    }
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "packets": 256,
+      "code_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+      "source_role": "U_s",
+      "selection": "complete joint timing or native clock",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 35.42375037679449,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "native": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "synchronized": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected_joint": 0,
+          "joint_mean": 0.0007844524225220084,
+          "joint_max": 0.0009655940230004489
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "native": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "synchronized": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 243,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected_joint": 0,
+          "joint_mean": 0.0007967500714585185,
+          "joint_max": 0.002739554038271308
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 111,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 114,
+              "recovered": 3,
+              "lost": 0
+            },
+            "native": {
+              "matches": 114,
+              "recovered": 4,
+              "lost": 1
+            },
+            "synchronized": {
+              "matches": 114,
+              "recovered": 4,
+              "lost": 1
+            },
+            "selected": {
+              "matches": 114,
+              "recovered": 4,
+              "lost": 1
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 115,
+            "recovered": 4,
+            "lost": 0
+          },
+          "selected_joint": 0,
+          "joint_mean": 0.010882704518735409,
+          "joint_max": 0.09700887650251389
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "packets": 256,
+      "code_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+      "source_role": "U_s",
+      "selection": "complete joint timing or native clock",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 3.537908425088972,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "native": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "synchronized": {
+              "matches": 253,
+              "recovered": 0,
+              "lost": 3
+            },
+            "selected": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected_joint": 0,
+          "joint_mean": 0.000352270930306986,
+          "joint_max": 0.0206435639411211
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 246,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 243,
+              "recovered": 2,
+              "lost": 5
+            },
+            "native": {
+              "matches": 246,
+              "recovered": 0,
+              "lost": 0
+            },
+            "synchronized": {
+              "matches": 241,
+              "recovered": 6,
+              "lost": 11
+            },
+            "selected": {
+              "matches": 246,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 252,
+            "recovered": 6,
+            "lost": 0
+          },
+          "selected_joint": 0,
+          "joint_mean": 0.0014809247804805636,
+          "joint_max": 0.045990198850631714
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 148,
+              "recovered": 0,
+              "lost": 0
+            },
+            "previous": {
+              "matches": 147,
+              "recovered": 11,
+              "lost": 12
+            },
+            "native": {
+              "matches": 149,
+              "recovered": 6,
+              "lost": 5
+            },
+            "synchronized": {
+              "matches": 137,
+              "recovered": 15,
+              "lost": 26
+            },
+            "selected": {
+              "matches": 148,
+              "recovered": 5,
+              "lost": 5
+            }
+          },
+          "endpoint_oracle": {
+            "matches": 168,
+            "recovered": 20,
+            "lost": 0
+          },
+          "selected_joint": 1,
+          "joint_mean": 0.05775299668312073,
+          "joint_max": 0.5627086162567139
+        }
+      }
+    }
+  }
+}

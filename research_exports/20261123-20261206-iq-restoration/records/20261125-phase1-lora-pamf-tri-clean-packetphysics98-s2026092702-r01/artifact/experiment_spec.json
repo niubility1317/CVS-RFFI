@@ -1,0 +1,165 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 包内相对物理特征",
+  "description": "384 点×8 chirp、首部与原相位曲率，新增相对中间六个 chirp 的每 chirp 增益、频偏和残差功率，24D 投影与原路径联合训练。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-anchor98-m2-r01",
+    "20261125-phase1-lora-pamf-tri-clean-headphase98-m2-r01"
+  ],
+  "code": {
+    "commit": "ce6e47b3cc11451ddcff333182274965a4cd18c2",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01-release",
+    "local_cwd": null
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "从同一原始 1 MHz 前导生成的预登记 384-all8 缓存。",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "源验证只用于选模。源冠军达到 98% 后只读 clean IQ 推理，目标真值仅独立评分。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "仅 E100、E104、E108、E112 的 12000 包 V，正确数和 NLL。达到至少 11760 的源冠军盲测 30000 个 clean 包。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --physics",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01",
+    "gpu_policy": "N607 GPU6/5/3/2/7，实测至少 12000 MiB，一行。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "n607-phase_physics",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 96,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "edge_features": true,
+          "ordinary_std": 0.003,
+          "first_edge": true,
+          "phase_curvature": true,
+          "clean_anchor_weight": 0.5,
+          "packet_physics": {
+            "dimensions": 24,
+            "interior_reference": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "gain_log": true,
+            "tone_hz": true,
+            "dechirped_residual_energy": true
+          }
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#PHYSICS_ROWS[phase_physics]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01/configs/train-phase_physics.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01/F/phase_physics",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01/logs/train-phase_physics.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-packetphysics98-s2026092702-r01/configs/train-phase_physics.json phase_physics",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "Prior references are only for physical source layout and clean cache origin, never for loading weights.",
+    "No satellite augmentation during warmup or REPL. Ordinary stochastic/noise and style training mechanics remain part of PAMF-Tri.",
+    "原始真实标签 96 轮，然后保留完整 REPL 训练 16 轮，每步使用 U 批量 16；标准化尺度仅用源 L_s 粗估。"
+  ]
+}

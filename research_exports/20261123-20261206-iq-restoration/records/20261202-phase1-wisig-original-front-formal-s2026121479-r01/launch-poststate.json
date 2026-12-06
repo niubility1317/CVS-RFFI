@@ -1,0 +1,37 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-wisig-original-front-formal-s2026121479-r01",
+  "dispatcher": 258524,
+  "cwd": "n607-project:/releases/20261202-phase1-wisig-original-front-formal-s2026121479-r01-release",
+  "worker_pids": [
+    258575,
+    258576,
+    258577
+  ],
+  "gpu": [
+    2,
+    5,
+    6
+  ],
+  "worker_used_gpu_mib": [
+    1658,
+    1626,
+    1626
+  ],
+  "source_condition": "Three real-checkpoint source-only smokes returned matching native output and B512 decisions",
+  "source_no_query_smoke": "PASS",
+  "log_growth_bytes": [
+    [
+      0,
+      506
+    ],
+    [
+      0,
+      468
+    ],
+    [
+      0,
+      468
+    ]
+  ]
+}

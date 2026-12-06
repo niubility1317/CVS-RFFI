@@ -1,0 +1,370 @@
+{
+  "combined_0.5": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11721,
+    "repairs": 33,
+    "harms": 12,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 43,
+        "swaps": 22,
+        "repairs": 16,
+        "harms": 6
+      },
+      "(32, 35)": {
+        "eligible": 23,
+        "swaps": 12,
+        "repairs": 9,
+        "harms": 3
+      },
+      "(33, 34)": {
+        "eligible": 17,
+        "swaps": 3,
+        "repairs": 2,
+        "harms": 1
+      },
+      "(31, 32)": {
+        "eligible": 13,
+        "swaps": 5,
+        "repairs": 3,
+        "harms": 2
+      },
+      "(37, 38)": {
+        "eligible": 16,
+        "swaps": 3,
+        "repairs": 3,
+        "harms": 0
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9875,
+      "b200_mini_1": 0.9833333333333333,
+      "b210_1": 0.9804166666666667,
+      "pluto_1": 0.98875,
+      "rtl_1": 0.94375
+    }
+  },
+  "combined_1.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11733,
+    "repairs": 54,
+    "harms": 21,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 95,
+        "swaps": 35,
+        "repairs": 25,
+        "harms": 10
+      },
+      "(32, 35)": {
+        "eligible": 40,
+        "swaps": 17,
+        "repairs": 12,
+        "harms": 5
+      },
+      "(33, 34)": {
+        "eligible": 47,
+        "swaps": 12,
+        "repairs": 9,
+        "harms": 3
+      },
+      "(31, 32)": {
+        "eligible": 20,
+        "swaps": 7,
+        "repairs": 4,
+        "harms": 3
+      },
+      "(37, 38)": {
+        "eligible": 26,
+        "swaps": 4,
+        "repairs": 4,
+        "harms": 0
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9875,
+      "b200_mini_1": 0.9845833333333334,
+      "b210_1": 0.9820833333333333,
+      "pluto_1": 0.99125,
+      "rtl_1": 0.9433333333333334
+    }
+  },
+  "combined_2.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11732,
+    "repairs": 64,
+    "harms": 32,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 201,
+        "swaps": 44,
+        "repairs": 29,
+        "harms": 15
+      },
+      "(32, 35)": {
+        "eligible": 82,
+        "swaps": 19,
+        "repairs": 13,
+        "harms": 6
+      },
+      "(33, 34)": {
+        "eligible": 90,
+        "swaps": 14,
+        "repairs": 11,
+        "harms": 3
+      },
+      "(31, 32)": {
+        "eligible": 34,
+        "swaps": 12,
+        "repairs": 6,
+        "harms": 6
+      },
+      "(37, 38)": {
+        "eligible": 56,
+        "swaps": 7,
+        "repairs": 5,
+        "harms": 2
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9870833333333333,
+      "b200_mini_1": 0.9841666666666666,
+      "b210_1": 0.9833333333333333,
+      "pluto_1": 0.99125,
+      "rtl_1": 0.9425
+    }
+  },
+  "combined_4.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11731,
+    "repairs": 70,
+    "harms": 39,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 512,
+        "swaps": 52,
+        "repairs": 33,
+        "harms": 19
+      },
+      "(32, 35)": {
+        "eligible": 183,
+        "swaps": 19,
+        "repairs": 13,
+        "harms": 6
+      },
+      "(33, 34)": {
+        "eligible": 214,
+        "swaps": 15,
+        "repairs": 11,
+        "harms": 4
+      },
+      "(31, 32)": {
+        "eligible": 99,
+        "swaps": 15,
+        "repairs": 8,
+        "harms": 6
+      },
+      "(37, 38)": {
+        "eligible": 158,
+        "swaps": 9,
+        "repairs": 5,
+        "harms": 4
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9870833333333333,
+      "b200_mini_1": 0.9845833333333334,
+      "b210_1": 0.9825,
+      "pluto_1": 0.9908333333333333,
+      "rtl_1": 0.9429166666666666
+    }
+  },
+  "edge_embedding_0.5": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11717,
+    "repairs": 31,
+    "harms": 14,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 43,
+        "swaps": 20,
+        "repairs": 15,
+        "harms": 5
+      },
+      "(32, 35)": {
+        "eligible": 23,
+        "swaps": 10,
+        "repairs": 6,
+        "harms": 4
+      },
+      "(33, 34)": {
+        "eligible": 17,
+        "swaps": 5,
+        "repairs": 4,
+        "harms": 1
+      },
+      "(31, 32)": {
+        "eligible": 13,
+        "swaps": 6,
+        "repairs": 3,
+        "harms": 3
+      },
+      "(37, 38)": {
+        "eligible": 16,
+        "swaps": 4,
+        "repairs": 3,
+        "harms": 1
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9875,
+      "b200_mini_1": 0.9833333333333333,
+      "b210_1": 0.9804166666666667,
+      "pluto_1": 0.9875,
+      "rtl_1": 0.9433333333333334
+    }
+  },
+  "edge_embedding_1.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11732,
+    "repairs": 54,
+    "harms": 22,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 95,
+        "swaps": 31,
+        "repairs": 24,
+        "harms": 7
+      },
+      "(32, 35)": {
+        "eligible": 40,
+        "swaps": 17,
+        "repairs": 10,
+        "harms": 7
+      },
+      "(33, 34)": {
+        "eligible": 47,
+        "swaps": 13,
+        "repairs": 10,
+        "harms": 3
+      },
+      "(31, 32)": {
+        "eligible": 20,
+        "swaps": 8,
+        "repairs": 4,
+        "harms": 4
+      },
+      "(37, 38)": {
+        "eligible": 26,
+        "swaps": 7,
+        "repairs": 6,
+        "harms": 1
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9875,
+      "b200_mini_1": 0.985,
+      "b210_1": 0.9829166666666667,
+      "pluto_1": 0.9891666666666666,
+      "rtl_1": 0.94375
+    }
+  },
+  "edge_embedding_2.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11723,
+    "repairs": 64,
+    "harms": 41,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 201,
+        "swaps": 43,
+        "repairs": 28,
+        "harms": 15
+      },
+      "(32, 35)": {
+        "eligible": 82,
+        "swaps": 22,
+        "repairs": 10,
+        "harms": 12
+      },
+      "(33, 34)": {
+        "eligible": 90,
+        "swaps": 16,
+        "repairs": 13,
+        "harms": 3
+      },
+      "(31, 32)": {
+        "eligible": 34,
+        "swaps": 13,
+        "repairs": 6,
+        "harms": 7
+      },
+      "(37, 38)": {
+        "eligible": 56,
+        "swaps": 11,
+        "repairs": 7,
+        "harms": 4
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.9870833333333333,
+      "b200_mini_1": 0.9845833333333334,
+      "b210_1": 0.985,
+      "pluto_1": 0.98875,
+      "rtl_1": 0.9391666666666667
+    }
+  },
+  "edge_embedding_4.0": {
+    "n": 12000,
+    "base_correct": 11700,
+    "correct": 11720,
+    "repairs": 75,
+    "harms": 55,
+    "pairs": {
+      "(38, 39)": {
+        "eligible": 512,
+        "swaps": 50,
+        "repairs": 31,
+        "harms": 19
+      },
+      "(32, 35)": {
+        "eligible": 183,
+        "swaps": 26,
+        "repairs": 13,
+        "harms": 13
+      },
+      "(33, 34)": {
+        "eligible": 214,
+        "swaps": 18,
+        "repairs": 13,
+        "harms": 5
+      },
+      "(31, 32)": {
+        "eligible": 99,
+        "swaps": 22,
+        "repairs": 11,
+        "harms": 10
+      },
+      "(37, 38)": {
+        "eligible": 158,
+        "swaps": 15,
+        "repairs": 7,
+        "harms": 8
+      }
+    },
+    "by_rx": {
+      "b200_1": 0.98625,
+      "b200_mini_1": 0.9841666666666666,
+      "b210_1": 0.985,
+      "pluto_1": 0.98875,
+      "rtl_1": 0.9391666666666667
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "冻结模型的 Clean 求解算子与增益隔离",
+  "description": "固定权重 48 的全部恢复器数据和参数。用恒等接收作用替换求解中的 A，并独立关掉观测端实增益；评估原生源 U Clean 同包冻结判决和波形编辑。每侧五个源接收机，共 60 个未参与拟合的物理包。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-probe",
+    "clean",
+    "receive-action"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标明确要求在失败后通过同权重读出定位求解、方向及编辑损伤。",
+  "code": {
+    "commit": "70cdf08d8346288eee06c5327df3fed544eb7de4",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_clean_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz:oracle_ids",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不适用",
+      "U_s": "每侧五个 RX 各 12 个未参与拟合的 Clean 物理包，无标签。",
+      "V": "不访问"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "与 r05 拟合 ID 互斥的源 U 留出包。只读原始 Clean，不读取源真 TX。",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "源 V 及目标读取为零。无真值连接。",
+    "external_method_exception": null,
+    "claim_scope": "只报告源 U Clean 对同一冻结识别器原始判决的一致率。"
+  },
+  "checkpoint": {
+    "initialization": "零更新，固定 r05 clean48",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/SIDE/clean48/model.pt",
+        "role": "冻结模型和原默认头读出"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "640 更新末步冻结，先验 Clean 损失只参与合法源 U。两侧源门槛和强对照合约保持，额外报告同权重级差与 r04 原版配对。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前跨数据集恢复机制验证",
+    "gpu_policy": "LoRa GPU 6 和 WiSig GPU 4。短时只读诊断各一个进程。",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06",
+    "launch_command": "git show 70cdf08d8346288eee06c5327df3fed544eb7de4:experiments/pamf_lora_main/observation_gain_clean_probe.py | N607 immutable release Python stdin per dataset",
+    "stop_rule": "合同、冻结证据或源读出错误时停止，保留本机审计，远端零写入。"
+  },
+  "expected_artifacts": [
+    "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\lora\\clean-action.json",
+    "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\wisig\\clean-action.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包 Clean 冻结判决一致率",
+      "净修正与误改",
+      "A(clean)-clean 的相对 RMS",
+      "逐源 RX"
+    ],
+    "dimensions": [
+      "dataset",
+      "receiver",
+      "readout"
+    ],
+    "prediction_ref": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\SIDE\\clean-action.json",
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora-fixed-solver",
+      "method": "fixed_clean48_ablation",
+      "purpose": "同一权重隔离估计接收作用和观测扰动",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\lora\\clean-action.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "held_packets": 60,
+        "source_truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 Clean 物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "ssh -F project:\\tools\\n607_ssh_config -T -o BatchMode=yes -o ConnectTimeout=10 N607 \"env CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=2 PYTHONPATH=n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release:n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/code <host-home>/.conda/envs/CVS-RFFI/bin/python - n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json lora\"",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\lora",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\lora\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\lora\\clean-action.json"
+      ]
+    },
+    {
+      "row_id": "wisig-fixed-solver",
+      "method": "fixed_clean48_ablation",
+      "purpose": "同一权重隔离估计接收作用和观测扰动",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\wisig\\clean-action.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "held_packets": 60,
+        "source_truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 Clean 物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "ssh -F project:\\tools\\n607_ssh_config -T -o BatchMode=yes -o ConnectTimeout=10 N607 \"env CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=2 PYTHONPATH=n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release:n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/code <host-home>/.conda/envs/CVS-RFFI/bin/python - n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json wisig\"",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\wisig",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\wisig\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-clean-solver-lora-wisig-s2026120541-r06\\wisig\\clean-action.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Clean 约束作用在两阶段求解之前的先验输出。同一个原生模型推理完全保持，使用先验、实谱增益和物理求解的原路径。",
+    "r04 基本观测端 LoRa Clean 粗恢复 RMS 2.46%，第一阶段先验 27.42%；正确数 579→296。其余预登记条件均保持。",
+    "此轮基线重复成本为零。完全复用上一轮物理包、标签连接规则、seed 和已验证的受扰模拟缓存，无目标读取。两种权重只改变同一项损失。"
+  ]
+}

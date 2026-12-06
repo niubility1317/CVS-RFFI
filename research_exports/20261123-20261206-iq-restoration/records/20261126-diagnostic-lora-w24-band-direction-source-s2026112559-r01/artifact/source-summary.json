@@ -1,0 +1,1470 @@
+{
+  "state": {
+    "status": "SOURCE_SCORED"
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_u_count": 1,
+    "candidate_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+    "parameters": 1271038,
+    "target_reads": 0,
+    "source_truth_reads": 0
+  },
+  "commit": "d3749c4db743f11db406e0faa1508e6247041df8",
+  "modes": [
+    "direct",
+    "outer_half",
+    "band_1_8",
+    "band_9_32",
+    "band_33_64",
+    "band_65_192",
+    "all_bands"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "result": {
+    "status": "ANALYZED",
+    "n_packets": 300,
+    "n_practical": 1800,
+    "source_truth_last": true,
+    "target_reads": 0,
+    "scores": {
+      "direct": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 284,
+          "practical_mid": 254,
+          "practical_low_suburban": 237,
+          "practical_high_urban": 265,
+          "practical_mid_urban": 204,
+          "practical_low_urban": 150
+        },
+        "six_correct": 1394,
+        "low_urban_correct": 150,
+        "six_corr": 0,
+        "six_harm": 0,
+        "net_six": 0,
+        "net_low": 0,
+        "CI95_net_six": [
+          0.0,
+          0.0
+        ],
+        "CI95_net_low": [
+          0.0,
+          0.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 0,
+          "b200_mini_1": 0,
+          "b210_1": 0,
+          "pluto_1": 0,
+          "rtl_1": 0
+        }
+      },
+      "outer_half": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 282,
+          "practical_mid": 259,
+          "practical_low_suburban": 243,
+          "practical_high_urban": 267,
+          "practical_mid_urban": 213,
+          "practical_low_urban": 177
+        },
+        "six_correct": 1441,
+        "low_urban_correct": 177,
+        "six_corr": 112,
+        "six_harm": 65,
+        "net_six": 47,
+        "net_low": 27,
+        "CI95_net_six": [
+          20.0,
+          75.0
+        ],
+        "CI95_net_low": [
+          12.0,
+          42.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 10,
+          "b200_mini_1": 14,
+          "b210_1": 9,
+          "pluto_1": -3,
+          "rtl_1": 17
+        }
+      },
+      "band_1_8": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 283,
+          "practical_mid": 265,
+          "practical_low_suburban": 248,
+          "practical_high_urban": 268,
+          "practical_mid_urban": 214,
+          "practical_low_urban": 176
+        },
+        "six_correct": 1454,
+        "low_urban_correct": 176,
+        "six_corr": 119,
+        "six_harm": 59,
+        "net_six": 60,
+        "net_low": 26,
+        "CI95_net_six": [
+          34.0,
+          87.0
+        ],
+        "CI95_net_low": [
+          11.0,
+          42.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 14,
+          "b200_mini_1": 18,
+          "b210_1": 13,
+          "pluto_1": 1,
+          "rtl_1": 14
+        }
+      },
+      "band_9_32": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 287,
+          "practical_mid": 272,
+          "practical_low_suburban": 258,
+          "practical_high_urban": 279,
+          "practical_mid_urban": 217,
+          "practical_low_urban": 190
+        },
+        "six_correct": 1503,
+        "low_urban_correct": 190,
+        "six_corr": 146,
+        "six_harm": 37,
+        "net_six": 109,
+        "net_low": 40,
+        "CI95_net_six": [
+          82.0,
+          136.0
+        ],
+        "CI95_net_low": [
+          26.0,
+          55.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 18,
+          "b200_mini_1": 24,
+          "b210_1": 20,
+          "pluto_1": 19,
+          "rtl_1": 28
+        }
+      },
+      "band_33_64": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 288,
+          "practical_mid": 263,
+          "practical_low_suburban": 249,
+          "practical_high_urban": 270,
+          "practical_mid_urban": 221,
+          "practical_low_urban": 179
+        },
+        "six_correct": 1470,
+        "low_urban_correct": 179,
+        "six_corr": 125,
+        "six_harm": 49,
+        "net_six": 76,
+        "net_low": 29,
+        "CI95_net_six": [
+          51.0,
+          102.0
+        ],
+        "CI95_net_low": [
+          14.0,
+          43.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 19,
+          "b200_mini_1": 23,
+          "b210_1": 14,
+          "pluto_1": 3,
+          "rtl_1": 17
+        }
+      },
+      "band_65_192": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 283,
+          "practical_mid": 261,
+          "practical_low_suburban": 246,
+          "practical_high_urban": 270,
+          "practical_mid_urban": 213,
+          "practical_low_urban": 174
+        },
+        "six_correct": 1447,
+        "low_urban_correct": 174,
+        "six_corr": 107,
+        "six_harm": 54,
+        "net_six": 53,
+        "net_low": 24,
+        "CI95_net_six": [
+          29.0,
+          78.0
+        ],
+        "CI95_net_low": [
+          10.0,
+          38.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 11,
+          "b200_mini_1": 11,
+          "b210_1": 14,
+          "pluto_1": 2,
+          "rtl_1": 15
+        }
+      },
+      "all_bands": {
+        "by_scene": {
+          "clean": 297,
+          "practical_high": 292,
+          "practical_mid": 278,
+          "practical_low_suburban": 259,
+          "practical_high_urban": 278,
+          "practical_mid_urban": 223,
+          "practical_low_urban": 190
+        },
+        "six_correct": 1520,
+        "low_urban_correct": 190,
+        "six_corr": 147,
+        "six_harm": 21,
+        "net_six": 126,
+        "net_low": 40,
+        "CI95_net_six": [
+          102.0,
+          151.0
+        ],
+        "CI95_net_low": [
+          28.0,
+          53.0
+        ],
+        "net_six_by_rx": {
+          "b200_1": 24,
+          "b200_mini_1": 29,
+          "b210_1": 24,
+          "pluto_1": 23,
+          "rtl_1": 26
+        }
+      }
+    },
+    "waveform": {
+      "route": "full_native",
+      "oracle_only": true,
+      "learned_parent": "20261125-phase1-lora-w24-outer-objective-source-s2026112991-r01",
+      "projected_half_cap": 0.275,
+      "direct_and_learned_parity": true,
+      "dose_by_scene": {
+        "clean": {
+          "band_1_8": {
+            "replaced": 0,
+            "learned_energy": [
+              9.776022270671093e-05,
+              0.0003630348655860871,
+              0.0014254452311433857
+            ],
+            "noise_energy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "band_9_32": {
+            "replaced": 0,
+            "learned_energy": [
+              7.033334186417051e-05,
+              0.00011017158612958156,
+              0.00031901307811494934
+            ],
+            "noise_energy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "band_33_64": {
+            "replaced": 0,
+            "learned_energy": [
+              3.689011500682682e-05,
+              5.0395476137055084e-05,
+              0.00019607271970016886
+            ],
+            "noise_energy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "band_65_192": {
+            "replaced": 0,
+            "learned_energy": [
+              4.205166478641331e-05,
+              5.5960388635867275e-05,
+              0.0002052658412139863
+            ],
+            "noise_energy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "practical_high": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.011338798329234123,
+              0.0183123592287302,
+              0.0333244975656271
+            ],
+            "noise_energy": [
+              0.032475491613149644,
+              0.051636602729558945,
+              0.09330544918775563
+            ],
+            "direction_cosine": [
+              0.49719713926315307,
+              0.6233555972576141,
+              0.7315145671367645
+            ],
+            "remaining_rms_ratio": [
+              0.6994278311729432,
+              0.7848180830478668,
+              0.8794247090816498
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.02646856363862753,
+              0.048453498631715775,
+              0.0920851856470108
+            ],
+            "noise_energy": [
+              0.10061786472797393,
+              0.15787893533706665,
+              0.288918599486351
+            ],
+            "direction_cosine": [
+              0.7256960809230805,
+              0.8724938929080963,
+              0.9323681175708771
+            ],
+            "remaining_rms_ratio": [
+              0.5053036153316498,
+              0.577920138835907,
+              0.7381830394268036
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.03862101621925831,
+              0.06529989838600159,
+              0.12459864243865021
+            ],
+            "noise_energy": [
+              0.13577267676591873,
+              0.21205036342144012,
+              0.36648118495941207
+            ],
+            "direction_cosine": [
+              0.7726045846939087,
+              0.8863167762756348,
+              0.9418497264385224
+            ],
+            "remaining_rms_ratio": [
+              0.4902651786804199,
+              0.5645197629928589,
+              0.6924217104911804
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.1565404325723648,
+              0.2597636580467224,
+              0.4863931953907014
+            ],
+            "noise_energy": [
+              0.5048877120018005,
+              0.7872698307037354,
+              1.3945216178894042
+            ],
+            "direction_cosine": [
+              0.8447340667247772,
+              0.9115261733531952,
+              0.9532029807567597
+            ],
+            "remaining_rms_ratio": [
+              0.46478081941604615,
+              0.5311861038208008,
+              0.6170779824256897
+            ]
+          }
+        },
+        "practical_mid": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.022356436774134635,
+              0.040372129529714584,
+              0.6438552856445315
+            ],
+            "noise_energy": [
+              0.0737228386104107,
+              0.1293281689286232,
+              1.5031844973564183
+            ],
+            "direction_cosine": [
+              0.633542138338089,
+              0.7620817124843597,
+              0.8861383259296417
+            ],
+            "remaining_rms_ratio": [
+              0.5612793624401092,
+              0.6813125014305115,
+              0.7840102672576904
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.0662685126066208,
+              0.1330336630344391,
+              1.8331054925918613
+            ],
+            "noise_energy": [
+              0.21834261268377306,
+              0.3965313732624054,
+              4.554067420959483
+            ],
+            "direction_cosine": [
+              0.8309452056884765,
+              0.9351755380630493,
+              0.9789011597633361
+            ],
+            "remaining_rms_ratio": [
+              0.42454477548599245,
+              0.5016042590141296,
+              0.6353003978729249
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.09169686585664749,
+              0.18293765932321548,
+              2.4997056007385257
+            ],
+            "noise_energy": [
+              0.2829104602336884,
+              0.515082061290741,
+              6.296319532394411
+            ],
+            "direction_cosine": [
+              0.8733114361763,
+              0.9472695589065552,
+              0.9797440111637116
+            ],
+            "remaining_rms_ratio": [
+              0.4121849000453949,
+              0.4810807406902313,
+              0.583821815252304
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.3652607023715973,
+              0.7468266487121582,
+              9.59595241546631
+            ],
+            "noise_energy": [
+              1.0587458848953248,
+              1.9919332265853882,
+              23.48810806274418
+            ],
+            "direction_cosine": [
+              0.9164633870124816,
+              0.9557225108146667,
+              0.9801461458206177
+            ],
+            "remaining_rms_ratio": [
+              0.3920876502990723,
+              0.45496614277362823,
+              0.5239876806735994
+            ]
+          }
+        },
+        "practical_low_suburban": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.041028453037142754,
+              0.08595513552427292,
+              1.4270713686943144
+            ],
+            "noise_energy": [
+              0.1337058410048485,
+              0.27704498171806335,
+              3.426318335533145
+            ],
+            "direction_cosine": [
+              0.7296950101852417,
+              0.8288861811161041,
+              0.9000914633274079
+            ],
+            "remaining_rms_ratio": [
+              0.5466997921466827,
+              0.6289021372795105,
+              0.7109084725379944
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.13534158170223237,
+              0.2985064536333084,
+              3.7125754117965744
+            ],
+            "noise_energy": [
+              0.4133909344673157,
+              0.8160210847854614,
+              9.914884090423602
+            ],
+            "direction_cosine": [
+              0.8841846704483032,
+              0.9632479548454285,
+              0.9850865602493286
+            ],
+            "remaining_rms_ratio": [
+              0.41065253019332887,
+              0.4593777358531952,
+              0.5923285186290741
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.18637545704841615,
+              0.4248383641242981,
+              5.08710327148438
+            ],
+            "noise_energy": [
+              0.5424486219882966,
+              1.091124176979065,
+              13.144726181030293
+            ],
+            "direction_cosine": [
+              0.9156004846096039,
+              0.9684447944164276,
+              0.9844596087932587
+            ],
+            "remaining_rms_ratio": [
+              0.39354964196681974,
+              0.43436938524246216,
+              0.5351669788360597
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.7509203255176544,
+              1.7027732729911804,
+              19.298670768737818
+            ],
+            "noise_energy": [
+              2.0635161876678465,
+              4.098174095153809,
+              50.3942325592042
+            ],
+            "direction_cosine": [
+              0.9423453032970428,
+              0.9719270765781403,
+              0.985049706697464
+            ],
+            "remaining_rms_ratio": [
+              0.3824225336313248,
+              0.41213856637477875,
+              0.4778176933526993
+            ]
+          }
+        },
+        "practical_high_urban": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.01061390656977892,
+              0.01841431949287653,
+              0.4683446317911233
+            ],
+            "noise_energy": [
+              0.03393500372767448,
+              0.05039996653795242,
+              0.7360188663005875
+            ],
+            "direction_cosine": [
+              0.5116249859333039,
+              0.6164706647396088,
+              0.8609008133411408
+            ],
+            "remaining_rms_ratio": [
+              0.5895829021930695,
+              0.7892219424247742,
+              0.8679548740386963
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.026643753796815873,
+              0.04701421037316322,
+              0.8223171710968064
+            ],
+            "noise_energy": [
+              0.10187271535396576,
+              0.1543530821800232,
+              2.256139826774601
+            ],
+            "direction_cosine": [
+              0.7092874050140381,
+              0.874911367893219,
+              0.9664439976215362
+            ],
+            "remaining_rms_ratio": [
+              0.4776003181934357,
+              0.5796531438827515,
+              0.7414595305919648
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.03649323247373104,
+              0.0644710548222065,
+              1.0051057815551845
+            ],
+            "noise_energy": [
+              0.13582195937633515,
+              0.20762339234352112,
+              2.536256408691421
+            ],
+            "direction_cosine": [
+              0.7815275907516479,
+              0.8878195881843567,
+              0.9622218251228333
+            ],
+            "remaining_rms_ratio": [
+              0.46413855254650116,
+              0.5655341744422913,
+              0.6857604682445526
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.14889536052942276,
+              0.25219182670116425,
+              4.08861408233645
+            ],
+            "noise_energy": [
+              0.5114237666130066,
+              0.7620423138141632,
+              9.849774360656781
+            ],
+            "direction_cosine": [
+              0.8473419845104218,
+              0.9100187718868256,
+              0.9637270987033844
+            ],
+            "remaining_rms_ratio": [
+              0.4530043512582779,
+              0.5306043028831482,
+              0.6168023288249971
+            ]
+          }
+        },
+        "practical_mid_urban": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.023457124829292297,
+              0.0726553201675415,
+              7.376342153549196
+            ],
+            "noise_energy": [
+              0.0721725769340992,
+              0.23332758247852325,
+              36.60903663635257
+            ],
+            "direction_cosine": [
+              0.6472480654716491,
+              0.8243325054645538,
+              0.9499914824962616
+            ],
+            "remaining_rms_ratio": [
+              0.5273212850093841,
+              0.6508371531963348,
+              0.7716395556926728
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.0673961028456688,
+              0.2481967657804489,
+              25.229672431945804
+            ],
+            "noise_energy": [
+              0.21596032828092576,
+              0.6919029355049133,
+              107.87627716064456
+            ],
+            "direction_cosine": [
+              0.8675014913082123,
+              0.9580268263816833,
+              0.992985063791275
+            ],
+            "remaining_rms_ratio": [
+              0.4250858098268509,
+              0.49019578099250793,
+              0.6376419723033908
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.09264029264450073,
+              0.33475540578365326,
+              37.44208488464357
+            ],
+            "noise_energy": [
+              0.2901527464389801,
+              0.8869499862194061,
+              143.77651367187508
+            ],
+            "direction_cosine": [
+              0.8892811954021453,
+              0.9590532183647156,
+              0.9856698691844941
+            ],
+            "remaining_rms_ratio": [
+              0.4174772769212723,
+              0.47322340309619904,
+              0.6110228180885315
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.37729205191135406,
+              1.3561484813690186,
+              151.60354614257812
+            ],
+            "noise_energy": [
+              1.1007495999336243,
+              3.3586928844451904,
+              541.7128784179688
+            ],
+            "direction_cosine": [
+              0.9193590402603149,
+              0.9607819318771362,
+              0.9816940605640412
+            ],
+            "remaining_rms_ratio": [
+              0.4031439870595932,
+              0.45705339312553406,
+              0.5565965533256532
+            ]
+          }
+        },
+        "practical_low_urban": {
+          "band_1_8": {
+            "replaced": 300,
+            "learned_energy": [
+              0.04765922911465168,
+              4.012297868728638,
+              8.813376998901367
+            ],
+            "noise_energy": [
+              0.15220605731010436,
+              11.16529130935669,
+              55.854608917236334
+            ],
+            "direction_cosine": [
+              0.7639191448688507,
+              0.8968767523765564,
+              0.9574903130531311
+            ],
+            "remaining_rms_ratio": [
+              0.5150132000446319,
+              0.5815915167331696,
+              0.7100495874881745
+            ]
+          },
+          "band_9_32": {
+            "replaced": 300,
+            "learned_energy": [
+              0.15692826211452485,
+              12.028162002563477,
+              29.646305465698244
+            ],
+            "noise_energy": [
+              0.46240194439888,
+              33.81465721130371,
+              167.84288787841805
+            ],
+            "direction_cosine": [
+              0.940112727880478,
+              0.973518043756485,
+              0.9974449157714844
+            ],
+            "remaining_rms_ratio": [
+              0.4217913895845413,
+              0.4602467268705368,
+              0.6321606457233429
+            ]
+          },
+          "band_33_64": {
+            "replaced": 300,
+            "learned_energy": [
+              0.23414493650197984,
+              16.608436584472656,
+              40.651601028442386
+            ],
+            "noise_energy": [
+              0.6376504182815552,
+              45.90415573120117,
+              220.32608642578163
+            ],
+            "direction_cosine": [
+              0.9484621524810791,
+              0.9674458801746368,
+              0.9990947425365448
+            ],
+            "remaining_rms_ratio": [
+              0.4091367989778519,
+              0.4567724019289017,
+              0.6077817738056183
+            ]
+          },
+          "band_65_192": {
+            "replaced": 300,
+            "learned_energy": [
+              0.9474215030670167,
+              63.15273666381836,
+              158.36915283203126
+            ],
+            "noise_energy": [
+              2.3910326242446898,
+              169.7981414794922,
+              826.1996093750005
+            ],
+            "direction_cosine": [
+              0.9479779958724975,
+              0.9653820991516113,
+              0.9992009103298187
+            ],
+            "remaining_rms_ratio": [
+              0.3953553169965744,
+              0.45507095754146576,
+              0.5851136565208437
+            ]
+          }
+        }
+      },
+      "bands_dechirped_khz": [
+        [
+          "band_1_8",
+          1,
+          8
+        ],
+        [
+          "band_9_32",
+          9,
+          32
+        ],
+        [
+          "band_33_64",
+          33,
+          64
+        ],
+        [
+          "band_65_192",
+          65,
+          192
+        ]
+      ],
+      "edit_energy": "matched_per_packet_and_band",
+      "zero_noise": "retain_learned"
+    },
+    "paired_contrasts": {
+      "band_1_8_vs_outer_half": {
+        "net_six": 13,
+        "net_low": -1,
+        "CI95_net_six": [
+          -3.0,
+          29.0
+        ],
+        "CI95_net_low": [
+          -10.0,
+          8.0
+        ]
+      },
+      "band_9_32_vs_outer_half": {
+        "net_six": 62,
+        "net_low": 13,
+        "CI95_net_six": [
+          44.0,
+          81.0
+        ],
+        "CI95_net_low": [
+          2.0,
+          25.0
+        ]
+      },
+      "band_33_64_vs_outer_half": {
+        "net_six": 29,
+        "net_low": 2,
+        "CI95_net_six": [
+          12.0,
+          47.0
+        ],
+        "CI95_net_low": [
+          -7.0,
+          12.0
+        ]
+      },
+      "band_65_192_vs_outer_half": {
+        "net_six": 6,
+        "net_low": -3,
+        "CI95_net_six": [
+          -8.0,
+          21.0
+        ],
+        "CI95_net_low": [
+          -11.024999999999999,
+          6.0
+        ]
+      },
+      "all_bands_vs_outer_half": {
+        "net_six": 79,
+        "net_low": 13,
+        "CI95_net_six": [
+          55.975,
+          104.0
+        ],
+        "CI95_net_low": [
+          1.0,
+          26.0
+        ]
+      }
+    }
+  },
+  "paired": {
+    "band_1_8": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 3,
+        "harms": 2,
+        "net": 1,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": -2
+        }
+      },
+      "practical_mid": {
+        "repairs": 7,
+        "harms": 1,
+        "net": 6,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 2,
+          "3": 1,
+          "4": 2
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 7,
+        "harms": 2,
+        "net": 5,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": -1,
+          "3": 1,
+          "4": 3
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 4,
+        "harms": 3,
+        "net": 1,
+        "by_receiver": {
+          "0": 0,
+          "1": 2,
+          "2": 0,
+          "3": -1,
+          "4": 0
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 8,
+        "harms": 7,
+        "net": 1,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 0,
+          "3": 1,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 11,
+        "harms": 12,
+        "net": -1,
+        "by_receiver": {
+          "0": 2,
+          "1": 1,
+          "2": 2,
+          "3": 0,
+          "4": -6
+        }
+      },
+      "six": {
+        "repairs": 40,
+        "harms": 27,
+        "net": 13,
+        "by_receiver": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": -3
+        }
+      }
+    },
+    "band_9_32": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 5,
+        "harms": 0,
+        "net": 5,
+        "by_receiver": {
+          "0": 1,
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 1
+        }
+      },
+      "practical_mid": {
+        "repairs": 14,
+        "harms": 1,
+        "net": 13,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 3,
+          "3": 6,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 16,
+        "harms": 1,
+        "net": 15,
+        "by_receiver": {
+          "0": 4,
+          "1": 1,
+          "2": 1,
+          "3": 7,
+          "4": 2
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 15,
+        "harms": 3,
+        "net": 12,
+        "by_receiver": {
+          "0": 2,
+          "1": 3,
+          "2": 2,
+          "3": 1,
+          "4": 4
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 8,
+        "harms": 4,
+        "net": 4,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 0,
+          "3": 1,
+          "4": 3
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 23,
+        "harms": 10,
+        "net": 13,
+        "by_receiver": {
+          "0": 0,
+          "1": 6,
+          "2": 4,
+          "3": 5,
+          "4": -2
+        }
+      },
+      "six": {
+        "repairs": 81,
+        "harms": 19,
+        "net": 62,
+        "by_receiver": {
+          "0": 8,
+          "1": 10,
+          "2": 11,
+          "3": 22,
+          "4": 11
+        }
+      }
+    },
+    "band_33_64": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 8,
+        "harms": 2,
+        "net": 6,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 3,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 6,
+        "harms": 2,
+        "net": 4,
+        "by_receiver": {
+          "0": 2,
+          "1": 1,
+          "2": 2,
+          "3": -1,
+          "4": 0
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 8,
+        "harms": 2,
+        "net": 6,
+        "by_receiver": {
+          "0": 2,
+          "1": 2,
+          "2": 0,
+          "3": 2,
+          "4": 0
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 3,
+        "harms": 0,
+        "net": 3,
+        "by_receiver": {
+          "0": 0,
+          "1": 1,
+          "2": 1,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 12,
+        "harms": 4,
+        "net": 8,
+        "by_receiver": {
+          "0": 3,
+          "1": 3,
+          "2": 0,
+          "3": 2,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 12,
+        "harms": 10,
+        "net": 2,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 0,
+          "4": -1
+        }
+      },
+      "six": {
+        "repairs": 49,
+        "harms": 20,
+        "net": 29,
+        "by_receiver": {
+          "0": 9,
+          "1": 9,
+          "2": 5,
+          "3": 6,
+          "4": 0
+        }
+      }
+    },
+    "band_65_192": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 2,
+        "harms": 1,
+        "net": 1,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 1,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 6,
+        "harms": 4,
+        "net": 2,
+        "by_receiver": {
+          "0": -1,
+          "1": -1,
+          "2": 2,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 5,
+        "harms": 2,
+        "net": 3,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": -1,
+          "3": 3,
+          "4": 1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 4,
+        "harms": 1,
+        "net": 3,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": -1,
+          "3": 0,
+          "4": 2
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 11,
+        "harms": 11,
+        "net": 0,
+        "by_receiver": {
+          "0": 2,
+          "1": -2,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 9,
+        "harms": 12,
+        "net": -3,
+        "by_receiver": {
+          "0": -1,
+          "1": -1,
+          "2": 4,
+          "3": 1,
+          "4": -6
+        }
+      },
+      "six": {
+        "repairs": 37,
+        "harms": 31,
+        "net": 6,
+        "by_receiver": {
+          "0": 1,
+          "1": -3,
+          "2": 5,
+          "3": 5,
+          "4": -2
+        }
+      }
+    },
+    "all_bands": {
+      "clean": {
+        "repairs": 0,
+        "harms": 0,
+        "net": 0,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 10,
+        "harms": 0,
+        "net": 10,
+        "by_receiver": {
+          "0": 2,
+          "1": 2,
+          "2": 1,
+          "3": 3,
+          "4": 2
+        }
+      },
+      "practical_mid": {
+        "repairs": 21,
+        "harms": 2,
+        "net": 19,
+        "by_receiver": {
+          "0": 2,
+          "1": 1,
+          "2": 5,
+          "3": 4,
+          "4": 7
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 20,
+        "harms": 4,
+        "net": 16,
+        "by_receiver": {
+          "0": 2,
+          "1": 2,
+          "2": 3,
+          "3": 7,
+          "4": 2
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 14,
+        "harms": 3,
+        "net": 11,
+        "by_receiver": {
+          "0": 2,
+          "1": 3,
+          "2": 1,
+          "3": 2,
+          "4": 3
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 19,
+        "harms": 9,
+        "net": 10,
+        "by_receiver": {
+          "0": 3,
+          "1": 1,
+          "2": 1,
+          "3": 6,
+          "4": -1
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 27,
+        "harms": 14,
+        "net": 13,
+        "by_receiver": {
+          "0": 3,
+          "1": 6,
+          "2": 4,
+          "3": 4,
+          "4": -4
+        }
+      },
+      "six": {
+        "repairs": 111,
+        "harms": 32,
+        "net": 79,
+        "by_receiver": {
+          "0": 14,
+          "1": 15,
+          "2": 15,
+          "3": 26,
+          "4": 9
+        }
+      }
+    }
+  }
+}

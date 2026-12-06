@@ -1,0 +1,2482 @@
+{
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 85.5,
+      "practical/practical_low_urban": 66.5,
+      "weak_leo/leo_low_elev_weak": 39.5,
+      "legacy_sat/storm_mp": 18.5,
+      "sparse_doppler/sparse_wide": 24.0,
+      "image_ar/colored_reverse": 21.5,
+      "multipath_burst/impulse_heavy": 22.0,
+      "fractional_clock/stress": 18.0,
+      "accelerating_doppler/stress": 20.5,
+      "time_selective/stress": 18.0,
+      "narrowband/stress": 24.5
+    },
+    "direct": {
+      "clean": 85.5,
+      "practical/practical_low_urban": 54.0,
+      "weak_leo/leo_low_elev_weak": 44.0,
+      "legacy_sat/storm_mp": 35.5,
+      "sparse_doppler/sparse_wide": 28.999999999999996,
+      "image_ar/colored_reverse": 27.500000000000004,
+      "multipath_burst/impulse_heavy": 35.0,
+      "fractional_clock/stress": 28.999999999999996,
+      "accelerating_doppler/stress": 32.0,
+      "time_selective/stress": 23.5,
+      "narrowband/stress": 28.499999999999996
+    },
+    "dura": {
+      "clean": 85.5,
+      "practical/practical_low_urban": 63.0,
+      "weak_leo/leo_low_elev_weak": 37.5,
+      "legacy_sat/storm_mp": 18.0,
+      "sparse_doppler/sparse_wide": 17.5,
+      "image_ar/colored_reverse": 20.5,
+      "multipath_burst/impulse_heavy": 18.5,
+      "fractional_clock/stress": 15.0,
+      "accelerating_doppler/stress": 19.5,
+      "time_selective/stress": 17.0,
+      "narrowband/stress": 23.0
+    },
+    "real_gain": {
+      "clean": 83.5,
+      "practical/practical_low_urban": 45.0,
+      "weak_leo/leo_low_elev_weak": 41.0,
+      "legacy_sat/storm_mp": 40.0,
+      "sparse_doppler/sparse_wide": 26.5,
+      "image_ar/colored_reverse": 28.999999999999996,
+      "multipath_burst/impulse_heavy": 28.999999999999996,
+      "fractional_clock/stress": 32.5,
+      "accelerating_doppler/stress": 31.0,
+      "time_selective/stress": 24.0,
+      "narrowband/stress": 30.0
+    }
+  },
+  "disturbed_aggregate": {
+    "candidate": {
+      "mean_percent": 27.3,
+      "worst_case": "fractional_clock/stress",
+      "worst_percent": 18.0
+    },
+    "direct": {
+      "mean_percent": 33.800000000000004,
+      "worst_case": "time_selective/stress",
+      "worst_percent": 23.5
+    },
+    "dura": {
+      "mean_percent": 24.95,
+      "worst_case": "fractional_clock/stress",
+      "worst_percent": 15.0
+    },
+    "real_gain": {
+      "mean_percent": 32.800000000000004,
+      "worst_case": "time_selective/stress",
+      "worst_percent": 24.0
+    }
+  },
+  "paired": {
+    "direct": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 31,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 41,
+        "harmed": 16,
+        "net": 25,
+        "difference_pp": 12.5,
+        "ci95_difference_pp": [
+          5.487500000000001,
+          19.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 5,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 28,
+              "net": -6,
+              "difference_pp": -21.428571428571427
+            },
+            "2": {
+              "count": 32,
+              "net": 10,
+              "difference_pp": 31.25
+            },
+            "3": {
+              "count": 31,
+              "net": 6,
+              "difference_pp": 19.35483870967742
+            },
+            "4": {
+              "count": 38,
+              "net": 9,
+              "difference_pp": 23.684210526315788
+            },
+            "5": {
+              "count": 41,
+              "net": 1,
+              "difference_pp": 2.4390243902439024
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 9,
+              "difference_pp": 17.307692307692307
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 4,
+              "difference_pp": 9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 5,
+              "difference_pp": 9.615384615384617
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 7,
+              "difference_pp": 13.20754716981132
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 16,
+        "harmed": 25,
+        "net": -9,
+        "difference_pp": -4.5,
+        "ci95_difference_pp": [
+          -10.5,
+          1.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 3,
+              "difference_pp": 10.0
+            },
+            "1": {
+              "count": 28,
+              "net": -1,
+              "difference_pp": -3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": -4,
+              "difference_pp": -12.5
+            },
+            "3": {
+              "count": 31,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 38,
+              "net": -1,
+              "difference_pp": -2.631578947368421
+            },
+            "5": {
+              "count": 41,
+              "net": -6,
+              "difference_pp": -14.634146341463413
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -5,
+              "difference_pp": -9.433962264150944
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 16,
+        "harmed": 50,
+        "net": -34,
+        "difference_pp": -17.0,
+        "ci95_difference_pp": [
+          -24.5125,
+          -9.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -6,
+              "difference_pp": -20.0
+            },
+            "1": {
+              "count": 28,
+              "net": -2,
+              "difference_pp": -7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": -5,
+              "difference_pp": -13.157894736842104
+            },
+            "5": {
+              "count": 41,
+              "net": -16,
+              "difference_pp": -39.02439024390244
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -17,
+              "difference_pp": -32.69230769230769
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -6,
+              "difference_pp": -13.953488372093023
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -1,
+              "difference_pp": -1.9230769230769231
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -10,
+              "difference_pp": -18.867924528301888
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 19,
+        "harmed": 29,
+        "net": -10,
+        "difference_pp": -5.0,
+        "ci95_difference_pp": [
+          -11.5,
+          2.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 2,
+              "difference_pp": 6.666666666666667
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": -11,
+              "difference_pp": -26.82926829268293
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -12,
+              "difference_pp": -23.076923076923077
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -1,
+              "difference_pp": -2.3255813953488373
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 4,
+              "difference_pp": 7.6923076923076925
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -1,
+              "difference_pp": -1.8867924528301887
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 28,
+        "harmed": 40,
+        "net": -12,
+        "difference_pp": -6.0,
+        "ci95_difference_pp": [
+          -14.5,
+          2.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -3,
+              "difference_pp": -10.0
+            },
+            "1": {
+              "count": 28,
+              "net": 1,
+              "difference_pp": 3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": 3,
+              "difference_pp": 9.375
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 4,
+              "difference_pp": 10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -16,
+              "difference_pp": -39.02439024390244
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -8,
+              "difference_pp": -15.384615384615385
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 2,
+              "difference_pp": 3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -4,
+              "difference_pp": -7.547169811320755
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 19,
+        "harmed": 45,
+        "net": -26,
+        "difference_pp": -13.0,
+        "ci95_difference_pp": [
+          -20.5,
+          -5.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -11,
+              "difference_pp": -36.666666666666664
+            },
+            "1": {
+              "count": 28,
+              "net": 2,
+              "difference_pp": 7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": 1,
+              "difference_pp": 3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": -2,
+              "difference_pp": -5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": -15,
+              "difference_pp": -36.58536585365854
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -15,
+              "difference_pp": -28.846153846153843
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -6,
+              "difference_pp": -13.953488372093023
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -7,
+              "difference_pp": -13.461538461538462
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 2,
+              "difference_pp": 3.7735849056603774
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 14,
+        "harmed": 36,
+        "net": -22,
+        "difference_pp": -11.0,
+        "ci95_difference_pp": [
+          -17.5,
+          -4.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 1,
+              "difference_pp": 3.3333333333333335
+            },
+            "1": {
+              "count": 28,
+              "net": -1,
+              "difference_pp": -3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": -7,
+              "difference_pp": -18.421052631578945
+            },
+            "5": {
+              "count": 41,
+              "net": -11,
+              "difference_pp": -26.82926829268293
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -15,
+              "difference_pp": -28.846153846153843
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 4,
+              "difference_pp": 9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -5,
+              "difference_pp": -9.615384615384617
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -6,
+              "difference_pp": -11.320754716981133
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 20,
+        "harmed": 43,
+        "net": -23,
+        "difference_pp": -11.5,
+        "ci95_difference_pp": [
+          -19.5,
+          -4.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -3,
+              "difference_pp": -10.0
+            },
+            "1": {
+              "count": 28,
+              "net": -7,
+              "difference_pp": -25.0
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": 2,
+              "difference_pp": 5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": -10,
+              "difference_pp": -24.390243902439025
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -5,
+              "difference_pp": -9.615384615384617
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -4,
+              "difference_pp": -9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -1,
+              "difference_pp": -1.9230769230769231
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -13,
+              "difference_pp": -24.528301886792452
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 10,
+        "harmed": 21,
+        "net": -11,
+        "difference_pp": -5.5,
+        "ci95_difference_pp": [
+          -10.5,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 2,
+              "difference_pp": 6.666666666666667
+            },
+            "1": {
+              "count": 28,
+              "net": -5,
+              "difference_pp": -17.857142857142858
+            },
+            "2": {
+              "count": 32,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": -4,
+              "difference_pp": -10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -3,
+              "difference_pp": -7.317073170731707
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 1,
+              "difference_pp": 2.3255813953488373
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -8,
+              "difference_pp": -15.09433962264151
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 24,
+        "harmed": 32,
+        "net": -8,
+        "difference_pp": -4.0,
+        "ci95_difference_pp": [
+          -11.0125,
+          3.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -3,
+              "difference_pp": -10.0
+            },
+            "1": {
+              "count": 28,
+              "net": -5,
+              "difference_pp": -17.857142857142858
+            },
+            "2": {
+              "count": 32,
+              "net": 1,
+              "difference_pp": 3.125
+            },
+            "3": {
+              "count": 31,
+              "net": 1,
+              "difference_pp": 3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 4,
+              "difference_pp": 10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -6,
+              "difference_pp": -14.634146341463413
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -2,
+              "difference_pp": -3.7735849056603774
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 207,
+        "harmed": 337,
+        "net": -130,
+        "difference_pp": -6.5,
+        "ci95_difference_pp": [
+          -9.05,
+          -3.848750000000007
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -13,
+              "difference_pp": -4.333333333333334
+            },
+            "1": {
+              "count": 28,
+              "net": -24,
+              "difference_pp": -8.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": 8,
+              "difference_pp": 2.5
+            },
+            "3": {
+              "count": 31,
+              "net": -8,
+              "difference_pp": -2.5806451612903225
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": -93,
+              "difference_pp": -22.68292682926829
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -69,
+              "difference_pp": -13.269230769230768
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -14,
+              "difference_pp": -3.255813953488372
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -7,
+              "difference_pp": -1.3461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -40,
+              "difference_pp": -7.547169811320755
+            }
+          }
+        }
+      }
+    },
+    "dura": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 31,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 23,
+        "harmed": 16,
+        "net": 7,
+        "difference_pp": 3.5000000000000004,
+        "ci95_difference_pp": [
+          -2.5,
+          9.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": -1,
+              "difference_pp": -3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": 5,
+              "difference_pp": 15.625
+            },
+            "3": {
+              "count": 31,
+              "net": -2,
+              "difference_pp": -6.451612903225806
+            },
+            "4": {
+              "count": 38,
+              "net": -2,
+              "difference_pp": -5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": 7,
+              "difference_pp": 17.073170731707318
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 3,
+              "difference_pp": 5.769230769230769
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 8,
+              "difference_pp": 15.384615384615385
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -2,
+              "difference_pp": -3.7735849056603774
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 28,
+        "harmed": 24,
+        "net": 4,
+        "difference_pp": 2.0,
+        "ci95_difference_pp": [
+          -5.5,
+          9.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 4,
+              "difference_pp": 13.333333333333334
+            },
+            "1": {
+              "count": 28,
+              "net": 7,
+              "difference_pp": 25.0
+            },
+            "2": {
+              "count": 32,
+              "net": -6,
+              "difference_pp": -18.75
+            },
+            "3": {
+              "count": 31,
+              "net": -2,
+              "difference_pp": -6.451612903225806
+            },
+            "4": {
+              "count": 38,
+              "net": -1,
+              "difference_pp": -2.631578947368421
+            },
+            "5": {
+              "count": 41,
+              "net": 2,
+              "difference_pp": 4.878048780487805
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -4,
+              "difference_pp": -7.6923076923076925
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 2,
+              "difference_pp": 4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 6,
+              "difference_pp": 11.538461538461538
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 18,
+        "harmed": 17,
+        "net": 1,
+        "difference_pp": 0.5,
+        "ci95_difference_pp": [
+          -5.5,
+          6.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -1,
+              "difference_pp": -3.3333333333333335
+            },
+            "1": {
+              "count": 28,
+              "net": 1,
+              "difference_pp": 3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": -2,
+              "difference_pp": -6.25
+            },
+            "3": {
+              "count": 31,
+              "net": -2,
+              "difference_pp": -6.451612903225806
+            },
+            "4": {
+              "count": 38,
+              "net": 2,
+              "difference_pp": 5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": 3,
+              "difference_pp": 7.317073170731707
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -1,
+              "difference_pp": -1.9230769230769231
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 2,
+              "difference_pp": 4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 2,
+              "difference_pp": 3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -2,
+              "difference_pp": -3.7735849056603774
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 27,
+        "harmed": 14,
+        "net": 13,
+        "difference_pp": 6.5,
+        "ci95_difference_pp": [
+          0.5,
+          12.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 6,
+              "difference_pp": 20.0
+            },
+            "1": {
+              "count": 28,
+              "net": 1,
+              "difference_pp": 3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": 3,
+              "difference_pp": 9.375
+            },
+            "3": {
+              "count": 31,
+              "net": -3,
+              "difference_pp": -9.67741935483871
+            },
+            "4": {
+              "count": 38,
+              "net": 2,
+              "difference_pp": 5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": 4,
+              "difference_pp": 9.75609756097561
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 4,
+              "difference_pp": 9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 4,
+              "difference_pp": 7.6923076923076925
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 7,
+              "difference_pp": 13.20754716981132
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 30,
+        "harmed": 28,
+        "net": 2,
+        "difference_pp": 1.0,
+        "ci95_difference_pp": [
+          -6.5,
+          8.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -1,
+              "difference_pp": -3.3333333333333335
+            },
+            "1": {
+              "count": 28,
+              "net": 1,
+              "difference_pp": 3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -6,
+              "difference_pp": -19.35483870967742
+            },
+            "4": {
+              "count": 38,
+              "net": 6,
+              "difference_pp": 15.789473684210526
+            },
+            "5": {
+              "count": 41,
+              "net": 3,
+              "difference_pp": 7.317073170731707
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 6,
+              "difference_pp": 11.320754716981133
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 28,
+        "harmed": 21,
+        "net": 7,
+        "difference_pp": 3.5000000000000004,
+        "ci95_difference_pp": [
+          -3.5,
+          11.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -4,
+              "difference_pp": -13.333333333333334
+            },
+            "1": {
+              "count": 28,
+              "net": 3,
+              "difference_pp": 10.714285714285714
+            },
+            "2": {
+              "count": 32,
+              "net": 1,
+              "difference_pp": 3.125
+            },
+            "3": {
+              "count": 31,
+              "net": 3,
+              "difference_pp": 9.67741935483871
+            },
+            "4": {
+              "count": 38,
+              "net": 4,
+              "difference_pp": 10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 1,
+              "difference_pp": 1.9230769230769231
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 1,
+              "difference_pp": 2.3255813953488373
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 3,
+              "difference_pp": 5.769230769230769
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 2,
+              "difference_pp": 3.7735849056603774
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 27,
+        "harmed": 21,
+        "net": 6,
+        "difference_pp": 3.0,
+        "ci95_difference_pp": [
+          -4.0,
+          10.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 6,
+              "difference_pp": 20.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": -4,
+              "difference_pp": -12.5
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": 8,
+              "difference_pp": 19.51219512195122
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 1,
+              "difference_pp": 2.3255813953488373
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 6,
+              "difference_pp": 11.538461538461538
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 1,
+              "difference_pp": 1.8867924528301887
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 28,
+        "harmed": 26,
+        "net": 2,
+        "difference_pp": 1.0,
+        "ci95_difference_pp": [
+          -6.5,
+          8.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 2,
+              "difference_pp": 6.666666666666667
+            },
+            "1": {
+              "count": 28,
+              "net": -1,
+              "difference_pp": -3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": -2,
+              "difference_pp": -6.25
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": -2,
+              "difference_pp": -5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": 9,
+              "difference_pp": 21.951219512195124
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 3,
+              "difference_pp": 5.769230769230769
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -4,
+              "difference_pp": -9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 4,
+              "difference_pp": 7.6923076923076925
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -1,
+              "difference_pp": -1.8867924528301887
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 17,
+        "harmed": 15,
+        "net": 2,
+        "difference_pp": 1.0,
+        "ci95_difference_pp": [
+          -4.5,
+          6.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 5,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 28,
+              "net": 2,
+              "difference_pp": 7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -2,
+              "difference_pp": -6.25
+            },
+            "3": {
+              "count": 31,
+              "net": -4,
+              "difference_pp": -12.903225806451612
+            },
+            "4": {
+              "count": 38,
+              "net": -2,
+              "difference_pp": -5.263157894736842
+            },
+            "5": {
+              "count": 41,
+              "net": 3,
+              "difference_pp": 7.317073170731707
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 4,
+              "difference_pp": 9.30232558139535
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 23,
+        "harmed": 20,
+        "net": 3,
+        "difference_pp": 1.5,
+        "ci95_difference_pp": [
+          -5.0,
+          7.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -3,
+              "difference_pp": -10.0
+            },
+            "1": {
+              "count": 28,
+              "net": -2,
+              "difference_pp": -7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -2,
+              "difference_pp": -6.451612903225806
+            },
+            "4": {
+              "count": 38,
+              "net": 5,
+              "difference_pp": 13.157894736842104
+            },
+            "5": {
+              "count": 41,
+              "net": 6,
+              "difference_pp": 14.634146341463413
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 1,
+              "difference_pp": 1.9230769230769231
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 2,
+              "difference_pp": 3.7735849056603774
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 249,
+        "harmed": 202,
+        "net": 47,
+        "difference_pp": 2.35,
+        "ci95_difference_pp": [
+          0.05,
+          4.5512499999999925
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 14,
+              "difference_pp": 4.666666666666666
+            },
+            "1": {
+              "count": 28,
+              "net": 11,
+              "difference_pp": 3.9285714285714284
+            },
+            "2": {
+              "count": 32,
+              "net": -9,
+              "difference_pp": -2.8125
+            },
+            "3": {
+              "count": 31,
+              "net": -26,
+              "difference_pp": -8.387096774193548
+            },
+            "4": {
+              "count": 38,
+              "net": 12,
+              "difference_pp": 3.1578947368421053
+            },
+            "5": {
+              "count": 41,
+              "net": 45,
+              "difference_pp": 10.975609756097562
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -3,
+              "difference_pp": -0.5769230769230769
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 6,
+              "difference_pp": 1.3953488372093024
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 31,
+              "difference_pp": 5.961538461538462
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 13,
+              "difference_pp": 2.452830188679245
+            }
+          }
+        }
+      }
+    },
+    "real_gain": {
+      "clean": {
+        "repaired": 5,
+        "harmed": 1,
+        "net": 4,
+        "difference_pp": 2.0,
+        "ci95_difference_pp": [
+          0.0,
+          4.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": 4,
+              "difference_pp": 14.285714285714285
+            },
+            "2": {
+              "count": 32,
+              "net": 1,
+              "difference_pp": 3.125
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 41,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 2,
+              "difference_pp": 3.8461538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 2,
+              "difference_pp": 3.7735849056603774
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 57,
+        "harmed": 14,
+        "net": 43,
+        "difference_pp": 21.5,
+        "ci95_difference_pp": [
+          14.0,
+          29.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 10,
+              "difference_pp": 33.33333333333333
+            },
+            "1": {
+              "count": 28,
+              "net": -8,
+              "difference_pp": -28.57142857142857
+            },
+            "2": {
+              "count": 32,
+              "net": 9,
+              "difference_pp": 28.125
+            },
+            "3": {
+              "count": 31,
+              "net": 8,
+              "difference_pp": 25.806451612903224
+            },
+            "4": {
+              "count": 38,
+              "net": 13,
+              "difference_pp": 34.21052631578947
+            },
+            "5": {
+              "count": 41,
+              "net": 11,
+              "difference_pp": 26.82926829268293
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 9,
+              "difference_pp": 17.307692307692307
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 7,
+              "difference_pp": 16.27906976744186
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 11,
+              "difference_pp": 21.153846153846153
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 16,
+              "difference_pp": 30.18867924528302
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 24,
+        "harmed": 27,
+        "net": -3,
+        "difference_pp": -1.5,
+        "ci95_difference_pp": [
+          -8.5,
+          5.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 6,
+              "difference_pp": 20.0
+            },
+            "1": {
+              "count": 28,
+              "net": 2,
+              "difference_pp": 7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -4,
+              "difference_pp": -12.5
+            },
+            "3": {
+              "count": 31,
+              "net": 3,
+              "difference_pp": 9.67741935483871
+            },
+            "4": {
+              "count": 38,
+              "net": -4,
+              "difference_pp": -10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -6,
+              "difference_pp": -14.634146341463413
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 1,
+              "difference_pp": 1.9230769230769231
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -3,
+              "difference_pp": -6.976744186046512
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 2,
+              "difference_pp": 3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -3,
+              "difference_pp": -5.660377358490567
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 20,
+        "harmed": 63,
+        "net": -43,
+        "difference_pp": -21.5,
+        "ci95_difference_pp": [
+          -29.5,
+          -13.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -7,
+              "difference_pp": -23.333333333333332
+            },
+            "1": {
+              "count": 28,
+              "net": -1,
+              "difference_pp": -3.571428571428571
+            },
+            "2": {
+              "count": 32,
+              "net": -4,
+              "difference_pp": -12.5
+            },
+            "3": {
+              "count": 31,
+              "net": -6,
+              "difference_pp": -19.35483870967742
+            },
+            "4": {
+              "count": 38,
+              "net": -11,
+              "difference_pp": -28.947368421052634
+            },
+            "5": {
+              "count": 41,
+              "net": -14,
+              "difference_pp": -34.146341463414636
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -19,
+              "difference_pp": -36.53846153846153
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -6,
+              "difference_pp": -13.953488372093023
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -6,
+              "difference_pp": -11.538461538461538
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -12,
+              "difference_pp": -22.641509433962266
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 20,
+        "harmed": 25,
+        "net": -5,
+        "difference_pp": -2.5,
+        "ci95_difference_pp": [
+          -9.0,
+          4.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": -1,
+              "difference_pp": -3.125
+            },
+            "3": {
+              "count": 31,
+              "net": 1,
+              "difference_pp": 3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 5,
+              "difference_pp": 13.157894736842104
+            },
+            "5": {
+              "count": 41,
+              "net": -10,
+              "difference_pp": -24.390243902439025
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -8,
+              "difference_pp": -15.384615384615385
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -2,
+              "difference_pp": -4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 2,
+              "difference_pp": 3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 3,
+              "difference_pp": 5.660377358490567
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 27,
+        "harmed": 42,
+        "net": -15,
+        "difference_pp": -7.5,
+        "ci95_difference_pp": [
+          -15.5,
+          0.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -5,
+              "difference_pp": -16.666666666666664
+            },
+            "1": {
+              "count": 28,
+              "net": 2,
+              "difference_pp": 7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -7,
+              "difference_pp": -21.875
+            },
+            "3": {
+              "count": 31,
+              "net": 1,
+              "difference_pp": 3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 11,
+              "difference_pp": 28.947368421052634
+            },
+            "5": {
+              "count": 41,
+              "net": -17,
+              "difference_pp": -41.46341463414634
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -13,
+              "difference_pp": -25.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 2,
+              "difference_pp": 4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -4,
+              "difference_pp": -7.547169811320755
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 22,
+        "harmed": 36,
+        "net": -14,
+        "difference_pp": -7.000000000000001,
+        "ci95_difference_pp": [
+          -14.5,
+          0.5124999999999318
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -6,
+              "difference_pp": -20.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": -3,
+              "difference_pp": -9.375
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 4,
+              "difference_pp": 10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -8,
+              "difference_pp": -19.51219512195122
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -11,
+              "difference_pp": -21.153846153846153
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -5,
+              "difference_pp": -11.627906976744185
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": 2,
+              "difference_pp": 3.7735849056603774
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 12,
+        "harmed": 41,
+        "net": -29,
+        "difference_pp": -14.499999999999998,
+        "ci95_difference_pp": [
+          -21.5,
+          -7.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -2,
+              "difference_pp": -6.666666666666667
+            },
+            "1": {
+              "count": 28,
+              "net": -2,
+              "difference_pp": -7.142857142857142
+            },
+            "2": {
+              "count": 32,
+              "net": -6,
+              "difference_pp": -18.75
+            },
+            "3": {
+              "count": 31,
+              "net": -2,
+              "difference_pp": -6.451612903225806
+            },
+            "4": {
+              "count": 38,
+              "net": -4,
+              "difference_pp": -10.526315789473683
+            },
+            "5": {
+              "count": 41,
+              "net": -13,
+              "difference_pp": -31.70731707317073
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -13,
+              "difference_pp": -25.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 2,
+              "difference_pp": 4.651162790697675
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -6,
+              "difference_pp": -11.538461538461538
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -12,
+              "difference_pp": -22.641509433962266
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 17,
+        "harmed": 38,
+        "net": -21,
+        "difference_pp": -10.5,
+        "ci95_difference_pp": [
+          -17.5,
+          -3.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -3,
+              "difference_pp": -10.0
+            },
+            "1": {
+              "count": 28,
+              "net": -4,
+              "difference_pp": -14.285714285714285
+            },
+            "2": {
+              "count": 32,
+              "net": -3,
+              "difference_pp": -9.375
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 1,
+              "difference_pp": 2.631578947368421
+            },
+            "5": {
+              "count": 41,
+              "net": -11,
+              "difference_pp": -26.82926829268293
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -6,
+              "difference_pp": -13.953488372093023
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -15,
+              "difference_pp": -28.30188679245283
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 11,
+        "harmed": 23,
+        "net": -12,
+        "difference_pp": -6.0,
+        "ci95_difference_pp": [
+          -11.5,
+          -0.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 28,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 32,
+              "net": -5,
+              "difference_pp": -15.625
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": -5,
+              "difference_pp": -13.157894736842104
+            },
+            "5": {
+              "count": 41,
+              "net": -1,
+              "difference_pp": -2.4390243902439024
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -3,
+              "difference_pp": -5.769230769230769
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": -2,
+              "difference_pp": -3.8461538461538463
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -7,
+              "difference_pp": -13.20754716981132
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 27,
+        "harmed": 38,
+        "net": -11,
+        "difference_pp": -5.5,
+        "ci95_difference_pp": [
+          -13.0,
+          2.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -4,
+              "difference_pp": -13.333333333333334
+            },
+            "1": {
+              "count": 28,
+              "net": -5,
+              "difference_pp": -17.857142857142858
+            },
+            "2": {
+              "count": 32,
+              "net": -2,
+              "difference_pp": -6.25
+            },
+            "3": {
+              "count": 31,
+              "net": -1,
+              "difference_pp": -3.225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 7,
+              "difference_pp": 18.421052631578945
+            },
+            "5": {
+              "count": 41,
+              "net": -6,
+              "difference_pp": -14.634146341463413
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -5,
+              "difference_pp": -11.627906976744185
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -6,
+              "difference_pp": -11.320754716981133
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 237,
+        "harmed": 347,
+        "net": -110,
+        "difference_pp": -5.5,
+        "ci95_difference_pp": [
+          -8.15125,
+          -2.648750000000007
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 30,
+              "net": -11,
+              "difference_pp": -3.6666666666666665
+            },
+            "1": {
+              "count": 28,
+              "net": -16,
+              "difference_pp": -5.7142857142857135
+            },
+            "2": {
+              "count": 32,
+              "net": -26,
+              "difference_pp": -8.125
+            },
+            "3": {
+              "count": 31,
+              "net": 1,
+              "difference_pp": 0.3225806451612903
+            },
+            "4": {
+              "count": 38,
+              "net": 17,
+              "difference_pp": 4.473684210526316
+            },
+            "5": {
+              "count": 41,
+              "net": -75,
+              "difference_pp": -18.29268292682927
+            }
+          },
+          "day": {
+            "2021_03_01": {
+              "count": 52,
+              "net": -57,
+              "difference_pp": -10.961538461538463
+            },
+            "2021_03_08": {
+              "count": 43,
+              "net": -16,
+              "difference_pp": -3.72093023255814
+            },
+            "2021_03_15": {
+              "count": 52,
+              "net": 1,
+              "difference_pp": 0.19230769230769232
+            },
+            "2021_03_23": {
+              "count": 53,
+              "net": -38,
+              "difference_pp": -7.169811320754716
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": "ANALYZED",
+  "dataset": "wisig",
+  "receiver": "20-1",
+  "count": 200,
+  "truth_last": true,
+  "historic_full_exposure": true,
+  "conditions": [
+    "clean",
+    "practical/practical_low_urban",
+    "weak_leo/leo_low_elev_weak",
+    "legacy_sat/storm_mp",
+    "sparse_doppler/sparse_wide",
+    "image_ar/colored_reverse",
+    "multipath_burst/impulse_heavy",
+    "fractional_clock/stress",
+    "accelerating_doppler/stress",
+    "time_selective/stress",
+    "narrowband/stress"
+  ],
+  "formal_seven_scene_complete": false
+}

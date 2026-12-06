@@ -1,0 +1,39 @@
+{
+  "status": "VERIFIED",
+  "run": "20261203-phase1-unified-practical-projected-observation-source-s2026123063-r02",
+  "commit": "128472e041a565995d4d6a208e2ced4c9fd83f78",
+  "truth_last": true,
+  "target_reads": 0,
+  "qualification": {
+    "plain_relative": {
+      "lora": false,
+      "wisig": false
+    },
+    "discounted_observation": {
+      "lora": false,
+      "wisig": false
+    }
+  },
+  "datasets": {
+    "lora": {
+      "plain_relative": {
+        "net_vs_strong": "0／−2／+1",
+        "six_scene_ci95_pp": "−0.1528 至 +0.0833"
+      },
+      "discounted_observation": {
+        "net_vs_strong": "+1／−1／−1",
+        "six_scene_ci95_pp": "−0.1389 至 +0.1111"
+      }
+    },
+    "wisig": {
+      "plain_relative": {
+        "net_vs_strong": "−1／−27／−16",
+        "six_scene_ci95_pp": "−0.5556 至 +0.0280"
+      },
+      "discounted_observation": {
+        "net_vs_strong": "0／−16／−13",
+        "six_scene_ci95_pp": "−0.4167 至 +0.1019"
+      }
+    }
+  }
+}

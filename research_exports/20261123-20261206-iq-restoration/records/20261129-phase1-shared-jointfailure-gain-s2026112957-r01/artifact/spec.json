@@ -1,0 +1,243 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "双专家困难包共同恢复训练",
+  "description": "源 U clean 教师高置信伪标签下，重点训练 R17 与实增益均误判的共同恢复。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户于 2026-11-28 明确授权两数据集源域教师指导训练；只用各自合法源 U 模拟 clean/受扰配对，隐藏 U 的 TX 真值，禁止源 V 和目标参与训练。",
+  "parent_run_ids": [
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-diagnostic-lora-r69-full-w24-s2026112895-r01",
+    "20261128-phase1-shared-twoprior-realgain-s2026112901-r01",
+    "20261128-phase1-shared-convex-realgain-s2026112905-r01",
+    "20261128-phase1-shared-selector-realgain-s2026112909-r01",
+    "20261128-phase1-shared-consistency-selector-s2026112913-r01",
+    "20261128-phase1-shared-physics-route-s2026112933-r01",
+    "20261128-phase1-shared-confidence-route-s2026112925-r01",
+    "20261128-phase1-shared-teacher-selector-s2026112937-r01",
+    "20261128-phase1-shared-matched-mse-s2026112937-r01",
+    "20261128-phase1-shared-teacher-mixture-s2026112941-r01",
+    "20261128-phase1-shared-matched-mixture-s2026112941-r01",
+    "20261128-phase1-shared-teacher-direct-s2026112945-r01",
+    "20261128-phase1-shared-matched-direct-s2026112945-r01",
+    "20261128-phase1-shared-r17-teacher-direct-s2026112949-r01",
+    "20261128-diagnostic-shared-r17-scale-s2026112953-r01",
+    "20261128-phase1-shared-bounded-teacher-s2026112957-r01",
+    "20261128-phase1-shared-bounded2-teacher-s2026112957-r01",
+    "20261128-phase1-shared-bounded2-teacher-s2026112957-r01",
+    "20261128-phase1-shared-anchor5-consistency-s2026112957-r01",
+    "20261128-phase1-shared-practical-pairs-s2026112957-r01",
+    "20261128-phase1-shared-practical4k-s2026112957-r01",
+    "20261128-phase1-shared-practical-urban-s2026112957-r01",
+    "20261128-phase1-shared-practical-mse-s2026112957-r01",
+    "20261128-phase1-shared-trainprior-gain-s2026112957-r01",
+    "20261128-phase1-shared-boundedprior-gain-s2026112957-r01",
+    "20261128-phase1-shared-fullspectrum-gain-s2026112957-r01",
+    "20261128-phase1-shared-physicalsolve-gain-s2026112957-r01",
+    "20261128-phase1-shared-phasetrack-gain-s2026112957-r01",
+    "20261128-phase1-shared-fullfusion-gain-s2026112957-r01",
+    "20261128-phase1-shared-directmap-gain-s2026112957-r01",
+    "20261128-phase1-shared-relaxedmap-gain-s2026112957-r01",
+    "20261128-phase1-shared-spectralmap-gain-s2026112957-r01",
+    "20261128-phase1-shared-nativeanchor-gain-s2026112957-r01",
+    "20261128-phase1-shared-scaledfrequency-gain-s2026112957-r01",
+    "20261128-phase1-shared-pseudolabel-gain-s2026112957-r01",
+    "20261129-phase1-shared-allpriors-gain-s2026112957-r01",
+    "20261129-phase1-shared-hardpseudo-gain-s2026112957-r01",
+    "20261129-phase1-shared-action-gain-s2026112957-r01",
+    "20261129-phase1-shared-action-gain-s2026112957-r02",
+    "20261129-phase1-shared-cleanteacher-gain-s2026112957-r01",
+    "20261129-phase1-shared-jointreal-gain-s2026112957-r01",
+    "20261129-phase1-shared-actionpair-gain-s2026112957-r01",
+    "20261129-phase1-shared-anchormargin-gain-s2026112957-r01"
+  ],
+  "code": {
+    "commit": "3079e37a670596b14ff418935b671d0d658a88d5",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261129-phase1-shared-jointfailure-gain-s2026112957-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "Native LoRa 8192 / WiSig 256 complex IQ; shared action-aware MAP and real-gain restoration, independently trained weights.",
+    "source_receivers": [
+      "LoRa b200_1",
+      "WiSig RX1"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "train": "U_s only",
+      "validation": "none in this source run; independently preregistered target pilot follows fixed terminal checkpoint"
+    },
+    "physical_ids_ref": "lawful source U simulated clean/received pairs only; target IDs in separately preregistered pilot",
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ],
+    "exposure": "previous source V and prior target development results exposed before this proposal; this run reads no V or target"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "User-authorized source-U clean teacher pseudo-labels and simulated received/clean pairs; no U TX truth, V, target IQ/truth/statistics, teacher updates, or cross-dataset checkpoint transfer."
+  },
+  "checkpoint": {
+    "initialization": "Same-contract original R17 with frozen coarse and trainable three priors/action. LoRa trainable original native real spectral innovation; WiSig independently trained real spectral gain control. Common MAP initialized as before; original real expert separately frozen as clean reference.",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa native R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original full R17 and action"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa original real-gain checkpoint: frozen source hard-case reference and trainable expert initialization; matching target comparison"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig independently source-trained real-gain control"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig frozen DURA v1 same-packet screen predictions"
+      },
+      {
+        "ref": "20261128-diagnostic-lora-r69-full-w24-s2026112895-r01",
+        "role": "frozen same-ID LoRa-trained R69 architecture adaptation; distinct from original WiSig DURA v1 weights"
+      }
+    ],
+    "selection_rule": "Terminal 1000 source-only steps fixed in advance; no target IQ, labels, statistics or source V for training, threshold fitting or checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "N607 GPU 0/5, each >=8192 MiB free; one worker per GPU; preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+    "remote_log_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+    "local_artifact_root": "project:/local_artifacts/20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.shared_jointfailure_run publish --repo n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo --output project:/local_artifacts/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/release --context project:/local_artifacts/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop affected run on provenance/data-contract mismatch, occupied immutable output, no source-only checkpoint smoke, nonfinite loss/gradient, prediction matrix mismatch, query or truth-boundary violation; preserve partial artifacts and all other processes."
+  },
+  "expected_artifacts": [
+    "lora/gain.pt",
+    "wisig/gain.pt",
+    "lora/prior_last.pt",
+    "wisig/prior_last.pt",
+    "lora/prior_all.pt",
+    "wisig/prior_all.pt",
+    "lora/fit.json",
+    "wisig/fit.json",
+    "state.json",
+    "lora/action.pt",
+    "wisig/action.pt",
+    "lora/real_expert.pt",
+    "wisig/real_expert.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "fixed two-half net",
+      "training seconds",
+      "peak GPU bytes",
+      "parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "source U simulation only",
+      "training and GPU costs"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Shared real-gain and R17 MAP restoration trained on source joint-expert-failure cases",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_jointfailure_run.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-shared-jointfailure-gain-s2026112957-r01-release/runtime.json",
+      "data_overrides": {
+        "training": "source U simulated received/clean, frozen dataset teacher, no U TX, source V or target"
+      },
+      "seeds": {
+        "model": 2026112957,
+        "split": 392005,
+        "data": 2026112957,
+        "augmentation": 2026113018,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Support inapplicable; preregistered existing source V observations and fixed paired half permutation.",
+      "scenario": [
+        "source U simulated clean and practical scenes"
+      ],
+      "optimizer": "AdamW shared gain lr=0.0003; R17 priors, action and native real-gain branch lr=0.00001; weight_decay=0.0001, 1000-step cosine",
+      "budget_ref": "1000 updates x batch 2; 4096 source U practical pairs; teacher sample forwards including smoke 20020.",
+      "output_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/lora",
+      "log_path": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_jointfailure_run worker n607-project:/releases/20261129-phase1-shared-jointfailure-gain-s2026112957-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "gain.pt",
+        "prior_last.pt",
+        "prior_all.pt",
+        "fit.json",
+        "action.pt",
+        "real_expert.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Shared real-gain and R17 MAP restoration trained on source joint-expert-failure cases",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_jointfailure_run.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-shared-jointfailure-gain-s2026112957-r01-release/runtime.json",
+      "data_overrides": {
+        "training": "source U simulated received/clean, frozen dataset teacher, no U TX, source V or target"
+      },
+      "seeds": {
+        "model": 2026112957,
+        "split": 392005,
+        "data": 2026112957,
+        "augmentation": 2026113018,
+        "support": null,
+        "evaluation": 2026112852
+      },
+      "seed_notes": "Support inapplicable; preregistered existing source V observations and fixed paired half permutation.",
+      "scenario": [
+        "source U simulated clean and practical scenes"
+      ],
+      "optimizer": "AdamW shared gain lr=0.0003; R17 priors, action and native real-gain branch lr=0.00001; weight_decay=0.0001, 1000-step cosine",
+      "budget_ref": "1000 updates x batch 16; 4096 source U practical pairs; teacher sample forwards including smoke 160160.",
+      "output_root": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/wisig",
+      "log_path": "n607-project:/runs/20261129-phase1-shared-jointfailure-gain-s2026112957-r01/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_jointfailure_run worker n607-project:/releases/20261129-phase1-shared-jointfailure-gain-s2026112957-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "gain.pt",
+        "prior_last.pt",
+        "prior_all.pt",
+        "fit.json",
+        "action.pt",
+        "real_expert.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Hypothesis: directly improving restored classification on source cases where both original R17 and original real-gain experts miss the confident clean teacher pseudo-label can produce new corrections beyond branch routing.",
+    "Use authorized source U clean teacher pseudo-label confidence >=0.95, compute both original expert decisions at deployment-consistent amplitude, add 0.5 times pseudo-label CE on joint expert failures. Retain original source waveform/clean preservation, teacher KL, anchor-margin and source-pseudo losses.",
+    "Common physical solver, action estimator, three priors and real-gain architecture; train independent dataset weights from lawful same-contract original parents; terminal step 1000 fixed. LoRa anchor and WiSig anchor reflect previous exposed source V selection and must be disclosed.",
+    "No U true TX, source V, target IQ, labels or target statistics are read for training or weight/threshold selection. Previous target development results and source V were exposed before this hypothesis.",
+    "Previously exposed LoRa b200_2 200..399 and WiSig fullfusion RX0 pool. Truth-last low-urban fixed-half net >=2 versus every available control and clean loss <=2; reserved replication precedes formal expansion.",
+    "Both source expert forwards and four extra teacher passes are training costs; direct restored IQ is inferred without confidence routing. Full train cost and end-to-end latency to be measured."
+  ]
+}

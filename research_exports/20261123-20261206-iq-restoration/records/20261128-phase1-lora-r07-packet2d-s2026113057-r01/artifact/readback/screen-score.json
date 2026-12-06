@@ -1,0 +1,98 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      297,
+      296,
+      297,
+      297,
+      297
+    ],
+    "practical_low_urban": [
+      138,
+      93,
+      199,
+      139,
+      193
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 74,
+      "harmed": 19,
+      "net": 55,
+      "half_nets": [
+        19,
+        36
+      ],
+      "ci95": [
+        37.0,
+        73.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 125,
+      "harmed": 25,
+      "net": 100,
+      "half_nets": [
+        49,
+        51
+      ],
+      "ci95": [
+        77.0,
+        121.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 8,
+      "harmed": 14,
+      "net": -6,
+      "half_nets": [
+        -3,
+        -3
+      ],
+      "ci95": [
+        -15.0,
+        3.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 71,
+      "harmed": 17,
+      "net": 54,
+      "half_nets": [
+        17,
+        37
+      ],
+      "ci95": [
+        37.0,
+        71.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 1,
+    "real_gain": 0,
+    "adapted_r69": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "fixed WiSig DURA v1 is not transferable; adapted LoRa R69 included"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Fresh source V packets; E104 selection historically saw source V."
+}

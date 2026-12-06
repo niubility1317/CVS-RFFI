@@ -1,0 +1,70 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "lora",
+    "status": {
+      "status": "FIT",
+      "gpu": 0
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-trust-s2026120501-r01-release",
+      "code_commit": "c36ad0407c49687c59ea21eb9e7e56d33dfc910b",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-stage-trust-s2026120501-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 875,
+        "last": "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4\nSOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283}\nPAIR_SOURCE_STEP lora 1 0.40339794754981995 0.271133691072464\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      },
+      "fit": {
+        "bytes": 468,
+        "last": "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-trust-s2026120501-r01-release",
+      "cuda": "0"
+    }
+  },
+  "followup": {
+    "dataset": "lora",
+    "status": {
+      "status": "FIT",
+      "gpu": 0
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-trust-s2026120501-r01-release",
+      "code_commit": "c36ad0407c49687c59ea21eb9e7e56d33dfc910b",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-stage-trust-s2026120501-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 875,
+        "last": "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4\nSOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283}\nPAIR_SOURCE_STEP lora 1 0.40339794754981995 0.271133691072464\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      },
+      "fit": {
+        "bytes": 846,
+        "last": "  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840\nSOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 3070, 'source_guard_calibration_rows': 770, 'source_clean_strength_median': 0.0012599016772583127, 'source_clean_strength_p95': 0.005814602132886648, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 16.629341504480948}\nPAIR_SOURCE_STEP lora 1 1.3161333799362183 0.6956373453140259"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-trust-s2026120501-r01-release",
+      "cuda": "0"
+    }
+  }
+}

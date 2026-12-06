@@ -1,0 +1,313 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "anchor_fusion",
+    "gate_fusion",
+    "contrast_fusion",
+    "solve2_fusion",
+    "solve4_fusion",
+    "pair_fusion",
+    "frequency_parent",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      248,
+      249,
+      248,
+      247,
+      249,
+      249,
+      249,
+      248,
+      251,
+      248,
+      249,
+      249,
+      249,
+      249,
+      249,
+      248
+    ],
+    "practical_low_urban": [
+      168,
+      210,
+      218,
+      154,
+      207,
+      210,
+      211,
+      212,
+      218,
+      223,
+      211,
+      221,
+      221,
+      212,
+      224,
+      222
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 72,
+      "harmed": 18,
+      "net": 54,
+      "half_nets": [
+        32,
+        22
+      ],
+      "ci95": [
+        37.0,
+        71.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 19,
+      "harmed": 7,
+      "net": 12,
+      "half_nets": [
+        5,
+        7
+      ],
+      "ci95": [
+        2.0,
+        22.0
+      ],
+      "passes": true
+    },
+    "dura_v1": {
+      "repaired": 10,
+      "harmed": 6,
+      "net": 4,
+      "half_nets": [
+        2,
+        2
+      ],
+      "ci95": [
+        -4.0,
+        12.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 84,
+      "harmed": 16,
+      "net": 68,
+      "half_nets": [
+        38,
+        30
+      ],
+      "ci95": [
+        50.0,
+        85.02499999999986
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 21,
+      "harmed": 6,
+      "net": 15,
+      "half_nets": [
+        7,
+        8
+      ],
+      "ci95": [
+        5.0,
+        25.0
+      ],
+      "passes": true
+    },
+    "urban_fusion": {
+      "repaired": 19,
+      "harmed": 7,
+      "net": 12,
+      "half_nets": [
+        5,
+        7
+      ],
+      "ci95": [
+        2.0,
+        22.0
+      ],
+      "passes": true
+    },
+    "action_fusion": {
+      "repaired": 18,
+      "harmed": 7,
+      "net": 11,
+      "half_nets": [
+        5,
+        6
+      ],
+      "ci95": [
+        1.0,
+        21.0
+      ],
+      "passes": true
+    },
+    "probe_fusion": {
+      "repaired": 16,
+      "harmed": 6,
+      "net": 10,
+      "half_nets": [
+        5,
+        5
+      ],
+      "ci95": [
+        1.0,
+        19.0
+      ],
+      "passes": true
+    },
+    "anchor_fusion": {
+      "repaired": 6,
+      "harmed": 2,
+      "net": 4,
+      "half_nets": [
+        4,
+        0
+      ],
+      "ci95": [
+        -2.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "gate_fusion": {
+      "repaired": 3,
+      "harmed": 4,
+      "net": -1,
+      "half_nets": [
+        1,
+        -2
+      ],
+      "ci95": [
+        -6.024999999999999,
+        4.0
+      ],
+      "passes": false
+    },
+    "contrast_fusion": {
+      "repaired": 17,
+      "harmed": 6,
+      "net": 11,
+      "half_nets": [
+        5,
+        6
+      ],
+      "ci95": [
+        2.0,
+        20.0
+      ],
+      "passes": true
+    },
+    "solve2_fusion": {
+      "repaired": 4,
+      "harmed": 3,
+      "net": 1,
+      "half_nets": [
+        0,
+        1
+      ],
+      "ci95": [
+        -4.0,
+        6.0
+      ],
+      "passes": false
+    },
+    "solve4_fusion": {
+      "repaired": 4,
+      "harmed": 3,
+      "net": 1,
+      "half_nets": [
+        0,
+        1
+      ],
+      "ci95": [
+        -4.0,
+        6.0
+      ],
+      "passes": false
+    },
+    "pair_fusion": {
+      "repaired": 18,
+      "harmed": 8,
+      "net": 10,
+      "half_nets": [
+        6,
+        4
+      ],
+      "ci95": [
+        0.0,
+        20.0
+      ],
+      "passes": true
+    },
+    "frequency_parent": {
+      "repaired": 1,
+      "harmed": 3,
+      "net": -2,
+      "half_nets": [
+        0,
+        -2
+      ],
+      "ci95": [
+        -6.0,
+        2.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": -1,
+    "dura_v1": 0,
+    "real_gain": 1,
+    "prior_fusion": -1,
+    "urban_fusion": -1,
+    "action_fusion": -1,
+    "probe_fusion": 0,
+    "anchor_fusion": -3,
+    "gate_fusion": 0,
+    "contrast_fusion": -1,
+    "solve2_fusion": -1,
+    "solve4_fusion": -1,
+    "pair_fusion": -1,
+    "frequency_parent": -1
+  },
+  "promote": true,
+  "promotion_controls": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain"
+  ],
+  "exploratory_controls": [
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "probe_fusion",
+    "anchor_fusion",
+    "gate_fusion",
+    "contrast_fusion",
+    "solve2_fusion",
+    "solve4_fusion",
+    "pair_fusion",
+    "frequency_parent"
+  ],
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical target benchmark and this development panel already exposed; selector reused fixed IDs without reading truth. All previous target panels remain excluded from held-out subset analyses."
+}

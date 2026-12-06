@@ -1,0 +1,11 @@
+{
+  "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+  "dataset": "F:/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+  "jobs": [
+    {
+      "name": "groupcap",
+      "home": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01",
+      "module": "experiments.pamf_lora_main.tri_clean95_delivery"
+    }
+  ]
+}

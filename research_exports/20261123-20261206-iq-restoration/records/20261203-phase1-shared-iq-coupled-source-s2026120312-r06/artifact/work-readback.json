@@ -1,0 +1,147 @@
+{
+  "time": "2026-12-03T10:13:33.966248+00:00",
+  "submission": {
+    "cwd": "n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r06-release",
+    "code_commit": "93f553b0000c2ea17c253a7702d5728abc5ea523",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r06"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r06-release",
+    "status": "present"
+  },
+  "state": {
+    "status": "RUNNING",
+    "gpu_assignments": {
+      "lora": [
+        6,
+        7
+      ],
+      "wisig": [
+        5,
+        2
+      ]
+    },
+    "target_reads": 0
+  },
+  "workers": {
+    "2156244": {
+      "action": "prepare",
+      "side": "wisig",
+      "arm": "None",
+      "expected_gpu": "5",
+      "status": "exited-or-unavailable"
+    },
+    "2156245": {
+      "action": "prepare",
+      "side": "lora",
+      "arm": "None",
+      "expected_gpu": "6",
+      "status": "exited-or-unavailable"
+    },
+    "2156689": {
+      "action": "fit",
+      "side": "lora",
+      "arm": "waveform",
+      "expected_gpu": "6",
+      "status": "exited-or-unavailable"
+    },
+    "2156690": {
+      "action": "fit",
+      "side": "lora",
+      "arm": "coupled",
+      "expected_gpu": "7",
+      "cwd": "n607-project:/releases/20261203-phase1-shared-iq-coupled-source-s2026120312-r06-release",
+      "status": "present",
+      "actual_gpu": "7",
+      "actual_gpu_memory_mib": "940"
+    },
+    "2156708": {
+      "action": "fit",
+      "side": "wisig",
+      "arm": "waveform",
+      "expected_gpu": "5",
+      "status": "exited-or-unavailable"
+    },
+    "2156712": {
+      "action": "fit",
+      "side": "wisig",
+      "arm": "coupled",
+      "expected_gpu": "2",
+      "status": "exited-or-unavailable"
+    },
+    "2159736": {
+      "action": "predict",
+      "side": "wisig",
+      "arm": "None",
+      "expected_gpu": "5",
+      "status": "exited-or-unavailable"
+    }
+  },
+  "logs": {
+    "lora/coupled/fit.log": {
+      "bytes": 8318,
+      "last": [
+        "coupled {'step': 520, 'lr': 0.000141656315536255, 'gradient_norm': 2.858198642730713, 'total': 2.420706033706665, 'reconstruction': 0.12099567800760269, 'spectrum': 0.028685692697763443, 'coarse': 0.17621386051177979, 'stage_one': 0.132734015583992, 'clean_identity': 0.00036122248275205493, 'stage_identity': 0.00024547689827159047, 'observation': 0.13929419219493866, 'clean_observation': 0.005309964995831251, 'teacher_disturbed': 2.95367169380188, 'teacher_clean': 0.016551829874515533}",
+        "coupled {'step': 560, 'lr': 0.00010808363009483227, 'gradient_norm': 1.1668230295181274, 'total': 2.656688928604126, 'reconstruction': 0.19364513456821442, 'spectrum': 0.04295948147773743, 'coarse': 0.2820795476436615, 'stage_one': 0.2117323875427246, 'clean_identity': 0.000321374973282218, 'stage_identity': 0.00022251004702411592, 'observation': 0.19447438418865204, 'clean_observation': 0.006179694086313248, 'teacher_disturbed': 3.124842405319214, 'teacher_clean': 0.010362398810684681}",
+        "coupled {'step': 600, 'lr': 8.726630460802065e-05, 'gradient_norm': 1.5022438764572144, 'total': 3.232874631881714, 'reconstruction': 0.16497677564620972, 'spectrum': 0.03725466504693031, 'coarse': 0.2408006489276886, 'stage_one': 0.1809045970439911, 'clean_identity': 0.00032094056950882077, 'stage_identity': 0.00020498584490269423, 'observation': 0.18539398908615112, 'clean_observation': 0.0065336041152477264, 'teacher_disturbed': 3.9467151165008545, 'teacher_clean': 0.013684156350791454}"
+      ]
+    },
+    "lora/prepare.log": {
+      "bytes": 524,
+      "last": [
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS lora",
+        "SIMULATING_SHARED_SOURCE_U lora 1280",
+        "SOURCE_PAIRS_READY lora"
+      ]
+    },
+    "lora/waveform/fit.log": {
+      "bytes": 7552,
+      "last": [
+        "coupled {'step': 600, 'lr': 8.726630460802065e-05, 'gradient_norm': 0.04033241793513298, 'total': 0.17024967074394226, 'reconstruction': 0.08990193903446198, 'spectrum': 0.017663750797510147, 'coarse': 0.2211667150259018, 'stage_one': 0.11960361897945404, 'clean_identity': 0.00043062676559202373, 'stage_identity': 0.00019168146536685526, 'observation': 0.18636511266231537, 'clean_observation': 0.0003241729864384979}",
+        "coupled {'step': 640, 'lr': 8.000433721978752e-05, 'gradient_norm': 0.029755497351288795, 'total': 0.14547953009605408, 'reconstruction': 0.07624746859073639, 'spectrum': 0.01594499684870243, 'coarse': 0.19812676310539246, 'stage_one': 0.10301124304533005, 'clean_identity': 0.0003971710102632642, 'stage_identity': 0.00019588222494348884, 'observation': 0.1496303379535675, 'clean_observation': 0.0002816546184476465}",
+        "WEIGHTS_FROZEN lora waveform"
+      ]
+    },
+    "wisig/coupled/fit.log": {
+      "bytes": 8815,
+      "last": [
+        "coupled {'step': 600, 'lr': 8.726630460802065e-05, 'gradient_norm': 0.5788186192512512, 'total': 1.956686019897461, 'reconstruction': 0.23080416023731232, 'spectrum': 0.022726500406861305, 'coarse': 0.2577740252017975, 'stage_one': 0.23337669670581818, 'clean_identity': 0.003900776384398341, 'stage_identity': 0.0008766959072090685, 'observation': 0.1975197196006775, 'clean_observation': 0.003249880624935031, 'teacher_disturbed': 2.096928119659424, 'teacher_clean': 0.025490829721093178}",
+        "coupled {'step': 640, 'lr': 8.000433721978752e-05, 'gradient_norm': 0.9300575256347656, 'total': 1.7736951112747192, 'reconstruction': 0.19470663368701935, 'spectrum': 0.019348232075572014, 'coarse': 0.21582166850566864, 'stage_one': 0.19508278369903564, 'clean_identity': 0.003983400296419859, 'stage_identity': 0.0008955742814578116, 'observation': 0.15607018768787384, 'clean_observation': 0.002997608156874776, 'teacher_disturbed': 1.9272791147232056, 'teacher_clean': 0.021717211231589317}",
+        "WEIGHTS_FROZEN wisig coupled"
+      ]
+    },
+    "wisig/predict.log": {
+      "bytes": 590,
+      "last": [
+        "SOURCE_V_PREDICTED wisig practical_low_suburban 600",
+        "SOURCE_V_PREDICTED wisig practical_low_urban 600",
+        "SOURCE_PREDICTIONS_FROZEN wisig"
+      ]
+    },
+    "wisig/prepare.log": {
+      "bytes": 105,
+      "last": [
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS wisig",
+        "SIMULATING_SHARED_SOURCE_U wisig 1280",
+        "SOURCE_PAIRS_READY wisig"
+      ]
+    },
+    "wisig/waveform/fit.log": {
+      "bytes": 7534,
+      "last": [
+        "coupled {'step': 600, 'lr': 8.726630460802065e-05, 'gradient_norm': 0.05955769866704941, 'total': 0.28958359360694885, 'reconstruction': 0.18289940059185028, 'spectrum': 0.014261106960475445, 'coarse': 0.24725563824176788, 'stage_one': 0.19656093418598175, 'clean_identity': 0.0011873057810589671, 'stage_identity': 0.0008077837410382926, 'observation': 0.19547246396541595, 'clean_observation': 0.0005568083724938333}",
+        "coupled {'step': 640, 'lr': 8.000433721978752e-05, 'gradient_norm': 0.023532889783382416, 'total': 0.24083197116851807, 'reconstruction': 0.15287788212299347, 'spectrum': 0.012226635590195656, 'coarse': 0.2071412056684494, 'stage_one': 0.16346697509288788, 'clean_identity': 0.0009909534128382802, 'stage_identity': 0.0006961639737710357, 'observation': 0.15387322008609772, 'clean_observation': 0.00034735299414023757}",
+        "WEIGHTS_FROZEN wisig waveform"
+      ]
+    }
+  },
+  "controller_tail": [
+    "WORKER fit lora coupled pid 2156690 gpu 7",
+    "WORKER fit wisig waveform pid 2156708 gpu 5",
+    "WORKER fit wisig coupled pid 2156712 gpu 2",
+    "WORKER predict wisig None pid 2159736 gpu 5"
+  ]
+}

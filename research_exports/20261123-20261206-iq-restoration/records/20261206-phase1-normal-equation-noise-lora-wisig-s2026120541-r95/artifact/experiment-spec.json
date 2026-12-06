@@ -1,0 +1,394 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Shared normal-equation noise supervision, two variants",
+  "description": "Both fresh dataset-side models add F-free supervision on the per-stage precision-weighted adjoint noise term at .25 or 1.0. Reference is simulated exact additive noise from own source U. Source-V independent truth-last, no target.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "output-coordinate",
+    "clean-identity"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-diagnostic-local-coupling-lora-wisig-s2026120541-r94"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标要求根据已核实同权重机制证据改进，用户授权两侧并行版本。",
+  "code": {
+    "commit": "e31419c454b632ade82d6bdab340bdbdd9bfc1c8",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "Own-side source U: 2560 packets per each of 5 source receivers, 12800 physical packets in training pool per dataset; separate dataset pools. 60 held-out source U packets are not used for training.",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same 600 packets per side, each of Clean, low suburban and low urban, compared with matching r92 local025 and registered strong controls.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "Fresh independently for each dataset and variant, same shared code and training rules.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Same-side matched source-V comparator only."
+      }
+    ],
+    "contract_check_ref": "r92 local025 was independently trained on same-side source U with the matched base recipe and 1280 updates. r92 whole panel frozen and source-scored.",
+    "provenance_verdict": "VERIFIED parent r92 SOURCE_SCORED and zero target reads.",
+    "selection_rule": "Fixed aux-loss weights .25 and 1.0. Both source-V prediction panels freeze before independent truth scoring. Preregistered dual-side gate unchanged."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa GPU 1 and 6, WiSig GPU 3 and 7. One run worker per GPU, existing workloads preserved.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/state.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/score.log",
+    "n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/submit.json",
+    "n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/controller.log",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean and two hard source views; paired correction/harm, RX/TX/day groups, equal edit and same-side strong controls.",
+      "Resolved loss weight, effective updates, physical coverage, GPU allocation and elapsed time."
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-adjoint025",
+      "method": "adjoint025",
+      "purpose": "Supervise actual precision-weighted adjoint noise term in both solver stages using own-side simulated noises.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 1,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "normal_equation_noise_weight": 0.25
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint025",
+      "log_path": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json lora adjoint025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint025/model.pt",
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint025/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-adjoint100",
+      "method": "adjoint100",
+      "purpose": "Supervise actual precision-weighted adjoint noise term in both solver stages using own-side simulated noises.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "normal_equation_noise_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint100",
+      "log_path": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json lora adjoint100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint100/model.pt",
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/lora/adjoint100/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-adjoint025",
+      "method": "adjoint025",
+      "purpose": "Supervise actual precision-weighted adjoint noise term in both solver stages using own-side simulated noises.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 3,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "normal_equation_noise_weight": 0.25
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint025",
+      "log_path": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json wisig adjoint025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint025/model.pt",
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint025/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-adjoint100",
+      "method": "adjoint100",
+      "purpose": "Supervise actual precision-weighted adjoint noise term in both solver stages using own-side simulated noises.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "normal_equation_noise_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint100",
+      "log_path": "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95-release/runtime.json wisig adjoint100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint100/model.pt",
+        "n607-project:/runs/20261206-phase1-normal-equation-noise-lora-wisig-s2026120541-r95/wisig/adjoint100/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Original native complex lengths LoRa 8192 and WiSig 256. Both independently trained from scratch on own-side 12800-packet source-U pool, effective batch 20, 1280 updates.",
+    "Both stages regress A*W on estimated versus actual simulated noise, normalized by projected true noise energy with a positive floor. A and W stopped only in this auxiliary projection. Existing waveform and overlap losses keep their values.",
+    "Paired r92 local025 is a comparator, with no teacher or parameter inheritance. Existing frozen-recognizer evaluation attaches after output. Target is not accessed."
+  ]
+}

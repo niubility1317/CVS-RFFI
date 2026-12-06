@@ -1,0 +1,49 @@
+{
+  "packets_each": 300,
+  "target_reads": 0,
+  "F_reads": 0,
+  "labels_read": 0,
+  "fixed_parent_exact": true,
+  "measured": {
+    "clean": {
+      "band_adapter_time": {
+        "half_delta_rms_q10_q50_q90": [
+          8.848312427289784e-06,
+          1.0400934115750715e-05,
+          1.259698055946501e-05
+        ],
+        "half_scaled_prior_delta_rms_median": 0.0008066975278779864,
+        "band_fraction_median": 0.9965205788612366
+      },
+      "band_adapter_frequency": {
+        "half_delta_rms_q10_q50_q90": [
+          5.729109307139879e-06,
+          6.592095814994536e-06,
+          7.338752766372636e-06
+        ],
+        "half_scaled_prior_delta_rms_median": 0.0005001481622457504,
+        "band_fraction_median": 0.9987172186374664
+      }
+    },
+    "practical_low_urban": {
+      "band_adapter_time": {
+        "half_delta_rms_q10_q50_q90": [
+          6.82520774716977e-05,
+          0.00048338294436689466,
+          0.000714943249477074
+        ],
+        "half_scaled_prior_delta_rms_median": 0.0007638348615728319,
+        "band_fraction_median": 0.9987471997737885
+      },
+      "band_adapter_frequency": {
+        "half_delta_rms_q10_q50_q90": [
+          4.081901533936616e-05,
+          0.0009101884206756949,
+          0.0013000770355574788
+        ],
+        "half_scaled_prior_delta_rms_median": 0.0011640629963949323,
+        "band_fraction_median": 0.9987770020961761
+      }
+    }
+  }
+}

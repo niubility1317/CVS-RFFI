@@ -1,0 +1,179 @@
+{
+  "n": 500,
+  "by_receiver": {
+    "b200_1": {
+      "n": 100,
+      "clean": {
+        "counts": [
+          13,
+          3,
+          1,
+          0,
+          43,
+          11,
+          1,
+          28
+        ],
+        "median_max_posterior": 0.990675151348114,
+        "median_normalized_displacement": 0.3501860201358795
+      },
+      "disturbed": {
+        "counts": [
+          2,
+          2,
+          82,
+          2,
+          8,
+          2,
+          0,
+          2
+        ],
+        "median_max_posterior": 1.0,
+        "median_normalized_displacement": 6.489490509033203
+      },
+      "same_component": 10
+    },
+    "b200_mini_1": {
+      "n": 100,
+      "clean": {
+        "counts": [
+          22,
+          13,
+          0,
+          0,
+          37,
+          8,
+          1,
+          19
+        ],
+        "median_max_posterior": 0.9937127232551575,
+        "median_normalized_displacement": 0.33900508284568787
+      },
+      "disturbed": {
+        "counts": [
+          2,
+          1,
+          83,
+          2,
+          4,
+          7,
+          0,
+          1
+        ],
+        "median_max_posterior": 1.0,
+        "median_normalized_displacement": 4.727850437164307
+      },
+      "same_component": 6
+    },
+    "b210_1": {
+      "n": 100,
+      "clean": {
+        "counts": [
+          17,
+          11,
+          0,
+          0,
+          50,
+          8,
+          1,
+          13
+        ],
+        "median_max_posterior": 0.9966334700584412,
+        "median_normalized_displacement": 0.3131157457828522
+      },
+      "disturbed": {
+        "counts": [
+          4,
+          1,
+          84,
+          2,
+          5,
+          3,
+          1,
+          0
+        ],
+        "median_max_posterior": 1.0,
+        "median_normalized_displacement": 6.867713928222656
+      },
+      "same_component": 8
+    },
+    "pluto_1": {
+      "n": 100,
+      "clean": {
+        "counts": [
+          12,
+          15,
+          1,
+          68,
+          0,
+          3,
+          1,
+          0
+        ],
+        "median_max_posterior": 0.9964197874069214,
+        "median_normalized_displacement": 0.7071539759635925
+      },
+      "disturbed": {
+        "counts": [
+          4,
+          2,
+          90,
+          0,
+          2,
+          1,
+          1,
+          0
+        ],
+        "median_max_posterior": 1.0,
+        "median_normalized_displacement": 5.831403732299805
+      },
+      "same_component": 5
+    },
+    "rtl_1": {
+      "n": 100,
+      "clean": {
+        "counts": [
+          18,
+          18,
+          1,
+          0,
+          2,
+          11,
+          35,
+          15
+        ],
+        "median_max_posterior": 0.9802625775337219,
+        "median_normalized_displacement": 0.4984148442745209
+      },
+      "disturbed": {
+        "counts": [
+          4,
+          1,
+          89,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "median_max_posterior": 1.0,
+        "median_normalized_displacement": 5.385560512542725
+      },
+      "same_component": 4
+    }
+  },
+  "state_weights": [
+    0.15505237877368927,
+    0.12176018953323364,
+    0.014600617811083794,
+    0.1180889904499054,
+    0.23042316734790802,
+    0.1424601823091507,
+    0.08203417807817459,
+    0.13558027148246765
+  ],
+  "target_reads": 0,
+  "source_V_reads": 0,
+  "classifier_reads": 0,
+  "exact_noise_reads": 0
+}

@@ -1,0 +1,268 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri clean 双分辨率与原读出监督",
+  "description": "由已冻结 E140 的分支叉接诊断发起。用相同 1 ms 和物理包，原始 Tri 读 384/512 点，对齐分支保留真实 256 点。额外匹配原 Tri 默认读出的真实 L 辅助 CE，权重 0.25。原联合默认读出、固定重排、三视图和六次 REPL 前向继续运行。五行均为单种子 8 轮 704 步，仅源域。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户要求加速，只看 clean 测试，验证集准确率至少 95%。用户允许 N607 和本机 GPU。",
+  "parent_run_ids": [
+    "20261122-phase1-lora-full-aligned-data-r01",
+    "20261122-phase1-lora-extended-supervision-m12-r01",
+    "20261122-phase1-lora-tri-repl-compatible-m2-r01",
+    "20261125-phase1-lora-pamf-tri-shape-loss-m8-r01",
+    "20261125-phase1-lora-pamf-tri-clean95-m8-r01"
+  ],
+  "code": {
+    "commit": "9c1c15e15bd4eb806b0ce056b07539a0d73de5fa",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "Reuse native clean 256/384/512 caches of clean95 run. Both grids use the same physical source IDs. Joint input packs 640 (384+256) or 768 (512+256) values per IQ channel/chirp while raw sees 384 or 512 samples.",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "SOURCE_ONLY; runtime has no target handles and never launches prediction/scoring.",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "E140 same-contract seed 2026092702 supervised LoRa Tri. Ancestry used practical augmentation. The 24 new epochs and evaluation are all clean-only.",
+    "sources": [
+      "n607-project:/runs/20261122-phase1-lora-extended-supervision-m12-r01/warmup/F/s2026092702-continued_sup"
+    ],
+    "selection_rule": "Full V 12000 at E0/2/4/8. Highest number correct, then minimum NLL; 11400 correct is the validation target. Source diagnostics only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --transfer",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01",
+    "gpu_policy": "N607 ordinary account physical GPUs 3,6,5,7,0,2,4,1; up to four workers, one task worker per GPU, at least 12288 MiB measured free.",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and full V clean accuracy",
+      "source NLL",
+      "U accepted"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "No target score in this source study"
+  },
+  "rows": [
+    {
+      "row_id": "n607-control",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 0.00015
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TRANSFER_ROWS[control]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-control.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.00015,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/F/control",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/logs/train-control.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-control.json\" control",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-raw_ce",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 0.00015,
+          "raw_ce": 0.25
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TRANSFER_ROWS[raw_ce]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-raw_ce.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.00015,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/F/raw_ce",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/logs/train-raw_ce.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-raw_ce.json\" raw_ce",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-dual384",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 0.00015,
+          "samples": 384,
+          "two_rate": true
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TRANSFER_ROWS[dual384]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual384.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.00015,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/F/dual384",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/logs/train-dual384.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual384.json\" dual384",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-dual384_raw_ce",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 0.00015,
+          "samples": 384,
+          "two_rate": true,
+          "raw_ce": 0.25
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TRANSFER_ROWS[dual384_raw_ce]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual384_raw_ce.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.00015,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/F/dual384_raw_ce",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/logs/train-dual384_raw_ce.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual384_raw_ce.json\" dual384_raw_ce",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-dual512",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "lr": 0.00015,
+          "samples": 512,
+          "two_rate": true
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#TRANSFER_ROWS[dual512]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual512.json",
+      "epochs": 8,
+      "updates": 704,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.00015,
+        "end": 1e-05,
+        "weight_decay": 0.0005
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/F/dual512",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/logs/train-dual512.log",
+      "command": "\"<host-home>/.conda/envs/CVS-RFFI/bin/python\" -u -m experiments.pamf_lora_main.tri_clean95 train \"n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-dual512.json\" dual512",
+      "unlabeled_batch": 16
+    }
+  ]
+}

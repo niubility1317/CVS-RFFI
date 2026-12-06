@@ -1,0 +1,69 @@
+{
+  "status": "VERIFIED",
+  "frozen_output_verified": true,
+  "live_worker_observed": true,
+  "observed_worker": {
+    "dataset": "lora",
+    "state": {
+      "status": "PREDICT",
+      "gpu": 3
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01-release",
+      "code_commit": "c9d80919161a244ad54fcb1ece1a4c573c95c015",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01"
+    },
+    "logs": {
+      "predict": {
+        "size": 454,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_echo_ablation predict n607-project:/releases/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01-release/runtime.json",
+      "cuda": "3"
+    }
+  },
+  "terminal": {
+    "dataset": "lora",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 3
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01-release",
+      "code_commit": "c9d80919161a244ad54fcb1ece1a4c573c95c015",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r07-echo-ablation-s2026120551-r01"
+    },
+    "logs": {
+      "predict": {
+        "size": 536,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS lora",
+          "CROSSFIT_VIEW_PREDICTED clean 400",
+          "CROSSFIT_VIEW_PREDICTED practical_low_urban 400"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  }
+}

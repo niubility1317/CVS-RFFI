@@ -1,0 +1,299 @@
+{
+  "verified": "VERIFIED",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 1621,
+      "wisig": 1622
+    },
+    "time": "2026-12-01T02:15:58+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "33759f35e1651ac6032bbb8d257e7ed634e66dae",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "source_screen_pass": false
+    },
+    "fits": {
+      "lora": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "architecture": "UnifiedPacketAnchor",
+        "parameters": 232056,
+        "code_commit": "33759f35e1651ac6032bbb8d257e7ed634e66dae",
+        "model_seed": 2026120161,
+        "steps": 1040,
+        "stage_steps": [
+          800,
+          240
+        ],
+        "fit_source_u": 2560,
+        "batch": 8,
+        "fit_raw_preserve": 57,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 48.89582494599745,
+        "waveform_seconds": 60.02477688714862,
+        "recognition_seconds": 45.15948783699423,
+        "peak_cuda_bytes": 3111581696
+      },
+      "wisig": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "architecture": "UnifiedPacketAnchor",
+        "parameters": 232056,
+        "code_commit": "33759f35e1651ac6032bbb8d257e7ed634e66dae",
+        "model_seed": 2026120161,
+        "steps": 1040,
+        "stage_steps": [
+          800,
+          240
+        ],
+        "fit_source_u": 2560,
+        "batch": 32,
+        "fit_raw_preserve": 46,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 38.73325320193544,
+        "waveform_seconds": 63.39646860724315,
+        "recognition_seconds": 31.328951187897474,
+        "peak_cuda_bytes": 294187520
+      }
+    },
+    "weights": {
+      "lora": 998192,
+      "wisig": 998192
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "33759f35e1651ac6032bbb8d257e7ed634e66dae",
+        "packets": 256,
+        "passes": false,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "simulation_seconds": 15.519199192989618,
+        "scoring_seconds": 18.59692976390943,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 243,
+                "recovered": 0,
+                "lost": 13
+              },
+              "restored": {
+                "matches": 252,
+                "recovered": 0,
+                "lost": 4
+              },
+              "reference_anchor": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              }
+            },
+            "median_relative_edit": 0.011174054816365242
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 235,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 225,
+                "recovered": 6,
+                "lost": 16
+              },
+              "restored": {
+                "matches": 237,
+                "recovered": 7,
+                "lost": 5
+              },
+              "reference_anchor": {
+                "matches": 244,
+                "recovered": 9,
+                "lost": 0
+              }
+            },
+            "median_relative_edit": 0.014424262568354607
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 119,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 124,
+                "recovered": 18,
+                "lost": 13
+              },
+              "restored": {
+                "matches": 125,
+                "recovered": 19,
+                "lost": 13
+              },
+              "reference_anchor": {
+                "matches": 146,
+                "recovered": 40,
+                "lost": 13
+              }
+            },
+            "median_relative_edit": 0.17295758426189423
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "33759f35e1651ac6032bbb8d257e7ed634e66dae",
+        "packets": 256,
+        "passes": false,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "simulation_seconds": 1.8047084040008485,
+        "scoring_seconds": 2.000796366017312,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              },
+              "restored": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "reference_anchor": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "median_relative_edit": 0.01852238178253174
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 250,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 226,
+                "recovered": 4,
+                "lost": 28
+              },
+              "restored": {
+                "matches": 243,
+                "recovered": 3,
+                "lost": 10
+              },
+              "reference_anchor": {
+                "matches": 253,
+                "recovered": 6,
+                "lost": 3
+              }
+            },
+            "median_relative_edit": 1.3915528059005737
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 153,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 138,
+                "recovered": 23,
+                "lost": 38
+              },
+              "restored": {
+                "matches": 153,
+                "recovered": 32,
+                "lost": 32
+              },
+              "reference_anchor": {
+                "matches": 196,
+                "recovered": 54,
+                "lost": 11
+              }
+            },
+            "median_relative_edit": 1.30891752243042
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE lora packet-anchor-recognition PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP lora packet-anchor-recognition 1 0.04111272841691971",
+        "UNIFIED_ROUTED_SOURCE_STEP lora packet-anchor-recognition 100 0.09051578491926193",
+        "UNIFIED_ROUTED_SOURCE_STEP lora packet-anchor-recognition 200 0.14437240362167358",
+        "UNIFIED_PACKET_ANCHOR_SOURCE_SCREENED lora False"
+      ],
+      "wisig": [
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE wisig packet-anchor-recognition PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig packet-anchor-recognition 1 0.16435284912586212",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig packet-anchor-recognition 100 0.1905742585659027",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig packet-anchor-recognition 200 0.16912031173706055",
+        "UNIFIED_PACKET_ANCHOR_SOURCE_SCREENED wisig False"
+      ]
+    },
+    "controller_log": []
+  },
+  "live": {
+    "time": "2026-12-01T02:13:00+08:00",
+    "workers": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 697,
+      "wisig": 776
+    }
+  },
+  "interface_check": {
+    "lora": "complex64 [B,8192]",
+    "wisig": "float32 [B,2,256], I then Q",
+    "synthetic_and_real_source": "PASS"
+  }
+}

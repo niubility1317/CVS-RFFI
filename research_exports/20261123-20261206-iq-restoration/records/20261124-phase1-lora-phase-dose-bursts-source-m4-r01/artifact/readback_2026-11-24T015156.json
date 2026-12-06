@@ -1,0 +1,131 @@
+{
+  "time": "2026-11-24T01:51:56.712311+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "pooled": 0,
+      "local": 5
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 812
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 812
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-pooled.log": {
+      "bytes": 122,
+      "completed_views": 0
+    },
+    "fit-pooled.log": {
+      "bytes": 34658,
+      "completed_views": 0,
+      "step": 13750,
+      "records": 276,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.0483870804309845,
+          0.048385877162218094,
+          2.519467353820801,
+          0.011027390137314796,
+          0.007822188548743725
+        ],
+        "6000": [
+          0.04838521033525467,
+          0.048385147005319595,
+          2.5194666385650635,
+          0.011028742417693138,
+          0.007822544313967228
+        ],
+        "12000": [
+          0.048385102301836014,
+          0.048385102301836014,
+          2.5194666385650635,
+          0.01102882344275713,
+          0.007822565734386444
+        ]
+      }
+    },
+    "fit-local.log": {
+      "bytes": 34315,
+      "completed_views": 0,
+      "step": 13600,
+      "records": 273,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.048388510942459106,
+          0.04838735982775688,
+          2.5194523334503174,
+          0.01102497149258852,
+          0.007820778526365757
+        ],
+        "6000": [
+          0.048389825969934464,
+          0.04900936409831047,
+          2.487722873687744,
+          0.0077705224975943565,
+          0.007709176745265722
+        ],
+        "12000": [
+          0.04838748276233673,
+          0.049012910574674606,
+          2.48628568649292,
+          0.007835019379854202,
+          0.007745608687400818
+        ]
+      }
+    },
+    "fit_smoke-local.log": {
+      "bytes": 122,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

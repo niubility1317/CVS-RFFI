@@ -1,0 +1,60 @@
+{
+  "n_per_scene": 300,
+  "F_reads": 0,
+  "label_reads": 0,
+  "target_reads": 0,
+  "results": {
+    "clean": {
+      "outer_parent_half": {
+        "relative_rms_q10_q50_q90": [
+          0.0003000670549226925,
+          0.00045592139940708876,
+          0.0008040171640459449
+        ],
+        "near_limit_95pct": 0
+      },
+      "half_aux_control": {
+        "relative_rms_q10_q50_q90": [
+          0.0003096502652624622,
+          0.00045477681851480156,
+          0.0007770213938783857
+        ],
+        "near_limit_95pct": 0
+      },
+      "half_primary": {
+        "relative_rms_q10_q50_q90": [
+          0.00032714510161895304,
+          0.0004968053253833205,
+          0.0008524471078999341
+        ],
+        "near_limit_95pct": 0
+      }
+    },
+    "practical_low_urban": {
+      "outer_parent_half": {
+        "relative_rms_q10_q50_q90": [
+          0.021196359395980836,
+          0.17773542553186417,
+          0.2750000059604645
+        ],
+        "near_limit_95pct": 86
+      },
+      "half_aux_control": {
+        "relative_rms_q10_q50_q90": [
+          0.021306155994534493,
+          0.17843860387802124,
+          0.2750000059604645
+        ],
+        "near_limit_95pct": 89
+      },
+      "half_primary": {
+        "relative_rms_q10_q50_q90": [
+          0.02909435760229826,
+          0.2749999761581421,
+          0.2750000059604645
+        ],
+        "near_limit_95pct": 156
+      }
+    }
+  }
+}

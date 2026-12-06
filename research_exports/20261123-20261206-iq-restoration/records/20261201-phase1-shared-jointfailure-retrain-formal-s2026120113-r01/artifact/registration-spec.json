@@ -1,0 +1,168 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "display_name": "新种子困难包联合恢复双侧正式七景",
+  "description": "Freeze independently retrained joint-failure checkpoints, predict every matched LoRa and WiSig cell, and score both datasets on CPU only after both matrices freeze.",
+  "authorization": "User request on 2026-12-01 selects one best matched architecture for official new training and full testing; existing shared source teacher authorization and each dataset source simulator permissions.",
+  "parent_run_ids": [
+    "20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "76e0a9da8bda870b24d789339cf5ec9fcb40c0a0",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "LoRa complete 15 registered RX x 2000 exact order; WiSig original cross_rx 126000 plus cross_both 42000, same frozen controls, clean and six practical.",
+    "roles": {
+      "source": "LoRa explicitly allowed generic impairment and clean source pairs; WiSig lawful same-contract practical source U only. No source V or true U TX.",
+      "target": "Full registered target received IQ, freeze all predictions before independent truth; source smoke only from lawful U."
+    },
+    "exposure": "Previously exposed formal benchmarks. Also report exclusion of fixed 6000 LoRa positions and 68368 WiSig cross_rx developer IDs in exposure.json."
+  },
+  "permissions": {
+    "regime": "phase1_frozen_prediction",
+    "query_use": "Predict after corresponding new source fit freezes; exact prior control predictions are reused. Independent CPU truth only after both full matrices freeze."
+  },
+  "checkpoint": {
+    "initialization": "Fresh fusion head and optimizer, fine-tune same-contract original R17 priors/action and own dataset real-gain module. No earlier joint-failure training output or DURA v1 loaded.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa lawful native gain and W24 E104"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa same-contract R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original source-selected R17 E20/4940"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-U matched real gain"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source-U PacketUNet"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "role": "frozen Tri-SIG-TIME SSL F0 default head"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "archived matched four controls only"
+      },
+      {
+        "ref": "20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+        "role": "Both new fixed 1000-step source models; original uncertainty qualification preserved"
+      }
+    ],
+    "selection_rule": "Use the separately trained source-only fits at exactly step 1000. User explicitly requested both complete seven-view tests. No source or development threshold is used."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "Registered order 7,3,5,2,6,1,0,4, >=8192 MiB, one owned worker per card, up to four fixed coverage shards. Each dataset can start after its own row freezes; skip live owned training GPUs.",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain_formal dispatch n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+    "stop_rule": "Incorrect checkpoint/row/observation, nonfinite output, collision or a failed shard prevents scoring and preserves valid outputs. No target truth until all 119 cells in both datasets freeze."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "six-scene macro, low urban, clean, all seven per-view accuracy, paired repairs/harms and stratified uncertainty, RX/TX/day, B1 latency and GPU peak"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "candidate",
+      "method": "Joint-failure common real spectral gain, R17 priors and action with native legal sources",
+      "config_ref": "experiments.pamf_lora_main.shared_jointfailure_retrain_formal",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120113,
+        "split": 392005,
+        "data": 2026120174,
+        "augmentation": 2026120176,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source positions 2026120174 and simulation 2026120176; fit batches and model fixed seed 2026120113.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "Fixed 30000 physical packets over 15 receivers, each in 7 scenes; registered candidate batch 16, or original batch only after no-query check.",
+      "output_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01\\frozen\\lora",
+      "log_path": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01/shard-{index}.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain_formal worker n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release/runtime.json shard-{index}",
+      "expected_artifacts": [
+        "lora/complete.json",
+        "7 frozen per-member prediction arrays",
+        "lora-b1.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "candidate",
+      "method": "Joint-failure common real spectral gain, R17 priors and action with native legal sources",
+      "config_ref": "experiments.pamf_lora_main.shared_jointfailure_retrain_formal",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120113,
+        "split": 2026092701,
+        "data": 2026120174,
+        "augmentation": 2026120176,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source positions 2026120174 and simulation 2026120176; fit batches and model fixed seed 2026120113.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "Fixed 168000 physical packets over cross_rx and cross_both, each in 7 scenes; registered candidate batch 128, or original batch only after no-query check.",
+      "output_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01\\frozen\\wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01/shard-{index}.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain_formal worker n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01-release/runtime.json shard-{index}",
+      "expected_artifacts": [
+        "wisig/complete.json",
+        "7 frozen per-member prediction arrays",
+        "wisig-b1.json",
+        "independent scores.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "shard-{0..3}.log",
+    "15 x 7 lora",
+    "2 x 7 wisig",
+    "two independent scores.json",
+    "lora-b1.json",
+    "wisig-b1.json"
+  ]
+}

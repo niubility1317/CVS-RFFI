@@ -1,0 +1,37 @@
+{
+  "observations": {
+    "direct": {
+      "end_to_end_b1": {
+        "median_ms": 25.171693181619048,
+        "p95_ms": 31.159639847464852
+      }
+    },
+    "unet_parent": {
+      "g_b1": {
+        "median_ms": 8.663300890475512,
+        "p95_ms": 11.557843745686114
+      },
+      "end_to_end_b1": {
+        "median_ms": 41.89025494270027,
+        "p95_ms": 53.43308770097791
+      }
+    },
+    "joint_clean_pl": {
+      "g_b1": {
+        "median_ms": 12.17693486250937,
+        "p95_ms": 15.6049030367285
+      },
+      "end_to_end_b1": {
+        "median_ms": 34.91739253513515,
+        "p95_ms": 39.861914003267884
+      }
+    }
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "physical_gpu": "3",
+  "n": 40,
+  "warmup": 12,
+  "torch": "2.1.0+cu121",
+  "input_data": "source U_s Full low urban",
+  "target_reads": 0
+}

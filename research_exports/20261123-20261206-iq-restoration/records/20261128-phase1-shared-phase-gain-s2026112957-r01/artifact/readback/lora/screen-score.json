@@ -1,0 +1,100 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 60,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "lora_r69_adapt",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      60,
+      59,
+      60,
+      60,
+      60
+    ],
+    "practical_low_urban": [
+      30,
+      15,
+      34,
+      33,
+      35
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 8,
+      "harmed": 3,
+      "net": 5,
+      "half_nets": [
+        0,
+        5
+      ],
+      "ci95": [
+        -1.0,
+        12.0
+      ],
+      "passes": false
+    },
+    "lora_native_r17": {
+      "repaired": 24,
+      "harmed": 4,
+      "net": 20,
+      "half_nets": [
+        6,
+        14
+      ],
+      "ci95": [
+        11.0,
+        29.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 1,
+      "harmed": 0,
+      "net": 1,
+      "half_nets": [
+        1,
+        0
+      ],
+      "ci95": [
+        0.0,
+        3.0
+      ],
+      "passes": false
+    },
+    "lora_r69_adapt": {
+      "repaired": 6,
+      "harmed": 4,
+      "net": 2,
+      "half_nets": [
+        -1,
+        3
+      ],
+      "ci95": [
+        -4.0,
+        8.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 1,
+    "real_gain": 0,
+    "lora_r69_adapt": 0
+  },
+  "available_control_screen_pass": false,
+  "promote": false,
+  "missing_controls": [],
+  "unavailable_exact_checkpoint_reference": [
+    "original fixed DURA v1 checkpoint under LoRa contract; LoRa-trained R69 architecture adaptation is the matched available control"
+  ],
+  "exposure": "Previously exposed source V panel; no target read",
+  "formal_acceptance_complete": false
+}

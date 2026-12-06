@@ -1,0 +1,430 @@
+{
+  "status": "SCORED",
+  "oracle_last": true,
+  "target_reads": 0,
+  "seed": 2026112510,
+  "packets": 60,
+  "labels": [
+    "multipath_burst/impulse_nominal",
+    "multipath_burst/impulse_heavy",
+    "fractional_clock/nominal",
+    "fractional_clock/stress",
+    "time_selective/nominal",
+    "time_selective/stress",
+    "multipath_burst/impulse_nominal/double_power",
+    "fractional_clock/nominal/double_power",
+    "time_selective/nominal/double_power"
+  ],
+  "results": {
+    "refined": {
+      "families": {
+        "multipath_burst": {
+          "count": 120,
+          "action": [
+            0.0014634146263804424,
+            0.008444729247307546
+          ],
+          "variance": [
+            0.525576721192424,
+            1.2784392128089075
+          ],
+          "bias": 0.13017143460016992,
+          "within_3db": 0.9916666666666667,
+          "action_mean": 0.003115458263168575,
+          "fraction_under_0p1": 0.43333333333333335
+        },
+        "fractional_clock": {
+          "count": 120,
+          "action": [
+            0.0014406820421437236,
+            0.008759589490457534
+          ],
+          "variance": [
+            0.4988525073778587,
+            2.908120979054261
+          ],
+          "bias": 0.47269442823823266,
+          "within_3db": 0.9,
+          "action_mean": 0.0037036147141308504,
+          "fraction_under_0p1": 0.35
+        },
+        "time_selective": {
+          "count": 120,
+          "action": [
+            0.0032020946010303452,
+            0.01869589957380172
+          ],
+          "variance": [
+            0.611562094393162,
+            3.8601009492074043
+          ],
+          "bias": 0.5428897855729138,
+          "within_3db": 0.8833333333333333,
+          "action_mean": 0.007725134188302747,
+          "fraction_under_0p1": 0.20833333333333334
+        }
+      },
+      "cases": {
+        "multipath_burst/impulse_nominal": {
+          "count": 60,
+          "action": [
+            0.0007388709085822166,
+            0.004670653761047476
+          ],
+          "variance": [
+            0.4944767215312641,
+            1.0756704989299262
+          ],
+          "bias": -0.02724620719798086,
+          "within_3db": 1.0,
+          "action_mean": 0.001968223559410036,
+          "fraction_under_0p1": 0.5666666666666667
+        },
+        "multipath_burst/impulse_heavy": {
+          "count": 60,
+          "action": [
+            0.002299675241887768,
+            0.010162732780524644
+          ],
+          "variance": [
+            0.5804554491618545,
+            1.3664692719180538
+          ],
+          "bias": 0.28725090341866644,
+          "within_3db": 0.9833333333333333,
+          "action_mean": 0.004262692966927114,
+          "fraction_under_0p1": 0.3
+        },
+        "fractional_clock/nominal": {
+          "count": 60,
+          "action": [
+            0.0010484230731244441,
+            0.0030037271178366787
+          ],
+          "variance": [
+            0.34301689507584354,
+            0.9563451469333151
+          ],
+          "bias": 0.2543507503463461,
+          "within_3db": 1.0,
+          "action_mean": 0.0014893631221029172,
+          "fraction_under_0p1": 0.48333333333333334
+        },
+        "fractional_clock/stress": {
+          "count": 60,
+          "action": [
+            0.0044042248185218215,
+            0.012053061481740596
+          ],
+          "variance": [
+            1.092301310566778,
+            4.604413433859996
+          ],
+          "bias": 1.092301310566778,
+          "within_3db": 0.8,
+          "action_mean": 0.005917866306158784,
+          "fraction_under_0p1": 0.21666666666666667
+        },
+        "time_selective/nominal": {
+          "count": 60,
+          "action": [
+            0.001797806352789199,
+            0.006312527150465968
+          ],
+          "variance": [
+            0.2814106475638178,
+            1.239610851900601
+          ],
+          "bias": 0.21515127447663504,
+          "within_3db": 0.9666666666666667,
+          "action_mean": 0.003018829546033738,
+          "fraction_under_0p1": 0.26666666666666666
+        },
+        "time_selective/stress": {
+          "count": 60,
+          "action": [
+            0.006442360677046958,
+            0.029019781865864444
+          ],
+          "variance": [
+            1.0712700547765686,
+            5.726731548654236
+          ],
+          "bias": 1.0712700547765686,
+          "within_3db": 0.8,
+          "action_mean": 0.012431438830571757,
+          "fraction_under_0p1": 0.15
+        },
+        "multipath_burst/impulse_nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.0023048586104997093,
+            0.013880886416836501
+          ],
+          "variance": [
+            0.44445633182699235,
+            1.057745833993059
+          ],
+          "bias": -0.06413859498001893,
+          "within_3db": 1.0,
+          "action_mean": 0.005681833103158552,
+          "fraction_under_0p1": 0.3
+        },
+        "fractional_clock/nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.0032735733013115583,
+            0.010889022475455062
+          ],
+          "variance": [
+            0.4647957853434016,
+            1.3583941584172712
+          ],
+          "bias": 0.3818580789748169,
+          "within_3db": 0.9833333333333333,
+          "action_mean": 0.004562754955655463,
+          "fraction_under_0p1": 0.03333333333333333
+        },
+        "time_selective/nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.004421372053585105,
+            0.014263131258724526
+          ],
+          "variance": [
+            0.40741317936290333,
+            1.1845333226058343
+          ],
+          "bias": 0.31983802524169924,
+          "within_3db": 0.9666666666666667,
+          "action_mean": 0.0067934441158557825,
+          "fraction_under_0p1": 0.08333333333333333
+        }
+      }
+    },
+    "adaptive_path": {
+      "families": {
+        "multipath_burst": {
+          "count": 120,
+          "action": [
+            0.001234595838931484,
+            0.00815612888365467
+          ],
+          "variance": [
+            0.525576721192424,
+            1.2784392128089075
+          ],
+          "bias": 0.13017143460016992,
+          "within_3db": 0.9916666666666667,
+          "action_mean": 0.0028170774263765147,
+          "fraction_under_0p1": 0.4583333333333333
+        },
+        "fractional_clock": {
+          "count": 120,
+          "action": [
+            0.0008392808300866218,
+            0.002643624296312577
+          ],
+          "variance": [
+            0.4988525073778587,
+            2.908120979054261
+          ],
+          "bias": 0.47269442823823266,
+          "within_3db": 0.9,
+          "action_mean": 0.0012166764760539572,
+          "fraction_under_0p1": 0.6083333333333333
+        },
+        "time_selective": {
+          "count": 120,
+          "action": [
+            0.0009282572246947435,
+            0.0034015601733850954
+          ],
+          "variance": [
+            0.611562094393162,
+            3.8601009492074043
+          ],
+          "bias": 0.5428897855729138,
+          "within_3db": 0.8833333333333333,
+          "action_mean": 0.0013669606913412852,
+          "fraction_under_0p1": 0.5416666666666666
+        }
+      },
+      "cases": {
+        "multipath_burst/impulse_nominal": {
+          "count": 60,
+          "action": [
+            0.0006356337705672032,
+            0.004282148976035296
+          ],
+          "variance": [
+            0.4944767215312641,
+            1.0756704989299262
+          ],
+          "bias": -0.02724620719798086,
+          "within_3db": 1.0,
+          "action_mean": 0.0018692544384249265,
+          "fraction_under_0p1": 0.5666666666666667
+        },
+        "multipath_burst/impulse_heavy": {
+          "count": 60,
+          "action": [
+            0.001938748064047426,
+            0.009151344210202512
+          ],
+          "variance": [
+            0.5804554491618545,
+            1.3664692719180538
+          ],
+          "bias": 0.28725090341866644,
+          "within_3db": 0.9833333333333333,
+          "action_mean": 0.0037649004143281034,
+          "fraction_under_0p1": 0.35
+        },
+        "fractional_clock/nominal": {
+          "count": 60,
+          "action": [
+            0.0008118111147857462,
+            0.0023305892820097577
+          ],
+          "variance": [
+            0.34301689507584354,
+            0.9563451469333151
+          ],
+          "bias": 0.2543507503463461,
+          "within_3db": 1.0,
+          "action_mean": 0.0011259257856664525,
+          "fraction_under_0p1": 0.6833333333333333
+        },
+        "fractional_clock/stress": {
+          "count": 60,
+          "action": [
+            0.000883109813781299,
+            0.0027998441107441683
+          ],
+          "variance": [
+            1.092301310566778,
+            4.604413433859996
+          ],
+          "bias": 1.092301310566778,
+          "within_3db": 0.8,
+          "action_mean": 0.001307427166441462,
+          "fraction_under_0p1": 0.5333333333333333
+        },
+        "time_selective/nominal": {
+          "count": 60,
+          "action": [
+            0.0010242080180385845,
+            0.0040419723538822555
+          ],
+          "variance": [
+            0.2814106475638178,
+            1.239610851900601
+          ],
+          "bias": 0.21515127447663504,
+          "within_3db": 0.9666666666666667,
+          "action_mean": 0.0016375716681484463,
+          "fraction_under_0p1": 0.48333333333333334
+        },
+        "time_selective/stress": {
+          "count": 60,
+          "action": [
+            0.000751718853787409,
+            0.002445243463333858
+          ],
+          "variance": [
+            1.0712700547765686,
+            5.726731548654236
+          ],
+          "bias": 1.0712700547765686,
+          "within_3db": 0.8,
+          "action_mean": 0.0010963497145341232,
+          "fraction_under_0p1": 0.6
+        },
+        "multipath_burst/impulse_nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.0021390174562912548,
+            0.013548663584555238
+          ],
+          "variance": [
+            0.44445633182699235,
+            1.057745833993059
+          ],
+          "bias": -0.06413859498001893,
+          "within_3db": 1.0,
+          "action_mean": 0.005303475930675014,
+          "fraction_under_0p1": 0.35
+        },
+        "fractional_clock/nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.0018060431714901333,
+            0.007542521384127985
+          ],
+          "variance": [
+            0.4647957853434016,
+            1.3583941584172712
+          ],
+          "bias": 0.3818580789748169,
+          "within_3db": 0.9833333333333333,
+          "action_mean": 0.003089844580621726,
+          "fraction_under_0p1": 0.3
+        },
+        "time_selective/nominal/double_power": {
+          "count": 60,
+          "action": [
+            0.0024343022535388992,
+            0.009056139339117171
+          ],
+          "variance": [
+            0.40741317936290333,
+            1.1845333226058343
+          ],
+          "bias": 0.31983802524169924,
+          "within_3db": 0.9666666666666667,
+          "action_mean": 0.003890194116056454,
+          "fraction_under_0p1": 0.15
+        }
+      }
+    }
+  },
+  "weight_by_case": {
+    "multipath_burst/impulse_nominal": {
+      "nonzero": 0.43333333333333335,
+      "average": 0.11105870707512863
+    },
+    "multipath_burst/impulse_heavy": {
+      "nonzero": 0.6833333333333333,
+      "average": 0.19214301597868536
+    },
+    "fractional_clock/nominal": {
+      "nonzero": 0.9166666666666666,
+      "average": 0.3733604220976241
+    },
+    "fractional_clock/stress": {
+      "nonzero": 0.9666666666666667,
+      "average": 0.6503775007450809
+    },
+    "time_selective/nominal": {
+      "nonzero": 0.85,
+      "average": 0.36892100245433035
+    },
+    "time_selective/stress": {
+      "nonzero": 0.9666666666666667,
+      "average": 0.6850891899049737
+    },
+    "multipath_burst/impulse_nominal/double_power": {
+      "nonzero": 0.6,
+      "average": 0.16302241589534283
+    },
+    "fractional_clock/nominal/double_power": {
+      "nonzero": 0.9333333333333333,
+      "average": 0.40522520164513487
+    },
+    "time_selective/nominal/double_power": {
+      "nonzero": 0.8833333333333333,
+      "average": 0.40476074976807025
+    }
+  }
+}

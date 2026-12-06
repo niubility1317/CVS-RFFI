@@ -1,0 +1,174 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-lora-unified-paired-prior-s2026120281-r01",
+  "group_id": "phase1-unified-paired-prior-restoration",
+  "display_name": "lora independent paired-source gain and MAP prior fit",
+  "description": "Update native real gain and all R17 priors across two independent same-packet observations. Preserve original source decisions and select one protected branch on legal source pairs.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "recovery",
+    "unified",
+    "source-teacher",
+    "DURA",
+    "real-gain",
+    "truth-last",
+    "lora"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested deep optimization of the shared unified version. Existing shared-source teacher authorization from 2026-11-28 applies.",
+  "code": {
+    "commit": "f5d7c7b2b691109a91607bc5a3e09620643da5b9",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-lora-unified-paired-prior-s2026120281-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "Joint use of the 2560 legal same-contract U packets; fixed separate blind target complement.",
+    "label_map_ref": "Hidden U carries no TX/pseudo labels during fit. Only authorized frozen E104 clean/restored features are used. The independent scorer opens target truth.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "n210_1"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "原 5 台 LoRa 源 RX 各 3600 个不同 U 包，一份独立许可通用扰动，固定 clean E104 只使用同包表征。"
+  },
+  "permissions": {
+    "regime": "frozen_recognizer_guided_legal_source_U",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Target truth-last after both predicted panels, all history exposure disclosed."
+  },
+  "checkpoint": {
+    "initialization": "Exact source unified parent, independent updates in each dataset.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "qualified source-only inherited unified branches and gate"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "same-contract legal source U pairs and fixed teacher outputs"
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Existing lawful native branches and frozen authorized default head. DURA v1 only used for evaluation.",
+    "selection_rule": "Freeze after 900 updates. Protected endpoint chosen on sources only before any target IQ is opened."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU5, >=8192 MiB free",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-lora-unified-paired-prior-s2026120281-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-lora-unified-paired-prior-s2026120281-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-lora-unified-paired-prior-s2026120281-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_paired_prior dispatch n607-project:/releases/20261201-phase1-lora-unified-paired-prior-s2026120281-r01-release/runtime.json",
+    "stop_rule": "Stop on source, data, gradient or prediction technical failure. Start seven views only after the independent matched target panel passes."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "smoke.log",
+    "fit.log",
+    "model.pt",
+    "fit.json",
+    "source-b1.json",
+    "predict.log",
+    "screen.npz",
+    "state.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "实际目标两景准确率",
+      "逐包净改对及 bootstrap",
+      "关闭训练后的频域增益",
+      "恢复耗时参数与内存"
+    ],
+    "dimensions": [
+      "one receiver per dataset, clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-lora-unified-paired-prior-s2026120281-r01/screen.npz",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_unified_paired_prior"
+  },
+  "rows": [
+    {
+      "row_id": "lora_paired_prior",
+      "method": "unified_independent_source_pair_priors",
+      "purpose": "candidate",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-lora-unified-paired-prior-s2026120281-r01-release/runtime.json",
+      "data_overrides": {
+        "receiver": "n210_1",
+        "count": 500,
+        "batch": 4,
+        "source_views": 2,
+        "U_s_cache": 2560
+      },
+      "seeds": {
+        "model": 2026120281,
+        "data": 2026120281,
+        "split": null,
+        "augmentation": null,
+        "evaluation": 2026120281,
+        "support": null
+      },
+      "seed_notes": "Registered matched-source namespaces and fixed target complement. Source views never come from target observations.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 原生核心 3e-6，实增益 2e-4，WD 1e-4 clip 1。",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "900 AdamW updates and two fixed source views per packet",
+      "output_root": "n607-project:/runs/20261201-phase1-lora-unified-paired-prior-s2026120281-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-lora-unified-paired-prior-s2026120281-r01/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_unified_paired_prior dispatch n607-project:/releases/20261201-phase1-lora-unified-paired-prior-s2026120281-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "smoke.log",
+        "fit.log",
+        "model.pt",
+        "fit.json",
+        "source-b1.json",
+        "predict.log",
+        "screen.npz",
+        "state.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "See original immutable preregistration and launch evidence."
+  ],
+  "registered_at": "2026-12-01T13:06:52+00:00"
+}

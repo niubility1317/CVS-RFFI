@@ -1,0 +1,227 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 时域保相位的幅度包络恢复",
+  "description": "冻结父版回放分解为慢包络和快变化。两侧用同一幅度编辑结构保留强分支原生时域相位，同权重比较只编辑慢包络与追加四分之一快变化，并限制原判对包的分类余量下降。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-phase-preservation-source-s2026122271-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "5eb5be541f3c95641348f486b4e798ba9afd81df",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 and original numerical policy, GPU5 LoRa and GPU1 WiSig.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_envelope_preservation_source.py",
+      "experiments/pamf_lora_main/unified_envelope_preservation.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "Verified two Practical views and authorized frozen Clean teacher. 2048 original source U packets fit and 512 disjoint physical packets held. Exact original 2026122261 split. No source U true TX, source V or target in fit.",
+      "validation": "Original 1,200 LoRa and 1,800 WiSig source V IQ rows. Clean plus six Practical. 33 immutable controls and two new readouts before independent CPU truth."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Previously reported source V panel. Historical worst target receiver evidence stays external and is not read by this run.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Copy same-side 7900-parameter phase-preserving head from 2cbce878 on identical source-U physical IDs; lawful frozen branches and teacher.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Same-contract original 2560 source U physical IDs, Practical paired frozen branches plus W24 E104 or Tri-SIG-TIME SSL F0 teacher outputs.."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Same source U physical order and paired Clean IQ."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+        "role": "Source V IQ cache for frozen prediction only."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-phase-preservation-source-s2026122271-r01",
+        "role": "Same-contract fit checkpoint for initialization and disjoint source-only audit. Old 33 frozen V rows read when new weights freeze."
+      }
+    ],
+    "selection_rule": "260 steps AdamW lr .00018. Phase preserved by positive real gain. Reference-IQ energy weighted 64-point Hann frames, hop 32. Compare slow envelope alone vs 25% addition of fast gain detail. Both capped at 4% RMS. Trusted correct labels retain the smaller of original margin and .25. Same existing source threshold."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-envelope-preservation",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01 experiments.pamf_lora_main.unified_envelope_preservation_source",
+    "gpu_policy": "GPU5 LoRa, GPU1 WiSig. One owned worker per device. One measured capacity readback.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+    "stop_rule": "Stop only the affected owned worker on contract/provenance violation, nonfinite execution, incompatible native IQ, colliding output, or incomplete prediction freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "diagnostic old slow and fast amplitude edits on physically held source U",
+      "strict phase and same-weight detail ablation, source V same-packet gains and worst groups",
+      "real native smoke and phase/RMS bounds, train, predict wall time"
+    ],
+    "dimensions": [
+      "two native layouts",
+      "Clean and six Practical",
+      "33 archived and two new readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_envelope_preservation_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "EnvelopePreservingFusion",
+      "purpose": "Compare amplitude envelope restoration to the same output retaining a quarter of the gain detail.",
+      "config_ref": "experiments/pamf_lora_main/unified_envelope_preservation_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122281,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122281
+      },
+      "seed_notes": "Parent and this candidate share the source U physical split fixed by 2026122261. New optimizer and paired bootstrap use 2026122281. Native V matrix and observations remain registered.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00018,
+        "steps": 260
+      },
+      "budget_ref": "260 steps on GPU5. Two Practical observations and Clean controls from the training fold.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_envelope_preservation_source worker n607-project:/releases/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "EnvelopePreservingFusion",
+      "purpose": "Compare amplitude envelope restoration to the same output retaining a quarter of the gain detail.",
+      "config_ref": "experiments/pamf_lora_main/unified_envelope_preservation_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122281,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122281
+      },
+      "seed_notes": "Parent and this candidate share the source U physical split fixed by 2026122261. New optimizer and paired bootstrap use 2026122281. Native V matrix and observations remain registered.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00018,
+        "steps": 260
+      },
+      "budget_ref": "260 steps on GPU1. Two Practical observations and Clean controls from the training fold.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_envelope_preservation_source worker n607-project:/releases/20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-02T08:28:39+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "dataset": "wisig",
+  "candidate": "20261130-phase1-shared-innovation-fresh-train-s2026113019-r01",
+  "batch": 1,
+  "samples": 100,
+  "warmup": 10,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "recovery": {
+    "unique_parameters": 4676467,
+    "modules": {
+      "SharedInnovationDura": 1
+    }
+  },
+  "classifier": {
+    "unique_parameters": 232993,
+    "modules": {
+      "SequenceReference": 1
+    }
+  },
+  "ms_mean": 112.48988040722907,
+  "ms_median": 109.23859989270568,
+  "ms_p95": 134.3250681878999,
+  "source_only": true,
+  "truth_read": false,
+  "scope": "CPU input to synchronized default-head prediction",
+  "checkpoint_load_included": false,
+  "signal_generation_included": false
+}

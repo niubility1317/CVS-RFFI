@@ -1,0 +1,106 @@
+{
+  "smoke": {
+    "status": "PASS",
+    "target_reads": 0
+  },
+  "processes": [
+    {
+      "gpu": null,
+      "cwd_match": true,
+      "worker_flags": []
+    },
+    {
+      "gpu": 0,
+      "cwd_match": true,
+      "worker_flags": [
+        "clean_cache",
+        "code_commit",
+        "external_releases",
+        "family",
+        "frozen_sources",
+        "ibrff_model_root",
+        "run_id",
+        "run_root",
+        "sdg_model_root",
+        "source_root"
+      ]
+    },
+    {
+      "gpu": 1,
+      "cwd_match": true,
+      "worker_flags": [
+        "clean_cache",
+        "code_commit",
+        "external_releases",
+        "family",
+        "frozen_sources",
+        "ibrff_model_root",
+        "run_id",
+        "run_root",
+        "sdg_model_root",
+        "source_root"
+      ]
+    },
+    {
+      "gpu": 4,
+      "cwd_match": true,
+      "worker_flags": [
+        "clean_cache",
+        "code_commit",
+        "external_releases",
+        "family",
+        "frozen_sources",
+        "ibrff_model_root",
+        "run_id",
+        "run_root",
+        "sdg_model_root",
+        "source_root"
+      ]
+    },
+    {
+      "gpu": 5,
+      "cwd_match": true,
+      "worker_flags": [
+        "clean_cache",
+        "code_commit",
+        "external_releases",
+        "family",
+        "frozen_sources",
+        "ibrff_model_root",
+        "run_id",
+        "run_root",
+        "sdg_model_root",
+        "source_root"
+      ]
+    }
+  ],
+  "train_logs": {
+    "train-drift.log": {
+      "bytes": 327,
+      "last_line": "EXTERNAL_FULL8_EPOCH drift 1 6 1921 2.2782599925994873"
+    },
+    "train-sdg.log": {
+      "bytes": 406,
+      "last_line": "EXTERNAL_FULL8_EPOCH sdg 1 1 2450 2.2178101539611816"
+    },
+    "train-riei.log": {
+      "bytes": 53,
+      "last_line": "EXTERNAL_FULL8_EPOCH riei 1 1 1279 2.303351640701294"
+    },
+    "train-ibrff.log": {
+      "bytes": 656,
+      "last_line": "EXTERNAL_FULL8_EPOCH ibrff 1 12 6889 1.0500519275665283"
+    }
+  },
+  "state": {
+    "status": "RUNNING",
+    "methods": [
+      "riei",
+      "drift",
+      "ibrff",
+      "sdg"
+    ]
+  },
+  "status": "VERIFIED",
+  "commit": "a32471df2ddaef2f20ae5bcc1fff1a4d8bb35893"
+}

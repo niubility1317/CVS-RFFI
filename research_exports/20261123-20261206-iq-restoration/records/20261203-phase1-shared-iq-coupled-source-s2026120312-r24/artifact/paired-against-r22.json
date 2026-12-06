@@ -1,0 +1,104 @@
+{
+  "reference": "20261203-phase1-shared-iq-coupled-source-s2026120312-r22",
+  "candidate": "20261203-phase1-shared-iq-coupled-source-s2026120312-r24",
+  "truth_last": true,
+  "target_reads": 0,
+  "profiles": {
+    "lora": {
+      "clean": {
+        "r22_correct": 594,
+        "r24_correct": 590,
+        "repaired": 0,
+        "harmed": 4,
+        "r22_raw_correct_harmed": 0,
+        "r24_raw_correct_harmed": 3,
+        "delta_pp": -0.6666666666666667,
+        "ci95_pp": [
+          -1.3333333333333335,
+          -0.16666666666666669
+        ]
+      },
+      "practical_low_suburban": {
+        "r22_correct": 455,
+        "r24_correct": 450,
+        "repaired": 3,
+        "harmed": 8,
+        "r22_raw_correct_harmed": 7,
+        "r24_raw_correct_harmed": 12,
+        "delta_pp": -0.8333333333333334,
+        "ci95_pp": [
+          -2.0,
+          0.16666666666666669
+        ]
+      },
+      "practical_low_urban": {
+        "r22_correct": 280,
+        "r24_correct": 277,
+        "repaired": 8,
+        "harmed": 11,
+        "r22_raw_correct_harmed": 16,
+        "r24_raw_correct_harmed": 24,
+        "delta_pp": -0.5,
+        "ci95_pp": [
+          -2.0,
+          0.8333333333333334
+        ]
+      },
+      "hard_mean": {
+        "delta_pp": -0.6666666666666667,
+        "ci95_pp": [
+          -1.5833333333333335,
+          0.16666666666666669
+        ]
+      }
+    },
+    "wisig": {
+      "clean": {
+        "r22_correct": 591,
+        "r24_correct": 591,
+        "repaired": 0,
+        "harmed": 0,
+        "r22_raw_correct_harmed": 1,
+        "r24_raw_correct_harmed": 1,
+        "delta_pp": 0.0,
+        "ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "practical_low_suburban": {
+        "r22_correct": 537,
+        "r24_correct": 538,
+        "repaired": 2,
+        "harmed": 1,
+        "r22_raw_correct_harmed": 8,
+        "r24_raw_correct_harmed": 8,
+        "delta_pp": 0.16666666666666669,
+        "ci95_pp": [
+          -0.33333333333333337,
+          0.8333333333333334
+        ]
+      },
+      "practical_low_urban": {
+        "r22_correct": 351,
+        "r24_correct": 349,
+        "repaired": 1,
+        "harmed": 3,
+        "r22_raw_correct_harmed": 10,
+        "r24_raw_correct_harmed": 13,
+        "delta_pp": -0.33333333333333337,
+        "ci95_pp": [
+          -1.0,
+          0.16666666666666669
+        ]
+      },
+      "hard_mean": {
+        "delta_pp": -0.08333333333333334,
+        "ci95_pp": [
+          -0.5,
+          0.33333333333333337
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1134 @@
+{
+  "status": "ANALYZED",
+  "truth_side_last": true,
+  "receive_only": true,
+  "settings": {
+    "scales": [
+      2.0,
+      2.0
+    ],
+    "objective": [
+      [
+        0.11200363602237258,
+        0.09373925042731325,
+        0.08573398484968792,
+        0.08064860890448505,
+        0.08299871769657166,
+        0.08712419113823083
+      ],
+      [
+        0.10987532610193212,
+        0.09241441410168187,
+        0.08485943205052224,
+        0.08020078463246587,
+        0.08233785742985325,
+        0.0870557559200385
+      ]
+    ],
+    "physical_fit": 96,
+    "physical_hold": 48,
+    "variance_penalty": 1.0
+  },
+  "speed": {
+    "unit": "ms/packet",
+    "threads": 1,
+    "packets": 48,
+    "candidate_median": 0.685536302626133,
+    "candidate_p95": 0.8320335298776627,
+    "simultaneous_arms": 3
+  },
+  "results": {
+    "weighted_guard": {
+      "primary": {
+        "records": 1440,
+        "mean": 0.06891065165015577,
+        "median": 0.02805243971007363,
+        "p90": 0.1845349217995203,
+        "p95": 0.2886740620888924,
+        "noise_median": 0.8945707696493678,
+        "noise_p95": 6.10342400332821
+      },
+      "low_urban": {
+        "records": 240,
+        "mean": 0.17869153016429315,
+        "median": 0.11880880455473036,
+        "p90": 0.42713018882305354,
+        "p95": 0.5656029433483429,
+        "noise_median": 0.5749415073317703,
+        "noise_p95": 1.5845809677063678
+      },
+      "doubled": {
+        "records": 780,
+        "mean": 0.0838239231660529,
+        "median": 0.030024042808577435,
+        "p90": 0.23303726299265337,
+        "p95": 0.3379757725143005,
+        "noise_median": 0.791482737220183,
+        "noise_p95": 4.923815719812361
+      },
+      "rows": {
+        "practical/default/full/practical_high": {
+          "records": 60,
+          "mean": 0.023643940649736073,
+          "median": 0.010483180675152397,
+          "p90": 0.05997114071756586,
+          "p95": 0.09783732079114396,
+          "noise_median": 3.035711619529577,
+          "noise_p95": 8.908449678560851
+        },
+        "practical/default/full/practical_mid": {
+          "records": 60,
+          "mean": 0.028526587552911854,
+          "median": 0.018206526522740088,
+          "p90": 0.07599912098239661,
+          "p95": 0.10104870423299744,
+          "noise_median": 1.446813654019126,
+          "noise_p95": 5.709305802518589
+        },
+        "practical/default/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.03071774271926662,
+          "median": 0.0186322463308826,
+          "p90": 0.08241383741755368,
+          "p95": 0.10971621714880725,
+          "noise_median": 0.8820985727968484,
+          "noise_p95": 4.843513130202645
+        },
+        "practical/default/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.03438881714201402,
+          "median": 0.021162571840117505,
+          "p90": 0.0977464208719075,
+          "p95": 0.12023293347548164,
+          "noise_median": 3.2448565128328553,
+          "noise_p95": 9.95565787089231
+        },
+        "practical/default/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06813643294056483,
+          "median": 0.03964913218075955,
+          "p90": 0.17530915280086623,
+          "p95": 0.19362758108057845,
+          "noise_median": 1.133059926004723,
+          "noise_p95": 4.987485428492676
+        },
+        "practical/default/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11711487320936635,
+          "median": 0.08962550905873501,
+          "p90": 0.24940456071729356,
+          "p95": 0.3035031738609713,
+          "noise_median": 0.6657653573936541,
+          "noise_p95": 1.7926309318584455
+        },
+        "practical/default/residual/practical_high": {
+          "records": 60,
+          "mean": 0.02364468859584383,
+          "median": 0.01048426910035313,
+          "p90": 0.059965990410583765,
+          "p95": 0.09783908877686116,
+          "noise_median": 3.036093730367136,
+          "noise_p95": 8.907799124401926
+        },
+        "practical/default/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.028527091880382993,
+          "median": 0.018210314616508717,
+          "p90": 0.07603225906858074,
+          "p95": 0.10104503630237546,
+          "noise_median": 1.4466112880734157,
+          "noise_p95": 5.70874954013512
+        },
+        "practical/default/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.030718302211485447,
+          "median": 0.018642217263229427,
+          "p90": 0.08242532266901616,
+          "p95": 0.10972582451459717,
+          "noise_median": 0.8824166272676676,
+          "noise_p95": 4.843703806834931
+        },
+        "practical/default/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.03438769324769073,
+          "median": 0.02118583502098148,
+          "p90": 0.09774219402937702,
+          "p95": 0.12018895094289403,
+          "noise_median": 3.2449376196256114,
+          "noise_p95": 9.955539497544924
+        },
+        "practical/default/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06812646807772377,
+          "median": 0.03965004294986498,
+          "p90": 0.1755318987976021,
+          "p95": 0.1935870234899909,
+          "noise_median": 1.1332558002211575,
+          "noise_p95": 4.986842659187532
+        },
+        "practical/default/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11710115841922294,
+          "median": 0.08961920427689124,
+          "p90": 0.24938690716128567,
+          "p95": 0.30353609538923815,
+          "noise_median": 0.6657700188671952,
+          "noise_p95": 1.7926942558512269
+        },
+        "practical/strong/full/practical_high": {
+          "records": 60,
+          "mean": 0.027560526410637724,
+          "median": 0.012222389561621578,
+          "p90": 0.07698165440921582,
+          "p95": 0.10739106448183863,
+          "noise_median": 1.1024774180039623,
+          "noise_p95": 4.5105015891257665
+        },
+        "practical/strong/full/practical_mid": {
+          "records": 60,
+          "mean": 0.039304262576540294,
+          "median": 0.023126742437464362,
+          "p90": 0.10615698904852289,
+          "p95": 0.11638934196911468,
+          "noise_median": 0.6721949778596963,
+          "noise_p95": 2.379357736145467
+        },
+        "practical/strong/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.04506643583425333,
+          "median": 0.03235592429640434,
+          "p90": 0.10686536826330499,
+          "p95": 0.15545210388350017,
+          "noise_median": 0.5031018564597467,
+          "noise_p95": 2.008796309842506
+        },
+        "practical/strong/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.0497542639904814,
+          "median": 0.025729678695646213,
+          "p90": 0.11459970614913574,
+          "p95": 0.1514456350120056,
+          "noise_median": 1.0616843139149987,
+          "noise_p95": 5.282553321756137
+        },
+        "practical/strong/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.1224483399458689,
+          "median": 0.04772745262402758,
+          "p90": 0.3757797968415899,
+          "p95": 0.40187318359314705,
+          "noise_median": 0.5924022196658401,
+          "noise_p95": 2.2647478939774492
+        },
+        "practical/strong/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.24028878273247609,
+          "median": 0.1870455589290913,
+          "p90": 0.5656608386761609,
+          "p95": 0.6256387822923397,
+          "noise_median": 0.4785015494731618,
+          "noise_p95": 1.4393994563511485
+        },
+        "practical/strong/residual/practical_high": {
+          "records": 60,
+          "mean": 0.02755871318186617,
+          "median": 0.012224034024436564,
+          "p90": 0.07700698078366465,
+          "p95": 0.1074001677638065,
+          "noise_median": 1.1028991370405434,
+          "noise_p95": 4.511389339636558
+        },
+        "practical/strong/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.03930620850232839,
+          "median": 0.02311917251053253,
+          "p90": 0.10614926506628052,
+          "p95": 0.11639080660040918,
+          "noise_median": 0.6721428886744583,
+          "noise_p95": 2.3795302185411114
+        },
+        "practical/strong/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.045066486413150295,
+          "median": 0.03237997464660275,
+          "p90": 0.10689022438234005,
+          "p95": 0.15542256740134308,
+          "noise_median": 0.5030546537686009,
+          "noise_p95": 2.0087921378583165
+        },
+        "practical/strong/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.0497567269911038,
+          "median": 0.0257242557018187,
+          "p90": 0.11462873363628914,
+          "p95": 0.15142961830665386,
+          "noise_median": 1.061534089941611,
+          "noise_p95": 5.282467619426952
+        },
+        "practical/strong/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.1224497900827149,
+          "median": 0.047726176088616415,
+          "p90": 0.37571520891379784,
+          "p95": 0.40186976292637905,
+          "noise_median": 0.5924684451790805,
+          "noise_p95": 2.2649715304727986
+        },
+        "practical/strong/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.24026130629610729,
+          "median": 0.18699284881578146,
+          "p90": 0.5656705973561859,
+          "p95": 0.62592696433585,
+          "noise_median": 0.47846073924320087,
+          "noise_p95": 1.4393902959686986
+        },
+        "practical/default/full/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.02509234532448402,
+          "median": 0.011134683550035784,
+          "p90": 0.07477495565294208,
+          "p95": 0.10003915158928921,
+          "noise_median": 1.882759062950771,
+          "noise_p95": 6.446154271459761
+        },
+        "practical/default/full/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.032710995620192716,
+          "median": 0.0201805117284956,
+          "p90": 0.09326731474880554,
+          "p95": 0.10790225970674686,
+          "noise_median": 0.9006203914731294,
+          "noise_p95": 3.752322284171302
+        },
+        "practical/default/full/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.036382094941811195,
+          "median": 0.0238334920285709,
+          "p90": 0.09285667546353503,
+          "p95": 0.12799180001622573,
+          "noise_median": 0.6566887658269336,
+          "noise_p95": 3.1626107559555967
+        },
+        "practical/default/full/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.04138869529785118,
+          "median": 0.024064689067629916,
+          "p90": 0.09986723728613976,
+          "p95": 0.1469842849525322,
+          "noise_median": 1.6259838328241822,
+          "noise_p95": 7.456226528082035
+        },
+        "practical/default/full/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.09046663404424184,
+          "median": 0.043457785916271474,
+          "p90": 0.26022712961497785,
+          "p95": 0.27445404422500325,
+          "noise_median": 0.7341738526032342,
+          "noise_p95": 3.2939805232688375
+        },
+        "practical/default/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.15875841766688062,
+          "median": 0.11856519854981191,
+          "p90": 0.3375907222575877,
+          "p95": 0.42740632726100714,
+          "noise_median": 0.605120136588227,
+          "noise_p95": 1.5284245816304056
+        },
+        "practical/default/residual/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.0250924363914597,
+          "median": 0.011135983230557563,
+          "p90": 0.07478037515645179,
+          "p95": 0.10004017565873574,
+          "noise_median": 1.882733269799963,
+          "noise_p95": 6.4472306572592455
+        },
+        "practical/default/residual/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.032711915885358864,
+          "median": 0.020174497374664896,
+          "p90": 0.09326387751802312,
+          "p95": 0.1079016197533834,
+          "noise_median": 0.9006826712988061,
+          "noise_p95": 3.7525897383501152
+        },
+        "practical/default/residual/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.0363828770066843,
+          "median": 0.02383480495333911,
+          "p90": 0.09287483993396639,
+          "p95": 0.12799446809504877,
+          "noise_median": 0.6566405895998491,
+          "noise_p95": 3.162757057925857
+        },
+        "practical/default/residual/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.041387983473266776,
+          "median": 0.024061689021562326,
+          "p90": 0.09986332031666967,
+          "p95": 0.14696775473145335,
+          "noise_median": 1.6260551126438705,
+          "noise_p95": 7.456117119513438
+        },
+        "practical/default/residual/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.09045528902798655,
+          "median": 0.04345743143180697,
+          "p90": 0.26026518906639373,
+          "p95": 0.2744839492174055,
+          "noise_median": 0.7341854416846875,
+          "noise_p95": 3.293459744501053
+        },
+        "practical/default/residual/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.15874267956541305,
+          "median": 0.1185535164003943,
+          "p90": 0.33744447346733786,
+          "p95": 0.4274412178157204,
+          "noise_median": 0.6051336561815024,
+          "noise_p95": 1.5283601611114837
+        },
+        "practical/strong/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.32013863691305694,
+          "median": 0.22887727612118808,
+          "p90": 0.7119750485563761,
+          "p95": 0.8504513225985392,
+          "noise_median": 0.4381585789631085,
+          "noise_p95": 1.4889426907323204
+        }
+      }
+    },
+    "weighted_colored_guard": {
+      "primary": {
+        "records": 1440,
+        "mean": 0.06790484603992172,
+        "median": 0.027022269554155265,
+        "p90": 0.18386259564439172,
+        "p95": 0.2886740620888924,
+        "noise_median": 0.7760346567069709,
+        "noise_p95": 4.293937344435094
+      },
+      "low_urban": {
+        "records": 240,
+        "mean": 0.17853032743057878,
+        "median": 0.11649180463530756,
+        "p90": 0.42713018882305354,
+        "p95": 0.5656029433483429,
+        "noise_median": 0.5621087082728116,
+        "noise_p95": 1.7962528979319055
+      },
+      "doubled": {
+        "records": 780,
+        "mean": 0.08291566795705395,
+        "median": 0.02918981115179667,
+        "p90": 0.23303726299265337,
+        "p95": 0.3379757725143005,
+        "noise_median": 0.7376702020068376,
+        "noise_p95": 3.9635831521264633
+      },
+      "rows": {
+        "practical/default/full/practical_high": {
+          "records": 60,
+          "mean": 0.022309148595866395,
+          "median": 0.010392008070517995,
+          "p90": 0.05869035318354096,
+          "p95": 0.08278659177837348,
+          "noise_median": 2.108493505347372,
+          "noise_p95": 5.2910576891198895
+        },
+        "practical/default/full/practical_mid": {
+          "records": 60,
+          "mean": 0.027105455540421586,
+          "median": 0.018180603431873617,
+          "p90": 0.07548305217661393,
+          "p95": 0.0895305452577971,
+          "noise_median": 1.1412276983929641,
+          "noise_p95": 4.231394344923023
+        },
+        "practical/default/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.02967686234915851,
+          "median": 0.018240279186528097,
+          "p90": 0.07973442048828351,
+          "p95": 0.10468904163085646,
+          "noise_median": 0.7465294037772825,
+          "noise_p95": 3.325065402807758
+        },
+        "practical/default/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.033109766467397474,
+          "median": 0.020826091278968197,
+          "p90": 0.08328525833151519,
+          "p95": 0.11976702502428141,
+          "noise_median": 2.4143725702004764,
+          "noise_p95": 5.335015340538224
+        },
+        "practical/default/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06704773260326011,
+          "median": 0.03667041887047691,
+          "p90": 0.17530915280086623,
+          "p95": 0.19362758108057845,
+          "noise_median": 0.7952456647157675,
+          "noise_p95": 3.0865729667293524
+        },
+        "practical/default/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11644994360443307,
+          "median": 0.08957282432471167,
+          "p90": 0.24940456071729356,
+          "p95": 0.3034835072930083,
+          "noise_median": 0.6472720304830339,
+          "noise_p95": 2.5282641877893157
+        },
+        "practical/default/residual/practical_high": {
+          "records": 60,
+          "mean": 0.022309872160574104,
+          "median": 0.010392496586764898,
+          "p90": 0.058714461818541175,
+          "p95": 0.0827874016426186,
+          "noise_median": 2.1083547207020557,
+          "noise_p95": 5.290213463459179
+        },
+        "practical/default/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.02710606366417145,
+          "median": 0.0181857845968758,
+          "p90": 0.075516180377671,
+          "p95": 0.08952661940184242,
+          "noise_median": 1.1402701277792011,
+          "noise_p95": 4.230016040279233
+        },
+        "practical/default/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.029677441659325773,
+          "median": 0.01824649591372797,
+          "p90": 0.07974684271488786,
+          "p95": 0.10469843489951929,
+          "noise_median": 0.7466938819802691,
+          "noise_p95": 3.3225513133496527
+        },
+        "practical/default/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.033108728316138016,
+          "median": 0.020849491830653495,
+          "p90": 0.0832829096473745,
+          "p95": 0.11972377513541081,
+          "noise_median": 2.4149270423712728,
+          "noise_p95": 5.3325798052352305
+        },
+        "practical/default/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06703768971225613,
+          "median": 0.03667148683620777,
+          "p90": 0.1755318987976021,
+          "p95": 0.1935870234899909,
+          "noise_median": 0.7951607359422799,
+          "noise_p95": 3.085910701195553
+        },
+        "practical/default/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11643611639866129,
+          "median": 0.08956632252167733,
+          "p90": 0.24938690716128567,
+          "p95": 0.30351643807545403,
+          "noise_median": 0.6472744454246824,
+          "noise_p95": 2.527799644870225
+        },
+        "practical/strong/full/practical_high": {
+          "records": 60,
+          "mean": 0.0260738291989361,
+          "median": 0.012113679126674815,
+          "p90": 0.072271422872936,
+          "p95": 0.0956555639143349,
+          "noise_median": 0.8621899871980234,
+          "noise_p95": 4.953798140091107
+        },
+        "practical/strong/full/practical_mid": {
+          "records": 60,
+          "mean": 0.03819921149769922,
+          "median": 0.02257322075319882,
+          "p90": 0.09416540755954404,
+          "p95": 0.10682563005855657,
+          "noise_median": 0.5806254452437002,
+          "noise_p95": 2.4362178711134335
+        },
+        "practical/strong/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.0443109731594437,
+          "median": 0.031538703506415244,
+          "p90": 0.10102493379411946,
+          "p95": 0.13986400567486826,
+          "noise_median": 0.5071031675894359,
+          "noise_p95": 1.8846948979841038
+        },
+        "practical/strong/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.04838411190545667,
+          "median": 0.025153804835644965,
+          "p90": 0.11459970614913574,
+          "p95": 0.1458085067015441,
+          "noise_median": 1.1651396110003245,
+          "noise_p95": 3.8231831767475417
+        },
+        "practical/strong/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.12158297007498593,
+          "median": 0.04667727411518495,
+          "p90": 0.3757797968415899,
+          "p95": 0.40187318359314705,
+          "noise_median": 0.5443875247052848,
+          "noise_p95": 2.0789762701928387
+        },
+        "practical/strong/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.2406310802616576,
+          "median": 0.18393627160749365,
+          "p90": 0.5656608386761609,
+          "p95": 0.6256387822923397,
+          "noise_median": 0.46562318063791985,
+          "noise_p95": 1.53094501021925
+        },
+        "practical/strong/residual/practical_high": {
+          "records": 60,
+          "mean": 0.02607195886802233,
+          "median": 0.012115440709249012,
+          "p90": 0.0722761669773085,
+          "p95": 0.09567662410321102,
+          "noise_median": 0.8623682973567721,
+          "noise_p95": 4.952349139185682
+        },
+        "practical/strong/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.03820122312440857,
+          "median": 0.02256702412997175,
+          "p90": 0.0941594734538221,
+          "p95": 0.10682727716101173,
+          "noise_median": 0.5806292264338362,
+          "noise_p95": 2.4368419771284535
+        },
+        "practical/strong/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.04431096609612476,
+          "median": 0.03156219254618911,
+          "p90": 0.10104259992234589,
+          "p95": 0.13983732772451687,
+          "noise_median": 0.5071956128693342,
+          "noise_p95": 1.8850421692688748
+        },
+        "practical/strong/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.04838667945420365,
+          "median": 0.025148643723399318,
+          "p90": 0.11462873363628914,
+          "p95": 0.14581219269927145,
+          "noise_median": 1.1655867109065534,
+          "noise_p95": 3.8234336625501206
+        },
+        "practical/strong/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.12158431078795615,
+          "median": 0.04667688954040704,
+          "p90": 0.37571520891379784,
+          "p95": 0.40186976292637905,
+          "noise_median": 0.5445447853932187,
+          "noise_p95": 2.0790044258187
+        },
+        "practical/strong/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.24060416945756305,
+          "median": 0.18394357824762494,
+          "p90": 0.5656705973561859,
+          "p95": 0.62592696433585,
+          "noise_median": 0.4655933904877768,
+          "noise_p95": 1.53089344816915
+        },
+        "practical/default/full/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.02368222972706475,
+          "median": 0.010975629324101198,
+          "p90": 0.06878491087649358,
+          "p95": 0.09149090262432658,
+          "noise_median": 1.387739000921989,
+          "noise_p95": 4.5458031514560275
+        },
+        "practical/default/full/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.031347588217492395,
+          "median": 0.019692433430111737,
+          "p90": 0.08579125347296263,
+          "p95": 0.1021487937760496,
+          "noise_median": 0.7337538188200872,
+          "noise_p95": 3.3204364466043446
+        },
+        "practical/default/full/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.035500820098587384,
+          "median": 0.023705452172027925,
+          "p90": 0.08987710447058746,
+          "p95": 0.1272453555093364,
+          "noise_median": 0.6475410855746295,
+          "noise_p95": 2.717506289924331
+        },
+        "practical/default/full/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.040061718446150286,
+          "median": 0.023738136198735146,
+          "p90": 0.09117476027489944,
+          "p95": 0.13466150361969384,
+          "noise_median": 1.8491824537796866,
+          "noise_p95": 4.947896082803979
+        },
+        "practical/default/full/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.0894268279993978,
+          "median": 0.041341210775712026,
+          "p90": 0.26022712961497785,
+          "p95": 0.2744113406378994,
+          "noise_median": 0.6062189810867178,
+          "noise_p95": 3.186803282558057
+        },
+        "practical/default/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.15834377844770706,
+          "median": 0.11697865847894606,
+          "p90": 0.3375907222575877,
+          "p95": 0.42740632726100714,
+          "noise_median": 0.605120136588227,
+          "noise_p95": 2.0378845962356262
+        },
+        "practical/default/residual/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.02368228689427977,
+          "median": 0.010976158250207556,
+          "p90": 0.0687896125966296,
+          "p95": 0.09147653238620042,
+          "noise_median": 1.3882722190271015,
+          "noise_p95": 4.546648335264327
+        },
+        "practical/default/residual/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.031348608760061486,
+          "median": 0.01969058949619291,
+          "p90": 0.0857874843897183,
+          "p95": 0.1021484993668459,
+          "noise_median": 0.7337556928103863,
+          "noise_p95": 3.320136248942766
+        },
+        "practical/default/residual/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.03550156061277033,
+          "median": 0.0237067218782328,
+          "p90": 0.08988829163432717,
+          "p95": 0.12724819229121484,
+          "noise_median": 0.647842574234448,
+          "noise_p95": 2.7180201465978486
+        },
+        "practical/default/residual/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.04006108580286529,
+          "median": 0.023735479136736612,
+          "p90": 0.09118150893228341,
+          "p95": 0.13464770792391687,
+          "noise_median": 1.849766953126459,
+          "noise_p95": 4.9477925480224485
+        },
+        "practical/default/residual/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.08941537277416098,
+          "median": 0.041341064014025666,
+          "p90": 0.26026518906639373,
+          "p95": 0.2744413054729515,
+          "noise_median": 0.6079184994867569,
+          "noise_p95": 3.186071381246835
+        },
+        "practical/default/residual/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.158328130108608,
+          "median": 0.11697298076709536,
+          "p90": 0.33744447346733786,
+          "p95": 0.4274412178157204,
+          "noise_median": 0.6051336561815024,
+          "noise_p95": 2.037011681598889
+        },
+        "practical/strong/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.32120367555255575,
+          "median": 0.2285098484687409,
+          "p90": 0.7426170596120336,
+          "p95": 0.8504513225985392,
+          "noise_median": 0.4381585789631085,
+          "noise_p95": 1.5080941852606158
+        }
+      }
+    },
+    "weighted_with_repeat": {
+      "primary": {
+        "records": 1440,
+        "mean": 0.06968297282596284,
+        "median": 0.026670951529217286,
+        "p90": 0.17895627430802,
+        "p95": 0.2923523050397109,
+        "noise_median": 0.7760346567069709,
+        "noise_p95": 4.293937344435094
+      },
+      "low_urban": {
+        "records": 240,
+        "mean": 0.19058474676066522,
+        "median": 0.11166454508286028,
+        "p90": 0.4420513965101305,
+        "p95": 0.5788530026982934,
+        "noise_median": 0.5621087082728116,
+        "noise_p95": 1.7962528979319055
+      },
+      "doubled": {
+        "records": 780,
+        "mean": 0.08895923089794568,
+        "median": 0.029119388960983095,
+        "p90": 0.23011045437014063,
+        "p95": 0.3493753829083431,
+        "noise_median": 0.7376702020068376,
+        "noise_p95": 3.9635831521264633
+      },
+      "rows": {
+        "practical/default/full/practical_high": {
+          "records": 60,
+          "mean": 0.022163967716319045,
+          "median": 0.010377500209234744,
+          "p90": 0.0582332150105555,
+          "p95": 0.08277641093913282,
+          "noise_median": 2.108493505347372,
+          "noise_p95": 5.2910576891198895
+        },
+        "practical/default/full/practical_mid": {
+          "records": 60,
+          "mean": 0.026637516801863343,
+          "median": 0.017901269301893535,
+          "p90": 0.07027202634108075,
+          "p95": 0.08926240007370413,
+          "noise_median": 1.1412276983929641,
+          "noise_p95": 4.231394344923023
+        },
+        "practical/default/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.029248639309171306,
+          "median": 0.018050374713070215,
+          "p90": 0.07962309865781883,
+          "p95": 0.10428901185055905,
+          "noise_median": 0.7465294037772825,
+          "noise_p95": 3.325065402807758
+        },
+        "practical/default/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.03197657029930601,
+          "median": 0.01960005825687041,
+          "p90": 0.08326297031738544,
+          "p95": 0.11066773713941293,
+          "noise_median": 2.4143725702004764,
+          "noise_p95": 5.335015340538224
+        },
+        "practical/default/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06416843150534345,
+          "median": 0.03664749201427524,
+          "p90": 0.16676932227001565,
+          "p95": 0.18768925559564667,
+          "noise_median": 0.7952456647157675,
+          "noise_p95": 3.0865729667293524
+        },
+        "practical/default/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11334503228267266,
+          "median": 0.08906726414130062,
+          "p90": 0.2278417367566094,
+          "p95": 0.30986402156140563,
+          "noise_median": 0.6472720304830339,
+          "noise_p95": 2.5282641877893157
+        },
+        "practical/default/residual/practical_high": {
+          "records": 60,
+          "mean": 0.02216421071816348,
+          "median": 0.010377970647295374,
+          "p90": 0.058228468814602745,
+          "p95": 0.08277721354086928,
+          "noise_median": 2.1083547207020557,
+          "noise_p95": 5.290213463459179
+        },
+        "practical/default/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.026638120598850203,
+          "median": 0.01792173957258482,
+          "p90": 0.07030230663763208,
+          "p95": 0.0892584443118463,
+          "noise_median": 1.1402701277792011,
+          "noise_p95": 4.230016040279233
+        },
+        "practical/default/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.029249198266495788,
+          "median": 0.018056282608090928,
+          "p90": 0.07963539876395496,
+          "p95": 0.10429813027627936,
+          "noise_median": 0.7466938819802691,
+          "noise_p95": 3.3225513133496527
+        },
+        "practical/default/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.03197513934790371,
+          "median": 0.01961965395080826,
+          "p90": 0.08326063682750497,
+          "p95": 0.11061288884326588,
+          "noise_median": 2.4149270423712728,
+          "noise_p95": 5.3325798052352305
+        },
+        "practical/default/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.06416034094816765,
+          "median": 0.03664855229299843,
+          "p90": 0.1668634007689885,
+          "p95": 0.1876504513444317,
+          "noise_median": 0.7951607359422799,
+          "noise_p95": 3.085910701195553
+        },
+        "practical/default/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.11333159791440238,
+          "median": 0.08905984581424378,
+          "p90": 0.22778009555404344,
+          "p95": 0.30998648091718783,
+          "noise_median": 0.6472744454246824,
+          "noise_p95": 2.527799644870225
+        },
+        "practical/strong/full/practical_high": {
+          "records": 60,
+          "mean": 0.025745323648796618,
+          "median": 0.012072065115378835,
+          "p90": 0.07220748318083658,
+          "p95": 0.09534797651564299,
+          "noise_median": 0.8621899871980234,
+          "noise_p95": 4.953798140091107
+        },
+        "practical/strong/full/practical_mid": {
+          "records": 60,
+          "mean": 0.03774792375803324,
+          "median": 0.02208183201022313,
+          "p90": 0.09410625423434361,
+          "p95": 0.10629398215209028,
+          "noise_median": 0.5806254452437002,
+          "noise_p95": 2.4362178711134335
+        },
+        "practical/strong/full/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.043745293024533116,
+          "median": 0.03104979981638381,
+          "p90": 0.10100456166662357,
+          "p95": 0.1384655463683039,
+          "noise_median": 0.5071031675894359,
+          "noise_p95": 1.8846948979841038
+        },
+        "practical/strong/full/practical_high_urban": {
+          "records": 60,
+          "mean": 0.04784570361347689,
+          "median": 0.025094974751877143,
+          "p90": 0.10863731021311351,
+          "p95": 0.13606378262377872,
+          "noise_median": 1.1651396110003245,
+          "noise_p95": 3.8231831767475417
+        },
+        "practical/strong/full/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.1257489484034093,
+          "median": 0.046452358898731255,
+          "p90": 0.4013549185195541,
+          "p95": 0.4325770005606507,
+          "noise_median": 0.5443875247052848,
+          "noise_p95": 2.0789762701928387
+        },
+        "practical/strong/full/practical_low_urban": {
+          "records": 60,
+          "mean": 0.2678470764000388,
+          "median": 0.18503981808272152,
+          "p90": 0.5806328184691889,
+          "p95": 0.8707932943997804,
+          "noise_median": 0.46562318063791985,
+          "noise_p95": 1.53094501021925
+        },
+        "practical/strong/residual/practical_high": {
+          "records": 60,
+          "mean": 0.025743659096954394,
+          "median": 0.012073806767202742,
+          "p90": 0.07221221909891018,
+          "p95": 0.09536882064233582,
+          "noise_median": 0.8623682973567721,
+          "noise_p95": 4.952349139185682
+        },
+        "practical/strong/residual/practical_mid": {
+          "records": 60,
+          "mean": 0.03774982257092237,
+          "median": 0.02207614767796713,
+          "p90": 0.09410107824655788,
+          "p95": 0.10629045439486091,
+          "noise_median": 0.5806292264338362,
+          "noise_p95": 2.4368419771284535
+        },
+        "practical/strong/residual/practical_low_suburban": {
+          "records": 60,
+          "mean": 0.04374544195084798,
+          "median": 0.031072006483785306,
+          "p90": 0.1010221583636342,
+          "p95": 0.13843937575377643,
+          "noise_median": 0.5071956128693342,
+          "noise_p95": 1.8850421692688748
+        },
+        "practical/strong/residual/practical_high_urban": {
+          "records": 60,
+          "mean": 0.04784825308861571,
+          "median": 0.025089884583048602,
+          "p90": 0.10865319240114778,
+          "p95": 0.13605050223752613,
+          "noise_median": 1.1655867109065534,
+          "noise_p95": 3.8234336625501206
+        },
+        "practical/strong/residual/practical_mid_urban": {
+          "records": 60,
+          "mean": 0.1257498561132733,
+          "median": 0.04645195475687103,
+          "p90": 0.40159025173897206,
+          "p95": 0.4324912237912799,
+          "noise_median": 0.5445447853932187,
+          "noise_p95": 2.0790044258187
+        },
+        "practical/strong/residual/practical_low_urban": {
+          "records": 60,
+          "mean": 0.26781528044554714,
+          "median": 0.18508373902865938,
+          "p90": 0.580594197960546,
+          "p95": 0.8711511034818489,
+          "noise_median": 0.4655933904877768,
+          "noise_p95": 1.53089344816915
+        },
+        "practical/default/full/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.023461147589397383,
+          "median": 0.010951275573767768,
+          "p90": 0.06875101962911201,
+          "p95": 0.08419214517899708,
+          "noise_median": 1.387739000921989,
+          "noise_p95": 4.5458031514560275
+        },
+        "practical/default/full/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.030765004606355336,
+          "median": 0.019511597023489716,
+          "p90": 0.08576992593276894,
+          "p95": 0.10178002429861883,
+          "noise_median": 0.7337538188200872,
+          "noise_p95": 3.3204364466043446
+        },
+        "practical/default/full/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.03489209534630675,
+          "median": 0.0229613035282521,
+          "p90": 0.08986532109393343,
+          "p95": 0.12197160500801704,
+          "noise_median": 0.6475410855746295,
+          "noise_p95": 2.717506289924331
+        },
+        "practical/default/full/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.03837731821053091,
+          "median": 0.02378004297318858,
+          "p90": 0.08817499702487248,
+          "p95": 0.13296453904180686,
+          "noise_median": 1.8491824537796866,
+          "noise_p95": 4.947896082803979
+        },
+        "practical/default/full/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.0870991803576539,
+          "median": 0.041243820643369705,
+          "p90": 0.25132177000360384,
+          "p95": 0.2788376769779485,
+          "noise_median": 0.6062189810867178,
+          "noise_p95": 3.186803282558057
+        },
+        "practical/default/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.1608289414510006,
+          "median": 0.12004313379662747,
+          "p90": 0.3368694989239383,
+          "p95": 0.45861312656977965,
+          "noise_median": 0.605120136588227,
+          "noise_p95": 2.0378845962356262
+        },
+        "practical/default/residual/practical_high/double_power": {
+          "records": 60,
+          "mean": 0.02346050044830182,
+          "median": 0.01095176665278777,
+          "p90": 0.06875571649463467,
+          "p95": 0.08419297863610635,
+          "noise_median": 1.3882722190271015,
+          "noise_p95": 4.546648335264327
+        },
+        "practical/default/residual/practical_mid/double_power": {
+          "records": 60,
+          "mean": 0.03076601544938375,
+          "median": 0.019507021705393666,
+          "p90": 0.08576616219124433,
+          "p95": 0.10177965343604292,
+          "noise_median": 0.7337556928103863,
+          "noise_p95": 3.320136248942766
+        },
+        "practical/default/residual/practical_low_suburban/double_power": {
+          "records": 60,
+          "mean": 0.034892866716163956,
+          "median": 0.022963364767915086,
+          "p90": 0.08987647865321789,
+          "p95": 0.12197481659481452,
+          "noise_median": 0.647842574234448,
+          "noise_p95": 2.7180201465978486
+        },
+        "practical/default/residual/practical_high_urban/double_power": {
+          "records": 60,
+          "mean": 0.03837612321666129,
+          "median": 0.023777066157816277,
+          "p90": 0.0881862499746875,
+          "p95": 0.1329510632641118,
+          "noise_median": 1.849766953126459,
+          "noise_p95": 4.9477925480224485
+        },
+        "practical/default/residual/practical_mid_urban/double_power": {
+          "records": 60,
+          "mean": 0.08708971380761273,
+          "median": 0.041243647046733556,
+          "p90": 0.2513701736468117,
+          "p95": 0.2787839259411207,
+          "noise_median": 0.6079184994867569,
+          "noise_p95": 3.186071381246835
+        },
+        "practical/default/residual/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.16081068665495776,
+          "median": 0.12005511969960789,
+          "p90": 0.33674783692842497,
+          "p95": 0.45880094099982655,
+          "noise_median": 0.6051336561815024,
+          "noise_p95": 2.037011681598889
+        },
+        "practical/strong/full/practical_low_urban/double_power": {
+          "records": 60,
+          "mean": 0.4056504078189675,
+          "median": 0.2545947148029457,
+          "p90": 0.939873344059983,
+          "p95": 1.3495951954788612,
+          "noise_median": 0.4381585789631085,
+          "noise_p95": 1.5080941852606158
+        }
+      }
+    }
+  }
+}

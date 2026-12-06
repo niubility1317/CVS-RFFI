@@ -1,0 +1,214 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_RADIAL_PROPOSAL_SCORED",
+    "target_reads": 0,
+    "truth_last": true,
+    "passes": {
+      "observed_amplitude_proposal": {
+        "lora": false,
+        "wisig": false
+      },
+      "dual_amplitude_proposal": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "lora": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 55136,
+    "log_growth": 793,
+    "fit_counterfactuals": {
+      "guided_parent_repairs": 25,
+      "guided_parent_harms": 21
+    },
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "parent": 6,
+          "observed_amplitude_proposal": 6,
+          "dual_amplitude_proposal": 6
+        },
+        "harmed": {
+          "parent": 3,
+          "observed_amplitude_proposal": 4,
+          "dual_amplitude_proposal": 4
+        },
+        "recovered_parent_harms": {
+          "observed_amplitude_proposal": 0,
+          "dual_amplitude_proposal": 0
+        },
+        "trusted_views": 992,
+        "median_edit_rms": {
+          "parent": 0.0029487910214811563,
+          "observed_amplitude_proposal": 0.002535867039114237,
+          "dual_amplitude_proposal": 0.0025253864005208015
+        }
+      }
+    },
+    "time": {
+      "precompute_seconds": 33.701341280248016,
+      "optimization_seconds": 69.40401872107759,
+      "audit_seconds": 24.048914114013314
+    },
+    "prediction_seconds": 117.91227710712701,
+    "results": {
+      "observed_amplitude_proposal": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 35,
+            "harmed": 15,
+            "net": 20,
+            "difference_pp": 0.2777777777777778
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 3,
+            "net": 8,
+            "difference_pp": 0.6666666666666666
+          }
+        },
+        "ci95_pp": [
+          0.08333333333333333,
+          0.4722222222222222
+        ],
+        "passes": false
+      },
+      "dual_amplitude_proposal": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 35,
+            "harmed": 15,
+            "net": 20,
+            "difference_pp": 0.2777777777777778
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 3,
+            "net": 8,
+            "difference_pp": 0.6666666666666666
+          }
+        },
+        "ci95_pp": [
+          0.08333333333333333,
+          0.4722222222222222
+        ],
+        "passes": false
+      }
+    }
+  },
+  "wisig": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 55136,
+    "log_growth": 505,
+    "fit_counterfactuals": {
+      "guided_parent_repairs": 28,
+      "guided_parent_harms": 20
+    },
+    "held": {
+      "holdout_audit": {
+        "repaired": {
+          "parent": 10,
+          "observed_amplitude_proposal": 9,
+          "dual_amplitude_proposal": 9
+        },
+        "harmed": {
+          "parent": 5,
+          "observed_amplitude_proposal": 3,
+          "dual_amplitude_proposal": 4
+        },
+        "recovered_parent_harms": {
+          "observed_amplitude_proposal": 2,
+          "dual_amplitude_proposal": 2
+        },
+        "trusted_views": 1004,
+        "median_edit_rms": {
+          "parent": 0.01791856810450554,
+          "observed_amplitude_proposal": 0.019423017278313637,
+          "dual_amplitude_proposal": 0.020434219390153885
+        }
+      }
+    },
+    "time": {
+      "precompute_seconds": 4.378953870385885,
+      "optimization_seconds": 25.685490402858704,
+      "audit_seconds": 1.3709284150972962
+    },
+    "prediction_seconds": 17.154008966870606,
+    "results": {
+      "observed_amplitude_proposal": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 28,
+            "harmed": 22,
+            "net": 6,
+            "difference_pp": 0.05555555555555555
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 12,
+            "net": -1,
+            "difference_pp": -0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.08333333333333333,
+          0.19444444444444445
+        ],
+        "passes": false
+      },
+      "dual_amplitude_proposal": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 33,
+            "harmed": 21,
+            "net": 12,
+            "difference_pp": 0.1111111111111111
+          },
+          "practical_low_urban": {
+            "repaired": 11,
+            "harmed": 12,
+            "net": -1,
+            "difference_pp": -0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.027777777777777776,
+          0.25
+        ],
+        "passes": false
+      }
+    }
+  }
+}

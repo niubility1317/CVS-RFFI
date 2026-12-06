@@ -1,0 +1,175 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-lora-practical-fusion-s2026120441-r01",
+  "group_id": "phase1-unified-practical-first",
+  "display_name": "LoRa Practical 双观测连续融合",
+  "description": "Practical 优先。共享逐包连续融合。三个候选为直通、原生实增益、DURA 信道约束的投影恢复输出。第三路在 LoRa 以实增益为锚，在 WiSig 以 R17 后验为锚。保持同一结构、各侧原生 I/Q 和冻结默认头。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "recovery",
+    "unified",
+    "source-teacher",
+    "DURA",
+    "real-gain",
+    "truth-last",
+    "lora"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-lora-unified-source-coverage-s2026120361-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested deep optimization of the shared unified version. Existing shared-source teacher authorization from 2026-11-28 applies.",
+  "code": {
+    "commit": "004c60208b3111c291e5d90317519bf24d37951e",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "complex64 [B,8192], W24 E104 original default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "固定 rtl_6 的 400 个物理包，选择种子 2026120381。复用冻结指纹版的 400 个已曝光开发包，便于逐包比较。历史完整测试已有曝光。双方全部预测固定后独立评分。相对 DURA 和原实增益分别要求 Practical 低城区总净增至少 4 包、两半各至少 2 包、Clean 最多净损 1 包。达到后才登记全接收机七景。",
+    "label_map_ref": "Only frozen LoRa W24 E104 soft distributions and target truth-last scoring.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "rtl_6"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Practical source-only verified pairs 20261201-phase1-lora-unified-source-coverage-s2026120361-r02"
+  },
+  "permissions": {
+    "regime": "frozen_recognizer_guided_legal_source_U",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Target truth-last after both predicted panels, all history exposure disclosed."
+  },
+  "checkpoint": {
+    "initialization": "Same-contract source-qualified original unified weights; new projection and trust heads.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "qualified source-only inherited unified branches and gate"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "same-contract legal source U pairs and fixed teacher outputs"
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Existing lawful native branches and frozen authorized default head. DURA v1 only used for evaluation.",
+    "selection_rule": "Freeze final source-only update 960."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU1 >=8192 MiB",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-lora-practical-fusion-s2026120441-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-lora-practical-fusion-s2026120441-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-lora-practical-fusion-s2026120441-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_practical_fusion_run dispatch n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release/runtime.json",
+    "stop_rule": "源缓存、实际权重烟测、非有限梯度、原生 I/Q 或配对预测完整性失败时停止对应 run，保留已有产物。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "smoke.log",
+    "fit.log",
+    "model.pt",
+    "fit.json",
+    "source-b1.json",
+    "predict.log",
+    "screen.npz",
+    "state.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "两景准确率",
+      "同包改对改错与配对区间",
+      "半区净变化",
+      "参数显存和时延"
+    ],
+    "dimensions": [
+      "one receiver per dataset, clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-lora-practical-fusion-s2026120441-r01/screen.npz",
+    "scorer_ref": "project:\\local_artifacts\\20261201-phase1-lora-practical-fusion-s2026120441-r01\\independent_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora_practical_conditional_fusion",
+      "method": "unified_practical_conditional_fusion",
+      "purpose": "candidate",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release/runtime.json",
+      "data_overrides": {
+        "receiver": "rtl_6",
+        "count": 400,
+        "batch": 4,
+        "source_U": 3840,
+        "source_views": 2
+      },
+      "seeds": {
+        "model": 2026120441,
+        "data": 2026120441,
+        "split": null,
+        "augmentation": null,
+        "evaluation": 2026120381,
+        "support": null
+      },
+      "seed_notes": "Registered matched-source namespaces and fixed target complement. Source views never come from target observations.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW head 0.0004; R17 priors 0.000025; WD 0.0001; clip 1.",
+      "lr": 0.0004,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "960 fixed source-only updates",
+      "output_root": "n607-project:/runs/20261201-phase1-lora-practical-fusion-s2026120441-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-lora-practical-fusion-s2026120441-r01/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_practical_fusion_run dispatch n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "smoke.log",
+        "fit.log",
+        "model.pt",
+        "fit.json",
+        "source-b1.json",
+        "predict.log",
+        "screen.npz",
+        "state.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "源缓存、实际权重烟测、非有限梯度、原生 I/Q 或配对预测完整性失败时停止对应 run，保留已有产物。"
+  ],
+  "registered_at": "2026-12-01T15:42:31+00:00"
+}

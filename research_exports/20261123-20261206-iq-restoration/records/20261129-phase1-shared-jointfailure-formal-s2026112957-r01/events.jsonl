@@ -1,0 +1,3 @@
+{"at":"2026-11-29T01:07:05+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-29T01:09:41+00:00","status":"RUNNING","note":"N607 GPU 2/6 两侧真实权重 smoke 通过，七景正式预测开始","evidence":["project:/local_artifacts/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/release"],"row_id":null}
+{"at":"2026-11-29T01:20:34+00:00","status":"FAILED","note":"LoRa spawn 子进程导入失败并卡住，精确停止 LoRa；WiSig 原 worker 1005129 健康继续，产物保留，独立补跑接管","evidence":["project:/local_artifacts/20261129-phase1-shared-jointfailure-formal-s2026112957-r01/release"],"row_id":null}

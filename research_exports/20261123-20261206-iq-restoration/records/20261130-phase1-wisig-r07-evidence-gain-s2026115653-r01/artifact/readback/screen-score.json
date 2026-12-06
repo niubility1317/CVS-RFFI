@@ -1,0 +1,201 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 1200,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 78.75,
+      "practical_low_urban": 60.75000000000001
+    },
+    "direct": {
+      "clean": 78.91666666666667,
+      "practical_low_urban": 43.5
+    },
+    "dura": {
+      "clean": 79.25,
+      "practical_low_urban": 67.33333333333333
+    },
+    "real_gain": {
+      "clean": 76.41666666666667,
+      "practical_low_urban": 38.166666666666664
+    },
+    "original_anchor": {
+      "clean": 78.75,
+      "practical_low_urban": 60.66666666666667
+    },
+    "no_evidence_gain": {
+      "clean": 78.75,
+      "practical_low_urban": 60.75000000000001
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 317,
+      "harmed": 110,
+      "net": 207,
+      "half_nets": [
+        109,
+        98
+      ],
+      "difference_pp": 17.25,
+      "ci95_difference_pp": [
+        13.997916666666667,
+        20.416666666666668
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 85,
+      "harmed": 164,
+      "net": -79,
+      "half_nets": [
+        -32,
+        -47
+      ],
+      "difference_pp": -6.583333333333333,
+      "ci95_difference_pp": [
+        -9.083333333333334,
+        -4.083333333333333
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 369,
+      "harmed": 98,
+      "net": 271,
+      "half_nets": [
+        138,
+        133
+      ],
+      "difference_pp": 22.583333333333332,
+      "ci95_difference_pp": [
+        19.333333333333332,
+        25.833333333333332
+      ],
+      "passes": true
+    },
+    "original_anchor": {
+      "repaired": 14,
+      "harmed": 13,
+      "net": 1,
+      "half_nets": [
+        1,
+        0
+      ],
+      "difference_pp": 0.08333333333333333,
+      "ci95_difference_pp": [
+        -0.6666666666666666,
+        0.9166666666666666
+      ],
+      "passes": false
+    },
+    "no_evidence_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -2,
+    "dura": -6,
+    "real_gain": 28,
+    "original_anchor": 0,
+    "no_evidence_gain": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=4 and full net >=12; clean net >=-3",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "clean_pairs": {
+    "direct": {
+      "repaired": 5,
+      "harmed": 7,
+      "net": -2,
+      "half_nets": [
+        3,
+        -5
+      ],
+      "difference_pp": -0.16666666666666666,
+      "ci95_difference_pp": [
+        -0.75,
+        0.4166666666666667
+      ]
+    },
+    "dura": {
+      "repaired": 2,
+      "harmed": 8,
+      "net": -6,
+      "half_nets": [
+        0,
+        -6
+      ],
+      "difference_pp": -0.5,
+      "ci95_difference_pp": [
+        -1.0833333333333333,
+        0.0
+      ]
+    },
+    "real_gain": {
+      "repaired": 46,
+      "harmed": 18,
+      "net": 28,
+      "half_nets": [
+        7,
+        21
+      ],
+      "difference_pp": 2.3333333333333335,
+      "ci95_difference_pp": [
+        1.0833333333333333,
+        3.6666666666666665
+      ]
+    },
+    "original_anchor": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "no_evidence_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "mean_relative_dose_tanh": {
+    "clean": 1.997075145254712e-07,
+    "practical_low_urban": 0.01142708957195282
+  }
+}

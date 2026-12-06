@@ -1,0 +1,96 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "practical_low_urban": [
+      140,
+      90,
+      173,
+      139,
+      174
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 54,
+      "harmed": 20,
+      "net": 34,
+      "half_nets": [
+        15,
+        19
+      ],
+      "ci95": [
+        18.0,
+        51.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 111,
+      "harmed": 27,
+      "net": 84,
+      "half_nets": [
+        41,
+        43
+      ],
+      "ci95": [
+        63.0,
+        105.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 4,
+      "harmed": 3,
+      "net": 1,
+      "half_nets": [
+        3,
+        -2
+      ],
+      "ci95": [
+        -4.0,
+        6.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 57,
+      "harmed": 22,
+      "net": 35,
+      "half_nets": [
+        19,
+        16
+      ],
+      "ci95": [
+        18.0,
+        53.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 0,
+    "real_gain": 0,
+    "adapted_r69": 0
+  },
+  "promote": false,
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historic full target benchmark exposed; exclude this panel from held-out subset analysis."
+}

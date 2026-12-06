@@ -1,0 +1,30 @@
+{
+  "lora": {
+    "2": {
+      "count": 128,
+      "low_observation_quartile_residual_fraction": 0.9753459692001343,
+      "high_observation_quartile_residual_fraction": 0.33005544543266296,
+      "low_worse_than_high_packet_fraction": 1.0
+    },
+    "5": {
+      "count": 128,
+      "low_observation_quartile_residual_fraction": 0.9981013536453247,
+      "high_observation_quartile_residual_fraction": 0.5866302847862244,
+      "low_worse_than_high_packet_fraction": 1.0
+    }
+  },
+  "wisig": {
+    "2": {
+      "count": 128,
+      "low_observation_quartile_residual_fraction": 0.6554328203201294,
+      "high_observation_quartile_residual_fraction": 0.004715674091130495,
+      "low_worse_than_high_packet_fraction": 1.0
+    },
+    "5": {
+      "count": 128,
+      "low_observation_quartile_residual_fraction": 0.7853336334228516,
+      "high_observation_quartile_residual_fraction": 0.13884687423706055,
+      "low_worse_than_high_packet_fraction": 1.0
+    }
+  }
+}

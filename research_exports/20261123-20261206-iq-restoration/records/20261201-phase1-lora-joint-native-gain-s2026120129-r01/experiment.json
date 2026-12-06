@@ -1,0 +1,185 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+  "group_id": "phase1-joint-native-recovery-positive-spectral-gain",
+  "display_name": "LORA 原生恢复链联合训练与逐频实增益",
+  "description": "保留相同逐频实增益头，以 DURA 反投影响应形成正增益。LoRa 联合微调原生核心且固定 R02/R07 证据支。WiSig 联合训练全部原 R02/R07/R17，增益进入三个 MAP 的观测权重。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "joint-restoration",
+    "spectral-real-gain",
+    "source-coverage",
+    "truth-last",
+    "lora"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "2ae5b51ac5a395edf494e55883a3dd5835875e64",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-lora-joint-native-gain-s2026120129-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "PLUTO-2 的 700 个剩余已注册位置，按设备覆盖和物理容量选择，排除历史 300 和 1000 包面板。",
+    "label_map_ref": "Hidden U carries no TX/pseudo labels during fit. Only authorized frozen E104 clean/restored features are used. The independent scorer opens target truth.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "pluto_2"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "原 5 台 LoRa 源 RX 各 3600 个不同 U 包，一份独立许可通用扰动，固定 clean E104 只使用同包表征。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Only previously authorized frozen E104 clean-reference versus corresponding generic-restored packet features. Cross-view consistency uses original W24 input IQ nonlinear statistics. No logits or TX labels, source V or test fitting."
+  },
+  "checkpoint": {
+    "initialization": "原合法 LoRa 原生实增益核心依原源末步初始化，并重新微调。原生 DURA R02/R07 作为固定证据支，新增逐频头零末层。",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "Verified same-contract source artifact"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "Verified same-contract source artifact"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "Authorization-limited frozen E104 packet-feature teacher and original default recognition head."
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Original native real gain and original source native R02/R07/R17 match contracts and are frozen. E104 source features only, on allowed generic U pairs under PROJECT_PROTOCOL.",
+    "selection_rule": "按唯一预设终步冻结，不使用测试选模。所有历史探索权重和 R69 均未载入本轮训练。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 5, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+    "local_artifact_root": "project:/local_artifacts/20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_joint_recovery_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261201-phase1-lora-joint-native-gain-s2026120129-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset lora",
+    "stop_rule": "不匹配契约、真实源烟测失败、不有限损失或梯度、预置物理包或冻结输出不完整时停止并保存。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json",
+    "source-b1.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "实际目标两景准确率",
+      "逐包净改对及 bootstrap",
+      "关闭训练后的频域增益",
+      "恢复耗时参数与内存"
+    ],
+    "dimensions": [
+      "pluto_2 固定 700 个物理包，clean 和 practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_joint_recovery_run score"
+  },
+  "rows": [
+    {
+      "row_id": "lora_native_joint_frequency_gain",
+      "method": "Joint native restorer and positive frequency gain",
+      "purpose": "candidate",
+      "config_ref": "experiments.pamf_lora_main.dura_real_gain_joint_recovery_run",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-lora-joint-native-gain-s2026120129-r01-release/runtime.json",
+      "data_overrides": {
+        "physical_panel_count": 700,
+        "source_U_count": 18000,
+        "F_feature_calls": 4050,
+        "source_forward_observation_views": 1,
+        "fit_target_reads": 0,
+        "fit_TX_reads": 0,
+        "pseudo_labels": 0
+      },
+      "seeds": {
+        "model": 2026120129,
+        "split": 392005,
+        "data": 2026120129,
+        "augmentation": 2026120136,
+        "support": null,
+        "evaluation": 2026120129
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW 原生核心 3e-6，实增益 2e-4，WD 1e-4 clip 1。",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3600 步，18000 源 U。冻结 E104 同包特征、W24 IQ、原 clean 锚点。原先 4000 余次特征计算在本次仍按明确路径执行。",
+      "output_root": "n607-project:/runs/20261201-phase1-lora-joint-native-gain-s2026120129-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-lora-joint-native-gain-s2026120129-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_joint_recovery_run dispatch n607-project:/releases/20261201-phase1-lora-joint-native-gain-s2026120129-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json",
+        "source-b1.json"
+      ]
+    }
+  ],
+  "notes": [
+    "保留相同逐频实增益头，以 DURA 反投影响应形成正增益。LoRa 联合微调原生核心且固定 R02/R07 证据支。WiSig 联合训练全部原 R02/R07/R17，增益进入三个 MAP 的观测权重。",
+    "PLUTO-2 的 700 个剩余已注册位置，按设备覆盖和物理容量选择，排除历史 300 和 1000 包面板。",
+    "低城区相对 DURA/实增益分别净增至少 7 包，两半各至少 3；clean 最多净少 2。",
+    "两边全部主和辅助预测冻结后独立 CPU 评分。完整历史基准早已公开；此次选择优先使用本目标未参与筛查的物理行。"
+  ],
+  "registered_at": "2026-12-01T02:15:58+00:00"
+}

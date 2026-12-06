@@ -1,0 +1,182 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Complete seven-scene source selection for frozen native routing",
+  "description": "Both pre-existing hard rules using identically frozen weights in six practical scenarios and clean on each fresh source panel.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-routing-source-s2026120181-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-packet-anchor-source-s2026120161-r01"
+  ],
+  "code": {
+    "commit": "84db36cbb82e92246915d83cc5439577fac815ab",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "Seven-view held-out source-only selection, no fitting."
+    },
+    "physical_ids_ref": "256 fresh source U selections per side, seed 2026120192. Excludes fit and previous 2026120182/172/162/152 and historical panels.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Prior target and source experiments exposed. No target access in this run. Separate disjoint source screen."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "No optimizer. Fixed source-only parent r02 at 760 steps per side.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "All branch and gate state stored and verified by source-only proof from original r02, legal physical split and path calibrations."
+      }
+    ],
+    "selection_rule": "Pre-registered modes winner (argmax all gate weights) and raw_protection (retain raw if gate weight >=0.90; otherwise choose highest recovery weight). Eligible only when both sides have Low urban +6, High >=0, clean >=-2 against raw. Rank eligible modes by the worst side's all seven scenes total relative to matched reference (LoRa Packet real gain and WiSig R17), then combined total. Exact ties use the winner mode."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "launch_command": "\"project:\\local_envs\\phase1-cu128\\Scripts\\python.exe\" \"-X\" \"utf8\" \"project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py\" \"n607-project:\\unified-restoration\\CVS-RFFI-repo\" \"project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01\" \"project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json\" \"project:\\tools\\n607_ssh_config\" \"20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01\" \"experiments.pamf_lora_main.unified_inherited_routing_screen\"",
+    "stop_rule": "Stop if frozen parent provenance, native IQ smoked predictions, current source scope, finite paired decisions or immutable output root checks fail."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "wisig/screen.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Paired source matches, corrections and losses",
+      "Real native route selection frequencies",
+      "Matched fixed expert deficits and registered selection"
+    ],
+    "dimensions": [
+      "dataset",
+      "clean and six practical scenarios",
+      "raw, local, posterior, continuous, winner, raw protection"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_inherited_routing_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Both fixed routing rules and continuous mechanism control on same native graph",
+      "purpose": "source screening",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_routing_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120192
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen parent gate seed 2026120171, new seven-view source physical seed 2026120192.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero update steps. Original frozen parent only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_inherited_routing_screen worker n607-project:/releases/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Both fixed routing rules and continuous mechanism control on same native graph",
+      "purpose": "source screening",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_routing_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120192
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Frozen parent gate seed 2026120171, new seven-view source physical seed 2026120192.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero update steps. Original frozen parent only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_inherited_routing_screen worker n607-project:/releases/20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source U only, no true TX or target access. Real source native forward agrees with batched routing readouts before evaluation.",
+    "Forward computes both recovery paths only once per source batch. Actual routing returns one complete native waveform.",
+    "Independent P0/P1 and local positive/negative route semantics PASS.",
+    "One scoped P0/P1 review and ordered seven-scene batch coverage PASS. Source runs do not access target data."
+  ],
+  "registered_at": "2026-11-30T18:50:33+00:00"
+}

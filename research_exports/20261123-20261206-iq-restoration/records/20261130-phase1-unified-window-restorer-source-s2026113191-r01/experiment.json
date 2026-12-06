@@ -1,0 +1,193 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-window-restorer-source-s2026113191-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Shared short-time gain and phase restoration",
+  "description": "Source-only falsification of common short-time positive gain and bounded physical phase-delay correction.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-input-measurement-source-s2026113151-r01"
+  ],
+  "code": {
+    "commit": "a261021d6ceed92b63682695e5cbc46b3f293e23",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-window-restorer-source-s2026113191-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native 8192 / WiSig native 256 complex IQ, common UnifiedWindowRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "1536 authorized source U packets per dataset balanced over the six practical views",
+      "screen": "128 independent authorized source U packets, clean, High, Low urban"
+    },
+    "physical_ids_ref": "Deterministic draw seed 2026113192 after excluding the prior registered source training and screening panels.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U training with explicitly authorized frozen default-head soft labels. Source screen measures only clean-reference decision agreement."
+  },
+  "checkpoint": {
+    "initialization": "Random restorer initialization; classifier checkpoints used only as frozen legal source teachers",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "authorized source-only frozen recognizers"
+      }
+    ],
+    "selection_rule": "Freeze fixed last update 800. Promote only if each side fits the registered source clean, High and Low urban gates."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-unified-window-restorer-source-s2026113191-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_window_restorer_screen publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-unified-window-restorer-source-s2026113191-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop the affected row on source contract failure, nonfinite loss or gradients, invalid freeze or unusable device. Preserve outcomes below the source threshold."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/screen.json",
+    "lora/model.pt",
+    "wisig/fit.json",
+    "wisig/screen.json",
+    "wisig/model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet recovered, lost and net relative to direct IQ",
+      "median normalization-referenced waveform NMSE",
+      "source screen pass",
+      "setup, training and screening wall seconds"
+    ],
+    "dimensions": [
+      "dataset",
+      "registered source view",
+      "direct / amplitude / phase / fused"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_window_restorer_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Shared window gain and bounded phase-delay fusion",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_window_restorer_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-window-restorer-source-s2026113191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 1536,
+        "screen_source": 128,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113192
+      },
+      "seeds": {
+        "model": 2026113191,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Sample partition seed 2026113192; update sampler 2026113193; unchanged practical view mixing.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0003,
+        "end_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "800 updates; batch 4; 6 equal source practical assignments.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_window_restorer_screen worker n607-project:/releases/20261130-phase1-unified-window-restorer-source-s2026113191-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Shared window gain and bounded phase-delay fusion",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_window_restorer_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-window-restorer-source-s2026113191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 1536,
+        "screen_source": 128,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113192
+      },
+      "seeds": {
+        "model": 2026113191,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Sample partition seed 2026113192; update sampler 2026113193; unchanged practical view mixing.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0003,
+        "end_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "800 updates; batch 32; 6 equal source practical assignments.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-window-restorer-source-s2026113191-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_window_restorer_screen worker n607-project:/releases/20261130-phase1-unified-window-restorer-source-s2026113191-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both sides use the same 128 point, 64 hop physical local phase affine correction and positive real gain.",
+    "From scratch, with legal frozen classifier logits for source U only. No waveform teachers, source U TX, source V, target or channel ground truth.",
+    "LoRa parallel practical preparation uses four processes preserving exact input order and waveform bytes.",
+    "Fixed source promotion per 128 packets per side: Low urban net >= 3, High net >= 0, clean net >= -1.",
+    "Local synthetic restore-only timings recorded separately. Record setup, training and screen wall times on N607."
+  ],
+  "registered_at": "2026-11-30T12:55:28+00:00"
+}

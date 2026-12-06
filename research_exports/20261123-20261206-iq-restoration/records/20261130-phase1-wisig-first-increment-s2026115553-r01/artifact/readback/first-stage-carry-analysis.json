@@ -1,0 +1,115 @@
+{
+  "truth_last": true,
+  "analysis_only": true,
+  "receiver": "14-7",
+  "views": {
+    "clean": {
+      "early_repair": 0,
+      "early_repair_already_correct_at_original_terminal": 0,
+      "early_repair_original_terminal_wrong": 0,
+      "unique_early_repairs_recovered_at_new_terminal": 0,
+      "trained_map1_vs_original_terminal": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "original_terminal_vs_dura": {
+        "repaired": 4,
+        "harmed": 8,
+        "net": -4,
+        "half_nets": [
+          -2,
+          -2
+        ],
+        "difference_pp": -0.3333333333333333,
+        "ci95_difference_pp": [
+          -0.9166666666666666,
+          0.25
+        ],
+        "passes": false
+      },
+      "final_vs_original": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "half_nets": [
+          0,
+          0
+        ],
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "final_class_changes": 0,
+      "correction_median": 6.245432171425591e-09,
+      "correction_p95": 8.646731863848344e-09
+    },
+    "practical_low_urban": {
+      "early_repair": 162,
+      "early_repair_already_correct_at_original_terminal": 123,
+      "early_repair_original_terminal_wrong": 39,
+      "unique_early_repairs_recovered_at_new_terminal": 0,
+      "trained_map1_vs_original_terminal": {
+        "repaired": 94,
+        "harmed": 112,
+        "net": -18,
+        "half_nets": [
+          -4,
+          -14
+        ],
+        "difference_pp": -1.5,
+        "ci95_difference_pp": [
+          -3.8333333333333335,
+          0.8333333333333334
+        ],
+        "passes": false
+      },
+      "original_terminal_vs_dura": {
+        "repaired": 75,
+        "harmed": 186,
+        "net": -111,
+        "half_nets": [
+          -66,
+          -45
+        ],
+        "difference_pp": -9.25,
+        "ci95_difference_pp": [
+          -11.75,
+          -6.833333333333333
+        ],
+        "passes": false
+      },
+      "final_vs_original": {
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1,
+        "half_nets": [
+          0,
+          1
+        ],
+        "difference_pp": 0.08333333333333333,
+        "ci95_difference_pp": [
+          0.0,
+          0.25
+        ],
+        "passes": false
+      },
+      "final_class_changes": 3,
+      "correction_median": 0.0014061558131383198,
+      "correction_p95": 0.0032219949612753746
+    }
+  }
+}

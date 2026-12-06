@@ -1,0 +1,224 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 源域反事实相位保持",
+  "description": "固定合法半强度波形的幅度，对比原半强度、整包替换为强分支相位、以及由同一个 IQ 评分器按当前包有限替换相位。新头拟合原有两类冻结源 U Practical 观测和 Clean 子集的同包教师相位效用，并独立留出物理包定标。源 V 复用同包同景预测和历史控制。报告全部源 RX/TX 以及历史正式重点接收机。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01"
+  ],
+  "code": {
+    "commit": "1461ebdd8fefd3905f34e867b57bc2db8145aa58",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, frozen source caches, torch native GPU fit and prediction, 2 parallel GPU workers.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_phase_risk_source.py",
+      "experiments/pamf_lora_main/unified_stage_tail_cascade.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "6449 phase utility head parameters only. 2560 fixed source U physical packets, 2048 eligible for training after confidence mask, 512 held for head threshold. Shared physical split across both Practical observations and Clean subset.",
+      "validation": "Original fixed blind V 1200 LoRa and 1800 WiSig physical packets, five source receivers each, Clean and six Practical. Two new readouts alongside archived physical rows before separate CPU truth."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "The source V panel was used in earlier experiments. The previously frozen half-strength ancestors used the source U pool, including the 512 packets held out for the new head. No target read.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Use registered half-strength native stage checkpoint and legal frozen full reference. Only a new IQ head trains.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Frozen lawful half-strength weights 89e3dd9ea032ac41cf27c0244495ed2d7447a9dd, preserve its native IQ magnitude."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Read verified source U raw, frozen branches and teacher guidance cache, never U ground truth."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+        "role": "Fixed blind source V archive, original strong branch and half strength controls c2083aaa3d00efd8ac3bbbb21fde7e48c8177aeb."
+      }
+    ],
+    "selection_rule": "Same 420-step fitting and threshold grid on both sides. Threshold maximizes trusted repair minus twice harm and uncertain use, among choices with Clean net >=0 and pseudo-class low-urban deterioration >=-1 pp, ties favor fewer switches. Both sides use the original V criterion against their own full strong reference."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-phase-risk",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01 experiments.pamf_lora_main.unified_phase_risk_source",
+    "gpu_policy": "GPU3 LoRa and GPU1 WiSig, one owned worker per device. Frozen branch input cache shared by all U fit observations and independent V controls.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01",
+    "stop_rule": "Stop only the affected owned worker on contract/provenance violation, nonfinite execution, incompatible native IQ, colliding output, or incomplete prediction freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean and six Practical per-view real decisions",
+      "paired repair/harm and 95% CI by physical-packet strata",
+      "all source RX/TX/day and separately reported historic priority receivers",
+      "source U phase threshold surface and fit/preparation time"
+    ],
+    "dimensions": [
+      "1200 LoRa source V physical packets",
+      "1800 WiSig source V physical packets",
+      "Clean and six Practical",
+      "fixed reference phase and risk-calibrated phase suffix"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_phase_risk_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "PracticalPhaseRiskRecovery",
+      "purpose": "Matched fixed replacement of native phase and source-risk-calibrated replacement at constant half-strength magnitude.",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_risk_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122341,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122341
+      },
+      "seed_notes": "Existing physical V and view order. New source U head split, fit, and paired bootstrap use 2026122341.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0007,
+        "steps": 420
+      },
+      "budget_ref": "420 IQ head steps, batch 96, GPU3 each side. Registered source U physical holdout for calibration.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_phase_risk_source worker n607-project:/releases/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "PracticalPhaseRiskRecovery",
+      "purpose": "Matched fixed replacement of native phase and source-risk-calibrated replacement at constant half-strength magnitude.",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_risk_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122341,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122341
+      },
+      "seed_notes": "Existing physical V and view order. New source U head split, fit, and paired bootstrap use 2026122341.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0007,
+        "steps": 420
+      },
+      "budget_ref": "420 IQ head steps, batch 96, GPU1 each side. Registered source U physical holdout for calibration.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_phase_risk_source worker n607-project:/releases/20261202-phase1-unified-practical-phase-risk-source-s2026122341-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "registered_at": "2026-12-02T10:18:56+00:00"
+}

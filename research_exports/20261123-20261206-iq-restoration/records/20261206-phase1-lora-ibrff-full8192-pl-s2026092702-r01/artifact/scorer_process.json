@@ -1,0 +1,20 @@
+{
+  "cwd": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+  "argv": [
+    "<host-home>\\.conda\\envs\\ssr-gpu\\python.exe",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.native_iq_full8192_delivery",
+    "watch-score",
+    "--submit",
+    "project:\\local_artifacts\\20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01\\release\\submit.json",
+    "--ssh-config",
+    "project:/tools/n607_ssh_config",
+    "--dataset",
+    "G:\\SAVE\\数据集\\F_Research_20261126\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "--output",
+    "project:\\local_artifacts\\20261206-phase1-lora-ibrff-full8192-pl-s2026092702-r01\\readout",
+    "--method",
+    "ibrff"
+  ]
+}

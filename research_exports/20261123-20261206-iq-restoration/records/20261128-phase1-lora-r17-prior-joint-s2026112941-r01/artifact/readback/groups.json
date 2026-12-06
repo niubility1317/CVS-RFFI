@@ -1,0 +1,99 @@
+{
+  "lora_prior": {
+    "baseline": "real_gain",
+    "by_class_index": {
+      "0": {
+        "count": 34,
+        "baseline_correct": 19,
+        "fusion_correct": 20,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      },
+      "1": {
+        "count": 30,
+        "baseline_correct": 14,
+        "fusion_correct": 12,
+        "repaired": 0,
+        "harmed": 2,
+        "net": -2
+      },
+      "2": {
+        "count": 38,
+        "baseline_correct": 25,
+        "fusion_correct": 23,
+        "repaired": 0,
+        "harmed": 2,
+        "net": -2
+      },
+      "3": {
+        "count": 31,
+        "baseline_correct": 13,
+        "fusion_correct": 14,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      },
+      "4": {
+        "count": 31,
+        "baseline_correct": 22,
+        "fusion_correct": 22,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "5": {
+        "count": 27,
+        "baseline_correct": 20,
+        "fusion_correct": 20,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "6": {
+        "count": 26,
+        "baseline_correct": 15,
+        "fusion_correct": 15,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "7": {
+        "count": 30,
+        "baseline_correct": 18,
+        "fusion_correct": 17,
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1
+      },
+      "8": {
+        "count": 25,
+        "baseline_correct": 19,
+        "fusion_correct": 19,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "9": {
+        "count": 28,
+        "baseline_correct": 25,
+        "fusion_correct": 25,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      }
+    },
+    "by_day_index": {
+      "0": {
+        "count": 300,
+        "baseline_correct": 190,
+        "fusion_correct": 187,
+        "repaired": 2,
+        "harmed": 5,
+        "net": -3
+      }
+    },
+    "source_only": true,
+    "target_reads": 0
+  }
+}

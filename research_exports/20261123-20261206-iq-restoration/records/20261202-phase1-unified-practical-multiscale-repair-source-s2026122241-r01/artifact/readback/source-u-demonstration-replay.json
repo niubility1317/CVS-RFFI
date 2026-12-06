@@ -1,0 +1,30 @@
+{
+  "lora": {
+    "dataset": "lora",
+    "source_role": "U_s",
+    "target_reads": 0,
+    "source_v_reads": 0,
+    "sampled_hard": 64,
+    "repair_with_learned": 2,
+    "validated_demonstrations": 31,
+    "learned_repairs_on_demonstrations": 2,
+    "median_demo_rms": 0.059869129210710526,
+    "median_learned_rms": 0.005098537541925907,
+    "median_fraction_along_demo": -0.002476305468007922,
+    "median_cosine": -0.05955730006098747
+  },
+  "wisig": {
+    "dataset": "wisig",
+    "source_role": "U_s",
+    "target_reads": 0,
+    "source_v_reads": 0,
+    "sampled_hard": 64,
+    "repair_with_learned": 3,
+    "validated_demonstrations": 42,
+    "learned_repairs_on_demonstrations": 3,
+    "median_demo_rms": 0.07999999821186066,
+    "median_learned_rms": 0.009546380955725908,
+    "median_fraction_along_demo": 0.007544753607362509,
+    "median_cosine": 0.10256673395633698
+  }
+}

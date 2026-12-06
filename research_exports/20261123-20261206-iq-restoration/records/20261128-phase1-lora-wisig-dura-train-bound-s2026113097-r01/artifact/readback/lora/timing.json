@@ -1,0 +1,15 @@
+{
+  "scope": "B1 reference anchored recovery with final uncertainty envelope",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "train_bounded": {
+      "median_ms": 40.134914917871356,
+      "p95_ms": 50.474619935266674
+    },
+    "post_bounded": {
+      "median_ms": 36.70772165060043,
+      "p95_ms": 40.02657302189618
+    }
+  }
+}

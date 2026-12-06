@@ -1,0 +1,107 @@
+{
+  "time": "2026-11-24T09:00:19.349717+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "identity": 6,
+      "preamble": 3
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 1300
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 1300
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-preamble.log": {
+      "bytes": 169,
+      "completed_views": 0
+    },
+    "fit_smoke-identity.log": {
+      "bytes": 171,
+      "completed_views": 0
+    },
+    "fit-preamble.log": {
+      "bytes": 18214,
+      "completed_views": 0,
+      "step": 5050,
+      "records": 102,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.2986687123775482,
+          0.2574792206287384,
+          0.2490953803062439,
+          1.010708212852478,
+          1.20237135887146,
+          0.6180720329284668,
+          0.2532004117965698
+        ]
+      }
+    },
+    "fit-identity.log": {
+      "bytes": 18257,
+      "completed_views": 0,
+      "step": 5050,
+      "records": 102,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.2975994050502777,
+          0.2544732689857483,
+          0.2515692710876465,
+          1.0888879299163818,
+          1.2946728467941284,
+          0.611689031124115,
+          0.2555652856826782
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": false
+}

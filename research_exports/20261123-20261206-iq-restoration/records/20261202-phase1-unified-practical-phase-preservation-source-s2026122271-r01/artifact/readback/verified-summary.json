@@ -1,0 +1,250 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_PHASE_PRESERVATION_SCORED",
+    "target_reads": 0,
+    "truth_last": true,
+    "passes": {
+      "native_phase_held": {
+        "lora": true,
+        "wisig": false
+      },
+      "native_phase_bounded": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "lora": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35656,
+    "log_growth": 604,
+    "held": {
+      "prior_polar_audit": {
+        "outcomes": {
+          "amplitude_only": {
+            "repaired": 41,
+            "harmed": 65
+          },
+          "phase_only": {
+            "repaired": 64,
+            "harmed": 141
+          },
+          "complete": {
+            "repaired": 57,
+            "harmed": 135
+          }
+        },
+        "median_edit_rms": {
+          "amplitude_only": 0.13102106750011444,
+          "phase_only": 0.11436349153518677,
+          "complete": 0.18000000715255737
+        },
+        "trusted_views": 992,
+        "trusted_anchor_errors": 238,
+        "complete_harms_reverted": {
+          "amplitude_only": 92,
+          "phase_only": 20
+        }
+      },
+      "held_candidate": {
+        "outcomes": {
+          "native_phase_held": {
+            "repaired": 4,
+            "harmed": 6
+          },
+          "native_phase_bounded": {
+            "repaired": 6,
+            "harmed": 8
+          }
+        },
+        "median_edit_rms": {
+          "native_phase_held": 0.0029515339992940426,
+          "native_phase_bounded": 0.004191550891846418
+        },
+        "trusted_views": 992,
+        "trusted_anchor_errors": 238
+      }
+    },
+    "time": {
+      "optimization_seconds": 83.76858524698764,
+      "audit_seconds": 39.88767225621268
+    },
+    "prediction_seconds": 107.41149489302188,
+    "results": {
+      "native_phase_held": {
+        "scores": {
+          "clean": {
+            "repaired": 1,
+            "harmed": 0,
+            "net": 1,
+            "difference_pp": 0.08333333333333333
+          },
+          "six_scene": {
+            "repaired": 35,
+            "harmed": 17,
+            "net": 18,
+            "difference_pp": 0.25
+          },
+          "practical_low_urban": {
+            "repaired": 10,
+            "harmed": 3,
+            "net": 7,
+            "difference_pp": 0.5833333333333334
+          }
+        },
+        "ci95_pp": [
+          0.06944444444444445,
+          0.4444444444444444
+        ],
+        "passes": true
+      },
+      "native_phase_bounded": {
+        "scores": {
+          "clean": {
+            "repaired": 3,
+            "harmed": 0,
+            "net": 3,
+            "difference_pp": 0.25
+          },
+          "six_scene": {
+            "repaired": 52,
+            "harmed": 32,
+            "net": 20,
+            "difference_pp": 0.2777777777777778
+          },
+          "practical_low_urban": {
+            "repaired": 16,
+            "harmed": 9,
+            "net": 7,
+            "difference_pp": 0.5833333333333334
+          }
+        },
+        "ci95_pp": [
+          0.013888888888888888,
+          0.5416666666666666
+        ],
+        "passes": false
+      }
+    }
+  },
+  "wisig": {
+    "cases": 7,
+    "smoke": true,
+    "shape_done": true,
+    "failure": false,
+    "weight_bytes": 35656,
+    "log_growth": 451,
+    "held": {
+      "prior_polar_audit": {
+        "outcomes": {
+          "amplitude_only": {
+            "repaired": 5,
+            "harmed": 7
+          },
+          "phase_only": {
+            "repaired": 4,
+            "harmed": 5
+          },
+          "complete": {
+            "repaired": 8,
+            "harmed": 8
+          }
+        },
+        "median_edit_rms": {
+          "amplitude_only": 0.010811314918100834,
+          "phase_only": 0.012701084837317467,
+          "complete": 0.01669301651418209
+        },
+        "trusted_views": 1004,
+        "trusted_anchor_errors": 80,
+        "complete_harms_reverted": {
+          "amplitude_only": 1,
+          "phase_only": 4
+        }
+      },
+      "held_candidate": {
+        "outcomes": {
+          "native_phase_held": {
+            "repaired": 8,
+            "harmed": 3
+          },
+          "native_phase_bounded": {
+            "repaired": 9,
+            "harmed": 4
+          }
+        },
+        "median_edit_rms": {
+          "native_phase_held": 0.012527573853731155,
+          "native_phase_bounded": 0.018483417108654976
+        },
+        "trusted_views": 1004,
+        "trusted_anchor_errors": 80
+      }
+    },
+    "time": {
+      "optimization_seconds": 34.3710720972158,
+      "audit_seconds": 2.974732086993754
+    },
+    "prediction_seconds": 12.539726533927023,
+    "results": {
+      "native_phase_held": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 27,
+            "harmed": 20,
+            "net": 7,
+            "difference_pp": 0.06481481481481481
+          },
+          "practical_low_urban": {
+            "repaired": 9,
+            "harmed": 10,
+            "net": -1,
+            "difference_pp": -0.05555555555555555
+          }
+        },
+        "ci95_pp": [
+          -0.06481481481481481,
+          0.18518518518518517
+        ],
+        "passes": false
+      },
+      "native_phase_bounded": {
+        "scores": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 40,
+            "harmed": 29,
+            "net": 11,
+            "difference_pp": 0.10185185185185185
+          },
+          "practical_low_urban": {
+            "repaired": 13,
+            "harmed": 20,
+            "net": -7,
+            "difference_pp": -0.3888888888888889
+          }
+        },
+        "ci95_pp": [
+          -0.046296296296296294,
+          0.25925925925925924
+        ],
+        "passes": false
+      }
+    }
+  }
+}

@@ -1,0 +1,1008 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "diagnostic_reference": "per-packet paired U_s clean, no predictions on V or target",
+    "common_gain_log_bound": 0.22,
+    "panels": {
+      "low_suburban_aligned": {
+        "selected": 240,
+        "accepted": 227,
+        "accepted_by_rx": [
+          42,
+          46,
+          46,
+          48,
+          45
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 171,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 171,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 171,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 1.40595543384552
+          },
+          "bounded_real_gain": {
+            "correct": 136,
+            "repaired": 11,
+            "harmed": 46,
+            "delta_pp": -15.418502202643172,
+            "ci95_pp": [
+              -21.145374449339208,
+              -9.251101321585903
+            ],
+            "normalized_edit_rms_p50": 0.19883820414543152
+          },
+          "exact_fft_magnitude": {
+            "correct": 74,
+            "repaired": 12,
+            "harmed": 109,
+            "delta_pp": -42.731277533039645,
+            "ci95_pp": [
+              -50.66079295154186,
+              -35.68281938325991
+            ],
+            "normalized_edit_rms_p50": 0.9585624933242798
+          },
+          "exact_fft_phase": {
+            "correct": 54,
+            "repaired": 14,
+            "harmed": 131,
+            "delta_pp": -51.541850220264315,
+            "ci95_pp": [
+              -59.471365638766514,
+              -43.61233480176212
+            ],
+            "normalized_edit_rms_p50": 1.2930351495742798
+          },
+          "exact_time_magnitude": {
+            "correct": 177,
+            "repaired": 13,
+            "harmed": 7,
+            "delta_pp": 2.643171806167401,
+            "ci95_pp": [
+              -1.3215859030837005,
+              6.167400881057269
+            ],
+            "normalized_edit_rms_p50": 0.05162547901272774
+          },
+          "exact_time_phase": {
+            "correct": 207,
+            "repaired": 39,
+            "harmed": 3,
+            "delta_pp": 15.859030837004406,
+            "ci95_pp": [
+              10.572687224669604,
+              20.715859030836942
+            ],
+            "normalized_edit_rms_p50": 1.3678916692733765
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 151,
+            "repaired": 16,
+            "harmed": 36,
+            "delta_pp": -8.81057268722467,
+            "ci95_pp": [
+              -14.548458149779734,
+              -3.0837004405286343
+            ],
+            "normalized_edit_rms_p50": 1.404017448425293
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 115,
+            "repaired": 25,
+            "harmed": 81,
+            "delta_pp": -24.669603524229075,
+            "ci95_pp": [
+              -32.59911894273127,
+              -16.740088105726873
+            ],
+            "normalized_edit_rms_p50": 1.3920856714248657
+          }
+        },
+        "carrier_cycles_p50": 0.5
+      },
+      "low_suburban_causal": {
+        "selected": 240,
+        "accepted": 218,
+        "accepted_by_rx": [
+          46,
+          45,
+          45,
+          42,
+          40
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 33,
+            "repaired": 1,
+            "harmed": 140,
+            "delta_pp": -63.76146788990825,
+            "ci95_pp": [
+              -70.18348623853211,
+              -56.88073394495413
+            ]
+          },
+          "time_align": {
+            "correct": 172,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 171,
+            "repaired": 0,
+            "harmed": 1,
+            "delta_pp": -0.45871559633027525,
+            "ci95_pp": [
+              -1.3761467889908259,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 1.4098015427589417
+          },
+          "bounded_real_gain": {
+            "correct": 127,
+            "repaired": 4,
+            "harmed": 49,
+            "delta_pp": -20.642201834862387,
+            "ci95_pp": [
+              -26.146788990825687,
+              -14.678899082568808
+            ],
+            "normalized_edit_rms_p50": 0.1987239569425583
+          },
+          "exact_fft_magnitude": {
+            "correct": 68,
+            "repaired": 15,
+            "harmed": 119,
+            "delta_pp": -47.706422018348626,
+            "ci95_pp": [
+              -55.5045871559633,
+              -39.908256880733944
+            ],
+            "normalized_edit_rms_p50": 0.981751948595047
+          },
+          "exact_fft_phase": {
+            "correct": 54,
+            "repaired": 5,
+            "harmed": 123,
+            "delta_pp": -54.12844036697248,
+            "ci95_pp": [
+              -61.00917431192661,
+              -46.788990825688074
+            ],
+            "normalized_edit_rms_p50": 1.313684344291687
+          },
+          "exact_time_magnitude": {
+            "correct": 173,
+            "repaired": 11,
+            "harmed": 10,
+            "delta_pp": 0.45871559633027525,
+            "ci95_pp": [
+              -3.669724770642202,
+              4.128440366972478
+            ],
+            "normalized_edit_rms_p50": 0.0556951891630888
+          },
+          "exact_time_phase": {
+            "correct": 201,
+            "repaired": 35,
+            "harmed": 6,
+            "delta_pp": 13.302752293577983,
+            "ci95_pp": [
+              7.339449541284404,
+              18.807339449541285
+            ],
+            "normalized_edit_rms_p50": 1.3815158009529114
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 156,
+            "repaired": 11,
+            "harmed": 27,
+            "delta_pp": -7.339449541284404,
+            "ci95_pp": [
+              -12.844036697247708,
+              -1.834862385321101
+            ],
+            "normalized_edit_rms_p50": 1.4125539064407349
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 130,
+            "repaired": 24,
+            "harmed": 66,
+            "delta_pp": -19.26605504587156,
+            "ci95_pp": [
+              -27.06422018348624,
+              -11.46788990825688
+            ],
+            "normalized_edit_rms_p50": 1.4030482172966003
+          }
+        },
+        "carrier_cycles_p50": 0.75
+      },
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 229,
+        "accepted_by_rx": [
+          48,
+          48,
+          46,
+          46,
+          41
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 112,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 112,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 112,
+            "repaired": 1,
+            "harmed": 1,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -1.3100436681222707,
+              1.3100436681222707
+            ],
+            "normalized_edit_rms_p50": 1.411386489868164
+          },
+          "bounded_real_gain": {
+            "correct": 96,
+            "repaired": 9,
+            "harmed": 25,
+            "delta_pp": -6.986899563318777,
+            "ci95_pp": [
+              -11.790393013100436,
+              -2.1834061135371177
+            ],
+            "normalized_edit_rms_p50": 0.19842639565467834
+          },
+          "exact_fft_magnitude": {
+            "correct": 49,
+            "repaired": 16,
+            "harmed": 79,
+            "delta_pp": -27.510917030567683,
+            "ci95_pp": [
+              -34.93449781659388,
+              -20.087336244541483
+            ],
+            "normalized_edit_rms_p50": 1.2549117803573608
+          },
+          "exact_fft_phase": {
+            "correct": 44,
+            "repaired": 12,
+            "harmed": 80,
+            "delta_pp": -29.694323144104807,
+            "ci95_pp": [
+              -36.681222707423586,
+              -22.270742358078603
+            ],
+            "normalized_edit_rms_p50": 1.3962544202804565
+          },
+          "exact_time_magnitude": {
+            "correct": 122,
+            "repaired": 22,
+            "harmed": 12,
+            "delta_pp": 4.366812227074235,
+            "ci95_pp": [
+              -0.43668122270742354,
+              9.170305676855897
+            ],
+            "normalized_edit_rms_p50": 0.28653866052627563
+          },
+          "exact_time_phase": {
+            "correct": 179,
+            "repaired": 76,
+            "harmed": 9,
+            "delta_pp": 29.257641921397383,
+            "ci95_pp": [
+              22.270742358078603,
+              36.24454148471616
+            ],
+            "normalized_edit_rms_p50": 1.4077311754226685
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 101,
+            "repaired": 13,
+            "harmed": 24,
+            "delta_pp": -4.8034934497816595,
+            "ci95_pp": [
+              -10.043668122270741,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 1.421667218208313
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 91,
+            "repaired": 30,
+            "harmed": 51,
+            "delta_pp": -9.170305676855897,
+            "ci95_pp": [
+              -16.593886462882097,
+              -1.7467248908296942
+            ],
+            "normalized_edit_rms_p50": 1.4084054231643677
+          }
+        },
+        "carrier_cycles_p50": 1.5
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 230,
+        "accepted_by_rx": [
+          45,
+          46,
+          46,
+          47,
+          46
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 45,
+            "repaired": 15,
+            "harmed": 94,
+            "delta_pp": -34.34782608695652,
+            "ci95_pp": [
+              -41.73913043478261,
+              -26.956521739130434
+            ]
+          },
+          "time_align": {
+            "correct": 124,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 124,
+            "repaired": 1,
+            "harmed": 1,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -1.3043478260869565,
+              1.3043478260869565
+            ],
+            "normalized_edit_rms_p50": 1.4130331873893738
+          },
+          "bounded_real_gain": {
+            "correct": 120,
+            "repaired": 15,
+            "harmed": 19,
+            "delta_pp": -1.7391304347826086,
+            "ci95_pp": [
+              -6.521739130434782,
+              3.4782608695652173
+            ],
+            "normalized_edit_rms_p50": 0.19833319634199142
+          },
+          "exact_fft_magnitude": {
+            "correct": 59,
+            "repaired": 15,
+            "harmed": 80,
+            "delta_pp": -28.26086956521739,
+            "ci95_pp": [
+              -36.08695652173913,
+              -20.434782608695652
+            ],
+            "normalized_edit_rms_p50": 1.2508021593093872
+          },
+          "exact_fft_phase": {
+            "correct": 44,
+            "repaired": 17,
+            "harmed": 97,
+            "delta_pp": -34.78260869565217,
+            "ci95_pp": [
+              -42.608695652173914,
+              -27.391304347826086
+            ],
+            "normalized_edit_rms_p50": 1.411246418952942
+          },
+          "exact_time_magnitude": {
+            "correct": 118,
+            "repaired": 12,
+            "harmed": 18,
+            "delta_pp": -2.608695652173913,
+            "ci95_pp": [
+              -7.391304347826087,
+              1.7391304347826086
+            ],
+            "normalized_edit_rms_p50": 0.25574222207069397
+          },
+          "exact_time_phase": {
+            "correct": 166,
+            "repaired": 55,
+            "harmed": 13,
+            "delta_pp": 18.26086956521739,
+            "ci95_pp": [
+              11.73913043478261,
+              24.782608695652176
+            ],
+            "normalized_edit_rms_p50": 1.410283625125885
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 114,
+            "repaired": 16,
+            "harmed": 26,
+            "delta_pp": -4.3478260869565215,
+            "ci95_pp": [
+              -10.0,
+              0.8695652173913043
+            ],
+            "normalized_edit_rms_p50": 1.4203845858573914
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 103,
+            "repaired": 32,
+            "harmed": 53,
+            "delta_pp": -9.130434782608695,
+            "ci95_pp": [
+              -16.52173913043478,
+              -1.3043478260869565
+            ],
+            "normalized_edit_rms_p50": 1.410856306552887
+          }
+        },
+        "carrier_cycles_p50": 1.25
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "diagnostic_reference": "per-packet paired U_s clean, no predictions on V or target",
+    "common_gain_log_bound": 0.22,
+    "panels": {
+      "low_suburban_aligned": {
+        "selected": 240,
+        "accepted": 236,
+        "accepted_by_rx": [
+          48,
+          45,
+          48,
+          48,
+          47
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 221,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 221,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 221,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "bounded_real_gain": {
+            "correct": 223,
+            "repaired": 2,
+            "harmed": 0,
+            "delta_pp": 0.847457627118644,
+            "ci95_pp": [
+              0.0,
+              2.11864406779661
+            ],
+            "normalized_edit_rms_p50": 0.06703958660364151
+          },
+          "exact_fft_magnitude": {
+            "correct": 223,
+            "repaired": 5,
+            "harmed": 3,
+            "delta_pp": 0.847457627118644,
+            "ci95_pp": [
+              -1.2711864406779663,
+              3.389830508474576
+            ],
+            "normalized_edit_rms_p50": 0.07470166683197021
+          },
+          "exact_fft_phase": {
+            "correct": 234,
+            "repaired": 13,
+            "harmed": 0,
+            "delta_pp": 5.508474576271186,
+            "ci95_pp": [
+              2.9661016949152543,
+              8.47457627118644
+            ],
+            "normalized_edit_rms_p50": 0.10061291232705116
+          },
+          "exact_time_magnitude": {
+            "correct": 224,
+            "repaired": 5,
+            "harmed": 2,
+            "delta_pp": 1.2711864406779663,
+            "ci95_pp": [
+              -0.847457627118644,
+              3.389830508474576
+            ],
+            "normalized_edit_rms_p50": 0.07304295897483826
+          },
+          "exact_time_phase": {
+            "correct": 236,
+            "repaired": 15,
+            "harmed": 0,
+            "delta_pp": 6.3559322033898304,
+            "ci95_pp": [
+              3.389830508474576,
+              9.322033898305085
+            ],
+            "normalized_edit_rms_p50": 0.09842989966273308
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 223,
+            "repaired": 2,
+            "harmed": 0,
+            "delta_pp": 0.847457627118644,
+            "ci95_pp": [
+              0.0,
+              2.11864406779661
+            ],
+            "normalized_edit_rms_p50": 0.06703958660364151
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 223,
+            "repaired": 5,
+            "harmed": 3,
+            "delta_pp": 0.847457627118644,
+            "ci95_pp": [
+              -1.2711864406779663,
+              3.389830508474576
+            ],
+            "normalized_edit_rms_p50": 0.07470166683197021
+          }
+        },
+        "carrier_cycles_p50": 0.0
+      },
+      "low_suburban_causal": {
+        "selected": 240,
+        "accepted": 205,
+        "accepted_by_rx": [
+          44,
+          39,
+          44,
+          44,
+          34
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 185,
+            "repaired": 5,
+            "harmed": 5,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -2.9268292682926833,
+              2.9268292682926833
+            ]
+          },
+          "time_align": {
+            "correct": 185,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 186,
+            "repaired": 1,
+            "harmed": 0,
+            "delta_pp": 0.4878048780487805,
+            "ci95_pp": [
+              0.0,
+              1.4634146341463417
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "bounded_real_gain": {
+            "correct": 187,
+            "repaired": 4,
+            "harmed": 2,
+            "delta_pp": 0.975609756097561,
+            "ci95_pp": [
+              -1.4634146341463417,
+              3.414634146341464
+            ],
+            "normalized_edit_rms_p50": 0.06862465292215347
+          },
+          "exact_fft_magnitude": {
+            "correct": 190,
+            "repaired": 8,
+            "harmed": 3,
+            "delta_pp": 2.4390243902439024,
+            "ci95_pp": [
+              -0.4878048780487805,
+              5.365853658536586
+            ],
+            "normalized_edit_rms_p50": 0.0743415355682373
+          },
+          "exact_fft_phase": {
+            "correct": 193,
+            "repaired": 10,
+            "harmed": 2,
+            "delta_pp": 3.902439024390244,
+            "ci95_pp": [
+              0.975609756097561,
+              7.317073170731707
+            ],
+            "normalized_edit_rms_p50": 0.11206136643886566
+          },
+          "exact_time_magnitude": {
+            "correct": 191,
+            "repaired": 7,
+            "harmed": 1,
+            "delta_pp": 2.9268292682926833,
+            "ci95_pp": [
+              0.4878048780487805,
+              5.853658536585367
+            ],
+            "normalized_edit_rms_p50": 0.07455980032682419
+          },
+          "exact_time_phase": {
+            "correct": 194,
+            "repaired": 11,
+            "harmed": 2,
+            "delta_pp": 4.390243902439024,
+            "ci95_pp": [
+              0.975609756097561,
+              7.804878048780488
+            ],
+            "normalized_edit_rms_p50": 0.10877947509288788
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 187,
+            "repaired": 4,
+            "harmed": 2,
+            "delta_pp": 0.975609756097561,
+            "ci95_pp": [
+              -1.4634146341463417,
+              3.414634146341464
+            ],
+            "normalized_edit_rms_p50": 0.06862465292215347
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 190,
+            "repaired": 8,
+            "harmed": 3,
+            "delta_pp": 2.4390243902439024,
+            "ci95_pp": [
+              -0.4878048780487805,
+              5.365853658536586
+            ],
+            "normalized_edit_rms_p50": 0.0743415355682373
+          }
+        },
+        "carrier_cycles_p50": 0.0
+      },
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 233,
+        "accepted_by_rx": [
+          47,
+          44,
+          48,
+          47,
+          47
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 140,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 140,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 140,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "bounded_real_gain": {
+            "correct": 146,
+            "repaired": 14,
+            "harmed": 8,
+            "delta_pp": 2.575107296137339,
+            "ci95_pp": [
+              -1.2875536480686696,
+              6.866952789699571
+            ],
+            "normalized_edit_rms_p50": 0.16643191874027252
+          },
+          "exact_fft_magnitude": {
+            "correct": 149,
+            "repaired": 26,
+            "harmed": 17,
+            "delta_pp": 3.862660944206009,
+            "ci95_pp": [
+              -1.2875536480686696,
+              9.44206008583691
+            ],
+            "normalized_edit_rms_p50": 0.4002188444137573
+          },
+          "exact_fft_phase": {
+            "correct": 197,
+            "repaired": 66,
+            "harmed": 9,
+            "delta_pp": 24.463519313304722,
+            "ci95_pp": [
+              18.025751072961373,
+              30.90128755364807
+            ],
+            "normalized_edit_rms_p50": 0.9085533618927002
+          },
+          "exact_time_magnitude": {
+            "correct": 165,
+            "repaired": 38,
+            "harmed": 13,
+            "delta_pp": 10.72961373390558,
+            "ci95_pp": [
+              5.568669527896996,
+              16.31974248927033
+            ],
+            "normalized_edit_rms_p50": 0.3579055070877075
+          },
+          "exact_time_phase": {
+            "correct": 194,
+            "repaired": 60,
+            "harmed": 6,
+            "delta_pp": 23.17596566523605,
+            "ci95_pp": [
+              17.167381974248926,
+              29.184549356223176
+            ],
+            "normalized_edit_rms_p50": 0.848666787147522
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 146,
+            "repaired": 14,
+            "harmed": 8,
+            "delta_pp": 2.575107296137339,
+            "ci95_pp": [
+              -1.2875536480686696,
+              6.866952789699571
+            ],
+            "normalized_edit_rms_p50": 0.16643191874027252
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 147,
+            "repaired": 25,
+            "harmed": 18,
+            "delta_pp": 3.004291845493562,
+            "ci95_pp": [
+              -2.575107296137339,
+              8.15450643776824
+            ],
+            "normalized_edit_rms_p50": 0.4002188444137573
+          }
+        },
+        "carrier_cycles_p50": 0.0
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 203,
+        "accepted_by_rx": [
+          44,
+          38,
+          39,
+          47,
+          35
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 120,
+            "repaired": 19,
+            "harmed": 22,
+            "delta_pp": -1.477832512315271,
+            "ci95_pp": [
+              -7.389162561576355,
+              4.926108374384237
+            ]
+          },
+          "time_align": {
+            "correct": 123,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "known_carrier": {
+            "correct": 122,
+            "repaired": 2,
+            "harmed": 3,
+            "delta_pp": -0.49261083743842365,
+            "ci95_pp": [
+              -2.4630541871921183,
+              1.477832512315271
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "bounded_real_gain": {
+            "correct": 118,
+            "repaired": 8,
+            "harmed": 13,
+            "delta_pp": -2.4630541871921183,
+            "ci95_pp": [
+              -6.896551724137931,
+              1.9704433497536946
+            ],
+            "normalized_edit_rms_p50": 0.1730845719575882
+          },
+          "exact_fft_magnitude": {
+            "correct": 124,
+            "repaired": 21,
+            "harmed": 20,
+            "delta_pp": 0.49261083743842365,
+            "ci95_pp": [
+              -4.926108374384237,
+              6.416256157635401
+            ],
+            "normalized_edit_rms_p50": 0.4421142339706421
+          },
+          "exact_fft_phase": {
+            "correct": 157,
+            "repaired": 44,
+            "harmed": 10,
+            "delta_pp": 16.748768472906402,
+            "ci95_pp": [
+              9.852216748768473,
+              23.15270935960591
+            ],
+            "normalized_edit_rms_p50": 0.9413712620735168
+          },
+          "exact_time_magnitude": {
+            "correct": 139,
+            "repaired": 27,
+            "harmed": 11,
+            "delta_pp": 7.8817733990147785,
+            "ci95_pp": [
+              2.4630541871921183,
+              13.793103448275861
+            ],
+            "normalized_edit_rms_p50": 0.3906518220901489
+          },
+          "exact_time_phase": {
+            "correct": 163,
+            "repaired": 50,
+            "harmed": 10,
+            "delta_pp": 19.704433497536947,
+            "ci95_pp": [
+              12.807881773399016,
+              26.60098522167488
+            ],
+            "normalized_edit_rms_p50": 0.9226334691047668
+          },
+          "bounded_gain_after_carrier": {
+            "correct": 116,
+            "repaired": 7,
+            "harmed": 14,
+            "delta_pp": -3.4482758620689653,
+            "ci95_pp": [
+              -7.8817733990147785,
+              0.9852216748768473
+            ],
+            "normalized_edit_rms_p50": 0.1730845719575882
+          },
+          "fft_magnitude_after_carrier": {
+            "correct": 120,
+            "repaired": 19,
+            "harmed": 22,
+            "delta_pp": -1.477832512315271,
+            "ci95_pp": [
+              -7.389162561576355,
+              4.926108374384237
+            ],
+            "normalized_edit_rms_p50": 0.4421142339706421
+          }
+        },
+        "carrier_cycles_p50": 0.0
+      }
+    }
+  }
+]

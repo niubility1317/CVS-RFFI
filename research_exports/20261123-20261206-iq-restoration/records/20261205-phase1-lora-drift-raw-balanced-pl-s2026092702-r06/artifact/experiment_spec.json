@@ -1,0 +1,168 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06",
+  "group_id": "phase1-lora-drift-paper-separation",
+  "display_name": "LoRa DRIFT 原分离公式源域调权单种子 PL",
+  "description": "依据原公式版本的源 L/V 与损失分量，调整分离项权重以减轻训练失衡；保留 DRIFT 原始损失公式和其他核心项。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "drift",
+    "raw-separation",
+    "source-balanced-weight",
+    "semi-supervised",
+    "truth-last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261205-phase1-lora-drift-raw-pl-s2026092702-r05",
+    "20261205-phase1-lora-native-iq-pl-m5-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-05 用户要求调整各方法使训练与验证正常，并强调不能偏离方法核心机制；此版仅以源域训练日志为依据调整原始分离项权重。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "DRIFT native 2×256 I/Q, fourth chirp center 1 ms resampled 32/125, unit RMS; same physical L/U/V and target IDs as prior comparison.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "STAR B retains its source-only teacher, dual-confidence PL and EMA; other methods use ordinary current-model PL.",
+    "claim_scope": "LoRa transfer with raw DRIFT separation, source satellite CE and PL; target benchmark and source validation previously exposed; one seed."
+  },
+  "checkpoint": {
+    "initialization": "Scratch; no historical checkpoint loaded for training.",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch, no inherited model.",
+    "selection_rule": "Each non-STAR stage uses the last 16 PL epochs: intermediate stage selects minimum NLL on the fixed stratified 500 source-V examples; final stage selects best source-V accuracy then lowest NLL. STAR B uses its fixed E76–E100 inference EMA and source-L BN re-estimation. Each selected model is then measured on full source L and V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex DRIFT raw source-balanced owner",
+    "gpu_policy": "One candidate worker on N607 GPU 6/2/3 with >=5000 MiB free; max_compute_processes 8; 12.5% allocator cap; preserve all other owner processes.",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/logs",
+    "local_artifact_root": "project:/local_artifacts/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.native_iq_drift_raw_balanced_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop this row for smoke/protocol failure, nonfinite loss or technical worker failure; preserve original outputs and other owners."
+  },
+  "expected_artifacts": [
+    "real source 32-packet all-accepted PL smoke and checkpoint roundtrip",
+    "per-epoch source L/V and actual weighted native/satellite/PL losses",
+    "frozen prediction for 15 target receivers and 30000 clean packets",
+    "independent truth-last score"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L accuracy/NLL",
+      "source V accuracy/NLL",
+      "PL accepted/exposed",
+      "clean target accuracy",
+      "macro F1",
+      "per RX and TX accuracy",
+      "duration",
+      "peak GPU memory",
+      "source per-epoch weighted CE/GRL/center/separation/satellite/PL means and feature norms"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.native_iq_drift_raw_balanced_delivery watch-score; truth read only after frozen prediction"
+  },
+  "rows": [
+    {
+      "row_id": "drift-2026092702",
+      "method": "DRIFT LoRa transfer, raw negative squared-distance formula; separation weight .0002, GRL 1, center .01, source W24 satellite CE and PL",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_drift_raw_balanced.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/F/drift-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "100 epochs, L batch32, Adam LR .0001 and weight_decay .0001; unchanged DRIFT raw separation formula with tuned weight .0002, center .01, GRL 1; source-L satellite CE .5; ordinary PL .95 weight 1 in last 16 epochs.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/F/drift-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/logs/train-drift-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_drift_raw_balanced train n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/configs/train-drift-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/F/drift-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/predictions/drift-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06/readout/scores-drift-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The raw-separation paper-weight run r05, at epoch 14, had fixed source L 50/500 and V 56/500; mean weighted separation was -88.51 vs TX CE 2.31. This is evidence of loss-scale imbalance, not proof of relative gradient contributions.",
+    "This candidate keeps the raw negative squared-distance formula and other DRIFT core terms but changes only separation coefficient .02 to .0002, selected before this candidate accesses target data. Source satellite and PL remain prescribed additional terms.",
+    "The same target benchmark and adjusted DRIFT result were exposed previously. This source-informed run is a previously exposed benchmark, not an independent blind comparison."
+  ]
+}

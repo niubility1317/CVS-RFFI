@@ -1,0 +1,67 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-observation-precision-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "ALL_SCREEN_PREDICTIONS_FROZEN",
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ]
+  },
+  "controller": {
+    "live": false
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 3111,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN lora 1200 0.6054338216781616 0.0 1.8923454284667969 0.04272661358118057",
+        "DUALVIEW_ADDITIONAL_SOURCE_LOSS lora 1200 0.09998408704996109"
+      ]
+    },
+    "predict-lora.log": {
+      "bytes": 631,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED lora clean 600",
+        "SUBSPACE_SCREEN_PREDICTED lora practical_low_urban 600"
+      ]
+    },
+    "fit-wisig.log": {
+      "bytes": 3164,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1200 0.5545998215675354 0.0 24.460580825805664 0.3147478401660919",
+        "DUALVIEW_ADDITIONAL_SOURCE_LOSS wisig 1200 0.10025415569543839"
+      ]
+    },
+    "predict-wisig.log": {
+      "bytes": 637,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED wisig clean 5200",
+        "SUBSPACE_SCREEN_PREDICTED wisig practical_low_urban 5200"
+      ]
+    }
+  },
+  "markers": {
+    "wave": {
+      "lora": 1200,
+      "wisig": 1200
+    },
+    "guard": {},
+    "predictions": [
+      "lora",
+      "wisig"
+    ]
+  },
+  "log_growth": {
+    "fit-lora.log": 0,
+    "predict-lora.log": 631,
+    "fit-wisig.log": 692,
+    "predict-wisig.log": 637
+  }
+}

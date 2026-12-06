@@ -1,0 +1,135 @@
+{
+  "time": "2026-11-23T17:57:22.933993+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "matched": 6,
+      "protected": 1
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "bank",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 930
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 930
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-matched.log": {
+      "bytes": 521,
+      "completed_views": 0
+    },
+    "fit-protected.log": {
+      "bytes": 30526,
+      "completed_views": 0,
+      "step": 14800,
+      "records": 297,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4760637283325195,
+          1.414709210395813,
+          0.19211798906326294,
+          0.08474612981081009
+        ],
+        "6000": [
+          1.4465832710266113,
+          1.3429147005081177,
+          0.19225190579891205,
+          0.08155541121959686
+        ],
+        "12000": [
+          1.412941575050354,
+          1.3097516298294067,
+          0.19444213807582855,
+          0.08242443948984146
+        ]
+      }
+    },
+    "fit_smoke-protected.log": {
+      "bytes": 519,
+      "completed_views": 0
+    },
+    "fit-matched.log": {
+      "bytes": 27723,
+      "completed_views": 0,
+      "step": 13350,
+      "records": 268,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4754332304000854,
+          1.4197829961776733,
+          0.19062931835651398,
+          0.0469476655125618
+        ],
+        "6000": [
+          1.4476146697998047,
+          1.3410513401031494,
+          0.19177603721618652,
+          0.046932242810726166
+        ],
+        "12000": [
+          1.4177695512771606,
+          1.315528392791748,
+          0.19263505935668945,
+          0.046871770173311234
+        ]
+      }
+    },
+    "bank-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

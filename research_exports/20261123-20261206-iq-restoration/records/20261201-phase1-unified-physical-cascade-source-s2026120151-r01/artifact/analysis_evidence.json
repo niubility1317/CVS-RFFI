@@ -1,0 +1,370 @@
+{
+  "remote": "VERIFIED",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 1731,
+      "wisig": 1729
+    },
+    "time": "2026-12-01T01:52:58+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "10ef25a08cc708dc3f21f8e97c91285a5c58239b",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "source_screen_pass": false
+    },
+    "fits": {
+      "lora": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "code_commit": "10ef25a08cc708dc3f21f8e97c91285a5c58239b",
+        "seed": 2026120151,
+        "architecture": "UnifiedPhysicalCascade",
+        "parameters": 240535,
+        "steps": 1280,
+        "stage_steps": [
+          480,
+          640,
+          160
+        ],
+        "batch": 8,
+        "fit_source_u": 2560,
+        "source_reference": "20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+        "frozen_expert": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "fitting_targets": {
+          "expert": 2482,
+          "sync": 78,
+          "raw": 0
+        },
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 23.242281117942184,
+        "synchronization_seconds": 5.8139414470642805,
+        "stage2_preparation_seconds": 25.928689416032284,
+        "waveform_seconds": 23.611027769744396,
+        "recognition_seconds": 24.851796227972955,
+        "peak_cuda_bytes": 2636115968
+      },
+      "wisig": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "code_commit": "10ef25a08cc708dc3f21f8e97c91285a5c58239b",
+        "seed": 2026120151,
+        "architecture": "UnifiedPhysicalCascade",
+        "parameters": 240535,
+        "steps": 1280,
+        "stage_steps": [
+          480,
+          640,
+          160
+        ],
+        "batch": 32,
+        "fit_source_u": 2560,
+        "source_reference": "20261201-phase1-unified-physical-source-cache-s2026120141-r01",
+        "frozen_expert": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "fitting_targets": {
+          "expert": 2521,
+          "sync": 30,
+          "raw": 9
+        },
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 33.779797438997775,
+        "synchronization_seconds": 5.29077739501372,
+        "stage2_preparation_seconds": 2.6666072197258472,
+        "waveform_seconds": 21.55883530015126,
+        "recognition_seconds": 14.870317025110126,
+        "peak_cuda_bytes": 206864896
+      }
+    },
+    "weights": {
+      "lora": 992678,
+      "wisig": 992678
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "10ef25a08cc708dc3f21f8e97c91285a5c58239b",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "simulation_seconds": 17.44032007502392,
+        "scoring_seconds": 20.999890440143645,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "coarse": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              },
+              "restored": {
+                "matches": 251,
+                "recovered": 0,
+                "lost": 5
+              },
+              "physical_expert": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              }
+            },
+            "median_residual_rms": 0.007445778232067823,
+            "median_delay": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.011109941639006138
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 236,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 236,
+                "recovered": 0,
+                "lost": 0
+              },
+              "coarse": {
+                "matches": 243,
+                "recovered": 12,
+                "lost": 5
+              },
+              "restored": {
+                "matches": 244,
+                "recovered": 13,
+                "lost": 5
+              },
+              "physical_expert": {
+                "matches": 245,
+                "recovered": 13,
+                "lost": 4
+              }
+            },
+            "median_residual_rms": 0.020485425367951393,
+            "median_delay": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.011184651404619217
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 124,
+                "recovered": 0,
+                "lost": 0
+              },
+              "coarse": {
+                "matches": 136,
+                "recovered": 30,
+                "lost": 18
+              },
+              "restored": {
+                "matches": 137,
+                "recovered": 31,
+                "lost": 18
+              },
+              "physical_expert": {
+                "matches": 159,
+                "recovered": 56,
+                "lost": 21
+              }
+            },
+            "median_residual_rms": 0.28092533349990845,
+            "median_delay": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0.009975014254450798
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "10ef25a08cc708dc3f21f8e97c91285a5c58239b",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "simulation_seconds": 2.9252781346440315,
+        "scoring_seconds": 4.085978747345507,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "coarse": {
+                "matches": 250,
+                "recovered": 0,
+                "lost": 6
+              },
+              "restored": {
+                "matches": 249,
+                "recovered": 0,
+                "lost": 7
+              },
+              "physical_expert": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              }
+            },
+            "median_residual_rms": 0.0448673740029335,
+            "median_delay": 0,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 2.0691335201263428
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 245,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 242,
+                "recovered": 7,
+                "lost": 10
+              },
+              "coarse": {
+                "matches": 241,
+                "recovered": 5,
+                "lost": 9
+              },
+              "restored": {
+                "matches": 243,
+                "recovered": 5,
+                "lost": 7
+              },
+              "physical_expert": {
+                "matches": 252,
+                "recovered": 9,
+                "lost": 2
+              }
+            },
+            "median_residual_rms": 0.4088923931121826,
+            "median_delay": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 1.8735159635543823
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 160,
+                "recovered": 0,
+                "lost": 0
+              },
+              "synchronized": {
+                "matches": 155,
+                "recovered": 12,
+                "lost": 17
+              },
+              "coarse": {
+                "matches": 151,
+                "recovered": 21,
+                "lost": 30
+              },
+              "restored": {
+                "matches": 148,
+                "recovered": 20,
+                "lost": 32
+              },
+              "physical_expert": {
+                "matches": 227,
+                "recovered": 72,
+                "lost": 5
+              }
+            },
+            "median_residual_rms": 0.45769694447517395,
+            "median_delay": 24,
+            "median_absolute_cycles": 0,
+            "median_absolute_phase_degrees": 0
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_ROUTED_SOURCE_STEP lora physical-waveform 600 0.04257873445749283",
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE lora physical-recognition PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP lora physical-recognition 1 0.14314788579940796",
+        "UNIFIED_ROUTED_SOURCE_STEP lora physical-recognition 100 0.18289554119110107",
+        "UNIFIED_PHYSICAL_CASCADE_SOURCE_SCREENED lora False"
+      ],
+      "wisig": [
+        "UNIFIED_ROUTED_SOURCE_STEP wisig physical-waveform 600 0.4088750183582306",
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE wisig physical-recognition PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig physical-recognition 1 0.4083414077758789",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig physical-recognition 100 0.4803985357284546",
+        "UNIFIED_PHYSICAL_CASCADE_SOURCE_SCREENED wisig False"
+      ]
+    },
+    "controller_log": []
+  },
+  "live_verified": {
+    "time": "2026-12-01T01:51:12+08:00",
+    "pids": {
+      "lora": 777180,
+      "wisig": 777181
+    },
+    "command_and_cwd": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 1017,
+      "wisig": 1311
+    }
+  },
+  "interface": {
+    "lora": "complex64 [B,8192]",
+    "wisig": "float32 [B,2,256] I,Q",
+    "synthetic_shape_dtype_iq_order": "PASS",
+    "actual_source_batch_shape_dtype_and_model_smoke": "PASS"
+  }
+}

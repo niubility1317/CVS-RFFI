@@ -1,0 +1,17 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "gpu_index": 2,
+  "scope": "GPU-preloaded single source packet, gated native G only; wall synchronized, shared GPU",
+  "samples": {
+    "clean_bypass": {
+      "median_ms": 1.59971893299371,
+      "p95_ms": 1.8758201505988836,
+      "n": 24
+    },
+    "low_urban_active": {
+      "median_ms": 41.419485583901405,
+      "p95_ms": 45.484161423519254,
+      "n": 24
+    }
+  }
+}

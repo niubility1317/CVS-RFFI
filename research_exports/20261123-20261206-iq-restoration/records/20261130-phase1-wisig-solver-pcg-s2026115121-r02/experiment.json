@@ -1,0 +1,181 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+  "group_id": "phase1-solver-real-frequency-pcg",
+  "display_name": "WiSig DURA solver-side spectral preconditioner prediction recovery",
+  "description": "Recover the originally preregistered fixed predictions after an array conversion failure. Reuse the exact original source-frozen checkpoint and pre-fixed physical panel.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "solver-preconditioning",
+    "DURA",
+    "real-gain",
+    "target-screen",
+    "truth-last",
+    "wisig"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-wisig-solver-pcg-s2026115121-r01"
+  ],
+  "replaces_run_id": "20261130-phase1-wisig-solver-pcg-s2026115121-r01",
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "43ae2e516053ade5c192b3d86ae965d7ef812726",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-solver-pcg-s2026115121-r02-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "WiSig RX14-7 (24,000 registered benchmark packets), 1,000 from 1,800 exposed IDs across five prior receiver-only manifests, fixed seed 2026115123. RX14-7 is a stress test after RX1-1 failed to predict the known full-set regression.",
+    "label_map_ref": "Original six classes. Use only hidden-label U IQ to fit. True target TX opens only in the independent scorer.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Six source residual/post-sync/noEQ scenes, 5 RX x 3 days x 80 eligible source U. Reuse exact frozen historical target observations."
+  },
+  "permissions": {
+    "regime": "frozen_test",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Source U IQ only for fit; deploy receives one current packet; both datasets predictions fixed before any truth-side scoring; historical target exposure."
+  },
+  "checkpoint": {
+    "initialization": "Exact step-800 head from 20261130-phase1-wisig-solver-pcg-s2026115121-r01, with the preselected physical IDs from the same prior run.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-wisig-solver-pcg-s2026115121-r01",
+        "role": "Original fixed head and fixed screen IDs"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Original frozen source-selected R17 E20/4940"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Same-contract original R17 selected before target access. Prior source V/F50 selection disclosed. Current fit is F-, TX-, V-free; historical DURA v1 only serves as evaluation comparator.",
+    "selection_rule": "Fixed last step 800; no validation- or target-based checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 4096 MiB free, one worker per active stage",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_pcg_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-solver-pcg-s2026115121-r02/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig --prediction-only",
+    "stop_rule": "Stop on permission/contract violation, collision, capacity shortfall, nonfinite or absent first gradient, failed unit parity, malformed predictions or systematic technical failure. Preserve existing runs."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "scene accuracy",
+      "corrected/harmed/net",
+      "paired 95% bootstrap",
+      "two fixed halves",
+      "training time and peak CUDA"
+    ],
+    "dimensions": [
+      "1,000 same physical packets on one receiver x clean/low urban. Compare direct, DURA, real gain and unit preconditioner."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_pcg_score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_solver_pcg",
+      "method": "Bounded learned real spectral preconditioner inside fixed MAP solver",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_pcg_run.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-solver-pcg-s2026115121-r02-release/runtime.json",
+      "data_overrides": {
+        "target_receiver": "14-7",
+        "screen_count": 1000,
+        "fit_target_reads": 0,
+        "fit_F_reads": 0,
+        "fit_TX_reads": 0,
+        "pseudo_labels": 0
+      },
+      "seeds": {
+        "model": 2026115121,
+        "split": 392005,
+        "data": 2026115121,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026115123
+      },
+      "seed_notes": "Model/data seeds used for source only. Evaluation seed sets blind panel or paired division. Channel realizations match recorded target reference.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "No training",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Same fixed step-800 model and 1,000 paired target packets",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-solver-pcg-s2026115121-r02",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-solver-pcg-s2026115121-r02/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_pcg_run dispatch n607-project:/releases/20261130-phase1-wisig-solver-pcg-s2026115121-r02-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "WiSig RX14-7 (24,000 registered benchmark packets), 1,000 from 1,800 exposed IDs across five prior receiver-only manifests, fixed seed 2026115123. RX14-7 is a stress test after RX1-1 failed to predict the known full-set regression.",
+    "Same-contract original R17 selected before target access. Prior source V/F50 selection disclosed. Current fit is F-, TX-, V-free; historical DURA v1 only serves as evaluation comparator.",
+    "Other active threads modify output/feedback gain or train shared innovation; this intervention changes finite-step inner CG directions only.",
+    "Promotion against each DURA and real-gain control: low-urban net >=10/1000 and >=3 each fixed half, clean net >=-3. Keep results if failed; do not launch seven-view matrix for a failed candidate.",
+    "Both benchmark suites have historical development exposure. If promoted, report full historical cohort and excluding screen samples independently. No target statistics participate in training, thresholds or weight selection.",
+    "Only stable torch-to-numpy conversion and a no-query scorer smoke change; all waveforms, weights, IDs, control predictions, and thresholds keep prior registration."
+  ],
+  "registered_at": "2026-11-30T07:36:20+00:00"
+}

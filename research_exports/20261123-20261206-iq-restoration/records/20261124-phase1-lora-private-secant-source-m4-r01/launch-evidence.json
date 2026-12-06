@@ -1,0 +1,57 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-private-secant-source-m4-r01-release",
+  "code_commit": "3d04a0ad7f0debb472f97bf181f0d4d1c64979d9",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-private-secant-source-m4-r01",
+  "state": "SOURCE_SCORED",
+  "checkpoint_smoke": {
+    "physical_gpu": 3,
+    "status": "PASS"
+  },
+  "fit_smoke": [
+    {
+      "arm": "paired",
+      "physical_gpu": 3
+    },
+    {
+      "arm": "private_gain",
+      "physical_gpu": 2
+    }
+  ],
+  "fit_workers": [
+    {
+      "arm": "paired",
+      "physical_gpu": 3,
+      "device_memory_mib": 1346
+    },
+    {
+      "arm": "private_gain",
+      "physical_gpu": 2,
+      "device_memory_mib": 1346
+    }
+  ],
+  "timing": {
+    "gpu": 3
+  },
+  "prediction_workers": [
+    {
+      "route": "full",
+      "gpu": 3
+    },
+    {
+      "route": "residual",
+      "gpu": 6
+    }
+  ],
+  "reserve": {
+    "gpu": 3,
+    "frozen_n": 11100
+  },
+  "scorer": {
+    "device": "CPU",
+    "scored_clean_n": 12000,
+    "truth_after_complete_predictions": true
+  }
+}

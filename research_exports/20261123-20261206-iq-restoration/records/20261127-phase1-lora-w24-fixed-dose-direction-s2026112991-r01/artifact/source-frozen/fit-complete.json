@@ -1,0 +1,55 @@
+{
+  "status": "SOURCE_FROZEN",
+  "parent": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+  "parent_arm": "practical_exact_additive",
+  "seed": 2026112991,
+  "batch": 16,
+  "steps": 24000,
+  "fit": 20000,
+  "held": 500,
+  "initialization": "random_direction_head",
+  "parameters": 36442,
+  "seconds": 1312.466784806922,
+  "peak_cuda": 4368259584,
+  "held_trajectory": {
+    "2000": {
+      "center_cosine": 0.937508348941803,
+      "edge_cosine": 0.9432748174667358,
+      "native_cosine": 0.9606095499992371,
+      "weak_spectrum": 0.07958540144562722,
+      "identity": 0.0
+    },
+    "6000": {
+      "center_cosine": 0.9403482089042664,
+      "edge_cosine": 0.9482218084335328,
+      "native_cosine": 0.964765682220459,
+      "weak_spectrum": 0.07427916029095649,
+      "identity": 0.0
+    },
+    "12000": {
+      "center_cosine": 0.9411707010269165,
+      "edge_cosine": 0.951697404384613,
+      "native_cosine": 0.9661821155548096,
+      "weak_spectrum": 0.07294526594877243,
+      "identity": 0.0
+    },
+    "18000": {
+      "center_cosine": 0.9416247248649597,
+      "edge_cosine": 0.9529734325408935,
+      "native_cosine": 0.9666367034912109,
+      "weak_spectrum": 0.07227988189458848,
+      "identity": 0.0
+    },
+    "24000": {
+      "center_cosine": 0.9418075747489929,
+      "edge_cosine": 0.9533318243026734,
+      "native_cosine": 0.9667884602546691,
+      "weak_spectrum": 0.07201529008150101,
+      "identity": 0.0
+    }
+  },
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0
+}

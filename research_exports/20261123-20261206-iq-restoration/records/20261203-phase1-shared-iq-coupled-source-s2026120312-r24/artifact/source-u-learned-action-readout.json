@@ -1,0 +1,148 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "receiver_estimates_only_from_observation": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 133,
+        "median_diagnostics": {
+          "inverse_edit": 0.0037005762569606304,
+          "response_magnitude_std": 0.09399107098579407,
+          "response_phase_rms": 0.02303219586610794
+        },
+        "decisions": {
+          "raw": {
+            "matches": 100,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "physical_coarse": {
+            "matches": 101,
+            "repaired": 1,
+            "harmed": 0
+          },
+          "r24": {
+            "matches": 100,
+            "repaired": 1,
+            "harmed": 1
+          },
+          "no_physics": {
+            "matches": 101,
+            "repaired": 1,
+            "harmed": 0
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "median_diagnostics": {
+          "inverse_edit": 0.010341688990592957,
+          "response_magnitude_std": 0.09695180505514145,
+          "response_phase_rms": 0.03129824250936508
+        },
+        "decisions": {
+          "raw": {
+            "matches": 66,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "physical_coarse": {
+            "matches": 67,
+            "repaired": 2,
+            "harmed": 1
+          },
+          "r24": {
+            "matches": 69,
+            "repaired": 3,
+            "harmed": 0
+          },
+          "no_physics": {
+            "matches": 67,
+            "repaired": 2,
+            "harmed": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "receiver_estimates_only_from_observation": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 138,
+        "median_diagnostics": {
+          "inverse_edit": 0.002552192425355315,
+          "response_magnitude_std": 0.06750323623418808,
+          "response_phase_rms": 0.010314012877643108
+        },
+        "decisions": {
+          "raw": {
+            "matches": 122,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "physical_coarse": {
+            "matches": 125,
+            "repaired": 3,
+            "harmed": 0
+          },
+          "r24": {
+            "matches": 121,
+            "repaired": 1,
+            "harmed": 2
+          },
+          "no_physics": {
+            "matches": 120,
+            "repaired": 0,
+            "harmed": 2
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "median_diagnostics": {
+          "inverse_edit": 0.0027867555618286133,
+          "response_magnitude_std": 0.05999293923377991,
+          "response_phase_rms": 0.010329320095479488
+        },
+        "decisions": {
+          "raw": {
+            "matches": 86,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "physical_coarse": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 1
+          },
+          "r24": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 1
+          },
+          "no_physics": {
+            "matches": 85,
+            "repaired": 1,
+            "harmed": 2
+          }
+        }
+      }
+    }
+  }
+]

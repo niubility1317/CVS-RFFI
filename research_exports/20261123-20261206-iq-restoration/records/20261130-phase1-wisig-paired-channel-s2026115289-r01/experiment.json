@@ -1,0 +1,189 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-paired-channel-s2026115289-r01",
+  "group_id": "phase1-matched-source-channel-reprojection",
+  "display_name": "WISIG source paired channel calibration",
+  "description": "Fit R07 directly with a robust normalized raw-IQ reprojection term. Apply the estimated DURA channel to lawful paired clean source packets and compare against the measured simulated waveform, without simulator internals. Retain R17 stage losses and a 12.5 percent RMS-bounded real spectral correction. LoRa uses the W24 aperture objective; WiSig changes anchor from R38 to frozen uncompressed R17.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "paired-clean",
+    "real-gain",
+    "physical-retrain",
+    "truth-last",
+    "wisig",
+    "local-complex-shape",
+    "packetwise-rms",
+    "source-channel-reprojection"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "2504b475cfc551aff43705768aaa0fc25063db17",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-paired-channel-s2026115289-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "RX14-7 is a registered unobserved receiver index for source training and a difficult formal domain. From 24,000 formal physical IDs exclude the 2,400 known registered development packets, then select 1,200 by fixed seed.",
+    "label_map_ref": "Task labels used by independent scoring only. Hidden U training does not read F, label metadata or pseudo labels.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Fifteen source receiver/day groups, 80 lawful U per group, total 1200. Cycle six matching source residual/post-sync/noEQ scenes in separate realization namespace. No source L truth, U truth or source V."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Legal hidden source U paired IQ only. No TX, recognition model, leave-out V, target IQ, exact actions or simulator traces during fit. Stop after fixed 1,200 steps and evaluate with the original frozen default head. Both candidate sides freeze before independent CPU target scoring."
+  },
+  "checkpoint": {
+    "initialization": "Fixed uncompressed R17 anchor and its independent trainable uncompressed R17 copy. Gain head initializes at identity and training already changes the operator and priors on update 1.",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Verified same-contract source artifact"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Both physical initialization and immutable anchor are original source-selected R17 unroll_unshared E20/4940. The anchor is a separately frozen copy. No R38 or deployed DURA v1 used by the candidate.",
+    "selection_rule": "Fixed final 1,200 source steps. Analytic robust reprojection weight 0.25 and clean identity factor 0.5 fixed. Original packet RMS cap 0.125. Use one observation and one orientation. No target metric or statistic participates."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 3, at least 8192 MiB free, one worker per stage.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-paired-channel-s2026115289-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-paired-channel-s2026115289-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-paired-channel-s2026115289-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_paired_run publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-paired-channel-s2026115289-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig --paired-channel",
+    "stop_rule": "Stop on incompatible checkpoint, output collision, bad panel, failed source-only smoke, nonfinite objective or gradients, or malformed target predictions."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "smoke.log",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "corrected/harmed/net with paired 95% bootstrap",
+      "gain diagnostics",
+      "fit seconds and CUDA allocation"
+    ],
+    "dimensions": [
+      "14-7, 1,200 same-packet physical rows; clean and practical_low_urban."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-paired-channel-s2026115289-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_paired_run score --paired-channel"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_paired_channel",
+      "method": "R17 with directly supervised R07 action and terminal real-gain correction",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_paired_run.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-paired-channel-s2026115289-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 1200,
+        "target_receiver": "14-7",
+        "fit_F_reads": 0,
+        "fit_TX_reads": 0,
+        "fit_target_reads": 0,
+        "fit_V_reads": 0,
+        "pseudo_labels": 0,
+        "source_selection_seed": 2026115177,
+        "exact_action_reads": 0
+      },
+      "seeds": {
+        "model": 2026115193,
+        "split": 392005,
+        "data": 2026115194,
+        "augmentation": 2026115177,
+        "support": null,
+        "evaluation": 2026115289
+      },
+      "seed_notes": "Use the original paired source selection seed and the previous shape-model seed/minibatches. The independent target physical panel uses the registered evaluation seed.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW weight decay 1e-4, joint gradient clip 1; fixed 2e-5 for physical and 2e-4 for gain.",
+      "lr": 2e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1,200 fixed source steps and the same lawful unique source populations, simulation keys and optimizer. Add robust normalized log1p squared observed-domain error on fwd(clean), plus half-weight clean identity action. No exact channel trace is consumed.",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-paired-channel-s2026115289-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-paired-channel-s2026115289-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_paired_run dispatch n607-project:/releases/20261130-phase1-wisig-paired-channel-s2026115289-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "smoke.log",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Fit R07 directly with a robust normalized raw-IQ reprojection term. Apply the estimated DURA channel to lawful paired clean source packets and compare against the measured simulated waveform, without simulator internals. Retain R17 stage losses and a 12.5 percent RMS-bounded real spectral correction. LoRa uses the W24 aperture objective; WiSig changes anchor from R38 to frozen uncompressed R17.",
+    "RX14-7 is a registered unobserved receiver index for source training and a difficult formal domain. From 24,000 formal physical IDs exclude the 2,400 known registered development packets, then select 1,200 by fixed seed.",
+    "Both physical initialization and immutable anchor are original source-selected R17 unroll_unshared E20/4940. The anchor is a separately frozen copy. No R38 or deployed DURA v1 used by the candidate.",
+    "Low urban requires net >=12 against each DURA and real gain and at least +4 in each fixed half. Clean net >=-3. No formal full if a candidate fails.",
+    "The historical formal benchmark is exposed. The selected WiSig screen excludes every previous RX14-7 panel known to this chat."
+  ],
+  "registered_at": "2026-11-30T10:33:18+00:00"
+}

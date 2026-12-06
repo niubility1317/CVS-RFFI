@@ -1,0 +1,13 @@
+{
+  "run": "20261202-diagnostic-wisig-front-factorial-s2026121459-r01",
+  "status": "VERIFIED",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-diagnostic-wisig-front-factorial-s2026121459-r01-release",
+    "code_commit": "ce3ee49a1eae9041cc6bf3c7c151f88c050b335a",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-diagnostic-wisig-front-factorial-s2026121459-r01"
+  },
+  "poststate": "20261202-diagnostic-wisig-front-factorial-s2026121459-r01 {'status': 'PREDICT', 'pid': 224821, 'gpu': 7}\npredict 422 <host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nmodel.pt 29168541\nfit.json 9405\nLIVE 224821 n607-project:/releases/20261202-diagnostic-wisig-front-factorial-s2026121459-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_front_factorial predict n607-project:/releases/20261202-diagnostic-wisig-front-factorial-s2026121459-r01-release/runtime.json ['224821, 512']"
+}

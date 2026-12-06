@@ -1,0 +1,270 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 共用等幅波形矩约束",
+  "description": "固定同包强路径与独立路径。比较原始、去全局增益及常相位、再约束归一化 I/Q 二阶矩和包络四阶矩的三个等幅修正。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active unified restoration goal; authorized source-U teachers and frozen source V truth-last protocol.",
+  "parent_run_ids": [
+    "20261203-phase1-unified-practical-complement-router-source-s2026123093-r01",
+    "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "6a560d545eed040f126b5ab53bb28e2aa8862cf3",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account FP32, TF32 off, CUDA Graph, independent CPU source scoring",
+    "cwd": "n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_moment_constraint_source.py",
+      "experiments/pamf_lora_main/unified_practical_moment_constraint.py"
+    ]
+  },
+  "data": {
+    "contract_ref": "LoRa lora_rx5_main_v1:392005 and ManySig Main 7/63/30 F0:392005, existing validated source observations",
+    "representation": "LoRa native complex64 [B,8192], WiSig native float32 [B,2,256] I then Q; same whole-packet constrained residual.",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig source RX 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "physical_ids_ref": "Use existing r3093 held source physical IDs. Exclude every r3083 fit and holdout packet. Reuse approved ordered V waveforms only after the readouts are fixed.",
+    "exposure": "Repeated ordered source V development panel. Historical formal RX results are reported only as archived risk evidence.",
+    "completion_criterion": "Existing standard on complete legal strong branch: positive six-view paired lower bound, Clean and low urban net nonnegative, key RX and TX drops at most 1 pp. Also report both new arms versus direct incumbent.",
+    "dataset": "LoRa native Full and WiSig ManySig Main, Phase1 source only",
+    "roles": {
+      "fit": "No fitting. Real source U no-query native smoke and same-packet Clean moment diagnostic on the r3093 held physical packets, two Practical observations and the registered Clean subset.",
+      "validation": "Frozen source V exact ordered physical rows, LoRa 1,200, WiSig 1,800; Clean and six Practical.",
+      "scoring": "Connect only source V true TX in an independent CPU scorer after both predictions freeze."
+    }
+  },
+  "permissions": {
+    "regime": "Same-contract frozen W24 E104 and Tri-SIG-TIME SSL F0 verify the native source U smoke and predict blind source V after structure freeze. No recognition model or metadata is used by the IQ restoration.",
+    "query_use": "Zero target reads. No source-U true TX. Frozen V outputs before source V truth connection.",
+    "claim_scope": "Source-only mechanism test. Historical DURA and other formal results are retrospective evidence only."
+  },
+  "checkpoint": {
+    "initialization": "Both lawful recovery branches stay frozen. The shared added projection has zero learned parameters.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Audited original native real gain or complete R17 frozen strong path"
+      },
+      {
+        "ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01",
+        "role": "Same-contract fixed independent alternate. Gate weights are never loaded."
+      }
+    ],
+    "selection_rule": "Common rule fixed before V. A real orthogonal projection protects global gain, phase, the complex second moment and normalized envelope fourth moment to first order. Cap all three realized RMS changes at 10 percent, with identical dose per packet and no amplifying rescale."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current unified restoration goal",
+    "gpu_policy": "LoRa GPU3; WiSig GPU7. One worker per card from this run; existing controller and CUDA contexts remain allocated.",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01 experiments.pamf_lora_main.unified_practical_moment_constraint_source",
+    "stop_rule": "Technical only: role or checkpoint mismatch, invalid native waveform, wrong source ID, missing frozen paired scores, or mismatched realized RMS dose."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/state.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-u-audit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-v-moment-panels.npz",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/dose.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-u-audit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-v-moment-panels.npz",
+    "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/dose.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired gains/harms and confidence intervals",
+      "per-scene paired comparison and coverage of errors shared by the recorded original paths",
+      "by receiver, TX and day"
+    ],
+    "dimensions": [
+      "seven source views",
+      "per source RX",
+      "per TX",
+      "historical formal risk"
+    ],
+    "prediction_ref": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_moment_constraint_source score n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "native_moment_constrained_fusion",
+      "purpose": "Compare equal-RMS waveform changes after frozen strong and independent branches, with no optimizer",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_moment_constraint_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "optimizer_steps": 0,
+        "source_u_held": 397,
+        "source_v": 1200,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions",
+          "independent_coarse",
+          "independent_full",
+          "quarter_blend",
+          "ranked_switch",
+          "calibrated_switch"
+        ],
+        "readouts": [
+          "equal_dose_original",
+          "equal_dose_gain_phase",
+          "moment_preserving"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_moment_constraint_source worker n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-u-audit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-v-moment-panels.npz",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/dose.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "native_moment_constrained_fusion",
+      "purpose": "Compare equal-RMS waveform changes after frozen strong and independent branches, with no optimizer",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_moment_constraint_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "optimizer_steps": 0,
+        "source_u_held": 458,
+        "source_v": 1800,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions",
+          "independent_coarse",
+          "independent_full",
+          "quarter_blend",
+          "ranked_switch",
+          "calibrated_switch"
+        ],
+        "readouts": [
+          "equal_dose_original",
+          "equal_dose_gain_phase",
+          "moment_preserving"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_moment_constraint_source worker n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-u-audit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-v-moment-panels.npz",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/dose.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "native_moment_constrained_fusion",
+      "purpose": "Independent CPU source V scoring after both complete matrices freeze",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_moment_constraint_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/score",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_moment_constraint_source score n607-project:/releases/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/lora/source-scores.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-moment-constraint-source-s2026123103-r01/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Zero optimizer steps. Each arm is a fixed candidate. Report source V Clean, six Practical, receiver and transmitter paired evidence and 1 and 5 percent fixed removed-energy strata. Only the full moment-preserving arm is considered for promotion."
+  ]
+}

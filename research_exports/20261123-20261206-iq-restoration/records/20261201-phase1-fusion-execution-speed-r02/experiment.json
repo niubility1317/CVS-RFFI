@@ -1,0 +1,172 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-fusion-execution-speed-r02",
+  "group_id": "phase1-training-testing-throughput",
+  "display_name": "WiSig graph training and formal execution timing",
+  "description": "Compare exact same-source 40-update training and the frozen formal prediction execution route.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "Active goal and explicit request to accelerate training and testing.",
+  "aliases": [],
+  "tags": [
+    "performance",
+    "WiSig",
+    "cuda-graph",
+    "truth-last"
+  ],
+  "parent_run_ids": [
+    "20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+    "20261130-phase1-wisig-phase-formal-s2026115025-r01"
+  ],
+  "comparison_group_id": null,
+  "replaces_run_id": "20261201-phase1-fusion-execution-speed-r01",
+  "code": {
+    "commit": "d115dc869585d3e31c56153d8b314cd29b9d7253",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI RTX 3090, FP32/TF32 off",
+    "cwd": "n607-project:/releases/20261201-phase1-fusion-execution-speed-r02-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Fixed source-U sampling with the existing seed; previously exposed blind formal prefix only for execution replay.",
+    "label_map_ref": "Hidden U carries no TX labels, frozen-reader outputs or pseudo labels during fit. The independent scorer opens target truth.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "14-7"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "15 个 WiSig 源 RX/date，各 2400 个不同合法隐藏 U，共 36000。每包两份独立 25 MHz/2450 MHz residual/post-sync/no-EQ 源观测。每份访问一次。模拟器按合同使用 FP64 中间输入的单位 RMS；独立源会话和随机数，不读取目标或仿真精确作用。"
+  },
+  "permissions": {
+    "regime": "legal_source_U_and_previously_exposed_blind_inference",
+    "query_use": "prediction_replay_only",
+    "external_method_exception": null,
+    "claim_scope": "Execution time and fixed output parity; zero target truth and target fitting."
+  },
+  "checkpoint": {
+    "initialization": "Same seed and lawful source parent as joint recovery; unchanged archived phase-preserving checkpoint for timing.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-wisig-joint-native-gain-s2026120141-r01",
+        "role": "existing immutable checkpoint evidence"
+      },
+      {
+        "ref": "20261130-phase1-wisig-phase-formal-s2026115025-r01",
+        "role": "existing immutable checkpoint evidence"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Same-contract source initialization and archived heads, existing legal fit scopes.",
+    "selection_rule": "Fixed 40 steps; no target-based weight selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat",
+    "gpu_policy": "GPU7; compare GPU7 and GPU7/1/6 for prediction",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-fusion-execution-speed-r02",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-fusion-execution-speed-r02",
+    "local_artifact_root": "project:/local_artifacts/20261201-phase1-fusion-execution-speed-r02",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u n607-project:/runs/20261201-phase1-fusion-execution-speed-r02/benchmark.py wisig",
+    "stop_rule": "Stop on real smoke failure, nonfinite loss, state tolerance, or historical class disagreement."
+  },
+  "expected_artifacts": [
+    "wisig-fit.json",
+    "wisig-predict.json",
+    "wisig.log",
+    "launch.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "elapsed seconds",
+      "state tolerance",
+      "class parity",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-fusion-execution-speed-r02",
+    "scorer_ref": "Archived class decisions only."
+  },
+  "rows": [
+    {
+      "row_id": "wisig_execution_replay",
+      "method": "FP32 graph train and frozen prediction execution",
+      "purpose": "candidate",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "benchmark.py",
+      "data_overrides": {
+        "target_truth_reads": 0,
+        "target_fitting": false
+      },
+      "seeds": {
+        "model": 2026120141,
+        "split": null,
+        "data": 2026120141,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Original source schedule and fixed observation prefix; no randomized target split or scoring.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "40 optimizer updates each and fixed blind formal replay",
+      "output_root": "n607-project:/runs/20261201-phase1-fusion-execution-speed-r02",
+      "log_path": "n607-project:/runs/20261201-phase1-fusion-execution-speed-r02/wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u n607-project:/runs/20261201-phase1-fusion-execution-speed-r02/benchmark.py wisig",
+      "expected_artifacts": [
+        "wisig-fit.json",
+        "wisig-predict.json",
+        "wisig.log",
+        "launch.json"
+      ]
+    }
+  ],
+  "notes": [
+    "See the preregistration and measured report."
+  ],
+  "registered_at": "2026-12-01T11:58:26+00:00"
+}

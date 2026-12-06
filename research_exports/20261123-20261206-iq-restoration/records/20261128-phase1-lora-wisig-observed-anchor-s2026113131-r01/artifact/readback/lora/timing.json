@@ -1,0 +1,15 @@
+{
+  "scope": "B1 standalone recovery on native IQ, including the action estimate and both stages",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "retained_observation": {
+      "median_ms": 18.644813681021333,
+      "p95_ms": 29.442809103056796
+    },
+    "unconstrained_observation": {
+      "median_ms": 26.275793788954616,
+      "p95_ms": 30.77647688332945
+    }
+  }
+}

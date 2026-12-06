@@ -1,0 +1,233 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+  "group_id": "phase1-wisig-dura-anchor-target-screen",
+  "display_name": "WiSig DURA-anchor packet-gain target screen",
+  "description": "Frozen source-trained packet real gain around fixed DURA v1 evaluated on fresh target IDs.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-wisig-r17-spectral-gain-s2026112877-r01",
+    "20261128-phase1-wisig-r17-full-source-s2026112889-r01",
+    "20261128-phase1-wisig-r17-urban-source-s2026112893-r01",
+    "20261128-phase1-wisig-r17-gain-dose-s2026112901-r01",
+    "20261128-phase1-wisig-r17-amplitude-gain-s2026112905-r01",
+    "20261128-phase1-wisig-r17-internal-gain-s2026112909-r01",
+    "20261128-phase1-wisig-r17-internal-joint-s2026112917-r01",
+    "20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "20261128-phase1-wisig-r07-action-strong-s2026112937-r01",
+    "20261128-phase1-wisig-r07-action-continue-s2026112945-r01",
+    "20261128-phase1-wisig-r02-coarse-joint-s2026112953-r01",
+    "20261128-phase1-wisig-r07-packet-contrast-s2026112969-r01",
+    "20261128-phase1-wisig-r17-packet-gate-s2026112985-r01",
+    "20261128-phase1-wisig-r17-consensus-s2026113009-r01",
+    "20261128-phase1-wisig-r07-group-robust-s2026113025-r01",
+    "20261128-phase1-wisig-r07-paired-residual-s2026113049-r01",
+    "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+    "20261128-phase1-wisig-r07-probe-continue-s2026113097-r01",
+    "20261128-phase1-wisig-r07-multiscene-probe-s2026113105-r01",
+    "20261128-phase1-wisig-dura-probe-mix-s2026113121-r01",
+    "20261128-phase1-wisig-r17-probe-target-s2026113137-r01",
+    "20261128-phase1-wisig-dura-probe-target-s2026113153-r01",
+    "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+    "20261128-phase1-wisig-physical-distill-target-s2026113177-r01",
+    "20261128-phase1-wisig-dura-anchor-gain-s2026113201-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "705be1213e5a5d902e5f8dceb2f18210bcd48250",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, original formal residual/post_sync/noEQ IQ; frozen current Tri-SIG-TIME SSL default head for every row.",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Target RX 1-1, uniformly select 300 IDs with seed 2026113211 after excluding 900 IDs of three prior screens. All four panels excluded from held-out subset.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "not used by target screen"
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Original formal residual/post_sync/noEQ/reflect; 25 MHz, target 2450 MHz versus source training 2462 MHz; reference SNR 30 dB. clean and practical_low_urban."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Phase1 target IQ frozen inference only; isolated CPU panel selector reads receiver field from historical mixed truth index; TX labels used by independent scorer only after all predictions freeze.",
+    "external_method_exception": null,
+    "claim_scope": "No new training. Source-only frozen parents; historical target benchmark exposed. Receiver-only metadata projected before prediction from mixed truth index, whose contents include TX labels; no TX field extracted or used for sampling. CPU scoring after all modes and both views fixed."
+  },
+  "checkpoint": {
+    "initialization": "Fixed final 1500-step source U s2026113201 gain, zero-initialized from exact fixed DURA, with frozen R17 and R07; no classifier, TX labels or pseudo labels.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-only realgain and prior physical-gain candidate as frozen controls; source V RX1 already exposed"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Full unroll_unshared R17 E20/4940; source-only TX-free F-free training"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source U-trained PacketUNet parent of realgain"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+        "role": "source U only physical-teacher learner final 1500 steps"
+      },
+      {
+        "ref": "20261128-phase1-wisig-dura-anchor-gain-s2026113201-r01",
+        "role": "source U only DURA anchor packet real-gain final 1500 steps"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Fixed final source checkpoint; low urban net >=2 in each deterministic half vs every registered control including R17, DURA v1 and probe; clean net >=-2 vs each; 2000 paired-bootstrap 95% CI. Replication required before expansion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 7,2,3,6,1,4,0,5; LoRa GPU5 protected.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_anchor_target publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, mismatched reference, output collision, nonfinite output, incomplete predictions or scorer failure. Preserve other owners and outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "select.log",
+    "panel.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "score.log",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "two half nets",
+      "2000 paired-bootstrap 95% interval",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "historically exposed target RX 1-1, 300 fixed IDs",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_dura_anchor_target_screen",
+      "method": "Fixed DURA output with packet real gains using R17 and R07 physical features; trained source-only.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_anchor_target.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 300,
+        "target_receiver": "1-1",
+        "selection_seed": 2026113211,
+        "receiver_metadata_truth_index_read": true,
+        "TX_label_used_before_prediction": false,
+        "exclude_previous_target_count": 900
+      },
+      "seeds": {
+        "model": 2026113201,
+        "split": 392005,
+        "data": 2026113209,
+        "augmentation": 2026101902,
+        "support": null,
+        "evaluation": 2026113212
+      },
+      "seed_notes": "Frozen model 2026113201; panel seed 2026113211; paired halves seed 2026113212.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; frozen fixed 0.5/0.5 waveform mixture.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No new fit here; 300 target packets x two views. Parent trained 1500x16 U, no classifier, labels or pseudo labels, plus original source-only DURA/R17 costs.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_anchor_target predict n607-project:/releases/20261128-phase1-wisig-dura-anchor-target-s2026113209-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "select.log",
+        "panel.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "score.log",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Historical target benchmark and three previous screens exposed; four panels totaling 1200 must be excluded from held-out subset analyses.",
+    "DURA-anchor source training follows a hypothesis informed by earlier development findings; target IQ, statistics and labels do not fit the weights. Final step and screening rule fixed before this target score.",
+    "Training and target candidate both normalize observed packet RMS, run DURA on normalized IQ, apply R17 and R07 packet gain, then restore scale; source 2462 MHz vs target 2450 MHz.",
+    "Isolated CPU selector opens mixed historical truth index and extracts receiver only before target IQ. Predictor reads no truth; independent CPU scorer accesses labels after all modes and views freeze."
+  ],
+  "registered_at": "2026-11-28T13:32:53+00:00"
+}

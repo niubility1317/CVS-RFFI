@@ -1,0 +1,356 @@
+{
+  "truth_last": true,
+  "target_reads": 0,
+  "matched_rows": 1200,
+  "matched_reference_columns": [
+    "full",
+    "half_strength_merge"
+  ],
+  "source_run": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+  "source_commit": "1dcc24babd5fe9a9c1f0b2dd46c5805a32294e7a",
+  "readouts": [
+    "stage_tail_cascade",
+    "phase_consensus",
+    "matched_nominal"
+  ],
+  "complement": {
+    "phase_consensus": {
+      "count": 1200,
+      "readouts": {
+        "stage_tail_cascade": {
+          "clean": {
+            "correct": 1184,
+            "count": 1200,
+            "accuracy_percent": 98.66666666666667
+          },
+          "practical_high": {
+            "correct": 1142,
+            "count": 1200,
+            "accuracy_percent": 95.16666666666667
+          },
+          "practical_mid": {
+            "correct": 1087,
+            "count": 1200,
+            "accuracy_percent": 90.58333333333333
+          },
+          "practical_low_suburban": {
+            "correct": 1023,
+            "count": 1200,
+            "accuracy_percent": 85.25
+          },
+          "practical_high_urban": {
+            "correct": 1095,
+            "count": 1200,
+            "accuracy_percent": 91.25
+          },
+          "practical_mid_urban": {
+            "correct": 914,
+            "count": 1200,
+            "accuracy_percent": 76.16666666666667
+          },
+          "practical_low_urban": {
+            "correct": 768,
+            "count": 1200,
+            "accuracy_percent": 64.0
+          },
+          "six_scene_accuracy_percent": 83.73611111111111
+        },
+        "phase_consensus": {
+          "clean": {
+            "correct": 1184,
+            "count": 1200,
+            "accuracy_percent": 98.66666666666667
+          },
+          "practical_high": {
+            "correct": 1141,
+            "count": 1200,
+            "accuracy_percent": 95.08333333333333
+          },
+          "practical_mid": {
+            "correct": 1084,
+            "count": 1200,
+            "accuracy_percent": 90.33333333333333
+          },
+          "practical_low_suburban": {
+            "correct": 1021,
+            "count": 1200,
+            "accuracy_percent": 85.08333333333333
+          },
+          "practical_high_urban": {
+            "correct": 1094,
+            "count": 1200,
+            "accuracy_percent": 91.16666666666667
+          },
+          "practical_mid_urban": {
+            "correct": 911,
+            "count": 1200,
+            "accuracy_percent": 75.91666666666667
+          },
+          "practical_low_urban": {
+            "correct": 766,
+            "count": 1200,
+            "accuracy_percent": 63.833333333333336
+          },
+          "six_scene_accuracy_percent": 83.56944444444444
+        }
+      },
+      "paired": {
+        "stage_tail_cascade": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_high": {
+            "repaired": 0,
+            "harmed": 1,
+            "net": -1,
+            "difference_pp": -0.08333333333333333
+          },
+          "practical_mid": {
+            "repaired": 1,
+            "harmed": 4,
+            "net": -3,
+            "difference_pp": -0.25
+          },
+          "practical_low_suburban": {
+            "repaired": 2,
+            "harmed": 4,
+            "net": -2,
+            "difference_pp": -0.16666666666666666
+          },
+          "practical_high_urban": {
+            "repaired": 1,
+            "harmed": 2,
+            "net": -1,
+            "difference_pp": -0.08333333333333333
+          },
+          "practical_mid_urban": {
+            "repaired": 5,
+            "harmed": 8,
+            "net": -3,
+            "difference_pp": -0.25
+          },
+          "practical_low_urban": {
+            "repaired": 4,
+            "harmed": 6,
+            "net": -2,
+            "difference_pp": -0.16666666666666666
+          },
+          "six_scene": {
+            "repaired": 13,
+            "harmed": 25,
+            "net": -12,
+            "difference_pp": -0.16666666666666666
+          }
+        }
+      },
+      "paired_ci95_pp": {
+        "stage_tail_cascade": {
+          "clean": [
+            0.0,
+            0.0
+          ],
+          "practical_high": [
+            -0.25,
+            0.0
+          ],
+          "practical_mid": [
+            -0.6666666666666666,
+            0.08333333333333333
+          ],
+          "practical_low_suburban": [
+            -0.5833333333333334,
+            0.25
+          ],
+          "practical_high_urban": [
+            -0.4166666666666667,
+            0.16666666666666666
+          ],
+          "practical_mid_urban": [
+            -0.8333333333333334,
+            0.3333333333333333
+          ],
+          "practical_low_urban": [
+            -0.6666666666666666,
+            0.3333333333333333
+          ],
+          "six_scene": [
+            -0.3333333333333333,
+            0.013888888888888888
+          ]
+        }
+      }
+    },
+    "matched_nominal": {
+      "count": 1200,
+      "readouts": {
+        "stage_tail_cascade": {
+          "clean": {
+            "correct": 1184,
+            "count": 1200,
+            "accuracy_percent": 98.66666666666667
+          },
+          "practical_high": {
+            "correct": 1142,
+            "count": 1200,
+            "accuracy_percent": 95.16666666666667
+          },
+          "practical_mid": {
+            "correct": 1087,
+            "count": 1200,
+            "accuracy_percent": 90.58333333333333
+          },
+          "practical_low_suburban": {
+            "correct": 1023,
+            "count": 1200,
+            "accuracy_percent": 85.25
+          },
+          "practical_high_urban": {
+            "correct": 1095,
+            "count": 1200,
+            "accuracy_percent": 91.25
+          },
+          "practical_mid_urban": {
+            "correct": 914,
+            "count": 1200,
+            "accuracy_percent": 76.16666666666667
+          },
+          "practical_low_urban": {
+            "correct": 768,
+            "count": 1200,
+            "accuracy_percent": 64.0
+          },
+          "six_scene_accuracy_percent": 83.73611111111111
+        },
+        "matched_nominal": {
+          "clean": {
+            "correct": 1184,
+            "count": 1200,
+            "accuracy_percent": 98.66666666666667
+          },
+          "practical_high": {
+            "correct": 1141,
+            "count": 1200,
+            "accuracy_percent": 95.08333333333333
+          },
+          "practical_mid": {
+            "correct": 1084,
+            "count": 1200,
+            "accuracy_percent": 90.33333333333333
+          },
+          "practical_low_suburban": {
+            "correct": 1021,
+            "count": 1200,
+            "accuracy_percent": 85.08333333333333
+          },
+          "practical_high_urban": {
+            "correct": 1094,
+            "count": 1200,
+            "accuracy_percent": 91.16666666666667
+          },
+          "practical_mid_urban": {
+            "correct": 911,
+            "count": 1200,
+            "accuracy_percent": 75.91666666666667
+          },
+          "practical_low_urban": {
+            "correct": 766,
+            "count": 1200,
+            "accuracy_percent": 63.833333333333336
+          },
+          "six_scene_accuracy_percent": 83.56944444444444
+        }
+      },
+      "paired": {
+        "stage_tail_cascade": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_high": {
+            "repaired": 0,
+            "harmed": 1,
+            "net": -1,
+            "difference_pp": -0.08333333333333333
+          },
+          "practical_mid": {
+            "repaired": 1,
+            "harmed": 4,
+            "net": -3,
+            "difference_pp": -0.25
+          },
+          "practical_low_suburban": {
+            "repaired": 2,
+            "harmed": 4,
+            "net": -2,
+            "difference_pp": -0.16666666666666666
+          },
+          "practical_high_urban": {
+            "repaired": 1,
+            "harmed": 2,
+            "net": -1,
+            "difference_pp": -0.08333333333333333
+          },
+          "practical_mid_urban": {
+            "repaired": 5,
+            "harmed": 8,
+            "net": -3,
+            "difference_pp": -0.25
+          },
+          "practical_low_urban": {
+            "repaired": 4,
+            "harmed": 6,
+            "net": -2,
+            "difference_pp": -0.16666666666666666
+          },
+          "six_scene": {
+            "repaired": 13,
+            "harmed": 25,
+            "net": -12,
+            "difference_pp": -0.16666666666666666
+          }
+        }
+      },
+      "paired_ci95_pp": {
+        "stage_tail_cascade": {
+          "clean": [
+            0.0,
+            0.0
+          ],
+          "practical_high": [
+            -0.25,
+            0.0
+          ],
+          "practical_mid": [
+            -0.6666666666666666,
+            0.08333333333333333
+          ],
+          "practical_low_suburban": [
+            -0.5833333333333334,
+            0.25
+          ],
+          "practical_high_urban": [
+            -0.4166666666666667,
+            0.16666666666666666
+          ],
+          "practical_mid_urban": [
+            -0.8333333333333334,
+            0.3333333333333333
+          ],
+          "practical_low_urban": [
+            -0.6666666666666666,
+            0.3333333333333333
+          ],
+          "six_scene": [
+            -0.3333333333333333,
+            0.013888888888888888
+          ]
+        }
+      }
+    }
+  }
+}

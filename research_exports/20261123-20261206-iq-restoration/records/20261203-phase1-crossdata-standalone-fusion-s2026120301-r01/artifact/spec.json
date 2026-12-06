@@ -1,0 +1,383 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-crossdata-standalone-fusion-s2026120301-r01",
+  "group_id": "phase1-crossdata-standalone-fusion",
+  "display_name": "LoRa 与 WiSig 同数据集独立恢复及融合比较",
+  "description": "每个数据集分别训练物理展开、实增益和两者融合；该侧单方法权重冻结后接入该侧融合。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "wisig",
+    "physical",
+    "real-gain",
+    "fusion",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求两个数据集分别训练两类单独方法和融合，训练使用本数据集冻结识别器指导源端通用扰动；训练后自动测试。",
+  "code": {
+    "commit": null,
+    "checkout": "n607-project:/paired-restoration-comparison/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI, FP32, TF32 off",
+    "cwd": null
+  },
+  "data": {
+    "dataset": "LoRa Full and WiSig Main",
+    "version": null,
+    "representation": "LoRa complex64 [B,8192]; WiSig float32 [B,2,256]",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original 7/63/30",
+    "physical_ids_ref": "LoRa Full 15 receivers x 2000; WiSig Main 168000 cross_rx/cross_both",
+    "label_map_ref": "Original W24 E104 and Tri-SIG-TIME SSL F0 mappings; truth-side scorer only",
+    "source_receivers": [],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "原合同；本组仅用已授权源 IQ",
+      "U_s": "原合同；TX 隐藏",
+      "V": "不参与训练"
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": "reuse VALIDATED_ONCE source and target handles",
+    "support_query_ref": null,
+    "leo_config_ref": "clean and six fixed practical views for test only"
+  },
+  "permissions": {
+    "regime": "same-dataset frozen recognizer guidance on generic source-U perturbations",
+    "query_use": "fixed prediction only; target truth after per-row seven-view freeze",
+    "external_method_exception": null,
+    "claim_scope": "Historical benchmark exposed; report as developmental comparison, not independent blind confirmation."
+  },
+  "checkpoint": {
+    "initialization": "各侧本域已核实父权重；两单独分支分别重训并冻结后接入同侧融合，门控以同侧通用扰动重新校准。",
+    "sources": [],
+    "contract_check_ref": null,
+    "provenance_verdict": "待完成各实际参与模块和识别器的逐项同侧来源核验。",
+    "selection_rule": "每行固定最终训练步；低分不取消预登记测试。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 Codex 对话",
+    "gpu_policy": "每 GPU 最多一个本运行训练/预测 worker，总容量计入其他 owner；先核实实际空闲显存。",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01",
+    "local_artifact_root": "project:/local_artifacts/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01",
+    "launch_command": null,
+    "stop_rule": "输入合同或权重来源错误、非有限训练、输出碰撞、烟测失败、预测/评分无法闭合时停止受影响行并保留产物。"
+  },
+  "expected_artifacts": [
+    "six independent fits",
+    "six frozen prediction matrices",
+    "six truth-last scores",
+    "paired comparison report"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "six-scene mean",
+      "low urban",
+      "paired repairs/harms/net",
+      "95% paired interval",
+      "RX/TX/day",
+      "training cost",
+      "B1 latency"
+    ],
+    "dimensions": [
+      "dataset",
+      "method",
+      "scene",
+      "receiver",
+      "TX",
+      "date where available"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora_physical",
+      "method": "physical",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/lora/physical",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "lora_gain",
+      "method": "gain",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/lora/gain",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "lora_fusion",
+      "method": "fusion",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/lora/fusion",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "wisig_physical",
+      "method": "physical",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/wisig/physical",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "wisig_gain",
+      "method": "gain",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/wisig/gain",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    },
+    {
+      "row_id": "wisig_fusion",
+      "method": "fusion",
+      "purpose": "candidate",
+      "config_ref": null,
+      "resolved_config_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "source": "same-dataset U_s",
+        "source_augmentation": "generic"
+      },
+      "seeds": {
+        "model": null,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026114681
+      },
+      "seed_notes": "具体模型、源抽样及通用扰动种子在发布前固定；support 不适用。",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "output_root": "n607-project:/runs/20261203-phase1-crossdata-standalone-fusion-s2026120301-r01/wisig/fusion",
+      "log_path": null,
+      "command": null,
+      "expected_artifacts": [
+        "source fit",
+        "frozen weights",
+        "seven-view frozen predictions",
+        "independent truth-last scores"
+      ]
+    }
+  ],
+  "notes": [
+    "DRAFT: 尚未发布；训练命令、预算、seed、完整祖先和自动评分链待实现及核实。"
+  ]
+}

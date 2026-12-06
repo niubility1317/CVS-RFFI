@@ -1,0 +1,261 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa 四种对照的 384 点全前导与首尾特征",
+  "description": "原 10 类、5 个源接收机的同一物理划分，单个模型种子 2026092702。全部从随机初始化，输入每包 8 个 chirp × 384 个复点。从各方法自己的逐 chirp 特征计算均值与首尾相对中间 6 个 chirp 的差分并联合训练；使用各自原生分类及辅助目标。全程无星地增强，固定四行只评 clean。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "phase1",
+    "lora",
+    "source-optimized",
+    "external-comparison"
+  ],
+  "comparison_group_id": "phase1-lora-rx5-main-external",
+  "parent_run_ids": [
+    "20261122-phase1-lora-external-long-sup-m4-r04",
+    "20261122-phase1-lora-external-source-opt-m4-r06",
+    "20261125-phase1-lora-pamf-tri-clean-full8-m2-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户指定发布四个对照的 384 点、8 个 chirp、首尾特征版本；训练无星地增强，只评 clean。",
+  "code": {
+    "commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "N607 native external environment; FP32 runtime, match registered prior author imports",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-external-full8-m4-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "原物理 1 MHz 数据，用已经核实的 384-all8 clean 源缓存，目标 blind clean 以同样采样规则生成。",
+    "target_packets": 30000,
+    "target_receiver_count": 15,
+    "test_scenarios": [
+      "clean"
+    ]
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "All four fixed model rows predict clean after their own source freeze with no target adaptation. Independent scorer opens truth only after all prediction shards are complete.",
+    "external_method_exception": "训练进程无目标数据。L 有 TX，V 仅评估。全程无 U 访问。",
+    "claim_scope": "已测目标接收机上的同批开发复验，单独评分，逐方法变更不回流调参",
+    "training": "L_s with labels only. U_s untouched; source V evaluation only. RX IDs available in supervised source auxiliary objectives."
+  },
+  "checkpoint": {
+    "initialization": "random for all methods; IB-RFF stage 2 only inherits its own source-selected stage 1",
+    "sources": [],
+    "selection_rule": "Adaptive stage1 IB-RFF uses lowest complete source V NLL. Final stage in each row freezes using maximum full source V correct then minimum V NLL. All four final rows predict clean."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current LoRa goal primary agent",
+    "gpu_policy": "GPU0/1/2/4 actual free 8192 MiB or higher, SDG train 10240 MiB or higher, one process per GPU for this run; larger SDG first on suitable GPU.",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01",
+    "remote_log_root": "n607-project:/runs/20261122-phase1-lora-external-source-opt-m4-r06/logs",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-external-full8-m4-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.external_full8_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-external-full8-m4-r01\\release\" --context \"project:\\local_artifacts\\lora_main_20261121\\phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Systemic technical failure, source-role violation, output collision, or malformed frozen predictions.",
+    "scorer_command": "python -m experiments.pamf_lora_main.external_full8_delivery score --submit \"project:\\local_artifacts\\20261125-phase1-lora-external-full8-m4-r01\\release\\submit.json\" --ssh-config \"project:/tools/n607_ssh_config\" --dataset \"F:/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --output \"project:\\local_artifacts\\20261125-phase1-lora-external-full8-m4-r01\\readout\""
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<method>/complete.json",
+    "F/<method>/stage*.pt",
+    "F/<method>/epochs-stage*.jsonl",
+    "predictions/<method>/complete.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "source": [
+      "L accuracy",
+      "V accuracy",
+      "V NLL",
+      "per RX/TX"
+    ],
+    "target": [
+      "accuracy",
+      "Macro-F1",
+      "per RX/TX",
+      "30000 physical packets",
+      "paired on matched IDs where applicable"
+    ],
+    "view": [
+      "clean"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "riei-s2026092702",
+      "method": "RIEI",
+      "purpose": "完整物理前导与按包首尾差分，原原生目标",
+      "config_ref": "experiments/pamf_lora_main/external_full8.py#BUDGETS",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/riei/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026092702,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "固定原 LoRa 物理 split。模型 seed 亦控制训练顺序和 SDG 原生视图。无 Phase1 support。",
+      "k": null,
+      "scenario": [
+        "clean"
+      ],
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "每阶段固定轮数，完整跑完，无提前停止。",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/riei",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/logs/train-riei.log",
+      "command": "<host-home>/.conda/envs/SDG-SEI/bin/python -u -m experiments.pamf_lora_main.external_full8 train n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/configs/train-riei.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/riei/complete.json",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/riei/stage1.pt",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/predictions/riei/complete.json"
+      ],
+      "batch": 64,
+      "stages": 1
+    },
+    {
+      "row_id": "drift-s2026092702",
+      "method": "DRIFT-v2",
+      "purpose": "完整物理前导与按包首尾差分，原原生目标",
+      "config_ref": "experiments/pamf_lora_main/external_full8.py#BUDGETS",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/drift/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026092702,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "固定原 LoRa 物理 split。模型 seed 亦控制训练顺序和 SDG 原生视图。无 Phase1 support。",
+      "k": null,
+      "scenario": [
+        "clean"
+      ],
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "每阶段固定轮数，完整跑完，无提前停止。",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/drift",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/logs/train-drift.log",
+      "command": "<host-home>/.conda/envs/SDG-SEI/bin/python -u -m experiments.pamf_lora_main.external_full8 train n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/configs/train-drift.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/drift/complete.json",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/drift/stage1.pt",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/predictions/drift/complete.json"
+      ],
+      "batch": 256,
+      "stages": 1
+    },
+    {
+      "row_id": "ibrff-s2026092702",
+      "method": "IB-RFF",
+      "purpose": "完整物理前导与按包首尾差分，原原生目标",
+      "config_ref": "experiments/pamf_lora_main/external_full8.py#BUDGETS",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/ibrff/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026092702,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "固定原 LoRa 物理 split。模型 seed 亦控制训练顺序和 SDG 原生视图。无 Phase1 support。",
+      "k": null,
+      "scenario": [
+        "clean"
+      ],
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "每阶段固定轮数，完整跑完，无提前停止。",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/ibrff",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/logs/train-ibrff.log",
+      "command": "<host-home>/.conda/envs/SDG-SEI/bin/python -u -m experiments.pamf_lora_main.external_full8 train n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/configs/train-ibrff.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/ibrff/complete.json",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/ibrff/stage2.pt",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/predictions/ibrff/complete.json"
+      ],
+      "batch": 128,
+      "stages": 2
+    },
+    {
+      "row_id": "sdg-s2026092702",
+      "method": "SDG",
+      "purpose": "完整物理前导与按包首尾差分，原原生目标",
+      "config_ref": "experiments/pamf_lora_main/external_full8.py#BUDGETS",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/sdg/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026092702,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "固定原 LoRa 物理 split。模型 seed 亦控制训练顺序和 SDG 原生视图。无 Phase1 support。",
+      "k": null,
+      "scenario": [
+        "clean"
+      ],
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 400,
+      "fl_rounds": null,
+      "budget_ref": "每阶段固定轮数，完整跑完，无提前停止。",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/sdg",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/logs/train-sdg.log",
+      "command": "<host-home>/.conda/envs/SDG-SEI/bin/python -u -m experiments.pamf_lora_main.external_full8 train n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/configs/train-sdg.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/sdg/complete.json",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/F/sdg/stage1.pt",
+        "n607-project:/runs/20261125-phase1-lora-external-full8-m4-r01/predictions/sdg/complete.json"
+      ],
+      "batch": 32,
+      "stages": 1
+    }
+  ],
+  "notes": [
+    "匹配 r04 单种子 2026092701。L_s 2800，V 12000，U_s 全程关闭。测试集与固定目标矩阵保持原契约。原始接收和六个 practical 均用同一记录，冻结后独立评分。",
+    "RIEI 去啁啾位于识别器内，DURA 仍在原始 IQ 上运行。四方法保留各自原生分类头和辅助目标。",
+    "用源验证选方案和 checkpoint。r04 是同一目标批的历史匹配参照，单种子结果不能拆分选模与训练改动的贡献。"
+  ]
+}

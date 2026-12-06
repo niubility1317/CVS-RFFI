@@ -1,0 +1,26 @@
+{
+  "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+  "dataset": "F:/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+  "jobs": [
+    {
+      "name": "external",
+      "home": "project:\\local_artifacts\\20261125-phase1-lora-external-full8-clean-predict-m4-r02",
+      "module": "experiments.pamf_lora_main.external_full8_delivery"
+    },
+    {
+      "name": "headphase",
+      "home": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-headphase98-m2-r01",
+      "module": "experiments.pamf_lora_main.tri_clean95_delivery"
+    },
+    {
+      "name": "anchor",
+      "home": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-anchor98-m2-r01",
+      "module": "experiments.pamf_lora_main.tri_clean95_delivery"
+    },
+    {
+      "name": "timing",
+      "home": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-timing98-s2026092702-r01",
+      "module": "experiments.pamf_lora_main.tri_clean95_delivery"
+    }
+  ]
+}

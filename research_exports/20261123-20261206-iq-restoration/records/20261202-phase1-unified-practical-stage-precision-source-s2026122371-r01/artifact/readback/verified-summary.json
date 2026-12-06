@@ -1,0 +1,166 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_STAGE_PRECISION_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "passes": {
+      "precision_first_map": {
+        "lora": false,
+        "wisig": false
+      },
+      "precision_last_map": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 1283,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "STAGE_PRECISION_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 822,
+      "holdout": {
+        "uniform_loss": 1.0,
+        "fitted_loss": 0.9854660034179688,
+        "practical_mean_abs_shift": 0.07366668432950974,
+        "clean_mean_abs_shift": 0.043908633291721344
+      },
+      "prediction_seconds": 187.55589888524264
+    },
+    "wisig": {
+      "log_bytes": 1297,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "STAGE_PRECISION_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 293,
+      "holdout": {
+        "uniform_loss": 1.0,
+        "fitted_loss": 0.9962365031242371,
+        "practical_mean_abs_shift": 0.04954848811030388,
+        "clean_mean_abs_shift": 0.0019371971720829606
+      },
+      "prediction_seconds": 21.82493979530409
+    }
+  },
+  "results": {
+    "lora": {
+      "precision_first_map": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 25,
+            "harmed": 67,
+            "net": -42,
+            "difference_pp": -0.5833333333333334
+          },
+          "practical_low_urban": {
+            "repaired": 6,
+            "harmed": 6,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          -0.8611111111111112,
+          -0.3055555555555556
+        ],
+        "passes": false
+      },
+      "precision_last_map": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 44,
+            "harmed": 94,
+            "net": -50,
+            "difference_pp": -0.6944444444444444
+          },
+          "practical_low_urban": {
+            "repaired": 6,
+            "harmed": 14,
+            "net": -8,
+            "difference_pp": -0.6666666666666666
+          }
+        },
+        "ci": [
+          -1.0138888888888888,
+          -0.3888888888888889
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "precision_first_map": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 9,
+            "harmed": 2,
+            "net": 7,
+            "difference_pp": 0.06481481481481481
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 2,
+            "net": -2,
+            "difference_pp": -0.1111111111111111
+          }
+        },
+        "ci": [
+          0.0,
+          0.1388888888888889
+        ],
+        "passes": false
+      },
+      "precision_last_map": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 10,
+            "harmed": 6,
+            "net": 4,
+            "difference_pp": 0.037037037037037035
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 3,
+            "net": -3,
+            "difference_pp": -0.16666666666666666
+          }
+        },
+        "ci": [
+          -0.037037037037037035,
+          0.12037037037037036
+        ],
+        "passes": false
+      }
+    }
+  }
+}

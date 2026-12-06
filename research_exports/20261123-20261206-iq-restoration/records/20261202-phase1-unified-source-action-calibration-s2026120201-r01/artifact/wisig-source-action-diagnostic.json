@@ -1,0 +1,26 @@
+{
+  "dataset": "wisig",
+  "count": 256,
+  "source": "disjoint lawful U only",
+  "seed": 2026120271,
+  "target_reads": 0,
+  "true_TX_reads": 0,
+  "source_checkpoints_unchanged": true,
+  "used_in_selection": false,
+  "groups": {
+    "clean": {
+      "count": 26,
+      "nominal_mean": 8.748569710475679e-05,
+      "calibrated_mean": 8.508458463788535e-05,
+      "improved": 18,
+      "response_mean_square": 8.861768754706225e-06
+    },
+    "impaired": {
+      "count": 230,
+      "nominal_mean": 0.12895404705322225,
+      "calibrated_mean": 0.1279341638973995,
+      "improved": 132,
+      "response_mean_square": 0.0011889027586458605
+    }
+  }
+}

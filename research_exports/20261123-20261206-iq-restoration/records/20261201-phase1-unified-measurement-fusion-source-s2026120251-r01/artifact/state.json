@@ -1,0 +1,120 @@
+{
+  "status": "COMPLETE",
+  "source_pass": false,
+  "selected": null,
+  "matrix": {
+    "physical_05": {
+      "lora": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -6,
+          "practical_mid": -7,
+          "practical_low_suburban": -8,
+          "practical_high_urban": -7,
+          "practical_mid_urban": -6,
+          "practical_low_urban": 2
+        },
+        "practical_net": -32,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -1,
+          "practical_mid": 1,
+          "practical_low_suburban": 0,
+          "practical_high_urban": -1,
+          "practical_mid_urban": 2,
+          "practical_low_urban": -1
+        },
+        "practical_net": 0,
+        "passes": false
+      }
+    },
+    "physical_15": {
+      "lora": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -27,
+          "practical_mid": -22,
+          "practical_low_suburban": -13,
+          "practical_high_urban": -15,
+          "practical_mid_urban": -21,
+          "practical_low_urban": -5
+        },
+        "practical_net": -103,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -1,
+          "practical_mid": 0,
+          "practical_low_suburban": 0,
+          "practical_high_urban": -1,
+          "practical_mid_urban": 2,
+          "practical_low_urban": -1
+        },
+        "practical_net": -1,
+        "passes": false
+      }
+    },
+    "fusion_05": {
+      "lora": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -5,
+          "practical_mid": -8,
+          "practical_low_suburban": -9,
+          "practical_high_urban": -10,
+          "practical_mid_urban": -4,
+          "practical_low_urban": -2
+        },
+        "practical_net": -38,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": 0,
+          "practical_mid": 0,
+          "practical_low_suburban": -1,
+          "practical_high_urban": 0,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": -1,
+        "passes": false
+      }
+    },
+    "fusion_15": {
+      "lora": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -19,
+          "practical_mid": -24,
+          "practical_low_suburban": -21,
+          "practical_high_urban": -21,
+          "practical_mid_urban": -11,
+          "practical_low_urban": -9
+        },
+        "practical_net": -105,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": 0,
+          "practical_mid": 0,
+          "practical_low_suburban": -1,
+          "practical_high_urban": 0,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": -1,
+        "passes": false
+      }
+    }
+  },
+  "target_reads": 0
+}

@@ -1,0 +1,525 @@
+{
+  "run_id": "20261130-phase1-unified-sync-gain-source-s2026113251-r01",
+  "observed_at": "2026-11-30T22:09:17+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "e677ae31394a51ef0531da1a436d590613318ff0"
+  },
+  "weights": {
+    "lora": 136669,
+    "wisig": 136669
+  },
+  "fit": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "lora",
+      "code_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "architecture": "UnifiedSyncGainRestorer",
+      "parameters": 32309,
+      "seed": 2026113251,
+      "fit_source_u": 1536,
+      "steps_sync": 500,
+      "steps_gain": 500,
+      "batch_sync": 8,
+      "batch_gain": 4,
+      "shifts": 32,
+      "cycles": 8,
+      "timing_confidence": 0.8,
+      "phase_confidence": 0.7,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "setup_seconds": 46.1753400801681,
+      "sync_seconds": 5.677720943000168,
+      "gain_setup_seconds": 24.399481499101967,
+      "gain_seconds": 62.31606813892722,
+      "peak_cuda_bytes": 596922368
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "wisig",
+      "code_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "architecture": "UnifiedSyncGainRestorer",
+      "parameters": 32309,
+      "seed": 2026113251,
+      "fit_source_u": 1536,
+      "steps_sync": 500,
+      "steps_gain": 500,
+      "batch_sync": 64,
+      "batch_gain": 32,
+      "shifts": 32,
+      "cycles": 8,
+      "timing_confidence": 0.8,
+      "phase_confidence": 0.7,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "recognizer_trained": false,
+      "setup_seconds": 12.264220946002752,
+      "sync_seconds": 6.302590092644095,
+      "gain_setup_seconds": 2.612781278323382,
+      "gain_seconds": 39.72911189403385,
+      "peak_cuda_bytes": 127182336
+    }
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "code_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "packets": 256,
+      "source_role": "U_s",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 57.6619444261305,
+      "physical_estimates": {
+        "clean": {
+          "shift_exact": 256,
+          "ramp_exact": 256,
+          "shift_applied": 0,
+          "ramp_applied": 0,
+          "phase_applied": 0,
+          "median_phase_error_deg": 0.2329615354537964
+        },
+        "practical_high": {
+          "shift_exact": 254,
+          "ramp_exact": 109,
+          "shift_applied": 0,
+          "ramp_applied": 0,
+          "phase_applied": 0,
+          "median_phase_error_deg": 45.13764572143555
+        },
+        "practical_low_urban": {
+          "shift_exact": 224,
+          "ramp_exact": 54,
+          "shift_applied": 0,
+          "ramp_applied": 0,
+          "phase_applied": 0,
+          "median_phase_error_deg": 60.379432678222656
+        }
+      },
+      "views": {
+        "clean": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 242,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 255,
+              "recovered": 0,
+              "lost": 1
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 242,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.8638289475347847e-05
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 255,
+              "recovered": 0,
+              "lost": 1
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 242,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 2.1030655261711217e-06
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 242,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.6567269994993694e-05
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 228,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.8721519708633423
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 228,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.8721139430999756
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 228,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.8712499141693115
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 228,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.873016357421875
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 131,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 129,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.986110806465149
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 129,
+              "recovered": 0,
+              "lost": 2
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 127,
+              "recovered": 0,
+              "lost": 2
+            },
+            "median_nmse": 1.989057183265686
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 129,
+              "recovered": 0,
+              "lost": 2
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 127,
+              "recovered": 0,
+              "lost": 2
+            },
+            "median_nmse": 1.989057183265686
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 131,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 242,
+              "matches": 129,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.986110806465149
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "code_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "packets": 256,
+      "source_role": "U_s",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "screening_seconds": 6.676088514737785,
+      "physical_estimates": {
+        "clean": {
+          "shift_exact": 256,
+          "ramp_exact": 256,
+          "shift_applied": 0,
+          "ramp_applied": 0,
+          "phase_applied": 92,
+          "median_phase_error_deg": 0.4688127040863037
+        },
+        "practical_high": {
+          "shift_exact": 250,
+          "ramp_exact": 256,
+          "shift_applied": 250,
+          "ramp_applied": 0,
+          "phase_applied": 29,
+          "median_phase_error_deg": 3.1972899436950684
+        },
+        "practical_low_urban": {
+          "shift_exact": 164,
+          "ramp_exact": 256,
+          "shift_applied": 173,
+          "ramp_applied": 0,
+          "phase_applied": 7,
+          "median_phase_error_deg": 33.47572708129883
+        }
+      },
+      "views": {
+        "clean": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 251,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 251,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.00028111384017392993
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 251,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 0.0002148885396309197
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 251,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 6.795018271077424e-05
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 250,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 247,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.988286018371582
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 249,
+              "recovered": 3,
+              "lost": 4
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 246,
+              "recovered": 2,
+              "lost": 3
+            },
+            "median_nmse": 0.20256954431533813
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 245,
+              "recovered": 0,
+              "lost": 5
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 243,
+              "recovered": 0,
+              "lost": 4
+            },
+            "median_nmse": 1.9702887535095215
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 246,
+              "recovered": 3,
+              "lost": 7
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 243,
+              "recovered": 2,
+              "lost": 6
+            },
+            "median_nmse": 0.20180121064186096
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "all": {
+              "packets": 256,
+              "matches": 148,
+              "recovered": 0,
+              "lost": 0
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 146,
+              "recovered": 0,
+              "lost": 0
+            },
+            "median_nmse": 1.9967596530914307
+          },
+          "common/fused": {
+            "all": {
+              "packets": 256,
+              "matches": 143,
+              "recovered": 13,
+              "lost": 18
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 141,
+              "recovered": 13,
+              "lost": 18
+            },
+            "median_nmse": 1.152390480041504
+          },
+          "common/gain_only": {
+            "all": {
+              "packets": 256,
+              "matches": 142,
+              "recovered": 1,
+              "lost": 7
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 140,
+              "recovered": 1,
+              "lost": 7
+            },
+            "median_nmse": 1.9783117771148682
+          },
+          "common/sync_only": {
+            "all": {
+              "packets": 256,
+              "matches": 145,
+              "recovered": 11,
+              "lost": 14
+            },
+            "high_confidence": {
+              "packets": 251,
+              "matches": 143,
+              "recovered": 11,
+              "lost": 14
+            },
+            "median_nmse": 1.161933183670044
+          }
+        }
+      }
+    }
+  }
+}

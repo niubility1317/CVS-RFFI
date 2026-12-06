@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "V_reads": 0,
+  "target_reads": 0,
+  "device": "NVIDIA GeForce RTX 3090",
+  "b1": {
+    "source_clean": {
+      "active": false,
+      "median_ms": 1.9105285173282027
+    },
+    "generic_disturbed": {
+      "active": true,
+      "median_ms": 10.705777909606695
+    }
+  },
+  "parameters": {
+    "fixed": 5797,
+    "guarded": 5797
+  },
+  "source_calibration": {
+    "near_budget": [
+      0.18775223195552826,
+      0.000732438697014004
+    ],
+    "near_margin": [
+      0.015573807992041111,
+      0.0032295407727360725
+    ],
+    "near_clean_leakage": [
+      3.868023486575112e-05,
+      3.794816802837886e-05
+    ],
+    "middle_budget": [
+      0.003633854677900672,
+      0.000455901405075565
+    ],
+    "middle_margin": [
+      0.0006414508097805083,
+      0.0003866888291668147
+    ],
+    "middle_clean_leakage": [
+      3.561720222933218e-05,
+      4.089002322871238e-05
+    ]
+  }
+}

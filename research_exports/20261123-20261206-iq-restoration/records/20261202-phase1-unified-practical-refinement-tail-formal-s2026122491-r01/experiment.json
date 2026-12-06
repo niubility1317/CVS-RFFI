@@ -1,0 +1,475 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 后段恢复与直接末端增益正式重训和七景测试",
+  "description": "在此前正式测试后的未测共用候选中，以双侧 Clean 保持、低城区净收益、六景配对收益和源接收机退化选择直接叠加末端增益。按原固定合法源域配方重训末端头并冻结，完整测试两侧七景。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户要求挑选近期表现最好的版本进行正式实验与测试。WiSig 未通过源域科学晋级。本轮是用户指定的正式开发面板复核。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+    "20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+    "20261202-phase1-unified-practical-recomputed-tail-source-s2026122481-r01",
+    "20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01"
+  ],
+  "code": {
+    "commit": "849059cc8294847643737e5902befbdf76356006",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, CUDA Graph FP32 TF32 off. Independent CPU scoring on registered hosts.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_refinement_tail_formal.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full and WiSig/ManySig Main",
+    "contract_ref": "Phase1 prior verified lora_rx5_main_v1:392005 / ManySig Main original 7/63/30 F0:392005",
+    "representation": "LoRa complex64 [B,8192]; WiSig float32 [B,2,256], I then Q. Same direct fusion and separately fitted weights.",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig source receiver indices 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 registered receivers, 2,000 packets each",
+      "WiSig Main seven registered receivers, 24,000 packets each"
+    ],
+    "roles": {
+      "fit": "Original legal source U archive, two Practical observations and original Clean subset. 2,048 optimizer packets and 512 physical holdout.",
+      "source_selection": "Previously frozen independent V, LoRa 1,200 and WiSig 1,800 packets. No V access in refit.",
+      "prediction": "LoRa Full 30,000 and WiSig Main 168,000 physical packets with unchanged physical ordering and seven views.",
+      "scoring": "All predictions fixed before independent target truth is connected."
+    },
+    "physical_ids_ref": "Existing Full LoRa and Main WiSig plus frozen controls, registry and verified aligned observations. LoRa shards disjoint by receiver and WiSig contiguous ranges.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Same registered and previously exposed development panel. Report outside pre-registered exposure as a secondary paired slice.",
+    "claim_scope": "Formal same-panel evaluation and 1 percentage-point grouping checks. No fresh blind-generalization claim."
+  },
+  "permissions": {
+    "regime": "Approved source U clean W24 E104 and WiSig Tri-SIG-TIME SSL F0/default-head teachers. Real source U TX hidden.",
+    "query_use": "No target read before both source refits freeze. Predictor uses existing target received IQ only. No target truth or labels in prediction.",
+    "claim_scope": "Frozen Phase1 evaluation only."
+  },
+  "checkpoint": {
+    "initialization": "Refit original 1,297-parameter terminal gate from its original seed on the frozen legal envelope proposal. Frozen separately substituted refinement and complete native branches.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Frozen refinement-only graft; verified source-only stage arms and same native split"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-envelope-preservation-source-s2026122281-r01",
+        "role": "Frozen envelope proposal; source U teacher training only"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Reference terminal head, same source U, exact training recipe and reproduction comparison"
+      },
+      {
+        "ref": "W24 E104 / Tri-SIG-TIME SSL Main F0",
+        "role": "Approved same-contract frozen source teachers and original formal classifiers"
+      }
+    ],
+    "selection_rule": "Among recent untested deployable common readouts with Clean parity and positive six-view and low-urban source differences, prioritize higher low-urban net gain on both sides, then paired six-view and worst source receiver. Direct selected before target. Source numbers LoRa 0/+21/+10, WiSig 0/+13/+6 vs registered complete source strong. WiSig lower bound below zero and TX3 −2.7304 pp. Prior formal results are risk context only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex thread",
+    "gpu_policy": "Train LoRa 5 and WiSig 1. Predict LoRa 7/2/1 (5 RX each) and WiSig 5/6 (84k packets each). One run worker per GPU with existing free-memory minimum.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01",
+    "remote_log_root": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_refinement_tail_formal publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop only for wrong protocol, invalid or non-finite native waveform, unfrozen weights, missing or duplicate physical rows, or technical worker/scorer failure. Preserve evidence and unrelated processes."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/state.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora/fit.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig/fit.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/state.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/lora-latency.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/wisig-latency.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/formal",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01/state.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01/wisig/scores.json",
+    "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01\\local-score\\lora\\scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired_corrected",
+      "paired_harmed",
+      "paired_95_percent_interval",
+      "single_packet_latency_p50"
+    ],
+    "dimensions": [
+      "seven views",
+      "six equal practical views",
+      "RX",
+      "TX",
+      "available day",
+      "exposure"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01",
+    "scorer_ref": "Independent truth-last LoRa local CPU and WiSig N607 CPU, reuse exact matched predictions for existing references."
+  },
+  "rows": [
+    {
+      "row_id": "train-lora",
+      "method": "refinement_full_tail",
+      "purpose": "Refit the originally screened terminal gate on lawful source U",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "role": "U_s",
+        "gpu": 5,
+        "fit_panel": 2560,
+        "optimize_packets": 2048,
+        "held_out_packets": 512,
+        "fit_steps": 300,
+        "seed": 2026122291,
+        "dimension": 1297
+      },
+      "seeds": {
+        "model": 2026122291,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/source-worker-runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora/fit.json",
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora/head.pt",
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/lora/source-reproduction.json"
+      ]
+    },
+    {
+      "row_id": "train-wisig",
+      "method": "refinement_full_tail",
+      "purpose": "Refit the originally screened terminal gate on lawful source U",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "role": "U_s",
+        "gpu": 1,
+        "fit_panel": 2560,
+        "optimize_packets": 2048,
+        "held_out_packets": 512,
+        "fit_steps": 300,
+        "seed": 2026122291,
+        "dimension": 1297
+      },
+      "seeds": {
+        "model": 2026122291,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/source-worker-runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig/fit.json",
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig/head.pt",
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-train-s2026122491-r01/wisig/source-reproduction.json"
+      ]
+    },
+    {
+      "row_id": "predict-lora-0",
+      "method": "refinement_full_tail",
+      "purpose": "Frozen native, source smoke first, formal seven views",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "members": [
+          "b200_2",
+          "pluto_2",
+          "n210_3",
+          "rtl_4",
+          "rtl_7"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/b200_2",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/lora-0.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json lora-0",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/lora-0.json"
+      ]
+    },
+    {
+      "row_id": "predict-lora-1",
+      "method": "refinement_full_tail",
+      "purpose": "Frozen native, source smoke first, formal seven views",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "members": [
+          "b200_mini_2",
+          "n210_1",
+          "rtl_2",
+          "rtl_5",
+          "rtl_8"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/b200_mini_2",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/lora-1.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json lora-1",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/lora-1.json"
+      ]
+    },
+    {
+      "row_id": "predict-lora-2",
+      "method": "refinement_full_tail",
+      "purpose": "Frozen native, source smoke first, formal seven views",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 1,
+        "members": [
+          "b210_2",
+          "n210_2",
+          "rtl_3",
+          "rtl_6",
+          "rtl_9"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/b210_2",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/lora-2.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json lora-2",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/lora/lora-2.json"
+      ]
+    },
+    {
+      "row_id": "predict-wisig-0",
+      "method": "refinement_full_tail",
+      "purpose": "Frozen native, source smoke first, formal seven views",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 5,
+        "members": [
+          "cross_rx_head"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/wisig/cross_rx_head",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/wisig-0.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json wisig-0",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/wisig/wisig-0.json"
+      ]
+    },
+    {
+      "row_id": "predict-wisig-1",
+      "method": "refinement_full_tail",
+      "purpose": "Frozen native, source smoke first, formal seven views",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 6,
+        "members": [
+          "cross_rx_tail",
+          "cross_both_all"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/wisig/cross_rx_tail",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/wisig-1.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json wisig-1",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01/candidate/wisig/wisig-1.json"
+      ]
+    },
+    {
+      "row_id": "score-lora",
+      "method": "refinement_full_tail",
+      "purpose": "Independent CPU truth-last after both datasets freeze",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01\\local-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01\\local-score\\status.json",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_refinement_tail_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01 --local-root project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01\\local-score --dataset \"G:\\SAVE\\数据集\\F_Research_20261126\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01\\local-score\\lora\\scores.json"
+      ]
+    },
+    {
+      "row_id": "score-wisig",
+      "method": "refinement_full_tail",
+      "purpose": "Independent N607 CPU truth-last after both datasets freeze",
+      "config_ref": "experiments/pamf_lora_main/unified_refinement_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Prescribed ancestral/model and source-observation seeds are unchanged. Formal receivers and physical IDs are fixed, no sampling.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01/wisig-score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_refinement_tail_formal score-wisig n607-project:/releases/20261202-phase1-unified-practical-refinement-tail-formal-s2026122491-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261202-phase1-unified-practical-refinement-tail-score-s2026122491-r01/wisig/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only the r2471 direct output. Source-matched r2481 and damped readouts are archived controls.",
+    "Track eight historic target RX explicitly. Formal acceptance still requires both datasets to clear the registered main comparators and group bound.",
+    "Prior full-cascade formal data is used solely for comparative reporting, after current independent truth-last."
+  ],
+  "registered_at": "2026-12-02T14:53:21+00:00"
+}

@@ -1,0 +1,2234 @@
+{
+  "status": "SOURCE_SCORED",
+  "route": "full",
+  "n": 900,
+  "modes": [
+    "direct",
+    "reference",
+    "analytic_one",
+    "no_common_signal_one",
+    "no_private_signal_one",
+    "filtered_noise_one",
+    "exact_one",
+    "analytic_two",
+    "no_common_signal_two",
+    "no_private_signal_two",
+    "filtered_noise_two",
+    "exact_two"
+  ],
+  "metrics": {
+    "clean": {
+      "active": 0,
+      "correct": [
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667,
+        667
+      ],
+      "repairs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "harms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by_rx": [
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ],
+        [
+          134,
+          121,
+          125,
+          147,
+          140
+        ]
+      ]
+    },
+    "practical_high": {
+      "active": 39,
+      "correct": [
+        595,
+        591,
+        593,
+        593,
+        593,
+        593,
+        595,
+        592,
+        592,
+        591,
+        595,
+        597
+      ],
+      "repairs": [
+        5,
+        0,
+        3,
+        3,
+        3,
+        3,
+        5,
+        5,
+        6,
+        4,
+        6,
+        7
+      ],
+      "harms": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        5,
+        4,
+        2,
+        1
+      ],
+      "by_rx": [
+        [
+          121,
+          103,
+          108,
+          129,
+          134
+        ],
+        [
+          121,
+          103,
+          107,
+          128,
+          132
+        ],
+        [
+          121,
+          103,
+          107,
+          129,
+          133
+        ],
+        [
+          121,
+          103,
+          107,
+          129,
+          133
+        ],
+        [
+          121,
+          103,
+          107,
+          129,
+          133
+        ],
+        [
+          121,
+          103,
+          107,
+          129,
+          133
+        ],
+        [
+          122,
+          103,
+          108,
+          129,
+          133
+        ],
+        [
+          122,
+          103,
+          105,
+          128,
+          134
+        ],
+        [
+          122,
+          102,
+          105,
+          129,
+          134
+        ],
+        [
+          121,
+          102,
+          106,
+          128,
+          134
+        ],
+        [
+          122,
+          103,
+          106,
+          130,
+          134
+        ],
+        [
+          122,
+          104,
+          107,
+          130,
+          134
+        ]
+      ]
+    },
+    "practical_mid": {
+      "active": 267,
+      "correct": [
+        555,
+        554,
+        552,
+        560,
+        553,
+        562,
+        563,
+        551,
+        563,
+        555,
+        565,
+        581
+      ],
+      "repairs": [
+        27,
+        0,
+        21,
+        26,
+        22,
+        28,
+        31,
+        23,
+        29,
+        26,
+        35,
+        48
+      ],
+      "harms": [
+        26,
+        0,
+        23,
+        20,
+        23,
+        20,
+        22,
+        26,
+        20,
+        25,
+        24,
+        21
+      ],
+      "by_rx": [
+        [
+          100,
+          108,
+          101,
+          125,
+          121
+        ],
+        [
+          98,
+          109,
+          100,
+          125,
+          122
+        ],
+        [
+          100,
+          109,
+          99,
+          125,
+          119
+        ],
+        [
+          100,
+          109,
+          101,
+          127,
+          123
+        ],
+        [
+          100,
+          107,
+          101,
+          125,
+          120
+        ],
+        [
+          100,
+          108,
+          104,
+          125,
+          125
+        ],
+        [
+          101,
+          108,
+          105,
+          126,
+          123
+        ],
+        [
+          102,
+          108,
+          102,
+          124,
+          115
+        ],
+        [
+          104,
+          110,
+          104,
+          126,
+          119
+        ],
+        [
+          105,
+          107,
+          99,
+          124,
+          120
+        ],
+        [
+          103,
+          109,
+          102,
+          125,
+          126
+        ],
+        [
+          109,
+          112,
+          107,
+          127,
+          126
+        ]
+      ]
+    },
+    "practical_low_suburban": {
+      "active": 578,
+      "correct": [
+        493,
+        527,
+        527,
+        532,
+        526,
+        535,
+        543,
+        538,
+        548,
+        544,
+        555,
+        573
+      ],
+      "repairs": [
+        24,
+        0,
+        32,
+        34,
+        33,
+        36,
+        49,
+        57,
+        66,
+        64,
+        67,
+        90
+      ],
+      "harms": [
+        58,
+        0,
+        32,
+        29,
+        34,
+        28,
+        33,
+        46,
+        45,
+        47,
+        39,
+        44
+      ],
+      "by_rx": [
+        [
+          86,
+          91,
+          92,
+          113,
+          111
+        ],
+        [
+          97,
+          99,
+          94,
+          120,
+          117
+        ],
+        [
+          96,
+          98,
+          94,
+          121,
+          118
+        ],
+        [
+          97,
+          98,
+          94,
+          122,
+          121
+        ],
+        [
+          95,
+          96,
+          94,
+          122,
+          119
+        ],
+        [
+          97,
+          99,
+          97,
+          122,
+          120
+        ],
+        [
+          99,
+          104,
+          93,
+          124,
+          123
+        ],
+        [
+          99,
+          101,
+          97,
+          126,
+          115
+        ],
+        [
+          99,
+          103,
+          98,
+          128,
+          120
+        ],
+        [
+          97,
+          102,
+          96,
+          127,
+          122
+        ],
+        [
+          102,
+          105,
+          95,
+          128,
+          125
+        ],
+        [
+          104,
+          111,
+          98,
+          132,
+          128
+        ]
+      ]
+    },
+    "practical_high_urban": {
+      "active": 99,
+      "correct": [
+        581,
+        581,
+        584,
+        586,
+        585,
+        586,
+        586,
+        588,
+        587,
+        589,
+        587,
+        594
+      ],
+      "repairs": [
+        8,
+        0,
+        8,
+        10,
+        9,
+        10,
+        9,
+        15,
+        14,
+        15,
+        14,
+        18
+      ],
+      "harms": [
+        8,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        8,
+        8,
+        7,
+        8,
+        5
+      ],
+      "by_rx": [
+        [
+          112,
+          106,
+          105,
+          124,
+          134
+        ],
+        [
+          115,
+          106,
+          106,
+          125,
+          129
+        ],
+        [
+          115,
+          105,
+          106,
+          124,
+          134
+        ],
+        [
+          115,
+          105,
+          107,
+          124,
+          135
+        ],
+        [
+          115,
+          105,
+          106,
+          124,
+          135
+        ],
+        [
+          115,
+          105,
+          107,
+          124,
+          135
+        ],
+        [
+          116,
+          105,
+          105,
+          125,
+          135
+        ],
+        [
+          115,
+          105,
+          109,
+          126,
+          133
+        ],
+        [
+          115,
+          106,
+          107,
+          126,
+          133
+        ],
+        [
+          117,
+          105,
+          106,
+          127,
+          134
+        ],
+        [
+          117,
+          107,
+          105,
+          125,
+          133
+        ],
+        [
+          117,
+          107,
+          105,
+          130,
+          135
+        ]
+      ]
+    },
+    "practical_mid_urban": {
+      "active": 464,
+      "correct": [
+        444,
+        467,
+        467,
+        467,
+        468,
+        472,
+        482,
+        484,
+        495,
+        487,
+        498,
+        542
+      ],
+      "repairs": [
+        20,
+        0,
+        27,
+        28,
+        29,
+        32,
+        41,
+        54,
+        59,
+        63,
+        66,
+        103
+      ],
+      "harms": [
+        43,
+        0,
+        27,
+        28,
+        28,
+        27,
+        26,
+        37,
+        31,
+        43,
+        35,
+        28
+      ],
+      "by_rx": [
+        [
+          85,
+          84,
+          94,
+          89,
+          92
+        ],
+        [
+          94,
+          84,
+          99,
+          97,
+          93
+        ],
+        [
+          90,
+          86,
+          100,
+          98,
+          93
+        ],
+        [
+          91,
+          84,
+          99,
+          99,
+          94
+        ],
+        [
+          89,
+          87,
+          99,
+          97,
+          96
+        ],
+        [
+          92,
+          86,
+          97,
+          100,
+          97
+        ],
+        [
+          92,
+          89,
+          100,
+          100,
+          101
+        ],
+        [
+          93,
+          88,
+          99,
+          100,
+          104
+        ],
+        [
+          98,
+          88,
+          99,
+          101,
+          109
+        ],
+        [
+          98,
+          80,
+          99,
+          100,
+          110
+        ],
+        [
+          99,
+          86,
+          100,
+          103,
+          110
+        ],
+        [
+          105,
+          96,
+          103,
+          114,
+          124
+        ]
+      ]
+    },
+    "practical_low_urban": {
+      "active": 736,
+      "correct": [
+        360,
+        374,
+        379,
+        387,
+        379,
+        392,
+        399,
+        390,
+        426,
+        389,
+        428,
+        475
+      ],
+      "repairs": [
+        37,
+        0,
+        40,
+        43,
+        44,
+        52,
+        57,
+        76,
+        95,
+        75,
+        92,
+        136
+      ],
+      "harms": [
+        51,
+        0,
+        35,
+        30,
+        39,
+        34,
+        32,
+        60,
+        43,
+        60,
+        38,
+        35
+      ],
+      "by_rx": [
+        [
+          69,
+          70,
+          70,
+          76,
+          75
+        ],
+        [
+          73,
+          73,
+          71,
+          79,
+          78
+        ],
+        [
+          74,
+          76,
+          72,
+          81,
+          76
+        ],
+        [
+          78,
+          76,
+          72,
+          83,
+          78
+        ],
+        [
+          77,
+          74,
+          71,
+          78,
+          79
+        ],
+        [
+          80,
+          74,
+          70,
+          86,
+          82
+        ],
+        [
+          80,
+          75,
+          73,
+          88,
+          83
+        ],
+        [
+          76,
+          73,
+          75,
+          79,
+          87
+        ],
+        [
+          82,
+          82,
+          82,
+          91,
+          89
+        ],
+        [
+          78,
+          66,
+          75,
+          82,
+          88
+        ],
+        [
+          87,
+          78,
+          78,
+          89,
+          96
+        ],
+        [
+          97,
+          85,
+          87,
+          100,
+          106
+        ]
+      ]
+    }
+  },
+  "six": [
+    3028,
+    3094,
+    3102,
+    3125,
+    3104,
+    3140,
+    3168,
+    3143,
+    3211,
+    3155,
+    3228,
+    3362
+  ],
+  "paired_ci_vs_reference": {
+    "six": [
+      [
+        -101.025,
+        -30.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        -24.0,
+        40.0
+      ],
+      [
+        -1.0,
+        62.0
+      ],
+      [
+        -22.0,
+        41.0
+      ],
+      [
+        13.0,
+        77.0
+      ],
+      [
+        39.0,
+        107.0
+      ],
+      [
+        9.0,
+        89.0
+      ],
+      [
+        75.975,
+        158.02499999999986
+      ],
+      [
+        18.0,
+        105.02499999999986
+      ],
+      [
+        90.0,
+        176.0
+      ],
+      [
+        221.0,
+        314.0
+      ]
+    ],
+    "low": [
+      [
+        -33.0,
+        5.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        -12.0,
+        21.0
+      ],
+      [
+        -4.0,
+        29.0
+      ],
+      [
+        -13.0,
+        23.0
+      ],
+      [
+        -1.0,
+        35.024999999999864
+      ],
+      [
+        6.0,
+        43.024999999999864
+      ],
+      [
+        -6.0,
+        39.0
+      ],
+      [
+        30.0,
+        75.0
+      ],
+      [
+        -7.0,
+        39.0
+      ],
+      [
+        32.0,
+        77.0
+      ],
+      [
+        76.0,
+        126.02499999999986
+      ]
+    ]
+  },
+  "paired_comparisons": {
+    "no_common_signal_one_vs_analytic_one": {
+      "six_net_by_rx": [
+        6,
+        -2,
+        2,
+        6,
+        11
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 8,
+          "harms": 0
+        },
+        "practical_low_suburban": {
+          "repairs": 10,
+          "harms": 5
+        },
+        "practical_high_urban": {
+          "repairs": 2,
+          "harms": 0
+        },
+        "practical_mid_urban": {
+          "repairs": 9,
+          "harms": 9
+        },
+        "practical_low_urban": {
+          "repairs": 14,
+          "harms": 6
+        }
+      },
+      "ci": {
+        "six": [
+          8.0,
+          39.0
+        ],
+        "low": [
+          -0.02499999999999858,
+          17.0
+        ]
+      }
+    },
+    "no_private_signal_one_vs_analytic_one": {
+      "six_net_by_rx": [
+        1,
+        -5,
+        0,
+        -3,
+        9
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 4,
+          "harms": 3
+        },
+        "practical_low_suburban": {
+          "repairs": 6,
+          "harms": 7
+        },
+        "practical_high_urban": {
+          "repairs": 1,
+          "harms": 0
+        },
+        "practical_mid_urban": {
+          "repairs": 8,
+          "harms": 7
+        },
+        "practical_low_urban": {
+          "repairs": 12,
+          "harms": 12
+        }
+      },
+      "ci": {
+        "six": [
+          -12.0,
+          17.0
+        ],
+        "low": [
+          -9.0,
+          10.0
+        ]
+      }
+    },
+    "filtered_noise_one_vs_analytic_one": {
+      "six_net_by_rx": [
+        9,
+        -2,
+        4,
+        8,
+        19
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 11,
+          "harms": 1
+        },
+        "practical_low_suburban": {
+          "repairs": 15,
+          "harms": 7
+        },
+        "practical_high_urban": {
+          "repairs": 2,
+          "harms": 0
+        },
+        "practical_mid_urban": {
+          "repairs": 17,
+          "harms": 12
+        },
+        "practical_low_urban": {
+          "repairs": 22,
+          "harms": 9
+        }
+      },
+      "ci": {
+        "six": [
+          19.0,
+          57.0
+        ],
+        "low": [
+          2.0,
+          24.0
+        ]
+      }
+    },
+    "exact_one_vs_analytic_one": {
+      "six_net_by_rx": [
+        14,
+        7,
+        6,
+        14,
+        25
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 2,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 17,
+          "harms": 6
+        },
+        "practical_low_suburban": {
+          "repairs": 27,
+          "harms": 11
+        },
+        "practical_high_urban": {
+          "repairs": 4,
+          "harms": 2
+        },
+        "practical_mid_urban": {
+          "repairs": 26,
+          "harms": 11
+        },
+        "practical_low_urban": {
+          "repairs": 37,
+          "harms": 17
+        }
+      },
+      "ci": {
+        "six": [
+          42.0,
+          91.0
+        ],
+        "low": [
+          6.0,
+          34.0
+        ]
+      }
+    },
+    "no_common_signal_two_vs_analytic_two": {
+      "six_net_by_rx": [
+        13,
+        13,
+        8,
+        18,
+        16
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 2,
+          "harms": 2
+        },
+        "practical_mid": {
+          "repairs": 18,
+          "harms": 6
+        },
+        "practical_low_suburban": {
+          "repairs": 22,
+          "harms": 12
+        },
+        "practical_high_urban": {
+          "repairs": 3,
+          "harms": 4
+        },
+        "practical_mid_urban": {
+          "repairs": 27,
+          "harms": 16
+        },
+        "practical_low_urban": {
+          "repairs": 51,
+          "harms": 15
+        }
+      },
+      "ci": {
+        "six": [
+          41.0,
+          95.0
+        ],
+        "low": [
+          20.0,
+          52.024999999999864
+        ]
+      }
+    },
+    "no_private_signal_two_vs_analytic_two": {
+      "six_net_by_rx": [
+        9,
+        -16,
+        -6,
+        5,
+        20
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 1,
+          "harms": 2
+        },
+        "practical_mid": {
+          "repairs": 12,
+          "harms": 8
+        },
+        "practical_low_suburban": {
+          "repairs": 19,
+          "harms": 13
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 22
+        },
+        "practical_low_urban": {
+          "repairs": 25,
+          "harms": 26
+        }
+      },
+      "ci": {
+        "six": [
+          -14.0,
+          39.0
+        ],
+        "low": [
+          -15.0,
+          13.0
+        ]
+      }
+    },
+    "filtered_noise_two_vs_analytic_two": {
+      "six_net_by_rx": [
+        23,
+        10,
+        -1,
+        17,
+        36
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 24,
+          "harms": 10
+        },
+        "practical_low_suburban": {
+          "repairs": 31,
+          "harms": 14
+        },
+        "practical_high_urban": {
+          "repairs": 6,
+          "harms": 7
+        },
+        "practical_mid_urban": {
+          "repairs": 34,
+          "harms": 20
+        },
+        "practical_low_urban": {
+          "repairs": 60,
+          "harms": 22
+        }
+      },
+      "ci": {
+        "six": [
+          55.0,
+          116.0
+        ],
+        "low": [
+          21.0,
+          55.0
+        ]
+      }
+    },
+    "exact_two_vs_analytic_two": {
+      "six_net_by_rx": [
+        47,
+        37,
+        20,
+        50,
+        65
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 5,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 41,
+          "harms": 11
+        },
+        "practical_low_suburban": {
+          "repairs": 68,
+          "harms": 33
+        },
+        "practical_high_urban": {
+          "repairs": 13,
+          "harms": 7
+        },
+        "practical_mid_urban": {
+          "repairs": 81,
+          "harms": 23
+        },
+        "practical_low_urban": {
+          "repairs": 117,
+          "harms": 32
+        }
+      },
+      "ci": {
+        "six": [
+          175.0,
+          260.0
+        ],
+        "low": [
+          62.0,
+          108.0
+        ]
+      }
+    },
+    "exact_one_vs_filtered_noise_one": {
+      "six_net_by_rx": [
+        5,
+        9,
+        2,
+        6,
+        6
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 2,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 7,
+          "harms": 6
+        },
+        "practical_low_suburban": {
+          "repairs": 18,
+          "harms": 10
+        },
+        "practical_high_urban": {
+          "repairs": 2,
+          "harms": 2
+        },
+        "practical_mid_urban": {
+          "repairs": 21,
+          "harms": 11
+        },
+        "practical_low_urban": {
+          "repairs": 20,
+          "harms": 13
+        }
+      },
+      "ci": {
+        "six": [
+          8.975000000000001,
+          48.0
+        ],
+        "low": [
+          -4.0,
+          18.0
+        ]
+      }
+    },
+    "exact_two_vs_filtered_noise_two": {
+      "six_net_by_rx": [
+        24,
+        27,
+        21,
+        33,
+        29
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 2,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 20,
+          "harms": 4
+        },
+        "practical_low_suburban": {
+          "repairs": 49,
+          "harms": 31
+        },
+        "practical_high_urban": {
+          "repairs": 11,
+          "harms": 4
+        },
+        "practical_mid_urban": {
+          "repairs": 63,
+          "harms": 19
+        },
+        "practical_low_urban": {
+          "repairs": 76,
+          "harms": 29
+        }
+      },
+      "ci": {
+        "six": [
+          98.0,
+          169.02499999999986
+        ],
+        "low": [
+          26.0,
+          66.02499999999986
+        ]
+      }
+    },
+    "filtered_noise_one_vs_no_common_signal_one": {
+      "six_net_by_rx": [
+        3,
+        0,
+        2,
+        2,
+        8
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 6,
+          "harms": 4
+        },
+        "practical_low_suburban": {
+          "repairs": 9,
+          "harms": 6
+        },
+        "practical_high_urban": {
+          "repairs": 1,
+          "harms": 1
+        },
+        "practical_mid_urban": {
+          "repairs": 12,
+          "harms": 7
+        },
+        "practical_low_urban": {
+          "repairs": 14,
+          "harms": 9
+        }
+      },
+      "ci": {
+        "six": [
+          -2.0,
+          30.024999999999864
+        ],
+        "low": [
+          -5.0,
+          14.0
+        ]
+      }
+    },
+    "filtered_noise_one_vs_no_private_signal_one": {
+      "six_net_by_rx": [
+        8,
+        3,
+        4,
+        11,
+        10
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 9,
+          "harms": 0
+        },
+        "practical_low_suburban": {
+          "repairs": 13,
+          "harms": 4
+        },
+        "practical_high_urban": {
+          "repairs": 1,
+          "harms": 0
+        },
+        "practical_mid_urban": {
+          "repairs": 10,
+          "harms": 6
+        },
+        "practical_low_urban": {
+          "repairs": 18,
+          "harms": 5
+        }
+      },
+      "ci": {
+        "six": [
+          19.0,
+          52.024999999999864
+        ],
+        "low": [
+          4.0,
+          22.0
+        ]
+      }
+    },
+    "filtered_noise_two_vs_no_common_signal_two": {
+      "six_net_by_rx": [
+        10,
+        -3,
+        -9,
+        -1,
+        20
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 0
+        },
+        "practical_mid": {
+          "repairs": 11,
+          "harms": 9
+        },
+        "practical_low_suburban": {
+          "repairs": 18,
+          "harms": 11
+        },
+        "practical_high_urban": {
+          "repairs": 4,
+          "harms": 4
+        },
+        "practical_mid_urban": {
+          "repairs": 21,
+          "harms": 18
+        },
+        "practical_low_urban": {
+          "repairs": 24,
+          "harms": 22
+        }
+      },
+      "ci": {
+        "six": [
+          -9.0,
+          44.0
+        ],
+        "low": [
+          -11.0,
+          15.0
+        ]
+      }
+    },
+    "filtered_noise_two_vs_no_private_signal_two": {
+      "six_net_by_rx": [
+        14,
+        26,
+        5,
+        12,
+        16
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 5,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 17,
+          "harms": 7
+        },
+        "practical_low_suburban": {
+          "repairs": 21,
+          "harms": 10
+        },
+        "practical_high_urban": {
+          "repairs": 3,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 25,
+          "harms": 14
+        },
+        "practical_low_urban": {
+          "repairs": 55,
+          "harms": 16
+        }
+      },
+      "ci": {
+        "six": [
+          47.0,
+          99.0
+        ],
+        "low": [
+          23.0,
+          56.0
+        ]
+      }
+    },
+    "analytic_one_vs_reference": {
+      "six_net_by_rx": [
+        -2,
+        3,
+        1,
+        4,
+        2
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 21,
+          "harms": 23
+        },
+        "practical_low_suburban": {
+          "repairs": 32,
+          "harms": 32
+        },
+        "practical_high_urban": {
+          "repairs": 8,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 27,
+          "harms": 27
+        },
+        "practical_low_urban": {
+          "repairs": 40,
+          "harms": 35
+        }
+      },
+      "ci": {
+        "six": [
+          -24.0,
+          40.0
+        ],
+        "low": [
+          -12.0,
+          21.0
+        ]
+      }
+    },
+    "no_common_signal_one_vs_reference": {
+      "six_net_by_rx": [
+        4,
+        1,
+        3,
+        10,
+        13
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 26,
+          "harms": 20
+        },
+        "practical_low_suburban": {
+          "repairs": 34,
+          "harms": 29
+        },
+        "practical_high_urban": {
+          "repairs": 10,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 28,
+          "harms": 28
+        },
+        "practical_low_urban": {
+          "repairs": 43,
+          "harms": 30
+        }
+      },
+      "ci": {
+        "six": [
+          -1.0,
+          62.0
+        ],
+        "low": [
+          -4.0,
+          29.0
+        ]
+      }
+    },
+    "no_private_signal_one_vs_reference": {
+      "six_net_by_rx": [
+        -1,
+        -2,
+        1,
+        1,
+        11
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 22,
+          "harms": 23
+        },
+        "practical_low_suburban": {
+          "repairs": 33,
+          "harms": 34
+        },
+        "practical_high_urban": {
+          "repairs": 9,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 29,
+          "harms": 28
+        },
+        "practical_low_urban": {
+          "repairs": 44,
+          "harms": 39
+        }
+      },
+      "ci": {
+        "six": [
+          -22.0,
+          41.0
+        ],
+        "low": [
+          -13.0,
+          23.0
+        ]
+      }
+    },
+    "filtered_noise_one_vs_reference": {
+      "six_net_by_rx": [
+        7,
+        1,
+        5,
+        12,
+        21
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 3,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 28,
+          "harms": 20
+        },
+        "practical_low_suburban": {
+          "repairs": 36,
+          "harms": 28
+        },
+        "practical_high_urban": {
+          "repairs": 10,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 32,
+          "harms": 27
+        },
+        "practical_low_urban": {
+          "repairs": 52,
+          "harms": 34
+        }
+      },
+      "ci": {
+        "six": [
+          13.0,
+          77.0
+        ],
+        "low": [
+          -1.0,
+          35.024999999999864
+        ]
+      }
+    },
+    "exact_one_vs_reference": {
+      "six_net_by_rx": [
+        12,
+        10,
+        7,
+        18,
+        27
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 5,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 31,
+          "harms": 22
+        },
+        "practical_low_suburban": {
+          "repairs": 49,
+          "harms": 33
+        },
+        "practical_high_urban": {
+          "repairs": 9,
+          "harms": 4
+        },
+        "practical_mid_urban": {
+          "repairs": 41,
+          "harms": 26
+        },
+        "practical_low_urban": {
+          "repairs": 57,
+          "harms": 32
+        }
+      },
+      "ci": {
+        "six": [
+          39.0,
+          107.0
+        ],
+        "low": [
+          6.0,
+          43.024999999999864
+        ]
+      }
+    },
+    "analytic_two_vs_reference": {
+      "six_net_by_rx": [
+        9,
+        4,
+        10,
+        9,
+        17
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 5,
+          "harms": 4
+        },
+        "practical_mid": {
+          "repairs": 23,
+          "harms": 26
+        },
+        "practical_low_suburban": {
+          "repairs": 57,
+          "harms": 46
+        },
+        "practical_high_urban": {
+          "repairs": 15,
+          "harms": 8
+        },
+        "practical_mid_urban": {
+          "repairs": 54,
+          "harms": 37
+        },
+        "practical_low_urban": {
+          "repairs": 76,
+          "harms": 60
+        }
+      },
+      "ci": {
+        "six": [
+          9.0,
+          89.0
+        ],
+        "low": [
+          -6.0,
+          39.0
+        ]
+      }
+    },
+    "no_common_signal_two_vs_reference": {
+      "six_net_by_rx": [
+        22,
+        17,
+        18,
+        27,
+        33
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 6,
+          "harms": 5
+        },
+        "practical_mid": {
+          "repairs": 29,
+          "harms": 20
+        },
+        "practical_low_suburban": {
+          "repairs": 66,
+          "harms": 45
+        },
+        "practical_high_urban": {
+          "repairs": 14,
+          "harms": 8
+        },
+        "practical_mid_urban": {
+          "repairs": 59,
+          "harms": 31
+        },
+        "practical_low_urban": {
+          "repairs": 95,
+          "harms": 43
+        }
+      },
+      "ci": {
+        "six": [
+          75.975,
+          158.02499999999986
+        ],
+        "low": [
+          30.0,
+          75.0
+        ]
+      }
+    },
+    "no_private_signal_two_vs_reference": {
+      "six_net_by_rx": [
+        18,
+        -12,
+        4,
+        14,
+        37
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 4,
+          "harms": 4
+        },
+        "practical_mid": {
+          "repairs": 26,
+          "harms": 25
+        },
+        "practical_low_suburban": {
+          "repairs": 64,
+          "harms": 47
+        },
+        "practical_high_urban": {
+          "repairs": 15,
+          "harms": 7
+        },
+        "practical_mid_urban": {
+          "repairs": 63,
+          "harms": 43
+        },
+        "practical_low_urban": {
+          "repairs": 75,
+          "harms": 60
+        }
+      },
+      "ci": {
+        "six": [
+          18.0,
+          105.02499999999986
+        ],
+        "low": [
+          -7.0,
+          39.0
+        ]
+      }
+    },
+    "filtered_noise_two_vs_reference": {
+      "six_net_by_rx": [
+        32,
+        14,
+        9,
+        26,
+        53
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 6,
+          "harms": 2
+        },
+        "practical_mid": {
+          "repairs": 35,
+          "harms": 24
+        },
+        "practical_low_suburban": {
+          "repairs": 67,
+          "harms": 39
+        },
+        "practical_high_urban": {
+          "repairs": 14,
+          "harms": 8
+        },
+        "practical_mid_urban": {
+          "repairs": 66,
+          "harms": 35
+        },
+        "practical_low_urban": {
+          "repairs": 92,
+          "harms": 38
+        }
+      },
+      "ci": {
+        "six": [
+          90.0,
+          176.0
+        ],
+        "low": [
+          32.0,
+          77.0
+        ]
+      }
+    },
+    "exact_two_vs_reference": {
+      "six_net_by_rx": [
+        56,
+        41,
+        30,
+        59,
+        82
+      ],
+      "views": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0
+        },
+        "practical_high": {
+          "repairs": 7,
+          "harms": 1
+        },
+        "practical_mid": {
+          "repairs": 48,
+          "harms": 21
+        },
+        "practical_low_suburban": {
+          "repairs": 90,
+          "harms": 44
+        },
+        "practical_high_urban": {
+          "repairs": 18,
+          "harms": 5
+        },
+        "practical_mid_urban": {
+          "repairs": 103,
+          "harms": 28
+        },
+        "practical_low_urban": {
+          "repairs": 136,
+          "harms": 35
+        }
+      },
+      "ci": {
+        "six": [
+          221.0,
+          314.0
+        ],
+        "low": [
+          76.0,
+          126.02499999999986
+        ]
+      }
+    }
+  },
+  "target_reads": 0,
+  "truth_after_predictions": true
+}

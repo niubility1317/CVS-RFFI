@@ -1,0 +1,26 @@
+{
+  "code_commit": "55c924661c34ba85e867108c02b3d8d7187f3175",
+  "controller_pid": 39523,
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "controller_identity": true,
+  "state": {
+    "status": "RUNNING",
+    "phase": "fit",
+    "gpu": 6
+  },
+  "worker_identity": true,
+  "worker_cwd": "20261125-phase1-lora-dura-w24-train-s2026112991-r01-release",
+  "compute_seen": true,
+  "fit_roles_only": true,
+  "smoke": {
+    "status": "PASS",
+    "input_gate": false,
+    "parameters": 1271038,
+    "steps": 1,
+    "n_calibration": 0,
+    "target_reads": 0
+  },
+  "log_bytes": 776,
+  "last_step": 100
+}

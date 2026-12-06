@@ -1,0 +1,13 @@
+{
+  "run": "20261202-phase1-wisig-echo-identity-s2026121429-r01",
+  "status": "VERIFIED",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-echo-identity-s2026121429-r01-release",
+    "code_commit": "56416b0d818f4855bea527d624f934f7fa8bda81",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-echo-identity-s2026121429-r01"
+  },
+  "poststate": "20261202-phase1-wisig-echo-identity-s2026121429-r01 {'status': 'FIT', 'pid': 179272, 'gpu': 7}\nsmoke 1667 PAIR_SOURCE_STEP wisig 1 0.0867951512336731 0.7798885703086853\nPAIR_SOURCE_AUXILIARY wisig 1 0.08447225391864777\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig\nfit 1128   return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 6480\nSOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 5175, 'source_guard_calibration_rows': 1305, 'source_clean_strength_median': 0.0039605009369552135, 'source_clean_strength_p95': 0.008273553103208542, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 314.5230507715133, 'echo_source_rows': 1305, 'echo_transfer_real': [0.640604250569879, 0.4820401042327479, 0.47166160430788345, 0.6428365569894632], 'echo_transfer_imag': [-0.00330330911687034, -0.025291847186941167, -0.04164012221505126, 0.07542314243834701], 'echo_source_reprojection_gain': 0.02036125567001838, 'echo_calibration_seconds': 3.23419869504869}\nLIVE 179272 n607-project:/releases/20261202-phase1-wisig-echo-identity-s2026121429-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_echo_identity_run fit n607-project:/releases/20261202-phase1-wisig-echo-identity-s2026121429-r01-release/runtime.json ['179272, 586']"
+}

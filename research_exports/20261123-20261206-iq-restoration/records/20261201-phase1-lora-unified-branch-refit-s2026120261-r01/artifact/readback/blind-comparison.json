@@ -1,0 +1,27 @@
+{
+  "status": "BLIND_DECISION_COMPARISON",
+  "target_truth_reads": 0,
+  "count": 500,
+  "views": {
+    "clean": {
+      "anchor_mismatches": 0,
+      "original_unified": 0,
+      "direct": 0,
+      "real_gain": 9,
+      "dura": 0,
+      "refit_local": 13,
+      "refit_posterior": 29,
+      "median_relative_iq_dose": 0.0
+    },
+    "practical_low_urban": {
+      "anchor_mismatches": 0,
+      "original_unified": 70,
+      "direct": 243,
+      "real_gain": 70,
+      "dura": 240,
+      "refit_local": 0,
+      "refit_posterior": 295,
+      "median_relative_iq_dose": 0.019232887774705887
+    }
+  }
+}

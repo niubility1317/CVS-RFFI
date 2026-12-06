@@ -1,0 +1,137 @@
+{
+  "time": "2026-11-23T17:21:47.694624+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "waveform": 0,
+      "geometry": 1
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 840
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 838
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-waveform.log": {
+      "bytes": 101,
+      "completed_views": 0
+    },
+    "fit_smoke-geometry.log": {
+      "bytes": 101,
+      "completed_views": 0
+    },
+    "fit-waveform.log": {
+      "bytes": 57990,
+      "completed_views": 0,
+      "step": 28250,
+      "records": 566,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.3391919136047363,
+          1.3146871328353882,
+          0.1253255307674408,
+          0.015135216526687145
+        ],
+        "6000": [
+          1.3107938766479492,
+          1.300781011581421,
+          0.11653503775596619,
+          0.01476284023374319
+        ],
+        "12000": [
+          1.3064888715744019,
+          1.29611337184906,
+          0.10235820710659027,
+          0.014532816596329212
+        ],
+        "20000": [
+          1.304701328277588,
+          1.2936604022979736,
+          0.09678870439529419,
+          0.014431893825531006
+        ]
+      }
+    },
+    "fit-geometry.log": {
+      "bytes": 56172,
+      "completed_views": 0,
+      "step": 27350,
+      "records": 548,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.3405086994171143,
+          1.3135652542114258,
+          0.1298505663871765,
+          0.014917831867933273
+        ],
+        "6000": [
+          1.310599684715271,
+          1.3062975406646729,
+          0.12227004021406174,
+          0.014191728085279465
+        ],
+        "12000": [
+          1.3095391988754272,
+          1.3089871406555176,
+          0.10856220126152039,
+          0.013389667496085167
+        ],
+        "20000": [
+          1.3112531900405884,
+          1.3074603080749512,
+          0.10623053461313248,
+          0.012981543317437172
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

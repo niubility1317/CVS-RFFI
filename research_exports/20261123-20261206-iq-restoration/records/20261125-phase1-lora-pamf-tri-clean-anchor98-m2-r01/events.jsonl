@@ -1,0 +1,3 @@
+{"at":"2026-11-24T19:47:16+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T19:54:48+00:00","status":"RUNNING","note":"同一提交已由 GitHub 分支比对独立读回，remote 与预登记 OID identical（ahead=0，behind=0）。N607 打包 SHA、编译和真实源检查 VERIFIED，物理 GPU5、6 均已写出训练轮次。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T20:26:33+00:00","status":"ANALYZED","note":"完整 REPL 冻结 E108 long_phase 11699/12000，phase_anchor E104 11693/12000，均为 2800/2800 源训练。验证低于 98%，尚未启动 clean 测试。","evidence":["project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-anchor98-m2-r01\\source_final_verified.json","report.md"],"row_id":null}

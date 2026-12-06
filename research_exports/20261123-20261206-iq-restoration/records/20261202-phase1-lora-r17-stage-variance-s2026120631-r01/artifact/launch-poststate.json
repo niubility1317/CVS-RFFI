@@ -1,0 +1,26 @@
+{
+  "status": "VERIFIED",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-stage-variance-s2026120631-r01-release",
+    "code_commit": "64a60bc7ac73760f6ea75d7c54eacc327d0269b2",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-stage-variance-s2026120631-r01"
+  },
+  "state": {
+    "status": "FIT",
+    "gpu": 3
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-stage-variance-s2026120631-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_variance_run fit n607-project:/releases/20261202-phase1-lora-r17-stage-variance-s2026120631-r01-release/runtime.json",
+    "cuda": "3"
+  },
+  "log_bytes": {
+    "smoke": 971,
+    "fit": 784,
+    "controller": 0
+  },
+  "checked_at_utc": "2026-12-02T03:01:59.338214+00:00"
+}

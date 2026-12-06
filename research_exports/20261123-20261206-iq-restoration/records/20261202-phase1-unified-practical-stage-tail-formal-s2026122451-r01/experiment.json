@@ -1,0 +1,475 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 共用完整级联正式重训与七景测试",
+  "description": "近期同构候选按双侧 Clean 和低城区保持、较弱侧六景配对表现及接收机退化比较。选定原半强度阶段恢复加后段正实增益的完整级联，两侧按原固定源 U 合同重训 360 步，随后跑完整正式七景。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户明确要求挑选近期表现最好的共同版本进行正式实验与测试。源域筛查未达成双侧性能晋级阈值，本轮依用户要求评估已选候选的正式表现。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+    "20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+    "20261202-phase1-unified-practical-half-merge-formal-s2026122071-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "985a001d48d3354a6d0631ac0cc46a93cb5d4b9c",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, CUDA FP32 TF32 off, native CUDA Graph. Windows CPU independently joins LoRa truth after both formal matrices freeze.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "experiments/pamf_lora_main/unified_stage_tail_cascade.py",
+      "experiments/pamf_lora_main/unified_practical_merge_formal.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native 8192 complex64 samples; WiSig native float32 I then Q, [B,2,256]; no sampling-grid change.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "training": "Clean and exactly six Practical on the same 2560 lawful source U physical packets per side; one fixed low-urban observation per packet, frozen W24 E104/Tri-SIG-TIME SSL F0 pseudolabel teacher. No source V or target inputs.",
+      "prediction": "Original frozen LoRa Full 30,000 and WiSig Main cross_rx 126,000 plus cross_both 42,000, each Clean and all six Practical. Both fresh source fits frozen first.",
+      "scoring": "After both native matrices freeze use exact old raw/recovery predictions as paired controls, then independent CPU truth side for LoRa and WiSig.",
+      "fit": "各侧原合法源 U 两种 Practical 观测和固定 Clean 子集。原 2048 物理包拟合并留出 512 包。只更新 2931 参数比例头。"
+    },
+    "physical_ids_ref": "Previously registered LoRa Full 15 receivers x 2000 and WiSig Main 126000/42000. New WiSig shards are contiguous disjoint slices reassembled in original order and checked against matched control IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical target used for comparison in prior runs. Current model selected on source comparisons only. Formal developer evaluation with past exposure recorded, no new independent blind-holdout claim.",
+    "claim_scope": "LoRa Full 与 WiSig Main 的固定 Phase1 七景。正式面板已有暴露记录，本轮为开发性正式评价。"
+  },
+  "permissions": {
+    "regime": "冻结识别器在源 U 产生 Clean 伪类并指导比例头。训练不读源 U 真 TX、源 V 物理波形/真值或目标。预测阶段只读登记 received IQ，独立评分在两侧冻结后接真值。",
+    "query_use": "prediction_only",
+    "claim_scope": "Frozen candidate and existing per-dataset default F; matching seven views. Scores and group analysis on fixed predictions only."
+  },
+  "checkpoint": {
+    "initialization": "Two separately fitted native heads initialized by the same r2321 recipe, original seed and half-strength/tail ancestors remain frozen.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Original parameter interpolation of two lawful source U stage fits. No formal target-selected weight."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Same split source-only frozen whole-packet tail amplitude and previous parent."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+        "role": "39 matched source V prediction controls accessed after current freeze."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+        "role": "Source-only rank evidence and reproducibility comparison at 1dcc24babd5fe9a9c1f0b2dd46c5805a32294e7a"
+      }
+    ],
+    "selection_rule": "对同包源 V 的已冻结共同读出比较，保持两侧 Clean 和低城区，优先较弱侧六景 95% 区间下界和六景改进。完整级联相对 LoRa 实增益与 WiSig R17 分别 +0.2500 和 +0.1574 pp，区间下界为 +0.0139 和 0.0000 pp。相对近期 r2431，最差源接收机低城区降幅较小。固定最后一步及完整级联读出。正式测试结果仅作独立证据。"
+  },
+  "execution": {
+    "host": "N607 ordinary account + independent Windows CPU score",
+    "launch_owner": "codex root",
+    "gpu_policy": "Training LoRa GPU7 and WiSig GPU6. Predictions LoRa GPUs 7,3,2,0 and WiSig GPUs 6,5. One worker per GPU from this run and existing free-memory check.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_stage_tail_formal publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Technical stop only for wrong role/contract, source checkpoint not frozen, mismatch with original input/output, missing or duplicate shard rows, or reproducible worker/scorer crash. Preserve all outputs. Other owners unchanged."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/state.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/lora/fit.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/wisig/fit.json",
+    "state.json",
+    "lora/complete.json",
+    "wisig/complete.json",
+    "lora-latency.json",
+    "wisig-latency.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-score-s2026122451-r01/state.json",
+    "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-score-s2026122451-r01/wisig/scores.json",
+    "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01\\local-score\\lora\\scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "seven-view accuracy and equal six Practical mean",
+      "paired repairs, harms, net and 95% paired intervals",
+      "per receiver/transmitter/day",
+      "Clean and low urban",
+      "native checkpoint parity",
+      "B1 restoration and end-to-end latency",
+      "历史八台重点接收机同包 Clean、六景、低城区及其余逐景"
+    ],
+    "dimensions": [
+      "LoRa Full 30000, WiSig Main 168000, original 7 views",
+      "4 LoRa shards and 2 balanced WiSig shards",
+      "native candidate versus default LoRa real gain and WiSig DURA v1 with remaining paired readouts retained"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+    "scorer_ref": "experiments/pamf_lora_main/shared_jointfailure_formal_score.py"
+  },
+  "rows": [
+    {
+      "row_id": "train-lora",
+      "method": "stage_tail_cascade",
+      "purpose": "formal source-only refit",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/source-worker-runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122321
+      },
+      "seed_notes": "复用原源 U 配对观测与 2026122261 留出，同 r2321 训练种子 2026122321。",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00065,
+        "steps": 360
+      },
+      "budget_ref": "GPU 7，2,048 源 U 物理包，留出 512 包，360 步，2,931 参数。",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/source-worker-runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "head.pt",
+        "source-reproduction.json"
+      ]
+    },
+    {
+      "row_id": "train-wisig",
+      "method": "stage_tail_cascade",
+      "purpose": "formal source-only refit",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/source-worker-runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122321
+      },
+      "seed_notes": "复用原源 U 配对观测与 2026122261 留出，同 r2321 训练种子 2026122321。",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00065,
+        "steps": 360
+      },
+      "budget_ref": "GPU 6，2,048 源 U 物理包，留出 512 包，360 步，2,931 参数。",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/source-worker-runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "head.pt",
+        "source-reproduction.json"
+      ]
+    },
+    {
+      "row_id": "predict-lora",
+      "method": "stage_tail_cascade",
+      "purpose": "formal target IQ prediction",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30000 fixed physical packets, each with seven views in 4 fragments.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal dispatch n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "expected_artifacts": [
+        "lora-0.json",
+        "lora-1.json",
+        "lora-2.json",
+        "lora-3.json",
+        "complete.json"
+      ],
+      "prediction_shards": [
+        {
+          "row_id": "lora-0",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json lora-0",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/lora-0.log",
+          "budget_ref": "GPU 7, 8000 physical packets × 7 views",
+          "expected_artifacts": [
+            "lora-0.json"
+          ],
+          "members": [
+            "b200_2",
+            "n210_1",
+            "rtl_3",
+            "rtl_7"
+          ]
+        },
+        {
+          "row_id": "lora-1",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json lora-1",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/lora-1.log",
+          "budget_ref": "GPU 3, 8000 physical packets × 7 views",
+          "expected_artifacts": [
+            "lora-1.json"
+          ],
+          "members": [
+            "b200_mini_2",
+            "n210_2",
+            "rtl_4",
+            "rtl_8"
+          ]
+        },
+        {
+          "row_id": "lora-2",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json lora-2",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/lora-2.log",
+          "budget_ref": "GPU 2, 8000 physical packets × 7 views",
+          "expected_artifacts": [
+            "lora-2.json"
+          ],
+          "members": [
+            "b210_2",
+            "n210_3",
+            "rtl_5",
+            "rtl_9"
+          ]
+        },
+        {
+          "row_id": "lora-3",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json lora-3",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/lora-3.log",
+          "budget_ref": "GPU 0, 6000 physical packets × 7 views",
+          "expected_artifacts": [
+            "lora-3.json"
+          ],
+          "members": [
+            "pluto_2",
+            "rtl_2",
+            "rtl_6"
+          ]
+        }
+      ]
+    },
+    {
+      "row_id": "predict-wisig",
+      "method": "stage_tail_cascade",
+      "purpose": "formal target IQ prediction",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168000 fixed physical packets, each with seven views in 2 fragments.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal dispatch n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "expected_artifacts": [
+        "wisig-0.json",
+        "wisig-1.json",
+        "complete.json"
+      ],
+      "prediction_shards": [
+        {
+          "row_id": "wisig-0",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json wisig-0",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/wisig-0.log",
+          "budget_ref": "GPU 6, 84000 physical packets × 7 views",
+          "expected_artifacts": [
+            "wisig-0.json"
+          ],
+          "members": [
+            "cross_rx_head"
+          ]
+        },
+        {
+          "row_id": "wisig-1",
+          "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal worker n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json wisig-1",
+          "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01/wisig-1.log",
+          "budget_ref": "GPU 5, 84000 physical packets × 7 views",
+          "expected_artifacts": [
+            "wisig-1.json"
+          ],
+          "members": [
+            "cross_rx_tail",
+            "cross_both_all"
+          ]
+        }
+      ]
+    },
+    {
+      "row_id": "score-lora",
+      "method": "stage_tail_cascade",
+      "purpose": "independent truth-side CPU",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30,000 physical packets x 7 views, independent local truth.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01\\local-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01\\local-score\\state.json",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 -m experiments.pamf_lora_main.unified_stage_tail_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01 --local-root project:\\local_artifacts\\20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01\\local-score --dataset \"G:\\SAVE\\数据集\\F_Research_20261126\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "score-wisig",
+      "method": "stage_tail_cascade",
+      "purpose": "independent truth-side CPU",
+      "config_ref": "experiments/pamf_lora_main/unified_stage_tail_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": false,
+        "F_role": "frozen and authorized on source-U and at scoring"
+      },
+      "seeds": {
+        "model": 2026122321,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Formal matched reproduction 2026122071. Source observations and formal physical ID/view seeds retained.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168,000 physical packets x 7 views, independent N607 truth.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-score-s2026122451-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-stage-tail-score-s2026122451-r01/wisig-score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_stage_tail_formal score-wisig n607-project:/releases/20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01-release/runtime.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only one selected common candidate. Source labels/readouts were used for the R2321 source-only selection. No historical formal outputs are used for training or ranking.",
+    "Full 210,000 LoRa and 1,176,000 WiSig candidate packet-views. Capture the exact native cascade, use 8/64 batch after source decision agreement, and reuse fixed same-packet formal comparator predictions.",
+    "Priority LoRa N210-2, N210-3, Pluto-2, RTL-4, RTL-9; WiSig 14-7, 8-8, 7-14. Report all registered groups.",
+    "One CAD-B1 restoration/end-to-end profile per data set. Both formal predictions frozen before either scorer."
+  ],
+  "registered_at": "2026-12-02T13:05:40+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "state": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-directional-prior-s2026120689-r01-release",
+    "code_commit": "0ba1e8fae1f2cf268fa76e91d2c2aeea961b6b89",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-directional-prior-s2026120689-r01"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-directional-prior-s2026120689-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_directional_prior_run fit n607-project:/releases/20261202-phase1-wisig-r17-directional-prior-s2026120689-r01-release/runtime.json",
+    "cuda": "5"
+  },
+  "fit_bytes": 1374,
+  "status": "VERIFIED",
+  "utc": "2026-12-02T03:50:51.664596+00:00"
+}

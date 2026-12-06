@@ -1,0 +1,476 @@
+{
+  "verified": "VERIFIED",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 512,
+      "wisig": 92
+    },
+    "time": "2026-12-01T02:03:15+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "70fcf0e41d376bc46b402c9e694962c2bf29f067",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "diagnostic_ready": true
+    },
+    "fits": {
+      "lora": {},
+      "wisig": {}
+    },
+    "weights": {
+      "lora": 0,
+      "wisig": 0
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "lora",
+        "code_commit": "70fcf0e41d376bc46b402c9e694962c2bf29f067",
+        "platform_parent": "20261201-phase1-unified-physical-cascade-source-s2026120151-r01",
+        "source_role": "U_s",
+        "packets": 256,
+        "parent_counts_match": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 38.119062409736216,
+        "scoring_seconds": 15.38573375204578,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 256,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 256,
+                  "recovered": 2,
+                  "lost": 0
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 254,
+                  "recovered": 0,
+                  "lost": 2
+                },
+                "from_anchor": {
+                  "matches": 254,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 254,
+                  "recovered": 0,
+                  "lost": 2
+                },
+                "from_anchor": {
+                  "matches": 254,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 0.010989363305270672,
+              "full": 0.01648399420082569
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 236,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 236,
+                  "recovered": 3,
+                  "lost": 12
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 245,
+                  "recovered": 12,
+                  "lost": 3
+                },
+                "from_anchor": {
+                  "matches": 245,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 245,
+                  "recovered": 13,
+                  "lost": 4
+                },
+                "from_anchor": {
+                  "matches": 245,
+                  "recovered": 1,
+                  "lost": 1
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 0.018936002627015114,
+              "full": 0.02840384840965271
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 124,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 124,
+                  "recovered": 16,
+                  "lost": 48
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 156,
+                  "recovered": 48,
+                  "lost": 16
+                },
+                "from_anchor": {
+                  "matches": 156,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 159,
+                  "recovered": 56,
+                  "lost": 21
+                },
+                "from_anchor": {
+                  "matches": 159,
+                  "recovered": 20,
+                  "lost": 17
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 0.24561932682991028,
+              "full": 0.36842235922813416
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "wisig",
+        "code_commit": "70fcf0e41d376bc46b402c9e694962c2bf29f067",
+        "platform_parent": "20261201-phase1-unified-physical-cascade-source-s2026120151-r01",
+        "source_role": "U_s",
+        "packets": 256,
+        "parent_counts_match": true,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 36.003977441228926,
+        "scoring_seconds": 3.139604102820158,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 256,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 256,
+                  "recovered": 1,
+                  "lost": 0
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "anchor_map": {
+                "from_raw": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 255,
+                  "recovered": 1,
+                  "lost": 1
+                }
+              },
+              "unroll1": {
+                "from_raw": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 255,
+                  "recovered": 1,
+                  "lost": 1
+                }
+              },
+              "unroll2": {
+                "from_raw": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 255,
+                  "recovered": 1,
+                  "lost": 1
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 255,
+                  "recovered": 0,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 255,
+                  "recovered": 1,
+                  "lost": 1
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 0.010686530731618404,
+              "anchor_map": 0.009126358665525913,
+              "unroll1": 0.009126369841396809,
+              "unroll2": 0.009126216173171997,
+              "full": 0.009126199409365654
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 245,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 245,
+                  "recovered": 1,
+                  "lost": 7
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 251,
+                  "recovered": 7,
+                  "lost": 1
+                },
+                "from_anchor": {
+                  "matches": 251,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "anchor_map": {
+                "from_raw": {
+                  "matches": 254,
+                  "recovered": 9,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 254,
+                  "recovered": 3,
+                  "lost": 0
+                }
+              },
+              "unroll1": {
+                "from_raw": {
+                  "matches": 249,
+                  "recovered": 8,
+                  "lost": 4
+                },
+                "from_anchor": {
+                  "matches": 249,
+                  "recovered": 3,
+                  "lost": 5
+                }
+              },
+              "unroll2": {
+                "from_raw": {
+                  "matches": 229,
+                  "recovered": 8,
+                  "lost": 24
+                },
+                "from_anchor": {
+                  "matches": 229,
+                  "recovered": 4,
+                  "lost": 26
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 252,
+                  "recovered": 9,
+                  "lost": 2
+                },
+                "from_anchor": {
+                  "matches": 252,
+                  "recovered": 2,
+                  "lost": 1
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 1.406887173652649,
+              "anchor_map": 1.4082273244857788,
+              "unroll1": 1.408231258392334,
+              "unroll2": 1.4115620851516724,
+              "full": 1.406599760055542
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "from_raw": {
+                  "matches": 160,
+                  "recovered": 0,
+                  "lost": 0
+                },
+                "from_anchor": {
+                  "matches": 160,
+                  "recovered": 8,
+                  "lost": 54
+                }
+              },
+              "anchor": {
+                "from_raw": {
+                  "matches": 206,
+                  "recovered": 54,
+                  "lost": 8
+                },
+                "from_anchor": {
+                  "matches": 206,
+                  "recovered": 0,
+                  "lost": 0
+                }
+              },
+              "anchor_map": {
+                "from_raw": {
+                  "matches": 213,
+                  "recovered": 60,
+                  "lost": 7
+                },
+                "from_anchor": {
+                  "matches": 213,
+                  "recovered": 8,
+                  "lost": 1
+                }
+              },
+              "unroll1": {
+                "from_raw": {
+                  "matches": 174,
+                  "recovered": 35,
+                  "lost": 21
+                },
+                "from_anchor": {
+                  "matches": 174,
+                  "recovered": 11,
+                  "lost": 43
+                }
+              },
+              "unroll2": {
+                "from_raw": {
+                  "matches": 170,
+                  "recovered": 34,
+                  "lost": 24
+                },
+                "from_anchor": {
+                  "matches": 170,
+                  "recovered": 11,
+                  "lost": 47
+                }
+              },
+              "full": {
+                "from_raw": {
+                  "matches": 227,
+                  "recovered": 72,
+                  "lost": 5
+                },
+                "from_anchor": {
+                  "matches": 227,
+                  "recovered": 27,
+                  "lost": 6
+                }
+              }
+            },
+            "median_edit_rms": {
+              "anchor": 1.3960504531860352,
+              "anchor_map": 1.3997408151626587,
+              "unroll1": 1.397057294845581,
+              "unroll2": 1.3915303945541382,
+              "full": 1.3995057344436646
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_REFERENCE_STAGE_REAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_REFERENCE_STAGE_COMPLETE lora"
+      ],
+      "wisig": [
+        "UNIFIED_REFERENCE_STAGE_REAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_REFERENCE_STAGE_COMPLETE wisig"
+      ]
+    },
+    "controller_log": []
+  },
+  "live_observations": {
+    "worker_pid_cwd_cmdline_cuda_binding": {
+      "lora": true,
+      "wisig": true
+    },
+    "actual_nvidia_smi_compute_sample": {
+      "lora": true,
+      "wisig": null
+    },
+    "log_growth_at_terminal": {
+      "lora": 512,
+      "wisig": 92
+    }
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "all_half": {
+      "by_scene": {
+        "clean": 293,
+        "practical_high": 280,
+        "practical_mid": 259,
+        "practical_low_suburban": 247,
+        "practical_high_urban": 269,
+        "practical_mid_urban": 215,
+        "practical_low_urban": 164
+      },
+      "six_correct": 1434,
+      "low_urban_correct": 164,
+      "six_corr": 97,
+      "six_harm": 57,
+      "net_six": 40,
+      "net_low": 14,
+      "CI95_net_six": [
+        17.0,
+        65.0
+      ],
+      "CI95_net_low": [
+        1.0,
+        27.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 11,
+        "b200_mini_1": 10,
+        "b210_1": 8,
+        "pluto_1": 4,
+        "rtl_1": 7
+      }
+    },
+    "weak_gain_control_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 272,
+        "practical_mid": 247,
+        "practical_low_suburban": 244,
+        "practical_high_urban": 260,
+        "practical_mid_urban": 202,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1402,
+      "low_urban_correct": 177,
+      "six_corr": 143,
+      "six_harm": 135,
+      "net_six": 8,
+      "net_low": 27,
+      "CI95_net_six": [
+        -28.0,
+        45.0
+      ],
+      "CI95_net_low": [
+        11.0,
+        44.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 7,
+        "b200_mini_1": -6,
+        "b210_1": 2,
+        "pluto_1": -3,
+        "rtl_1": 8
+      }
+    },
+    "weak_gain_private_half": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 275,
+        "practical_mid": 251,
+        "practical_low_suburban": 231,
+        "practical_high_urban": 263,
+        "practical_mid_urban": 202,
+        "practical_low_urban": 176
+      },
+      "six_correct": 1398,
+      "low_urban_correct": 176,
+      "six_corr": 132,
+      "six_harm": 128,
+      "net_six": 4,
+      "net_low": 26,
+      "CI95_net_six": [
+        -31.025,
+        40.0
+      ],
+      "CI95_net_low": [
+        10.0,
+        43.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 6,
+        "b200_mini_1": -7,
+        "b210_1": 1,
+        "pluto_1": -1,
+        "rtl_1": 5
+      }
+    },
+    "weak_gain_control_full": {
+      "by_scene": {
+        "clean": 292,
+        "practical_high": 239,
+        "practical_mid": 196,
+        "practical_low_suburban": 186,
+        "practical_high_urban": 232,
+        "practical_mid_urban": 164,
+        "practical_low_urban": 114
+      },
+      "six_correct": 1131,
+      "low_urban_correct": 114,
+      "six_corr": 96,
+      "six_harm": 359,
+      "net_six": -263,
+      "net_low": -36,
+      "CI95_net_six": [
+        -320.025,
+        -209.0
+      ],
+      "CI95_net_low": [
+        -56.0,
+        -16.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -56,
+        "b200_mini_1": -49,
+        "b210_1": -64,
+        "pluto_1": -71,
+        "rtl_1": -23
+      }
+    },
+    "weak_gain_private_full": {
+      "by_scene": {
+        "clean": 291,
+        "practical_high": 256,
+        "practical_mid": 226,
+        "practical_low_suburban": 221,
+        "practical_high_urban": 242,
+        "practical_mid_urban": 182,
+        "practical_low_urban": 114
+      },
+      "six_correct": 1241,
+      "low_urban_correct": 114,
+      "six_corr": 102,
+      "six_harm": 255,
+      "net_six": -153,
+      "net_low": -36,
+      "CI95_net_six": [
+        -200.025,
+        -106.0
+      ],
+      "CI95_net_low": [
+        -53.0,
+        -18.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -41,
+        "b200_mini_1": -26,
+        "b210_1": -41,
+        "pluto_1": -37,
+        "rtl_1": -8
+      }
+    },
+    "frozen_unet_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 275,
+        "practical_mid": 258,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 207,
+        "practical_low_urban": 181
+      },
+      "six_correct": 1429,
+      "low_urban_correct": 181,
+      "six_corr": 143,
+      "six_harm": 108,
+      "net_six": 35,
+      "net_low": 31,
+      "CI95_net_six": [
+        1.0,
+        69.0
+      ],
+      "CI95_net_low": [
+        15.0,
+        47.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 10,
+        "b210_1": 5,
+        "pluto_1": -2,
+        "rtl_1": 12
+      }
+    },
+    "outer_parent_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1441,
+      "low_urban_correct": 177,
+      "six_corr": 112,
+      "six_harm": 65,
+      "net_six": 47,
+      "net_low": 27,
+      "CI95_net_six": [
+        20.0,
+        75.0
+      ],
+      "CI95_net_low": [
+        12.0,
+        42.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 14,
+        "b210_1": 9,
+        "pluto_1": -3,
+        "rtl_1": 17
+      }
+    },
+    "weak_gain_control_s24000_half": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 274,
+        "practical_mid": 251,
+        "practical_low_suburban": 238,
+        "practical_high_urban": 256,
+        "practical_mid_urban": 202,
+        "practical_low_urban": 166
+      },
+      "six_correct": 1387,
+      "low_urban_correct": 166,
+      "six_corr": 137,
+      "six_harm": 144,
+      "net_six": -7,
+      "net_low": 16,
+      "CI95_net_six": [
+        -45.0,
+        30.024999999999864
+      ],
+      "CI95_net_low": [
+        -1.0,
+        33.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -2,
+        "b200_mini_1": -11,
+        "b210_1": 2,
+        "pluto_1": -3,
+        "rtl_1": 7
+      }
+    },
+    "weak_gain_private_s24000_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 273,
+        "practical_mid": 251,
+        "practical_low_suburban": 234,
+        "practical_high_urban": 258,
+        "practical_mid_urban": 210,
+        "practical_low_urban": 173
+      },
+      "six_correct": 1399,
+      "low_urban_correct": 173,
+      "six_corr": 126,
+      "six_harm": 121,
+      "net_six": 5,
+      "net_low": 23,
+      "CI95_net_six": [
+        -31.0,
+        42.0
+      ],
+      "CI95_net_low": [
+        7.0,
+        39.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 1,
+        "b200_mini_1": -5,
+        "b210_1": 0,
+        "pluto_1": 2,
+        "rtl_1": 7
+      }
+    }
+  },
+  "waveform": {
+    "route": "full_native",
+    "source_frozen_G": "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+    "activation": {
+      "clean": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_high": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_mid": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_low_suburban": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_high_urban": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_mid_urban": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "practical_low_urban": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ]
+    },
+    "ungated": true,
+    "amplitudes": [
+      0.5,
+      1.0
+    ],
+    "candidate_run": "20261127-phase1-lora-w24-weak-transfer-s2026112991-r01",
+    "candidate_steps": 48000,
+    "source_intermediate": 24000
+  },
+  "paired_contrasts": {
+    "weak_gain_private_half_vs_weak_gain_control_half": {
+      "net_six": -4,
+      "net_low": -1,
+      "CI95_net_six": [
+        -27.0,
+        19.024999999999864
+      ],
+      "CI95_net_low": [
+        -13.0,
+        11.0
+      ]
+    },
+    "weak_gain_private_full_vs_weak_gain_control_full": {
+      "net_six": 110,
+      "net_low": 0,
+      "CI95_net_six": [
+        75.0,
+        144.0
+      ],
+      "CI95_net_low": [
+        -10.0,
+        10.0
+      ]
+    },
+    "weak_gain_private_half_vs_direct": {
+      "net_six": 4,
+      "net_low": 26,
+      "CI95_net_six": [
+        -31.025,
+        40.0
+      ],
+      "CI95_net_low": [
+        10.0,
+        43.0
+      ]
+    },
+    "weak_gain_private_half_vs_frozen_unet_half": {
+      "net_six": -31,
+      "net_low": -5,
+      "CI95_net_six": [
+        -58.025,
+        -5.0
+      ],
+      "CI95_net_low": [
+        -16.0,
+        6.0
+      ]
+    },
+    "weak_gain_private_half_vs_outer_parent_half": {
+      "net_six": -43,
+      "net_low": -1,
+      "CI95_net_six": [
+        -76.0,
+        -13.0
+      ],
+      "CI95_net_low": [
+        -15.0,
+        14.0
+      ]
+    },
+    "weak_gain_private_s24000_half_vs_weak_gain_control_s24000_half": {
+      "net_six": 12,
+      "net_low": 7,
+      "CI95_net_six": [
+        -22.0,
+        45.0
+      ],
+      "CI95_net_low": [
+        -6.0,
+        19.0
+      ]
+    },
+    "weak_gain_control_half_vs_weak_gain_control_s24000_half": {
+      "net_six": 15,
+      "net_low": 11,
+      "CI95_net_six": [
+        -8.0,
+        39.0
+      ],
+      "CI95_net_low": [
+        2.0,
+        21.0
+      ]
+    },
+    "weak_gain_private_half_vs_weak_gain_private_s24000_half": {
+      "net_six": -1,
+      "net_low": 3,
+      "CI95_net_six": [
+        -21.0,
+        17.0
+      ],
+      "CI95_net_low": [
+        -6.0,
+        12.0
+      ]
+    }
+  }
+}

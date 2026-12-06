@@ -1,0 +1,134 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      298,
+      298,
+      298,
+      298,
+      298,
+      298,
+      298
+    ],
+    "practical_low_urban": [
+      187,
+      262,
+      161,
+      266,
+      262,
+      259,
+      260
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 82,
+      "harmed": 9,
+      "net": 73,
+      "half_nets": [
+        40,
+        33
+      ],
+      "ci95": [
+        56.0,
+        89.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 0,
+      "harmed": 2,
+      "net": -2,
+      "half_nets": [
+        -1,
+        -1
+      ],
+      "ci95": [
+        -5.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 109,
+      "harmed": 10,
+      "net": 99,
+      "half_nets": [
+        46,
+        53
+      ],
+      "ci95": [
+        81.0,
+        116.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 2,
+      "harmed": 8,
+      "net": -6,
+      "half_nets": [
+        -2,
+        -4
+      ],
+      "ci95": [
+        -12.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "urban_fusion": {
+      "repaired": 0,
+      "harmed": 2,
+      "net": -2,
+      "half_nets": [
+        -1,
+        -1
+      ],
+      "ci95": [
+        -5.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "action_fusion": {
+      "repaired": 1,
+      "harmed": 0,
+      "net": 1,
+      "half_nets": [
+        0,
+        1
+      ],
+      "ci95": [
+        0.0,
+        3.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0,
+    "prior_fusion": 0,
+    "urban_fusion": 0,
+    "action_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Physical IDs exclude our previous 5400 source V screens and one smoke packet; both parents chosen using exposed source V; source V historically exposed."
+}

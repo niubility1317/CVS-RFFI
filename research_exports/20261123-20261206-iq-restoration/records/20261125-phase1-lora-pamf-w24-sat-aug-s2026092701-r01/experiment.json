@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+  "group_id": "phase1-lora-w24-satellite-augmentation",
+  "display_name": "星地增强 W24 三种子复现 · 2026092701",
+  "description": "固定原星地增强 W24 配方，新增独立模型种子和冻结后七景盲评。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "w24",
+    "dura",
+    "truth-last",
+    "full-practical"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+    "20261125-phase1-lora-w24-native-full-s2026092702-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前 LoRa 和 WiSig 恢复研发目标，用户指定星地增强 W24 为默认 LoRa 识别器",
+  "code": {
+    "commit": "abd0f4332aba04ac4cbca42cb5a3449193a9bbf2",
+    "checkout": "n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010",
+    "environment": "N607 registered LoRa FP32 environment and frozen W24 source release",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex samples at 1 MS/s. W24 uses 8 x 2 x 432. Native Full has zero outside capture and compensates numerical delay.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json and n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids; target order is the registered per-receiver packet_indices permutation",
+    "label_map_ref": "official LoRa transmitter 31-40 mapped to 0-9 by independent score",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "historical 7/63/30; frozen evaluation only",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE physical raw contract reused; 15 x 2000 unique target packets",
+    "support_query_ref": null,
+    "leo_config_ref": "Full native post_sync/no-EQ, 868.1 MHz, clean and six practical VIEWS; docs/PROJECT_PROTOCOL.md"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "One replication seed in the three-seed original Full comparison, no claims on 256 kHz Residual."
+  },
+  "checkpoint": {
+    "initialization": "Fresh W24 weights for this independent model seed. No parent checkpoint in fit. Same frozen G after F freeze.",
+    "sources": [
+      "20261125-phase1-lora-dura-complex-response-m1-r01"
+    ],
+    "contract_check_ref": "source_contract plus frozen per-checkpoint source provenance and W24 selection",
+    "provenance_verdict": "Official identical source L/U/V physical split; reuse exact original two augmented L-only views. Target absent from train config.",
+    "selection_rule": "Clean V E100/104/108/112, max correct then min NLL; no target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 01a208a9-57df-7f82-a078-cd9477adf998",
+    "gpu_policy": "First eligible card in 2,3,5 with at least 12288 MiB free; one run worker. 12 CPU view workers.",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+    "remote_log_root": "n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+    "local_artifact_root": "project:/local_artifacts/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_sat_aug publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/release --seed 2026092701",
+    "stop_rule": "GPU wait 3600s, contract/smoke failure, nonfinite output or incomplete matrix. Preserve immutable root."
+  },
+  "expected_artifacts": [
+    "fit-smoke.json",
+    "F/epochs.jsonl",
+    "F/complete.json",
+    "F/best.pt",
+    "smoke.json",
+    "210 predictions",
+    "independent scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_F1",
+      "correct",
+      "repairs",
+      "harms",
+      "net",
+      "clean",
+      "six_scenario_mean"
+    ],
+    "dimensions": [
+      "mode",
+      "view",
+      "receiver",
+      "W24_seed"
+    ],
+    "prediction_ref": "n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/predictions",
+    "scorer_ref": "python -m experiments.pamf_lora_main.w24_sat_aug score"
+  },
+  "rows": [
+    {
+      "row_id": "w24-sat-aug-s2026092701",
+      "method": "Original PAMF W24 plus labeled source Full native satellite CE weight .5",
+      "purpose": "two paired readouts after one W24 satellite augmentation training",
+      "config_ref": "experiments.pamf_lora_main.w24_sat_aug",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01-release/runtime.json",
+      "data_overrides": {
+        "augmented_role": "L_s",
+        "augmented_draws": 2,
+        "readouts": [
+          "direct",
+          "complex_response_half_center"
+        ],
+        "augmentation_cache_ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Random network and U generator seed 2026092701. Same labeled order seed 721, source augmentation seed and raw Full stream.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": "AdamW",
+      "lr": "original W24 LR and two-stage cosine schedule",
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96 supervised + 16 REPL, 9856 optimizer updates and 9856 labeled satellite minibatches",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/predictions",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/fit.log; n607-project:/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/evaluate.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_sat_aug publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01/release --seed 2026092701",
+      "expected_artifacts": [
+        "fit-smoke.json",
+        "F/epochs.jsonl",
+        "F/complete.json",
+        "F/best.pt",
+        "smoke.json",
+        "210 predictions",
+        "independent scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Run is a fixed replication; report regardless of the frozen source score.",
+    "The original default E104 remains frozen. The extra seed uses no W24 weight inheritance.",
+    "Source U labels and target handles are excluded from fit. Odds and physical order in the two source L augmentation views are reused exactly."
+  ],
+  "registered_at": "2026-11-25T10:16:55+00:00"
+}

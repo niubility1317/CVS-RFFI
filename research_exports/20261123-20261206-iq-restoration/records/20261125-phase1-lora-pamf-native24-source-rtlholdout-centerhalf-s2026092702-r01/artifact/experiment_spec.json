@@ -1,0 +1,126 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri W24 仅衰减中心高频尾带的 RTL 留一诊断",
+  "description": "基于原 W24 固定模型的全量源 V 分离诊断，从零在四接收机 2240 个 L 包拟合 48 轮。以 12.5% 概率将有标包的原生高频尾带幅度降为 0.5 倍，并仅取处理后的 384 点中心，保留原始两端各 24 点。另一 87.5% 保持原样。源 V 固定第 48 轮在原始输入上评分。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02",
+    "20261125-phase1-lora-pamf-native24-source-rtlholdout-band6db-s2026092702-r01"
+  ],
+  "code": {
+    "commit": "76606dd0f31835f22bfeb04d1fba9ee12edc87a2",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "Windows ssr-gpu; RTX 5070 Ti; FP32 TF32 off; explicit per-run TorchInductor cache",
+    "cwd": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "local_cwd": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\data\\source\\contract.json",
+    "physical_ids_ref": "project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\data\\source\\contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "本机物理源，384×8 中心加 W24 原生边缘。拟合 L 2240 个非 rtl_1 源包，冻结后分层读源 V。",
+    "target_packets": 0,
+    "target_receiver_count": 0
+  },
+  "permissions": {
+    "regime": "source-only held-receiver falsification",
+    "training": "L_s 四接收机 2240，U_s 不打开",
+    "query_use": "源 V 只在两个模型固定 E48 冻结后读取；无目标数据路径。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "Fixed E48 for each source-only diagnostic, no model selection and no official target prediction."
+  },
+  "execution": {
+    "host": "Windows local",
+    "launch_owner": "current LoRa goal",
+    "launch_command": "\"<host-home>/.conda/envs/ssr-gpu/python.exe\" -u \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\launch_explicit_cache.py\" \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\torch_compile\" \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\runtime.json\"",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01",
+    "local_run_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\local-fit",
+    "gpu_policy": "本机 RTX 5070 Ti CUDA:0，单行固定 48 轮，显式 torch 编译缓存",
+    "stop_rule": "Source-role violation, nonfinite loss/gradient or output collision."
+  },
+  "expected_artifacts": [
+    "protocol-smoke/smoke.json",
+    "local-fit/F/<row>/epochs.jsonl",
+    "local-fit/F/<row>/model.pt",
+    "local-fit/F/<row>/frozen.json",
+    "local-fit/source_holdout_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source held RTL V correctness",
+      "seen 4 source RX V correctness",
+      "source V NLL"
+    ],
+    "dimensions": [
+      "arm",
+      "receiver",
+      "TX",
+      "seed"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "native24_center_half",
+      "method": "PAMF-Tri W24 source supervised diagnostic",
+      "purpose": {
+        "excluded_RX": "rtl_1",
+        "n_L": 2240,
+        "center_tail_gain": 0.5,
+        "probability": 0.125,
+        "edge_transform": "identity"
+      },
+      "config_ref": "experiments/pamf_lora_main/native_source_holdout.py#CENTER_ROWS",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\runtime.json",
+      "epochs": 48,
+      "updates": 3360,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "unlabeled_batch": 0,
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\local-fit\\F\\native24_center_half",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-centerhalf-s2026092702-r01\\fit.stdout.log",
+      "seed_notes": "固定原 LoRa 物理角色。模型与数据顺序沿用登记种子，无 Phase1 support 和测试选择。"
+    }
+  ],
+  "notes": [
+    "固定 E48 并先冻结，再评原始源 V。对照在 rtl_1 为 1954/2400，其余四个 RX 为 9473/9600。RTL 至少多 24 包，且其余四台总计最多少 24 包，作为检出改善的诊断标准。该诊断不更改已发布 N607 运行、正式源验证门槛或 clean 盲测规则。",
+    "依据同一冻结 W24 源 V 的 7 条输入反事实对照。整体翻倍时 TX38 净减 360 包；只衰减中心时完整 V 净减 9 包，RTL 净增 3 包。只使用源数据。"
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "direct": {
+    "0": {
+      "n": 20,
+      "baseline": 6,
+      "candidate": 10,
+      "repaired": 6,
+      "harmed": 2,
+      "net": 4
+    },
+    "1": {
+      "n": 37,
+      "baseline": 13,
+      "candidate": 18,
+      "repaired": 7,
+      "harmed": 2,
+      "net": 5
+    },
+    "2": {
+      "n": 27,
+      "baseline": 14,
+      "candidate": 16,
+      "repaired": 3,
+      "harmed": 1,
+      "net": 2
+    },
+    "3": {
+      "n": 35,
+      "baseline": 12,
+      "candidate": 13,
+      "repaired": 5,
+      "harmed": 4,
+      "net": 1
+    },
+    "4": {
+      "n": 22,
+      "baseline": 9,
+      "candidate": 10,
+      "repaired": 3,
+      "harmed": 2,
+      "net": 1
+    },
+    "5": {
+      "n": 22,
+      "baseline": 13,
+      "candidate": 9,
+      "repaired": 2,
+      "harmed": 6,
+      "net": -4
+    },
+    "6": {
+      "n": 33,
+      "baseline": 16,
+      "candidate": 25,
+      "repaired": 10,
+      "harmed": 1,
+      "net": 9
+    },
+    "7": {
+      "n": 37,
+      "baseline": 26,
+      "candidate": 29,
+      "repaired": 5,
+      "harmed": 2,
+      "net": 3
+    },
+    "8": {
+      "n": 32,
+      "baseline": 13,
+      "candidate": 24,
+      "repaired": 12,
+      "harmed": 1,
+      "net": 11
+    },
+    "9": {
+      "n": 35,
+      "baseline": 18,
+      "candidate": 25,
+      "repaired": 8,
+      "harmed": 1,
+      "net": 7
+    }
+  },
+  "lora_native_r17": {
+    "0": {
+      "n": 20,
+      "baseline": 4,
+      "candidate": 10,
+      "repaired": 7,
+      "harmed": 1,
+      "net": 6
+    },
+    "1": {
+      "n": 37,
+      "baseline": 8,
+      "candidate": 18,
+      "repaired": 10,
+      "harmed": 0,
+      "net": 10
+    },
+    "2": {
+      "n": 27,
+      "baseline": 6,
+      "candidate": 16,
+      "repaired": 12,
+      "harmed": 2,
+      "net": 10
+    },
+    "3": {
+      "n": 35,
+      "baseline": 9,
+      "candidate": 13,
+      "repaired": 8,
+      "harmed": 4,
+      "net": 4
+    },
+    "4": {
+      "n": 22,
+      "baseline": 3,
+      "candidate": 10,
+      "repaired": 9,
+      "harmed": 2,
+      "net": 7
+    },
+    "5": {
+      "n": 22,
+      "baseline": 11,
+      "candidate": 9,
+      "repaired": 2,
+      "harmed": 4,
+      "net": -2
+    },
+    "6": {
+      "n": 33,
+      "baseline": 3,
+      "candidate": 25,
+      "repaired": 22,
+      "harmed": 0,
+      "net": 22
+    },
+    "7": {
+      "n": 37,
+      "baseline": 9,
+      "candidate": 29,
+      "repaired": 22,
+      "harmed": 2,
+      "net": 20
+    },
+    "8": {
+      "n": 32,
+      "baseline": 9,
+      "candidate": 24,
+      "repaired": 15,
+      "harmed": 0,
+      "net": 15
+    },
+    "9": {
+      "n": 35,
+      "baseline": 5,
+      "candidate": 25,
+      "repaired": 22,
+      "harmed": 2,
+      "net": 20
+    }
+  },
+  "real_gain": {
+    "0": {
+      "n": 20,
+      "baseline": 10,
+      "candidate": 10,
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0
+    },
+    "1": {
+      "n": 37,
+      "baseline": 19,
+      "candidate": 18,
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1
+    },
+    "2": {
+      "n": 27,
+      "baseline": 16,
+      "candidate": 16,
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0
+    },
+    "3": {
+      "n": 35,
+      "baseline": 13,
+      "candidate": 13,
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0
+    },
+    "4": {
+      "n": 22,
+      "baseline": 11,
+      "candidate": 10,
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1
+    },
+    "5": {
+      "n": 22,
+      "baseline": 12,
+      "candidate": 9,
+      "repaired": 0,
+      "harmed": 3,
+      "net": -3
+    },
+    "6": {
+      "n": 33,
+      "baseline": 25,
+      "candidate": 25,
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0
+    },
+    "7": {
+      "n": 37,
+      "baseline": 29,
+      "candidate": 29,
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0
+    },
+    "8": {
+      "n": 32,
+      "baseline": 25,
+      "candidate": 24,
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1
+    },
+    "9": {
+      "n": 35,
+      "baseline": 24,
+      "candidate": 25,
+      "repaired": 1,
+      "harmed": 0,
+      "net": 1
+    }
+  },
+  "adapted_r69": {
+    "0": {
+      "n": 20,
+      "baseline": 5,
+      "candidate": 10,
+      "repaired": 6,
+      "harmed": 1,
+      "net": 5
+    },
+    "1": {
+      "n": 37,
+      "baseline": 13,
+      "candidate": 18,
+      "repaired": 7,
+      "harmed": 2,
+      "net": 5
+    },
+    "2": {
+      "n": 27,
+      "baseline": 15,
+      "candidate": 16,
+      "repaired": 2,
+      "harmed": 1,
+      "net": 1
+    },
+    "3": {
+      "n": 35,
+      "baseline": 13,
+      "candidate": 13,
+      "repaired": 4,
+      "harmed": 4,
+      "net": 0
+    },
+    "4": {
+      "n": 22,
+      "baseline": 9,
+      "candidate": 10,
+      "repaired": 3,
+      "harmed": 2,
+      "net": 1
+    },
+    "5": {
+      "n": 22,
+      "baseline": 14,
+      "candidate": 9,
+      "repaired": 1,
+      "harmed": 6,
+      "net": -5
+    },
+    "6": {
+      "n": 33,
+      "baseline": 16,
+      "candidate": 25,
+      "repaired": 10,
+      "harmed": 1,
+      "net": 9
+    },
+    "7": {
+      "n": 37,
+      "baseline": 23,
+      "candidate": 29,
+      "repaired": 6,
+      "harmed": 0,
+      "net": 6
+    },
+    "8": {
+      "n": 32,
+      "baseline": 15,
+      "candidate": 24,
+      "repaired": 10,
+      "harmed": 1,
+      "net": 9
+    },
+    "9": {
+      "n": 35,
+      "baseline": 18,
+      "candidate": 25,
+      "repaired": 8,
+      "harmed": 1,
+      "net": 7
+    }
+  }
+}

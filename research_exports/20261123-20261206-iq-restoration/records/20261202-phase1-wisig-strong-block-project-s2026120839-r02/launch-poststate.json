@@ -1,0 +1,25 @@
+{
+  "run": "20261202-phase1-wisig-strong-block-project-s2026120839-r02",
+  "dataset": "wisig",
+  "remote_status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 7
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-strong-block-project-s2026120839-r02-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_block_projection_run fit n607-project:/releases/20261202-phase1-wisig-strong-block-project-s2026120839-r02-release/runtime.json",
+    "cuda": "7"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-strong-block-project-s2026120839-r02-release",
+    "code_commit": "5b493385ad1dd8a1874908b82a809baa99f67cfa",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-strong-block-project-s2026120839-r02"
+  },
+  "fit_bytes_before": 601,
+  "fit_bytes_now": 871,
+  "last_step": "BLOCK_PROJECT_STEP wisig 300 0.457632452249527 0.8736469745635986"
+}

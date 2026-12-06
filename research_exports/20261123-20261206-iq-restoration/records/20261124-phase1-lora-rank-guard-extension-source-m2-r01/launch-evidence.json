@@ -1,0 +1,21 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-rank-guard-extension-source-m2-r01-release",
+  "code_commit": "0789ee3329648db6ee348c7fea56adf3a2171237",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "SUBMITTED_NOT_YET_VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-rank-guard-extension-source-m2-r01",
+  "state": "RUNNING_VERIFIED",
+  "fit_pid": 2235652,
+  "smoke_pid": 2235344,
+  "workers": [
+    {
+      "route": "full",
+      "gpu": 3
+    },
+    {
+      "route": "residual",
+      "gpu": 2
+    }
+  ]
+}

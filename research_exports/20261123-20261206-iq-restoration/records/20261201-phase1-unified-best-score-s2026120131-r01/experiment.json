@@ -1,0 +1,191 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-best-score-s2026120131-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Selected shared amplitude-phase model, complete independent scoring",
+  "description": "One shared native architecture on 30,000 LoRa and 168,000 WiSig target physical IDs across the complete seven-view matrix.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-best-train-s2026120131-r01",
+    "20261201-phase1-unified-best-formal-s2026120131-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "985001ccd98dbc883e52c0643b378737db2d83b9",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32/TF32 off for prediction, independent CPU scoring; LoRa truth on local Windows.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-best-formal-s2026120131-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 native complex IQ, identical UnifiedComplexDirectionRestorer",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "target": "fixed physical IDs; truth independent and after predictions"
+    },
+    "physical_ids_ref": "LoRa Full 15x2000; WiSig Main 126000 cross_rx and 42000 cross_both; canonical observation",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full/Main and prior development panels exposed; report as development formal test with fixed current selection from source only."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "independent_truth_last",
+    "claim_scope": "Frozen candidate and existing per-dataset default F; matching seven views. Scores and group analysis on fixed predictions only."
+  },
+  "checkpoint": {
+    "initialization": "Use pinned formal step-1200 weights from 20261201-phase1-unified-best-train-s2026120131-r01 at commit 45145e0ce4ea575fba169ae6ac355555cb040519.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-best-train-s2026120131-r01",
+        "role": "formal source-only frozen candidate"
+      },
+      {
+        "ref": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+        "role": "previous exact same-packet prediction controls, no model inheritance"
+      }
+    ],
+    "selection_rule": "All formal predictions use the one source-selected method. Target outcomes do not feed back."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "CPU only. WiSig on N607; LoRa on local workstation.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-best-score-s2026120131-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_best_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-best-formal-s2026120131-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-best-score-s2026120131-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+    "stop_rule": "Truth stays closed until both prediction matrices are complete; preserve frozen predictions on score error."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "wisig/scores.json",
+    "local/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "seven-view accuracy",
+      "six-scene mean",
+      "paired corrected and harmed counts",
+      "stratified 95% paired interval",
+      "per RX/TX/day",
+      "strongest matched control and one-pp group gate"
+    ],
+    "dimensions": [
+      "dataset",
+      "variant",
+      "physical IDs",
+      "view",
+      "RX",
+      "TX",
+      "available day"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-unified-best-formal-s2026120131-r01",
+    "scorer_ref": "experiments.pamf_lora_main.unified_best_formal"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Step-1200 selected complex_direction, truth-last score",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_best_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-best-formal-s2026120131-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026120131,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed formal-source seed 2026120131; target physical IDs and channel seeds unchanged.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30,000 target physical IDs x seven views.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01/state.json",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_best_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-best-formal-s2026120131-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-best-score-s2026120131-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Step-1200 selected complex_direction, truth-last score",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_best_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-best-formal-s2026120131-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026120131,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed formal-source seed 2026120131; target physical IDs and channel seeds unchanged.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168,000 target physical IDs x seven views.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-best-score-s2026120131-r01/wisig-score.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_best_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-best-formal-s2026120131-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-best-score-s2026120131-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Same fixed default W24/PAMF heads and native Full target views. LoRa 15 x 2000; WiSig cross_rx 126000 plus cross_both 42000.",
+    "Clean plus six practical scenes. Frozen matched direct/R17/real-gain/DURA controls as available. Exact original LoRa DURA v1 weights remain unavailable.",
+    "Single source-selected complex direction method, separate formal weights. Independent truth-last. Research target histories are disclosed. No target score feeds the method.",
+    "LoRa multiprocess view simulation checked bitwise against registered source renderer before reading target. Batches 8/64 checked against prior exact prediction shape on source.",
+    "Local shard/protocol negatives PASS and one independent launch-critical review PASS."
+  ],
+  "registered_at": "2026-11-30T16:36:43+00:00"
+}

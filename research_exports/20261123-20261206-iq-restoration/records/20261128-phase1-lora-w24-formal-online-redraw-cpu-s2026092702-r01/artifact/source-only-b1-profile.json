@@ -1,0 +1,64 @@
+{
+  "status": "MEASURED",
+  "source_role": "U_s",
+  "target_reads": 0,
+  "label_reads": 0,
+  "formal_decision_parity": true,
+  "runtime_commit": "02ddcf264ce56c03420d866f74b8d95ae9319f54",
+  "torch": "2.1.0+cu121",
+  "threads": 2,
+  "initialization_included": false,
+  "simulation_included": false,
+  "measurement": {
+    "clean": {
+      "direct": {
+        "n": 24,
+        "median_ms": 39.429542999999995,
+        "p95_ms": 43.831598449999994
+      },
+      "fixed_noise_grouped": {
+        "n": 24,
+        "median_ms": 137.6599975,
+        "p95_ms": 152.4135571
+      },
+      "online_noise_grouped": {
+        "n": 24,
+        "median_ms": 139.137079,
+        "p95_ms": 163.6042089
+      },
+      "formal_three_readouts": {
+        "n": 24,
+        "median_ms": 256.921705,
+        "p95_ms": 280.4166194
+      }
+    },
+    "practical_low_urban": {
+      "direct": {
+        "n": 24,
+        "median_ms": 39.784623499999995,
+        "p95_ms": 44.6401853
+      },
+      "fixed_noise_grouped": {
+        "n": 24,
+        "median_ms": 141.713607,
+        "p95_ms": 155.36019240000002
+      },
+      "online_noise_grouped": {
+        "n": 24,
+        "median_ms": 141.31220050000002,
+        "p95_ms": 152.5943279
+      },
+      "formal_three_readouts": {
+        "n": 24,
+        "median_ms": 258.3771945,
+        "p95_ms": 282.50032145
+      }
+    }
+  },
+  "epochs": {
+    "2026092702": 104
+  },
+  "source_frozen_G": "20261128-phase1-lora-w24-online-redraw-directions-s2026112991-r01",
+  "steps": 48000,
+  "parameters": 137430
+}

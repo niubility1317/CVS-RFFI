@@ -1,0 +1,40 @@
+{
+  "lora": {
+    "dataset": "lora",
+    "source_V_n": 24,
+    "seed": 2026113172,
+    "target_reads": 0,
+    "F_reads": 0,
+    "TX_reads": 0,
+    "scope": "Same twenty-four frozen source panel clean IQ, two new generic disturbances",
+    "metrics": {
+      "paired_detail": {
+        "waveform": 0.10623817921926577,
+        "paired_detail": 0.10050990122059981
+      },
+      "matched_waveform": {
+        "waveform": 0.10626099817454815,
+        "paired_detail": 0.10067746477822463
+      }
+    }
+  },
+  "wisig": {
+    "dataset": "wisig",
+    "source_V_n": 24,
+    "seed": 2026113172,
+    "target_reads": 0,
+    "F_reads": 0,
+    "TX_reads": 0,
+    "scope": "Same twenty-four frozen source panel clean IQ, two new generic disturbances",
+    "metrics": {
+      "paired_detail": {
+        "waveform": 0.6510172088940939,
+        "paired_detail": 0.3974480877319972
+      },
+      "matched_waveform": {
+        "waveform": 0.5893349101146063,
+        "paired_detail": 0.4426562984784444
+      }
+    }
+  }
+}

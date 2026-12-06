@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-12-04T22:40:46+08:00",
+  "verdict": "VERIFIED",
+  "code_commit": "c21e7ecd95dfad878a1744966facee7e0f908d1a",
+  "release_archive_transfer": "verified once by publisher",
+  "remote_compile": "PASS",
+  "controller_pid": 1794755,
+  "controller_cwd": "n607-project:/releases/20261204-phase1-dura-full-cohort-m3-r01-release",
+  "run_root": "n607-project:/runs/20261204-phase1-dura-full-cohort-m3-r01",
+  "smoke": {
+    "status": "PASS",
+    "source_count": 4,
+    "target_reads": 0
+  },
+  "prediction": {
+    "seed": 2026092701,
+    "gpu": 3,
+    "cwd_matches_release": true,
+    "log_growth": "FULL_COHORT_PREDICTED 2026092701 cross_rx clean 126000"
+  },
+  "queued_prediction_seeds": [
+    2026092702,
+    2026092703
+  ],
+  "scoring": "not started at observation time"
+}

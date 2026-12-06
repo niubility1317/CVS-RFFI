@@ -1,0 +1,218 @@
+{
+  "remote_submit": {
+    "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+    "code_commit": "0dd7a9dea2be8c79405197dc3b75f0f0ebed4c75",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_lora_main.observation_gain_clean_source",
+      "dispatch",
+      "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json"
+    ],
+    "gpu": ""
+  },
+  "state": {
+    "status": "RUNNING",
+    "target_reads": 0,
+    "gpu_assignments": {
+      "lora": [
+        3,
+        6
+      ],
+      "wisig": [
+        0,
+        4
+      ]
+    }
+  },
+  "workers": [
+    {
+      "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+        "lora",
+        "noise64"
+      ],
+      "gpu": "6",
+      "action": "train",
+      "side": "lora",
+      "arm": "noise64"
+    },
+    {
+      "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+        "lora",
+        "noise16"
+      ],
+      "gpu": "3",
+      "action": "train",
+      "side": "lora",
+      "arm": "noise16"
+    },
+    {
+      "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+        "wisig",
+        "noise16"
+      ],
+      "gpu": "0",
+      "action": "train",
+      "side": "wisig",
+      "arm": "noise16"
+    },
+    {
+      "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+        "wisig",
+        "noise64"
+      ],
+      "gpu": "4",
+      "action": "train",
+      "side": "wisig",
+      "arm": "noise64"
+    }
+  ],
+  "dispatcher": {
+    "bytes": 217,
+    "tail": [
+      "WORKER prepare wisig None 3367670 0",
+      "WORKER prepare lora None 3367671 3",
+      "WORKER train lora noise64 3367941 6",
+      "WORKER train lora noise16 3367942 3",
+      "WORKER train wisig noise16 3367943 0",
+      "WORKER train wisig noise64 3367945 4"
+    ]
+  },
+  "logs": {
+    "lora/prepare.log": {
+      "bytes": 463,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS lora"
+      ]
+    },
+    "lora/noise64/train.log": {
+      "bytes": 653,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_FIT observation 1 {'reconstruction': 1.53037, 'stage_pair': 0.05363, 'clean_identity': 0.0, 'timing': 1.30708, 'clean_trajectory': 0.0, 'action_fidelity': 1.50259, 'noise': 0.02661, 'direction': 0.02661, 'clean_noise': 0.0}"
+      ]
+    },
+    "lora/noise16/train.log": {
+      "bytes": 422,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()"
+      ]
+    },
+    "wisig/prepare.log": {
+      "bytes": 464,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS wisig"
+      ]
+    },
+    "wisig/noise64/train.log": {
+      "bytes": 422,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()"
+      ]
+    },
+    "wisig/noise16/train.log": {
+      "bytes": 422,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()"
+      ]
+    }
+  },
+  "frozen_fits": {
+    "lora": [],
+    "wisig": []
+  },
+  "prediction_ready": {
+    "lora": false,
+    "wisig": false
+  },
+  "gpu_apps": [
+    "4190065, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1704 MiB",
+    "1909557, GPU-56adac86-77cd-36c9-8770-dbf002650461, 6462 MiB",
+    "1934724, GPU-56adac86-77cd-36c9-8770-dbf002650461, 664 MiB",
+    "2008013, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1506 MiB",
+    "2866093, GPU-56adac86-77cd-36c9-8770-dbf002650461, 6990 MiB",
+    "3367943, GPU-56adac86-77cd-36c9-8770-dbf002650461, 406 MiB",
+    "1909479, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 4952 MiB",
+    "1953636, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 306 MiB",
+    "2757377, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 934 MiB",
+    "3224808, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 3400 MiB",
+    "3242360, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 670 MiB",
+    "3251612, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 7192 MiB",
+    "3251571, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 984 MiB",
+    "3251551, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 1318 MiB",
+    "2863931, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7180 MiB",
+    "2897888, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 1138 MiB",
+    "2897886, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 3752 MiB",
+    "3250375, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7834 MiB",
+    "2866080, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6998 MiB",
+    "2866118, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6448 MiB",
+    "2905060, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1166 MiB",
+    "2905059, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 3292 MiB",
+    "3367942, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1280 MiB",
+    "2011854, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 5986 MiB",
+    "3251564, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 7306 MiB",
+    "3357404, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 484 MiB",
+    "3367945, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 418 MiB",
+    "1934410, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7678 MiB",
+    "1934772, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 300 MiB",
+    "2754677, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7024 MiB",
+    "2754604, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 882 MiB",
+    "2897967, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 1510 MiB",
+    "2897968, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 724 MiB",
+    "2008097, GPU-5463e082-259e-537b-603a-01575d45801c, 362 MiB",
+    "2757442, GPU-5463e082-259e-537b-603a-01575d45801c, 2304 MiB",
+    "2907999, GPU-5463e082-259e-537b-603a-01575d45801c, 740 MiB",
+    "2907992, GPU-5463e082-259e-537b-603a-01575d45801c, 1484 MiB",
+    "3251553, GPU-5463e082-259e-537b-603a-01575d45801c, 7192 MiB",
+    "3348750, GPU-5463e082-259e-537b-603a-01575d45801c, 382 MiB",
+    "3367941, GPU-5463e082-259e-537b-603a-01575d45801c, 1280 MiB",
+    "4190073, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 298 MiB",
+    "537057, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 766 MiB",
+    "2866147, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 7006 MiB",
+    "2866078, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 6446 MiB"
+  ]
+}

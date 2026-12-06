@@ -1,0 +1,692 @@
+{
+  "run": "20261201-phase1-unified-teacher-gradient-source-s2026120101-r01",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 660,
+      "wisig": 665
+    },
+    "time": "2026-12-01T00:05:25+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "fd6e80126da0c7f85e36200b41431c1f587f9979",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "diagnostic_ready": true
+    },
+    "fits": {
+      "lora": {},
+      "wisig": {}
+    },
+    "weights": {
+      "lora": 0,
+      "wisig": 0
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "lora",
+        "code_commit": "fd6e80126da0c7f85e36200b41431c1f587f9979",
+        "seed": 2026120101,
+        "source_role": "U_s",
+        "packets_per_view": 64,
+        "cache_run": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "epsilons": [
+          0.01,
+          0.03
+        ],
+        "active_threshold": 0.02,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "elapsed_seconds": 30.089322838932276,
+        "views": {
+          "clean": {
+            "packets": 64,
+            "raw_agrees": 64,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 57
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 55
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 56
+                },
+                "preferred_move_improves_01": 50,
+                "preferred_move_improves_03": 43,
+                "median_preferred_margin_01": 0.11121869087219238,
+                "median_preferred_margin_03": 0.16146278381347656
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 57
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 59
+                },
+                "preferred_move_improves_01": 59,
+                "preferred_move_improves_03": 54,
+                "median_preferred_margin_01": 0.048526763916015625,
+                "median_preferred_margin_03": 0.13004779815673828
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 57,
+                  "agreement": 50
+                },
+                "agreement_03": {
+                  "compared": 51,
+                  "agreement": 43
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 51,
+                  "agreement": 47
+                },
+                "preferred_move_improves_01": 50,
+                "preferred_move_improves_03": 43,
+                "median_preferred_margin_01": 0.0005860328674316406,
+                "median_preferred_margin_03": 0.0014934539794921875
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 55,
+                "preferred_move_improves_03": 45,
+                "median_preferred_margin_01": 2.907726764678955,
+                "median_preferred_margin_03": 1.7349958419799805
+              }
+            }
+          },
+          "practical_high": {
+            "packets": 64,
+            "raw_agrees": 62,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 57
+                },
+                "disagreement_packets_01": {
+                  "compared": 2,
+                  "agreement": 2
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 61
+                },
+                "preferred_move_improves_01": 58,
+                "preferred_move_improves_03": 47,
+                "median_preferred_margin_01": 0.18061399459838867,
+                "median_preferred_margin_03": 0.3074665069580078
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 59
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 57
+                },
+                "disagreement_packets_01": {
+                  "compared": 2,
+                  "agreement": 1
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 62
+                },
+                "preferred_move_improves_01": 58,
+                "preferred_move_improves_03": 57,
+                "median_preferred_margin_01": 0.046628475189208984,
+                "median_preferred_margin_03": 0.12644529342651367
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 57,
+                  "agreement": 52
+                },
+                "agreement_03": {
+                  "compared": 60,
+                  "agreement": 50
+                },
+                "disagreement_packets_01": {
+                  "compared": 2,
+                  "agreement": 2
+                },
+                "between_steps": {
+                  "compared": 56,
+                  "agreement": 51
+                },
+                "preferred_move_improves_01": 56,
+                "preferred_move_improves_03": 54,
+                "median_preferred_margin_01": 0.0012860298156738281,
+                "median_preferred_margin_03": 0.003951311111450195
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "disagreement_packets_01": {
+                  "compared": 2,
+                  "agreement": 2
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 53,
+                "preferred_move_improves_03": 50,
+                "median_preferred_margin_01": 3.4216995239257812,
+                "median_preferred_margin_03": 2.8356566429138184
+              }
+            }
+          },
+          "practical_low_urban": {
+            "packets": 64,
+            "raw_agrees": 25,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 59
+                },
+                "disagreement_packets_01": {
+                  "compared": 39,
+                  "agreement": 37
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "preferred_move_improves_01": 57,
+                "preferred_move_improves_03": 55,
+                "median_preferred_margin_01": 0.07531452178955078,
+                "median_preferred_margin_03": 0.12640142440795898
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 54
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 50
+                },
+                "disagreement_packets_01": {
+                  "compared": 39,
+                  "agreement": 33
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 54
+                },
+                "preferred_move_improves_01": 56,
+                "preferred_move_improves_03": 52,
+                "median_preferred_margin_01": 0.03614497184753418,
+                "median_preferred_margin_03": 0.10094201564788818
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 59,
+                  "agreement": 50
+                },
+                "agreement_03": {
+                  "compared": 58,
+                  "agreement": 43
+                },
+                "disagreement_packets_01": {
+                  "compared": 38,
+                  "agreement": 32
+                },
+                "between_steps": {
+                  "compared": 56,
+                  "agreement": 46
+                },
+                "preferred_move_improves_01": 50,
+                "preferred_move_improves_03": 48,
+                "median_preferred_margin_01": 0.0018062591552734375,
+                "median_preferred_margin_03": 0.0041408538818359375
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "disagreement_packets_01": {
+                  "compared": 39,
+                  "agreement": 39
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 63,
+                "preferred_move_improves_03": 63,
+                "median_preferred_margin_01": 5.289944648742676,
+                "median_preferred_margin_03": 6.631088733673096
+              }
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "wisig",
+        "code_commit": "fd6e80126da0c7f85e36200b41431c1f587f9979",
+        "seed": 2026120101,
+        "source_role": "U_s",
+        "packets_per_view": 64,
+        "cache_run": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "epsilons": [
+          0.01,
+          0.03
+        ],
+        "active_threshold": 0.02,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "elapsed_seconds": 11.135395632591099,
+        "views": {
+          "clean": {
+            "packets": 64,
+            "raw_agrees": 64,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 63,
+                  "agreement": 63
+                },
+                "agreement_03": {
+                  "compared": 63,
+                  "agreement": 63
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 63,
+                  "agreement": 63
+                },
+                "preferred_move_improves_01": 63,
+                "preferred_move_improves_03": 55,
+                "median_preferred_margin_01": 0.030922412872314453,
+                "median_preferred_margin_03": 0.07796955108642578
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 61
+                },
+                "agreement_03": {
+                  "compared": 63,
+                  "agreement": 60
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 63,
+                  "agreement": 59
+                },
+                "preferred_move_improves_01": 53,
+                "preferred_move_improves_03": 49,
+                "median_preferred_margin_01": 0.03493022918701172,
+                "median_preferred_margin_03": 0.05257749557495117
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "agreement_03": {
+                  "compared": 63,
+                  "agreement": 61
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 63,
+                  "agreement": 62
+                },
+                "preferred_move_improves_01": 62,
+                "preferred_move_improves_03": 57,
+                "median_preferred_margin_01": 0.03460264205932617,
+                "median_preferred_margin_03": 0.07806205749511719
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "disagreement_packets_01": {
+                  "compared": 0,
+                  "agreement": 0
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 63,
+                "preferred_move_improves_03": 61,
+                "median_preferred_margin_01": 0.7813553810119629,
+                "median_preferred_margin_03": 1.2559194564819336
+              }
+            }
+          },
+          "practical_high": {
+            "packets": 64,
+            "raw_agrees": 61,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 62
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 61
+                },
+                "disagreement_packets_01": {
+                  "compared": 3,
+                  "agreement": 3
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "preferred_move_improves_01": 62,
+                "preferred_move_improves_03": 62,
+                "median_preferred_margin_01": 0.04288911819458008,
+                "median_preferred_margin_03": 0.12542152404785156
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 62
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "disagreement_packets_01": {
+                  "compared": 3,
+                  "agreement": 3
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "preferred_move_improves_01": 58,
+                "preferred_move_improves_03": 53,
+                "median_preferred_margin_01": 0.023627281188964844,
+                "median_preferred_margin_03": 0.060333251953125
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 63
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 59
+                },
+                "disagreement_packets_01": {
+                  "compared": 3,
+                  "agreement": 3
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "preferred_move_improves_01": 61,
+                "preferred_move_improves_03": 57,
+                "median_preferred_margin_01": 0.07157135009765625,
+                "median_preferred_margin_03": 0.1606137752532959
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "disagreement_packets_01": {
+                  "compared": 3,
+                  "agreement": 3
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 64,
+                "preferred_move_improves_03": 64,
+                "median_preferred_margin_01": 1.114370346069336,
+                "median_preferred_margin_03": 1.5573058128356934
+              }
+            }
+          },
+          "practical_low_urban": {
+            "packets": 64,
+            "raw_agrees": 37,
+            "slopes": {
+              "radial_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 62
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 57
+                },
+                "disagreement_packets_01": {
+                  "compared": 27,
+                  "agreement": 26
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 59
+                },
+                "preferred_move_improves_01": 59,
+                "preferred_move_improves_03": 58,
+                "median_preferred_margin_01": 0.0238114595413208,
+                "median_preferred_margin_03": 0.058644771575927734
+              },
+              "phase_fir": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 60
+                },
+                "agreement_03": {
+                  "compared": 63,
+                  "agreement": 57
+                },
+                "disagreement_packets_01": {
+                  "compared": 27,
+                  "agreement": 25
+                },
+                "between_steps": {
+                  "compared": 63,
+                  "agreement": 59
+                },
+                "preferred_move_improves_01": 60,
+                "preferred_move_improves_03": 53,
+                "median_preferred_margin_01": 0.018700838088989258,
+                "median_preferred_margin_03": 0.0543673038482666
+              },
+              "phase_ramp": {
+                "agreement_01": {
+                  "compared": 62,
+                  "agreement": 61
+                },
+                "agreement_03": {
+                  "compared": 63,
+                  "agreement": 59
+                },
+                "disagreement_packets_01": {
+                  "compared": 27,
+                  "agreement": 26
+                },
+                "between_steps": {
+                  "compared": 62,
+                  "agreement": 60
+                },
+                "preferred_move_improves_01": 60,
+                "preferred_move_improves_03": 57,
+                "median_preferred_margin_01": 0.020736098289489746,
+                "median_preferred_margin_03": 0.07069730758666992
+              },
+              "autograd": {
+                "agreement_01": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "agreement_03": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "disagreement_packets_01": {
+                  "compared": 27,
+                  "agreement": 27
+                },
+                "between_steps": {
+                  "compared": 64,
+                  "agreement": 64
+                },
+                "preferred_move_improves_01": 64,
+                "preferred_move_improves_03": 64,
+                "median_preferred_margin_01": 0.7151675224304199,
+                "median_preferred_margin_03": 1.3543457984924316
+              }
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_TEACHER_GRADIENT_REAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_TEACHER_GRADIENT_VIEW lora clean",
+        "UNIFIED_TEACHER_GRADIENT_VIEW lora practical_high",
+        "UNIFIED_TEACHER_GRADIENT_VIEW lora practical_low_urban",
+        "UNIFIED_TEACHER_GRADIENT_COMPLETE lora"
+      ],
+      "wisig": [
+        "UNIFIED_TEACHER_GRADIENT_REAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_TEACHER_GRADIENT_VIEW wisig clean",
+        "UNIFIED_TEACHER_GRADIENT_VIEW wisig practical_high",
+        "UNIFIED_TEACHER_GRADIENT_VIEW wisig practical_low_urban",
+        "UNIFIED_TEACHER_GRADIENT_COMPLETE wisig"
+      ]
+    },
+    "controller_log": []
+  },
+  "post_launch": {
+    "initial": {
+      "time": "2026-12-01T00:04:30+08:00",
+      "workers": {
+        "lora": 655162,
+        "wisig": 655163
+      },
+      "cwd_command_gpu_env_match": {
+        "lora": true,
+        "wisig": true
+      },
+      "log_bytes": {
+        "lora": 0,
+        "wisig": 0
+      }
+    },
+    "during": {
+      "time": "2026-12-01T00:04:55+08:00",
+      "gpu_process_observed": {
+        "lora": true,
+        "wisig": false
+      },
+      "log_bytes": {
+        "lora": 566,
+        "wisig": 665
+      },
+      "workers": {
+        "lora": true,
+        "wisig": false
+      }
+    }
+  },
+  "direction_counts_verified": true
+}

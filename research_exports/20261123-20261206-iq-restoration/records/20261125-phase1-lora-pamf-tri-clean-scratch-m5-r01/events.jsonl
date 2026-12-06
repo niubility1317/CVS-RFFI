@@ -1,0 +1,4 @@
+{"at":"2026-11-24T17:23:47+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T17:26:50+00:00","status":"LANDED","note":"N607 归档传输和编译均 VERIFIED，本机及 N607 的真实源检查均 PASS。保持原数据和目标权限，调度等待满足显存条件。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T17:45:23+00:00","status":"RUNNING","note":"N607 归档传输、编译和真实源 smoke VERIFIED。控制器及正在训练的候选、物理 GPU 和日志增长已独立核实，本机对照也在运行。星地增强批次为零。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T18:23:09+00:00","status":"ANALYZED","note":"N607 五行源训练完成，256 点控制 E44 为源域最优。冻结后自动完成 15 个接收机的全量 clean 盲预测。独立评分 19461/30000（64.870%），Macro-F1 63.295%，源 L 69.464%，V 66.925%。最弱目标 RX 61.10%。","evidence":["experiment.json","report.md"],"row_id":null}

@@ -1,0 +1,48 @@
+{
+  "status": "VERIFIED",
+  "seed": 2026092702,
+  "source_protocol": "lora_full_packets_v1",
+  "held_rx": "rtl_1",
+  "epochs": 48,
+  "L_fit": 2240,
+  "choice": "Fixed E48",
+  "checkpoint": "F/native24_center_half/model.pt",
+  "source_l_aug_count_range": [
+    243,
+    321
+  ],
+  "held": {
+    "n": 2400,
+    "baseline": 1954,
+    "center": 1936,
+    "delta": -18,
+    "wide_band": 1959
+  },
+  "seen": {
+    "n": 9600,
+    "baseline": 9473,
+    "center": 9465,
+    "delta": -8,
+    "wide_band": 9450
+  },
+  "V": {
+    "n": 12000,
+    "baseline": 11427,
+    "center": 11401,
+    "delta": -26,
+    "nll": 0.18721561133861542,
+    "baseline_nll": 0.18007692694664001
+  },
+  "TX38": {
+    "baseline": 0.9625000357627869,
+    "center": 0.9416666626930237
+  },
+  "TX35": {
+    "baseline": 0.8658333420753479,
+    "center": 0.8866667151451111
+  },
+  "hypothesis_pass": false,
+  "target_reads": 0,
+  "U_reads": 0,
+  "satellite_batches": 0
+}

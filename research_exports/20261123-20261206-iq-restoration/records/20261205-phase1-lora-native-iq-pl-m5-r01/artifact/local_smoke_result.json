@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "real_source": true,
+  "real_checkpoint": "prior SDG source-only",
+  "target_reads": 0,
+  "U_truth_reads": 0,
+  "methods": {
+    "riei": {
+      "shape": [
+        4,
+        2,
+        256
+      ],
+      "finite_logits": true,
+      "finite_loss": true,
+      "accepted": 0
+    },
+    "drift": {
+      "shape": [
+        4,
+        2,
+        256
+      ],
+      "finite_logits": true,
+      "finite_loss": true,
+      "accepted": 0
+    },
+    "ibrff": {
+      "shape": [
+        4,
+        2,
+        256
+      ],
+      "finite_logits": true,
+      "finite_loss": true,
+      "accepted": 0
+    },
+    "sdg": {
+      "shape": [
+        4,
+        2,
+        8192
+      ],
+      "finite_logits": true,
+      "finite_loss": true,
+      "accepted": 0
+    },
+    "star_b": {
+      "shape": [
+        4,
+        2,
+        256
+      ],
+      "finite_logits": true,
+      "finite_loss": true,
+      "accepted": 0
+    }
+  }
+}

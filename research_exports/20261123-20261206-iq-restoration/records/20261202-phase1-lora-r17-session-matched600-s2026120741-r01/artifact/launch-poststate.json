@@ -1,0 +1,22 @@
+{
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-matched600-s2026120741-r01-release",
+    "code_commit": "dcc739773a3cca8c3d04f74f4ef8cf71198d3120",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-session-matched600-s2026120741-r01"
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-matched600-s2026120741-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_soft_identity_risk_run fit n607-project:/releases/20261202-phase1-lora-r17-session-matched600-s2026120741-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "fit_bytes": 784,
+  "status": "VERIFIED",
+  "utc": "2026-12-02T04:46:08.067677+00:00"
+}

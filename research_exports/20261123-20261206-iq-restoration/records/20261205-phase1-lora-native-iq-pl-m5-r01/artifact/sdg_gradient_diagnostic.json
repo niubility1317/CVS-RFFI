@@ -1,0 +1,46 @@
+{
+  "source_only": true,
+  "target_reads": 0,
+  "U_truth_reads": 0,
+  "trained_updates": 0,
+  "records": [
+    {
+      "batch": 4,
+      "identity_ce": {
+        "value": 2.3007805347442627,
+        "backbone_grad_norm": 0.017886975780129433
+      },
+      "supervised_contrast": {
+        "value": 1.9104493856430054,
+        "backbone_grad_norm": 0.24507467448711395
+      },
+      "adversarial_contrast_weighted": {
+        "value": 15.360352516174316,
+        "backbone_grad_norm": 1.0342508554458618
+      },
+      "satellite_ce_weighted": {
+        "value": 1.1500786542892456,
+        "backbone_grad_norm": 0.012883717194199562
+      }
+    },
+    {
+      "batch": 8,
+      "identity_ce": {
+        "value": 2.3208274841308594,
+        "backbone_grad_norm": 0.027200689539313316
+      },
+      "supervised_contrast": {
+        "value": 2.651265859603882,
+        "backbone_grad_norm": 0.14134547114372253
+      },
+      "adversarial_contrast_weighted": {
+        "value": 6.931750297546387,
+        "backbone_grad_norm": 0.3178996443748474
+      },
+      "satellite_ce_weighted": {
+        "value": 1.158857822418213,
+        "backbone_grad_norm": 0.009718382731080055
+      }
+    }
+  ]
+}

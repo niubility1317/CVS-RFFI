@@ -1,0 +1,84 @@
+{
+  "dataset": "lora",
+  "receiver": "rtl_4",
+  "truth_last": true,
+  "analysis_only": true,
+  "views": {
+    "clean": {
+      "ratio_median": 0.0031804348242190934,
+      "ratio_p95": 0.004245154379326035,
+      "dose_bins": [
+        {
+          "left": 0,
+          "right": 0.01,
+          "count": 1199,
+          "fixed": 1,
+          "harmed": 4,
+          "net": -3
+        },
+        {
+          "left": 0.01,
+          "right": 0.03,
+          "count": 1,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.03,
+          "right": 0.06,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.06,
+          "right": null,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        }
+      ]
+    },
+    "practical_low_urban": {
+      "ratio_median": 0.028688932969799213,
+      "ratio_p95": 0.12500000478451428,
+      "dose_bins": [
+        {
+          "left": 0,
+          "right": 0.01,
+          "count": 457,
+          "fixed": 10,
+          "harmed": 9,
+          "net": 1
+        },
+        {
+          "left": 0.01,
+          "right": 0.03,
+          "count": 153,
+          "fixed": 5,
+          "harmed": 10,
+          "net": -5
+        },
+        {
+          "left": 0.03,
+          "right": 0.06,
+          "count": 205,
+          "fixed": 11,
+          "harmed": 29,
+          "net": -18
+        },
+        {
+          "left": 0.06,
+          "right": null,
+          "count": 385,
+          "fixed": 40,
+          "harmed": 46,
+          "net": -6
+        }
+      ]
+    }
+  }
+}

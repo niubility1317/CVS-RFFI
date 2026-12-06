@@ -1,0 +1,3 @@
+{"at":"2026-11-29T16:10:04+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-29T16:12:03+00:00","status":"RUNNING","note":"N607 PID 2428334 verified, archive transfer and remote compile PASS. Same frozen model and test matrix; source checkpoint unchanged.","evidence":["local_artifacts/20261130-phase1-lora-stagedformal-s2026114881-r01/release/submit.json"],"row_id":null}
+{"at":"2026-11-29T16:20:41+00:00","status":"FAILED","note":"Spawned channel worker could not reload the -m main module because a historical root shadowed the current release. No truth read; partial output retained.","evidence":["N607:runs/20261130-phase1-lora-stagedformal-s2026114881-r01/predict-0.log"],"row_id":null}

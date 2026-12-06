@@ -1,0 +1,369 @@
+{
+  "time": "2026-11-30T20:18:19+08:00",
+  "archive": "VERIFIED",
+  "compile": "PASS",
+  "commit": "290c8bae554b7451bf531e005d21054237738786",
+  "controller": false,
+  "workers": {
+    "lora": false,
+    "wisig": false
+  },
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "fits": {
+    "lora": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "lora",
+      "code_commit": "290c8bae554b7451bf531e005d21054237738786",
+      "seed": 2026113162,
+      "steps": 400,
+      "backbone_run_id": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+      "backbone_commit": "8ca59f1489a4de191945a9328f2e2eee4c5cdb1b",
+      "backbone_frozen": true,
+      "fit_source_u": 256,
+      "screen_source_u": 128,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "ranker_parameters": 1355,
+      "total_parameters": 1694340,
+      "threshold": 0.1,
+      "setup_seconds": 93.1057229489088,
+      "training_seconds": 1.7104787258431315
+    },
+    "wisig": {
+      "status": "SOURCE_FROZEN",
+      "dataset": "wisig",
+      "code_commit": "290c8bae554b7451bf531e005d21054237738786",
+      "seed": 2026113162,
+      "steps": 400,
+      "backbone_run_id": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+      "backbone_commit": "8ca59f1489a4de191945a9328f2e2eee4c5cdb1b",
+      "backbone_frozen": true,
+      "fit_source_u": 256,
+      "screen_source_u": 128,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "ranker_parameters": 1355,
+      "total_parameters": 1694340,
+      "threshold": 0.1,
+      "setup_seconds": 10.294602029956877,
+      "training_seconds": 2.0796943330205977
+    }
+  },
+  "weights": {
+    "lora": 6887244,
+    "wisig": 6887244
+  },
+  "results": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "packets": 128,
+      "code_commit": "290c8bae554b7451bf531e005d21054237738786",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "views": {
+        "clean": {
+          "raw": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 127,
+              "recovered": 0,
+              "lost": 1
+            },
+            "physical": {
+              "matches": 95,
+              "recovered": 0,
+              "lost": 33
+            },
+            "fused": {
+              "matches": 127,
+              "recovered": 0,
+              "lost": 1
+            }
+          },
+          "route_counts": {
+            "raw": 128,
+            "amplitude": 0,
+            "physical": 0,
+            "fused": 0
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "matches": 116,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 116,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 122,
+            "recovered": 6,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 116,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 117,
+              "recovered": 1,
+              "lost": 0
+            },
+            "physical": {
+              "matches": 78,
+              "recovered": 5,
+              "lost": 43
+            },
+            "fused": {
+              "matches": 117,
+              "recovered": 1,
+              "lost": 0
+            }
+          },
+          "route_counts": {
+            "raw": 128,
+            "amplitude": 0,
+            "physical": 0,
+            "fused": 0
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "matches": 55,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 55,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 64,
+            "recovered": 9,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 55,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 54,
+              "recovered": 0,
+              "lost": 1
+            },
+            "physical": {
+              "matches": 42,
+              "recovered": 9,
+              "lost": 22
+            },
+            "fused": {
+              "matches": 54,
+              "recovered": 0,
+              "lost": 1
+            }
+          },
+          "route_counts": {
+            "raw": 124,
+            "amplitude": 0,
+            "physical": 4,
+            "fused": 0
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "packets": 128,
+      "code_commit": "290c8bae554b7451bf531e005d21054237738786",
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "views": {
+        "clean": {
+          "raw": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 128,
+            "recovered": 0,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 128,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 127,
+              "recovered": 0,
+              "lost": 1
+            },
+            "physical": {
+              "matches": 125,
+              "recovered": 0,
+              "lost": 3
+            },
+            "fused": {
+              "matches": 127,
+              "recovered": 0,
+              "lost": 1
+            }
+          },
+          "route_counts": {
+            "raw": 128,
+            "amplitude": 0,
+            "physical": 0,
+            "fused": 0
+          }
+        },
+        "practical_high": {
+          "raw": {
+            "matches": 122,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 122,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 123,
+            "recovered": 1,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 122,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 122,
+              "recovered": 0,
+              "lost": 0
+            },
+            "physical": {
+              "matches": 119,
+              "recovered": 1,
+              "lost": 4
+            },
+            "fused": {
+              "matches": 121,
+              "recovered": 1,
+              "lost": 2
+            }
+          },
+          "route_counts": {
+            "raw": 128,
+            "amplitude": 0,
+            "physical": 0,
+            "fused": 0
+          }
+        },
+        "practical_low_urban": {
+          "raw": {
+            "matches": 80,
+            "recovered": 0,
+            "lost": 0
+          },
+          "selected": {
+            "matches": 80,
+            "recovered": 0,
+            "lost": 0
+          },
+          "oracle": {
+            "matches": 89,
+            "recovered": 9,
+            "lost": 0
+          },
+          "candidates": {
+            "raw": {
+              "matches": 80,
+              "recovered": 0,
+              "lost": 0
+            },
+            "amplitude": {
+              "matches": 81,
+              "recovered": 1,
+              "lost": 0
+            },
+            "physical": {
+              "matches": 75,
+              "recovered": 8,
+              "lost": 13
+            },
+            "fused": {
+              "matches": 80,
+              "recovered": 6,
+              "lost": 6
+            }
+          },
+          "route_counts": {
+            "raw": 128,
+            "amplitude": 0,
+            "physical": 0,
+            "fused": 0
+          }
+        }
+      }
+    }
+  },
+  "logs": {
+    "lora": [
+      "UNIFIED_SELECTOR_REAL_SOURCE_SMOKE lora PASS",
+      "UNIFIED_SELECTOR_SOURCE_SCREENED lora False"
+    ],
+    "wisig": [
+      "UNIFIED_SELECTOR_REAL_SOURCE_SMOKE wisig PASS",
+      "UNIFIED_SELECTOR_SOURCE_SCREENED wisig False"
+    ]
+  },
+  "controller_log": [],
+  "verification": "VERIFIED"
+}

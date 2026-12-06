@@ -1,0 +1,29 @@
+{
+  "dataset": "wisig",
+  "run": "20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01",
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_action_crossfit_run fit n607-project:/releases/20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01-release",
+    "code_commit": "158e6e0a9bebe39b23333e28e630a129db96af30",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-action-crossfit-s2026121079-r01"
+  },
+  "fit_before": 644,
+  "fit_after": 955,
+  "smoke": 556,
+  "post": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 1
+  },
+  "verification": "VERIFIED"
+}

@@ -1,0 +1,150 @@
+{
+  "at": "2026-12-02T13:51:03.564234+00:00",
+  "controller": {
+    "alive": true,
+    "cwd_ok": true,
+    "cmd_ok": true,
+    "gpu_ok": true,
+    "gpu_resident": false
+  },
+  "train": {
+    "status": "SOURCE_FROZEN",
+    "code_commit": "985a001d48d3354a6d0631ac0cc46a93cb5d4b9c",
+    "target_reads": 0,
+    "selection": {
+      "method": "stage_tail_cascade",
+      "source_run": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+      "source_commit": "1dcc24babd5fe9a9c1f0b2dd46c5805a32294e7a",
+      "source_threshold_passed": false,
+      "target_reads": 0
+    }
+  },
+  "prediction": {
+    "status": "ALL_FORMAL_PREDICTIONS_FROZEN",
+    "method": "stage_tail_cascade",
+    "target_truth_read": false,
+    "waiting": [],
+    "done": [
+      "lora-0",
+      "lora-1",
+      "lora-2",
+      "lora-3",
+      "wisig-0",
+      "wisig-1"
+    ],
+    "workers": {},
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "controls_from": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+    "candidate": "20261202-phase1-unified-practical-stage-tail-train-s2026122451-r01"
+  },
+  "score": {
+    "status": "WISIG_INDEPENDENT_SCORING",
+    "truth_read": false
+  },
+  "workers": {
+    "lora": {
+      "identity": null,
+      "bytes": 916,
+      "smoke": true,
+      "fit": true,
+      "reproduction": {
+        "dataset": "lora",
+        "source_run": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+        "source_commit": "1dcc24babd5fe9a9c1f0b2dd46c5805a32294e7a",
+        "maximum_parameter_difference": 1.7881393432617188e-07,
+        "target_reads": 0
+      },
+      "last": "STAGE_TAIL_FIT lora COMPLETE",
+      "tail": []
+    },
+    "wisig": {
+      "identity": null,
+      "bytes": 924,
+      "smoke": true,
+      "fit": true,
+      "reproduction": {
+        "dataset": "wisig",
+        "source_run": "20261202-phase1-unified-practical-stage-tail-cascade-source-s2026122321-r01",
+        "source_commit": "1dcc24babd5fe9a9c1f0b2dd46c5805a32294e7a",
+        "maximum_parameter_difference": 1.6674399375915527e-05,
+        "target_reads": 0
+      },
+      "last": "STAGE_TAIL_FIT wisig COMPLETE",
+      "tail": []
+    }
+  },
+  "shards": {
+    "lora-0": {
+      "identity": null,
+      "views": 28,
+      "bytes": 2100,
+      "smoke": true,
+      "packet_views": 56000,
+      "last": "SCRATCH_FORMAL_PREDICTED lora rtl_7 practical_low_urban 2000",
+      "tail": []
+    },
+    "lora-1": {
+      "identity": null,
+      "views": 28,
+      "bytes": 2135,
+      "smoke": true,
+      "packet_views": 56000,
+      "last": "SCRATCH_FORMAL_PREDICTED lora rtl_8 practical_low_urban 2000",
+      "tail": []
+    },
+    "lora-2": {
+      "identity": null,
+      "views": 28,
+      "bytes": 2100,
+      "smoke": true,
+      "packet_views": 56000,
+      "last": "SCRATCH_FORMAL_PREDICTED lora rtl_9 practical_low_urban 2000",
+      "tail": []
+    },
+    "lora-3": {
+      "identity": null,
+      "views": 21,
+      "bytes": 1694,
+      "smoke": true,
+      "packet_views": 42000,
+      "last": "SCRATCH_FORMAL_PREDICTED lora rtl_6 practical_low_urban 2000",
+      "tail": []
+    },
+    "wisig-0": {
+      "identity": null,
+      "views": 7,
+      "bytes": 939,
+      "smoke": true,
+      "packet_views": 588000,
+      "last": "SCRATCH_FORMAL_PREDICTED wisig cross_rx_head practical_low_urban 84000",
+      "tail": []
+    },
+    "wisig-1": {
+      "identity": null,
+      "views": 14,
+      "bytes": 1422,
+      "smoke": true,
+      "packet_views": 588000,
+      "last": "SCRATCH_FORMAL_PREDICTED wisig cross_both_all practical_low_urban 42000",
+      "tail": []
+    }
+  },
+  "controller_error": [],
+  "complete": {
+    "lora": true,
+    "wisig": true,
+    "wisig_scores": false
+  }
+}

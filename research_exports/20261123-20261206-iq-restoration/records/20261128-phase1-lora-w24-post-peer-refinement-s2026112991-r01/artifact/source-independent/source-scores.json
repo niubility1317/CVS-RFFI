@@ -1,0 +1,183 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "frozen_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 285,
+        "practical_mid": 254,
+        "practical_low_suburban": 245,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 221,
+        "practical_low_urban": 163
+      },
+      "six_correct": 1435,
+      "low_urban_correct": 163,
+      "six_corr": 139,
+      "six_harm": 98,
+      "net_six": 41,
+      "net_low": 13,
+      "CI95_net_six": [
+        6.0,
+        78.0
+      ],
+      "CI95_net_low": [
+        -2.0,
+        29.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 8,
+        "b200_mini_1": 17,
+        "b210_1": 15,
+        "pluto_1": 5,
+        "rtl_1": -4
+      }
+    },
+    "frequency_first": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 282,
+        "practical_mid": 263,
+        "practical_low_suburban": 246,
+        "practical_high_urban": 271,
+        "practical_mid_urban": 221,
+        "practical_low_urban": 169
+      },
+      "six_correct": 1452,
+      "low_urban_correct": 169,
+      "six_corr": 148,
+      "six_harm": 90,
+      "net_six": 58,
+      "net_low": 19,
+      "CI95_net_six": [
+        26.0,
+        91.0
+      ],
+      "CI95_net_low": [
+        4.0,
+        35.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 14,
+        "b200_mini_1": 12,
+        "b210_1": 21,
+        "pluto_1": 7,
+        "rtl_1": 4
+      }
+    },
+    "peer_first": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 285,
+        "practical_mid": 265,
+        "practical_low_suburban": 244,
+        "practical_high_urban": 274,
+        "practical_mid_urban": 224,
+        "practical_low_urban": 169
+      },
+      "six_correct": 1461,
+      "low_urban_correct": 169,
+      "six_corr": 153,
+      "six_harm": 86,
+      "net_six": 67,
+      "net_low": 19,
+      "CI95_net_six": [
+        34.0,
+        101.0
+      ],
+      "CI95_net_low": [
+        4.0,
+        35.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 14,
+        "b200_mini_1": 15,
+        "b210_1": 21,
+        "pluto_1": 9,
+        "rtl_1": 8
+      }
+    }
+  },
+  "waveform": {
+    "variant": "20261128-phase1-lora-w24-post-peer-refinement-s2026112991-r01",
+    "base": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+    "received_only": true,
+    "matched_center_edge_energy": true,
+    "matched_component_energy": true,
+    "frozen_native_edges": true
+  },
+  "paired_contrasts": {
+    "peer_first_vs_frequency_first": {
+      "net_six": 9,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        18.0
+      ],
+      "CI95_net_low": [
+        -5.0,
+        5.0
+      ]
+    },
+    "frequency_first_vs_frozen_half": {
+      "net_six": 17,
+      "net_low": 6,
+      "CI95_net_six": [
+        -3.0249999999999986,
+        37.0
+      ],
+      "CI95_net_low": [
+        -2.0,
+        15.0
+      ]
+    },
+    "peer_first_vs_frozen_half": {
+      "net_six": 26,
+      "net_low": 6,
+      "CI95_net_six": [
+        8.0,
+        44.0
+      ],
+      "CI95_net_low": [
+        -2.0,
+        15.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "run_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01\\prelaunch_smoke",
+  "source_root": "project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\data\\source",
+  "parent_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-shape-loss-m8-r01\\local_inputs\\20261122-phase1-lora-full-aligned-data-r01",
+  "frozen_sources": {
+    "F": "project:\\local_artifacts\\cric_dura_comparison_20261021\\frozen_sources\\F",
+    "AF": "project:\\local_artifacts\\cric_dura_comparison_20261021\\frozen_sources\\AF",
+    "BASE": "project:\\local_artifacts\\cric_dura_comparison_20261021\\frozen_sources\\BASE",
+    "FOLD": "project:\\local_artifacts\\cric_dura_comparison_20261021\\frozen_sources\\FOLD",
+    "G": "project:\\local_artifacts\\cric_dura_comparison_20261021\\frozen_sources\\G"
+  },
+  "allowed_gpus": [
+    0
+  ],
+  "max_compute_processes": 64,
+  "max_workers": 1,
+  "scratch": true,
+  "fixed_clean_cache": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean95-m8-r01\\local-r01\\clean_cache",
+  "local_only": true
+}

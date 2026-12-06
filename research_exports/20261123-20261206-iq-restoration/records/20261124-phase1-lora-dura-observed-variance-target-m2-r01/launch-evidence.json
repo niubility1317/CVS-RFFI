@@ -1,0 +1,136 @@
+{
+  "status": "VERIFIED",
+  "initial_prediction": {
+    "submit": {
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release",
+      "code_commit": "2ef943bd47835f6b019f70849cfbb2e134dedd2a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261124-phase1-lora-dura-observed-variance-target-m2-r01"
+    },
+    "controller": {
+      "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_observed_variance_target dispatch n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release/runtime.json",
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release",
+      "cuda": [
+        "CUDA_VISIBLE_DEVICES="
+      ]
+    },
+    "jobs": {
+      "smoke-source": {
+        "gpu": 7,
+        "identity": null,
+        "bytes": 468,
+        "receivers": 0,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "LORA_DURA_OBSERVED_VARIANCE_TARGET_SMOKE_PASS"
+        ]
+      },
+      "predict-full": {
+        "gpu": 7,
+        "identity": {
+          "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_observed_variance_target predict n607-project:/runs/20261124-phase1-lora-dura-observed-variance-target-m2-r01/configs/predict-full.json full",
+          "cwd": "n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release",
+          "cuda": [
+            "CUDA_VISIBLE_DEVICES=7"
+          ]
+        },
+        "bytes": 422,
+        "receivers": 0,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ]
+      },
+      "predict-residual": {
+        "gpu": 3,
+        "identity": {
+          "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_observed_variance_target predict n607-project:/runs/20261124-phase1-lora-dura-observed-variance-target-m2-r01/configs/predict-residual.json residual",
+          "cwd": "n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release",
+          "cuda": [
+            "CUDA_VISIBLE_DEVICES=3"
+          ]
+        },
+        "bytes": 422,
+        "receivers": 0,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()"
+        ]
+      }
+    },
+    "state": {
+      "status": "PREDICTING"
+    },
+    "written": {
+      "full": 4,
+      "residual": 4
+    },
+    "files": {
+      "state.json": 29,
+      "smoke.json": 239
+    }
+  },
+  "completion": {
+    "submit": {
+      "cwd": "n607-project:/releases/20261124-phase1-lora-dura-observed-variance-target-m2-r01-release",
+      "code_commit": "2ef943bd47835f6b019f70849cfbb2e134dedd2a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261124-phase1-lora-dura-observed-variance-target-m2-r01"
+    },
+    "controller": null,
+    "jobs": {
+      "smoke-source": {
+        "gpu": 7,
+        "identity": null,
+        "bytes": 468,
+        "receivers": 0,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "LORA_DURA_OBSERVED_VARIANCE_TARGET_SMOKE_PASS"
+        ]
+      },
+      "predict-full": {
+        "gpu": 7,
+        "identity": null,
+        "bytes": 930,
+        "receivers": 15,
+        "last": [
+          "LORA_TARGET_PREDICTED full rtl_7",
+          "LORA_TARGET_PREDICTED full rtl_8",
+          "LORA_TARGET_PREDICTED full rtl_9"
+        ]
+      },
+      "predict-residual": {
+        "gpu": 3,
+        "identity": null,
+        "bytes": 990,
+        "receivers": 15,
+        "last": [
+          "LORA_TARGET_PREDICTED residual rtl_7",
+          "LORA_TARGET_PREDICTED residual rtl_8",
+          "LORA_TARGET_PREDICTED residual rtl_9"
+        ]
+      }
+    },
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "target_truth_read": false
+    },
+    "written": {
+      "full": 210,
+      "residual": 210
+    },
+    "files": {
+      "state.json": 67,
+      "smoke.json": 239,
+      "predictions/full/complete.json": 626,
+      "predictions/residual/complete.json": 630
+    }
+  }
+}

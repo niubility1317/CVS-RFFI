@@ -1,0 +1,118 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "Post-hoc frozen recovery coverage by scene and receiver",
+  "description": "Cross-check four independent r04 scores and measure same-packet upper bounds by dataset and group.",
+  "authorization": "Independent truth-side reporting after prior formal freeze and scoring; no model training or new predictions.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r04",
+    "20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r04",
+    "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "20261130-phase1-shared-extended-fresh-formal-s2026113019-r02"
+  ],
+  "code": {
+    "commit": "3df9f1803c8c32bbcda039660ff0884211f6b8c9",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "Local CPU LoRa and N607 CPU WiSig, CUDA disabled",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "Registered LoRa Full and WiSig Main from prior r04",
+    "physical_ids_ref": "Exactly the frozen r04 formal indexes from both candidates",
+    "roles": {
+      "target": "frozen evaluation only"
+    },
+    "exposure": "Previously exposed formal outcomes. Both all and development excluded."
+  },
+  "permissions": {
+    "regime": "frozen_development",
+    "query_use": "test_only"
+  },
+  "checkpoint": {
+    "initialization": "none; use existing prediction matrices",
+    "selection_rule": "none; diagnose coverage after closure, truth only here"
+  },
+  "execution": {
+    "host": "LoRa local CPU and N607 WiSig CPU",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "launch_command": "CPU only: project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.shared_frozen_pool_diagnostic lora --dataset \"F:/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:/local_artifacts/shared_formal_exposure.json --output project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01\\lora --innovation-score-root project:\\local_artifacts\\20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r04\\local --extended-score-root project:\\local_artifacts\\20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r04\\local / <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_frozen_pool_diagnostic dispatch n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release/runtime.json",
+    "gpu_policy": "none",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01",
+    "remote_log_root": "n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01",
+    "stop_rule": "Frozen proof, ID, controls, or independent score counts differ."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "original branch union",
+      "increment of frozen learned outputs",
+      "uncovered strongest control",
+      "group coverage"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Frozen readout coverage in independent truth side",
+      "purpose": "diagnostic",
+      "config_ref": "experiments.pamf_lora_main.shared_frozen_pool_diagnostic",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Reuse exact frozen formal matrix; no sampling changes.",
+      "scenario": [
+        "clean and six practical"
+      ],
+      "budget_ref": "30,000 per scene",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01\\lora",
+      "log_path": "project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01\\lora.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.shared_frozen_pool_diagnostic lora --dataset \"F:/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:/local_artifacts/shared_formal_exposure.json --output project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01\\lora --innovation-score-root project:\\local_artifacts\\20261130-phase1-shared-innovation-fresh-scorebarrier-s2026113019-r04\\local --extended-score-root project:\\local_artifacts\\20261130-phase1-shared-extended-fresh-scorebarrier-s2026113019-r04\\local",
+      "expected_artifacts": [
+        "scores.json",
+        "report.md"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Frozen readout coverage in independent truth side",
+      "purpose": "diagnostic",
+      "config_ref": "experiments.pamf_lora_main.shared_frozen_pool_diagnostic",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113019,
+        "split": 2026092701,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Reuse exact frozen formal matrix; no sampling changes.",
+      "scenario": [
+        "clean and six practical"
+      ],
+      "budget_ref": "168,000 per scene",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01\\wisig",
+      "log_path": "n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_frozen_pool_diagnostic dispatch n607-project:/releases/20261130-phase1-shared-frozen-pool-diagnostic-s2026113019-r01-release/runtime.json",
+      "expected_artifacts": [
+        "scores.json",
+        "report.md"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "lora/report.md",
+    "wisig/report.md"
+  ],
+  "registered_at": "2026-11-30T12:26:50+00:00"
+}

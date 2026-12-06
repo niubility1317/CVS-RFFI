@@ -1,0 +1,603 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "LoRa 与 WiSig 三版观测端实增益并行筛查",
+  "description": "在同一个两阶段恢复器内，将可学习的有界实谱增益作用到残差估计的加性噪声上，再从 DURA 求解的观测端扣除。同批配对重训残差、纯物理求解、增益进先验、基本观测端增益、学习方差、相干方向六组，共 12 行。先并行运行三个观测端候选。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "observation-gain",
+    "lora-full",
+    "wisig-main"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r26",
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
+  ],
+  "replaces_run_id": "20261205-phase1-observation-gain-lora-wisig-s2026120541-r02",
+  "authorization": "用户本轮要求按报告研发 LoRa/WiSig 通用恢复器。第一轮 F-free 源筛查，冻结本侧原默认头只作无查询 smoke 和评分侧前向。",
+  "code": {
+    "commit": "2133ad20d92f2ea916d5ecd7b9cc2cea6ce4c124",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz 及 n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "每侧 5 RX × 256 包，每包固定接收作用及两个新噪声观测。每 RX 另留 12 包，仅用于冻结后模拟反事实。",
+      "V": "每侧五个源 RX 共 600 个预先固定物理包。冻结后预测，独立 scorer 连接真实 TX。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r17 固定 600 源物理包的三景；R26 同合同的冻结参考输出",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "十二行从零初始化。训练无识别器前向及无历史恢复器、教师、优化器或目标状态。",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0",
+        "role": "只用于无查询 smoke、冻结预测和留出源 U 机制代理评分。"
+      },
+      {
+        "ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r17/SIDE/coupled/model.pt",
+        "role": "训练全部冻结后仅作原源 V 既有同合同参考的等编辑读出。"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "所有行固定 640 次更新后冻结，无中途选模。两侧预登记源筛查都通过才进入三种子七景。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前观测端实增益研发",
+    "gpu_policy": "LoRa GPU 6、3、7；WiSig GPU 2、4、0。每卡最多一条本任务训练或预测 worker，启动子进程前核实实际剩余显存。",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03",
+    "local_artifact_root": "project:\\local_artifacts\\20261205-phase1-observation-gain-lora-wisig-s2026120541-r03",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source dispatch n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json",
+    "stop_rule": "仅对协议/数据合同错误、输出冲突、运行失败、非有限数值或缺少合法冻结预测中止；保护其他 owner 及全部部分产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/submit.json",
+    "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/controller.log",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/state.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/score.log",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/lora/paired.pt",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/wisig/paired.pt",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prepare.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/source-selection.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/predictions.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prediction.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/oracle.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/source-scores.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prepare.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/source-selection.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/predictions.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prediction.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/oracle.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "四组同包净纠错",
+      "共同错包修对和已有正确受损",
+      "Clean 误改",
+      "分层配对 95% 区间",
+      "RX/TX/day",
+      "同权重关闭、固定系数等剂量",
+      "两种等最终 IQ 编辑",
+      "逐阶段实际 RHS 编辑与求解后保留",
+      "独立源 U 真噪声及真算子反事实",
+      "训练参数、更新和 B1 延迟"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source score n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-residual",
+      "method": "shared_native_residual",
+      "purpose": "共享时域残差",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/residual/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/residual",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/residual/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora residual",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/residual/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/residual/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-physics",
+      "method": "shared_native_physics",
+      "purpose": "时域先验与物理求解",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/physics/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/physics",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/physics/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora physics",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/physics/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/physics/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-prior",
+      "method": "shared_native_prior",
+      "purpose": "增益产生的估计噪声经伴随写入先验",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prior/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prior",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prior/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora prior",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prior/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/prior/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-observation",
+      "method": "shared_native_observation",
+      "purpose": "增益产生的估计噪声直接从观测中扣除",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora observation",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-observation_variance",
+      "method": "shared_native_observation_variance",
+      "purpose": "在基本观测端模型上学习逐包观测噪声方差，调节物理求解权重",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_variance/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_variance",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_variance/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora observation_variance",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_variance/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_variance/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-observation_repeat",
+      "method": "shared_native_observation_repeat",
+      "purpose": "在基本观测端模型上把有界可学习的跨窗重复差分加到扰动方向",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_repeat/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "microbatch": 5,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_repeat",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_repeat/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json lora observation_repeat",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_repeat/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/observation_repeat/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-residual",
+      "method": "shared_native_residual",
+      "purpose": "共享时域残差",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/residual/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/residual",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/residual/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig residual",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/residual/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/residual/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-physics",
+      "method": "shared_native_physics",
+      "purpose": "时域先验与物理求解",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/physics/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/physics",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/physics/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig physics",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/physics/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/physics/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-prior",
+      "method": "shared_native_prior",
+      "purpose": "增益产生的估计噪声经伴随写入先验",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prior/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prior",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prior/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig prior",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prior/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/prior/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-observation",
+      "method": "shared_native_observation",
+      "purpose": "增益产生的估计噪声直接从观测中扣除",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig observation",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-observation_variance",
+      "method": "shared_native_observation_variance",
+      "purpose": "在基本观测端模型上学习逐包观测噪声方差，调节物理求解权重",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_variance/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_variance",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_variance/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig observation_variance",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_variance/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_variance/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-observation_repeat",
+      "method": "shared_native_observation_repeat",
+      "purpose": "在基本观测端模型上把有界可学习的跨窗重复差分加到扰动方向",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_repeat/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "microbatch": 20,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_repeat",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_repeat/fit.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source fit n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03-release/runtime.json wisig observation_repeat",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_repeat/model.pt",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/observation_repeat/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "三个观测端候选的共享层使用完全相同的随机初值。增益关停、固定增益等 RMS 及已知噪声/已知算子反事实仅用于基本观测端候选。三个候选各自进行强对照、先验端和等最终编辑量的配对判断。",
+    "共同配方，两侧不同权重。学习噪声使用固定受扰信号、AGC 和采样起点的两抽，模拟器真扰动保持观测域。Clean 恒等、受扰配对输出一致及来源可追溯的学习噪声监督同时启用。",
+    "首轮 640 次同预算更新，等效批量 20 个物理包 / 40 个受扰视图。对等编辑量用同一 raw 锚点，以二者较小的最终编辑 RMS 为准。增益关停与单个等 RMS 实系数使用同权重。",
+    "晋级沿用双侧每景较合法强参考最多下降 0.5 个百分点、RX/TX 至少 50 包的切片最多退化 3 个百分点、困难场景配对 95% 区间下端严格大于 0，且保护直通已对包。另需观测端在原始及等编辑剂量下均胜过先验端。",
+    "接收物理参数仅在模拟器中按原生采样率 1 MHz / 25 MHz 和载频配置。网络共享函数与参数形状，推理仅当前 IQ。"
+  ]
+}

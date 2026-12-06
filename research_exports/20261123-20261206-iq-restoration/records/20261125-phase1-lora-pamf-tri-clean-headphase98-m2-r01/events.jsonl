@@ -1,0 +1,3 @@
+{"at":"2026-11-24T19:23:11+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T19:35:34+00:00","status":"RUNNING","note":"N607 Git OID、归档传输、远端编译和真实源 smoke 均 VERIFIED。两条训练在物理 GPU3/7，已核对 PID/CWD、命令和持续日志。训练从零、禁用星地增强。独立 clean scorer 等待 98% 源验证门槛。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T20:18:21+00:00","status":"ANALYZED","note":"N607 两行各完成80轮。首部对照11648/12000（97.067%），首部与包内相位11685/12000（97.375%），均只有源域结果。源冠军冻结 E76，L=2785/2800。本机同配方也在E76冻结为11685/12000，L=2787/2800。达到源域晋级前独立评分器按预登记结束。","evidence":["experiment.json","report.md"],"row_id":null}

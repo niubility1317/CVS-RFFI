@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_packets": 2,
+  "target_reads": 0,
+  "source_truth_reads": 0,
+  "parent_steps": 40000,
+  "parameters": 1271038,
+  "ungated": true,
+  "candidate_steps": 12000,
+  "candidate_parameters": {
+    "wideband_noise_control": 308676,
+    "bandlimited_noise": 308676
+  },
+  "b1_ungated_g_only": {
+    "wideband_noise_control": {
+      "median_ms": 11.999126058071852,
+      "p95_ms": 15.704763517715037
+    },
+    "bandlimited_noise": {
+      "median_ms": 6.44809752702713,
+      "p95_ms": 11.13927364349365
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "state": {
+    "status": "ANALYZED"
+  },
+  "submit": {
+    "cwd": "n607-project:/releases/20261126-diagnostic-wisig-dura-frozen-lineage-m4-r01-release",
+    "code_commit": "172319efd2e493a2491405c680a682e3698f3881",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261126-diagnostic-wisig-dura-frozen-lineage-m4-r01"
+  },
+  "controller": null,
+  "workers": [
+    null,
+    null
+  ],
+  "logs": {
+    "controller.log": {
+      "count": 9,
+      "mtime": 1795662029.259046,
+      "age": 15,
+      "tail": [
+        "WISIG_DURA_WORKER source lineage 607443 0",
+        "PACKET_COMPLETED predict strong",
+        "PACKET_COMPLETED source lineage",
+        "WISIG_DURA_WORKER score cpu 608295 None"
+      ]
+    },
+    "predict-default.log": {
+      "count": 29,
+      "mtime": 1795661980.7010436,
+      "age": 64,
+      "tail": [
+        "FROZEN_STAGE_TARGET default r07_adaptive_action_waveform_variance 14.7",
+        "FROZEN_STAGE_TARGET default r07_waveform_action_adaptive_variance 14.35",
+        "FROZEN_STAGE_TARGET default r17_adaptive_context_waveform_prior 18.81",
+        "FROZEN_STAGE_TARGET default r17_waveform_context_adaptive_prior 18.25"
+      ]
+    },
+    "predict-strong.log": {
+      "count": 29,
+      "mtime": 1795662022.8330457,
+      "age": 22,
+      "tail": [
+        "FROZEN_STAGE_TARGET strong r07_adaptive_action_waveform_variance 15.82",
+        "FROZEN_STAGE_TARGET strong r07_waveform_action_adaptive_variance 14.38",
+        "FROZEN_STAGE_TARGET strong r17_adaptive_context_waveform_prior 21.49",
+        "FROZEN_STAGE_TARGET strong r17_waveform_context_adaptive_prior 20.24"
+      ]
+    },
+    "score-cpu.log": {
+      "count": 0,
+      "mtime": 1795662029.2580462,
+      "age": 15,
+      "tail": []
+    },
+    "smoke-lineage.log": {
+      "count": 0,
+      "mtime": 1795661473.4820194,
+      "age": 571,
+      "tail": []
+    },
+    "source-lineage.log": {
+      "count": 34,
+      "mtime": 1795662024.518046,
+      "age": 20,
+      "tail": [
+        "FROZEN_STAGE_SOURCE r07_adaptive_action_waveform_variance",
+        "FROZEN_STAGE_SOURCE r07_waveform_action_adaptive_variance",
+        "FROZEN_STAGE_SOURCE r17_adaptive_context_waveform_prior",
+        "FROZEN_STAGE_SOURCE r17_waveform_context_adaptive_prior"
+      ]
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "query_reads": 0,
+    "readouts": 34
+  },
+  "source": true,
+  "scores": true
+}

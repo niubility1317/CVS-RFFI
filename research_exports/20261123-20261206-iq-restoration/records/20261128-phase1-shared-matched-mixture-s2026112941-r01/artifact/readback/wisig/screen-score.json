@@ -1,0 +1,98 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 360,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "dura_v1",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      360,
+      360,
+      360,
+      360,
+      360
+    ],
+    "practical_low_urban": [
+      200,
+      332,
+      190,
+      313,
+      199
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 51,
+      "harmed": 52,
+      "net": -1,
+      "half_nets": [
+        0,
+        -1
+      ],
+      "ci95": [
+        -20.0,
+        19.0
+      ],
+      "passes": false
+    },
+    "wisig_r17": {
+      "repaired": 7,
+      "harmed": 140,
+      "net": -133,
+      "half_nets": [
+        -66,
+        -67
+      ],
+      "ci95": [
+        -153.0,
+        -113.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 50,
+      "harmed": 41,
+      "net": 9,
+      "half_nets": [
+        4,
+        5
+      ],
+      "ci95": [
+        -8.024999999999999,
+        28.0
+      ],
+      "passes": true
+    },
+    "dura_v1": {
+      "repaired": 10,
+      "harmed": 124,
+      "net": -114,
+      "half_nets": [
+        -54,
+        -60
+      ],
+      "ci95": [
+        -134.0,
+        -94.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0,
+    "dura_v1": 0
+  },
+  "available_control_screen_pass": false,
+  "promote": false,
+  "missing_controls": [],
+  "unavailable_exact_checkpoint_reference": [],
+  "exposure": "Previously exposed source V panel; no target read",
+  "formal_acceptance_complete": false
+}

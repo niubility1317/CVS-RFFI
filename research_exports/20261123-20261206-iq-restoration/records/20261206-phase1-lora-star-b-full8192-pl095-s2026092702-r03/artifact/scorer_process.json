@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "<host-home>\\.conda\\envs\\ssr-gpu\\python.exe",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.native_iq_star_b_pl095_lowmem_delivery",
+    "watch-score",
+    "--submit",
+    "project:/local_artifacts/20261206-phase1-lora-star-b-full8192-pl095-s2026092702-r03/release/submit.json",
+    "--ssh-config",
+    "project:/tools/n607_ssh_config",
+    "--dataset",
+    "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "--output",
+    "project:/local_artifacts/20261206-phase1-lora-star-b-full8192-pl095-s2026092702-r03/readout",
+    "--method",
+    "star_b"
+  ],
+  "cwd": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010"
+}

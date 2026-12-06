@@ -1,0 +1,220 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261126-phase1-wisig-original-dura-operator-m1-r01",
+  "group_id": "wisig-original-dura-adaptive",
+  "display_name": "Original DURA v1.0 with direct Adaptive operator supervision",
+  "description": "Original DURA recipe with direct operator-space R07 action targets. Identical Adaptive variance.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "WiSig",
+    "DURA",
+    "Main_split",
+    "practical",
+    "truth-last",
+    "adaptive",
+    "matched-replay"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02",
+    "20261019-phase1-restoration-learned-action-source-s2026092701-r07",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261125-diagnostic-wisig-ten-channel-s2026112506-r01",
+    "20261125-phase1-wisig-original-dura-adaptive-m1-r01"
+  ],
+  "authorization": "User requested direct Adaptive operator supervision and the referenced fast estimator to reduce per-packet preparation time.",
+  "code": {
+    "commit": "68a477b6f4bc19e6b628d363e811052d4744f854",
+    "checkout": "n607-project:\\wisig-blind-dura-stress\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261126-phase1-wisig-original-dura-operator-m1-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig / ManySig Main split",
+    "version": "F0 Main split frozen",
+    "representation": "float32 (2, 256) post-sync noeq; 25 MS/s",
+    "contract_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "physical_ids_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/train/physical_ids.npy; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/index.npz; fixed per-split wrappers",
+    "label_map_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700
+    },
+    "train_ratio": "All original R07 source rows (L6300/U56700), 20 historical received epochs",
+    "capsule_id": null,
+    "split_id": "F0 Main split cross_rx=126000 and cross_both=42000",
+    "validation_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "support_query_ref": "N/A Phase1; experiment has no support set",
+    "leo_config_ref": "Exact R07 cached received IQ, clean and six Practical; original WiSig Main default and strong Full and Residual test handles."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only; separate CPU truth scorer after eight complete shards",
+    "external_method_exception": null,
+    "claim_scope": "Phase1 simulator-based cross-receiver stress benchmark; historical target previously scored"
+  },
+  "checkpoint": {
+    "initialization": "Original R02 source-paired waveform-only E20 coarse. The seven descendants R07/R17/R38/R44/R46/R65/R69 are newly trained.",
+    "sources": [
+      {
+        "role": "waveform_only_coarse_initialization",
+        "run": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02",
+        "candidate": "tf_unet_mixed"
+      },
+      {
+        "role": "historical_evaluation_only",
+        "run": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "candidate": "stage2"
+      },
+      {
+        "role": "frozen_eval_F",
+        "run": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "model_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      }
+    ]
+  },
+  "execution": {
+    "host": "N607 ordinary account",
+    "launch_owner": "current Codex chat",
+    "gpu_policy": "Single low-load card with at least 12 GiB free and no other training sibling; max two prediction workers. Sixteen CPU estimates workers.",
+    "remote_run_root": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01",
+    "remote_log_root": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/logs",
+    "local_artifact_root": "project:\\local_artifacts\\20261126-phase1-wisig-original-dura-operator-m1-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_original_dura dispatch n607-project:/releases/20261126-phase1-wisig-original-dura-operator-m1-r01-release/runtime.json",
+    "stop_rule": "Stop this run for source/target data mismatch, nonfinite signal/loss/gradient, worker failure or incomplete predictions. No outcome-dependent selection."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/source_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/estimates/complete.json",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/action/first_update.json",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/action/training.jsonl",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/complete.json",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/r69/final.pt",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/evaluation_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/predictions",
+    "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_F1",
+      "paired net correction",
+      "95% paired bootstrap interval",
+      "activation count",
+      "R07 action probe error",
+      "R07 log-variance error",
+      "Adaptive-to-native action projection relative error",
+      "same-reference R07 probe NMSE",
+      "R07 estimator wall time"
+    ],
+    "dimensions": [
+      "training profile",
+      "test profile",
+      "Full/Residual",
+      "cross_rx/cross_both",
+      "scene",
+      "receiver",
+      "frozen F seed"
+    ],
+    "prediction_ref": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/predictions",
+    "scorer_ref": "wisig_dura_stress_score:score"
+  },
+  "rows": [
+    {
+      "row_id": "operator-operator-s2026092701",
+      "method": "operator",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_original_dura",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/config.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full",
+          "residual"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "operator"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026101912,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Original R07 observations and draw namespaces; 2026101912 augmentation, model seed 2026092701. The three frozen F seeds are classifiers, not G replicates.",
+      "k": null,
+      "scenario": "Default WiSig Main source IQ, evaluated on default and strong",
+      "optimizer": "Original AdamW, WD 1e-4, clip 1",
+      "lr": "Original 2e-4 cosine to 2e-5 after 247 warmup updates",
+      "epochs": 140,
+      "fl_rounds": null,
+      "budget_ref": "7 new stages x 20 epochs x 247 steps, 34,580 new optimizer steps",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/r69/final.pt",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/logs/fit-DURA.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_original_dura fit n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/source_runtime.json DURA",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/r69/final.pt",
+        "n607-project:/runs/20261126-phase1-wisig-original-dura-operator-m1-r01/G/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only the R07 action target changes. All 20 source observation epochs and fixed downstream lineage match the original.",
+    "Operator exports preserve lag, direct/image response and time modulation before fitting the existing 64-tap native representation.",
+    "Freeze before Main split default/strong Full/Residual predictions. Restore every IQ view. Separate truth-last CPU scoring.",
+    "Source-only and label-free. Simulation reference is reserved for result comparison."
+  ],
+  "registered_at": "2026-11-25T16:39:17+00:00"
+}

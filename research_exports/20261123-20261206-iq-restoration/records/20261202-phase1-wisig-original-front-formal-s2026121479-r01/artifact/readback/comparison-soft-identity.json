@@ -1,0 +1,175 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "previous": "20261202-phase1-wisig-recent-fusion-formal-s2026121409-r01/soft_identity",
+  "source_screen_decision_disagreements": {
+    "clean": 0,
+    "practical_low_suburban": 0
+  },
+  "source_screen_count": 600,
+  "draws": 2000,
+  "paired": {
+    "clean": {
+      "repaired": 623,
+      "harmed": 377,
+      "net": 246,
+      "difference_pp": 0.14642857142857144,
+      "ci95_difference_pp": [
+        0.11130952380952382,
+        0.18571428571428572
+      ]
+    },
+    "practical_high": {
+      "repaired": 1744,
+      "harmed": 1874,
+      "net": -130,
+      "difference_pp": -0.07738095238095238,
+      "ci95_difference_pp": [
+        -0.15001488095238097,
+        -0.005342261904761987
+      ]
+    },
+    "practical_mid": {
+      "repaired": 4104,
+      "harmed": 4302,
+      "net": -198,
+      "difference_pp": -0.11785714285714287,
+      "ci95_difference_pp": [
+        -0.22380952380952382,
+        -0.008333333333333335
+      ]
+    },
+    "practical_low_suburban": {
+      "repaired": 5602,
+      "harmed": 5439,
+      "net": 163,
+      "difference_pp": 0.09702380952380953,
+      "ci95_difference_pp": [
+        -0.028586309523809524,
+        0.21608630952380947
+      ]
+    },
+    "practical_high_urban": {
+      "repaired": 2241,
+      "harmed": 2528,
+      "net": -287,
+      "difference_pp": -0.17083333333333334,
+      "ci95_difference_pp": [
+        -0.24941964285714285,
+        -0.08928571428571429
+      ]
+    },
+    "practical_mid_urban": {
+      "repaired": 6083,
+      "harmed": 6598,
+      "net": -515,
+      "difference_pp": -0.30654761904761907,
+      "ci95_difference_pp": [
+        -0.4345386904761905,
+        -0.17617559523809534
+      ]
+    },
+    "practical_low_urban": {
+      "repaired": 8461,
+      "harmed": 8860,
+      "net": -399,
+      "difference_pp": -0.23750000000000002,
+      "ci95_difference_pp": [
+        -0.39824404761904764,
+        -0.08629464285714294
+      ]
+    },
+    "six_scene": {
+      "repaired": 28235,
+      "harmed": 29601,
+      "net": -1366,
+      "difference_pp": -0.135515873015873,
+      "ci95_difference_pp": [
+        -0.18988839285714287,
+        -0.08242559523809533
+      ]
+    }
+  },
+  "receiver_14_7": {
+    "clean": {
+      "repaired": 149,
+      "harmed": 124,
+      "net": 25,
+      "difference_pp": 0.10416666666666667,
+      "ci95_difference_pp": [
+        -0.029270833333333326,
+        0.2375
+      ]
+    },
+    "practical_high": {
+      "repaired": 450,
+      "harmed": 537,
+      "net": -87,
+      "difference_pp": -0.3625,
+      "ci95_difference_pp": [
+        -0.6125,
+        -0.12072916666666723
+      ]
+    },
+    "practical_mid": {
+      "repaired": 1019,
+      "harmed": 852,
+      "net": 167,
+      "difference_pp": 0.6958333333333333,
+      "ci95_difference_pp": [
+        0.3375,
+        1.0541666666666667
+      ]
+    },
+    "practical_low_suburban": {
+      "repaired": 1307,
+      "harmed": 902,
+      "net": 405,
+      "difference_pp": 1.6875,
+      "ci95_difference_pp": [
+        1.3083333333333333,
+        2.0708333333333333
+      ]
+    },
+    "practical_high_urban": {
+      "repaired": 451,
+      "harmed": 617,
+      "net": -166,
+      "difference_pp": -0.6916666666666667,
+      "ci95_difference_pp": [
+        -0.9542708333333333,
+        -0.4083333333333333
+      ]
+    },
+    "practical_mid_urban": {
+      "repaired": 1341,
+      "harmed": 1222,
+      "net": 119,
+      "difference_pp": 0.49583333333333335,
+      "ci95_difference_pp": [
+        0.09572916666666667,
+        0.9084374999999995
+      ]
+    },
+    "practical_low_urban": {
+      "repaired": 1766,
+      "harmed": 1385,
+      "net": 381,
+      "difference_pp": 1.5875,
+      "ci95_difference_pp": [
+        1.1208333333333333,
+        2.0334374999999993
+      ]
+    },
+    "six_scene": {
+      "repaired": 6334,
+      "harmed": 5515,
+      "net": 819,
+      "difference_pp": 0.56875,
+      "ci95_difference_pp": [
+        0.38539930555555557,
+        0.7416840277777778
+      ]
+    }
+  }
+}

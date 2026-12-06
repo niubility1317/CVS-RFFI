@@ -1,0 +1,98 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 360,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "prior_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      357,
+      355,
+      354,
+      355,
+      355
+    ],
+    "practical_low_urban": [
+      236,
+      318,
+      205,
+      311,
+      282
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 78,
+      "harmed": 32,
+      "net": 46,
+      "half_nets": [
+        21,
+        25
+      ],
+      "ci95": [
+        26.0,
+        65.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 10,
+      "harmed": 46,
+      "net": -36,
+      "half_nets": [
+        -18,
+        -18
+      ],
+      "ci95": [
+        -50.0,
+        -22.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 105,
+      "harmed": 28,
+      "net": 77,
+      "half_nets": [
+        34,
+        43
+      ],
+      "ci95": [
+        55.0,
+        99.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 13,
+      "harmed": 42,
+      "net": -29,
+      "half_nets": [
+        -15,
+        -14
+      ],
+      "ci95": [
+        -44.0,
+        -14.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -2,
+    "wisig_r17": 0,
+    "real_gain": 1,
+    "prior_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "RX8 source V is disjoint from previous RX1/RX3/RX4/RX6 screens; source V has historical exposure."
+}

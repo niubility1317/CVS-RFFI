@@ -1,0 +1,163 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_JOINT_MAP_SCORED",
+    "truth_last": true,
+    "optimizer_steps": 0,
+    "target_reads": 0,
+    "passes": {
+      "map_observation": {
+        "lora": false,
+        "wisig": false
+      },
+      "map_joint": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 798,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "JOINT_MAP_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 305,
+      "smoke_median_edit_percent": {
+        "map_observation": 7.999999046325684,
+        "map_joint": 8.0
+      },
+      "prediction_seconds": 131.18168550357223
+    },
+    "wisig": {
+      "log_bytes": 806,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "JOINT_MAP_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 106,
+      "smoke_median_edit_percent": {
+        "map_observation": 3.317619562149048,
+        "map_joint": 3.322322368621826
+      },
+      "prediction_seconds": 23.079542236868292
+    }
+  },
+  "results": {
+    "lora": {
+      "map_observation": {
+        "metrics": {
+          "clean": {
+            "repaired": 5,
+            "harmed": 10,
+            "net": -5,
+            "difference_pp": -0.4166666666666667
+          },
+          "six_scene": {
+            "repaired": 161,
+            "harmed": 496,
+            "net": -335,
+            "difference_pp": -4.652777777777778
+          },
+          "practical_low_urban": {
+            "repaired": 38,
+            "harmed": 80,
+            "net": -42,
+            "difference_pp": -3.5
+          }
+        },
+        "ci": [
+          -5.361111111111111,
+          -3.9305555555555554
+        ],
+        "passes": false
+      },
+      "map_joint": {
+        "metrics": {
+          "clean": {
+            "repaired": 6,
+            "harmed": 9,
+            "net": -3,
+            "difference_pp": -0.25
+          },
+          "six_scene": {
+            "repaired": 159,
+            "harmed": 441,
+            "net": -282,
+            "difference_pp": -3.9166666666666665
+          },
+          "practical_low_urban": {
+            "repaired": 38,
+            "harmed": 73,
+            "net": -35,
+            "difference_pp": -2.9166666666666665
+          }
+        },
+        "ci": [
+          -4.555555555555555,
+          -3.25
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "map_observation": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 29,
+            "harmed": 30,
+            "net": -1,
+            "difference_pp": -0.009259259259259259
+          },
+          "practical_low_urban": {
+            "repaired": 8,
+            "harmed": 13,
+            "net": -5,
+            "difference_pp": -0.2777777777777778
+          }
+        },
+        "ci": [
+          -0.16666666666666666,
+          0.1388888888888889
+        ],
+        "passes": false
+      },
+      "map_joint": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 29,
+            "harmed": 29,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 8,
+            "harmed": 13,
+            "net": -5,
+            "difference_pp": -0.2777777777777778
+          }
+        },
+        "ci": [
+          -0.1574074074074074,
+          0.14814814814814814
+        ],
+        "passes": false
+      }
+    }
+  }
+}

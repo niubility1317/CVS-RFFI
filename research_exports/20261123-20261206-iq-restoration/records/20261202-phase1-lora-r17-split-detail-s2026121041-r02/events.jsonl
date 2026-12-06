@@ -1,0 +1,5 @@
+{"at":"2026-12-02T08:18:49.245154+00:00","stage":"PREREGISTERED","run_id":"20261202-phase1-lora-r17-split-detail-s2026121041-r02","commit":"326cdbb3f858e1d0c7efcd7fed8533aa250dc9c7","gpu":5,"replaces_run_id":"20261202-phase1-lora-r17-split-detail-s2026121041-r01"}
+{"at":"2026-12-02T08:21:13.529804+00:00","stage":"RUNNING","status":"VERIFIED","run_id":"20261202-phase1-lora-r17-split-detail-s2026121041-r02","gpu":5}
+{"at":"2026-12-02T08:21:09+00:00","stage":"PREDICTIONS_FROZEN","status":"VERIFIED","views":["clean","practical_low_urban"],"count":600}
+{"at":"2026-12-02T08:28:48.379299+00:00","stage":"INDEPENDENT_SCORE","status":"VERIFIED","low_urban_net":5,"clean_net_vs_dura":-12,"score":"project:/local_artifacts/20261202-phase1-lora-r17-split-detail-s2026121041-r02/readback/screen-score.json"}
+{"at":"2026-12-02T08:28:48.379299+00:00","stage":"SCREEN_RETIRED","full_formal_started":false,"report":"project:/automation_reports/CV-SincNet/20261202-phase1-lora-r17-split-detail-s2026121041-r02/report.md","run_id":"20261202-phase1-lora-r17-split-detail-s2026121041-r02"}

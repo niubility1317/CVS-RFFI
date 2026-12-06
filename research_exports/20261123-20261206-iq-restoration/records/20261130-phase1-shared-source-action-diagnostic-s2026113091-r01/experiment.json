@@ -1,0 +1,125 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-source-action-diagnostic-s2026113091-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "信道作用和噪声方差的源域诊断",
+  "description": "冻结较早的 Innovation R17，在源 U 的固定模拟包上比较学生、精确信道作用及锚点残差。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "沿用用户的双数据集正式评分和合规源域教师授权，权限范围保持原登记。",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-s2026112979-r01",
+    "20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02"
+  ],
+  "code": {
+    "commit": "cf5cf5f186b7b1618a5155b4c92a4ff254e32b31",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 已登记 Python，FP32/TF32off，单 GPU",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa 与 WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005 and WiSig Main original7/63/30",
+    "physical_ids_ref": "从各自合法源 U 以固定种子抽取 128 个包",
+    "exposure": "历史正式场景已曝光。源机制诊断无目标访问。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none"
+  },
+  "checkpoint": {
+    "initialization": "无新训练或权重更新",
+    "sources": [
+      {
+        "ref": "20261130-phase1-shared-innovation-s2026112979-r01",
+        "role": "固定已有上游"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+        "role": "固定已有上游"
+      }
+    ],
+    "selection_rule": "预先登记，无新权重选模"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe project:\\local_artifacts\\shared_goal_analysis_ops_20261130.py diagnostic --commit cf5cf5f186b7b1618a5155b4c92a4ff254e32b31 --gpu 7",
+    "gpu_policy": "GPU 7",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01",
+    "remote_log_root": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-source-action-diagnostic-s2026113091-r01",
+    "stop_rule": "来源、合同、非有限输出或运行错误即停止诊断。"
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "pseudo-eligible",
+      "paired repaired/harmed",
+      "label margin"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "信道作用和噪声方差的源域诊断",
+      "purpose": "independent_analysis",
+      "config_ref": "experiments.pamf_lora_main.shared_source_action_diagnostic",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026113091,
+        "augmentation": 2026113092,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "固定母模型、划分、抽样和模拟种子。本分析无 support。源域诊断无目标评分种子。",
+      "optimizer": null,
+      "scenario": [
+        "clean",
+        "generic_source_snr_le_0db"
+      ],
+      "budget_ref": "各数据集 128 源 U 包，无梯度",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01/lora.json",
+      "log_path": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_source_action_diagnostic dispatch n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/runtime.json",
+      "expected_artifacts": [
+        "lora.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "信道作用和噪声方差的源域诊断",
+      "purpose": "independent_analysis",
+      "config_ref": "experiments.pamf_lora_main.shared_source_action_diagnostic",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026113091,
+        "augmentation": 2026113092,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "固定母模型、划分、抽样和模拟种子。本分析无 support。源域诊断无目标评分种子。",
+      "optimizer": null,
+      "scenario": [
+        "clean",
+        "generic_source_snr_le_0db"
+      ],
+      "budget_ref": "各数据集 128 源 U 包，无梯度",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01/wisig.json",
+      "log_path": "n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_source_action_diagnostic dispatch n607-project:/releases/20261130-phase1-shared-source-action-diagnostic-s2026113091-r01-release/runtime.json",
+      "expected_artifacts": [
+        "wisig.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "lora.json",
+    "wisig.json",
+    "state.json"
+  ],
+  "registered_at": "2026-11-30T06:36:32+00:00"
+}

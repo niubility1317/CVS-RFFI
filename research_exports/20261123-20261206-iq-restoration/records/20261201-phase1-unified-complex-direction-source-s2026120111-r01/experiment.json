@@ -1,0 +1,210 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Shared coarse and fine complex direction distillation",
+  "description": "Train the same native complex spectral restorer on exact-checked source correction targets.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-repetition-gain-source-s2026113327-r01",
+    "20261201-phase1-unified-teacher-gradient-source-s2026120101-r01",
+    "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "9eba55baf59f8747f7cef42b048245f32f6671e4",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-complex-direction-source-s2026120111-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa8192 / WiSig256, identical UnifiedJointClockRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 prior lawful source U training physical packets, same six deterministic practical views.",
+      "screen": "256 wholly unused source U physical packets per side, clean, High and Low urban."
+    },
+    "physical_ids_ref": "Original combined source fit and disjoint new screen seed 2026113308.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "New native two-head model from seeded scratch with zero corrections both heads.",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "authorized frozen readouts for exact-checked source directions and screening"
+      },
+      {
+        "ref": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "role": "legal frozen comparison for post-freeze source screen only"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "immutable fixed source U fitting pairs and frozen source decisions"
+      }
+    ],
+    "selection_rule": "Freeze step 600. Only full shared coarse plus fine deployment head enters the per-side source advance rule."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_complex_direction_screen publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261201-phase1-unified-complex-direction-source-s2026120111-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Affected row fails for source or frozen readout mismatch, missing/nonfinite target, gradient or output, or existing run output. After frozen matching source evaluation, advance only if both full readouts pass thresholds."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/screen.json",
+    "lora/model.pt",
+    "lora/source_targets.pt",
+    "wisig/fit.json",
+    "wisig/screen.json",
+    "wisig/model.pt",
+    "wisig/source_targets.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "matched source net recoveries/losses",
+      "independent Low urban source-reference correction capacity",
+      "cached fit target coverage",
+      "native residual RMS",
+      "cache, target construction, optimization and screening timings"
+    ],
+    "dimensions": [
+      "dataset",
+      "clean and two practical views",
+      "raw, frozen joint clock, coarse, full"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_complex_direction_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Coarse positive real gain plus per-bin centered complex refinement learned from exact-checked source waveform edits",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_complex_direction_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-complex-direction-source-s2026120111-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 2560,
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120112
+      },
+      "seeds": {
+        "model": 2026120111,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and optimizer seed 2026120111. Independent source U panel fixed with seed 2026120112.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0008,
+        "end_lr": 8e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "600 AdamW steps after once-only targets, batch 8.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_complex_direction_screen worker n607-project:/releases/20261201-phase1-unified-complex-direction-source-s2026120111-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "source_targets.pt",
+        "fit.json",
+        "model.pt",
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Coarse positive real gain plus per-bin centered complex refinement learned from exact-checked source waveform edits",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_complex_direction_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-complex-direction-source-s2026120111-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 2560,
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120112
+      },
+      "seeds": {
+        "model": 2026120111,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and optimizer seed 2026120111. Independent source U panel fixed with seed 2026120112.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0008,
+        "end_lr": 8e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "600 AdamW steps after once-only targets, batch 32.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-complex-direction-source-s2026120111-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_complex_direction_screen worker n607-project:/releases/20261201-phase1-unified-complex-direction-source-s2026120111-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "source_targets.pt",
+        "fit.json",
+        "model.pt",
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Only IQ at deployment. Fixed 128-sample sqrt-Hann 50% overlap. Coarse 8-bin real term and fine per-bin centered real and imaginary terms; inputs retain 8192 or 256 native samples.",
+    "Source targets use authorized clean frozen scores and actual source teacher gradient through each candidate correction. For a raw disagreement, compare coarse and full at 1% and 3% waveform RMS by the exact readout. Prefer the lowest dose that restores clean agreement; otherwise keep a gain above 0.02 in smooth margin.",
+    "Source raw and clean agreements keep target zero. Reuse 2560 cached fit pairs, use no recognition forward in the 600 optimizer steps, store source-only targets on N607.",
+    "Screen each side on the same 256 new physical source U packets at clean, High and Low urban, excluding all prior source panels and fit. An isolated frozen Low urban source-reference capacity diagnostic uses exact pseudo labels solely to compare reachable and learned edits.",
+    "Advance only when the full deployed output has Low urban at least +6, High at least 0 and clean at least -2 for each side. True source U TX, V and target remain closed.",
+    "Synthetic exact correction, raw preservation, native gradient, RMS cap, packet isolation and one independent P0/P1 review PASS."
+  ],
+  "registered_at": "2026-11-30T16:15:14+00:00"
+}

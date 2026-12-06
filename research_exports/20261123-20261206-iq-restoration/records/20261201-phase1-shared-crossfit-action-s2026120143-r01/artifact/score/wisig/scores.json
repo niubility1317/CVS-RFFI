@@ -1,0 +1,541 @@
+{
+  "status": "ANALYZED",
+  "run_id": "20261201-phase1-shared-crossfit-action-s2026120143-r01",
+  "truth_last": true,
+  "dataset": "wisig",
+  "receiver": "8-8",
+  "count": 600,
+  "views": {
+    "clean": {
+      "correct": {
+        "direct": 549,
+        "r17": 547,
+        "real_gain": 542,
+        "dura_v1": 551,
+        "first_stage_increment": 547,
+        "crossfit_action": 547
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 102,
+            "correct": {
+              "direct": 101,
+              "r17": 101,
+              "real_gain": 102,
+              "dura_v1": 102,
+              "first_stage_increment": 101,
+              "crossfit_action": 101
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": -1,
+              "dura_v1": -1,
+              "first_stage_increment": 0
+            }
+          },
+          "1": {
+            "count": 108,
+            "correct": {
+              "direct": 89,
+              "r17": 86,
+              "real_gain": 78,
+              "dura_v1": 91,
+              "first_stage_increment": 86,
+              "crossfit_action": 86
+            },
+            "pair_nets": {
+              "direct": -3,
+              "r17": 0,
+              "real_gain": 8,
+              "dura_v1": -5,
+              "first_stage_increment": 0
+            }
+          },
+          "2": {
+            "count": 81,
+            "correct": {
+              "direct": 50,
+              "r17": 51,
+              "real_gain": 53,
+              "dura_v1": 49,
+              "first_stage_increment": 51,
+              "crossfit_action": 51
+            },
+            "pair_nets": {
+              "direct": 1,
+              "r17": 0,
+              "real_gain": -2,
+              "dura_v1": 2,
+              "first_stage_increment": 0
+            }
+          },
+          "3": {
+            "count": 93,
+            "correct": {
+              "direct": 93,
+              "r17": 93,
+              "real_gain": 93,
+              "dura_v1": 93,
+              "first_stage_increment": 93,
+              "crossfit_action": 93
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0,
+              "first_stage_increment": 0
+            }
+          },
+          "4": {
+            "count": 109,
+            "correct": {
+              "direct": 109,
+              "r17": 109,
+              "real_gain": 109,
+              "dura_v1": 109,
+              "first_stage_increment": 109,
+              "crossfit_action": 109
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0,
+              "first_stage_increment": 0
+            }
+          },
+          "5": {
+            "count": 107,
+            "correct": {
+              "direct": 107,
+              "r17": 107,
+              "real_gain": 107,
+              "dura_v1": 107,
+              "first_stage_increment": 107,
+              "crossfit_action": 107
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0,
+              "first_stage_increment": 0
+            }
+          }
+        },
+        "day": {
+          "2021_03_08": {
+            "count": 197,
+            "correct": {
+              "direct": 191,
+              "r17": 190,
+              "real_gain": 187,
+              "dura_v1": 192,
+              "first_stage_increment": 190,
+              "crossfit_action": 190
+            },
+            "pair_nets": {
+              "direct": -1,
+              "r17": 0,
+              "real_gain": 3,
+              "dura_v1": -2,
+              "first_stage_increment": 0
+            }
+          },
+          "2021_03_15": {
+            "count": 213,
+            "correct": {
+              "direct": 189,
+              "r17": 187,
+              "real_gain": 183,
+              "dura_v1": 190,
+              "first_stage_increment": 187,
+              "crossfit_action": 187
+            },
+            "pair_nets": {
+              "direct": -2,
+              "r17": 0,
+              "real_gain": 4,
+              "dura_v1": -3,
+              "first_stage_increment": 0
+            }
+          },
+          "2021_03_23": {
+            "count": 190,
+            "correct": {
+              "direct": 169,
+              "r17": 170,
+              "real_gain": 172,
+              "dura_v1": 169,
+              "first_stage_increment": 170,
+              "crossfit_action": 170
+            },
+            "pair_nets": {
+              "direct": 1,
+              "r17": 0,
+              "real_gain": -2,
+              "dura_v1": 1,
+              "first_stage_increment": 0
+            }
+          }
+        }
+      },
+      "pairs": {
+        "direct": {
+          "repaired": 1,
+          "harmed": 3,
+          "net": -2,
+          "half_nets": [
+            -2,
+            0
+          ],
+          "ci95_packets": [
+            -6.0,
+            2.0
+          ]
+        },
+        "r17": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95_packets": [
+            0.0,
+            0.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 9,
+          "harmed": 4,
+          "net": 5,
+          "half_nets": [
+            5,
+            0
+          ],
+          "ci95_packets": [
+            -2.0,
+            12.0
+          ]
+        },
+        "dura_v1": {
+          "repaired": 2,
+          "harmed": 6,
+          "net": -4,
+          "half_nets": [
+            -3,
+            -1
+          ],
+          "ci95_packets": [
+            -10.0,
+            1.0
+          ]
+        },
+        "first_stage_increment": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95_packets": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "correct": {
+        "direct": 333,
+        "r17": 443,
+        "real_gain": 267,
+        "dura_v1": 470,
+        "first_stage_increment": 442,
+        "crossfit_action": 443
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 102,
+            "correct": {
+              "direct": 50,
+              "r17": 67,
+              "real_gain": 39,
+              "dura_v1": 73,
+              "first_stage_increment": 67,
+              "crossfit_action": 67
+            },
+            "pair_nets": {
+              "direct": 17,
+              "r17": 0,
+              "real_gain": 28,
+              "dura_v1": -6,
+              "first_stage_increment": 0
+            }
+          },
+          "1": {
+            "count": 108,
+            "correct": {
+              "direct": 46,
+              "r17": 38,
+              "real_gain": 28,
+              "dura_v1": 64,
+              "first_stage_increment": 37,
+              "crossfit_action": 38
+            },
+            "pair_nets": {
+              "direct": -8,
+              "r17": 0,
+              "real_gain": 10,
+              "dura_v1": -26,
+              "first_stage_increment": 1
+            }
+          },
+          "2": {
+            "count": 81,
+            "correct": {
+              "direct": 37,
+              "r17": 44,
+              "real_gain": 34,
+              "dura_v1": 51,
+              "first_stage_increment": 44,
+              "crossfit_action": 44
+            },
+            "pair_nets": {
+              "direct": 7,
+              "r17": 0,
+              "real_gain": 10,
+              "dura_v1": -7,
+              "first_stage_increment": 0
+            }
+          },
+          "3": {
+            "count": 93,
+            "correct": {
+              "direct": 38,
+              "r17": 83,
+              "real_gain": 34,
+              "dura_v1": 69,
+              "first_stage_increment": 83,
+              "crossfit_action": 83
+            },
+            "pair_nets": {
+              "direct": 45,
+              "r17": 0,
+              "real_gain": 49,
+              "dura_v1": 14,
+              "first_stage_increment": 0
+            }
+          },
+          "4": {
+            "count": 109,
+            "correct": {
+              "direct": 67,
+              "r17": 106,
+              "real_gain": 63,
+              "dura_v1": 109,
+              "first_stage_increment": 106,
+              "crossfit_action": 106
+            },
+            "pair_nets": {
+              "direct": 39,
+              "r17": 0,
+              "real_gain": 43,
+              "dura_v1": -3,
+              "first_stage_increment": 0
+            }
+          },
+          "5": {
+            "count": 107,
+            "correct": {
+              "direct": 95,
+              "r17": 105,
+              "real_gain": 69,
+              "dura_v1": 104,
+              "first_stage_increment": 105,
+              "crossfit_action": 105
+            },
+            "pair_nets": {
+              "direct": 10,
+              "r17": 0,
+              "real_gain": 36,
+              "dura_v1": 1,
+              "first_stage_increment": 0
+            }
+          }
+        },
+        "day": {
+          "2021_03_08": {
+            "count": 197,
+            "correct": {
+              "direct": 118,
+              "r17": 146,
+              "real_gain": 95,
+              "dura_v1": 154,
+              "first_stage_increment": 145,
+              "crossfit_action": 146
+            },
+            "pair_nets": {
+              "direct": 28,
+              "r17": 0,
+              "real_gain": 51,
+              "dura_v1": -8,
+              "first_stage_increment": 1
+            }
+          },
+          "2021_03_15": {
+            "count": 213,
+            "correct": {
+              "direct": 117,
+              "r17": 154,
+              "real_gain": 92,
+              "dura_v1": 166,
+              "first_stage_increment": 154,
+              "crossfit_action": 154
+            },
+            "pair_nets": {
+              "direct": 37,
+              "r17": 0,
+              "real_gain": 62,
+              "dura_v1": -12,
+              "first_stage_increment": 0
+            }
+          },
+          "2021_03_23": {
+            "count": 190,
+            "correct": {
+              "direct": 98,
+              "r17": 143,
+              "real_gain": 80,
+              "dura_v1": 150,
+              "first_stage_increment": 143,
+              "crossfit_action": 143
+            },
+            "pair_nets": {
+              "direct": 45,
+              "r17": 0,
+              "real_gain": 63,
+              "dura_v1": -7,
+              "first_stage_increment": 0
+            }
+          }
+        }
+      },
+      "pairs": {
+        "direct": {
+          "repaired": 150,
+          "harmed": 40,
+          "net": 110,
+          "half_nets": [
+            54,
+            56
+          ],
+          "ci95_packets": [
+            83.0,
+            136.0
+          ]
+        },
+        "r17": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95_packets": [
+            0.0,
+            0.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 210,
+          "harmed": 34,
+          "net": 176,
+          "half_nets": [
+            87,
+            89
+          ],
+          "ci95_packets": [
+            149.0,
+            203.02499999999986
+          ]
+        },
+        "dura_v1": {
+          "repaired": 43,
+          "harmed": 70,
+          "net": -27,
+          "half_nets": [
+            -15,
+            -12
+          ],
+          "ci95_packets": [
+            -48.0,
+            -6.0
+          ]
+        },
+        "first_stage_increment": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "half_nets": [
+            1,
+            0
+          ],
+          "ci95_packets": [
+            0.0,
+            3.0
+          ]
+        }
+      }
+    }
+  },
+  "promotion": {
+    "controls": {
+      "direct": true,
+      "r17": false,
+      "real_gain": true,
+      "dura_v1": false
+    },
+    "passed": false,
+    "half_margin": 3,
+    "clean_allowance": 3
+  },
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 2026120146,
+  "historical_formal_exposure": true,
+  "prediction_cost": {
+    "status": "PREDICTIONS_FROZEN",
+    "dataset": "wisig",
+    "count": 7200,
+    "modes": [
+      "direct",
+      "r17",
+      "real_gain",
+      "dura_v1",
+      "first_stage_increment",
+      "crossfit_action"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ],
+    "controls_from": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "target_truth_read": false,
+    "trainable_parameters": 1641,
+    "batch": 128,
+    "seconds_per_packet": {
+      "clean": 0.0029526741968260873,
+      "practical_low_urban": 0.002760159062907203
+    },
+    "peak_cuda_bytes": 96184832
+  },
+  "data_scope": "one registered receiver, never used for model fitting"
+}

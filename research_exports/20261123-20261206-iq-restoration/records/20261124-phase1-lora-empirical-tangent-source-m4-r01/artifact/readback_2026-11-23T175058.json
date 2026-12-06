@@ -1,0 +1,111 @@
+{
+  "time": "2026-11-23T17:50:58.182430+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "matched": 6,
+      "protected": 1
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "bank",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 930
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 930
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-matched.log": {
+      "bytes": 521,
+      "completed_views": 0
+    },
+    "fit-protected.log": {
+      "bytes": 8004,
+      "completed_views": 0,
+      "step": 3700,
+      "records": 75,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4760637283325195,
+          1.414709210395813,
+          0.19211798906326294,
+          0.08474612981081009
+        ]
+      }
+    },
+    "fit_smoke-protected.log": {
+      "bytes": 519,
+      "completed_views": 0
+    },
+    "fit-matched.log": {
+      "bytes": 6940,
+      "completed_views": 0,
+      "step": 3150,
+      "records": 64,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.4754332304000854,
+          1.4197829961776733,
+          0.19062931835651398,
+          0.0469476655125618
+        ]
+      }
+    },
+    "bank-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

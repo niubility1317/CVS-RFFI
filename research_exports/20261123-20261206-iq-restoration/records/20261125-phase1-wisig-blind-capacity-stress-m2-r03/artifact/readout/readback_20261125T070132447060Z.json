@@ -1,0 +1,176 @@
+{
+  "status": {
+    "status": "TARGET_PREDICTING"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_unrolled_restore.wisig_dura_stress",
+      "dispatch",
+      "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release/runtime.json"
+    ],
+    "visible_gpu": [
+      ""
+    ]
+  },
+  "workers": {
+    "smoke/checkpoints": {
+      "process": null,
+      "gpu": "0",
+      "log_size": 422,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()"
+      ]
+    },
+    "target-iq/cpu": {
+      "process": null,
+      "gpu": "None",
+      "log_size": 598,
+      "tail": [
+        "STRONG_TARGET_IQ residual practical_mid_urban 168000",
+        "STRONG_TARGET_IQ residual practical_low_urban 168000"
+      ]
+    },
+    "predict/default-full-cross_rx": {
+      "process": null,
+      "gpu": "0",
+      "log_size": 1215,
+      "tail": [
+        "WISIG_STRESS_PREDICTED default full cross_rx practical_mid_urban 126000 {'trained_default': 10, 'trained_strong': 10}",
+        "WISIG_STRESS_PREDICTED default full cross_rx practical_low_urban 126000 {'trained_default': 3, 'trained_strong': 3}"
+      ]
+    },
+    "predict/default-full-cross_both": {
+      "process": null,
+      "gpu": "6",
+      "log_size": 1220,
+      "tail": [
+        "WISIG_STRESS_PREDICTED default full cross_both practical_mid_urban 42000 {'trained_default': 4, 'trained_strong': 4}",
+        "WISIG_STRESS_PREDICTED default full cross_both practical_low_urban 42000 {'trained_default': 3, 'trained_strong': 3}"
+      ]
+    },
+    "predict/default-residual-cross_rx": {
+      "process": null,
+      "gpu": "5",
+      "log_size": 1243,
+      "tail": [
+        "WISIG_STRESS_PREDICTED default residual cross_rx practical_mid_urban 126000 {'trained_default': 10, 'trained_strong': 10}",
+        "WISIG_STRESS_PREDICTED default residual cross_rx practical_low_urban 126000 {'trained_default': 3, 'trained_strong': 3}"
+      ]
+    },
+    "predict/default-residual-cross_both": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 1248,
+      "tail": [
+        "WISIG_STRESS_PREDICTED default residual cross_both practical_mid_urban 42000 {'trained_default': 4, 'trained_strong': 4}",
+        "WISIG_STRESS_PREDICTED default residual cross_both practical_low_urban 42000 {'trained_default': 3, 'trained_strong': 3}"
+      ]
+    },
+    "predict/strong-full-cross_rx": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "predict",
+          "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release/runtime.json",
+          "strong-full-cross_rx"
+        ],
+        "visible_gpu": [
+          "6"
+        ]
+      },
+      "gpu": "6",
+      "log_size": 742,
+      "tail": [
+        "WISIG_STRESS_PREDICTED strong full cross_rx practical_high 126000 {'trained_default': 2, 'trained_strong': 2}",
+        "WISIG_STRESS_PREDICTED strong full cross_rx practical_mid 126000 {'trained_default': 5, 'trained_strong': 5}"
+      ]
+    },
+    "predict/strong-full-cross_both": {
+      "process": null,
+      "gpu": "5",
+      "log_size": 1213,
+      "tail": [
+        "WISIG_STRESS_PREDICTED strong full cross_both practical_mid_urban 42000 {'trained_default': 5, 'trained_strong': 5}",
+        "WISIG_STRESS_PREDICTED strong full cross_both practical_low_urban 42000 {'trained_default': 8, 'trained_strong': 8}"
+      ]
+    },
+    "predict/strong-residual-cross_rx": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "predict",
+          "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release/runtime.json",
+          "strong-residual-cross_rx"
+        ],
+        "visible_gpu": [
+          "3"
+        ]
+      },
+      "gpu": "3",
+      "log_size": 876,
+      "tail": [
+        "WISIG_STRESS_PREDICTED strong residual cross_rx practical_mid 126000 {'trained_default': 5, 'trained_strong': 5}",
+        "WISIG_STRESS_PREDICTED strong residual cross_rx practical_low_suburban 126000 {'trained_default': 6, 'trained_strong': 6}"
+      ]
+    },
+    "predict/strong-residual-cross_both": {
+      "process": null,
+      "gpu": "2",
+      "log_size": 1241,
+      "tail": [
+        "WISIG_STRESS_PREDICTED strong residual cross_both practical_mid_urban 42000 {'trained_default': 5, 'trained_strong': 5}",
+        "WISIG_STRESS_PREDICTED strong residual cross_both practical_low_urban 42000 {'trained_default': 8, 'trained_strong': 8}"
+      ]
+    }
+  },
+  "frozen": [
+    null,
+    null
+  ],
+  "predictions": 6,
+  "checkpoint_smoke": {
+    "status": "PASS",
+    "device": "NVIDIA GeForce RTX 3090",
+    "source_examples": 60,
+    "target_reads": 0,
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "latency": {
+      "default": {
+        "clean_bypass_ms": 0.7108240388333797,
+        "active_restoration_ms": 55.309202056378126,
+        "naturally_active": 0
+      },
+      "strong": {
+        "clean_bypass_ms": 1.1906020808964968,
+        "active_restoration_ms": 44.80422590859234,
+        "naturally_active": 0
+      }
+    }
+  },
+  "scored": false,
+  "last_controller": [
+    "WISIG_STRESS_STARTED predict strong-full-cross_rx 3792039 6",
+    "WISIG_STRESS_STARTED predict strong-full-cross_both 3792040 5",
+    "WISIG_STRESS_STARTED predict strong-residual-cross_rx 3792041 3",
+    "WISIG_STRESS_STARTED predict strong-residual-cross_both 3792042 2",
+    "PACKET_COMPLETED predict strong-full-cross_both",
+    "PACKET_COMPLETED predict strong-residual-cross_both"
+  ]
+}

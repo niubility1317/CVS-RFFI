@@ -1,0 +1,48 @@
+{
+  "status": "BENCHMARKED",
+  "source": "one lawful source U packet",
+  "target_reads": 0,
+  "precision": "FP32 TF32off",
+  "graph": "DURA v1 Graph/RR",
+  "warmups": 12,
+  "trials": 40,
+  "timing_scope": "synchronized wall time; GPU input preloaded; includes Python and output handling; other workloads may share GPU",
+  "latency_ms": {
+    "dura/G": {
+      "median": 4.650090122595429,
+      "p95": 6.103212991729378
+    },
+    "dura/G+F": {
+      "median": 21.225534845143557,
+      "p95": 26.312253647483875
+    },
+    "phase_gain/G": {
+      "median": 81.57647959887981,
+      "p95": 93.2718779426068
+    },
+    "phase_gain/G+F": {
+      "median": 98.88427378609776,
+      "p95": 110.94281245023012
+    },
+    "explored_fusion/G": {
+      "median": 83.54706200771034,
+      "p95": 92.33764708042145
+    },
+    "explored_fusion/G+F": {
+      "median": 100.034803384915,
+      "p95": 109.65663851238787
+    }
+  },
+  "unique_parameter_counts": {
+    "dura": 266951,
+    "r17": 4665073,
+    "reader": 232993,
+    "phase_gain_new_gain": 5857,
+    "phase_gain_complete_G": 4937881,
+    "phase_gain_complete_G_plus_F": 5170874,
+    "explored_fusion_new_gain": 5857,
+    "explored_fusion_complete_G": 4937881,
+    "explored_fusion_complete_G_plus_F": 5170874
+  },
+  "peak_cuda_allocated_bytes": 39503360
+}

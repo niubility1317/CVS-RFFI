@@ -1,0 +1,407 @@
+{
+  "run": "20261130-phase1-unified-replica-coherence-source-s2026113317-r01",
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 898,
+      "wisig": 909
+    },
+    "time": "2026-11-30T23:46:17+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "4b0ec1b445b7f978eded8b2a083ae472046bb580",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "source_screen_pass": false
+    },
+    "fits": {
+      "lora": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "code_commit": "4b0ec1b445b7f978eded8b2a083ae472046bb580",
+        "seed": 2026113317,
+        "architecture": "UnifiedReplicaCoherenceRestorer",
+        "parameters": 60356,
+        "trained_parameters": 3843,
+        "fit_source_u": 2560,
+        "steps": 480,
+        "batch": 8,
+        "parent_run": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "parent_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+        "fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "cache_read_seconds": 0.5441557737067342,
+        "total_preparation_seconds": 17.033251577056944,
+        "training_seconds": 58.66246774699539,
+        "peak_cuda_bytes": 1874960384
+      },
+      "wisig": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "code_commit": "4b0ec1b445b7f978eded8b2a083ae472046bb580",
+        "seed": 2026113317,
+        "architecture": "UnifiedReplicaCoherenceRestorer",
+        "parameters": 60356,
+        "trained_parameters": 3843,
+        "fit_source_u": 2560,
+        "steps": 480,
+        "batch": 32,
+        "parent_run": "20261130-phase1-unified-joint-clock-source-s2026113307-r01",
+        "parent_commit": "8a9e8de67acc7e350facb7d47f08f08f16d877c8",
+        "fit_cache": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "cache_read_seconds": 0.02240351215004921,
+        "total_preparation_seconds": 8.634149928111583,
+        "training_seconds": 31.66939983004704,
+        "peak_cuda_bytes": 116559360
+      }
+    },
+    "weights": {
+      "lora": 257063,
+      "wisig": 257063
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "4b0ec1b445b7f978eded8b2a083ae472046bb580",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "simulation_seconds": 15.601771843619645,
+        "screening_seconds": 17.41467512305826,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              },
+              "radial": {
+                "matches": 140,
+                "recovered": 0,
+                "lost": 116
+              },
+              "coherent": {
+                "matches": 87,
+                "recovered": 0,
+                "lost": 169
+              },
+              "learned": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              }
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 256,
+              "median": 1024
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.019210444763302803,
+              "coherent": 0.0445636622607708,
+              "learned": 0.00043726133299060166
+            },
+            "candidate_oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 240,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 240,
+                "recovered": 0,
+                "lost": 0
+              },
+              "radial": {
+                "matches": 142,
+                "recovered": 4,
+                "lost": 102
+              },
+              "coherent": {
+                "matches": 85,
+                "recovered": 4,
+                "lost": 159
+              },
+              "learned": {
+                "matches": 239,
+                "recovered": 0,
+                "lost": 1
+              }
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 256,
+              "median": 1024
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.02046092413365841,
+              "coherent": 0.06089115887880325,
+              "learned": 0.0006736584473401308
+            },
+            "candidate_oracle": {
+              "matches": 247,
+              "recovered": 7,
+              "lost": 0
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 128,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 129,
+                "recovered": 1,
+                "lost": 0
+              },
+              "radial": {
+                "matches": 101,
+                "recovered": 14,
+                "lost": 41
+              },
+              "coherent": {
+                "matches": 71,
+                "recovered": 23,
+                "lost": 80
+              },
+              "learned": {
+                "matches": 129,
+                "recovered": 1,
+                "lost": 0
+              }
+            },
+            "period": {
+              "most_frequent": 1024,
+              "packets": 235,
+              "median": 1024
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.15733397006988525,
+              "coherent": 0.3322756290435791,
+              "learned": 0.005111116915941238
+            },
+            "candidate_oracle": {
+              "matches": 160,
+              "recovered": 32,
+              "lost": 0
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "4b0ec1b445b7f978eded8b2a083ae472046bb580",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "passes": false,
+        "simulation_seconds": 1.4547687987796962,
+        "screening_seconds": 0.9389652940444648,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "radial": {
+                "matches": 236,
+                "recovered": 0,
+                "lost": 20
+              },
+              "coherent": {
+                "matches": 176,
+                "recovered": 0,
+                "lost": 80
+              },
+              "learned": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              }
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 178,
+              "median": 20
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.2298528254032135,
+              "coherent": 0.4590243399143219,
+              "learned": 0.0059201475232839584
+            },
+            "candidate_oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 247,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 246,
+                "recovered": 0,
+                "lost": 1
+              },
+              "radial": {
+                "matches": 235,
+                "recovered": 2,
+                "lost": 14
+              },
+              "coherent": {
+                "matches": 182,
+                "recovered": 2,
+                "lost": 67
+              },
+              "learned": {
+                "matches": 246,
+                "recovered": 0,
+                "lost": 1
+              }
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 206,
+              "median": 20
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.2166854441165924,
+              "coherent": 0.44748562574386597,
+              "learned": 0.005988128017634153
+            },
+            "candidate_oracle": {
+              "matches": 250,
+              "recovered": 3,
+              "lost": 0
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 144,
+                "recovered": 0,
+                "lost": 0
+              },
+              "parent": {
+                "matches": 148,
+                "recovered": 7,
+                "lost": 3
+              },
+              "radial": {
+                "matches": 141,
+                "recovered": 16,
+                "lost": 19
+              },
+              "coherent": {
+                "matches": 122,
+                "recovered": 23,
+                "lost": 45
+              },
+              "learned": {
+                "matches": 147,
+                "recovered": 7,
+                "lost": 4
+              }
+            },
+            "period": {
+              "most_frequent": 20,
+              "packets": 182,
+              "median": 20
+            },
+            "median_normalized_edit_rms": {
+              "radial": 0.2728107273578644,
+              "coherent": 0.5491838455200195,
+              "learned": 0.00606539985165
+            },
+            "candidate_oracle": {
+              "matches": 174,
+              "recovered": 30,
+              "lost": 0
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_ROUTED_SOURCE_STEP lora replica-coherence 100 1.4249516725540161",
+        "UNIFIED_ROUTED_SOURCE_STEP lora replica-coherence 200 1.6533128023147583",
+        "UNIFIED_ROUTED_SOURCE_STEP lora replica-coherence 300 1.3205265998840332",
+        "UNIFIED_ROUTED_SOURCE_STEP lora replica-coherence 400 0.287762314081192",
+        "UNIFIED_REPLICA_COHERENCE_SOURCE_SCREENED lora False"
+      ],
+      "wisig": [
+        "UNIFIED_ROUTED_SOURCE_STEP wisig replica-coherence 100 0.16519011557102203",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig replica-coherence 200 0.4094308316707611",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig replica-coherence 300 0.4113195538520813",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig replica-coherence 400 0.17494945228099823",
+        "UNIFIED_REPLICA_COHERENCE_SOURCE_SCREENED wisig False"
+      ]
+    },
+    "controller_log": []
+  },
+  "post_launch": {
+    "time": "2026-11-30T23:44:01+08:00",
+    "pid_cwd_command_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 554,
+      "wisig": 780
+    }
+  },
+  "same_row_counts_verified": true
+}

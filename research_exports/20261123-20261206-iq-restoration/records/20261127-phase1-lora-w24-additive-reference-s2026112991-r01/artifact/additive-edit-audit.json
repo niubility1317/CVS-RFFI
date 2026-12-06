@@ -1,0 +1,43 @@
+{
+  "status": "VERIFIED",
+  "n_source_packets": 40,
+  "seed": 2026112996,
+  "medians": {
+    "original_unet": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007498925551772118,
+        "common_edit_power_fraction": 0.5269793272018433
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.10984095185995102,
+        "common_edit_power_fraction": 0.24000854790210724,
+        "remaining_original_error": 0.331077516078949,
+        "remaining_additive_error": 0.1978936642408371
+      }
+    },
+    "restore_original": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007255286327563226,
+        "common_edit_power_fraction": 0.4237138330936432
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.15291713178157806,
+        "common_edit_power_fraction": 0.38282689452171326,
+        "remaining_original_error": 0.29584676027297974,
+        "remaining_additive_error": 0.42245784401893616
+      }
+    },
+    "remove_additive": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0006019453867338598,
+        "common_edit_power_fraction": 0.3175397217273712
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09007125347852707,
+        "common_edit_power_fraction": 0.12787467241287231,
+        "remaining_original_error": 0.5041776299476624,
+        "remaining_additive_error": 0.02926655486226082
+      }
+    }
+  }
+}

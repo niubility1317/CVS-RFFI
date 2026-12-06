@@ -1,0 +1,68 @@
+{
+  "time": "2026-11-23T14:59:41.919858+00:00",
+  "state": {
+    "status": "SCORE",
+    "gpu": null
+  },
+  "smoke": {
+    "status": "PASS",
+    "count": 4,
+    "modes": [
+      "direct",
+      "local_transition",
+      "joint_scalar",
+      "joint_channel",
+      "r69"
+    ],
+    "V_reads": 0,
+    "TX_reads": 0,
+    "target_reads": 0
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "score",
+      "scheduled_gpu": "None",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": ""
+      },
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "evaluate-joint-preamble.log": {
+      "bytes": 644,
+      "completed_views": 14
+    },
+    "smoke-joint-preamble.log": {
+      "bytes": 0,
+      "completed_views": 0
+    },
+    "score-joint-preamble.log": {
+      "bytes": 0,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 14,
+  "scores_present": false
+}

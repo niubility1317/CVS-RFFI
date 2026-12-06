@@ -1,0 +1,291 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "两阶段 Clean 保持损失的双侧同预算试验",
+  "description": "首轮 LoRa Clean 最早损伤集中在第一阶段时域先验。下一轮仅改变两个求解前先验的 Clean 身份监督，试验权重 16 和 48。同一网络和配方在两侧独立从零训练，对照直接复用 r04 固定判决和 r03 权重。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "clean-stage-identity",
+    "native-lora-wisig",
+    "one-mechanism"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04",
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前统一恢复目标明确要求首轮失败后按机制证据推进；用户授权一次发布多个同规则修正版本。",
+  "code": {
+    "commit": "ac9a4bab537b71bbf38ad968bfbcd6c7c640b92c",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "未参与",
+      "U_s": "原 r03 同一批每侧 1280 包、每包两个固定受扰观测；训练隐藏真 TX。",
+      "V": "复用 r04 固定 600 源 V 物理包三景。源 V 评分只在两侧完整预测冻结后。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04 的冻结合同、稳定 ID 顺序与直通判决 witness",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两版都用与 r03 observation 相同随机初值，从零训练；不继承旧恢复器或识别器。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/ARM/model.pt",
+        "role": "冻结后比较固定上一轮基本观测端／先验端等剂量；冻结识别器只作冒烟及预测。"
+      },
+      {
+        "ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/SIDE/predictions.npz",
+        "role": "原源 V 直接、物理、实增益、上一轮候选判决和同物理包合同；不用于训练。"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "640 更新末步冻结，先验 Clean 损失只参与合法源 U。两侧源门槛和强对照合约保持，额外报告同权重级差与 r04 原版配对。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前统一恢复 Clean 阶段监督",
+    "gpu_policy": "LoRa GPU 6、3；WiSig GPU 4、2。每卡本轮一个 GPU worker。两个权重版本并行。",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05",
+    "local_artifact_root": "project:\\local_artifacts\\20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/state.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/score.log",
+    "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/submit.json",
+    "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/controller.log",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/prepare.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/predictions.npz",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/prediction.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/source-scores.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/prepare.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/predictions.npz",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/prediction.json",
+    "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包直通、DURA、实增益、旧基本观测端配对 95% 区间",
+      "两个 Clean 先验编辑",
+      "等最终编辑",
+      "共同错包纠正和误改",
+      "逐 RX/TX/day",
+      "参数、步数、用时和延迟"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-clean16",
+      "method": "clean16",
+      "purpose": "两个求解前时域先验的纯 Clean 身份损失",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean16/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 16,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean16",
+      "log_path": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean16/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json lora clean16",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean16/model.pt",
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean16/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-clean48",
+      "method": "clean48",
+      "purpose": "两个求解前时域先验的纯 Clean 身份损失",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean48/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean48",
+      "log_path": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean48/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json lora clean48",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean48/model.pt",
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/lora/clean48/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-clean16",
+      "method": "clean16",
+      "purpose": "两个求解前时域先验的纯 Clean 身份损失",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean16/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 16,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean16",
+      "log_path": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean16/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json wisig clean16",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean16/model.pt",
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean16/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-clean48",
+      "method": "clean48",
+      "purpose": "两个求解前时域先验的纯 Clean 身份损失",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean48/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean48",
+      "log_path": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean48/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json wisig clean48",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean48/model.pt",
+        "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05/wisig/clean48/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Clean 约束作用在两阶段求解之前的先验输出。同一个原生模型推理完全保持，使用先验、实谱增益和物理求解的原路径。",
+    "r04 基本观测端 LoRa Clean 粗恢复 RMS 2.46%，第一阶段先验 27.42%；正确数 579→296。其余预登记条件均保持。",
+    "此轮基线重复成本为零。完全复用上一轮物理包、标签连接规则、seed 和已验证的受扰模拟缓存，无目标读取。两种权重只改变同一项损失。"
+  ]
+}

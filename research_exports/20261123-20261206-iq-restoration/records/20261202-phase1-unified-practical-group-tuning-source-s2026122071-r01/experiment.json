@@ -1,0 +1,225 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 源 Clean 伪类别分组保持投影微调",
+  "description": "Use the same native stage fine-tuning model and gradient projection, with preservation risk averaged across pseudo-label groups and their worst group, plus a soft boundary safeguard. Fit one new candidate and reproduce previous comparisons from immutable arrays.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-stage-tuning-source-s2026122071-r01",
+    "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "9575bfba5a0a492b85a504b448b14f1e371e6c1b",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native IQ, FP32 TF32 off. Physical GPU2 LoRa fit B4 and predict B8; GPU6 WiSig fit B16 and predict B32, one worker per GPU.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "Two registered Practical observations per authorized source U physical ID, precisely one Low urban; initial view uses the 2560-ID cache and second uses registered partner rule (5,5,5,5,5,3). Fixed strong outputs are cached for both Practical views and Clean. One new arm uses the same 360-step projected gradient schedule and exactly the preceding fit packet IDs, draws, and original frozen initialization. Repair term unchanged; retention uses groups defined only by the cached Clean pseudo-label from the frozen teacher and the soft boundary term. No exact channel-component labels.",
+      "validation": "Same Clean and six Practical observations. After the group fits freeze, reuse exact direct, frozen full, ordinary tuning and projected control predictions, verifying fixed-control scores on the first batch of each view. Both matrices complete before independent CPU true-TX join."
+    },
+    "physical_ids_ref": "Exact registered 2560 source U Practical pairs per side and the complete source V panels 1200 LoRa, 1800 WiSig, identical to the prior Practical native inverse run.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Both historical source V panels already exposed. Each side uses one predefined panel, and target is outside this diagnostic.",
+    "claim_scope": "Phase1 Practical paired-source mechanism experiment, prior four readouts plus group-preserving projection. Keep the common deployed native class and per-dataset training. No target reads."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U-only fit on permission-checked paired IQ and frozen W24 E104 / Tri-SIG-TIME SSL F0. Source V fit and target reads are zero, independent truth-last score on both frozen V panels."
+  },
+  "checkpoint": {
+    "initialization": "New candidate starts at the same exact certified original native weights as the prior projected arm. LoRa tunes coarse decoder and real gain, WiSig coarse domain decoders and readouts of all three prior stages. Selected parameters 53349/137828, no extra inference parameters and no preceding fusion head loaded.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Source-qualified LoRa/WiSig native backbone weights."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Registered legal source U cached paired IQ and original clean teacher pseudo targets."
+      },
+      {
+        "ref": "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+        "role": "Exact full source V physical ID and observation order. No target or weight borrowing."
+      }
+    ],
+    "selection_rule": "Group-projected tuning compared with both prior projected and fixed full on both datasets. Joint continuation requires nonnegative Clean and Low urban, strictly positive six-scene paired 95 percent lower bounds and at most 1 percentage point decline in registered source RX/TX groups. Attribute deltas to the combined group reduction and boundary change. Report gradient conflicts and every unfavorable subgroup. No target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on physical GPU2 LoRa and GPU6 WiSig, >=8192 MiB free. Preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01 experiments.pamf_lora_main.unified_group_tuning_source",
+    "stop_rule": "Stop owned run on source/weights/layout mismatch, exact old-weight real parity or first-gradient failure, nonfinite fit or inference, immutable output conflict or incomplete prediction matrix."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "per-scene true paired recognition, Clean/Low urban, six-scene paired CI and RX/TX groups",
+      "new and prior projected tuning, net/CI and subgroup degradation; repair-preservation gradient conflicts and fit/prediction duration"
+    ],
+    "dimensions": [
+      "two native datasets",
+      "five readouts for each packet",
+      "seven original views"
+    ],
+    "prediction_ref": "source-predictions.npz with frozen native decisions and shape measures, before score process.",
+    "scorer_ref": "experiments/pamf_lora_main/unified_group_tuning_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Practical source-conditioned native stage tuning with repair-preservation projection",
+      "purpose": "Test class-balanced preservation under the same native architecture, source data, warm start and projection budget.",
+      "config_ref": "experiments/pamf_lora_main/unified_group_tuning_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Existing frozen native weights; model-copy/paired fit draw seed 2026122071 in both arms; deterministic original Practical observations and source V bootstrap seed 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00012,
+        "min_lr_ratio": 0.1,
+        "weight_decay": 0.0001,
+        "clip": 1.0
+      },
+      "budget_ref": "One 360-step arm with B4; same data, draw seed, optimizer, stage scope and budget as prior.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_group_tuning_source worker n607-project:/releases/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Practical source-conditioned native stage tuning with repair-preservation projection",
+      "purpose": "Test class-balanced preservation under the same native architecture, source data, warm start and projection budget.",
+      "config_ref": "experiments/pamf_lora_main/unified_group_tuning_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Existing frozen native weights; model-copy/paired fit draw seed 2026122071 in both arms; deterministic original Practical observations and source V bootstrap seed 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00012,
+        "min_lr_ratio": 0.1,
+        "weight_decay": 0.0001,
+        "clip": 1.0
+      },
+      "budget_ref": "One 360-step arm with B16; same data, draw seed, optimizer, stage scope and budget as prior.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_group_tuning_source worker n607-project:/releases/20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-02T01:28:16+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-24T16:33:40.421097+00:00",
+  "run": "20261125-phase1-shen-wisig-main-m3-r01",
+  "delivery": "VERIFIED",
+  "commit": "044fe464c119f5a7492ce75f61b3de19b24e0470",
+  "archive_sha_match": true,
+  "remote_compile": "PASS",
+  "source_smoke": {
+    "status": "PASS",
+    "source_packets": 6,
+    "target_reads": 0
+  },
+  "state": {
+    "status": "WAITING_FOR_GPU",
+    "stage": "train",
+    "seed": 2026092701
+  },
+  "launcher_alive": true,
+  "cwd_matches": true,
+  "scope_matches": true
+}

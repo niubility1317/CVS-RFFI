@@ -1,0 +1,125 @@
+{
+  "time": "2026-11-24T04:42:13.597416+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "parallel": 4,
+      "angular": 5
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 786
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 784
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-parallel.log": {
+      "bytes": 147,
+      "completed_views": 0
+    },
+    "fit_smoke-angular.log": {
+      "bytes": 145,
+      "completed_views": 0
+    },
+    "fit-parallel.log": {
+      "bytes": 24011,
+      "completed_views": 0,
+      "step": 8050,
+      "records": 162,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.08371026068925858,
+          0.09983547776937485,
+          1.4959129095077515,
+          0.26249760389328003,
+          0.006608275696635246,
+          0.03130798041820526,
+          0.0
+        ],
+        "6000": [
+          0.08468973636627197,
+          0.1115097850561142,
+          1.3694512844085693,
+          0.2938305735588074,
+          0.007468538824468851,
+          0.030273543670773506,
+          0.0
+        ]
+      }
+    },
+    "fit-angular.log": {
+      "bytes": 24152,
+      "completed_views": 0,
+      "step": 8100,
+      "records": 163,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.08322826772928238,
+          0.09731508791446686,
+          1.5543206930160522,
+          0.2558819353580475,
+          0.006554673425853252,
+          0.02666040137410164,
+          0.0
+        ],
+        "6000": [
+          0.08569076657295227,
+          0.10525314509868622,
+          1.4459452629089355,
+          0.27735617756843567,
+          0.007788605056703091,
+          0.024739613756537437,
+          0.0
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

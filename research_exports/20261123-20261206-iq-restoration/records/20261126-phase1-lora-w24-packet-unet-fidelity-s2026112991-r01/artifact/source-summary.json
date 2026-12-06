@@ -1,0 +1,1031 @@
+{
+  "state": {
+    "status": "SOURCE_SCORED",
+    "promote": false,
+    "arms": [
+      "unet_standard_long",
+      "unet_complex_long"
+    ],
+    "steps": 24000
+  },
+  "commit": "f4b6ebc069e4cacf93bb9e614cfc6fa9c575da53",
+  "n_physical": 300,
+  "modes": [
+    "direct",
+    "all_half",
+    "unet_standard_long_half",
+    "unet_complex_long_half",
+    "unet_standard_long_full",
+    "unet_complex_long_full",
+    "outer_parent_half"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "fitted": {
+    "unet_standard_long": {
+      "status": "SOURCE_FROZEN",
+      "seed": 2026112991,
+      "steps": 24000,
+      "fit_per_rx": 4000,
+      "calibration_per_rx": 500,
+      "held_per_rx": 100,
+      "F_reads": 0,
+      "TX_reads": 0,
+      "V_reads": 0,
+      "target_reads": 0,
+      "practical_reads": 0,
+      "trace_reads": 0,
+      "batch": 16,
+      "estimator": "w24_unet_standard_long",
+      "threshold": null,
+      "held_waveform": [
+        0.09669380635023117,
+        0.12763075530529022,
+        0.015071383677423,
+        1.5300885438919067,
+        0.11118856072425842,
+        0.03035164438188076,
+        0.03044501133263111,
+        0.0,
+        0.13015542924404144,
+        0.02700904570519924,
+        0.2256527841091156
+      ],
+      "n_fit": 20000,
+      "n_calibration": 0,
+      "n_held": 500,
+      "worker_seconds": 5892.860681149177,
+      "bf16_training_convolutions": true,
+      "input_gate": false,
+      "prior_count": 0,
+      "unet_gradient_norms": [
+        0.4508309381121053,
+        0.12981894982287603,
+        0.07859099431243508,
+        0.115777437305609,
+        0.763994083592132
+      ],
+      "parameters": 308676,
+      "initialization": "random",
+      "across_chirps": true,
+      "complex_fidelity": false,
+      "held_trajectory": {
+        "2000": [
+          0.15238052606582642,
+          0.1804417371749878,
+          0.01696283370256424,
+          1.5385122299194336,
+          0.17805367708206177,
+          0.04279443994164467,
+          0.03407087177038193,
+          0.0,
+          0.14373868703842163,
+          0.04026982933282852,
+          0.3011857867240906
+        ],
+        "6000": [
+          0.1158231869339943,
+          0.14264799654483795,
+          0.015697717666625977,
+          1.5542244911193848,
+          0.12876130640506744,
+          0.0345979668200016,
+          0.031481947749853134,
+          0.0,
+          0.1352451592683792,
+          0.029815465211868286,
+          0.24289067089557648
+        ],
+        "12000": [
+          0.10189574956893921,
+          0.12511847913265228,
+          0.015265004709362984,
+          1.5677721500396729,
+          0.11618933826684952,
+          0.03423561155796051,
+          0.03078809566795826,
+          0.0,
+          0.13003472983837128,
+          0.026334622874855995,
+          0.21949949860572815
+        ],
+        "18000": [
+          0.09860698878765106,
+          0.1269390881061554,
+          0.015137008391320705,
+          1.5371055603027344,
+          0.11261416226625443,
+          0.03248818218708038,
+          0.0305568128824234,
+          0.0,
+          0.12971870601177216,
+          0.02640688791871071,
+          0.22320052981376648
+        ]
+      },
+      "peak_cuda_allocated_bytes": 2334580224
+    },
+    "unet_complex_long": {
+      "status": "SOURCE_FROZEN",
+      "seed": 2026112991,
+      "steps": 24000,
+      "fit_per_rx": 4000,
+      "calibration_per_rx": 500,
+      "held_per_rx": 100,
+      "F_reads": 0,
+      "TX_reads": 0,
+      "V_reads": 0,
+      "target_reads": 0,
+      "practical_reads": 0,
+      "trace_reads": 0,
+      "batch": 16,
+      "estimator": "w24_unet_complex_long",
+      "threshold": null,
+      "held_waveform": [
+        0.09813029319047928,
+        0.10894336551427841,
+        0.014626072719693184,
+        1.6025171279907227,
+        0.11262547969818115,
+        0.038004886358976364,
+        0.029467837885022163,
+        0.0,
+        0.12031326442956924,
+        0.018633441999554634,
+        0.186356782913208
+      ],
+      "n_fit": 20000,
+      "n_calibration": 0,
+      "n_held": 500,
+      "worker_seconds": 5012.378384612035,
+      "bf16_training_convolutions": true,
+      "input_gate": false,
+      "prior_count": 0,
+      "unet_gradient_norms": [
+        0.5976627817373574,
+        0.10663779164096956,
+        0.06993556473218088,
+        0.11698177479177231,
+        0.6218040778475911
+      ],
+      "parameters": 308676,
+      "initialization": "random",
+      "across_chirps": true,
+      "complex_fidelity": true,
+      "held_trajectory": {
+        "2000": [
+          0.1395626962184906,
+          0.15097065269947052,
+          0.016217781230807304,
+          1.5886051654815674,
+          0.15858514606952667,
+          0.05058940500020981,
+          0.03251740336418152,
+          0.0,
+          0.13525816798210144,
+          0.029497399926185608,
+          0.25086450576782227
+        ],
+        "6000": [
+          0.11391231417655945,
+          0.1256123185157776,
+          0.015312754549086094,
+          1.6150708198547363,
+          0.12772782146930695,
+          0.04150145500898361,
+          0.030647478997707367,
+          0.0,
+          0.12701305747032166,
+          0.022726617753505707,
+          0.20787686109542847
+        ],
+        "12000": [
+          0.102744460105896,
+          0.11079179495573044,
+          0.01488647423684597,
+          1.6425573825836182,
+          0.11801179498434067,
+          0.041533757001161575,
+          0.029890796169638634,
+          0.0,
+          0.12113261967897415,
+          0.01913105510175228,
+          0.18740691244602203
+        ],
+        "18000": [
+          0.09891676157712936,
+          0.10881515592336655,
+          0.014671767130494118,
+          1.620031714439392,
+          0.1141141727566719,
+          0.0402795672416687,
+          0.02948470413684845,
+          0.0,
+          0.11990579962730408,
+          0.01829560659825802,
+          0.1843971312046051
+        ]
+      },
+      "peak_cuda_allocated_bytes": 2329985536
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_packets": 2,
+    "target_reads": 0,
+    "source_truth_reads": 0,
+    "parent_steps": 40000,
+    "parameters": 1271038,
+    "ungated": true,
+    "candidate_steps": 24000,
+    "candidate_parameters": {
+      "unet_standard_long": 308676,
+      "unet_complex_long": 308676
+    },
+    "b1_ungated_g_only": {
+      "unet_standard_long": {
+        "median_ms": 15.126579906791449,
+        "p95_ms": 17.814985616132613
+      },
+      "unet_complex_long": {
+        "median_ms": 15.915857860818505,
+        "p95_ms": 18.350691464729607
+      }
+    }
+  },
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "all_half": {
+      "by_scene": {
+        "clean": 293,
+        "practical_high": 280,
+        "practical_mid": 259,
+        "practical_low_suburban": 247,
+        "practical_high_urban": 269,
+        "practical_mid_urban": 215,
+        "practical_low_urban": 164
+      },
+      "six_correct": 1434,
+      "low_urban_correct": 164,
+      "six_corr": 97,
+      "six_harm": 57,
+      "net_six": 40,
+      "net_low": 14,
+      "CI95_net_six": [
+        17.0,
+        65.0
+      ],
+      "CI95_net_low": [
+        1.0,
+        27.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 11,
+        "b200_mini_1": 10,
+        "b210_1": 8,
+        "pluto_1": 4,
+        "rtl_1": 7
+      }
+    },
+    "unet_standard_long_half": {
+      "by_scene": {
+        "clean": 296,
+        "practical_high": 275,
+        "practical_mid": 258,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 207,
+        "practical_low_urban": 181
+      },
+      "six_correct": 1429,
+      "low_urban_correct": 181,
+      "six_corr": 143,
+      "six_harm": 108,
+      "net_six": 35,
+      "net_low": 31,
+      "CI95_net_six": [
+        1.0,
+        69.0
+      ],
+      "CI95_net_low": [
+        15.0,
+        47.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 10,
+        "b210_1": 5,
+        "pluto_1": -2,
+        "rtl_1": 12
+      }
+    },
+    "unet_complex_long_half": {
+      "by_scene": {
+        "clean": 295,
+        "practical_high": 271,
+        "practical_mid": 253,
+        "practical_low_suburban": 241,
+        "practical_high_urban": 257,
+        "practical_mid_urban": 207,
+        "practical_low_urban": 175
+      },
+      "six_correct": 1404,
+      "low_urban_correct": 175,
+      "six_corr": 139,
+      "six_harm": 129,
+      "net_six": 10,
+      "net_low": 25,
+      "CI95_net_six": [
+        -26.025,
+        47.0
+      ],
+      "CI95_net_low": [
+        9.0,
+        42.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 1,
+        "b200_mini_1": 2,
+        "b210_1": 7,
+        "pluto_1": -7,
+        "rtl_1": 7
+      }
+    },
+    "unet_standard_long_full": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 251,
+        "practical_mid": 211,
+        "practical_low_suburban": 196,
+        "practical_high_urban": 237,
+        "practical_mid_urban": 170,
+        "practical_low_urban": 114
+      },
+      "six_correct": 1179,
+      "low_urban_correct": 114,
+      "six_corr": 92,
+      "six_harm": 307,
+      "net_six": -215,
+      "net_low": -36,
+      "CI95_net_six": [
+        -264.0,
+        -165.0
+      ],
+      "CI95_net_low": [
+        -55.0,
+        -18.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -46,
+        "b200_mini_1": -42,
+        "b210_1": -53,
+        "pluto_1": -47,
+        "rtl_1": -27
+      }
+    },
+    "unet_complex_long_full": {
+      "by_scene": {
+        "clean": 293,
+        "practical_high": 244,
+        "practical_mid": 198,
+        "practical_low_suburban": 192,
+        "practical_high_urban": 232,
+        "practical_mid_urban": 166,
+        "practical_low_urban": 111
+      },
+      "six_correct": 1143,
+      "low_urban_correct": 111,
+      "six_corr": 101,
+      "six_harm": 352,
+      "net_six": -251,
+      "net_low": -39,
+      "CI95_net_six": [
+        -304.025,
+        -198.0
+      ],
+      "CI95_net_low": [
+        -59.0,
+        -19.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -58,
+        "b200_mini_1": -38,
+        "b210_1": -63,
+        "pluto_1": -61,
+        "rtl_1": -31
+      }
+    },
+    "outer_parent_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 282,
+        "practical_mid": 259,
+        "practical_low_suburban": 243,
+        "practical_high_urban": 267,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 177
+      },
+      "six_correct": 1441,
+      "low_urban_correct": 177,
+      "six_corr": 112,
+      "six_harm": 65,
+      "net_six": 47,
+      "net_low": 27,
+      "CI95_net_six": [
+        20.0,
+        75.0
+      ],
+      "CI95_net_low": [
+        12.0,
+        42.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 10,
+        "b200_mini_1": 14,
+        "b210_1": 9,
+        "pluto_1": -3,
+        "rtl_1": 17
+      }
+    }
+  },
+  "intervals": {
+    "unet_complex_long_half_vs_unet_standard_long_half": {
+      "net_six": -25,
+      "net_low": -6,
+      "CI95_net_six": [
+        -48.0,
+        -1.0
+      ],
+      "CI95_net_low": [
+        -17.0,
+        6.0
+      ]
+    },
+    "unet_complex_long_full_vs_unet_standard_long_full": {
+      "net_six": -36,
+      "net_low": -3,
+      "CI95_net_six": [
+        -64.0,
+        -7.0
+      ],
+      "CI95_net_low": [
+        -13.0,
+        7.0
+      ]
+    },
+    "unet_complex_long_half_vs_direct": {
+      "net_six": 10,
+      "net_low": 25,
+      "CI95_net_six": [
+        -26.025,
+        47.0
+      ],
+      "CI95_net_low": [
+        9.0,
+        42.0
+      ]
+    },
+    "unet_complex_long_half_vs_outer_parent_half": {
+      "net_six": -37,
+      "net_low": -2,
+      "CI95_net_six": [
+        -69.0,
+        -5.0
+      ],
+      "CI95_net_low": [
+        -17.025,
+        13.0
+      ]
+    }
+  },
+  "paired": {
+    "direct": {
+      "clean": {
+        "repairs": 0,
+        "harms": 2,
+        "net": -2,
+        "by_receiver": {
+          "0": 0,
+          "1": -2,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 5,
+        "harms": 18,
+        "net": -13,
+        "by_receiver": {
+          "0": -5,
+          "1": -1,
+          "2": -5,
+          "3": -2,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 19,
+        "harms": 20,
+        "net": -1,
+        "by_receiver": {
+          "0": 1,
+          "1": -3,
+          "2": -1,
+          "3": -1,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 26,
+        "harms": 22,
+        "net": 4,
+        "by_receiver": {
+          "0": 0,
+          "1": -1,
+          "2": 4,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 9,
+        "harms": 17,
+        "net": -8,
+        "by_receiver": {
+          "0": -2,
+          "1": -1,
+          "2": -3,
+          "3": -2,
+          "4": 0
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 31,
+        "harms": 28,
+        "net": 3,
+        "by_receiver": {
+          "0": 1,
+          "1": -1,
+          "2": 1,
+          "3": -2,
+          "4": 4
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 49,
+        "harms": 24,
+        "net": 25,
+        "by_receiver": {
+          "0": 6,
+          "1": 9,
+          "2": 11,
+          "3": 0,
+          "4": -1
+        }
+      },
+      "six": {
+        "repairs": 139,
+        "harms": 129,
+        "net": 10,
+        "by_receiver": {
+          "0": 1,
+          "1": 2,
+          "2": 7,
+          "3": -7,
+          "4": 7
+        }
+      }
+    },
+    "all_half": {
+      "clean": {
+        "repairs": 2,
+        "harms": 0,
+        "net": 2,
+        "by_receiver": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "practical_high": {
+        "repairs": 4,
+        "harms": 13,
+        "net": -9,
+        "by_receiver": {
+          "0": -3,
+          "1": 0,
+          "2": -5,
+          "3": -1,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 9,
+        "harms": 15,
+        "net": -6,
+        "by_receiver": {
+          "0": -1,
+          "1": -3,
+          "2": -1,
+          "3": -5,
+          "4": 4
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 12,
+        "harms": 18,
+        "net": -6,
+        "by_receiver": {
+          "0": -2,
+          "1": -2,
+          "2": 1,
+          "3": -2,
+          "4": -1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 4,
+        "harms": 16,
+        "net": -12,
+        "by_receiver": {
+          "0": -4,
+          "1": -4,
+          "2": -2,
+          "3": -2,
+          "4": 0
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 19,
+        "harms": 27,
+        "net": -8,
+        "by_receiver": {
+          "0": -2,
+          "1": -2,
+          "2": -5,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 35,
+        "harms": 24,
+        "net": 11,
+        "by_receiver": {
+          "0": 2,
+          "1": 3,
+          "2": 11,
+          "3": -1,
+          "4": -4
+        }
+      },
+      "six": {
+        "repairs": 83,
+        "harms": 113,
+        "net": -30,
+        "by_receiver": {
+          "0": -10,
+          "1": -8,
+          "2": -1,
+          "3": -11,
+          "4": 0
+        }
+      }
+    },
+    "unet_standard_long_half": {
+      "clean": {
+        "repairs": 1,
+        "harms": 2,
+        "net": -1,
+        "by_receiver": {
+          "0": 0,
+          "1": -2,
+          "2": 0,
+          "3": 1,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 3,
+        "harms": 7,
+        "net": -4,
+        "by_receiver": {
+          "0": -1,
+          "1": 1,
+          "2": -2,
+          "3": -2,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 4,
+        "harms": 9,
+        "net": -5,
+        "by_receiver": {
+          "0": -4,
+          "1": -3,
+          "2": 1,
+          "3": 1,
+          "4": 0
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 9,
+        "harms": 11,
+        "net": -2,
+        "by_receiver": {
+          "0": -2,
+          "1": 0,
+          "2": 2,
+          "3": -2,
+          "4": 0
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 3,
+        "harms": 11,
+        "net": -8,
+        "by_receiver": {
+          "0": -2,
+          "1": -2,
+          "2": -1,
+          "3": -2,
+          "4": -1
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 10,
+        "harms": 10,
+        "net": 0,
+        "by_receiver": {
+          "0": 1,
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": -2
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 15,
+        "harms": 21,
+        "net": -6,
+        "by_receiver": {
+          "0": -1,
+          "1": -5,
+          "2": 2,
+          "3": 0,
+          "4": -2
+        }
+      },
+      "six": {
+        "repairs": 44,
+        "harms": 69,
+        "net": -25,
+        "by_receiver": {
+          "0": -9,
+          "1": -8,
+          "2": 2,
+          "3": -5,
+          "4": -5
+        }
+      }
+    },
+    "outer_parent_half": {
+      "clean": {
+        "repairs": 0,
+        "harms": 2,
+        "net": -2,
+        "by_receiver": {
+          "0": 0,
+          "1": -2,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 3,
+        "harms": 14,
+        "net": -11,
+        "by_receiver": {
+          "0": -5,
+          "1": -1,
+          "2": -4,
+          "3": 0,
+          "4": -1
+        }
+      },
+      "practical_mid": {
+        "repairs": 8,
+        "harms": 14,
+        "net": -6,
+        "by_receiver": {
+          "0": -3,
+          "1": -3,
+          "2": 0,
+          "3": -3,
+          "4": 3
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 15,
+        "harms": 17,
+        "net": -2,
+        "by_receiver": {
+          "0": 0,
+          "1": -3,
+          "2": 0,
+          "3": 2,
+          "4": -1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 5,
+        "harms": 15,
+        "net": -10,
+        "by_receiver": {
+          "0": -2,
+          "1": -2,
+          "2": -3,
+          "3": -2,
+          "4": -1
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 18,
+        "harms": 24,
+        "net": -6,
+        "by_receiver": {
+          "0": 1,
+          "1": -2,
+          "2": -2,
+          "3": -1,
+          "4": -2
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 31,
+        "harms": 33,
+        "net": -2,
+        "by_receiver": {
+          "0": 0,
+          "1": -1,
+          "2": 7,
+          "3": 0,
+          "4": -8
+        }
+      },
+      "six": {
+        "repairs": 80,
+        "harms": 117,
+        "net": -37,
+        "by_receiver": {
+          "0": -9,
+          "1": -12,
+          "2": -2,
+          "3": -4,
+          "4": -10
+        }
+      }
+    },
+    "unet_standard_long_full": {
+      "clean": {
+        "repairs": 1,
+        "harms": 2,
+        "net": -1,
+        "by_receiver": {
+          "0": 0,
+          "1": -1,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        }
+      },
+      "practical_high": {
+        "repairs": 11,
+        "harms": 18,
+        "net": -7,
+        "by_receiver": {
+          "0": -1,
+          "1": 0,
+          "2": -5,
+          "3": -1,
+          "4": 0
+        }
+      },
+      "practical_mid": {
+        "repairs": 10,
+        "harms": 23,
+        "net": -13,
+        "by_receiver": {
+          "0": -1,
+          "1": 2,
+          "2": -6,
+          "3": -3,
+          "4": -5
+        }
+      },
+      "practical_low_suburban": {
+        "repairs": 13,
+        "harms": 17,
+        "net": -4,
+        "by_receiver": {
+          "0": -2,
+          "1": 1,
+          "2": 0,
+          "3": -4,
+          "4": 1
+        }
+      },
+      "practical_high_urban": {
+        "repairs": 11,
+        "harms": 16,
+        "net": -5,
+        "by_receiver": {
+          "0": 1,
+          "1": 2,
+          "2": 0,
+          "3": -6,
+          "4": -2
+        }
+      },
+      "practical_mid_urban": {
+        "repairs": 14,
+        "harms": 18,
+        "net": -4,
+        "by_receiver": {
+          "0": -3,
+          "1": -2,
+          "2": 0,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "practical_low_urban": {
+        "repairs": 10,
+        "harms": 13,
+        "net": -3,
+        "by_receiver": {
+          "0": -6,
+          "1": 1,
+          "2": 1,
+          "3": 0,
+          "4": 1
+        }
+      },
+      "six": {
+        "repairs": 69,
+        "harms": 105,
+        "net": -36,
+        "by_receiver": {
+          "0": -12,
+          "1": 4,
+          "2": -10,
+          "3": -14,
+          "4": -4
+        }
+      }
+    }
+  }
+}

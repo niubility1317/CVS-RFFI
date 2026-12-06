@@ -1,0 +1,5484 @@
+{
+  "dataset": "wisig",
+  "status": "ANALYZED",
+  "truth_last": true,
+  "groups": {
+    "14-7": {
+      "overall": {
+        "count": 796,
+        "readouts": {
+          "dura_v1": {
+            "clean": {
+              "correct": 628,
+              "count": 796,
+              "accuracy_percent": 78.89447236180905
+            },
+            "practical_high": {
+              "correct": 693,
+              "count": 796,
+              "accuracy_percent": 87.06030150753769
+            },
+            "practical_mid": {
+              "correct": 675,
+              "count": 796,
+              "accuracy_percent": 84.79899497487438
+            },
+            "practical_low_suburban": {
+              "correct": 645,
+              "count": 796,
+              "accuracy_percent": 81.03015075376885
+            },
+            "practical_high_urban": {
+              "correct": 682,
+              "count": 796,
+              "accuracy_percent": 85.678391959799
+            },
+            "practical_mid_urban": {
+              "correct": 607,
+              "count": 796,
+              "accuracy_percent": 76.25628140703517
+            },
+            "practical_low_urban": {
+              "correct": 522,
+              "count": 796,
+              "accuracy_percent": 65.57788944723617
+            },
+            "six_scene_accuracy_percent": 80.06700167504188
+          },
+          "prior_half_merge": {
+            "clean": {
+              "correct": 623,
+              "count": 796,
+              "accuracy_percent": 78.26633165829146
+            },
+            "practical_high": {
+              "correct": 646,
+              "count": 796,
+              "accuracy_percent": 81.15577889447236
+            },
+            "practical_mid": {
+              "correct": 603,
+              "count": 796,
+              "accuracy_percent": 75.7537688442211
+            },
+            "practical_low_suburban": {
+              "correct": 573,
+              "count": 796,
+              "accuracy_percent": 71.98492462311557
+            },
+            "practical_high_urban": {
+              "correct": 618,
+              "count": 796,
+              "accuracy_percent": 77.63819095477388
+            },
+            "practical_mid_urban": {
+              "correct": 548,
+              "count": 796,
+              "accuracy_percent": 68.84422110552764
+            },
+            "practical_low_urban": {
+              "correct": 468,
+              "count": 796,
+              "accuracy_percent": 58.79396984924623
+            },
+            "six_scene_accuracy_percent": 72.36180904522612
+          },
+          "paired_wave": {
+            "clean": {
+              "correct": 624,
+              "count": 796,
+              "accuracy_percent": 78.39195979899498
+            },
+            "practical_high": {
+              "correct": 652,
+              "count": 796,
+              "accuracy_percent": 81.90954773869346
+            },
+            "practical_mid": {
+              "correct": 618,
+              "count": 796,
+              "accuracy_percent": 77.63819095477388
+            },
+            "practical_low_suburban": {
+              "correct": 578,
+              "count": 796,
+              "accuracy_percent": 72.61306532663316
+            },
+            "practical_high_urban": {
+              "correct": 640,
+              "count": 796,
+              "accuracy_percent": 80.40201005025126
+            },
+            "practical_mid_urban": {
+              "correct": 561,
+              "count": 796,
+              "accuracy_percent": 70.47738693467336
+            },
+            "practical_low_urban": {
+              "correct": 477,
+              "count": 796,
+              "accuracy_percent": 59.92462311557789
+            },
+            "six_scene_accuracy_percent": 73.82747068676717
+          }
+        },
+        "paired": {
+          "dura_v1": {
+            "clean": {
+              "repaired": 3,
+              "harmed": 7,
+              "net": -4,
+              "difference_pp": -0.5025125628140703
+            },
+            "practical_high": {
+              "repaired": 13,
+              "harmed": 54,
+              "net": -41,
+              "difference_pp": -5.150753768844221
+            },
+            "practical_mid": {
+              "repaired": 19,
+              "harmed": 76,
+              "net": -57,
+              "difference_pp": -7.160804020100502
+            },
+            "practical_low_suburban": {
+              "repaired": 17,
+              "harmed": 84,
+              "net": -67,
+              "difference_pp": -8.417085427135678
+            },
+            "practical_high_urban": {
+              "repaired": 16,
+              "harmed": 58,
+              "net": -42,
+              "difference_pp": -5.276381909547739
+            },
+            "practical_mid_urban": {
+              "repaired": 41,
+              "harmed": 87,
+              "net": -46,
+              "difference_pp": -5.778894472361809
+            },
+            "practical_low_urban": {
+              "repaired": 67,
+              "harmed": 112,
+              "net": -45,
+              "difference_pp": -5.653266331658291
+            },
+            "six_scene": {
+              "repaired": 173,
+              "harmed": 471,
+              "net": -298,
+              "difference_pp": -6.239530988274707
+            }
+          },
+          "prior_half_merge": {
+            "clean": {
+              "repaired": 2,
+              "harmed": 1,
+              "net": 1,
+              "difference_pp": 0.12562814070351758
+            },
+            "practical_high": {
+              "repaired": 30,
+              "harmed": 24,
+              "net": 6,
+              "difference_pp": 0.7537688442211056
+            },
+            "practical_mid": {
+              "repaired": 42,
+              "harmed": 27,
+              "net": 15,
+              "difference_pp": 1.8844221105527639
+            },
+            "practical_low_suburban": {
+              "repaired": 27,
+              "harmed": 22,
+              "net": 5,
+              "difference_pp": 0.628140703517588
+            },
+            "practical_high_urban": {
+              "repaired": 36,
+              "harmed": 14,
+              "net": 22,
+              "difference_pp": 2.763819095477387
+            },
+            "practical_mid_urban": {
+              "repaired": 36,
+              "harmed": 23,
+              "net": 13,
+              "difference_pp": 1.6331658291457287
+            },
+            "practical_low_urban": {
+              "repaired": 34,
+              "harmed": 25,
+              "net": 9,
+              "difference_pp": 1.1306532663316582
+            },
+            "six_scene": {
+              "repaired": 205,
+              "harmed": 135,
+              "net": 70,
+              "difference_pp": 1.4656616415410386
+            }
+          }
+        },
+        "paired_ci95_pp": {
+          "dura_v1": {
+            "clean": [
+              -1.256281407035176,
+              0.25125628140703515
+            ],
+            "practical_high": [
+              -7.28643216080402,
+              -3.2663316582914574
+            ],
+            "practical_mid": [
+              -9.547738693467336,
+              -4.899497487437186
+            ],
+            "practical_low_suburban": [
+              -10.804020100502512,
+              -6.030150753768845
+            ],
+            "practical_high_urban": [
+              -7.4120603015075375,
+              -3.14070351758794
+            ],
+            "practical_mid_urban": [
+              -8.668341708542714,
+              -3.14070351758794
+            ],
+            "practical_low_urban": [
+              -8.919597989949748,
+              -2.2613065326633164
+            ],
+            "six_scene": [
+              -7.6010259631490795,
+              -4.920435510887772
+            ]
+          },
+          "prior_half_merge": {
+            "clean": [
+              -0.25125628140703515,
+              0.5025125628140703
+            ],
+            "practical_high": [
+              -1.1306532663316582,
+              2.512562814070352
+            ],
+            "practical_mid": [
+              -0.25125628140703515,
+              3.8944723618090453
+            ],
+            "practical_low_suburban": [
+              -1.0050251256281406,
+              2.386934673366834
+            ],
+            "practical_high_urban": [
+              1.1306532663316582,
+              4.396984924623116
+            ],
+            "practical_mid_urban": [
+              -0.25125628140703515,
+              3.64321608040201
+            ],
+            "practical_low_urban": [
+              -0.7537688442211056,
+              3.0150753768844223
+            ],
+            "six_scene": [
+              0.46063651591289795,
+              2.4502721943048553
+            ]
+          }
+        }
+      },
+      "by_receiver": {
+        "14-7": {
+          "count": 796,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 628,
+                "count": 796,
+                "accuracy_percent": 78.89447236180905
+              },
+              "practical_high": {
+                "correct": 693,
+                "count": 796,
+                "accuracy_percent": 87.06030150753769
+              },
+              "practical_mid": {
+                "correct": 675,
+                "count": 796,
+                "accuracy_percent": 84.79899497487438
+              },
+              "practical_low_suburban": {
+                "correct": 645,
+                "count": 796,
+                "accuracy_percent": 81.03015075376885
+              },
+              "practical_high_urban": {
+                "correct": 682,
+                "count": 796,
+                "accuracy_percent": 85.678391959799
+              },
+              "practical_mid_urban": {
+                "correct": 607,
+                "count": 796,
+                "accuracy_percent": 76.25628140703517
+              },
+              "practical_low_urban": {
+                "correct": 522,
+                "count": 796,
+                "accuracy_percent": 65.57788944723617
+              },
+              "six_scene_accuracy_percent": 80.06700167504188
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 623,
+                "count": 796,
+                "accuracy_percent": 78.26633165829146
+              },
+              "practical_high": {
+                "correct": 646,
+                "count": 796,
+                "accuracy_percent": 81.15577889447236
+              },
+              "practical_mid": {
+                "correct": 603,
+                "count": 796,
+                "accuracy_percent": 75.7537688442211
+              },
+              "practical_low_suburban": {
+                "correct": 573,
+                "count": 796,
+                "accuracy_percent": 71.98492462311557
+              },
+              "practical_high_urban": {
+                "correct": 618,
+                "count": 796,
+                "accuracy_percent": 77.63819095477388
+              },
+              "practical_mid_urban": {
+                "correct": 548,
+                "count": 796,
+                "accuracy_percent": 68.84422110552764
+              },
+              "practical_low_urban": {
+                "correct": 468,
+                "count": 796,
+                "accuracy_percent": 58.79396984924623
+              },
+              "six_scene_accuracy_percent": 72.36180904522612
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 624,
+                "count": 796,
+                "accuracy_percent": 78.39195979899498
+              },
+              "practical_high": {
+                "correct": 652,
+                "count": 796,
+                "accuracy_percent": 81.90954773869346
+              },
+              "practical_mid": {
+                "correct": 618,
+                "count": 796,
+                "accuracy_percent": 77.63819095477388
+              },
+              "practical_low_suburban": {
+                "correct": 578,
+                "count": 796,
+                "accuracy_percent": 72.61306532663316
+              },
+              "practical_high_urban": {
+                "correct": 640,
+                "count": 796,
+                "accuracy_percent": 80.40201005025126
+              },
+              "practical_mid_urban": {
+                "correct": 561,
+                "count": 796,
+                "accuracy_percent": 70.47738693467336
+              },
+              "practical_low_urban": {
+                "correct": 477,
+                "count": 796,
+                "accuracy_percent": 59.92462311557789
+              },
+              "six_scene_accuracy_percent": 73.82747068676717
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 3,
+                "harmed": 7,
+                "net": -4,
+                "difference_pp": -0.5025125628140703
+              },
+              "practical_high": {
+                "repaired": 13,
+                "harmed": 54,
+                "net": -41,
+                "difference_pp": -5.150753768844221
+              },
+              "practical_mid": {
+                "repaired": 19,
+                "harmed": 76,
+                "net": -57,
+                "difference_pp": -7.160804020100502
+              },
+              "practical_low_suburban": {
+                "repaired": 17,
+                "harmed": 84,
+                "net": -67,
+                "difference_pp": -8.417085427135678
+              },
+              "practical_high_urban": {
+                "repaired": 16,
+                "harmed": 58,
+                "net": -42,
+                "difference_pp": -5.276381909547739
+              },
+              "practical_mid_urban": {
+                "repaired": 41,
+                "harmed": 87,
+                "net": -46,
+                "difference_pp": -5.778894472361809
+              },
+              "practical_low_urban": {
+                "repaired": 67,
+                "harmed": 112,
+                "net": -45,
+                "difference_pp": -5.653266331658291
+              },
+              "six_scene": {
+                "repaired": 173,
+                "harmed": 471,
+                "net": -298,
+                "difference_pp": -6.239530988274707
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 2,
+                "harmed": 1,
+                "net": 1,
+                "difference_pp": 0.12562814070351758
+              },
+              "practical_high": {
+                "repaired": 30,
+                "harmed": 24,
+                "net": 6,
+                "difference_pp": 0.7537688442211056
+              },
+              "practical_mid": {
+                "repaired": 42,
+                "harmed": 27,
+                "net": 15,
+                "difference_pp": 1.8844221105527639
+              },
+              "practical_low_suburban": {
+                "repaired": 27,
+                "harmed": 22,
+                "net": 5,
+                "difference_pp": 0.628140703517588
+              },
+              "practical_high_urban": {
+                "repaired": 36,
+                "harmed": 14,
+                "net": 22,
+                "difference_pp": 2.763819095477387
+              },
+              "practical_mid_urban": {
+                "repaired": 36,
+                "harmed": 23,
+                "net": 13,
+                "difference_pp": 1.6331658291457287
+              },
+              "practical_low_urban": {
+                "repaired": 34,
+                "harmed": 25,
+                "net": 9,
+                "difference_pp": 1.1306532663316582
+              },
+              "six_scene": {
+                "repaired": 205,
+                "harmed": 135,
+                "net": 70,
+                "difference_pp": 1.4656616415410386
+              }
+            }
+          }
+        }
+      },
+      "by_transmitter": {
+        "0": {
+          "count": 127,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 127,
+                "count": 127,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 124,
+                "count": 127,
+                "accuracy_percent": 97.63779527559055
+              },
+              "practical_mid": {
+                "correct": 124,
+                "count": 127,
+                "accuracy_percent": 97.63779527559055
+              },
+              "practical_low_suburban": {
+                "correct": 114,
+                "count": 127,
+                "accuracy_percent": 89.76377952755905
+              },
+              "practical_high_urban": {
+                "correct": 125,
+                "count": 127,
+                "accuracy_percent": 98.4251968503937
+              },
+              "practical_mid_urban": {
+                "correct": 109,
+                "count": 127,
+                "accuracy_percent": 85.8267716535433
+              },
+              "practical_low_urban": {
+                "correct": 91,
+                "count": 127,
+                "accuracy_percent": 71.65354330708661
+              },
+              "six_scene_accuracy_percent": 90.15748031496064
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 126,
+                "count": 127,
+                "accuracy_percent": 99.21259842519684
+              },
+              "practical_high": {
+                "correct": 118,
+                "count": 127,
+                "accuracy_percent": 92.91338582677166
+              },
+              "practical_mid": {
+                "correct": 113,
+                "count": 127,
+                "accuracy_percent": 88.97637795275591
+              },
+              "practical_low_suburban": {
+                "correct": 111,
+                "count": 127,
+                "accuracy_percent": 87.4015748031496
+              },
+              "practical_high_urban": {
+                "correct": 115,
+                "count": 127,
+                "accuracy_percent": 90.55118110236221
+              },
+              "practical_mid_urban": {
+                "correct": 100,
+                "count": 127,
+                "accuracy_percent": 78.74015748031496
+              },
+              "practical_low_urban": {
+                "correct": 82,
+                "count": 127,
+                "accuracy_percent": 64.56692913385827
+              },
+              "six_scene_accuracy_percent": 83.85826771653544
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 126,
+                "count": 127,
+                "accuracy_percent": 99.21259842519684
+              },
+              "practical_high": {
+                "correct": 126,
+                "count": 127,
+                "accuracy_percent": 99.21259842519684
+              },
+              "practical_mid": {
+                "correct": 122,
+                "count": 127,
+                "accuracy_percent": 96.06299212598425
+              },
+              "practical_low_suburban": {
+                "correct": 112,
+                "count": 127,
+                "accuracy_percent": 88.18897637795276
+              },
+              "practical_high_urban": {
+                "correct": 122,
+                "count": 127,
+                "accuracy_percent": 96.06299212598425
+              },
+              "practical_mid_urban": {
+                "correct": 109,
+                "count": 127,
+                "accuracy_percent": 85.8267716535433
+              },
+              "practical_low_urban": {
+                "correct": 95,
+                "count": 127,
+                "accuracy_percent": 74.80314960629921
+              },
+              "six_scene_accuracy_percent": 90.0262467191601
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.7874015748031497
+              },
+              "practical_high": {
+                "repaired": 3,
+                "harmed": 1,
+                "net": 2,
+                "difference_pp": 1.5748031496062993
+              },
+              "practical_mid": {
+                "repaired": 3,
+                "harmed": 5,
+                "net": -2,
+                "difference_pp": -1.5748031496062993
+              },
+              "practical_low_suburban": {
+                "repaired": 2,
+                "harmed": 4,
+                "net": -2,
+                "difference_pp": -1.5748031496062993
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 4,
+                "net": -3,
+                "difference_pp": -2.3622047244094486
+              },
+              "practical_mid_urban": {
+                "repaired": 5,
+                "harmed": 5,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_urban": {
+                "repaired": 11,
+                "harmed": 7,
+                "net": 4,
+                "difference_pp": 3.1496062992125986
+              },
+              "six_scene": {
+                "repaired": 25,
+                "harmed": 26,
+                "net": -1,
+                "difference_pp": -0.13123359580052493
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 8,
+                "harmed": 0,
+                "net": 8,
+                "difference_pp": 6.299212598425197
+              },
+              "practical_mid": {
+                "repaired": 10,
+                "harmed": 1,
+                "net": 9,
+                "difference_pp": 7.086614173228346
+              },
+              "practical_low_suburban": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.7874015748031497
+              },
+              "practical_high_urban": {
+                "repaired": 7,
+                "harmed": 0,
+                "net": 7,
+                "difference_pp": 5.511811023622047
+              },
+              "practical_mid_urban": {
+                "repaired": 9,
+                "harmed": 0,
+                "net": 9,
+                "difference_pp": 7.086614173228346
+              },
+              "practical_low_urban": {
+                "repaired": 13,
+                "harmed": 0,
+                "net": 13,
+                "difference_pp": 10.236220472440944
+              },
+              "six_scene": {
+                "repaired": 48,
+                "harmed": 1,
+                "net": 47,
+                "difference_pp": 6.167979002624672
+              }
+            }
+          }
+        },
+        "1": {
+          "count": 129,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 107,
+                "count": 129,
+                "accuracy_percent": 82.94573643410853
+              },
+              "practical_high": {
+                "correct": 128,
+                "count": 129,
+                "accuracy_percent": 99.2248062015504
+              },
+              "practical_mid": {
+                "correct": 120,
+                "count": 129,
+                "accuracy_percent": 93.02325581395348
+              },
+              "practical_low_suburban": {
+                "correct": 108,
+                "count": 129,
+                "accuracy_percent": 83.72093023255815
+              },
+              "practical_high_urban": {
+                "correct": 122,
+                "count": 129,
+                "accuracy_percent": 94.57364341085271
+              },
+              "practical_mid_urban": {
+                "correct": 101,
+                "count": 129,
+                "accuracy_percent": 78.29457364341086
+              },
+              "practical_low_urban": {
+                "correct": 69,
+                "count": 129,
+                "accuracy_percent": 53.48837209302326
+              },
+              "six_scene_accuracy_percent": 83.72093023255815
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 104,
+                "count": 129,
+                "accuracy_percent": 80.62015503875969
+              },
+              "practical_high": {
+                "correct": 113,
+                "count": 129,
+                "accuracy_percent": 87.59689922480621
+              },
+              "practical_mid": {
+                "correct": 90,
+                "count": 129,
+                "accuracy_percent": 69.76744186046511
+              },
+              "practical_low_suburban": {
+                "correct": 72,
+                "count": 129,
+                "accuracy_percent": 55.81395348837209
+              },
+              "practical_high_urban": {
+                "correct": 103,
+                "count": 129,
+                "accuracy_percent": 79.84496124031008
+              },
+              "practical_mid_urban": {
+                "correct": 69,
+                "count": 129,
+                "accuracy_percent": 53.48837209302326
+              },
+              "practical_low_urban": {
+                "correct": 39,
+                "count": 129,
+                "accuracy_percent": 30.232558139534884
+              },
+              "six_scene_accuracy_percent": 62.7906976744186
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 105,
+                "count": 129,
+                "accuracy_percent": 81.3953488372093
+              },
+              "practical_high": {
+                "correct": 112,
+                "count": 129,
+                "accuracy_percent": 86.82170542635659
+              },
+              "practical_mid": {
+                "correct": 96,
+                "count": 129,
+                "accuracy_percent": 74.4186046511628
+              },
+              "practical_low_suburban": {
+                "correct": 79,
+                "count": 129,
+                "accuracy_percent": 61.24031007751938
+              },
+              "practical_high_urban": {
+                "correct": 107,
+                "count": 129,
+                "accuracy_percent": 82.94573643410853
+              },
+              "practical_mid_urban": {
+                "correct": 71,
+                "count": 129,
+                "accuracy_percent": 55.03875968992248
+              },
+              "practical_low_urban": {
+                "correct": 43,
+                "count": 129,
+                "accuracy_percent": 33.333333333333336
+              },
+              "six_scene_accuracy_percent": 65.63307493540051
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 2,
+                "net": -2,
+                "difference_pp": -1.550387596899225
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 16,
+                "net": -16,
+                "difference_pp": -12.4031007751938
+              },
+              "practical_mid": {
+                "repaired": 1,
+                "harmed": 25,
+                "net": -24,
+                "difference_pp": -18.6046511627907
+              },
+              "practical_low_suburban": {
+                "repaired": 2,
+                "harmed": 31,
+                "net": -29,
+                "difference_pp": -22.48062015503876
+              },
+              "practical_high_urban": {
+                "repaired": 2,
+                "harmed": 17,
+                "net": -15,
+                "difference_pp": -11.627906976744185
+              },
+              "practical_mid_urban": {
+                "repaired": 2,
+                "harmed": 32,
+                "net": -30,
+                "difference_pp": -23.25581395348837
+              },
+              "practical_low_urban": {
+                "repaired": 9,
+                "harmed": 35,
+                "net": -26,
+                "difference_pp": -20.155038759689923
+              },
+              "six_scene": {
+                "repaired": 16,
+                "harmed": 156,
+                "net": -140,
+                "difference_pp": -18.087855297157624
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.7751937984496124
+              },
+              "practical_high": {
+                "repaired": 4,
+                "harmed": 5,
+                "net": -1,
+                "difference_pp": -0.7751937984496124
+              },
+              "practical_mid": {
+                "repaired": 10,
+                "harmed": 4,
+                "net": 6,
+                "difference_pp": 4.651162790697675
+              },
+              "practical_low_suburban": {
+                "repaired": 9,
+                "harmed": 2,
+                "net": 7,
+                "difference_pp": 5.426356589147287
+              },
+              "practical_high_urban": {
+                "repaired": 7,
+                "harmed": 3,
+                "net": 4,
+                "difference_pp": 3.10077519379845
+              },
+              "practical_mid_urban": {
+                "repaired": 5,
+                "harmed": 3,
+                "net": 2,
+                "difference_pp": 1.550387596899225
+              },
+              "practical_low_urban": {
+                "repaired": 7,
+                "harmed": 3,
+                "net": 4,
+                "difference_pp": 3.10077519379845
+              },
+              "six_scene": {
+                "repaired": 42,
+                "harmed": 20,
+                "net": 22,
+                "difference_pp": 2.842377260981912
+              }
+            }
+          }
+        },
+        "2": {
+          "count": 121,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_high": {
+                "correct": 78,
+                "count": 121,
+                "accuracy_percent": 64.46280991735537
+              },
+              "practical_mid": {
+                "correct": 82,
+                "count": 121,
+                "accuracy_percent": 67.76859504132231
+              },
+              "practical_low_suburban": {
+                "correct": 82,
+                "count": 121,
+                "accuracy_percent": 67.76859504132231
+              },
+              "practical_high_urban": {
+                "correct": 82,
+                "count": 121,
+                "accuracy_percent": 67.76859504132231
+              },
+              "practical_mid_urban": {
+                "correct": 80,
+                "count": 121,
+                "accuracy_percent": 66.11570247933884
+              },
+              "practical_low_urban": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "six_scene_accuracy_percent": 67.4931129476584
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_high": {
+                "correct": 83,
+                "count": 121,
+                "accuracy_percent": 68.59504132231405
+              },
+              "practical_mid": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_low_suburban": {
+                "correct": 88,
+                "count": 121,
+                "accuracy_percent": 72.72727272727273
+              },
+              "practical_high_urban": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_mid_urban": {
+                "correct": 83,
+                "count": 121,
+                "accuracy_percent": 68.59504132231405
+              },
+              "practical_low_urban": {
+                "correct": 87,
+                "count": 121,
+                "accuracy_percent": 71.90082644628099
+              },
+              "six_scene_accuracy_percent": 70.66115702479338
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_high": {
+                "correct": 85,
+                "count": 121,
+                "accuracy_percent": 70.24793388429752
+              },
+              "practical_mid": {
+                "correct": 87,
+                "count": 121,
+                "accuracy_percent": 71.90082644628099
+              },
+              "practical_low_suburban": {
+                "correct": 85,
+                "count": 121,
+                "accuracy_percent": 70.24793388429752
+              },
+              "practical_high_urban": {
+                "correct": 86,
+                "count": 121,
+                "accuracy_percent": 71.07438016528926
+              },
+              "practical_mid_urban": {
+                "correct": 85,
+                "count": 121,
+                "accuracy_percent": 70.24793388429752
+              },
+              "practical_low_urban": {
+                "correct": 88,
+                "count": 121,
+                "accuracy_percent": 72.72727272727273
+              },
+              "six_scene_accuracy_percent": 71.07438016528926
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 7,
+                "harmed": 0,
+                "net": 7,
+                "difference_pp": 5.785123966942149
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 0,
+                "net": 5,
+                "difference_pp": 4.132231404958677
+              },
+              "practical_low_suburban": {
+                "repaired": 5,
+                "harmed": 2,
+                "net": 3,
+                "difference_pp": 2.479338842975207
+              },
+              "practical_high_urban": {
+                "repaired": 5,
+                "harmed": 1,
+                "net": 4,
+                "difference_pp": 3.3057851239669422
+              },
+              "practical_mid_urban": {
+                "repaired": 9,
+                "harmed": 4,
+                "net": 5,
+                "difference_pp": 4.132231404958677
+              },
+              "practical_low_urban": {
+                "repaired": 11,
+                "harmed": 9,
+                "net": 2,
+                "difference_pp": 1.6528925619834711
+              },
+              "six_scene": {
+                "repaired": 42,
+                "harmed": 16,
+                "net": 26,
+                "difference_pp": 3.581267217630854
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 2,
+                "harmed": 0,
+                "net": 2,
+                "difference_pp": 1.6528925619834711
+              },
+              "practical_mid": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.8264462809917356
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 3,
+                "net": -3,
+                "difference_pp": -2.479338842975207
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 3,
+                "harmed": 1,
+                "net": 2,
+                "difference_pp": 1.6528925619834711
+              },
+              "practical_low_urban": {
+                "repaired": 2,
+                "harmed": 1,
+                "net": 1,
+                "difference_pp": 0.8264462809917356
+              },
+              "six_scene": {
+                "repaired": 9,
+                "harmed": 6,
+                "net": 3,
+                "difference_pp": 0.4132231404958678
+              }
+            }
+          }
+        },
+        "3": {
+          "count": 147,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 53,
+                "count": 147,
+                "accuracy_percent": 36.054421768707485
+              },
+              "practical_high": {
+                "correct": 95,
+                "count": 147,
+                "accuracy_percent": 64.62585034013605
+              },
+              "practical_mid": {
+                "correct": 89,
+                "count": 147,
+                "accuracy_percent": 60.54421768707483
+              },
+              "practical_low_suburban": {
+                "correct": 77,
+                "count": 147,
+                "accuracy_percent": 52.38095238095238
+              },
+              "practical_high_urban": {
+                "correct": 92,
+                "count": 147,
+                "accuracy_percent": 62.585034013605444
+              },
+              "practical_mid_urban": {
+                "correct": 75,
+                "count": 147,
+                "accuracy_percent": 51.02040816326531
+              },
+              "practical_low_urban": {
+                "correct": 70,
+                "count": 147,
+                "accuracy_percent": 47.61904761904762
+              },
+              "six_scene_accuracy_percent": 56.46258503401361
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 51,
+                "count": 147,
+                "accuracy_percent": 34.69387755102041
+              },
+              "practical_high": {
+                "correct": 72,
+                "count": 147,
+                "accuracy_percent": 48.97959183673469
+              },
+              "practical_mid": {
+                "correct": 63,
+                "count": 147,
+                "accuracy_percent": 42.857142857142854
+              },
+              "practical_low_suburban": {
+                "correct": 48,
+                "count": 147,
+                "accuracy_percent": 32.6530612244898
+              },
+              "practical_high_urban": {
+                "correct": 63,
+                "count": 147,
+                "accuracy_percent": 42.857142857142854
+              },
+              "practical_mid_urban": {
+                "correct": 58,
+                "count": 147,
+                "accuracy_percent": 39.45578231292517
+              },
+              "practical_low_urban": {
+                "correct": 56,
+                "count": 147,
+                "accuracy_percent": 38.095238095238095
+              },
+              "six_scene_accuracy_percent": 40.816326530612244
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 50,
+                "count": 147,
+                "accuracy_percent": 34.01360544217687
+              },
+              "practical_high": {
+                "correct": 61,
+                "count": 147,
+                "accuracy_percent": 41.49659863945578
+              },
+              "practical_mid": {
+                "correct": 51,
+                "count": 147,
+                "accuracy_percent": 34.69387755102041
+              },
+              "practical_low_suburban": {
+                "correct": 38,
+                "count": 147,
+                "accuracy_percent": 25.85034013605442
+              },
+              "practical_high_urban": {
+                "correct": 63,
+                "count": 147,
+                "accuracy_percent": 42.857142857142854
+              },
+              "practical_mid_urban": {
+                "correct": 49,
+                "count": 147,
+                "accuracy_percent": 33.333333333333336
+              },
+              "practical_low_urban": {
+                "correct": 42,
+                "count": 147,
+                "accuracy_percent": 28.571428571428573
+              },
+              "six_scene_accuracy_percent": 34.467120181405896
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 4,
+                "net": -3,
+                "difference_pp": -2.0408163265306123
+              },
+              "practical_high": {
+                "repaired": 2,
+                "harmed": 36,
+                "net": -34,
+                "difference_pp": -23.12925170068027
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 43,
+                "net": -38,
+                "difference_pp": -25.85034013605442
+              },
+              "practical_low_suburban": {
+                "repaired": 4,
+                "harmed": 43,
+                "net": -39,
+                "difference_pp": -26.53061224489796
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 33,
+                "net": -29,
+                "difference_pp": -19.727891156462587
+              },
+              "practical_mid_urban": {
+                "repaired": 8,
+                "harmed": 34,
+                "net": -26,
+                "difference_pp": -17.687074829931973
+              },
+              "practical_low_urban": {
+                "repaired": 13,
+                "harmed": 41,
+                "net": -28,
+                "difference_pp": -19.047619047619047
+              },
+              "six_scene": {
+                "repaired": 36,
+                "harmed": 230,
+                "net": -194,
+                "difference_pp": -21.99546485260771
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.6802721088435374
+              },
+              "practical_high": {
+                "repaired": 8,
+                "harmed": 19,
+                "net": -11,
+                "difference_pp": -7.482993197278912
+              },
+              "practical_mid": {
+                "repaired": 9,
+                "harmed": 21,
+                "net": -12,
+                "difference_pp": -8.16326530612245
+              },
+              "practical_low_suburban": {
+                "repaired": 7,
+                "harmed": 17,
+                "net": -10,
+                "difference_pp": -6.802721088435374
+              },
+              "practical_high_urban": {
+                "repaired": 10,
+                "harmed": 10,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 7,
+                "harmed": 16,
+                "net": -9,
+                "difference_pp": -6.122448979591836
+              },
+              "practical_low_urban": {
+                "repaired": 5,
+                "harmed": 19,
+                "net": -14,
+                "difference_pp": -9.523809523809524
+              },
+              "six_scene": {
+                "repaired": 46,
+                "harmed": 102,
+                "net": -56,
+                "difference_pp": -6.349206349206349
+              }
+            }
+          }
+        },
+        "4": {
+          "count": 138,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 137,
+                "count": 138,
+                "accuracy_percent": 99.27536231884058
+              },
+              "practical_high_urban": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 134,
+                "count": 138,
+                "accuracy_percent": 97.10144927536231
+              },
+              "practical_low_urban": {
+                "correct": 128,
+                "count": 138,
+                "accuracy_percent": 92.7536231884058
+              },
+              "six_scene_accuracy_percent": 98.18840579710145
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 137,
+                "count": 138,
+                "accuracy_percent": 99.27536231884058
+              },
+              "practical_low_suburban": {
+                "correct": 137,
+                "count": 138,
+                "accuracy_percent": 99.27536231884058
+              },
+              "practical_high_urban": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 135,
+                "count": 138,
+                "accuracy_percent": 97.82608695652173
+              },
+              "practical_low_urban": {
+                "correct": 127,
+                "count": 138,
+                "accuracy_percent": 92.02898550724638
+              },
+              "six_scene_accuracy_percent": 98.06763285024155
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 137,
+                "count": 138,
+                "accuracy_percent": 99.27536231884058
+              },
+              "practical_low_suburban": {
+                "correct": 137,
+                "count": 138,
+                "accuracy_percent": 99.27536231884058
+              },
+              "practical_high_urban": {
+                "correct": 138,
+                "count": 138,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 134,
+                "count": 138,
+                "accuracy_percent": 97.10144927536231
+              },
+              "practical_low_urban": {
+                "correct": 129,
+                "count": 138,
+                "accuracy_percent": 93.47826086956522
+              },
+              "six_scene_accuracy_percent": 98.18840579710145
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.7246376811594203
+              },
+              "practical_low_suburban": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 4,
+                "harmed": 4,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_urban": {
+                "repaired": 4,
+                "harmed": 3,
+                "net": 1,
+                "difference_pp": 0.7246376811594203
+              },
+              "six_scene": {
+                "repaired": 9,
+                "harmed": 9,
+                "net": 0,
+                "difference_pp": 0.0
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.7246376811594203
+              },
+              "practical_low_urban": {
+                "repaired": 2,
+                "harmed": 0,
+                "net": 2,
+                "difference_pp": 1.4492753623188406
+              },
+              "six_scene": {
+                "repaired": 2,
+                "harmed": 1,
+                "net": 1,
+                "difference_pp": 0.12077294685990338
+              }
+            }
+          }
+        },
+        "5": {
+          "count": 134,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 117,
+                "count": 134,
+                "accuracy_percent": 87.31343283582089
+              },
+              "practical_high": {
+                "correct": 130,
+                "count": 134,
+                "accuracy_percent": 97.01492537313433
+              },
+              "practical_mid": {
+                "correct": 122,
+                "count": 134,
+                "accuracy_percent": 91.04477611940298
+              },
+              "practical_low_suburban": {
+                "correct": 127,
+                "count": 134,
+                "accuracy_percent": 94.77611940298507
+              },
+              "practical_high_urban": {
+                "correct": 123,
+                "count": 134,
+                "accuracy_percent": 91.7910447761194
+              },
+              "practical_mid_urban": {
+                "correct": 108,
+                "count": 134,
+                "accuracy_percent": 80.59701492537313
+              },
+              "practical_low_urban": {
+                "correct": 78,
+                "count": 134,
+                "accuracy_percent": 58.208955223880594
+              },
+              "six_scene_accuracy_percent": 85.57213930348259
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 118,
+                "count": 134,
+                "accuracy_percent": 88.05970149253731
+              },
+              "practical_high": {
+                "correct": 122,
+                "count": 134,
+                "accuracy_percent": 91.04477611940298
+              },
+              "practical_mid": {
+                "correct": 114,
+                "count": 134,
+                "accuracy_percent": 85.07462686567165
+              },
+              "practical_low_suburban": {
+                "correct": 117,
+                "count": 134,
+                "accuracy_percent": 87.31343283582089
+              },
+              "practical_high_urban": {
+                "correct": 113,
+                "count": 134,
+                "accuracy_percent": 84.32835820895522
+              },
+              "practical_mid_urban": {
+                "correct": 103,
+                "count": 134,
+                "accuracy_percent": 76.86567164179104
+              },
+              "practical_low_urban": {
+                "correct": 77,
+                "count": 134,
+                "accuracy_percent": 57.46268656716418
+              },
+              "six_scene_accuracy_percent": 80.34825870646766
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 119,
+                "count": 134,
+                "accuracy_percent": 88.80597014925372
+              },
+              "practical_high": {
+                "correct": 130,
+                "count": 134,
+                "accuracy_percent": 97.01492537313433
+              },
+              "practical_mid": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_low_suburban": {
+                "correct": 127,
+                "count": 134,
+                "accuracy_percent": 94.77611940298507
+              },
+              "practical_high_urban": {
+                "correct": 124,
+                "count": 134,
+                "accuracy_percent": 92.53731343283582
+              },
+              "practical_mid_urban": {
+                "correct": 113,
+                "count": 134,
+                "accuracy_percent": 84.32835820895522
+              },
+              "practical_low_urban": {
+                "correct": 80,
+                "count": 134,
+                "accuracy_percent": 59.701492537313435
+              },
+              "six_scene_accuracy_percent": 86.94029850746269
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 2,
+                "harmed": 0,
+                "net": 2,
+                "difference_pp": 1.492537313432836
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 2,
+                "net": 3,
+                "difference_pp": 2.2388059701492535
+              },
+              "practical_low_suburban": {
+                "repaired": 3,
+                "harmed": 3,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 3,
+                "net": 1,
+                "difference_pp": 0.746268656716418
+              },
+              "practical_mid_urban": {
+                "repaired": 13,
+                "harmed": 8,
+                "net": 5,
+                "difference_pp": 3.7313432835820897
+              },
+              "practical_low_urban": {
+                "repaired": 19,
+                "harmed": 17,
+                "net": 2,
+                "difference_pp": 1.492537313432836
+              },
+              "six_scene": {
+                "repaired": 45,
+                "harmed": 34,
+                "net": 11,
+                "difference_pp": 1.3681592039800996
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.746268656716418
+              },
+              "practical_high": {
+                "repaired": 8,
+                "harmed": 0,
+                "net": 8,
+                "difference_pp": 5.970149253731344
+              },
+              "practical_mid": {
+                "repaired": 12,
+                "harmed": 1,
+                "net": 11,
+                "difference_pp": 8.208955223880597
+              },
+              "practical_low_suburban": {
+                "repaired": 10,
+                "harmed": 0,
+                "net": 10,
+                "difference_pp": 7.462686567164179
+              },
+              "practical_high_urban": {
+                "repaired": 11,
+                "harmed": 0,
+                "net": 11,
+                "difference_pp": 8.208955223880597
+              },
+              "practical_mid_urban": {
+                "repaired": 12,
+                "harmed": 2,
+                "net": 10,
+                "difference_pp": 7.462686567164179
+              },
+              "practical_low_urban": {
+                "repaired": 5,
+                "harmed": 2,
+                "net": 3,
+                "difference_pp": 2.2388059701492535
+              },
+              "six_scene": {
+                "repaired": 58,
+                "harmed": 5,
+                "net": 53,
+                "difference_pp": 6.592039800995025
+              }
+            }
+          }
+        }
+      },
+      "by_day": {
+        "2021_03_01": {
+          "count": 192,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 117,
+                "count": 192,
+                "accuracy_percent": 60.9375
+              },
+              "practical_high": {
+                "correct": 138,
+                "count": 192,
+                "accuracy_percent": 71.875
+              },
+              "practical_mid": {
+                "correct": 133,
+                "count": 192,
+                "accuracy_percent": 69.27083333333333
+              },
+              "practical_low_suburban": {
+                "correct": 129,
+                "count": 192,
+                "accuracy_percent": 67.1875
+              },
+              "practical_high_urban": {
+                "correct": 133,
+                "count": 192,
+                "accuracy_percent": 69.27083333333333
+              },
+              "practical_mid_urban": {
+                "correct": 119,
+                "count": 192,
+                "accuracy_percent": 61.979166666666664
+              },
+              "practical_low_urban": {
+                "correct": 108,
+                "count": 192,
+                "accuracy_percent": 56.25
+              },
+              "six_scene_accuracy_percent": 65.97222222222223
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 116,
+                "count": 192,
+                "accuracy_percent": 60.416666666666664
+              },
+              "practical_high": {
+                "correct": 126,
+                "count": 192,
+                "accuracy_percent": 65.625
+              },
+              "practical_mid": {
+                "correct": 121,
+                "count": 192,
+                "accuracy_percent": 63.020833333333336
+              },
+              "practical_low_suburban": {
+                "correct": 113,
+                "count": 192,
+                "accuracy_percent": 58.854166666666664
+              },
+              "practical_high_urban": {
+                "correct": 119,
+                "count": 192,
+                "accuracy_percent": 61.979166666666664
+              },
+              "practical_mid_urban": {
+                "correct": 111,
+                "count": 192,
+                "accuracy_percent": 57.8125
+              },
+              "practical_low_urban": {
+                "correct": 111,
+                "count": 192,
+                "accuracy_percent": 57.8125
+              },
+              "six_scene_accuracy_percent": 60.85069444444444
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 116,
+                "count": 192,
+                "accuracy_percent": 60.416666666666664
+              },
+              "practical_high": {
+                "correct": 128,
+                "count": 192,
+                "accuracy_percent": 66.66666666666667
+              },
+              "practical_mid": {
+                "correct": 127,
+                "count": 192,
+                "accuracy_percent": 66.14583333333333
+              },
+              "practical_low_suburban": {
+                "correct": 116,
+                "count": 192,
+                "accuracy_percent": 60.416666666666664
+              },
+              "practical_high_urban": {
+                "correct": 130,
+                "count": 192,
+                "accuracy_percent": 67.70833333333333
+              },
+              "practical_mid_urban": {
+                "correct": 110,
+                "count": 192,
+                "accuracy_percent": 57.291666666666664
+              },
+              "practical_low_urban": {
+                "correct": 108,
+                "count": 192,
+                "accuracy_percent": 56.25
+              },
+              "six_scene_accuracy_percent": 62.41319444444444
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 2,
+                "net": -1,
+                "difference_pp": -0.5208333333333334
+              },
+              "practical_high": {
+                "repaired": 3,
+                "harmed": 13,
+                "net": -10,
+                "difference_pp": -5.208333333333333
+              },
+              "practical_mid": {
+                "repaired": 4,
+                "harmed": 10,
+                "net": -6,
+                "difference_pp": -3.125
+              },
+              "practical_low_suburban": {
+                "repaired": 4,
+                "harmed": 17,
+                "net": -13,
+                "difference_pp": -6.770833333333333
+              },
+              "practical_high_urban": {
+                "repaired": 7,
+                "harmed": 10,
+                "net": -3,
+                "difference_pp": -1.5625
+              },
+              "practical_mid_urban": {
+                "repaired": 7,
+                "harmed": 16,
+                "net": -9,
+                "difference_pp": -4.6875
+              },
+              "practical_low_urban": {
+                "repaired": 20,
+                "harmed": 20,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "six_scene": {
+                "repaired": 45,
+                "harmed": 86,
+                "net": -41,
+                "difference_pp": -3.5590277777777777
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 12,
+                "harmed": 10,
+                "net": 2,
+                "difference_pp": 1.0416666666666667
+              },
+              "practical_mid": {
+                "repaired": 12,
+                "harmed": 6,
+                "net": 6,
+                "difference_pp": 3.125
+              },
+              "practical_low_suburban": {
+                "repaired": 5,
+                "harmed": 2,
+                "net": 3,
+                "difference_pp": 1.5625
+              },
+              "practical_high_urban": {
+                "repaired": 14,
+                "harmed": 3,
+                "net": 11,
+                "difference_pp": 5.729166666666667
+              },
+              "practical_mid_urban": {
+                "repaired": 6,
+                "harmed": 7,
+                "net": -1,
+                "difference_pp": -0.5208333333333334
+              },
+              "practical_low_urban": {
+                "repaired": 6,
+                "harmed": 9,
+                "net": -3,
+                "difference_pp": -1.5625
+              },
+              "six_scene": {
+                "repaired": 55,
+                "harmed": 37,
+                "net": 18,
+                "difference_pp": 1.5625
+              }
+            }
+          }
+        },
+        "2021_03_08": {
+          "count": 209,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 155,
+                "count": 209,
+                "accuracy_percent": 74.16267942583733
+              },
+              "practical_high": {
+                "correct": 179,
+                "count": 209,
+                "accuracy_percent": 85.64593301435407
+              },
+              "practical_mid": {
+                "correct": 174,
+                "count": 209,
+                "accuracy_percent": 83.2535885167464
+              },
+              "practical_low_suburban": {
+                "correct": 156,
+                "count": 209,
+                "accuracy_percent": 74.64114832535886
+              },
+              "practical_high_urban": {
+                "correct": 178,
+                "count": 209,
+                "accuracy_percent": 85.16746411483254
+              },
+              "practical_mid_urban": {
+                "correct": 167,
+                "count": 209,
+                "accuracy_percent": 79.90430622009569
+              },
+              "practical_low_urban": {
+                "correct": 135,
+                "count": 209,
+                "accuracy_percent": 64.5933014354067
+              },
+              "six_scene_accuracy_percent": 78.8676236044657
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 151,
+                "count": 209,
+                "accuracy_percent": 72.2488038277512
+              },
+              "practical_high": {
+                "correct": 155,
+                "count": 209,
+                "accuracy_percent": 74.16267942583733
+              },
+              "practical_mid": {
+                "correct": 149,
+                "count": 209,
+                "accuracy_percent": 71.29186602870813
+              },
+              "practical_low_suburban": {
+                "correct": 141,
+                "count": 209,
+                "accuracy_percent": 67.46411483253588
+              },
+              "practical_high_urban": {
+                "correct": 152,
+                "count": 209,
+                "accuracy_percent": 72.72727272727273
+              },
+              "practical_mid_urban": {
+                "correct": 133,
+                "count": 209,
+                "accuracy_percent": 63.63636363636363
+              },
+              "practical_low_urban": {
+                "correct": 111,
+                "count": 209,
+                "accuracy_percent": 53.110047846889955
+              },
+              "six_scene_accuracy_percent": 67.06539074960128
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 153,
+                "count": 209,
+                "accuracy_percent": 73.20574162679426
+              },
+              "practical_high": {
+                "correct": 166,
+                "count": 209,
+                "accuracy_percent": 79.42583732057416
+              },
+              "practical_mid": {
+                "correct": 160,
+                "count": 209,
+                "accuracy_percent": 76.55502392344498
+              },
+              "practical_low_suburban": {
+                "correct": 146,
+                "count": 209,
+                "accuracy_percent": 69.85645933014354
+              },
+              "practical_high_urban": {
+                "correct": 163,
+                "count": 209,
+                "accuracy_percent": 77.99043062200957
+              },
+              "practical_mid_urban": {
+                "correct": 147,
+                "count": 209,
+                "accuracy_percent": 70.33492822966507
+              },
+              "practical_low_urban": {
+                "correct": 123,
+                "count": 209,
+                "accuracy_percent": 58.85167464114833
+              },
+              "six_scene_accuracy_percent": 72.16905901116428
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 3,
+                "net": -2,
+                "difference_pp": -0.9569377990430622
+              },
+              "practical_high": {
+                "repaired": 7,
+                "harmed": 20,
+                "net": -13,
+                "difference_pp": -6.220095693779904
+              },
+              "practical_mid": {
+                "repaired": 9,
+                "harmed": 23,
+                "net": -14,
+                "difference_pp": -6.698564593301436
+              },
+              "practical_low_suburban": {
+                "repaired": 10,
+                "harmed": 20,
+                "net": -10,
+                "difference_pp": -4.784688995215311
+              },
+              "practical_high_urban": {
+                "repaired": 6,
+                "harmed": 21,
+                "net": -15,
+                "difference_pp": -7.177033492822966
+              },
+              "practical_mid_urban": {
+                "repaired": 13,
+                "harmed": 33,
+                "net": -20,
+                "difference_pp": -9.569377990430622
+              },
+              "practical_low_urban": {
+                "repaired": 19,
+                "harmed": 31,
+                "net": -12,
+                "difference_pp": -5.741626794258373
+              },
+              "six_scene": {
+                "repaired": 64,
+                "harmed": 148,
+                "net": -84,
+                "difference_pp": -6.698564593301436
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 2,
+                "harmed": 0,
+                "net": 2,
+                "difference_pp": 0.9569377990430622
+              },
+              "practical_high": {
+                "repaired": 14,
+                "harmed": 3,
+                "net": 11,
+                "difference_pp": 5.2631578947368425
+              },
+              "practical_mid": {
+                "repaired": 13,
+                "harmed": 2,
+                "net": 11,
+                "difference_pp": 5.2631578947368425
+              },
+              "practical_low_suburban": {
+                "repaired": 9,
+                "harmed": 4,
+                "net": 5,
+                "difference_pp": 2.3923444976076556
+              },
+              "practical_high_urban": {
+                "repaired": 12,
+                "harmed": 1,
+                "net": 11,
+                "difference_pp": 5.2631578947368425
+              },
+              "practical_mid_urban": {
+                "repaired": 19,
+                "harmed": 5,
+                "net": 14,
+                "difference_pp": 6.698564593301436
+              },
+              "practical_low_urban": {
+                "repaired": 16,
+                "harmed": 4,
+                "net": 12,
+                "difference_pp": 5.741626794258373
+              },
+              "six_scene": {
+                "repaired": 83,
+                "harmed": 19,
+                "net": 64,
+                "difference_pp": 5.103668261562999
+              }
+            }
+          }
+        },
+        "2021_03_15": {
+          "count": 207,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 188,
+                "count": 207,
+                "accuracy_percent": 90.82125603864735
+              },
+              "practical_high": {
+                "correct": 198,
+                "count": 207,
+                "accuracy_percent": 95.65217391304348
+              },
+              "practical_mid": {
+                "correct": 196,
+                "count": 207,
+                "accuracy_percent": 94.68599033816425
+              },
+              "practical_low_suburban": {
+                "correct": 193,
+                "count": 207,
+                "accuracy_percent": 93.23671497584542
+              },
+              "practical_high_urban": {
+                "correct": 195,
+                "count": 207,
+                "accuracy_percent": 94.20289855072464
+              },
+              "practical_mid_urban": {
+                "correct": 170,
+                "count": 207,
+                "accuracy_percent": 82.1256038647343
+              },
+              "practical_low_urban": {
+                "correct": 147,
+                "count": 207,
+                "accuracy_percent": 71.01449275362319
+              },
+              "six_scene_accuracy_percent": 88.48631239935588
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 189,
+                "count": 207,
+                "accuracy_percent": 91.30434782608695
+              },
+              "practical_high": {
+                "correct": 192,
+                "count": 207,
+                "accuracy_percent": 92.7536231884058
+              },
+              "practical_mid": {
+                "correct": 172,
+                "count": 207,
+                "accuracy_percent": 83.09178743961353
+              },
+              "practical_low_suburban": {
+                "correct": 158,
+                "count": 207,
+                "accuracy_percent": 76.32850241545894
+              },
+              "practical_high_urban": {
+                "correct": 181,
+                "count": 207,
+                "accuracy_percent": 87.43961352657004
+              },
+              "practical_mid_urban": {
+                "correct": 157,
+                "count": 207,
+                "accuracy_percent": 75.84541062801932
+              },
+              "practical_low_urban": {
+                "correct": 123,
+                "count": 207,
+                "accuracy_percent": 59.42028985507246
+              },
+              "six_scene_accuracy_percent": 79.14653784219001
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 188,
+                "count": 207,
+                "accuracy_percent": 90.82125603864735
+              },
+              "practical_high": {
+                "correct": 194,
+                "count": 207,
+                "accuracy_percent": 93.71980676328502
+              },
+              "practical_mid": {
+                "correct": 182,
+                "count": 207,
+                "accuracy_percent": 87.92270531400966
+              },
+              "practical_low_suburban": {
+                "correct": 169,
+                "count": 207,
+                "accuracy_percent": 81.64251207729468
+              },
+              "practical_high_urban": {
+                "correct": 185,
+                "count": 207,
+                "accuracy_percent": 89.3719806763285
+              },
+              "practical_mid_urban": {
+                "correct": 164,
+                "count": 207,
+                "accuracy_percent": 79.22705314009661
+              },
+              "practical_low_urban": {
+                "correct": 127,
+                "count": 207,
+                "accuracy_percent": 61.35265700483092
+              },
+              "six_scene_accuracy_percent": 82.2061191626409
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 5,
+                "net": -4,
+                "difference_pp": -1.932367149758454
+              },
+              "practical_mid": {
+                "repaired": 2,
+                "harmed": 16,
+                "net": -14,
+                "difference_pp": -6.763285024154589
+              },
+              "practical_low_suburban": {
+                "repaired": 1,
+                "harmed": 25,
+                "net": -24,
+                "difference_pp": -11.594202898550725
+              },
+              "practical_high_urban": {
+                "repaired": 2,
+                "harmed": 12,
+                "net": -10,
+                "difference_pp": -4.830917874396135
+              },
+              "practical_mid_urban": {
+                "repaired": 12,
+                "harmed": 18,
+                "net": -6,
+                "difference_pp": -2.898550724637681
+              },
+              "practical_low_urban": {
+                "repaired": 15,
+                "harmed": 35,
+                "net": -20,
+                "difference_pp": -9.66183574879227
+              },
+              "six_scene": {
+                "repaired": 33,
+                "harmed": 111,
+                "net": -78,
+                "difference_pp": -6.280193236714976
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.4830917874396135
+              },
+              "practical_high": {
+                "repaired": 3,
+                "harmed": 1,
+                "net": 2,
+                "difference_pp": 0.966183574879227
+              },
+              "practical_mid": {
+                "repaired": 13,
+                "harmed": 3,
+                "net": 10,
+                "difference_pp": 4.830917874396135
+              },
+              "practical_low_suburban": {
+                "repaired": 11,
+                "harmed": 0,
+                "net": 11,
+                "difference_pp": 5.314009661835748
+              },
+              "practical_high_urban": {
+                "repaired": 6,
+                "harmed": 2,
+                "net": 4,
+                "difference_pp": 1.932367149758454
+              },
+              "practical_mid_urban": {
+                "repaired": 9,
+                "harmed": 2,
+                "net": 7,
+                "difference_pp": 3.3816425120772946
+              },
+              "practical_low_urban": {
+                "repaired": 5,
+                "harmed": 1,
+                "net": 4,
+                "difference_pp": 1.932367149758454
+              },
+              "six_scene": {
+                "repaired": 47,
+                "harmed": 9,
+                "net": 38,
+                "difference_pp": 3.0595813204508855
+              }
+            }
+          }
+        },
+        "2021_03_23": {
+          "count": 188,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 168,
+                "count": 188,
+                "accuracy_percent": 89.36170212765957
+              },
+              "practical_high": {
+                "correct": 178,
+                "count": 188,
+                "accuracy_percent": 94.68085106382979
+              },
+              "practical_mid": {
+                "correct": 172,
+                "count": 188,
+                "accuracy_percent": 91.48936170212765
+              },
+              "practical_low_suburban": {
+                "correct": 167,
+                "count": 188,
+                "accuracy_percent": 88.82978723404256
+              },
+              "practical_high_urban": {
+                "correct": 176,
+                "count": 188,
+                "accuracy_percent": 93.61702127659575
+              },
+              "practical_mid_urban": {
+                "correct": 151,
+                "count": 188,
+                "accuracy_percent": 80.31914893617021
+              },
+              "practical_low_urban": {
+                "correct": 132,
+                "count": 188,
+                "accuracy_percent": 70.2127659574468
+              },
+              "six_scene_accuracy_percent": 86.52482269503547
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 167,
+                "count": 188,
+                "accuracy_percent": 88.82978723404256
+              },
+              "practical_high": {
+                "correct": 173,
+                "count": 188,
+                "accuracy_percent": 92.02127659574468
+              },
+              "practical_mid": {
+                "correct": 161,
+                "count": 188,
+                "accuracy_percent": 85.63829787234043
+              },
+              "practical_low_suburban": {
+                "correct": 161,
+                "count": 188,
+                "accuracy_percent": 85.63829787234043
+              },
+              "practical_high_urban": {
+                "correct": 166,
+                "count": 188,
+                "accuracy_percent": 88.29787234042553
+              },
+              "practical_mid_urban": {
+                "correct": 147,
+                "count": 188,
+                "accuracy_percent": 78.19148936170212
+              },
+              "practical_low_urban": {
+                "correct": 123,
+                "count": 188,
+                "accuracy_percent": 65.42553191489361
+              },
+              "six_scene_accuracy_percent": 82.5354609929078
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 167,
+                "count": 188,
+                "accuracy_percent": 88.82978723404256
+              },
+              "practical_high": {
+                "correct": 164,
+                "count": 188,
+                "accuracy_percent": 87.23404255319149
+              },
+              "practical_mid": {
+                "correct": 149,
+                "count": 188,
+                "accuracy_percent": 79.25531914893617
+              },
+              "practical_low_suburban": {
+                "correct": 147,
+                "count": 188,
+                "accuracy_percent": 78.19148936170212
+              },
+              "practical_high_urban": {
+                "correct": 162,
+                "count": 188,
+                "accuracy_percent": 86.17021276595744
+              },
+              "practical_mid_urban": {
+                "correct": 140,
+                "count": 188,
+                "accuracy_percent": 74.46808510638297
+              },
+              "practical_low_urban": {
+                "correct": 119,
+                "count": 188,
+                "accuracy_percent": 63.297872340425535
+              },
+              "six_scene_accuracy_percent": 78.10283687943263
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.5319148936170213
+              },
+              "practical_high": {
+                "repaired": 2,
+                "harmed": 16,
+                "net": -14,
+                "difference_pp": -7.446808510638298
+              },
+              "practical_mid": {
+                "repaired": 4,
+                "harmed": 27,
+                "net": -23,
+                "difference_pp": -12.23404255319149
+              },
+              "practical_low_suburban": {
+                "repaired": 2,
+                "harmed": 22,
+                "net": -20,
+                "difference_pp": -10.638297872340425
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 15,
+                "net": -14,
+                "difference_pp": -7.446808510638298
+              },
+              "practical_mid_urban": {
+                "repaired": 9,
+                "harmed": 20,
+                "net": -11,
+                "difference_pp": -5.851063829787234
+              },
+              "practical_low_urban": {
+                "repaired": 13,
+                "harmed": 26,
+                "net": -13,
+                "difference_pp": -6.914893617021277
+              },
+              "six_scene": {
+                "repaired": 31,
+                "harmed": 126,
+                "net": -95,
+                "difference_pp": -8.421985815602836
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 10,
+                "net": -9,
+                "difference_pp": -4.787234042553192
+              },
+              "practical_mid": {
+                "repaired": 4,
+                "harmed": 16,
+                "net": -12,
+                "difference_pp": -6.382978723404255
+              },
+              "practical_low_suburban": {
+                "repaired": 2,
+                "harmed": 16,
+                "net": -14,
+                "difference_pp": -7.446808510638298
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 8,
+                "net": -4,
+                "difference_pp": -2.127659574468085
+              },
+              "practical_mid_urban": {
+                "repaired": 2,
+                "harmed": 9,
+                "net": -7,
+                "difference_pp": -3.723404255319149
+              },
+              "practical_low_urban": {
+                "repaired": 7,
+                "harmed": 11,
+                "net": -4,
+                "difference_pp": -2.127659574468085
+              },
+              "six_scene": {
+                "repaired": 20,
+                "harmed": 70,
+                "net": -50,
+                "difference_pp": -4.432624113475177
+              }
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "draws": 2000,
+        "seed": 2026122161,
+        "unit": "physical packet",
+        "stratified_by": "receiver",
+        "same_packet_across_views": true,
+        "interval": "percentile 95%"
+      }
+    },
+    "8-8": {
+      "overall": {
+        "count": 787,
+        "readouts": {
+          "dura_v1": {
+            "clean": {
+              "correct": 684,
+              "count": 787,
+              "accuracy_percent": 86.9123252858958
+            },
+            "practical_high": {
+              "correct": 704,
+              "count": 787,
+              "accuracy_percent": 89.45362134688692
+            },
+            "practical_mid": {
+              "correct": 701,
+              "count": 787,
+              "accuracy_percent": 89.07242693773824
+            },
+            "practical_low_suburban": {
+              "correct": 694,
+              "count": 787,
+              "accuracy_percent": 88.18297331639135
+            },
+            "practical_high_urban": {
+              "correct": 686,
+              "count": 787,
+              "accuracy_percent": 87.16645489199492
+            },
+            "practical_mid_urban": {
+              "correct": 643,
+              "count": 787,
+              "accuracy_percent": 81.70266836086404
+            },
+            "practical_low_urban": {
+              "correct": 598,
+              "count": 787,
+              "accuracy_percent": 75.98475222363405
+            },
+            "six_scene_accuracy_percent": 85.26048284625159
+          },
+          "prior_half_merge": {
+            "clean": {
+              "correct": 683,
+              "count": 787,
+              "accuracy_percent": 86.78526048284625
+            },
+            "practical_high": {
+              "correct": 674,
+              "count": 787,
+              "accuracy_percent": 85.64167725540025
+            },
+            "practical_mid": {
+              "correct": 662,
+              "count": 787,
+              "accuracy_percent": 84.11689961880559
+            },
+            "practical_low_suburban": {
+              "correct": 649,
+              "count": 787,
+              "accuracy_percent": 82.46505717916138
+            },
+            "practical_high_urban": {
+              "correct": 669,
+              "count": 787,
+              "accuracy_percent": 85.00635324015248
+            },
+            "practical_mid_urban": {
+              "correct": 625,
+              "count": 787,
+              "accuracy_percent": 79.41550190597205
+            },
+            "practical_low_urban": {
+              "correct": 589,
+              "count": 787,
+              "accuracy_percent": 74.84116899618806
+            },
+            "six_scene_accuracy_percent": 81.9144430326133
+          },
+          "paired_wave": {
+            "clean": {
+              "correct": 684,
+              "count": 787,
+              "accuracy_percent": 86.9123252858958
+            },
+            "practical_high": {
+              "correct": 669,
+              "count": 787,
+              "accuracy_percent": 85.00635324015248
+            },
+            "practical_mid": {
+              "correct": 671,
+              "count": 787,
+              "accuracy_percent": 85.26048284625159
+            },
+            "practical_low_suburban": {
+              "correct": 654,
+              "count": 787,
+              "accuracy_percent": 83.10038119440915
+            },
+            "practical_high_urban": {
+              "correct": 665,
+              "count": 787,
+              "accuracy_percent": 84.49809402795425
+            },
+            "practical_mid_urban": {
+              "correct": 626,
+              "count": 787,
+              "accuracy_percent": 79.5425667090216
+            },
+            "practical_low_urban": {
+              "correct": 595,
+              "count": 787,
+              "accuracy_percent": 75.60355781448538
+            },
+            "six_scene_accuracy_percent": 82.1685726387124
+          }
+        },
+        "paired": {
+          "dura_v1": {
+            "clean": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "practical_high": {
+              "repaired": 21,
+              "harmed": 56,
+              "net": -35,
+              "difference_pp": -4.447268106734435
+            },
+            "practical_mid": {
+              "repaired": 25,
+              "harmed": 55,
+              "net": -30,
+              "difference_pp": -3.8119440914866582
+            },
+            "practical_low_suburban": {
+              "repaired": 21,
+              "harmed": 61,
+              "net": -40,
+              "difference_pp": -5.082592121982211
+            },
+            "practical_high_urban": {
+              "repaired": 29,
+              "harmed": 50,
+              "net": -21,
+              "difference_pp": -2.6683608640406606
+            },
+            "practical_mid_urban": {
+              "repaired": 43,
+              "harmed": 60,
+              "net": -17,
+              "difference_pp": -2.1601016518424396
+            },
+            "practical_low_urban": {
+              "repaired": 70,
+              "harmed": 73,
+              "net": -3,
+              "difference_pp": -0.3811944091486658
+            },
+            "six_scene": {
+              "repaired": 209,
+              "harmed": 355,
+              "net": -146,
+              "difference_pp": -3.0919102075391782
+            }
+          },
+          "prior_half_merge": {
+            "clean": {
+              "repaired": 3,
+              "harmed": 2,
+              "net": 1,
+              "difference_pp": 0.12706480304955528
+            },
+            "practical_high": {
+              "repaired": 11,
+              "harmed": 16,
+              "net": -5,
+              "difference_pp": -0.6353240152477764
+            },
+            "practical_mid": {
+              "repaired": 22,
+              "harmed": 13,
+              "net": 9,
+              "difference_pp": 1.1435832274459974
+            },
+            "practical_low_suburban": {
+              "repaired": 19,
+              "harmed": 14,
+              "net": 5,
+              "difference_pp": 0.6353240152477764
+            },
+            "practical_high_urban": {
+              "repaired": 13,
+              "harmed": 17,
+              "net": -4,
+              "difference_pp": -0.5082592121982211
+            },
+            "practical_mid_urban": {
+              "repaired": 19,
+              "harmed": 18,
+              "net": 1,
+              "difference_pp": 0.12706480304955528
+            },
+            "practical_low_urban": {
+              "repaired": 29,
+              "harmed": 23,
+              "net": 6,
+              "difference_pp": 0.7623888182973316
+            },
+            "six_scene": {
+              "repaired": 113,
+              "harmed": 101,
+              "net": 12,
+              "difference_pp": 0.25412960609911056
+            }
+          }
+        },
+        "paired_ci95_pp": {
+          "dura_v1": {
+            "clean": [
+              -0.3811944091486658,
+              0.3811944091486658
+            ],
+            "practical_high": [
+              -6.6073697585768745,
+              -2.2871664548919948
+            ],
+            "practical_mid": [
+              -6.099110546378653,
+              -1.6518424396442186
+            ],
+            "practical_low_suburban": [
+              -7.24587039390089,
+              -2.7954256670902162
+            ],
+            "practical_high_urban": [
+              -4.955527318932655,
+              -0.3811944091486658
+            ],
+            "practical_mid_urban": [
+              -4.701397712833545,
+              0.3811944091486658
+            ],
+            "practical_low_urban": [
+              -3.4307496823379924,
+              2.5412960609911055
+            ],
+            "six_scene": [
+              -4.46844557390936,
+              -1.672490470139774
+            ]
+          },
+          "prior_half_merge": {
+            "clean": [
+              -0.3811944091486658,
+              0.6353240152477764
+            ],
+            "practical_high": [
+              -1.9059720457433291,
+              0.6353240152477764
+            ],
+            "practical_mid": [
+              -0.3811944091486658,
+              2.6683608640406606
+            ],
+            "practical_low_suburban": [
+              -0.7623888182973316,
+              2.0330368487928845
+            ],
+            "practical_high_urban": [
+              -1.9059720457433291,
+              0.8894536213468869
+            ],
+            "practical_mid_urban": [
+              -1.3977128335451081,
+              1.7789072426937738
+            ],
+            "practical_low_urban": [
+              -1.0165184243964422,
+              2.5412960609911055
+            ],
+            "six_scene": [
+              -0.4876111817026683,
+              1.0382253282507383
+            ]
+          }
+        }
+      },
+      "by_receiver": {
+        "8-8": {
+          "count": 787,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 684,
+                "count": 787,
+                "accuracy_percent": 86.9123252858958
+              },
+              "practical_high": {
+                "correct": 704,
+                "count": 787,
+                "accuracy_percent": 89.45362134688692
+              },
+              "practical_mid": {
+                "correct": 701,
+                "count": 787,
+                "accuracy_percent": 89.07242693773824
+              },
+              "practical_low_suburban": {
+                "correct": 694,
+                "count": 787,
+                "accuracy_percent": 88.18297331639135
+              },
+              "practical_high_urban": {
+                "correct": 686,
+                "count": 787,
+                "accuracy_percent": 87.16645489199492
+              },
+              "practical_mid_urban": {
+                "correct": 643,
+                "count": 787,
+                "accuracy_percent": 81.70266836086404
+              },
+              "practical_low_urban": {
+                "correct": 598,
+                "count": 787,
+                "accuracy_percent": 75.98475222363405
+              },
+              "six_scene_accuracy_percent": 85.26048284625159
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 683,
+                "count": 787,
+                "accuracy_percent": 86.78526048284625
+              },
+              "practical_high": {
+                "correct": 674,
+                "count": 787,
+                "accuracy_percent": 85.64167725540025
+              },
+              "practical_mid": {
+                "correct": 662,
+                "count": 787,
+                "accuracy_percent": 84.11689961880559
+              },
+              "practical_low_suburban": {
+                "correct": 649,
+                "count": 787,
+                "accuracy_percent": 82.46505717916138
+              },
+              "practical_high_urban": {
+                "correct": 669,
+                "count": 787,
+                "accuracy_percent": 85.00635324015248
+              },
+              "practical_mid_urban": {
+                "correct": 625,
+                "count": 787,
+                "accuracy_percent": 79.41550190597205
+              },
+              "practical_low_urban": {
+                "correct": 589,
+                "count": 787,
+                "accuracy_percent": 74.84116899618806
+              },
+              "six_scene_accuracy_percent": 81.9144430326133
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 684,
+                "count": 787,
+                "accuracy_percent": 86.9123252858958
+              },
+              "practical_high": {
+                "correct": 669,
+                "count": 787,
+                "accuracy_percent": 85.00635324015248
+              },
+              "practical_mid": {
+                "correct": 671,
+                "count": 787,
+                "accuracy_percent": 85.26048284625159
+              },
+              "practical_low_suburban": {
+                "correct": 654,
+                "count": 787,
+                "accuracy_percent": 83.10038119440915
+              },
+              "practical_high_urban": {
+                "correct": 665,
+                "count": 787,
+                "accuracy_percent": 84.49809402795425
+              },
+              "practical_mid_urban": {
+                "correct": 626,
+                "count": 787,
+                "accuracy_percent": 79.5425667090216
+              },
+              "practical_low_urban": {
+                "correct": 595,
+                "count": 787,
+                "accuracy_percent": 75.60355781448538
+              },
+              "six_scene_accuracy_percent": 82.1685726387124
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 21,
+                "harmed": 56,
+                "net": -35,
+                "difference_pp": -4.447268106734435
+              },
+              "practical_mid": {
+                "repaired": 25,
+                "harmed": 55,
+                "net": -30,
+                "difference_pp": -3.8119440914866582
+              },
+              "practical_low_suburban": {
+                "repaired": 21,
+                "harmed": 61,
+                "net": -40,
+                "difference_pp": -5.082592121982211
+              },
+              "practical_high_urban": {
+                "repaired": 29,
+                "harmed": 50,
+                "net": -21,
+                "difference_pp": -2.6683608640406606
+              },
+              "practical_mid_urban": {
+                "repaired": 43,
+                "harmed": 60,
+                "net": -17,
+                "difference_pp": -2.1601016518424396
+              },
+              "practical_low_urban": {
+                "repaired": 70,
+                "harmed": 73,
+                "net": -3,
+                "difference_pp": -0.3811944091486658
+              },
+              "six_scene": {
+                "repaired": 209,
+                "harmed": 355,
+                "net": -146,
+                "difference_pp": -3.0919102075391782
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 3,
+                "harmed": 2,
+                "net": 1,
+                "difference_pp": 0.12706480304955528
+              },
+              "practical_high": {
+                "repaired": 11,
+                "harmed": 16,
+                "net": -5,
+                "difference_pp": -0.6353240152477764
+              },
+              "practical_mid": {
+                "repaired": 22,
+                "harmed": 13,
+                "net": 9,
+                "difference_pp": 1.1435832274459974
+              },
+              "practical_low_suburban": {
+                "repaired": 19,
+                "harmed": 14,
+                "net": 5,
+                "difference_pp": 0.6353240152477764
+              },
+              "practical_high_urban": {
+                "repaired": 13,
+                "harmed": 17,
+                "net": -4,
+                "difference_pp": -0.5082592121982211
+              },
+              "practical_mid_urban": {
+                "repaired": 19,
+                "harmed": 18,
+                "net": 1,
+                "difference_pp": 0.12706480304955528
+              },
+              "practical_low_urban": {
+                "repaired": 29,
+                "harmed": 23,
+                "net": 6,
+                "difference_pp": 0.7623888182973316
+              },
+              "six_scene": {
+                "repaired": 113,
+                "harmed": 101,
+                "net": 12,
+                "difference_pp": 0.25412960609911056
+              }
+            }
+          }
+        }
+      },
+      "by_transmitter": {
+        "0": {
+          "count": 134,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 131,
+                "count": 134,
+                "accuracy_percent": 97.76119402985074
+              },
+              "practical_high": {
+                "correct": 132,
+                "count": 134,
+                "accuracy_percent": 98.50746268656717
+              },
+              "practical_mid": {
+                "correct": 129,
+                "count": 134,
+                "accuracy_percent": 96.26865671641791
+              },
+              "practical_low_suburban": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_high_urban": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_mid_urban": {
+                "correct": 111,
+                "count": 134,
+                "accuracy_percent": 82.83582089552239
+              },
+              "practical_low_urban": {
+                "correct": 96,
+                "count": 134,
+                "accuracy_percent": 71.64179104477611
+              },
+              "six_scene_accuracy_percent": 89.30348258706468
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 130,
+                "count": 134,
+                "accuracy_percent": 97.01492537313433
+              },
+              "practical_high": {
+                "correct": 121,
+                "count": 134,
+                "accuracy_percent": 90.29850746268657
+              },
+              "practical_mid": {
+                "correct": 112,
+                "count": 134,
+                "accuracy_percent": 83.58208955223881
+              },
+              "practical_low_suburban": {
+                "correct": 117,
+                "count": 134,
+                "accuracy_percent": 87.31343283582089
+              },
+              "practical_high_urban": {
+                "correct": 120,
+                "count": 134,
+                "accuracy_percent": 89.55223880597015
+              },
+              "practical_mid_urban": {
+                "correct": 104,
+                "count": 134,
+                "accuracy_percent": 77.61194029850746
+              },
+              "practical_low_urban": {
+                "correct": 88,
+                "count": 134,
+                "accuracy_percent": 65.67164179104478
+              },
+              "six_scene_accuracy_percent": 82.33830845771145
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 131,
+                "count": 134,
+                "accuracy_percent": 97.76119402985074
+              },
+              "practical_high": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_mid": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_low_suburban": {
+                "correct": 125,
+                "count": 134,
+                "accuracy_percent": 93.28358208955224
+              },
+              "practical_high_urban": {
+                "correct": 126,
+                "count": 134,
+                "accuracy_percent": 94.02985074626865
+              },
+              "practical_mid_urban": {
+                "correct": 113,
+                "count": 134,
+                "accuracy_percent": 84.32835820895522
+              },
+              "practical_low_urban": {
+                "correct": 110,
+                "count": 134,
+                "accuracy_percent": 82.08955223880596
+              },
+              "six_scene_accuracy_percent": 90.04975124378109
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 7,
+                "net": -7,
+                "difference_pp": -5.223880597014926
+              },
+              "practical_mid": {
+                "repaired": 2,
+                "harmed": 6,
+                "net": -4,
+                "difference_pp": -2.985074626865672
+              },
+              "practical_low_suburban": {
+                "repaired": 5,
+                "harmed": 5,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 6,
+                "harmed": 5,
+                "net": 1,
+                "difference_pp": 0.746268656716418
+              },
+              "practical_mid_urban": {
+                "repaired": 8,
+                "harmed": 6,
+                "net": 2,
+                "difference_pp": 1.492537313432836
+              },
+              "practical_low_urban": {
+                "repaired": 18,
+                "harmed": 4,
+                "net": 14,
+                "difference_pp": 10.447761194029852
+              },
+              "six_scene": {
+                "repaired": 39,
+                "harmed": 33,
+                "net": 6,
+                "difference_pp": 0.746268656716418
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.746268656716418
+              },
+              "practical_high": {
+                "repaired": 5,
+                "harmed": 1,
+                "net": 4,
+                "difference_pp": 2.985074626865672
+              },
+              "practical_mid": {
+                "repaired": 13,
+                "harmed": 0,
+                "net": 13,
+                "difference_pp": 9.701492537313433
+              },
+              "practical_low_suburban": {
+                "repaired": 8,
+                "harmed": 0,
+                "net": 8,
+                "difference_pp": 5.970149253731344
+              },
+              "practical_high_urban": {
+                "repaired": 6,
+                "harmed": 0,
+                "net": 6,
+                "difference_pp": 4.477611940298507
+              },
+              "practical_mid_urban": {
+                "repaired": 9,
+                "harmed": 0,
+                "net": 9,
+                "difference_pp": 6.7164179104477615
+              },
+              "practical_low_urban": {
+                "repaired": 22,
+                "harmed": 0,
+                "net": 22,
+                "difference_pp": 16.417910447761194
+              },
+              "six_scene": {
+                "repaired": 63,
+                "harmed": 1,
+                "net": 62,
+                "difference_pp": 7.711442786069652
+              }
+            }
+          }
+        },
+        "1": {
+          "count": 140,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 91,
+                "count": 140,
+                "accuracy_percent": 65.0
+              },
+              "practical_high": {
+                "correct": 84,
+                "count": 140,
+                "accuracy_percent": 60.0
+              },
+              "practical_mid": {
+                "correct": 88,
+                "count": 140,
+                "accuracy_percent": 62.857142857142854
+              },
+              "practical_low_suburban": {
+                "correct": 92,
+                "count": 140,
+                "accuracy_percent": 65.71428571428571
+              },
+              "practical_high_urban": {
+                "correct": 77,
+                "count": 140,
+                "accuracy_percent": 55.0
+              },
+              "practical_mid_urban": {
+                "correct": 74,
+                "count": 140,
+                "accuracy_percent": 52.857142857142854
+              },
+              "practical_low_urban": {
+                "correct": 65,
+                "count": 140,
+                "accuracy_percent": 46.42857142857143
+              },
+              "six_scene_accuracy_percent": 57.142857142857146
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 89,
+                "count": 140,
+                "accuracy_percent": 63.57142857142857
+              },
+              "practical_high": {
+                "correct": 87,
+                "count": 140,
+                "accuracy_percent": 62.142857142857146
+              },
+              "practical_mid": {
+                "correct": 79,
+                "count": 140,
+                "accuracy_percent": 56.42857142857143
+              },
+              "practical_low_suburban": {
+                "correct": 68,
+                "count": 140,
+                "accuracy_percent": 48.57142857142857
+              },
+              "practical_high_urban": {
+                "correct": 84,
+                "count": 140,
+                "accuracy_percent": 60.0
+              },
+              "practical_mid_urban": {
+                "correct": 63,
+                "count": 140,
+                "accuracy_percent": 45.0
+              },
+              "practical_low_urban": {
+                "correct": 57,
+                "count": 140,
+                "accuracy_percent": 40.714285714285715
+              },
+              "six_scene_accuracy_percent": 52.142857142857146
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 91,
+                "count": 140,
+                "accuracy_percent": 65.0
+              },
+              "practical_high": {
+                "correct": 84,
+                "count": 140,
+                "accuracy_percent": 60.0
+              },
+              "practical_mid": {
+                "correct": 82,
+                "count": 140,
+                "accuracy_percent": 58.57142857142857
+              },
+              "practical_low_suburban": {
+                "correct": 70,
+                "count": 140,
+                "accuracy_percent": 50.0
+              },
+              "practical_high_urban": {
+                "correct": 80,
+                "count": 140,
+                "accuracy_percent": 57.142857142857146
+              },
+              "practical_mid_urban": {
+                "correct": 63,
+                "count": 140,
+                "accuracy_percent": 45.0
+              },
+              "practical_low_urban": {
+                "correct": 55,
+                "count": 140,
+                "accuracy_percent": 39.285714285714285
+              },
+              "six_scene_accuracy_percent": 51.666666666666664
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 19,
+                "harmed": 19,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 17,
+                "harmed": 23,
+                "net": -6,
+                "difference_pp": -4.285714285714286
+              },
+              "practical_low_suburban": {
+                "repaired": 9,
+                "harmed": 31,
+                "net": -22,
+                "difference_pp": -15.714285714285714
+              },
+              "practical_high_urban": {
+                "repaired": 20,
+                "harmed": 17,
+                "net": 3,
+                "difference_pp": 2.142857142857143
+              },
+              "practical_mid_urban": {
+                "repaired": 19,
+                "harmed": 30,
+                "net": -11,
+                "difference_pp": -7.857142857142857
+              },
+              "practical_low_urban": {
+                "repaired": 24,
+                "harmed": 34,
+                "net": -10,
+                "difference_pp": -7.142857142857143
+              },
+              "six_scene": {
+                "repaired": 108,
+                "harmed": 154,
+                "net": -46,
+                "difference_pp": -5.476190476190476
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 2,
+                "harmed": 0,
+                "net": 2,
+                "difference_pp": 1.4285714285714286
+              },
+              "practical_high": {
+                "repaired": 5,
+                "harmed": 8,
+                "net": -3,
+                "difference_pp": -2.142857142857143
+              },
+              "practical_mid": {
+                "repaired": 8,
+                "harmed": 5,
+                "net": 3,
+                "difference_pp": 2.142857142857143
+              },
+              "practical_low_suburban": {
+                "repaired": 7,
+                "harmed": 5,
+                "net": 2,
+                "difference_pp": 1.4285714285714286
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 8,
+                "net": -4,
+                "difference_pp": -2.857142857142857
+              },
+              "practical_mid_urban": {
+                "repaired": 7,
+                "harmed": 7,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_urban": {
+                "repaired": 4,
+                "harmed": 6,
+                "net": -2,
+                "difference_pp": -1.4285714285714286
+              },
+              "six_scene": {
+                "repaired": 35,
+                "harmed": 39,
+                "net": -4,
+                "difference_pp": -0.47619047619047616
+              }
+            }
+          }
+        },
+        "2": {
+          "count": 135,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 85,
+                "count": 135,
+                "accuracy_percent": 62.96296296296296
+              },
+              "practical_high": {
+                "correct": 114,
+                "count": 135,
+                "accuracy_percent": 84.44444444444444
+              },
+              "practical_mid": {
+                "correct": 115,
+                "count": 135,
+                "accuracy_percent": 85.18518518518519
+              },
+              "practical_low_suburban": {
+                "correct": 107,
+                "count": 135,
+                "accuracy_percent": 79.25925925925925
+              },
+              "practical_high_urban": {
+                "correct": 110,
+                "count": 135,
+                "accuracy_percent": 81.48148148148148
+              },
+              "practical_mid_urban": {
+                "correct": 98,
+                "count": 135,
+                "accuracy_percent": 72.5925925925926
+              },
+              "practical_low_urban": {
+                "correct": 98,
+                "count": 135,
+                "accuracy_percent": 72.5925925925926
+              },
+              "six_scene_accuracy_percent": 79.25925925925925
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 87,
+                "count": 135,
+                "accuracy_percent": 64.44444444444444
+              },
+              "practical_high": {
+                "correct": 90,
+                "count": 135,
+                "accuracy_percent": 66.66666666666667
+              },
+              "practical_mid": {
+                "correct": 97,
+                "count": 135,
+                "accuracy_percent": 71.85185185185185
+              },
+              "practical_low_suburban": {
+                "correct": 92,
+                "count": 135,
+                "accuracy_percent": 68.14814814814815
+              },
+              "practical_high_urban": {
+                "correct": 92,
+                "count": 135,
+                "accuracy_percent": 68.14814814814815
+              },
+              "practical_mid_urban": {
+                "correct": 91,
+                "count": 135,
+                "accuracy_percent": 67.4074074074074
+              },
+              "practical_low_urban": {
+                "correct": 88,
+                "count": 135,
+                "accuracy_percent": 65.18518518518519
+              },
+              "six_scene_accuracy_percent": 67.90123456790124
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 85,
+                "count": 135,
+                "accuracy_percent": 62.96296296296296
+              },
+              "practical_high": {
+                "correct": 85,
+                "count": 135,
+                "accuracy_percent": 62.96296296296296
+              },
+              "practical_mid": {
+                "correct": 90,
+                "count": 135,
+                "accuracy_percent": 66.66666666666667
+              },
+              "practical_low_suburban": {
+                "correct": 87,
+                "count": 135,
+                "accuracy_percent": 64.44444444444444
+              },
+              "practical_high_urban": {
+                "correct": 87,
+                "count": 135,
+                "accuracy_percent": 64.44444444444444
+              },
+              "practical_mid_urban": {
+                "correct": 85,
+                "count": 135,
+                "accuracy_percent": 62.96296296296296
+              },
+              "practical_low_urban": {
+                "correct": 82,
+                "count": 135,
+                "accuracy_percent": 60.74074074074074
+              },
+              "six_scene_accuracy_percent": 63.7037037037037
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 30,
+                "net": -29,
+                "difference_pp": -21.48148148148148
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 25,
+                "net": -25,
+                "difference_pp": -18.51851851851852
+              },
+              "practical_low_suburban": {
+                "repaired": 3,
+                "harmed": 23,
+                "net": -20,
+                "difference_pp": -14.814814814814815
+              },
+              "practical_high_urban": {
+                "repaired": 2,
+                "harmed": 25,
+                "net": -23,
+                "difference_pp": -17.037037037037038
+              },
+              "practical_mid_urban": {
+                "repaired": 6,
+                "harmed": 19,
+                "net": -13,
+                "difference_pp": -9.62962962962963
+              },
+              "practical_low_urban": {
+                "repaired": 6,
+                "harmed": 22,
+                "net": -16,
+                "difference_pp": -11.851851851851851
+              },
+              "six_scene": {
+                "repaired": 18,
+                "harmed": 144,
+                "net": -126,
+                "difference_pp": -15.555555555555555
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 2,
+                "net": -2,
+                "difference_pp": -1.4814814814814814
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 6,
+                "net": -5,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_mid": {
+                "repaired": 1,
+                "harmed": 8,
+                "net": -7,
+                "difference_pp": -5.185185185185185
+              },
+              "practical_low_suburban": {
+                "repaired": 3,
+                "harmed": 8,
+                "net": -5,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_high_urban": {
+                "repaired": 2,
+                "harmed": 7,
+                "net": -5,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_mid_urban": {
+                "repaired": 2,
+                "harmed": 8,
+                "net": -6,
+                "difference_pp": -4.444444444444445
+              },
+              "practical_low_urban": {
+                "repaired": 2,
+                "harmed": 8,
+                "net": -6,
+                "difference_pp": -4.444444444444445
+              },
+              "six_scene": {
+                "repaired": 11,
+                "harmed": 45,
+                "net": -34,
+                "difference_pp": -4.197530864197531
+              }
+            }
+          }
+        },
+        "3": {
+          "count": 121,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 120,
+                "count": 121,
+                "accuracy_percent": 99.17355371900827
+              },
+              "practical_high": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_mid": {
+                "correct": 113,
+                "count": 121,
+                "accuracy_percent": 93.38842975206612
+              },
+              "practical_low_suburban": {
+                "correct": 114,
+                "count": 121,
+                "accuracy_percent": 94.21487603305785
+              },
+              "practical_high_urban": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_mid_urban": {
+                "correct": 104,
+                "count": 121,
+                "accuracy_percent": 85.9504132231405
+              },
+              "practical_low_urban": {
+                "correct": 90,
+                "count": 121,
+                "accuracy_percent": 74.3801652892562
+              },
+              "six_scene_accuracy_percent": 90.22038567493112
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 120,
+                "count": 121,
+                "accuracy_percent": 99.17355371900827
+              },
+              "practical_high": {
+                "correct": 119,
+                "count": 121,
+                "accuracy_percent": 98.34710743801652
+              },
+              "practical_mid": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_low_suburban": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_high_urban": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_mid_urban": {
+                "correct": 112,
+                "count": 121,
+                "accuracy_percent": 92.56198347107438
+              },
+              "practical_low_urban": {
+                "correct": 107,
+                "count": 121,
+                "accuracy_percent": 88.4297520661157
+              },
+              "six_scene_accuracy_percent": 94.90358126721763
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 120,
+                "count": 121,
+                "accuracy_percent": 99.17355371900827
+              },
+              "practical_high": {
+                "correct": 118,
+                "count": 121,
+                "accuracy_percent": 97.52066115702479
+              },
+              "practical_mid": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_low_suburban": {
+                "correct": 117,
+                "count": 121,
+                "accuracy_percent": 96.69421487603306
+              },
+              "practical_high_urban": {
+                "correct": 116,
+                "count": 121,
+                "accuracy_percent": 95.86776859504133
+              },
+              "practical_mid_urban": {
+                "correct": 111,
+                "count": 121,
+                "accuracy_percent": 91.73553719008264
+              },
+              "practical_low_urban": {
+                "correct": 101,
+                "count": 121,
+                "accuracy_percent": 83.47107438016529
+              },
+              "six_scene_accuracy_percent": 93.66391184573003
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.8264462809917356
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 1,
+                "net": 4,
+                "difference_pp": 3.3057851239669422
+              },
+              "practical_low_suburban": {
+                "repaired": 4,
+                "harmed": 1,
+                "net": 3,
+                "difference_pp": 2.479338842975207
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 2,
+                "net": -1,
+                "difference_pp": -0.8264462809917356
+              },
+              "practical_mid_urban": {
+                "repaired": 10,
+                "harmed": 3,
+                "net": 7,
+                "difference_pp": 5.785123966942149
+              },
+              "practical_low_urban": {
+                "repaired": 19,
+                "harmed": 8,
+                "net": 11,
+                "difference_pp": 9.090909090909092
+              },
+              "six_scene": {
+                "repaired": 40,
+                "harmed": 15,
+                "net": 25,
+                "difference_pp": 3.443526170798898
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.8264462809917356
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_suburban": {
+                "repaired": 1,
+                "harmed": 1,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 2,
+                "net": -1,
+                "difference_pp": -0.8264462809917356
+              },
+              "practical_mid_urban": {
+                "repaired": 1,
+                "harmed": 2,
+                "net": -1,
+                "difference_pp": -0.8264462809917356
+              },
+              "practical_low_urban": {
+                "repaired": 1,
+                "harmed": 7,
+                "net": -6,
+                "difference_pp": -4.958677685950414
+              },
+              "six_scene": {
+                "repaired": 4,
+                "harmed": 13,
+                "net": -9,
+                "difference_pp": -1.2396694214876034
+              }
+            }
+          }
+        },
+        "4": {
+          "count": 142,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 141,
+                "count": 142,
+                "accuracy_percent": 99.29577464788733
+              },
+              "practical_high_urban": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_urban": {
+                "correct": 138,
+                "count": 142,
+                "accuracy_percent": 97.1830985915493
+              },
+              "six_scene_accuracy_percent": 99.4131455399061
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 141,
+                "count": 142,
+                "accuracy_percent": 99.29577464788733
+              },
+              "practical_high_urban": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 141,
+                "count": 142,
+                "accuracy_percent": 99.29577464788733
+              },
+              "practical_low_urban": {
+                "correct": 139,
+                "count": 142,
+                "accuracy_percent": 97.88732394366197
+              },
+              "six_scene_accuracy_percent": 99.4131455399061
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 141,
+                "count": 142,
+                "accuracy_percent": 99.29577464788733
+              },
+              "practical_high_urban": {
+                "correct": 142,
+                "count": 142,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 140,
+                "count": 142,
+                "accuracy_percent": 98.59154929577464
+              },
+              "practical_low_urban": {
+                "correct": 139,
+                "count": 142,
+                "accuracy_percent": 97.88732394366197
+              },
+              "six_scene_accuracy_percent": 99.29577464788733
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 0,
+                "harmed": 2,
+                "net": -2,
+                "difference_pp": -1.408450704225352
+              },
+              "practical_low_urban": {
+                "repaired": 3,
+                "harmed": 2,
+                "net": 1,
+                "difference_pp": 0.704225352112676
+              },
+              "six_scene": {
+                "repaired": 3,
+                "harmed": 4,
+                "net": -1,
+                "difference_pp": -0.11737089201877934
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.704225352112676
+              },
+              "practical_low_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "six_scene": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.11737089201877934
+              }
+            }
+          }
+        },
+        "5": {
+          "count": 115,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_low_suburban": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_high_urban": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid_urban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_low_urban": {
+                "correct": 111,
+                "count": 115,
+                "accuracy_percent": 96.52173913043478
+              },
+              "six_scene_accuracy_percent": 99.1304347826087
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_high_urban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_mid_urban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_low_urban": {
+                "correct": 110,
+                "count": 115,
+                "accuracy_percent": 95.65217391304348
+              },
+              "six_scene_accuracy_percent": 98.84057971014492
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_high": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_mid": {
+                "correct": 115,
+                "count": 115,
+                "accuracy_percent": 100.0
+              },
+              "practical_low_suburban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_high_urban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_mid_urban": {
+                "correct": 114,
+                "count": 115,
+                "accuracy_percent": 99.1304347826087
+              },
+              "practical_low_urban": {
+                "correct": 108,
+                "count": 115,
+                "accuracy_percent": 93.91304347826087
+              },
+              "six_scene_accuracy_percent": 98.55072463768116
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.8695652173913043
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.8695652173913043
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.8695652173913043
+              },
+              "practical_mid_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_urban": {
+                "repaired": 0,
+                "harmed": 3,
+                "net": -3,
+                "difference_pp": -2.608695652173913
+              },
+              "six_scene": {
+                "repaired": 1,
+                "harmed": 5,
+                "net": -4,
+                "difference_pp": -0.5797101449275363
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_suburban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid_urban": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_low_urban": {
+                "repaired": 0,
+                "harmed": 2,
+                "net": -2,
+                "difference_pp": -1.7391304347826086
+              },
+              "six_scene": {
+                "repaired": 0,
+                "harmed": 2,
+                "net": -2,
+                "difference_pp": -0.2898550724637681
+              }
+            }
+          }
+        }
+      },
+      "by_day": {
+        "2021_03_01": {
+          "count": 216,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 171,
+                "count": 216,
+                "accuracy_percent": 79.16666666666667
+              },
+              "practical_high": {
+                "correct": 180,
+                "count": 216,
+                "accuracy_percent": 83.33333333333333
+              },
+              "practical_mid": {
+                "correct": 186,
+                "count": 216,
+                "accuracy_percent": 86.11111111111111
+              },
+              "practical_low_suburban": {
+                "correct": 186,
+                "count": 216,
+                "accuracy_percent": 86.11111111111111
+              },
+              "practical_high_urban": {
+                "correct": 180,
+                "count": 216,
+                "accuracy_percent": 83.33333333333333
+              },
+              "practical_mid_urban": {
+                "correct": 176,
+                "count": 216,
+                "accuracy_percent": 81.48148148148148
+              },
+              "practical_low_urban": {
+                "correct": 167,
+                "count": 216,
+                "accuracy_percent": 77.31481481481481
+              },
+              "six_scene_accuracy_percent": 82.94753086419753
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 171,
+                "count": 216,
+                "accuracy_percent": 79.16666666666667
+              },
+              "practical_high": {
+                "correct": 172,
+                "count": 216,
+                "accuracy_percent": 79.62962962962963
+              },
+              "practical_mid": {
+                "correct": 173,
+                "count": 216,
+                "accuracy_percent": 80.0925925925926
+              },
+              "practical_low_suburban": {
+                "correct": 170,
+                "count": 216,
+                "accuracy_percent": 78.70370370370371
+              },
+              "practical_high_urban": {
+                "correct": 170,
+                "count": 216,
+                "accuracy_percent": 78.70370370370371
+              },
+              "practical_mid_urban": {
+                "correct": 164,
+                "count": 216,
+                "accuracy_percent": 75.92592592592592
+              },
+              "practical_low_urban": {
+                "correct": 161,
+                "count": 216,
+                "accuracy_percent": 74.53703703703704
+              },
+              "six_scene_accuracy_percent": 77.9320987654321
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 171,
+                "count": 216,
+                "accuracy_percent": 79.16666666666667
+              },
+              "practical_high": {
+                "correct": 173,
+                "count": 216,
+                "accuracy_percent": 80.0925925925926
+              },
+              "practical_mid": {
+                "correct": 178,
+                "count": 216,
+                "accuracy_percent": 82.4074074074074
+              },
+              "practical_low_suburban": {
+                "correct": 173,
+                "count": 216,
+                "accuracy_percent": 80.0925925925926
+              },
+              "practical_high_urban": {
+                "correct": 172,
+                "count": 216,
+                "accuracy_percent": 79.62962962962963
+              },
+              "practical_mid_urban": {
+                "correct": 168,
+                "count": 216,
+                "accuracy_percent": 77.77777777777777
+              },
+              "practical_low_urban": {
+                "correct": 159,
+                "count": 216,
+                "accuracy_percent": 73.61111111111111
+              },
+              "six_scene_accuracy_percent": 78.93518518518519
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 3,
+                "harmed": 10,
+                "net": -7,
+                "difference_pp": -3.240740740740741
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 13,
+                "net": -8,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_low_suburban": {
+                "repaired": 5,
+                "harmed": 18,
+                "net": -13,
+                "difference_pp": -6.018518518518518
+              },
+              "practical_high_urban": {
+                "repaired": 9,
+                "harmed": 17,
+                "net": -8,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_mid_urban": {
+                "repaired": 10,
+                "harmed": 18,
+                "net": -8,
+                "difference_pp": -3.7037037037037037
+              },
+              "practical_low_urban": {
+                "repaired": 15,
+                "harmed": 23,
+                "net": -8,
+                "difference_pp": -3.7037037037037037
+              },
+              "six_scene": {
+                "repaired": 47,
+                "harmed": 99,
+                "net": -52,
+                "difference_pp": -4.012345679012346
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 3,
+                "harmed": 2,
+                "net": 1,
+                "difference_pp": 0.46296296296296297
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 0,
+                "net": 5,
+                "difference_pp": 2.314814814814815
+              },
+              "practical_low_suburban": {
+                "repaired": 6,
+                "harmed": 3,
+                "net": 3,
+                "difference_pp": 1.3888888888888888
+              },
+              "practical_high_urban": {
+                "repaired": 5,
+                "harmed": 3,
+                "net": 2,
+                "difference_pp": 0.9259259259259259
+              },
+              "practical_mid_urban": {
+                "repaired": 10,
+                "harmed": 6,
+                "net": 4,
+                "difference_pp": 1.8518518518518519
+              },
+              "practical_low_urban": {
+                "repaired": 8,
+                "harmed": 10,
+                "net": -2,
+                "difference_pp": -0.9259259259259259
+              },
+              "six_scene": {
+                "repaired": 37,
+                "harmed": 24,
+                "net": 13,
+                "difference_pp": 1.0030864197530864
+              }
+            }
+          }
+        },
+        "2021_03_08": {
+          "count": 197,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 189,
+                "count": 197,
+                "accuracy_percent": 95.93908629441624
+              },
+              "practical_high": {
+                "correct": 185,
+                "count": 197,
+                "accuracy_percent": 93.90862944162437
+              },
+              "practical_mid": {
+                "correct": 184,
+                "count": 197,
+                "accuracy_percent": 93.4010152284264
+              },
+              "practical_low_suburban": {
+                "correct": 182,
+                "count": 197,
+                "accuracy_percent": 92.38578680203045
+              },
+              "practical_high_urban": {
+                "correct": 181,
+                "count": 197,
+                "accuracy_percent": 91.87817258883248
+              },
+              "practical_mid_urban": {
+                "correct": 172,
+                "count": 197,
+                "accuracy_percent": 87.30964467005076
+              },
+              "practical_low_urban": {
+                "correct": 153,
+                "count": 197,
+                "accuracy_percent": 77.66497461928934
+              },
+              "six_scene_accuracy_percent": 89.42470389170897
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 188,
+                "count": 197,
+                "accuracy_percent": 95.43147208121827
+              },
+              "practical_high": {
+                "correct": 184,
+                "count": 197,
+                "accuracy_percent": 93.4010152284264
+              },
+              "practical_mid": {
+                "correct": 175,
+                "count": 197,
+                "accuracy_percent": 88.83248730964468
+              },
+              "practical_low_suburban": {
+                "correct": 173,
+                "count": 197,
+                "accuracy_percent": 87.81725888324873
+              },
+              "practical_high_urban": {
+                "correct": 181,
+                "count": 197,
+                "accuracy_percent": 91.87817258883248
+              },
+              "practical_mid_urban": {
+                "correct": 169,
+                "count": 197,
+                "accuracy_percent": 85.78680203045685
+              },
+              "practical_low_urban": {
+                "correct": 154,
+                "count": 197,
+                "accuracy_percent": 78.1725888324873
+              },
+              "six_scene_accuracy_percent": 87.64805414551607
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 188,
+                "count": 197,
+                "accuracy_percent": 95.43147208121827
+              },
+              "practical_high": {
+                "correct": 184,
+                "count": 197,
+                "accuracy_percent": 93.4010152284264
+              },
+              "practical_mid": {
+                "correct": 181,
+                "count": 197,
+                "accuracy_percent": 91.87817258883248
+              },
+              "practical_low_suburban": {
+                "correct": 177,
+                "count": 197,
+                "accuracy_percent": 89.84771573604061
+              },
+              "practical_high_urban": {
+                "correct": 182,
+                "count": 197,
+                "accuracy_percent": 92.38578680203045
+              },
+              "practical_mid_urban": {
+                "correct": 171,
+                "count": 197,
+                "accuracy_percent": 86.80203045685279
+              },
+              "practical_low_urban": {
+                "correct": 152,
+                "count": 197,
+                "accuracy_percent": 77.15736040609137
+              },
+              "six_scene_accuracy_percent": 88.57868020304568
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 1,
+                "net": -1,
+                "difference_pp": -0.5076142131979695
+              },
+              "practical_high": {
+                "repaired": 6,
+                "harmed": 7,
+                "net": -1,
+                "difference_pp": -0.5076142131979695
+              },
+              "practical_mid": {
+                "repaired": 5,
+                "harmed": 8,
+                "net": -3,
+                "difference_pp": -1.5228426395939085
+              },
+              "practical_low_suburban": {
+                "repaired": 6,
+                "harmed": 11,
+                "net": -5,
+                "difference_pp": -2.5380710659898478
+              },
+              "practical_high_urban": {
+                "repaired": 7,
+                "harmed": 6,
+                "net": 1,
+                "difference_pp": 0.5076142131979695
+              },
+              "practical_mid_urban": {
+                "repaired": 8,
+                "harmed": 9,
+                "net": -1,
+                "difference_pp": -0.5076142131979695
+              },
+              "practical_low_urban": {
+                "repaired": 16,
+                "harmed": 17,
+                "net": -1,
+                "difference_pp": -0.5076142131979695
+              },
+              "six_scene": {
+                "repaired": 48,
+                "harmed": 58,
+                "net": -10,
+                "difference_pp": -0.8460236886632826
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 2,
+                "harmed": 2,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 2,
+                "harmed": 2,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_mid": {
+                "repaired": 7,
+                "harmed": 1,
+                "net": 6,
+                "difference_pp": 3.045685279187817
+              },
+              "practical_low_suburban": {
+                "repaired": 6,
+                "harmed": 2,
+                "net": 4,
+                "difference_pp": 2.030456852791878
+              },
+              "practical_high_urban": {
+                "repaired": 3,
+                "harmed": 2,
+                "net": 1,
+                "difference_pp": 0.5076142131979695
+              },
+              "practical_mid_urban": {
+                "repaired": 3,
+                "harmed": 1,
+                "net": 2,
+                "difference_pp": 1.015228426395939
+              },
+              "practical_low_urban": {
+                "repaired": 3,
+                "harmed": 5,
+                "net": -2,
+                "difference_pp": -1.015228426395939
+              },
+              "six_scene": {
+                "repaired": 24,
+                "harmed": 13,
+                "net": 11,
+                "difference_pp": 0.9306260575296108
+              }
+            }
+          }
+        },
+        "2021_03_15": {
+          "count": 188,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 162,
+                "count": 188,
+                "accuracy_percent": 86.17021276595744
+              },
+              "practical_high": {
+                "correct": 175,
+                "count": 188,
+                "accuracy_percent": 93.08510638297872
+              },
+              "practical_mid": {
+                "correct": 169,
+                "count": 188,
+                "accuracy_percent": 89.8936170212766
+              },
+              "practical_low_suburban": {
+                "correct": 167,
+                "count": 188,
+                "accuracy_percent": 88.82978723404256
+              },
+              "practical_high_urban": {
+                "correct": 171,
+                "count": 188,
+                "accuracy_percent": 90.95744680851064
+              },
+              "practical_mid_urban": {
+                "correct": 147,
+                "count": 188,
+                "accuracy_percent": 78.19148936170212
+              },
+              "practical_low_urban": {
+                "correct": 132,
+                "count": 188,
+                "accuracy_percent": 70.2127659574468
+              },
+              "six_scene_accuracy_percent": 85.19503546099291
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 161,
+                "count": 188,
+                "accuracy_percent": 85.63829787234043
+              },
+              "practical_high": {
+                "correct": 164,
+                "count": 188,
+                "accuracy_percent": 87.23404255319149
+              },
+              "practical_mid": {
+                "correct": 161,
+                "count": 188,
+                "accuracy_percent": 85.63829787234043
+              },
+              "practical_low_suburban": {
+                "correct": 153,
+                "count": 188,
+                "accuracy_percent": 81.38297872340425
+              },
+              "practical_high_urban": {
+                "correct": 163,
+                "count": 188,
+                "accuracy_percent": 86.70212765957447
+              },
+              "practical_mid_urban": {
+                "correct": 146,
+                "count": 188,
+                "accuracy_percent": 77.65957446808511
+              },
+              "practical_low_urban": {
+                "correct": 136,
+                "count": 188,
+                "accuracy_percent": 72.34042553191489
+              },
+              "six_scene_accuracy_percent": 81.82624113475177
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 162,
+                "count": 188,
+                "accuracy_percent": 86.17021276595744
+              },
+              "practical_high": {
+                "correct": 156,
+                "count": 188,
+                "accuracy_percent": 82.97872340425532
+              },
+              "practical_mid": {
+                "correct": 157,
+                "count": 188,
+                "accuracy_percent": 83.51063829787235
+              },
+              "practical_low_suburban": {
+                "correct": 147,
+                "count": 188,
+                "accuracy_percent": 78.19148936170212
+              },
+              "practical_high_urban": {
+                "correct": 154,
+                "count": 188,
+                "accuracy_percent": 81.91489361702128
+              },
+              "practical_mid_urban": {
+                "correct": 144,
+                "count": 188,
+                "accuracy_percent": 76.59574468085107
+              },
+              "practical_low_urban": {
+                "correct": 140,
+                "count": 188,
+                "accuracy_percent": 74.46808510638297
+              },
+              "six_scene_accuracy_percent": 79.60992907801419
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 4,
+                "harmed": 23,
+                "net": -19,
+                "difference_pp": -10.106382978723405
+              },
+              "practical_mid": {
+                "repaired": 7,
+                "harmed": 19,
+                "net": -12,
+                "difference_pp": -6.382978723404255
+              },
+              "practical_low_suburban": {
+                "repaired": 3,
+                "harmed": 23,
+                "net": -20,
+                "difference_pp": -10.638297872340425
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 21,
+                "net": -17,
+                "difference_pp": -9.042553191489361
+              },
+              "practical_mid_urban": {
+                "repaired": 12,
+                "harmed": 15,
+                "net": -3,
+                "difference_pp": -1.5957446808510638
+              },
+              "practical_low_urban": {
+                "repaired": 23,
+                "harmed": 15,
+                "net": 8,
+                "difference_pp": 4.25531914893617
+              },
+              "six_scene": {
+                "repaired": 53,
+                "harmed": 116,
+                "net": -63,
+                "difference_pp": -5.585106382978723
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.5319148936170213
+              },
+              "practical_high": {
+                "repaired": 0,
+                "harmed": 8,
+                "net": -8,
+                "difference_pp": -4.25531914893617
+              },
+              "practical_mid": {
+                "repaired": 4,
+                "harmed": 8,
+                "net": -4,
+                "difference_pp": -2.127659574468085
+              },
+              "practical_low_suburban": {
+                "repaired": 2,
+                "harmed": 8,
+                "net": -6,
+                "difference_pp": -3.1914893617021276
+              },
+              "practical_high_urban": {
+                "repaired": 1,
+                "harmed": 10,
+                "net": -9,
+                "difference_pp": -4.787234042553192
+              },
+              "practical_mid_urban": {
+                "repaired": 4,
+                "harmed": 6,
+                "net": -2,
+                "difference_pp": -1.0638297872340425
+              },
+              "practical_low_urban": {
+                "repaired": 10,
+                "harmed": 6,
+                "net": 4,
+                "difference_pp": 2.127659574468085
+              },
+              "six_scene": {
+                "repaired": 21,
+                "harmed": 46,
+                "net": -25,
+                "difference_pp": -2.2163120567375887
+              }
+            }
+          }
+        },
+        "2021_03_23": {
+          "count": 186,
+          "readouts": {
+            "dura_v1": {
+              "clean": {
+                "correct": 162,
+                "count": 186,
+                "accuracy_percent": 87.09677419354838
+              },
+              "practical_high": {
+                "correct": 164,
+                "count": 186,
+                "accuracy_percent": 88.17204301075269
+              },
+              "practical_mid": {
+                "correct": 162,
+                "count": 186,
+                "accuracy_percent": 87.09677419354838
+              },
+              "practical_low_suburban": {
+                "correct": 159,
+                "count": 186,
+                "accuracy_percent": 85.48387096774194
+              },
+              "practical_high_urban": {
+                "correct": 154,
+                "count": 186,
+                "accuracy_percent": 82.79569892473118
+              },
+              "practical_mid_urban": {
+                "correct": 148,
+                "count": 186,
+                "accuracy_percent": 79.56989247311827
+              },
+              "practical_low_urban": {
+                "correct": 146,
+                "count": 186,
+                "accuracy_percent": 78.49462365591398
+              },
+              "six_scene_accuracy_percent": 83.60215053763442
+            },
+            "prior_half_merge": {
+              "clean": {
+                "correct": 163,
+                "count": 186,
+                "accuracy_percent": 87.63440860215054
+              },
+              "practical_high": {
+                "correct": 154,
+                "count": 186,
+                "accuracy_percent": 82.79569892473118
+              },
+              "practical_mid": {
+                "correct": 153,
+                "count": 186,
+                "accuracy_percent": 82.25806451612904
+              },
+              "practical_low_suburban": {
+                "correct": 153,
+                "count": 186,
+                "accuracy_percent": 82.25806451612904
+              },
+              "practical_high_urban": {
+                "correct": 155,
+                "count": 186,
+                "accuracy_percent": 83.33333333333333
+              },
+              "practical_mid_urban": {
+                "correct": 146,
+                "count": 186,
+                "accuracy_percent": 78.49462365591398
+              },
+              "practical_low_urban": {
+                "correct": 138,
+                "count": 186,
+                "accuracy_percent": 74.19354838709677
+              },
+              "six_scene_accuracy_percent": 80.55555555555556
+            },
+            "paired_wave": {
+              "clean": {
+                "correct": 163,
+                "count": 186,
+                "accuracy_percent": 87.63440860215054
+              },
+              "practical_high": {
+                "correct": 156,
+                "count": 186,
+                "accuracy_percent": 83.87096774193549
+              },
+              "practical_mid": {
+                "correct": 155,
+                "count": 186,
+                "accuracy_percent": 83.33333333333333
+              },
+              "practical_low_suburban": {
+                "correct": 157,
+                "count": 186,
+                "accuracy_percent": 84.40860215053763
+              },
+              "practical_high_urban": {
+                "correct": 157,
+                "count": 186,
+                "accuracy_percent": 84.40860215053763
+              },
+              "practical_mid_urban": {
+                "correct": 143,
+                "count": 186,
+                "accuracy_percent": 76.88172043010752
+              },
+              "practical_low_urban": {
+                "correct": 144,
+                "count": 186,
+                "accuracy_percent": 77.41935483870968
+              },
+              "six_scene_accuracy_percent": 81.72043010752688
+            }
+          },
+          "paired": {
+            "dura_v1": {
+              "clean": {
+                "repaired": 1,
+                "harmed": 0,
+                "net": 1,
+                "difference_pp": 0.5376344086021505
+              },
+              "practical_high": {
+                "repaired": 8,
+                "harmed": 16,
+                "net": -8,
+                "difference_pp": -4.301075268817204
+              },
+              "practical_mid": {
+                "repaired": 8,
+                "harmed": 15,
+                "net": -7,
+                "difference_pp": -3.763440860215054
+              },
+              "practical_low_suburban": {
+                "repaired": 7,
+                "harmed": 9,
+                "net": -2,
+                "difference_pp": -1.075268817204301
+              },
+              "practical_high_urban": {
+                "repaired": 9,
+                "harmed": 6,
+                "net": 3,
+                "difference_pp": 1.6129032258064515
+              },
+              "practical_mid_urban": {
+                "repaired": 13,
+                "harmed": 18,
+                "net": -5,
+                "difference_pp": -2.6881720430107525
+              },
+              "practical_low_urban": {
+                "repaired": 16,
+                "harmed": 18,
+                "net": -2,
+                "difference_pp": -1.075268817204301
+              },
+              "six_scene": {
+                "repaired": 61,
+                "harmed": 82,
+                "net": -21,
+                "difference_pp": -1.881720430107527
+              }
+            },
+            "prior_half_merge": {
+              "clean": {
+                "repaired": 0,
+                "harmed": 0,
+                "net": 0,
+                "difference_pp": 0.0
+              },
+              "practical_high": {
+                "repaired": 6,
+                "harmed": 4,
+                "net": 2,
+                "difference_pp": 1.075268817204301
+              },
+              "practical_mid": {
+                "repaired": 6,
+                "harmed": 4,
+                "net": 2,
+                "difference_pp": 1.075268817204301
+              },
+              "practical_low_suburban": {
+                "repaired": 5,
+                "harmed": 1,
+                "net": 4,
+                "difference_pp": 2.150537634408602
+              },
+              "practical_high_urban": {
+                "repaired": 4,
+                "harmed": 2,
+                "net": 2,
+                "difference_pp": 1.075268817204301
+              },
+              "practical_mid_urban": {
+                "repaired": 2,
+                "harmed": 5,
+                "net": -3,
+                "difference_pp": -1.6129032258064515
+              },
+              "practical_low_urban": {
+                "repaired": 8,
+                "harmed": 2,
+                "net": 6,
+                "difference_pp": 3.225806451612903
+              },
+              "six_scene": {
+                "repaired": 31,
+                "harmed": 18,
+                "net": 13,
+                "difference_pp": 1.1648745519713262
+              }
+            }
+          }
+        }
+      },
+      "bootstrap": {
+        "draws": 2000,
+        "seed": 2026122161,
+        "unit": "physical packet",
+        "stratified_by": "receiver",
+        "same_packet_across_views": true,
+        "interval": "percentile 95%"
+      }
+    }
+  },
+  "blind_sample_count": 5600
+}

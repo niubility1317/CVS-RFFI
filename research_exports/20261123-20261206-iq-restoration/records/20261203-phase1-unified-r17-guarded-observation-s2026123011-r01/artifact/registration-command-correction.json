@@ -1,0 +1,15 @@
+{
+  "exact_live_dispatch": true,
+  "argv": [
+    "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.dura_real_gain_guarded_observation_run",
+    "dispatch",
+    "n607-project:/releases/20261203-phase1-unified-r17-guarded-observation-s2026123011-r01-release/runtime.json"
+  ],
+  "cwd": "n607-project:/releases/20261203-phase1-unified-r17-guarded-observation-s2026123011-r01-release",
+  "commit": "3ac1ce516b46841803da61ee9138871746db2a42",
+  "previous_module": "experiments.pamf_lora_main.dura_real_gain_observed_residual_run",
+  "actual_module": "experiments.pamf_lora_main.dura_real_gain_guarded_observation_run"
+}

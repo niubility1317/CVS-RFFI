@@ -1,0 +1,150 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa RTL-1 监督加权本机源域复验",
+  "description": "固定从零 96L+16REPL 的源 RTL-1 监督加权候选，只评完整源 V，无星地增强。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "用户明确训练阶段不使用星地增强、只看 clean 测试成绩，完整源验证至少 95%。默认 N607，允许本机复验。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-anchor98-m2-r01",
+    "20261125-phase1-lora-pamf-tri-clean-headphase98-m2-r01"
+  ],
+  "code": {
+    "commit": "3b18e428a6e1f0d2a814c6c82619f4e3541ad8c7",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "Windows native RTX 5070 Ti CUDA 12.8, FP32",
+    "cwd": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\code",
+    "local_cwd": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\code"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "从同一原始 1 MHz 前导生成的预登记 384-all8 缓存。",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "Only source; no target handles.",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "E100/104/108/112 完整源 V。"
+  },
+  "execution": {
+    "host": "Windows",
+    "launch_owner": "current Codex goal",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -u project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local_launcher.py project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local_runtime.json",
+    "local_launch_command": "\"<host-home>\\.conda\\envs\\ssr-gpu\\python.exe\" -u -m experiments.pamf_lora_main.tri_clean95 dispatch \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-scratch-m5-r01\\local_inputs\\local_runtime.json\"",
+    "remote_run_root": null,
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01",
+    "gpu_policy": "GPU0 新加一行，至少 8000 MiB。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "local-r01/smoke.json",
+    "local-r01/F/phase_rtl/complete.json",
+    "local-r01/F/phase_rtl/epochs.jsonl"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "paired repairs/harms",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "local-phase_rtl",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "local",
+        "isolated_change": {
+          "warmup": 96,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "edge_features": true,
+          "ordinary_std": 0.003,
+          "first_edge": true,
+          "phase_curvature": true,
+          "clean_anchor_weight": 0.5,
+          "rtl_weight": 2,
+          "applies_to_source": "rtl_1"
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#RTL_ROWS[phase_rtl]",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local_runtime.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local-r01\\F\\phase_rtl",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local.stdout.log",
+      "command": "<host-home>/.conda/envs/ssr-gpu/python.exe -u -m experiments.pamf_lora_main.tri_clean95 train project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-rtl98-local-s2026092702-r01\\local_runtime.json phase_rtl",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "Prior references are only for physical source layout and clean cache origin, never for loading weights.",
+    "No satellite augmentation during warmup or REPL. Ordinary stochastic/noise and style training mechanics remain part of PAMF-Tri."
+  ]
+}

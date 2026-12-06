@@ -1,0 +1,177 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "源域固定统一时序阈值比较",
+  "description": "Fixed identical thresholds 0.5, 0.75, 0.9 applied to same-side frozen r79 timing logits on the same source-U and V panels; compare simulation detection and false activation, V circular peak descriptive. No training, classifier, TX truth or target.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-diagnostic-pretrain-timing-rates-lora-wisig-s2026120541-r80",
+    "20261206-phase1-timing-pretrain-lora-wisig-s2026120541-r79"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "5b7eadd572dda3eeae2ce55e44b6a646a9713d23",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_pretrain_threshold_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "own-side source-U simulated IQ, no TX labels",
+      "V": "own-side source-V paired IQ, no TX labels"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Exact r28 source-V IDs, RX/day and received IQ; 600 packets per side, three views.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source U and source V paired IQ only, no TX truth, no target access and no training.",
+    "external_method_exception": null,
+    "claim_scope": "Descriptive source-only distribution comparison; not a test of recognition improvement or causal attribution."
+  },
+  "checkpoint": {
+    "initialization": "Three previously frozen same-side weights, evaluate timing network only.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-timing-gradient-lora-wisig-s2026120541-r70/SIDE/project_conflict/model.pt",
+        "role": "Own-side frozen continuous timing baseline."
+      },
+      {
+        "ref": "n607-project:/runs/20261206-phase1-timing-pretrain-lora-wisig-s2026120541-r79/SIDE/ARM/model.pt",
+        "role": "Own-side frozen r79 pretrain_joint and pretrain_frozen source-trained models."
+      }
+    ],
+    "contract_check_ref": "r79 independent scratch + own source-U simulation pretraining, source-scored and target_reads zero; r70 same-side source-only comparator.",
+    "provenance_verdict": "Same-side frozen source-only checkpoints used for timing readouts only.",
+    "selection_rule": "All three fixed models and r64 sample panels; no training or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "CPU only; one separate process per dataset, 2 CPU threads each; no GPU worker.",
+    "remote_run_root": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81",
+    "remote_log_root": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_pretrain_threshold_probe dispatch n607-project:/releases/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81-release/runtime.json",
+    "stop_rule": "Stop on source contract, packet ordering, numerical or output failure; preserve outputs; no truth or target access."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/state.json",
+    "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/lora/timing-rates.json",
+    "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/wisig/timing-rates.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "For each fixed threshold and model, source-U same-packet true and false activation; source-V high-coherence peak agreement is descriptive."
+    ],
+    "dimensions": [
+      "dataset",
+      "source role",
+      "scene",
+      "metric"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/SIDE/timing-rates.json",
+    "scorer_ref": "No truth-side score; descriptive IQ statistics only."
+  },
+  "rows": [
+    {
+      "row_id": "lora-hard-timing",
+      "method": "frozen_hard_timing",
+      "purpose": "Compare fixed same thresholds on own-side source IQ for pretrained joint and frozen models.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_pretrain_threshold_probe.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/lora/timing-rates.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "physical_packets": "600 U plus 600 V per scene",
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "r76 固定算法和抽样种子 2026120563，独立同侧数据。",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_pretrain_threshold_probe diagnose n607-project:/releases/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81-release/runtime.json lora",
+      "output_root": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/lora",
+      "log_path": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/lora/diagnose.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/lora/timing-rates.json"
+      ]
+    },
+    {
+      "row_id": "wisig-hard-timing",
+      "method": "frozen_hard_timing",
+      "purpose": "Compare fixed same thresholds on own-side source IQ for pretrained joint and frozen models.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_pretrain_threshold_probe.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/wisig/timing-rates.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "physical_packets": "600 U plus 600 V per scene",
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "r76 固定算法和抽样种子 2026120563，独立同侧数据。",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_pretrain_threshold_probe diagnose n607-project:/releases/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81-release/runtime.json wisig",
+      "output_root": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/wisig",
+      "log_path": "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/wisig/diagnose.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-pretrain-threshold-lora-wisig-s2026120541-r81/wisig/timing-rates.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Three fixed thresholds are identical for both sides, no dataset-specific threshold and no model or checkpoint mutation.",
+    "U causal reference is simulated timing on source training pool; V positive lag reference is descriptive, not truth.",
+    "No target, TX truth, model training or classifier use."
+  ]
+}

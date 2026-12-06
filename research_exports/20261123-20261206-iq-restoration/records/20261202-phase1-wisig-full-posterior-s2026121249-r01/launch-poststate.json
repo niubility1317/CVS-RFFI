@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "dataset": "wisig",
+  "commit": "8e182e97a85f971b791d227c91b71585ef26d894",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4054653, 'gpu': 1}\nsmoke 556 COUPLED_SOURCE_EPOCH wisig 1 1 [0.0, 0.05535276234149933]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig\nfit 507 COUPLED_SOURCE_OBSERVATIONS wisig 96 6480\nCOUPLED_SOURCE_OBSERVATIONS wisig 960 6480\nLIVE 4054653 n607-project:/releases/20261202-phase1-wisig-full-posterior-s2026121249-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_full_posterior_run fit n607-project:/releases/20261202-phase1-wisig-full-posterior-s2026121249-r01-release/runtime.json ['4054653, 540']",
+  "prediction_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 1
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

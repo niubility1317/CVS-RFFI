@@ -1,0 +1,15 @@
+{
+  "scope": "B1 frozen reference recovery with weak-bin and packet-only envelopes",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "spectral_guard": {
+      "median_ms": 36.09448531642556,
+      "p95_ms": 48.45021697692573
+    },
+    "packet_guard": {
+      "median_ms": 40.989833418279886,
+      "p95_ms": 49.69625661615282
+    }
+  }
+}

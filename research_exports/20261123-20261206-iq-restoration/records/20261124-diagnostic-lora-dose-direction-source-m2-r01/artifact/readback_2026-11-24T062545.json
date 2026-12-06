@@ -1,0 +1,60 @@
+{
+  "time": "2026-11-24T06:25:45.023573+00:00",
+  "state": {
+    "status": "SOURCE_SCORED",
+    "diagnostic_only": true
+  },
+  "smoke": {
+    "status": "PASS",
+    "diagnostic_only": true,
+    "V_reads": 0,
+    "target_reads": 0
+  },
+  "controller": null,
+  "workers": [
+    {
+      "step": "smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "score",
+      "scheduled_gpu": "None",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "score-source.log": {
+      "bytes": 32,
+      "completed_views": 0
+    },
+    "evaluate-full.log": {
+      "bytes": 754,
+      "completed_views": 7
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 784,
+      "completed_views": 7
+    }
+  },
+  "frozen_files": 2,
+  "scores_present": 2
+}

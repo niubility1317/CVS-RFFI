@@ -1,0 +1,242 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "共用双分支粗恢复修正与完整后段",
+  "description": "用两条冻结原生分支的粗波形生成幅度、相位和局部时序修正。把经修正的强分支粗波形送回原完整后段。各侧仅训练同构的 7,060 参数，匹配源 V 七景后独立真值评分。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+    "20261201-phase1-unified-stage-refinement-source-s2026120301-r02"
+  ],
+  "code": {
+    "commit": "a3c7d8d0362e0770fc73f6c23c3a9509e3c42567",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI FP32, TF32 off, LoRa GPU1 B8 and WiSig GPU5 B32.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "The registered U_s clean/practical + one additional legal, deterministic simulated practical per packet. Frozen W24 E104 or Tri-SIG-TIME SSL F0 default head provides teacher outputs. No source U true TX, no source V or target in fit.",
+      "validation": "Single registered V role, exactly the same 1,200/1,800 matched IDs as the frozen control. Source V truth is read only after both complete freezes."
+    },
+    "physical_ids_ref": "Fit uses exactly the ordered physical IDs of the verified immutable 20261130-phase1-unified-source-fit-cache-s2026113307-r01 (U_s 2,560 each). Test uses exact frozen source V IDs/day/RX and observations from 20261201-phase1-unified-stage-refinement-source-s2026120301-r02, LoRa 1,200 and WiSig 1,800.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Both historical source V panels already exposed. Each side uses one predefined panel, and target is outside this diagnostic.",
+    "claim_scope": "Phase1 source-only study. No target access. LoRa truth-blind native source V observations retained in this immutable run for later deterministic reuse."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen source V mechanism diagnostic, zero fitting, promotion, target access or target feedback."
+  },
+  "checkpoint": {
+    "initialization": "Exact legal inherited dual branches and strong-branch index from source U, one identically structured 7060-parameter local correction with a zero output layer. Base and readers frozen.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Exact dual native frozen weights and physical scale buffers."
+      },
+      {
+        "ref": "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+        "role": "Original source-only strong branch selection."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Legal ordered fit IQ and frozen F teacher logits."
+      },
+      {
+        "ref": "20261201-phase1-unified-stage-refinement-source-s2026120301-r02",
+        "role": "Exact frozen, source-only same-packet full-branch control, no target use."
+      }
+    ],
+    "selection_rule": "One candidate, same 480-step rule both sides. Against each fixed full strong branch after both predictions froze, receiver-stratified physical-packet bootstrap seed 2026120311, 2,000 draws, six-scene lower 95% interval bound >0 pp, no net harm on Clean/six/Low urban, maximum RX/TX loss 1 pp on those three. Both must pass for formal advancement. No target access in this run."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker per physical GPU for this run. LoRa GPU 1 and WiSig GPU 5, >= 8192 MiB free on both.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-coarse-fusion-source-s2026120311-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-coarse-fusion-source-s2026120311-r01 experiments.pamf_lora_main.unified_coarse_fusion_source",
+    "stop_rule": "Stop on invalid data roles or physical IDs, provenance/teacher mismatch, invalid native input/output/gradient or branch-control parity, outputs already present, unavailable registered GPU, or incomplete predictions. Score CPU only after both prediction matrices freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/correction.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/score.log",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/correction.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/score.log",
+    "wisig/source-scores.json",
+    "lora/source-observations/*.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "true matched source V top-1, repaired/harmed/net, paired 95% interval",
+      "RX, TX and day subgroups",
+      "fit, generation, frozen reference and inference seconds, max CUDA memory"
+    ],
+    "dimensions": [
+      "LoRa/WiSig",
+      "clean and six practical",
+      "same native full reference and candidate",
+      "one shared correction class"
+    ],
+    "prediction_ref": "source-predictions.npz with matched source V physical IDs, full and coarse fusion",
+    "scorer_ref": "experiments/pamf_lora_main/unified_coarse_fusion_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Common native early coarse correction with original full tail",
+      "purpose": "Improve both lawful source-picked strong branches while preserving their physical fine stage.",
+      "config_ref": "experiments/pamf_lora_main/unified_coarse_fusion_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "views_per_fit_packet": 2,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "source_U_TX_reads": 0
+      },
+      "seeds": {
+        "model": 2026120311,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120311
+      },
+      "seed_notes": "Reuse exact immutable source-U fit packet and scenes; fixed dataset-specific original simulated companion schedule. Exact matched V IDs from stage run.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "minimum_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "gradient_clip": 1.0,
+        "schedule": "cosine"
+      },
+      "budget_ref": "480 optimizer steps, 8 physical pairs per step, clean preservation; 7060 trainable correction parameters.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_coarse_fusion_source worker n607-project:/releases/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "correction.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "score.log",
+        "source-scores.json",
+        "source-observations/*.npy"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Common native early coarse correction with original full tail",
+      "purpose": "Improve both lawful source-picked strong branches while preserving their physical fine stage.",
+      "config_ref": "experiments/pamf_lora_main/unified_coarse_fusion_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "views_per_fit_packet": 2,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0,
+        "source_U_TX_reads": 0
+      },
+      "seeds": {
+        "model": 2026120311,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120311
+      },
+      "seed_notes": "Reuse exact immutable source-U fit packet and scenes; fixed dataset-specific original simulated companion schedule. Exact matched V IDs from stage run.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "minimum_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "gradient_clip": 1.0,
+        "schedule": "cosine"
+      },
+      "budget_ref": "480 optimizer steps, 32 physical pairs per step, clean preservation; 7060 trainable correction parameters.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_coarse_fusion_source worker n607-project:/releases/20261201-phase1-unified-coarse-fusion-source-s2026120311-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "correction.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "score.log",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-01T13:51:12+00:00"
+}

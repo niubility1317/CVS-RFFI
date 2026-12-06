@@ -1,0 +1,51 @@
+{
+  "status": {
+    "status": "FROZEN_CHECKPOINT_SMOKE"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_unrolled_restore.wisig_dura_stress",
+      "dispatch",
+      "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release/runtime.json"
+    ],
+    "visible_gpu": [
+      ""
+    ]
+  },
+  "workers": {
+    "smoke/checkpoints": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "smoke",
+          "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r03-release/runtime.json",
+          "checkpoints"
+        ],
+        "visible_gpu": [
+          "0"
+        ]
+      },
+      "gpu": "0",
+      "log_size": 0,
+      "tail": []
+    }
+  },
+  "frozen": [
+    null,
+    null
+  ],
+  "predictions": 0,
+  "checkpoint_smoke": null,
+  "scored": false,
+  "last_controller": [
+    "WISIG_STRESS_STARTED smoke checkpoints 3774586 0"
+  ]
+}

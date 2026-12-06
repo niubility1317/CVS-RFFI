@@ -1,0 +1,57 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "lora",
+    "run_id": "20261201-phase1-lora-practical-fusion-s2026120441-r01",
+    "state": {
+      "status": "FIT",
+      "gpu": 1
+    },
+    "logs": {
+      "fit": [
+        468,
+        "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840"
+      ],
+      "smoke": [
+        563,
+        "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      ]
+    },
+    "panel": {
+      "receiver": "rtl_6",
+      "count": 400,
+      "seed": 2026120381
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.dura_real_gain_practical_fusion_run",
+        "fit",
+        "n607-project:/releases/20261201-phase1-lora-practical-fusion-s2026120441-r01-release/runtime.json"
+      ],
+      "gpu": 1
+    }
+  },
+  "later": {
+    "dataset": "lora",
+    "run_id": "20261201-phase1-lora-practical-fusion-s2026120441-r01",
+    "state": {
+      "status": "FIT",
+      "gpu": 1
+    },
+    "logs": {
+      "fit": [
+        530,
+        "PAIR_SOURCE_STEP lora 1 0.5802277326583862 10.911630630493164"
+      ],
+      "smoke": [
+        563,
+        "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      ]
+    }
+  }
+}

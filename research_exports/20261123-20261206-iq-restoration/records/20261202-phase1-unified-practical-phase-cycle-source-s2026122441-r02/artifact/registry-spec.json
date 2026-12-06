@@ -1,0 +1,211 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 四相位坐标的共用融合修正 r02",
+  "description": "将同一收包在 0、90、180、270 度坐标下分别运行原强分支与半强度融合，将每份相对改动转回原坐标后求平均。对照保留原坐标改动的方向并匹配实际 RMS。两侧同一规则，四个相位分别使用原批量，新增优化步数为 0。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标指定继续共用结构研发。仅复放合法源 U 烟测及固定源 V 七景，之后独立连接源 V 真值。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "20261202-phase1-unified-practical-stage-tail-formal-s2026122451-r01"
+  ],
+  "code": {
+    "commit": "c2a555b992e757832686b52637f2b07ac6ed6865",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native IQ FP32 TF32 off, matching CUDA Graph; CPU independent source truth scoring.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_phase_cycle_source.py",
+      "experiments/pamf_lora_main/unified_phase_cycle.py",
+      "experiments/pamf_lora_main/unified_final_residual_fusion_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "本轮无训练与定标。复用源 U 现有同包缓存的少量样本，只做真实权重烟测。",
+      "validation": "Fixed blind source V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Seven same-packet scenarios. Independent CPU scoring after both predictions freeze."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Repeated ordered V panel, used for frozen prediction and independent source truth only. Formal historical exposures are recorded separately.",
+    "claim_scope": "只复放 Phase1 固定即有源 V 的 Clean 和六种 Practical。历史最差正式接收机的已有结果作为风险旁证。"
+  },
+  "permissions": {
+    "regime": "源 U 真实权重无真值烟测。源 V 的预测只用合法源 V 波形及同包对照，预测冻结后 CPU 才读取源 V 真值。",
+    "query_use": "No target, query or target statistics",
+    "claim_scope": "No target access, no training, no source U real TX."
+  },
+  "checkpoint": {
+    "initialization": "复用合法原强分支及源 U 半强度冻结祖先，导入来源检查沿用原检查。",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "冻结原生半强度融合权重与同合同原强分支"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+        "role": "固定源域同包对照列，代码 a54afd942025c148e8fe07dab03127871297e9fc"
+      }
+    ],
+    "selection_rule": "两个固定读出同时预测。相位一致版以四个固定旋转的相对修正平均。等幅对照用原相位修正方向，按每包 RMS 匹配。晋级规则保持既有双侧源 V 阈值。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-coherent-stage-merge",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02 experiments.pamf_lora_main.unified_phase_cycle_source",
+    "gpu_policy": "N607 LoRa GPU7，WiSig GPU1，每卡一个本 run worker。",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "stop_rule": "仅实际科学权限越界、非有限输出、原生不匹配、冻结物理行不一致或可复现技术失败停止。本轮无目标数据。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "wisig/fit.json",
+    "lora/phase-edits.npz",
+    "wisig/phase-edits.npz",
+    "lora/predictions-frozen.json",
+    "wisig/predictions-frozen.json",
+    "lora/source-scores.json",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet repair/harm and paired percentile intervals",
+      "same measured RMS direction effect",
+      "phase coherence by repair/harm, source receiver and transmitter",
+      "eight historical receivers from previous formal runs"
+    ],
+    "dimensions": [
+      "LoRa source V 1,200, WiSig source V 1,800",
+      "clean and six Practical views",
+      "phase consensus and equal-dose nominal"
+    ],
+    "prediction_ref": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02",
+    "scorer_ref": "experiments/pamf_lora_main/unified_phase_cycle_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "same_dose_native_phase_cycle",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_cycle_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "No new model or fit seed. Match parent same-packet Practical views and fixed 2,000-draw paired bootstrap.",
+      "optimizer": null,
+      "budget_ref": "GPU 7, 0 steps, existing registered source V packet views.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_phase_cycle_source worker n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "phase-edits.npz",
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "same_dose_native_phase_cycle",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_cycle_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "No new model or fit seed. Match parent same-packet Practical views and fixed 2,000-draw paired bootstrap.",
+      "optimizer": null,
+      "budget_ref": "GPU 1, 0 steps, existing registered source V packet views.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_phase_cycle_source worker n607-project:/releases/20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r02-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "phase-edits.npz",
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "replaces_run_id": "20261202-phase1-unified-practical-phase-cycle-source-s2026122441-r01",
+  "notes": [
+    "Four exact complex scalar rotations preserve native packet count and timing. The r01 WiSig batch drift was independently reproduced and corrected by using standard B32 per rotation. The r01 output remains immutable.",
+    "Matched-dose control is compared on the actual numeric output RMS. Undefined nominal directions use the projection in both reads.",
+    "Historical eight target RX reported from archived formal results. This experiment uses source only."
+  ]
+}

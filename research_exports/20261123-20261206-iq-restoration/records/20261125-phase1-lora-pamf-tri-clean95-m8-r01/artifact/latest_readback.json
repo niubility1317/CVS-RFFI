@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-24T17:17:18.386951+00:00",
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "jobs": [
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "dispatch",
+        "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean95-m8-r01-release/runtime.json"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean95-m8-r01-release",
+      "gpu": null
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean95-m8-r01/configs/train-control.json",
+        "control"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean95-m8-r01-release",
+      "gpu": "3254626, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 3710"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean95-m8-r01/configs/train-lr3e4.json",
+        "lr3e4"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean95-m8-r01-release",
+      "gpu": "3254627, GPU-5463e082-259e-537b-603a-01575d45801c, 3710"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean95-m8-r01/configs/train-iq192.json",
+        "iq192"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean95-m8-r01-release",
+      "gpu": "3254843, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 2908"
+    }
+  ],
+  "curves": {
+    "control": {
+      "epochs": 8,
+      "logs_bytes": 2796,
+      "validation": {
+        "2": 0.71916663646698,
+        "4": 0.7249166369438171,
+        "8": 0.7270833253860474
+      },
+      "initial": 0.7350833415985107
+    },
+    "iq192": {
+      "epochs": 8,
+      "logs_bytes": 2777,
+      "validation": {
+        "2": 0.7069166302680969,
+        "4": 0.6661666631698608,
+        "8": 0.6389999985694885
+      },
+      "initial": 0.28200000524520874
+    },
+    "lr3e4": {
+      "epochs": 8,
+      "logs_bytes": 2795,
+      "validation": {
+        "2": 0.687333345413208,
+        "4": 0.6822499632835388,
+        "8": 0.7014999985694885
+      },
+      "initial": 0.7350833415985107
+    }
+  }
+}

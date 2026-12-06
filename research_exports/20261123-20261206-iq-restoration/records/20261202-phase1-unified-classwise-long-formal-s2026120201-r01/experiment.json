@@ -1,0 +1,172 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-classwise-long-formal-s2026120201-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "display_name": "类别加权版 4800 步重训双侧正式七景",
+  "description": "Reinitialize the classwise teacher-guided IQ recovery from the original same-contract parents, independently fit LoRa and WiSig to 4800, freeze both final models and all seven-view predictions, and independently score both datasets.",
+  "authorization": "User named classwise version for official new training and complete formal testing, then requested a larger budget. Existing explicit source teacher authorization for both datasets.",
+  "parent_run_ids": [
+    "20261201-phase1-unified-classwise-distillation-s2026120201-r01",
+    "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02"
+  ],
+  "code": {
+    "commit": "ead0ae5f7c5e8c4f644a9fe5ca3e85c455edab06",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 per-worker CUDA FP32 TF32 off; independent truth-side CPU processes",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "LoRa complete 15 registered RX x 2000 exact order; WiSig original cross_rx 126000 plus cross_both 42000, same frozen controls, clean and six practical.",
+    "roles": {
+      "source": "LoRa explicitly allowed generic impairment and clean source pairs; WiSig lawful same-contract practical source U only. No source V or true U TX.",
+      "target": "Full registered target received IQ, freeze all predictions before independent truth; source smoke only from lawful U."
+    },
+    "exposure": "Previous full formal benchmarks were exposed. The registered exclusion includes the original LoRa interval and 23 additional LoRa intervals, 125968 WiSig cross_rx and 36400 cross_both blind development IDs. No target input or score used in fitting or fixed-step freezing."
+  },
+  "permissions": {
+    "regime": "phase1_frozen_prediction",
+    "query_use": "Open received target IQ only after both new 4800-step fits freeze and pass no-query smoke. Reuse the four exactly matched archive controls. Truth access only in independent CPU scoring after both full matrices freeze."
+  },
+  "checkpoint": {
+    "initialization": "Fresh classwise corrective network head and optimizer, fine-tune original R17 priors/action and own dataset real-gain module. Previous 1200-step fit is development context only.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa lawful native gain and W24 E104"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa same-contract R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original source-selected R17 E20/4940"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-U matched real gain"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source-U PacketUNet"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "role": "frozen Tri-SIG-TIME SSL F0 default head"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "archived matched four controls only"
+      }
+    ],
+    "selection_rule": "Freeze each separate same-contract source-U fit at exactly step 4800. On 256 disjoint legal source-U packets per side, no-grad probes at 1200, 2400, 3600 and 4800 only diagnose progress. No source or target metric selects a checkpoint."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "Dynamic order 7,3,5,2,6,1,0,4; >=8192 MiB and at most one existing compute context counted on a card before one run-owned worker is placed. One worker per card and at most four concurrent coverage shards. Both fits freeze before any target predictions.",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_classwise_formal dispatch n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-classwise-long-formal-s2026120201-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-classwise-long-formal-s2026120201-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-classwise-long-formal-s2026120201-r01",
+    "stop_rule": "Wrong protocol, checkpoint, observation, nonfinite output, wrong or incomplete matrix, collision or failed worker stops the affected stage and prevents incomplete truth scoring. Preserve completed immutable output.",
+    "independent_scoring": "LoRa CPU watcher uses the official local ZIP in the user-specified G: dataset root. WiSig CPU score is written to the isolated N607 run 20261202-phase1-unified-classwise-long-formal-score-s2026120201-r01. Both wait for all 119 predicted cells to freeze."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "six-scene macro, low urban, clean, all seven per-view accuracy, paired repairs/harms and stratified uncertainty, RX/TX/day, B1 latency and GPU peak"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "candidate",
+      "method": "Classwise teacher-guided unified IQ restoration with real spectral gain, R17 priors, and DURA action",
+      "config_ref": "experiments.pamf_lora_main.unified_classwise_formal",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120201,
+        "split": 392005,
+        "data": 2026120201,
+        "augmentation": 2026120201,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Original classwise training seed 2026120201 and its exact simulator offsets; disjoint source probe seed 2026120207.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "Fresh 4800 source-only optimization steps with the fixed final step. 4096 source U packets, batch 4; 30000 target packets over 15 RX and seven scenes; preferred formal batch 16, verified fallback 4.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-classwise-long-formal-s2026120201-r01\\frozen\\lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-classwise-long-formal-s2026120201-r01/fit_lora.log; shards lora_a|lora_b",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_classwise_formal worker n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release/runtime.json fit_lora|lora_a|lora_b",
+      "expected_artifacts": [
+        "source/lora/fit.json",
+        "lora-source-probe.json",
+        "lora/complete.json",
+        "individual seven-view frozen predictions",
+        "lora-b1.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "candidate",
+      "method": "Classwise teacher-guided unified IQ restoration with real spectral gain, R17 priors, and DURA action",
+      "config_ref": "experiments.pamf_lora_main.unified_classwise_formal",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120201,
+        "split": 2026092701,
+        "data": 2026120201,
+        "augmentation": 2026120201,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Original classwise training seed 2026120201 and its exact simulator offsets; disjoint source probe seed 2026120207.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "budget_ref": "Fresh 4800 source-only optimization steps with the fixed final step. 12000 source U packets, batch 16; 168000 target packets across two splits and seven scenes; preferred formal batch 128, verified fallback 32.",
+      "output_root": "project:\\local_artifacts\\20261202-phase1-unified-classwise-long-formal-s2026120201-r01\\frozen\\wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-classwise-long-formal-s2026120201-r01/fit_wisig.log; shards wisig_cross_rx|wisig_cross_both",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_classwise_formal worker n607-project:/releases/20261202-phase1-unified-classwise-long-formal-s2026120201-r01-release/runtime.json fit_wisig|wisig_cross_rx|wisig_cross_both",
+      "expected_artifacts": [
+        "source/wisig/fit.json",
+        "wisig-source-probe.json",
+        "wisig/complete.json",
+        "individual seven-view frozen predictions",
+        "wisig-b1.json",
+        "independent scores.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "fit_lora.log",
+    "fit_wisig.log",
+    "source/{lora,wisig}/fit.json",
+    "{lora,wisig}-source-probe.json",
+    "15 x 7 LoRa prediction cells",
+    "2 x 7 WiSig prediction cells",
+    "two independent scores.json",
+    "{lora,wisig}-b1.json"
+  ],
+  "registered_at": "2026-12-01T16:09:13+00:00"
+}

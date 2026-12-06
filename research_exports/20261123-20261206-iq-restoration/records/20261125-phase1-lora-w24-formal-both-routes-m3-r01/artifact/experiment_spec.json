@@ -1,0 +1,414 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-w24-formal-both-routes-m3-r01",
+  "group_id": "lora-w24-formal-native-two-routes",
+  "display_name": "LoRa Full 与原生 Residual 三种子正式测试",
+  "description": "同一冻结 W24 DURA，三份冻结增强 W24，两个原生接收路线。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "w24",
+    "full",
+    "residual",
+    "r69",
+    "truth_last",
+    "three_seeds"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-phase1-lora-w24-native-residual-r69-pilot-s2026092702-r01",
+    "20261125-phase1-lora-w24-wide-aug-readout-s2026092702-r01",
+    "20261125-diagnostic-lora-w24-native-residual-source-s2026112559-r02",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092703-r01",
+    "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+    "20261123-phase1-lora-dura-residual-practical-m1-r01",
+    "20261123-phase1-lora-dura-residual-gate-m1-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "接续任务 01a208a9-57df-7f82-a078-cd9477adf998 使用 W24 原配方继续研发",
+  "code": {
+    "commit": "0bec62558af7998f8eeb12aaea924e3f74029e8b",
+    "checkout": "n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010",
+    "environment": "N607 registered LoRa FP32 environment and frozen W24 source release",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "30,000 registered native physical packets per route; 15x2000; seven views; three frozen readers",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json and n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids; target order is the registered per-receiver packet_indices permutation",
+    "label_map_ref": "official LoRa transmitter 31-40 mapped to 0-9 by independent score",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "No new fit. Frozen source U G: 20,000 fit, 2,500 calibration, 500 held. Frozen E104 F uses registered L/U.",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Reuse VALIDATED_ONCE original 8192-sample source and blind target. Four source U only for smoke. Target fixed pilot, no Weak.",
+    "support_query_ref": null,
+    "leo_config_ref": "full_native and native_residual_w24_v1; existing clean; no Weak"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Both native practical routes, three frozen augmented W24 seeds and all 30,000 physical packets. Legacy six-window evidence distinct."
+  },
+  "checkpoint": {
+    "initialization": "Fixed terminal 40000-step G, all three exact augmented W24 recipes, matching route controls.",
+    "sources": [
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092701-r01",
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092703-r01",
+      "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+      "20261123-phase1-lora-dura-residual-practical-m1-r01",
+      "20261123-phase1-lora-dura-residual-gate-m1-r01",
+      "20261123-phase1-lora-dura-complex-response-m1-r01"
+    ],
+    "contract_check_ref": "source_contract plus frozen per-checkpoint source provenance and W24 selection",
+    "provenance_verdict": "Original physical source roles matched; no fit or calibration.",
+    "selection_rule": "Frozen source-selected F receipts and prior frozen G only. No target-dependent selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 01a208a9-57df-7f82-a078-cd9477adf998",
+    "gpu_policy": "Use free capacity in order 0,5,3,4,2,7,1,6. Max two own prediction workers, eight CPU channel workers each.",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01",
+    "remote_log_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01",
+    "local_artifact_root": "project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+    "stop_rule": "Wait up to 2h for three source freezes and 30m for smoke GPU; fail on input/weights/smoke/numeric/target matrix/clean parity."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "six immutable complete.json",
+    "30 receiver npz across routes",
+    "six activity.json",
+    "independent scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "clean",
+      "six_scene",
+      "low_urban",
+      "correct_by_scene",
+      "net_correction",
+      "paired_CI",
+      "accuracy"
+    ],
+    "dimensions": [
+      "route",
+      "reader_seed",
+      "view",
+      "receiver",
+      "method"
+    ],
+    "prediction_ref": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions",
+    "scorer_ref": "python -m experiments.pamf_lora_main.w24_formal_score"
+  },
+  "rows": [
+    {
+      "row_id": "full_native-0",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "full_native",
+        "shard": 0,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/full_native-0",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/full_native-0.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "native_residual_w24_v1-0",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "native_residual_w24_v1",
+        "shard": 0,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/native_residual_w24_v1-0",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/native_residual_w24_v1-0.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "full_native-1",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "full_native",
+        "shard": 1,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/full_native-1",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/full_native-1.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "native_residual_w24_v1-1",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "native_residual_w24_v1",
+        "shard": 1,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/native_residual_w24_v1-1",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/native_residual_w24_v1-1.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "full_native-2",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "full_native",
+        "shard": 2,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/full_native-2",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/full_native-2.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    },
+    {
+      "row_id": "native_residual_w24_v1-2",
+      "method": "Frozen W24 DURA with route-matched existing controls",
+      "purpose": "Official 10,000 physical rows paired across 3 frozen seeds",
+      "config_ref": "experiments.pamf_lora_main.w24_formal",
+      "resolved_config_ref": "n607-project:/releases/20261125-phase1-lora-w24-formal-both-routes-m3-r01-release/runtime.json",
+      "data_overrides": {
+        "processing_route": "native_residual_w24_v1",
+        "shard": 2,
+        "receivers": 5,
+        "target_per_rx": 2000,
+        "reader_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Both physical routes use every registered row. Reader seeds 2026092701, 2026092702, 2026092703; same G 2026112991.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Fixed source G 40000 steps, no new training. 3000 unique packets x 7 frozen views.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/predictions/native_residual_w24_v1-2",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-w24-formal-both-routes-m3-r01/logs/native_residual_w24_v1-2.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_formal publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-phase1-lora-w24-formal-both-routes-m3-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "six immutable complete.json",
+        "30 receiver npz across routes",
+        "six activity.json",
+        "independent scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "The source crossover supports the fixed candidate across both routes; no target tuning.",
+    "Scoring only after all shards, with shared-packet bootstrap across reader seeds and channel views.",
+    "Full thresholds 67% six, 53% low urban, 64,490/90,000 clean; two routes must improve matched baselines and retain clean."
+  ]
+}

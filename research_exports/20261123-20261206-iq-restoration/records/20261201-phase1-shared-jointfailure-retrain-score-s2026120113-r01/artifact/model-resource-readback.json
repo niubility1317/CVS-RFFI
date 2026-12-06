@@ -1,0 +1,43 @@
+{
+  "prediction_run": "20261201-phase1-shared-jointfailure-retrain-formal-s2026120113-r01",
+  "source_only": true,
+  "target_truth_read": false,
+  "parameters_and_latency": {
+    "lora": {
+      "recovery_loaded_parameters": 9669419,
+      "underlying_r17_and_reference": 9330146,
+      "fused_gain_head_parameters": 14244,
+      "real_branch_parameters": 325029,
+      "default_head_loaded_parameters": 507589,
+      "default_head_parameters_source": "same frozen default head as 20261129 joint-failure latency reference",
+      "measured_b1": {
+        "batch": 1,
+        "source_only": true,
+        "warmups": 8,
+        "trials": 20,
+        "device": "NVIDIA GeForce RTX 3090",
+        "median_ms": 247.51778948120773,
+        "p95_ms": 320.1338777784258,
+        "scope": "actual recovery and final frozen head, CUDA-synchronized, source tensors staged before timing"
+      }
+    },
+    "wisig": {
+      "recovery_loaded_parameters": 9661483,
+      "underlying_r17_and_reference": 9330146,
+      "fused_gain_head_parameters": 14244,
+      "real_branch_parameters": 317093,
+      "default_head_loaded_parameters": 232993,
+      "default_head_parameters_source": "same frozen default head as 20261129 joint-failure latency reference",
+      "measured_b1": {
+        "batch": 1,
+        "source_only": true,
+        "warmups": 8,
+        "trials": 20,
+        "device": "NVIDIA GeForce RTX 3090",
+        "median_ms": 225.86762718856335,
+        "p95_ms": 247.94444465078413,
+        "scope": "actual recovery and final frozen head, CUDA-synchronized, source tensors staged before timing"
+      }
+    }
+  }
+}

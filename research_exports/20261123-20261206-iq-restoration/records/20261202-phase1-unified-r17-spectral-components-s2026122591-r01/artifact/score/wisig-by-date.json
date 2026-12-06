@@ -1,0 +1,142 @@
+{
+  "run_id": "20261202-phase1-unified-r17-spectral-components-s2026122591-r01",
+  "truth_last": true,
+  "receiver": {
+    "receiver": "14-7",
+    "count": 1200,
+    "dates": {
+      "2021_03_15": 304,
+      "2021_03_23": 294,
+      "2021_03_08": 304,
+      "2021_03_01": 298
+    }
+  },
+  "correct_by_day": {
+    "clean": {
+      "2021_03_01": {
+        "increment_parent": 185,
+        "candidate": 181,
+        "no_angle": 188,
+        "no_quadrature": 182,
+        "no_angle_or_quadrature": 186,
+        "no_adjoint_edit": 182,
+        "polar_only": 182,
+        "dura": 182
+      },
+      "2021_03_08": {
+        "increment_parent": 225,
+        "candidate": 232,
+        "no_angle": 228,
+        "no_quadrature": 239,
+        "no_angle_or_quadrature": 239,
+        "no_adjoint_edit": 235,
+        "polar_only": 235,
+        "dura": 230
+      },
+      "2021_03_15": {
+        "increment_parent": 265,
+        "candidate": 265,
+        "no_angle": 266,
+        "no_quadrature": 265,
+        "no_angle_or_quadrature": 267,
+        "no_adjoint_edit": 264,
+        "polar_only": 264,
+        "dura": 265
+      },
+      "2021_03_23": {
+        "increment_parent": 275,
+        "candidate": 275,
+        "no_angle": 275,
+        "no_quadrature": 276,
+        "no_angle_or_quadrature": 275,
+        "no_adjoint_edit": 276,
+        "polar_only": 276,
+        "dura": 275
+      }
+    },
+    "practical_low_urban": {
+      "2021_03_01": {
+        "increment_parent": 171,
+        "candidate": 178,
+        "no_angle": 175,
+        "no_quadrature": 175,
+        "no_angle_or_quadrature": 174,
+        "no_adjoint_edit": 175,
+        "polar_only": 173,
+        "dura": 178
+      },
+      "2021_03_08": {
+        "increment_parent": 171,
+        "candidate": 174,
+        "no_angle": 173,
+        "no_quadrature": 174,
+        "no_angle_or_quadrature": 173,
+        "no_adjoint_edit": 173,
+        "polar_only": 173,
+        "dura": 195
+      },
+      "2021_03_15": {
+        "increment_parent": 211,
+        "candidate": 211,
+        "no_angle": 214,
+        "no_quadrature": 212,
+        "no_angle_or_quadrature": 215,
+        "no_adjoint_edit": 212,
+        "polar_only": 211,
+        "dura": 215
+      },
+      "2021_03_23": {
+        "increment_parent": 217,
+        "candidate": 217,
+        "no_angle": 218,
+        "no_quadrature": 218,
+        "no_angle_or_quadrature": 218,
+        "no_adjoint_edit": 219,
+        "polar_only": 215,
+        "dura": 219
+      }
+    },
+    "practical_low_suburban": {
+      "2021_03_01": {
+        "increment_parent": 190,
+        "candidate": 194,
+        "no_angle": 198,
+        "no_quadrature": 191,
+        "no_angle_or_quadrature": 197,
+        "no_adjoint_edit": 190,
+        "polar_only": 188,
+        "dura": 211
+      },
+      "2021_03_08": {
+        "increment_parent": 223,
+        "candidate": 231,
+        "no_angle": 231,
+        "no_quadrature": 230,
+        "no_angle_or_quadrature": 232,
+        "no_adjoint_edit": 230,
+        "polar_only": 221,
+        "dura": 244
+      },
+      "2021_03_15": {
+        "increment_parent": 253,
+        "candidate": 252,
+        "no_angle": 254,
+        "no_quadrature": 252,
+        "no_angle_or_quadrature": 255,
+        "no_adjoint_edit": 253,
+        "polar_only": 251,
+        "dura": 273
+      },
+      "2021_03_23": {
+        "increment_parent": 262,
+        "candidate": 259,
+        "no_angle": 263,
+        "no_quadrature": 262,
+        "no_angle_or_quadrature": 261,
+        "no_adjoint_edit": 261,
+        "polar_only": 265,
+        "dura": 265
+      }
+    }
+  }
+}

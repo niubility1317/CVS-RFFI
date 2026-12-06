@@ -1,0 +1,56 @@
+{
+  "observations": {
+    "direct": {
+      "end_to_end_b1": {
+        "median_ms": 43.06876799091697,
+        "p95_ms": 52.332345955073826
+      }
+    },
+    "strong_source": {
+      "g_b1": {
+        "median_ms": 12.64495076611638,
+        "p95_ms": 18.199574085883796
+      },
+      "end_to_end_b1": {
+        "median_ms": 43.025262420997024,
+        "p95_ms": 54.68483634758741
+      }
+    },
+    "raw_e104_strong": {
+      "g_b1": {
+        "median_ms": 12.97475048340857,
+        "p95_ms": 17.013276973739266
+      },
+      "end_to_end_b1": {
+        "median_ms": 50.02695764414966,
+        "p95_ms": 62.495231232605875
+      }
+    },
+    "chirp_context_native": {
+      "g_b1": {
+        "median_ms": 15.724161872640252,
+        "p95_ms": 21.11682107206434
+      },
+      "end_to_end_b1": {
+        "median_ms": 54.814992006868124,
+        "p95_ms": 67.6931421738118
+      }
+    },
+    "stream_context_native": {
+      "g_b1": {
+        "median_ms": 18.492789706215262,
+        "p95_ms": 21.793069480918348
+      },
+      "end_to_end_b1": {
+        "median_ms": 59.21118543483317,
+        "p95_ms": 67.9490553215146
+      }
+    }
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "physical_gpu": "0",
+  "n": 40,
+  "warmup": 12,
+  "input_data": "source U_s Full low urban",
+  "target_reads": 0
+}

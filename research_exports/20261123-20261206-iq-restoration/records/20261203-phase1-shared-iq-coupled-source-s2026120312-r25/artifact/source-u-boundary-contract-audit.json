@@ -1,0 +1,198 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "source_rows_per_condition": 40,
+    "results": {
+      "low_suburban_aligned": {
+        "original": {
+          "qualified": 40,
+          "matches": 30,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 40,
+          "matches": 31,
+          "repaired": 1,
+          "harmed": 0,
+          "delta_nmse_pct_median": 2.5176532290061004e-05,
+          "interior_nmse_pct_median": 2.489479084033519e-05
+        }
+      },
+      "low_suburban_causal": {
+        "original": {
+          "qualified": 39,
+          "matches": 11,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 39,
+          "matches": 11,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.07473194599151611,
+          "interior_nmse_pct_median": 0.000132642628159374
+        },
+        "no_tail": {
+          "qualified": 39,
+          "matches": 11,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 1.2233557526997174e-06,
+          "interior_nmse_pct_median": 1.2233600727995508e-06
+        }
+      },
+      "low_urban_aligned": {
+        "original": {
+          "qualified": 39,
+          "matches": 16,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 39,
+          "matches": 16,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 6.574608414666727e-05,
+          "interior_nmse_pct_median": 1.590283864061348e-05
+        }
+      },
+      "low_urban_causal": {
+        "original": {
+          "qualified": 37,
+          "matches": 4,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 37,
+          "matches": 4,
+          "repaired": 1,
+          "harmed": 1,
+          "delta_nmse_pct_median": 0.08558887243270874,
+          "interior_nmse_pct_median": 0.0001329923397861421
+        },
+        "no_tail": {
+          "qualified": 37,
+          "matches": 4,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 4.264769358997e-06,
+          "interior_nmse_pct_median": 4.264767994754948e-06
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "source_rows_per_condition": 40,
+    "results": {
+      "low_suburban_aligned": {
+        "original": {
+          "qualified": 38,
+          "matches": 34,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 38,
+          "matches": 34,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.22942793369293213,
+          "interior_nmse_pct_median": 0.20220743119716644
+        }
+      },
+      "low_suburban_causal": {
+        "original": {
+          "qualified": 39,
+          "matches": 34,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 39,
+          "matches": 31,
+          "repaired": 0,
+          "harmed": 3,
+          "delta_nmse_pct_median": 9.106507301330566,
+          "interior_nmse_pct_median": 0.24165776371955872
+        },
+        "no_tail": {
+          "qualified": 39,
+          "matches": 34,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.007470220793038607,
+          "interior_nmse_pct_median": 0.007470221258699894
+        }
+      },
+      "low_urban_aligned": {
+        "original": {
+          "qualified": 39,
+          "matches": 24,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 39,
+          "matches": 23,
+          "repaired": 2,
+          "harmed": 3,
+          "delta_nmse_pct_median": 0.4162062406539917,
+          "interior_nmse_pct_median": 0.11921939253807068
+        }
+      },
+      "low_urban_causal": {
+        "original": {
+          "qualified": 39,
+          "matches": 23,
+          "repaired": 0,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0,
+          "interior_nmse_pct_median": 0.0
+        },
+        "zero_context": {
+          "qualified": 39,
+          "matches": 16,
+          "repaired": 1,
+          "harmed": 8,
+          "delta_nmse_pct_median": 8.445638656616211,
+          "interior_nmse_pct_median": 0.39840587973594666
+        },
+        "no_tail": {
+          "qualified": 39,
+          "matches": 24,
+          "repaired": 1,
+          "harmed": 0,
+          "delta_nmse_pct_median": 0.0034746727906167507,
+          "interior_nmse_pct_median": 0.0034746003802865744
+        }
+      }
+    }
+  }
+]

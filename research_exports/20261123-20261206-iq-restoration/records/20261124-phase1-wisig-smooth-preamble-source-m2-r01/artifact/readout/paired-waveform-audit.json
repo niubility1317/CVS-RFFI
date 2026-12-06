@@ -1,0 +1,4353 @@
+{
+  "status": "VERIFIED",
+  "same_direct_and_r69": true,
+  "paired_clean_diagnostic_only": true,
+  "source_count": 1800,
+  "target_reads": 0,
+  "routes": {
+    "full": {
+      "clean": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 1,
+            "shift_near_two": 1799,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 1,
+            "shift_near_two": 359,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        }
+      },
+      "practical_high": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.00582218170166,
+            "median_overlapping_phase_cosine": 0.01308431290090084
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9869768619537354,
+            "median_overlapping_phase_cosine": 0.026737455278635025
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1095058917999268,
+            "median_overlapping_phase_cosine": -0.06755824387073517
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.984133005142212,
+            "median_overlapping_phase_cosine": 0.02902953326702118
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0072641372680664,
+            "median_overlapping_phase_cosine": 0.01716480776667595
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.062138080596924,
+            "median_overlapping_phase_cosine": -0.04778125137090683
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 767,
+            "shift_near_two": 751,
+            "median_overlapping_nmse": 1.874021291732788,
+            "median_overlapping_phase_cosine": 0.06154264882206917
+          },
+          "1": {
+            "count": 360,
+            "active": 217,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.022995660081505775,
+            "median_overlapping_phase_cosine": 0.9910414218902588
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.095385789871216,
+            "median_overlapping_phase_cosine": -0.05945439636707306
+          },
+          "4": {
+            "count": 360,
+            "active": 246,
+            "shift_near_two": 245,
+            "median_overlapping_nmse": 0.017162803560495377,
+            "median_overlapping_phase_cosine": 0.9935370683670044
+          },
+          "6": {
+            "count": 360,
+            "active": 256,
+            "shift_near_two": 244,
+            "median_overlapping_nmse": 0.018443211913108826,
+            "median_overlapping_phase_cosine": 0.9929776191711426
+          },
+          "8": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 21,
+            "median_overlapping_nmse": 2.039503335952759,
+            "median_overlapping_phase_cosine": -0.04006202891469002
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1518,
+            "shift_near_two": 1518,
+            "median_overlapping_nmse": 0.012263305485248566,
+            "median_overlapping_phase_cosine": 0.9959621429443359
+          },
+          "1": {
+            "count": 360,
+            "active": 357,
+            "shift_near_two": 357,
+            "median_overlapping_nmse": 0.01055085752159357,
+            "median_overlapping_phase_cosine": 0.996656060218811
+          },
+          "3": {
+            "count": 360,
+            "active": 254,
+            "shift_near_two": 254,
+            "median_overlapping_nmse": 0.014709596522152424,
+            "median_overlapping_phase_cosine": 0.9948795437812805
+          },
+          "4": {
+            "count": 360,
+            "active": 340,
+            "shift_near_two": 340,
+            "median_overlapping_nmse": 0.01107645221054554,
+            "median_overlapping_phase_cosine": 0.9964388608932495
+          },
+          "6": {
+            "count": 360,
+            "active": 335,
+            "shift_near_two": 335,
+            "median_overlapping_nmse": 0.01229314785450697,
+            "median_overlapping_phase_cosine": 0.9962900876998901
+          },
+          "8": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.016519417986273766,
+            "median_overlapping_phase_cosine": 0.9934883713722229
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1518,
+            "shift_near_two": 1518,
+            "median_overlapping_nmse": 0.012263305485248566,
+            "median_overlapping_phase_cosine": 0.9959621429443359
+          },
+          "1": {
+            "count": 360,
+            "active": 357,
+            "shift_near_two": 357,
+            "median_overlapping_nmse": 0.01055085752159357,
+            "median_overlapping_phase_cosine": 0.996656060218811
+          },
+          "3": {
+            "count": 360,
+            "active": 254,
+            "shift_near_two": 254,
+            "median_overlapping_nmse": 0.014709596522152424,
+            "median_overlapping_phase_cosine": 0.9948795437812805
+          },
+          "4": {
+            "count": 360,
+            "active": 340,
+            "shift_near_two": 340,
+            "median_overlapping_nmse": 0.01107645221054554,
+            "median_overlapping_phase_cosine": 0.9964388608932495
+          },
+          "6": {
+            "count": 360,
+            "active": 335,
+            "shift_near_two": 335,
+            "median_overlapping_nmse": 0.01229314785450697,
+            "median_overlapping_phase_cosine": 0.9962900876998901
+          },
+          "8": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.016519417986273766,
+            "median_overlapping_phase_cosine": 0.9934883713722229
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 1016,
+            "shift_near_two": 1016,
+            "median_overlapping_nmse": 0.027825403958559036,
+            "median_overlapping_phase_cosine": 0.9889761209487915
+          },
+          "1": {
+            "count": 360,
+            "active": 302,
+            "shift_near_two": 302,
+            "median_overlapping_nmse": 0.012189352884888649,
+            "median_overlapping_phase_cosine": 0.9957966804504395
+          },
+          "3": {
+            "count": 360,
+            "active": 55,
+            "shift_near_two": 55,
+            "median_overlapping_nmse": 2.077333927154541,
+            "median_overlapping_phase_cosine": -0.04467805474996567
+          },
+          "4": {
+            "count": 360,
+            "active": 329,
+            "shift_near_two": 329,
+            "median_overlapping_nmse": 0.011542176827788353,
+            "median_overlapping_phase_cosine": 0.9963353872299194
+          },
+          "6": {
+            "count": 360,
+            "active": 291,
+            "shift_near_two": 291,
+            "median_overlapping_nmse": 0.014537939801812172,
+            "median_overlapping_phase_cosine": 0.9951611757278442
+          },
+          "8": {
+            "count": 360,
+            "active": 39,
+            "shift_near_two": 39,
+            "median_overlapping_nmse": 2.020693778991699,
+            "median_overlapping_phase_cosine": -0.03190447762608528
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 850,
+            "shift_near_two": 850,
+            "median_overlapping_nmse": 1.7623076438903809,
+            "median_overlapping_phase_cosine": 0.10995584726333618
+          },
+          "1": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.019411854445934296,
+            "median_overlapping_phase_cosine": 0.9934064149856567
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0973825454711914,
+            "median_overlapping_phase_cosine": -0.05845821276307106
+          },
+          "4": {
+            "count": 360,
+            "active": 298,
+            "shift_near_two": 298,
+            "median_overlapping_nmse": 0.012962437234818935,
+            "median_overlapping_phase_cosine": 0.9958630800247192
+          },
+          "6": {
+            "count": 360,
+            "active": 274,
+            "shift_near_two": 274,
+            "median_overlapping_nmse": 0.015384691767394543,
+            "median_overlapping_phase_cosine": 0.994884192943573
+          },
+          "8": {
+            "count": 360,
+            "active": 14,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.0433266162872314,
+            "median_overlapping_phase_cosine": -0.045022591948509216
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 850,
+            "shift_near_two": 850,
+            "median_overlapping_nmse": 1.7623076438903809,
+            "median_overlapping_phase_cosine": 0.10995584726333618
+          },
+          "1": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.019411854445934296,
+            "median_overlapping_phase_cosine": 0.9934064149856567
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0973825454711914,
+            "median_overlapping_phase_cosine": -0.05845821276307106
+          },
+          "4": {
+            "count": 360,
+            "active": 298,
+            "shift_near_two": 298,
+            "median_overlapping_nmse": 0.012962437234818935,
+            "median_overlapping_phase_cosine": 0.9958630800247192
+          },
+          "6": {
+            "count": 360,
+            "active": 274,
+            "shift_near_two": 274,
+            "median_overlapping_nmse": 0.015384691767394543,
+            "median_overlapping_phase_cosine": 0.994884192943573
+          },
+          "8": {
+            "count": 360,
+            "active": 14,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.0433266162872314,
+            "median_overlapping_phase_cosine": -0.045022591948509216
+          }
+        }
+      },
+      "practical_mid": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0081088542938232,
+            "median_overlapping_phase_cosine": 0.010480647906661034
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9884705543518066,
+            "median_overlapping_phase_cosine": 0.025703730061650276
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.109248399734497,
+            "median_overlapping_phase_cosine": -0.06325112283229828
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9874019622802734,
+            "median_overlapping_phase_cosine": 0.027368083596229553
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0064377784729004,
+            "median_overlapping_phase_cosine": 0.015142232179641724
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.067779541015625,
+            "median_overlapping_phase_cosine": -0.04682772979140282
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 726,
+            "shift_near_two": 714,
+            "median_overlapping_nmse": 1.8985302448272705,
+            "median_overlapping_phase_cosine": 0.051651664078235626
+          },
+          "1": {
+            "count": 360,
+            "active": 204,
+            "shift_near_two": 204,
+            "median_overlapping_nmse": 0.050438299775123596,
+            "median_overlapping_phase_cosine": 0.9833844900131226
+          },
+          "3": {
+            "count": 360,
+            "active": 19,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.0988996028900146,
+            "median_overlapping_phase_cosine": -0.05636253580451012
+          },
+          "4": {
+            "count": 360,
+            "active": 240,
+            "shift_near_two": 240,
+            "median_overlapping_nmse": 0.02532132714986801,
+            "median_overlapping_phase_cosine": 0.9911201596260071
+          },
+          "6": {
+            "count": 360,
+            "active": 242,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.023070063441991806,
+            "median_overlapping_phase_cosine": 0.99112868309021
+          },
+          "8": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.0448875427246094,
+            "median_overlapping_phase_cosine": -0.04251881688833237
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1462,
+            "shift_near_two": 1462,
+            "median_overlapping_nmse": 0.017391981557011604,
+            "median_overlapping_phase_cosine": 0.9941295385360718
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.01468287780880928,
+            "median_overlapping_phase_cosine": 0.9952048063278198
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.026027485728263855,
+            "median_overlapping_phase_cosine": 0.9898641109466553
+          },
+          "4": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.014458728022873402,
+            "median_overlapping_phase_cosine": 0.9951055645942688
+          },
+          "6": {
+            "count": 360,
+            "active": 331,
+            "shift_near_two": 331,
+            "median_overlapping_nmse": 0.015161127783358097,
+            "median_overlapping_phase_cosine": 0.995100736618042
+          },
+          "8": {
+            "count": 360,
+            "active": 218,
+            "shift_near_two": 218,
+            "median_overlapping_nmse": 0.0405350923538208,
+            "median_overlapping_phase_cosine": 0.9841421246528625
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1462,
+            "shift_near_two": 1462,
+            "median_overlapping_nmse": 0.017391981557011604,
+            "median_overlapping_phase_cosine": 0.9941295385360718
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.01468287780880928,
+            "median_overlapping_phase_cosine": 0.9952048063278198
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.026027485728263855,
+            "median_overlapping_phase_cosine": 0.9898641109466553
+          },
+          "4": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.014458728022873402,
+            "median_overlapping_phase_cosine": 0.9951055645942688
+          },
+          "6": {
+            "count": 360,
+            "active": 331,
+            "shift_near_two": 331,
+            "median_overlapping_nmse": 0.015161127783358097,
+            "median_overlapping_phase_cosine": 0.995100736618042
+          },
+          "8": {
+            "count": 360,
+            "active": 218,
+            "shift_near_two": 218,
+            "median_overlapping_nmse": 0.0405350923538208,
+            "median_overlapping_phase_cosine": 0.9841421246528625
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 956,
+            "shift_near_two": 956,
+            "median_overlapping_nmse": 0.13950218260288239,
+            "median_overlapping_phase_cosine": 0.946782112121582
+          },
+          "1": {
+            "count": 360,
+            "active": 277,
+            "shift_near_two": 277,
+            "median_overlapping_nmse": 0.019136518239974976,
+            "median_overlapping_phase_cosine": 0.9930146932601929
+          },
+          "3": {
+            "count": 360,
+            "active": 49,
+            "shift_near_two": 49,
+            "median_overlapping_nmse": 2.083240032196045,
+            "median_overlapping_phase_cosine": -0.04665828496217728
+          },
+          "4": {
+            "count": 360,
+            "active": 315,
+            "shift_near_two": 315,
+            "median_overlapping_nmse": 0.014710979536175728,
+            "median_overlapping_phase_cosine": 0.9950175285339355
+          },
+          "6": {
+            "count": 360,
+            "active": 285,
+            "shift_near_two": 285,
+            "median_overlapping_nmse": 0.018233824521303177,
+            "median_overlapping_phase_cosine": 0.9940810203552246
+          },
+          "8": {
+            "count": 360,
+            "active": 30,
+            "shift_near_two": 30,
+            "median_overlapping_nmse": 2.024287700653076,
+            "median_overlapping_phase_cosine": -0.037824153900146484
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 815,
+            "shift_near_two": 815,
+            "median_overlapping_nmse": 1.8315997123718262,
+            "median_overlapping_phase_cosine": 0.08549988269805908
+          },
+          "1": {
+            "count": 360,
+            "active": 224,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.032701633870601654,
+            "median_overlapping_phase_cosine": 0.988753616809845
+          },
+          "3": {
+            "count": 360,
+            "active": 24,
+            "shift_near_two": 24,
+            "median_overlapping_nmse": 2.099783420562744,
+            "median_overlapping_phase_cosine": -0.05636253580451012
+          },
+          "4": {
+            "count": 360,
+            "active": 290,
+            "shift_near_two": 290,
+            "median_overlapping_nmse": 0.016285553574562073,
+            "median_overlapping_phase_cosine": 0.9941132664680481
+          },
+          "6": {
+            "count": 360,
+            "active": 266,
+            "shift_near_two": 266,
+            "median_overlapping_nmse": 0.019143011420965195,
+            "median_overlapping_phase_cosine": 0.99311363697052
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 11,
+            "median_overlapping_nmse": 2.0541915893554688,
+            "median_overlapping_phase_cosine": -0.04461977630853653
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 815,
+            "shift_near_two": 815,
+            "median_overlapping_nmse": 1.8315997123718262,
+            "median_overlapping_phase_cosine": 0.08549988269805908
+          },
+          "1": {
+            "count": 360,
+            "active": 224,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.032701633870601654,
+            "median_overlapping_phase_cosine": 0.988753616809845
+          },
+          "3": {
+            "count": 360,
+            "active": 24,
+            "shift_near_two": 24,
+            "median_overlapping_nmse": 2.099783420562744,
+            "median_overlapping_phase_cosine": -0.05636253580451012
+          },
+          "4": {
+            "count": 360,
+            "active": 290,
+            "shift_near_two": 290,
+            "median_overlapping_nmse": 0.016285553574562073,
+            "median_overlapping_phase_cosine": 0.9941132664680481
+          },
+          "6": {
+            "count": 360,
+            "active": 266,
+            "shift_near_two": 266,
+            "median_overlapping_nmse": 0.019143011420965195,
+            "median_overlapping_phase_cosine": 0.99311363697052
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 11,
+            "median_overlapping_nmse": 2.0541915893554688,
+            "median_overlapping_phase_cosine": -0.04461977630853653
+          }
+        }
+      },
+      "practical_low_suburban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.006007432937622,
+            "median_overlapping_phase_cosine": 0.011799322441220284
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9864494800567627,
+            "median_overlapping_phase_cosine": 0.025616662576794624
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1075336933135986,
+            "median_overlapping_phase_cosine": -0.064507395029068
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9815925359725952,
+            "median_overlapping_phase_cosine": 0.02786753699183464
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0034756660461426,
+            "median_overlapping_phase_cosine": 0.01594337448477745
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0470128059387207,
+            "median_overlapping_phase_cosine": -0.04625141620635986
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 712,
+            "shift_near_two": 699,
+            "median_overlapping_nmse": 1.9019510746002197,
+            "median_overlapping_phase_cosine": 0.04945100098848343
+          },
+          "1": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 208,
+            "median_overlapping_nmse": 0.07201024889945984,
+            "median_overlapping_phase_cosine": 0.9756633639335632
+          },
+          "3": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 21,
+            "median_overlapping_nmse": 2.0983049869537354,
+            "median_overlapping_phase_cosine": -0.05643708258867264
+          },
+          "4": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.03513004630804062,
+            "median_overlapping_phase_cosine": 0.9884500503540039
+          },
+          "6": {
+            "count": 360,
+            "active": 236,
+            "shift_near_two": 228,
+            "median_overlapping_nmse": 0.028925687074661255,
+            "median_overlapping_phase_cosine": 0.990229606628418
+          },
+          "8": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 15,
+            "median_overlapping_nmse": 2.0344653129577637,
+            "median_overlapping_phase_cosine": -0.04150114953517914
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1439,
+            "shift_near_two": 1439,
+            "median_overlapping_nmse": 0.023089205846190453,
+            "median_overlapping_phase_cosine": 0.9922996759414673
+          },
+          "1": {
+            "count": 360,
+            "active": 341,
+            "shift_near_two": 341,
+            "median_overlapping_nmse": 0.01967061311006546,
+            "median_overlapping_phase_cosine": 0.9936968088150024
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.029791951179504395,
+            "median_overlapping_phase_cosine": 0.9888870716094971
+          },
+          "4": {
+            "count": 360,
+            "active": 326,
+            "shift_near_two": 326,
+            "median_overlapping_nmse": 0.01954982429742813,
+            "median_overlapping_phase_cosine": 0.9938428401947021
+          },
+          "6": {
+            "count": 360,
+            "active": 322,
+            "shift_near_two": 322,
+            "median_overlapping_nmse": 0.019998855888843536,
+            "median_overlapping_phase_cosine": 0.993772029876709
+          },
+          "8": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 211,
+            "median_overlapping_nmse": 0.08081355690956116,
+            "median_overlapping_phase_cosine": 0.9735369682312012
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1439,
+            "shift_near_two": 1439,
+            "median_overlapping_nmse": 0.023089205846190453,
+            "median_overlapping_phase_cosine": 0.9922996759414673
+          },
+          "1": {
+            "count": 360,
+            "active": 341,
+            "shift_near_two": 341,
+            "median_overlapping_nmse": 0.01967061311006546,
+            "median_overlapping_phase_cosine": 0.9936968088150024
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.029791951179504395,
+            "median_overlapping_phase_cosine": 0.9888870716094971
+          },
+          "4": {
+            "count": 360,
+            "active": 326,
+            "shift_near_two": 326,
+            "median_overlapping_nmse": 0.01954982429742813,
+            "median_overlapping_phase_cosine": 0.9938428401947021
+          },
+          "6": {
+            "count": 360,
+            "active": 322,
+            "shift_near_two": 322,
+            "median_overlapping_nmse": 0.019998855888843536,
+            "median_overlapping_phase_cosine": 0.993772029876709
+          },
+          "8": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 211,
+            "median_overlapping_nmse": 0.08081355690956116,
+            "median_overlapping_phase_cosine": 0.9735369682312012
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 940,
+            "shift_near_two": 940,
+            "median_overlapping_nmse": 0.1813584566116333,
+            "median_overlapping_phase_cosine": 0.9310508966445923
+          },
+          "1": {
+            "count": 360,
+            "active": 288,
+            "shift_near_two": 288,
+            "median_overlapping_nmse": 0.026564717292785645,
+            "median_overlapping_phase_cosine": 0.9904145002365112
+          },
+          "3": {
+            "count": 360,
+            "active": 42,
+            "shift_near_two": 42,
+            "median_overlapping_nmse": 2.078301429748535,
+            "median_overlapping_phase_cosine": -0.04986312985420227
+          },
+          "4": {
+            "count": 360,
+            "active": 307,
+            "shift_near_two": 307,
+            "median_overlapping_nmse": 0.020104290917515755,
+            "median_overlapping_phase_cosine": 0.99334716796875
+          },
+          "6": {
+            "count": 360,
+            "active": 276,
+            "shift_near_two": 276,
+            "median_overlapping_nmse": 0.02344900742173195,
+            "median_overlapping_phase_cosine": 0.9921677112579346
+          },
+          "8": {
+            "count": 360,
+            "active": 27,
+            "shift_near_two": 27,
+            "median_overlapping_nmse": 2.0218427181243896,
+            "median_overlapping_phase_cosine": -0.034775204956531525
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 810,
+            "shift_near_two": 810,
+            "median_overlapping_nmse": 1.8340179920196533,
+            "median_overlapping_phase_cosine": 0.08060438185930252
+          },
+          "1": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.04728475958108902,
+            "median_overlapping_phase_cosine": 0.9842581748962402
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0943660736083984,
+            "median_overlapping_phase_cosine": -0.0561690479516983
+          },
+          "4": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.0232052281498909,
+            "median_overlapping_phase_cosine": 0.9925113916397095
+          },
+          "6": {
+            "count": 360,
+            "active": 262,
+            "shift_near_two": 262,
+            "median_overlapping_nmse": 0.025098878890275955,
+            "median_overlapping_phase_cosine": 0.9916796684265137
+          },
+          "8": {
+            "count": 360,
+            "active": 8,
+            "shift_near_two": 8,
+            "median_overlapping_nmse": 2.041368246078491,
+            "median_overlapping_phase_cosine": -0.04414449632167816
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 810,
+            "shift_near_two": 810,
+            "median_overlapping_nmse": 1.8340179920196533,
+            "median_overlapping_phase_cosine": 0.08060438185930252
+          },
+          "1": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.04728475958108902,
+            "median_overlapping_phase_cosine": 0.9842581748962402
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0943660736083984,
+            "median_overlapping_phase_cosine": -0.0561690479516983
+          },
+          "4": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.0232052281498909,
+            "median_overlapping_phase_cosine": 0.9925113916397095
+          },
+          "6": {
+            "count": 360,
+            "active": 262,
+            "shift_near_two": 262,
+            "median_overlapping_nmse": 0.025098878890275955,
+            "median_overlapping_phase_cosine": 0.9916796684265137
+          },
+          "8": {
+            "count": 360,
+            "active": 8,
+            "shift_near_two": 8,
+            "median_overlapping_nmse": 2.041368246078491,
+            "median_overlapping_phase_cosine": -0.04414449632167816
+          }
+        }
+      },
+      "practical_high_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.007333755493164,
+            "median_overlapping_phase_cosine": 0.012336360290646553
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.988118290901184,
+            "median_overlapping_phase_cosine": 0.026852834969758987
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1027636528015137,
+            "median_overlapping_phase_cosine": -0.06520941853523254
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9863609075546265,
+            "median_overlapping_phase_cosine": 0.02759573981165886
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.005403995513916,
+            "median_overlapping_phase_cosine": 0.01570572704076767
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0584001541137695,
+            "median_overlapping_phase_cosine": -0.04384871944785118
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 727,
+            "shift_near_two": 709,
+            "median_overlapping_nmse": 1.9121720790863037,
+            "median_overlapping_phase_cosine": 0.045600563287734985
+          },
+          "1": {
+            "count": 360,
+            "active": 207,
+            "shift_near_two": 204,
+            "median_overlapping_nmse": 0.03161057084798813,
+            "median_overlapping_phase_cosine": 0.9863266944885254
+          },
+          "3": {
+            "count": 360,
+            "active": 22,
+            "shift_near_two": 22,
+            "median_overlapping_nmse": 2.09036922454834,
+            "median_overlapping_phase_cosine": -0.05434563010931015
+          },
+          "4": {
+            "count": 360,
+            "active": 236,
+            "shift_near_two": 235,
+            "median_overlapping_nmse": 0.01673787087202072,
+            "median_overlapping_phase_cosine": 0.9938027858734131
+          },
+          "6": {
+            "count": 360,
+            "active": 241,
+            "shift_near_two": 229,
+            "median_overlapping_nmse": 0.023191941902041435,
+            "median_overlapping_phase_cosine": 0.9910143613815308
+          },
+          "8": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.040151596069336,
+            "median_overlapping_phase_cosine": -0.03755807876586914
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1461,
+            "shift_near_two": 1461,
+            "median_overlapping_nmse": 0.013209639117121696,
+            "median_overlapping_phase_cosine": 0.9953237175941467
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.00971090979874134,
+            "median_overlapping_phase_cosine": 0.9966979622840881
+          },
+          "3": {
+            "count": 360,
+            "active": 234,
+            "shift_near_two": 234,
+            "median_overlapping_nmse": 0.019399084150791168,
+            "median_overlapping_phase_cosine": 0.9929105043411255
+          },
+          "4": {
+            "count": 360,
+            "active": 337,
+            "shift_near_two": 337,
+            "median_overlapping_nmse": 0.01118153054267168,
+            "median_overlapping_phase_cosine": 0.9962801933288574
+          },
+          "6": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.012788906693458557,
+            "median_overlapping_phase_cosine": 0.995633602142334
+          },
+          "8": {
+            "count": 360,
+            "active": 216,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.024488499388098717,
+            "median_overlapping_phase_cosine": 0.9906160831451416
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1461,
+            "shift_near_two": 1461,
+            "median_overlapping_nmse": 0.013209639117121696,
+            "median_overlapping_phase_cosine": 0.9953237175941467
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.00971090979874134,
+            "median_overlapping_phase_cosine": 0.9966979622840881
+          },
+          "3": {
+            "count": 360,
+            "active": 234,
+            "shift_near_two": 234,
+            "median_overlapping_nmse": 0.019399084150791168,
+            "median_overlapping_phase_cosine": 0.9929105043411255
+          },
+          "4": {
+            "count": 360,
+            "active": 337,
+            "shift_near_two": 337,
+            "median_overlapping_nmse": 0.01118153054267168,
+            "median_overlapping_phase_cosine": 0.9962801933288574
+          },
+          "6": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.012788906693458557,
+            "median_overlapping_phase_cosine": 0.995633602142334
+          },
+          "8": {
+            "count": 360,
+            "active": 216,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.024488499388098717,
+            "median_overlapping_phase_cosine": 0.9906160831451416
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 961,
+            "shift_near_two": 961,
+            "median_overlapping_nmse": 0.06382766366004944,
+            "median_overlapping_phase_cosine": 0.9718035459518433
+          },
+          "1": {
+            "count": 360,
+            "active": 289,
+            "shift_near_two": 289,
+            "median_overlapping_nmse": 0.012229608371853828,
+            "median_overlapping_phase_cosine": 0.9956645965576172
+          },
+          "3": {
+            "count": 360,
+            "active": 52,
+            "shift_near_two": 52,
+            "median_overlapping_nmse": 2.0735278129577637,
+            "median_overlapping_phase_cosine": -0.04437471181154251
+          },
+          "4": {
+            "count": 360,
+            "active": 312,
+            "shift_near_two": 312,
+            "median_overlapping_nmse": 0.011754902079701424,
+            "median_overlapping_phase_cosine": 0.9958285093307495
+          },
+          "6": {
+            "count": 360,
+            "active": 275,
+            "shift_near_two": 275,
+            "median_overlapping_nmse": 0.015856027603149414,
+            "median_overlapping_phase_cosine": 0.9942646026611328
+          },
+          "8": {
+            "count": 360,
+            "active": 33,
+            "shift_near_two": 33,
+            "median_overlapping_nmse": 2.02699875831604,
+            "median_overlapping_phase_cosine": -0.0289060790091753
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8404662609100342,
+            "median_overlapping_phase_cosine": 0.07146622240543365
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.020664937794208527,
+            "median_overlapping_phase_cosine": 0.9922822713851929
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.091979742050171,
+            "median_overlapping_phase_cosine": -0.05422307178378105
+          },
+          "4": {
+            "count": 360,
+            "active": 293,
+            "shift_near_two": 293,
+            "median_overlapping_nmse": 0.012621013447642326,
+            "median_overlapping_phase_cosine": 0.9955559372901917
+          },
+          "6": {
+            "count": 360,
+            "active": 259,
+            "shift_near_two": 259,
+            "median_overlapping_nmse": 0.017313597723841667,
+            "median_overlapping_phase_cosine": 0.9936796426773071
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.049376964569092,
+            "median_overlapping_phase_cosine": -0.040140118449926376
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8404662609100342,
+            "median_overlapping_phase_cosine": 0.07146622240543365
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.020664937794208527,
+            "median_overlapping_phase_cosine": 0.9922822713851929
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.091979742050171,
+            "median_overlapping_phase_cosine": -0.05422307178378105
+          },
+          "4": {
+            "count": 360,
+            "active": 293,
+            "shift_near_two": 293,
+            "median_overlapping_nmse": 0.012621013447642326,
+            "median_overlapping_phase_cosine": 0.9955559372901917
+          },
+          "6": {
+            "count": 360,
+            "active": 259,
+            "shift_near_two": 259,
+            "median_overlapping_nmse": 0.017313597723841667,
+            "median_overlapping_phase_cosine": 0.9936796426773071
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.049376964569092,
+            "median_overlapping_phase_cosine": -0.040140118449926376
+          }
+        }
+      },
+      "practical_mid_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.005147933959961,
+            "median_overlapping_phase_cosine": 0.006435122340917587
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9918341636657715,
+            "median_overlapping_phase_cosine": 0.02153291553258896
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.073026180267334,
+            "median_overlapping_phase_cosine": -0.04797801375389099
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9908816814422607,
+            "median_overlapping_phase_cosine": 0.02103479392826557
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0090878009796143,
+            "median_overlapping_phase_cosine": 0.011375057511031628
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0200181007385254,
+            "median_overlapping_phase_cosine": -0.024657780304551125
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 504,
+            "shift_near_two": 494,
+            "median_overlapping_nmse": 1.9604392051696777,
+            "median_overlapping_phase_cosine": 0.018315769731998444
+          },
+          "1": {
+            "count": 360,
+            "active": 148,
+            "shift_near_two": 147,
+            "median_overlapping_nmse": 1.9301211833953857,
+            "median_overlapping_phase_cosine": 0.04771292209625244
+          },
+          "3": {
+            "count": 360,
+            "active": 15,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.063220500946045,
+            "median_overlapping_phase_cosine": -0.041566766798496246
+          },
+          "4": {
+            "count": 360,
+            "active": 157,
+            "shift_near_two": 156,
+            "median_overlapping_nmse": 1.8691670894622803,
+            "median_overlapping_phase_cosine": 0.07696279883384705
+          },
+          "6": {
+            "count": 360,
+            "active": 168,
+            "shift_near_two": 162,
+            "median_overlapping_nmse": 1.8681925535202026,
+            "median_overlapping_phase_cosine": 0.05658774822950363
+          },
+          "8": {
+            "count": 360,
+            "active": 16,
+            "shift_near_two": 15,
+            "median_overlapping_nmse": 2.007371425628662,
+            "median_overlapping_phase_cosine": -0.018353305757045746
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1176,
+            "shift_near_two": 1175,
+            "median_overlapping_nmse": 0.15484026074409485,
+            "median_overlapping_phase_cosine": 0.9387996196746826
+          },
+          "1": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.03236047551035881,
+            "median_overlapping_phase_cosine": 0.9889193177223206
+          },
+          "3": {
+            "count": 360,
+            "active": 173,
+            "shift_near_two": 173,
+            "median_overlapping_nmse": 1.826850175857544,
+            "median_overlapping_phase_cosine": 0.10370920598506927
+          },
+          "4": {
+            "count": 360,
+            "active": 297,
+            "shift_near_two": 296,
+            "median_overlapping_nmse": 0.04467448592185974,
+            "median_overlapping_phase_cosine": 0.9853451251983643
+          },
+          "6": {
+            "count": 360,
+            "active": 272,
+            "shift_near_two": 272,
+            "median_overlapping_nmse": 0.03362946957349777,
+            "median_overlapping_phase_cosine": 0.9873121976852417
+          },
+          "8": {
+            "count": 360,
+            "active": 151,
+            "shift_near_two": 151,
+            "median_overlapping_nmse": 1.8513257503509521,
+            "median_overlapping_phase_cosine": 0.07497266680002213
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1176,
+            "shift_near_two": 1175,
+            "median_overlapping_nmse": 0.15484026074409485,
+            "median_overlapping_phase_cosine": 0.9387996196746826
+          },
+          "1": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.03236047551035881,
+            "median_overlapping_phase_cosine": 0.9889193177223206
+          },
+          "3": {
+            "count": 360,
+            "active": 173,
+            "shift_near_two": 173,
+            "median_overlapping_nmse": 1.826850175857544,
+            "median_overlapping_phase_cosine": 0.10370920598506927
+          },
+          "4": {
+            "count": 360,
+            "active": 297,
+            "shift_near_two": 296,
+            "median_overlapping_nmse": 0.04467448592185974,
+            "median_overlapping_phase_cosine": 0.9853451251983643
+          },
+          "6": {
+            "count": 360,
+            "active": 272,
+            "shift_near_two": 272,
+            "median_overlapping_nmse": 0.03362946957349777,
+            "median_overlapping_phase_cosine": 0.9873121976852417
+          },
+          "8": {
+            "count": 360,
+            "active": 151,
+            "shift_near_two": 151,
+            "median_overlapping_nmse": 1.8513257503509521,
+            "median_overlapping_phase_cosine": 0.07497266680002213
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 770,
+            "shift_near_two": 769,
+            "median_overlapping_nmse": 1.9081315994262695,
+            "median_overlapping_phase_cosine": 0.04513097181916237
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.31466740369796753,
+            "median_overlapping_phase_cosine": 0.8829755783081055
+          },
+          "3": {
+            "count": 360,
+            "active": 40,
+            "shift_near_two": 40,
+            "median_overlapping_nmse": 2.039658546447754,
+            "median_overlapping_phase_cosine": -0.030723020434379578
+          },
+          "4": {
+            "count": 360,
+            "active": 253,
+            "shift_near_two": 252,
+            "median_overlapping_nmse": 0.05649511516094208,
+            "median_overlapping_phase_cosine": 0.9778977632522583
+          },
+          "6": {
+            "count": 360,
+            "active": 222,
+            "shift_near_two": 222,
+            "median_overlapping_nmse": 0.5863310694694519,
+            "median_overlapping_phase_cosine": 0.7330814599990845
+          },
+          "8": {
+            "count": 360,
+            "active": 28,
+            "shift_near_two": 28,
+            "median_overlapping_nmse": 1.9970722198486328,
+            "median_overlapping_phase_cosine": -0.01460721343755722
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 641,
+            "shift_near_two": 640,
+            "median_overlapping_nmse": 1.9404404163360596,
+            "median_overlapping_phase_cosine": 0.029353462159633636
+          },
+          "1": {
+            "count": 360,
+            "active": 190,
+            "shift_near_two": 190,
+            "median_overlapping_nmse": 1.8863047361373901,
+            "median_overlapping_phase_cosine": 0.06769441068172455
+          },
+          "3": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 17,
+            "median_overlapping_nmse": 2.063220500946045,
+            "median_overlapping_phase_cosine": -0.04227861389517784
+          },
+          "4": {
+            "count": 360,
+            "active": 225,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.5195640325546265,
+            "median_overlapping_phase_cosine": 0.759737491607666
+          },
+          "6": {
+            "count": 360,
+            "active": 197,
+            "shift_near_two": 197,
+            "median_overlapping_nmse": 1.5480849742889404,
+            "median_overlapping_phase_cosine": 0.19729115068912506
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.010270118713379,
+            "median_overlapping_phase_cosine": -0.02166466787457466
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 641,
+            "shift_near_two": 640,
+            "median_overlapping_nmse": 1.9404404163360596,
+            "median_overlapping_phase_cosine": 0.029353462159633636
+          },
+          "1": {
+            "count": 360,
+            "active": 190,
+            "shift_near_two": 190,
+            "median_overlapping_nmse": 1.8863047361373901,
+            "median_overlapping_phase_cosine": 0.06769441068172455
+          },
+          "3": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 17,
+            "median_overlapping_nmse": 2.063220500946045,
+            "median_overlapping_phase_cosine": -0.04227861389517784
+          },
+          "4": {
+            "count": 360,
+            "active": 225,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.5195640325546265,
+            "median_overlapping_phase_cosine": 0.759737491607666
+          },
+          "6": {
+            "count": 360,
+            "active": 197,
+            "shift_near_two": 197,
+            "median_overlapping_nmse": 1.5480849742889404,
+            "median_overlapping_phase_cosine": 0.19729115068912506
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.010270118713379,
+            "median_overlapping_phase_cosine": -0.02166466787457466
+          }
+        }
+      },
+      "practical_low_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0046627521514893,
+            "median_overlapping_phase_cosine": 0.0069489674642682076
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.986788034439087,
+            "median_overlapping_phase_cosine": 0.02005993016064167
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.047842502593994,
+            "median_overlapping_phase_cosine": -0.029680956155061722
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9920166730880737,
+            "median_overlapping_phase_cosine": 0.016108646988868713
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0061564445495605,
+            "median_overlapping_phase_cosine": 0.010780343785881996
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0183348655700684,
+            "median_overlapping_phase_cosine": -0.02486860752105713
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 372,
+            "shift_near_two": 366,
+            "median_overlapping_nmse": 1.975351333618164,
+            "median_overlapping_phase_cosine": 0.013572121039032936
+          },
+          "1": {
+            "count": 360,
+            "active": 109,
+            "shift_near_two": 108,
+            "median_overlapping_nmse": 1.9442543983459473,
+            "median_overlapping_phase_cosine": 0.028293367475271225
+          },
+          "3": {
+            "count": 360,
+            "active": 9,
+            "shift_near_two": 9,
+            "median_overlapping_nmse": 2.0411980152130127,
+            "median_overlapping_phase_cosine": -0.026160771027207375
+          },
+          "4": {
+            "count": 360,
+            "active": 117,
+            "shift_near_two": 117,
+            "median_overlapping_nmse": 1.9316420555114746,
+            "median_overlapping_phase_cosine": 0.03724246472120285
+          },
+          "6": {
+            "count": 360,
+            "active": 126,
+            "shift_near_two": 122,
+            "median_overlapping_nmse": 1.935112714767456,
+            "median_overlapping_phase_cosine": 0.03008897975087166
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 10,
+            "median_overlapping_nmse": 2.0040040016174316,
+            "median_overlapping_phase_cosine": -0.01919880323112011
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 891,
+            "shift_near_two": 891,
+            "median_overlapping_nmse": 1.8691232204437256,
+            "median_overlapping_phase_cosine": 0.07010070979595184
+          },
+          "1": {
+            "count": 360,
+            "active": 214,
+            "shift_near_two": 214,
+            "median_overlapping_nmse": 1.793300747871399,
+            "median_overlapping_phase_cosine": 0.1197163313627243
+          },
+          "3": {
+            "count": 360,
+            "active": 133,
+            "shift_near_two": 133,
+            "median_overlapping_nmse": 1.915928840637207,
+            "median_overlapping_phase_cosine": 0.05130179226398468
+          },
+          "4": {
+            "count": 360,
+            "active": 226,
+            "shift_near_two": 226,
+            "median_overlapping_nmse": 1.7258152961730957,
+            "median_overlapping_phase_cosine": 0.12946072220802307
+          },
+          "6": {
+            "count": 360,
+            "active": 203,
+            "shift_near_two": 203,
+            "median_overlapping_nmse": 1.7384945154190063,
+            "median_overlapping_phase_cosine": 0.13056513667106628
+          },
+          "8": {
+            "count": 360,
+            "active": 115,
+            "shift_near_two": 115,
+            "median_overlapping_nmse": 1.9118280410766602,
+            "median_overlapping_phase_cosine": 0.04258856177330017
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 891,
+            "shift_near_two": 891,
+            "median_overlapping_nmse": 1.8691232204437256,
+            "median_overlapping_phase_cosine": 0.07010070979595184
+          },
+          "1": {
+            "count": 360,
+            "active": 214,
+            "shift_near_two": 214,
+            "median_overlapping_nmse": 1.793300747871399,
+            "median_overlapping_phase_cosine": 0.11759118735790253
+          },
+          "3": {
+            "count": 360,
+            "active": 133,
+            "shift_near_two": 133,
+            "median_overlapping_nmse": 1.915928840637207,
+            "median_overlapping_phase_cosine": 0.05130179226398468
+          },
+          "4": {
+            "count": 360,
+            "active": 226,
+            "shift_near_two": 226,
+            "median_overlapping_nmse": 1.7258152961730957,
+            "median_overlapping_phase_cosine": 0.12946072220802307
+          },
+          "6": {
+            "count": 360,
+            "active": 203,
+            "shift_near_two": 203,
+            "median_overlapping_nmse": 1.7384945154190063,
+            "median_overlapping_phase_cosine": 0.13056513667106628
+          },
+          "8": {
+            "count": 360,
+            "active": 115,
+            "shift_near_two": 115,
+            "median_overlapping_nmse": 1.9118280410766602,
+            "median_overlapping_phase_cosine": 0.04258856177330017
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 607,
+            "shift_near_two": 606,
+            "median_overlapping_nmse": 1.9516003131866455,
+            "median_overlapping_phase_cosine": 0.02219730243086815
+          },
+          "1": {
+            "count": 360,
+            "active": 178,
+            "shift_near_two": 178,
+            "median_overlapping_nmse": 1.9120197296142578,
+            "median_overlapping_phase_cosine": 0.04754944518208504
+          },
+          "3": {
+            "count": 360,
+            "active": 27,
+            "shift_near_two": 27,
+            "median_overlapping_nmse": 2.0309464931488037,
+            "median_overlapping_phase_cosine": -0.022945651784539223
+          },
+          "4": {
+            "count": 360,
+            "active": 189,
+            "shift_near_two": 189,
+            "median_overlapping_nmse": 1.8488836288452148,
+            "median_overlapping_phase_cosine": 0.07812365889549255
+          },
+          "6": {
+            "count": 360,
+            "active": 189,
+            "shift_near_two": 188,
+            "median_overlapping_nmse": 1.8601915836334229,
+            "median_overlapping_phase_cosine": 0.06110743433237076
+          },
+          "8": {
+            "count": 360,
+            "active": 24,
+            "shift_near_two": 24,
+            "median_overlapping_nmse": 1.9883404970169067,
+            "median_overlapping_phase_cosine": -0.007091003470122814
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 502,
+            "shift_near_two": 502,
+            "median_overlapping_nmse": 1.9687316417694092,
+            "median_overlapping_phase_cosine": 0.016091078519821167
+          },
+          "1": {
+            "count": 360,
+            "active": 146,
+            "shift_near_two": 146,
+            "median_overlapping_nmse": 1.9353036880493164,
+            "median_overlapping_phase_cosine": 0.034106843173503876
+          },
+          "3": {
+            "count": 360,
+            "active": 18,
+            "shift_near_two": 18,
+            "median_overlapping_nmse": 2.040235996246338,
+            "median_overlapping_phase_cosine": -0.02596808597445488
+          },
+          "4": {
+            "count": 360,
+            "active": 160,
+            "shift_near_two": 160,
+            "median_overlapping_nmse": 1.9007179737091064,
+            "median_overlapping_phase_cosine": 0.05182444676756859
+          },
+          "6": {
+            "count": 360,
+            "active": 166,
+            "shift_near_two": 166,
+            "median_overlapping_nmse": 1.9094488620758057,
+            "median_overlapping_phase_cosine": 0.04204560071229935
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.0040040016174316,
+            "median_overlapping_phase_cosine": -0.018881527706980705
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 502,
+            "shift_near_two": 502,
+            "median_overlapping_nmse": 1.9687316417694092,
+            "median_overlapping_phase_cosine": 0.016091078519821167
+          },
+          "1": {
+            "count": 360,
+            "active": 146,
+            "shift_near_two": 146,
+            "median_overlapping_nmse": 1.9353036880493164,
+            "median_overlapping_phase_cosine": 0.034106843173503876
+          },
+          "3": {
+            "count": 360,
+            "active": 18,
+            "shift_near_two": 18,
+            "median_overlapping_nmse": 2.040235996246338,
+            "median_overlapping_phase_cosine": -0.02596808597445488
+          },
+          "4": {
+            "count": 360,
+            "active": 160,
+            "shift_near_two": 160,
+            "median_overlapping_nmse": 1.9007179737091064,
+            "median_overlapping_phase_cosine": 0.05182444676756859
+          },
+          "6": {
+            "count": 360,
+            "active": 166,
+            "shift_near_two": 166,
+            "median_overlapping_nmse": 1.9094488620758057,
+            "median_overlapping_phase_cosine": 0.04204560071229935
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.0040040016174316,
+            "median_overlapping_phase_cosine": -0.018881527706980705
+          }
+        }
+      }
+    },
+    "residual": {
+      "clean": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 1,
+            "shift_near_two": 1799,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 1,
+            "shift_near_two": 359,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 1800,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 360,
+            "median_overlapping_nmse": 0.0,
+            "median_overlapping_phase_cosine": 1.0
+          }
+        }
+      },
+      "practical_high": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.005796432495117,
+            "median_overlapping_phase_cosine": 0.013082983903586864
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9869773387908936,
+            "median_overlapping_phase_cosine": 0.02673756331205368
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.109546661376953,
+            "median_overlapping_phase_cosine": -0.06755983084440231
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.984107494354248,
+            "median_overlapping_phase_cosine": 0.029029548168182373
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.007241725921631,
+            "median_overlapping_phase_cosine": 0.017164066433906555
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.062114715576172,
+            "median_overlapping_phase_cosine": -0.047781478613615036
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 767,
+            "shift_near_two": 751,
+            "median_overlapping_nmse": 1.8739765882492065,
+            "median_overlapping_phase_cosine": 0.061542194336652756
+          },
+          "1": {
+            "count": 360,
+            "active": 217,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.02301325649023056,
+            "median_overlapping_phase_cosine": 0.9910367727279663
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0954623222351074,
+            "median_overlapping_phase_cosine": -0.05945385992527008
+          },
+          "4": {
+            "count": 360,
+            "active": 246,
+            "shift_near_two": 245,
+            "median_overlapping_nmse": 0.017155490815639496,
+            "median_overlapping_phase_cosine": 0.9935388565063477
+          },
+          "6": {
+            "count": 360,
+            "active": 256,
+            "shift_near_two": 244,
+            "median_overlapping_nmse": 0.01844024285674095,
+            "median_overlapping_phase_cosine": 0.9929746389389038
+          },
+          "8": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 21,
+            "median_overlapping_nmse": 2.039454221725464,
+            "median_overlapping_phase_cosine": -0.040059637278318405
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1518,
+            "shift_near_two": 1518,
+            "median_overlapping_nmse": 0.012265443801879883,
+            "median_overlapping_phase_cosine": 0.995959997177124
+          },
+          "1": {
+            "count": 360,
+            "active": 357,
+            "shift_near_two": 357,
+            "median_overlapping_nmse": 0.010553630068898201,
+            "median_overlapping_phase_cosine": 0.996658444404602
+          },
+          "3": {
+            "count": 360,
+            "active": 254,
+            "shift_near_two": 254,
+            "median_overlapping_nmse": 0.01470857486128807,
+            "median_overlapping_phase_cosine": 0.9948800802230835
+          },
+          "4": {
+            "count": 360,
+            "active": 340,
+            "shift_near_two": 340,
+            "median_overlapping_nmse": 0.011077146045863628,
+            "median_overlapping_phase_cosine": 0.9964399337768555
+          },
+          "6": {
+            "count": 360,
+            "active": 335,
+            "shift_near_two": 335,
+            "median_overlapping_nmse": 0.012296335771679878,
+            "median_overlapping_phase_cosine": 0.9962894320487976
+          },
+          "8": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.01652001589536667,
+            "median_overlapping_phase_cosine": 0.9934910535812378
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1518,
+            "shift_near_two": 1518,
+            "median_overlapping_nmse": 0.012265443801879883,
+            "median_overlapping_phase_cosine": 0.995959997177124
+          },
+          "1": {
+            "count": 360,
+            "active": 357,
+            "shift_near_two": 357,
+            "median_overlapping_nmse": 0.010553630068898201,
+            "median_overlapping_phase_cosine": 0.996658444404602
+          },
+          "3": {
+            "count": 360,
+            "active": 254,
+            "shift_near_two": 254,
+            "median_overlapping_nmse": 0.01470857486128807,
+            "median_overlapping_phase_cosine": 0.9948800802230835
+          },
+          "4": {
+            "count": 360,
+            "active": 340,
+            "shift_near_two": 340,
+            "median_overlapping_nmse": 0.011077146045863628,
+            "median_overlapping_phase_cosine": 0.9964399337768555
+          },
+          "6": {
+            "count": 360,
+            "active": 335,
+            "shift_near_two": 335,
+            "median_overlapping_nmse": 0.012296335771679878,
+            "median_overlapping_phase_cosine": 0.9962894320487976
+          },
+          "8": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.01652001589536667,
+            "median_overlapping_phase_cosine": 0.9934910535812378
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 1016,
+            "shift_near_two": 1016,
+            "median_overlapping_nmse": 0.027816353365778923,
+            "median_overlapping_phase_cosine": 0.9889799356460571
+          },
+          "1": {
+            "count": 360,
+            "active": 302,
+            "shift_near_two": 302,
+            "median_overlapping_nmse": 0.012186236679553986,
+            "median_overlapping_phase_cosine": 0.9957972764968872
+          },
+          "3": {
+            "count": 360,
+            "active": 55,
+            "shift_near_two": 55,
+            "median_overlapping_nmse": 2.0773704051971436,
+            "median_overlapping_phase_cosine": -0.04467166215181351
+          },
+          "4": {
+            "count": 360,
+            "active": 329,
+            "shift_near_two": 329,
+            "median_overlapping_nmse": 0.011540912091732025,
+            "median_overlapping_phase_cosine": 0.9963341951370239
+          },
+          "6": {
+            "count": 360,
+            "active": 291,
+            "shift_near_two": 291,
+            "median_overlapping_nmse": 0.014537859708070755,
+            "median_overlapping_phase_cosine": 0.995163083076477
+          },
+          "8": {
+            "count": 360,
+            "active": 39,
+            "shift_near_two": 39,
+            "median_overlapping_nmse": 2.020705223083496,
+            "median_overlapping_phase_cosine": -0.03190448135137558
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 850,
+            "shift_near_two": 850,
+            "median_overlapping_nmse": 1.762310266494751,
+            "median_overlapping_phase_cosine": 0.1099548488855362
+          },
+          "1": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.019413836300373077,
+            "median_overlapping_phase_cosine": 0.9934045672416687
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0974173545837402,
+            "median_overlapping_phase_cosine": -0.058459773659706116
+          },
+          "4": {
+            "count": 360,
+            "active": 298,
+            "shift_near_two": 298,
+            "median_overlapping_nmse": 0.01295626349747181,
+            "median_overlapping_phase_cosine": 0.9958609342575073
+          },
+          "6": {
+            "count": 360,
+            "active": 274,
+            "shift_near_two": 274,
+            "median_overlapping_nmse": 0.01538681797683239,
+            "median_overlapping_phase_cosine": 0.9948837161064148
+          },
+          "8": {
+            "count": 360,
+            "active": 14,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.0433435440063477,
+            "median_overlapping_phase_cosine": -0.04502270370721817
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 850,
+            "shift_near_two": 850,
+            "median_overlapping_nmse": 1.762310266494751,
+            "median_overlapping_phase_cosine": 0.1099548488855362
+          },
+          "1": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.019413836300373077,
+            "median_overlapping_phase_cosine": 0.9934045672416687
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0974173545837402,
+            "median_overlapping_phase_cosine": -0.058459773659706116
+          },
+          "4": {
+            "count": 360,
+            "active": 298,
+            "shift_near_two": 298,
+            "median_overlapping_nmse": 0.01295626349747181,
+            "median_overlapping_phase_cosine": 0.9958609342575073
+          },
+          "6": {
+            "count": 360,
+            "active": 274,
+            "shift_near_two": 274,
+            "median_overlapping_nmse": 0.01538681797683239,
+            "median_overlapping_phase_cosine": 0.9948837161064148
+          },
+          "8": {
+            "count": 360,
+            "active": 14,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.0433435440063477,
+            "median_overlapping_phase_cosine": -0.04502270370721817
+          }
+        }
+      },
+      "practical_mid": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.00823974609375,
+            "median_overlapping_phase_cosine": 0.009940791875123978
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9884576797485352,
+            "median_overlapping_phase_cosine": 0.025524374097585678
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1092143058776855,
+            "median_overlapping_phase_cosine": -0.06324613094329834
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.987628698348999,
+            "median_overlapping_phase_cosine": 0.027368299663066864
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0063533782958984,
+            "median_overlapping_phase_cosine": 0.01514093205332756
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.067781925201416,
+            "median_overlapping_phase_cosine": -0.047674596309661865
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 726,
+            "shift_near_two": 714,
+            "median_overlapping_nmse": 1.8994076251983643,
+            "median_overlapping_phase_cosine": 0.05153680220246315
+          },
+          "1": {
+            "count": 360,
+            "active": 204,
+            "shift_near_two": 204,
+            "median_overlapping_nmse": 0.050448767840862274,
+            "median_overlapping_phase_cosine": 0.9833896160125732
+          },
+          "3": {
+            "count": 360,
+            "active": 19,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.098914861679077,
+            "median_overlapping_phase_cosine": -0.05636470019817352
+          },
+          "4": {
+            "count": 360,
+            "active": 240,
+            "shift_near_two": 240,
+            "median_overlapping_nmse": 0.025321582332253456,
+            "median_overlapping_phase_cosine": 0.991119384765625
+          },
+          "6": {
+            "count": 360,
+            "active": 242,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.023071810603141785,
+            "median_overlapping_phase_cosine": 0.9911295175552368
+          },
+          "8": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.044908046722412,
+            "median_overlapping_phase_cosine": -0.04288056492805481
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1462,
+            "shift_near_two": 1462,
+            "median_overlapping_nmse": 0.01739276386797428,
+            "median_overlapping_phase_cosine": 0.9941315650939941
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.01467967126518488,
+            "median_overlapping_phase_cosine": 0.9952085018157959
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.026026243343949318,
+            "median_overlapping_phase_cosine": 0.9898665547370911
+          },
+          "4": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.014457032084465027,
+            "median_overlapping_phase_cosine": 0.9951030015945435
+          },
+          "6": {
+            "count": 360,
+            "active": 331,
+            "shift_near_two": 331,
+            "median_overlapping_nmse": 0.015164184384047985,
+            "median_overlapping_phase_cosine": 0.9950991868972778
+          },
+          "8": {
+            "count": 360,
+            "active": 218,
+            "shift_near_two": 218,
+            "median_overlapping_nmse": 0.04055744409561157,
+            "median_overlapping_phase_cosine": 0.9841307401657104
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1462,
+            "shift_near_two": 1462,
+            "median_overlapping_nmse": 0.01739276386797428,
+            "median_overlapping_phase_cosine": 0.9941315650939941
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.01467967126518488,
+            "median_overlapping_phase_cosine": 0.9952085018157959
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.026026243343949318,
+            "median_overlapping_phase_cosine": 0.9898665547370911
+          },
+          "4": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.014457032084465027,
+            "median_overlapping_phase_cosine": 0.9951030015945435
+          },
+          "6": {
+            "count": 360,
+            "active": 331,
+            "shift_near_two": 331,
+            "median_overlapping_nmse": 0.015164184384047985,
+            "median_overlapping_phase_cosine": 0.9950991868972778
+          },
+          "8": {
+            "count": 360,
+            "active": 218,
+            "shift_near_two": 218,
+            "median_overlapping_nmse": 0.04055744409561157,
+            "median_overlapping_phase_cosine": 0.9841307401657104
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 957,
+            "shift_near_two": 957,
+            "median_overlapping_nmse": 0.130776047706604,
+            "median_overlapping_phase_cosine": 0.9472112655639648
+          },
+          "1": {
+            "count": 360,
+            "active": 277,
+            "shift_near_two": 277,
+            "median_overlapping_nmse": 0.019151465967297554,
+            "median_overlapping_phase_cosine": 0.9930123090744019
+          },
+          "3": {
+            "count": 360,
+            "active": 50,
+            "shift_near_two": 50,
+            "median_overlapping_nmse": 2.082420825958252,
+            "median_overlapping_phase_cosine": -0.046680353581905365
+          },
+          "4": {
+            "count": 360,
+            "active": 315,
+            "shift_near_two": 315,
+            "median_overlapping_nmse": 0.01470875646919012,
+            "median_overlapping_phase_cosine": 0.9950172901153564
+          },
+          "6": {
+            "count": 360,
+            "active": 285,
+            "shift_near_two": 285,
+            "median_overlapping_nmse": 0.018239179626107216,
+            "median_overlapping_phase_cosine": 0.9940848350524902
+          },
+          "8": {
+            "count": 360,
+            "active": 30,
+            "shift_near_two": 30,
+            "median_overlapping_nmse": 2.0243029594421387,
+            "median_overlapping_phase_cosine": -0.03789454698562622
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8351737260818481,
+            "median_overlapping_phase_cosine": 0.08475987613201141
+          },
+          "1": {
+            "count": 360,
+            "active": 224,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.03266220539808273,
+            "median_overlapping_phase_cosine": 0.9887543320655823
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.099810838699341,
+            "median_overlapping_phase_cosine": -0.05699832737445831
+          },
+          "4": {
+            "count": 360,
+            "active": 290,
+            "shift_near_two": 290,
+            "median_overlapping_nmse": 0.01628219150006771,
+            "median_overlapping_phase_cosine": 0.9941176176071167
+          },
+          "6": {
+            "count": 360,
+            "active": 266,
+            "shift_near_two": 266,
+            "median_overlapping_nmse": 0.019137375056743622,
+            "median_overlapping_phase_cosine": 0.9931118488311768
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 11,
+            "median_overlapping_nmse": 2.054293155670166,
+            "median_overlapping_phase_cosine": -0.044876083731651306
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8351737260818481,
+            "median_overlapping_phase_cosine": 0.08475987613201141
+          },
+          "1": {
+            "count": 360,
+            "active": 224,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.03266220539808273,
+            "median_overlapping_phase_cosine": 0.9887543320655823
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.099810838699341,
+            "median_overlapping_phase_cosine": -0.05699832737445831
+          },
+          "4": {
+            "count": 360,
+            "active": 290,
+            "shift_near_two": 290,
+            "median_overlapping_nmse": 0.01628219150006771,
+            "median_overlapping_phase_cosine": 0.9941176176071167
+          },
+          "6": {
+            "count": 360,
+            "active": 266,
+            "shift_near_two": 266,
+            "median_overlapping_nmse": 0.019137375056743622,
+            "median_overlapping_phase_cosine": 0.9931118488311768
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 11,
+            "median_overlapping_nmse": 2.054293155670166,
+            "median_overlapping_phase_cosine": -0.044876083731651306
+          }
+        }
+      },
+      "practical_low_suburban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.006117343902588,
+            "median_overlapping_phase_cosine": 0.011866996064782143
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9868888854980469,
+            "median_overlapping_phase_cosine": 0.025433044880628586
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1075806617736816,
+            "median_overlapping_phase_cosine": -0.06448572129011154
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9822701215744019,
+            "median_overlapping_phase_cosine": 0.02759549394249916
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0034875869750977,
+            "median_overlapping_phase_cosine": 0.015942782163619995
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0467162132263184,
+            "median_overlapping_phase_cosine": -0.045866597443819046
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 712,
+            "shift_near_two": 699,
+            "median_overlapping_nmse": 1.9025437831878662,
+            "median_overlapping_phase_cosine": 0.04961051791906357
+          },
+          "1": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 208,
+            "median_overlapping_nmse": 0.07197433710098267,
+            "median_overlapping_phase_cosine": 0.9756637811660767
+          },
+          "3": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 21,
+            "median_overlapping_nmse": 2.0982890129089355,
+            "median_overlapping_phase_cosine": -0.05627499148249626
+          },
+          "4": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.03512248396873474,
+            "median_overlapping_phase_cosine": 0.9884543418884277
+          },
+          "6": {
+            "count": 360,
+            "active": 236,
+            "shift_near_two": 228,
+            "median_overlapping_nmse": 0.0289144366979599,
+            "median_overlapping_phase_cosine": 0.9902287721633911
+          },
+          "8": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 15,
+            "median_overlapping_nmse": 2.0334014892578125,
+            "median_overlapping_phase_cosine": -0.041104335337877274
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1439,
+            "shift_near_two": 1439,
+            "median_overlapping_nmse": 0.02309124916791916,
+            "median_overlapping_phase_cosine": 0.9923011064529419
+          },
+          "1": {
+            "count": 360,
+            "active": 341,
+            "shift_near_two": 341,
+            "median_overlapping_nmse": 0.019676443189382553,
+            "median_overlapping_phase_cosine": 0.9936966896057129
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.029774248600006104,
+            "median_overlapping_phase_cosine": 0.9888828992843628
+          },
+          "4": {
+            "count": 360,
+            "active": 326,
+            "shift_near_two": 326,
+            "median_overlapping_nmse": 0.01955355703830719,
+            "median_overlapping_phase_cosine": 0.9938366413116455
+          },
+          "6": {
+            "count": 360,
+            "active": 322,
+            "shift_near_two": 322,
+            "median_overlapping_nmse": 0.020000888034701347,
+            "median_overlapping_phase_cosine": 0.993771493434906
+          },
+          "8": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 211,
+            "median_overlapping_nmse": 0.08090439438819885,
+            "median_overlapping_phase_cosine": 0.9735314249992371
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1439,
+            "shift_near_two": 1439,
+            "median_overlapping_nmse": 0.02309124916791916,
+            "median_overlapping_phase_cosine": 0.9923011064529419
+          },
+          "1": {
+            "count": 360,
+            "active": 341,
+            "shift_near_two": 341,
+            "median_overlapping_nmse": 0.019676443189382553,
+            "median_overlapping_phase_cosine": 0.9936966896057129
+          },
+          "3": {
+            "count": 360,
+            "active": 239,
+            "shift_near_two": 239,
+            "median_overlapping_nmse": 0.029774248600006104,
+            "median_overlapping_phase_cosine": 0.9888828992843628
+          },
+          "4": {
+            "count": 360,
+            "active": 326,
+            "shift_near_two": 326,
+            "median_overlapping_nmse": 0.01955355703830719,
+            "median_overlapping_phase_cosine": 0.9938366413116455
+          },
+          "6": {
+            "count": 360,
+            "active": 322,
+            "shift_near_two": 322,
+            "median_overlapping_nmse": 0.020000888034701347,
+            "median_overlapping_phase_cosine": 0.993771493434906
+          },
+          "8": {
+            "count": 360,
+            "active": 211,
+            "shift_near_two": 211,
+            "median_overlapping_nmse": 0.08090439438819885,
+            "median_overlapping_phase_cosine": 0.9735314249992371
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 940,
+            "shift_near_two": 940,
+            "median_overlapping_nmse": 0.18129116296768188,
+            "median_overlapping_phase_cosine": 0.9309924840927124
+          },
+          "1": {
+            "count": 360,
+            "active": 288,
+            "shift_near_two": 288,
+            "median_overlapping_nmse": 0.02656639739871025,
+            "median_overlapping_phase_cosine": 0.9904156923294067
+          },
+          "3": {
+            "count": 360,
+            "active": 42,
+            "shift_near_two": 42,
+            "median_overlapping_nmse": 2.078296184539795,
+            "median_overlapping_phase_cosine": -0.04961264505982399
+          },
+          "4": {
+            "count": 360,
+            "active": 307,
+            "shift_near_two": 307,
+            "median_overlapping_nmse": 0.020101891830563545,
+            "median_overlapping_phase_cosine": 0.9933472275733948
+          },
+          "6": {
+            "count": 360,
+            "active": 276,
+            "shift_near_two": 276,
+            "median_overlapping_nmse": 0.023441769182682037,
+            "median_overlapping_phase_cosine": 0.9921668171882629
+          },
+          "8": {
+            "count": 360,
+            "active": 27,
+            "shift_near_two": 27,
+            "median_overlapping_nmse": 2.0216455459594727,
+            "median_overlapping_phase_cosine": -0.03348372131586075
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 810,
+            "shift_near_two": 810,
+            "median_overlapping_nmse": 1.8346354961395264,
+            "median_overlapping_phase_cosine": 0.0798768699169159
+          },
+          "1": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.04725001007318497,
+            "median_overlapping_phase_cosine": 0.9842718243598938
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0943737030029297,
+            "median_overlapping_phase_cosine": -0.05553964525461197
+          },
+          "4": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.023193618282675743,
+            "median_overlapping_phase_cosine": 0.992512583732605
+          },
+          "6": {
+            "count": 360,
+            "active": 262,
+            "shift_near_two": 262,
+            "median_overlapping_nmse": 0.025107454508543015,
+            "median_overlapping_phase_cosine": 0.9916783571243286
+          },
+          "8": {
+            "count": 360,
+            "active": 8,
+            "shift_near_two": 8,
+            "median_overlapping_nmse": 2.0400190353393555,
+            "median_overlapping_phase_cosine": -0.04337702691555023
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 810,
+            "shift_near_two": 810,
+            "median_overlapping_nmse": 1.8346354961395264,
+            "median_overlapping_phase_cosine": 0.0798768699169159
+          },
+          "1": {
+            "count": 360,
+            "active": 232,
+            "shift_near_two": 232,
+            "median_overlapping_nmse": 0.04725001007318497,
+            "median_overlapping_phase_cosine": 0.9842718243598938
+          },
+          "3": {
+            "count": 360,
+            "active": 25,
+            "shift_near_two": 25,
+            "median_overlapping_nmse": 2.0943737030029297,
+            "median_overlapping_phase_cosine": -0.05553964525461197
+          },
+          "4": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.023193618282675743,
+            "median_overlapping_phase_cosine": 0.992512583732605
+          },
+          "6": {
+            "count": 360,
+            "active": 262,
+            "shift_near_two": 262,
+            "median_overlapping_nmse": 0.025107454508543015,
+            "median_overlapping_phase_cosine": 0.9916783571243286
+          },
+          "8": {
+            "count": 360,
+            "active": 8,
+            "shift_near_two": 8,
+            "median_overlapping_nmse": 2.0400190353393555,
+            "median_overlapping_phase_cosine": -0.04337702691555023
+          }
+        }
+      },
+      "practical_high_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.007161855697632,
+            "median_overlapping_phase_cosine": 0.012439346872270107
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9880692958831787,
+            "median_overlapping_phase_cosine": 0.02685096114873886
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.1027891635894775,
+            "median_overlapping_phase_cosine": -0.06520470231771469
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.986380696296692,
+            "median_overlapping_phase_cosine": 0.027563542127609253
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.005404472351074,
+            "median_overlapping_phase_cosine": 0.015705306082963943
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0567736625671387,
+            "median_overlapping_phase_cosine": -0.04329623281955719
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 727,
+            "shift_near_two": 709,
+            "median_overlapping_nmse": 1.9117870330810547,
+            "median_overlapping_phase_cosine": 0.04661644250154495
+          },
+          "1": {
+            "count": 360,
+            "active": 207,
+            "shift_near_two": 204,
+            "median_overlapping_nmse": 0.03160863369703293,
+            "median_overlapping_phase_cosine": 0.9863300323486328
+          },
+          "3": {
+            "count": 360,
+            "active": 22,
+            "shift_near_two": 22,
+            "median_overlapping_nmse": 2.090423107147217,
+            "median_overlapping_phase_cosine": -0.054345276206731796
+          },
+          "4": {
+            "count": 360,
+            "active": 236,
+            "shift_near_two": 235,
+            "median_overlapping_nmse": 0.016738124191761017,
+            "median_overlapping_phase_cosine": 0.993804395198822
+          },
+          "6": {
+            "count": 360,
+            "active": 241,
+            "shift_near_two": 229,
+            "median_overlapping_nmse": 0.023199014365673065,
+            "median_overlapping_phase_cosine": 0.9910163879394531
+          },
+          "8": {
+            "count": 360,
+            "active": 21,
+            "shift_near_two": 19,
+            "median_overlapping_nmse": 2.0386576652526855,
+            "median_overlapping_phase_cosine": -0.037152793258428574
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1461,
+            "shift_near_two": 1461,
+            "median_overlapping_nmse": 0.013206600211560726,
+            "median_overlapping_phase_cosine": 0.9953243732452393
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.0097128227353096,
+            "median_overlapping_phase_cosine": 0.9966989755630493
+          },
+          "3": {
+            "count": 360,
+            "active": 234,
+            "shift_near_two": 234,
+            "median_overlapping_nmse": 0.019396744668483734,
+            "median_overlapping_phase_cosine": 0.9929082989692688
+          },
+          "4": {
+            "count": 360,
+            "active": 337,
+            "shift_near_two": 337,
+            "median_overlapping_nmse": 0.011181794106960297,
+            "median_overlapping_phase_cosine": 0.9962800741195679
+          },
+          "6": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.012791173532605171,
+            "median_overlapping_phase_cosine": 0.995633065700531
+          },
+          "8": {
+            "count": 360,
+            "active": 216,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.024483811110258102,
+            "median_overlapping_phase_cosine": 0.9906200170516968
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1461,
+            "shift_near_two": 1461,
+            "median_overlapping_nmse": 0.013206600211560726,
+            "median_overlapping_phase_cosine": 0.9953243732452393
+          },
+          "1": {
+            "count": 360,
+            "active": 346,
+            "shift_near_two": 346,
+            "median_overlapping_nmse": 0.0097128227353096,
+            "median_overlapping_phase_cosine": 0.9966989755630493
+          },
+          "3": {
+            "count": 360,
+            "active": 234,
+            "shift_near_two": 234,
+            "median_overlapping_nmse": 0.019396744668483734,
+            "median_overlapping_phase_cosine": 0.9929082989692688
+          },
+          "4": {
+            "count": 360,
+            "active": 337,
+            "shift_near_two": 337,
+            "median_overlapping_nmse": 0.011181794106960297,
+            "median_overlapping_phase_cosine": 0.9962800741195679
+          },
+          "6": {
+            "count": 360,
+            "active": 328,
+            "shift_near_two": 328,
+            "median_overlapping_nmse": 0.012791173532605171,
+            "median_overlapping_phase_cosine": 0.995633065700531
+          },
+          "8": {
+            "count": 360,
+            "active": 216,
+            "shift_near_two": 216,
+            "median_overlapping_nmse": 0.024483811110258102,
+            "median_overlapping_phase_cosine": 0.9906200170516968
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 961,
+            "shift_near_two": 961,
+            "median_overlapping_nmse": 0.0638074278831482,
+            "median_overlapping_phase_cosine": 0.971797525882721
+          },
+          "1": {
+            "count": 360,
+            "active": 289,
+            "shift_near_two": 289,
+            "median_overlapping_nmse": 0.012233780696988106,
+            "median_overlapping_phase_cosine": 0.9956647753715515
+          },
+          "3": {
+            "count": 360,
+            "active": 52,
+            "shift_near_two": 52,
+            "median_overlapping_nmse": 2.0735225677490234,
+            "median_overlapping_phase_cosine": -0.04437455162405968
+          },
+          "4": {
+            "count": 360,
+            "active": 312,
+            "shift_near_two": 312,
+            "median_overlapping_nmse": 0.011754278093576431,
+            "median_overlapping_phase_cosine": 0.995829701423645
+          },
+          "6": {
+            "count": 360,
+            "active": 275,
+            "shift_near_two": 275,
+            "median_overlapping_nmse": 0.015863262116909027,
+            "median_overlapping_phase_cosine": 0.9942636489868164
+          },
+          "8": {
+            "count": 360,
+            "active": 33,
+            "shift_near_two": 33,
+            "median_overlapping_nmse": 2.0242130756378174,
+            "median_overlapping_phase_cosine": -0.02850436046719551
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8391389846801758,
+            "median_overlapping_phase_cosine": 0.07222826778888702
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.02066439762711525,
+            "median_overlapping_phase_cosine": 0.9922888278961182
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.0919899940490723,
+            "median_overlapping_phase_cosine": -0.05422060936689377
+          },
+          "4": {
+            "count": 360,
+            "active": 293,
+            "shift_near_two": 293,
+            "median_overlapping_nmse": 0.01261446624994278,
+            "median_overlapping_phase_cosine": 0.9955552220344543
+          },
+          "6": {
+            "count": 360,
+            "active": 259,
+            "shift_near_two": 259,
+            "median_overlapping_nmse": 0.017299989238381386,
+            "median_overlapping_phase_cosine": 0.9936789870262146
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.048595905303955,
+            "median_overlapping_phase_cosine": -0.03993640094995499
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 814,
+            "shift_near_two": 814,
+            "median_overlapping_nmse": 1.8391389846801758,
+            "median_overlapping_phase_cosine": 0.07222826778888702
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.02066439762711525,
+            "median_overlapping_phase_cosine": 0.9922888278961182
+          },
+          "3": {
+            "count": 360,
+            "active": 23,
+            "shift_near_two": 23,
+            "median_overlapping_nmse": 2.0919899940490723,
+            "median_overlapping_phase_cosine": -0.05422060936689377
+          },
+          "4": {
+            "count": 360,
+            "active": 293,
+            "shift_near_two": 293,
+            "median_overlapping_nmse": 0.01261446624994278,
+            "median_overlapping_phase_cosine": 0.9955552220344543
+          },
+          "6": {
+            "count": 360,
+            "active": 259,
+            "shift_near_two": 259,
+            "median_overlapping_nmse": 0.017299989238381386,
+            "median_overlapping_phase_cosine": 0.9936789870262146
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.048595905303955,
+            "median_overlapping_phase_cosine": -0.03993640094995499
+          }
+        }
+      },
+      "practical_mid_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.005375862121582,
+            "median_overlapping_phase_cosine": 0.0064932238310575485
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.99140202999115,
+            "median_overlapping_phase_cosine": 0.021241482347249985
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0740933418273926,
+            "median_overlapping_phase_cosine": -0.04882165044546127
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9912195205688477,
+            "median_overlapping_phase_cosine": 0.020910384133458138
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0094456672668457,
+            "median_overlapping_phase_cosine": 0.011358562856912613
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.020876169204712,
+            "median_overlapping_phase_cosine": -0.02409416064620018
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 504,
+            "shift_near_two": 494,
+            "median_overlapping_nmse": 1.9601240158081055,
+            "median_overlapping_phase_cosine": 0.018282167613506317
+          },
+          "1": {
+            "count": 360,
+            "active": 148,
+            "shift_near_two": 147,
+            "median_overlapping_nmse": 1.9293553829193115,
+            "median_overlapping_phase_cosine": 0.04668384790420532
+          },
+          "3": {
+            "count": 360,
+            "active": 15,
+            "shift_near_two": 14,
+            "median_overlapping_nmse": 2.065561294555664,
+            "median_overlapping_phase_cosine": -0.041911907494068146
+          },
+          "4": {
+            "count": 360,
+            "active": 157,
+            "shift_near_two": 156,
+            "median_overlapping_nmse": 1.8692657947540283,
+            "median_overlapping_phase_cosine": 0.07690121233463287
+          },
+          "6": {
+            "count": 360,
+            "active": 168,
+            "shift_near_two": 162,
+            "median_overlapping_nmse": 1.8805737495422363,
+            "median_overlapping_phase_cosine": 0.05608399957418442
+          },
+          "8": {
+            "count": 360,
+            "active": 16,
+            "shift_near_two": 15,
+            "median_overlapping_nmse": 2.0081396102905273,
+            "median_overlapping_phase_cosine": -0.01817719079554081
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 1176,
+            "shift_near_two": 1175,
+            "median_overlapping_nmse": 0.1550760418176651,
+            "median_overlapping_phase_cosine": 0.9387962818145752
+          },
+          "1": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.03235795348882675,
+            "median_overlapping_phase_cosine": 0.9889044761657715
+          },
+          "3": {
+            "count": 360,
+            "active": 173,
+            "shift_near_two": 173,
+            "median_overlapping_nmse": 1.8311331272125244,
+            "median_overlapping_phase_cosine": 0.09980914741754532
+          },
+          "4": {
+            "count": 360,
+            "active": 297,
+            "shift_near_two": 296,
+            "median_overlapping_nmse": 0.04468712583184242,
+            "median_overlapping_phase_cosine": 0.9853447079658508
+          },
+          "6": {
+            "count": 360,
+            "active": 272,
+            "shift_near_two": 272,
+            "median_overlapping_nmse": 0.03364424407482147,
+            "median_overlapping_phase_cosine": 0.9873137474060059
+          },
+          "8": {
+            "count": 360,
+            "active": 151,
+            "shift_near_two": 151,
+            "median_overlapping_nmse": 1.8513681888580322,
+            "median_overlapping_phase_cosine": 0.07499127089977264
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 1176,
+            "shift_near_two": 1175,
+            "median_overlapping_nmse": 0.1550760418176651,
+            "median_overlapping_phase_cosine": 0.9387962818145752
+          },
+          "1": {
+            "count": 360,
+            "active": 283,
+            "shift_near_two": 283,
+            "median_overlapping_nmse": 0.03235795348882675,
+            "median_overlapping_phase_cosine": 0.9889044761657715
+          },
+          "3": {
+            "count": 360,
+            "active": 173,
+            "shift_near_two": 173,
+            "median_overlapping_nmse": 1.8311331272125244,
+            "median_overlapping_phase_cosine": 0.09980914741754532
+          },
+          "4": {
+            "count": 360,
+            "active": 297,
+            "shift_near_two": 296,
+            "median_overlapping_nmse": 0.04468712583184242,
+            "median_overlapping_phase_cosine": 0.9853447079658508
+          },
+          "6": {
+            "count": 360,
+            "active": 272,
+            "shift_near_two": 272,
+            "median_overlapping_nmse": 0.03364424407482147,
+            "median_overlapping_phase_cosine": 0.9873137474060059
+          },
+          "8": {
+            "count": 360,
+            "active": 151,
+            "shift_near_two": 151,
+            "median_overlapping_nmse": 1.8513681888580322,
+            "median_overlapping_phase_cosine": 0.07499127089977264
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 770,
+            "shift_near_two": 769,
+            "median_overlapping_nmse": 1.9109081029891968,
+            "median_overlapping_phase_cosine": 0.0441276915371418
+          },
+          "1": {
+            "count": 360,
+            "active": 227,
+            "shift_near_two": 227,
+            "median_overlapping_nmse": 0.31462985277175903,
+            "median_overlapping_phase_cosine": 0.8830040693283081
+          },
+          "3": {
+            "count": 360,
+            "active": 40,
+            "shift_near_two": 40,
+            "median_overlapping_nmse": 2.040585994720459,
+            "median_overlapping_phase_cosine": -0.032387375831604004
+          },
+          "4": {
+            "count": 360,
+            "active": 253,
+            "shift_near_two": 252,
+            "median_overlapping_nmse": 0.056495822966098785,
+            "median_overlapping_phase_cosine": 0.977880597114563
+          },
+          "6": {
+            "count": 360,
+            "active": 222,
+            "shift_near_two": 222,
+            "median_overlapping_nmse": 0.5854859352111816,
+            "median_overlapping_phase_cosine": 0.7335191965103149
+          },
+          "8": {
+            "count": 360,
+            "active": 28,
+            "shift_near_two": 28,
+            "median_overlapping_nmse": 1.9979329109191895,
+            "median_overlapping_phase_cosine": -0.013980979099869728
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 641,
+            "shift_near_two": 640,
+            "median_overlapping_nmse": 1.942906379699707,
+            "median_overlapping_phase_cosine": 0.029162760823965073
+          },
+          "1": {
+            "count": 360,
+            "active": 190,
+            "shift_near_two": 190,
+            "median_overlapping_nmse": 1.890225887298584,
+            "median_overlapping_phase_cosine": 0.06630855798721313
+          },
+          "3": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 17,
+            "median_overlapping_nmse": 2.065561294555664,
+            "median_overlapping_phase_cosine": -0.04258542135357857
+          },
+          "4": {
+            "count": 360,
+            "active": 225,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.5201246738433838,
+            "median_overlapping_phase_cosine": 0.7598350644111633
+          },
+          "6": {
+            "count": 360,
+            "active": 197,
+            "shift_near_two": 197,
+            "median_overlapping_nmse": 1.5744762420654297,
+            "median_overlapping_phase_cosine": 0.17766073346138
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.010706663131714,
+            "median_overlapping_phase_cosine": -0.021253515034914017
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 641,
+            "shift_near_two": 640,
+            "median_overlapping_nmse": 1.942906379699707,
+            "median_overlapping_phase_cosine": 0.029162760823965073
+          },
+          "1": {
+            "count": 360,
+            "active": 190,
+            "shift_near_two": 190,
+            "median_overlapping_nmse": 1.890225887298584,
+            "median_overlapping_phase_cosine": 0.06630855798721313
+          },
+          "3": {
+            "count": 360,
+            "active": 17,
+            "shift_near_two": 17,
+            "median_overlapping_nmse": 2.065561294555664,
+            "median_overlapping_phase_cosine": -0.04258542135357857
+          },
+          "4": {
+            "count": 360,
+            "active": 225,
+            "shift_near_two": 224,
+            "median_overlapping_nmse": 0.5201246738433838,
+            "median_overlapping_phase_cosine": 0.7598350644111633
+          },
+          "6": {
+            "count": 360,
+            "active": 197,
+            "shift_near_two": 197,
+            "median_overlapping_nmse": 1.5744762420654297,
+            "median_overlapping_phase_cosine": 0.17766073346138
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.010706663131714,
+            "median_overlapping_phase_cosine": -0.021253515034914017
+          }
+        }
+      },
+      "practical_low_urban": {
+        "direct": {
+          "all": {
+            "count": 1800,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0050230026245117,
+            "median_overlapping_phase_cosine": 0.0071099381893873215
+          },
+          "1": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.986799716949463,
+            "median_overlapping_phase_cosine": 0.020055023953318596
+          },
+          "3": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0537874698638916,
+            "median_overlapping_phase_cosine": -0.031790658831596375
+          },
+          "4": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 1.9920278787612915,
+            "median_overlapping_phase_cosine": 0.016578998416662216
+          },
+          "6": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0051631927490234,
+            "median_overlapping_phase_cosine": 0.011183712631464005
+          },
+          "8": {
+            "count": 360,
+            "active": 0,
+            "shift_near_two": 0,
+            "median_overlapping_nmse": 2.0196876525878906,
+            "median_overlapping_phase_cosine": -0.024022312834858894
+          }
+        },
+        "transition": {
+          "all": {
+            "count": 1800,
+            "active": 372,
+            "shift_near_two": 366,
+            "median_overlapping_nmse": 1.977529525756836,
+            "median_overlapping_phase_cosine": 0.01276059728115797
+          },
+          "1": {
+            "count": 360,
+            "active": 109,
+            "shift_near_two": 108,
+            "median_overlapping_nmse": 1.9444503784179688,
+            "median_overlapping_phase_cosine": 0.02867593988776207
+          },
+          "3": {
+            "count": 360,
+            "active": 9,
+            "shift_near_two": 9,
+            "median_overlapping_nmse": 2.046520233154297,
+            "median_overlapping_phase_cosine": -0.02741171047091484
+          },
+          "4": {
+            "count": 360,
+            "active": 117,
+            "shift_near_two": 117,
+            "median_overlapping_nmse": 1.9316473007202148,
+            "median_overlapping_phase_cosine": 0.037729062139987946
+          },
+          "6": {
+            "count": 360,
+            "active": 126,
+            "shift_near_two": 122,
+            "median_overlapping_nmse": 1.9367986917495728,
+            "median_overlapping_phase_cosine": 0.030094433575868607
+          },
+          "8": {
+            "count": 360,
+            "active": 11,
+            "shift_near_two": 10,
+            "median_overlapping_nmse": 2.0044238567352295,
+            "median_overlapping_phase_cosine": -0.01886005885899067
+          }
+        },
+        "fixed_three": {
+          "all": {
+            "count": 1800,
+            "active": 891,
+            "shift_near_two": 891,
+            "median_overlapping_nmse": 1.869999885559082,
+            "median_overlapping_phase_cosine": 0.0697425901889801
+          },
+          "1": {
+            "count": 360,
+            "active": 214,
+            "shift_near_two": 214,
+            "median_overlapping_nmse": 1.7933337688446045,
+            "median_overlapping_phase_cosine": 0.09929876029491425
+          },
+          "3": {
+            "count": 360,
+            "active": 133,
+            "shift_near_two": 133,
+            "median_overlapping_nmse": 1.9259899854660034,
+            "median_overlapping_phase_cosine": 0.0463651679456234
+          },
+          "4": {
+            "count": 360,
+            "active": 226,
+            "shift_near_two": 226,
+            "median_overlapping_nmse": 1.7155184745788574,
+            "median_overlapping_phase_cosine": 0.13083234429359436
+          },
+          "6": {
+            "count": 360,
+            "active": 203,
+            "shift_near_two": 203,
+            "median_overlapping_nmse": 1.7114591598510742,
+            "median_overlapping_phase_cosine": 0.14096131920814514
+          },
+          "8": {
+            "count": 360,
+            "active": 115,
+            "shift_near_two": 115,
+            "median_overlapping_nmse": 1.9124042987823486,
+            "median_overlapping_phase_cosine": 0.042065247893333435
+          }
+        },
+        "fixed_three_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 891,
+            "shift_near_two": 891,
+            "median_overlapping_nmse": 1.869999885559082,
+            "median_overlapping_phase_cosine": 0.0697425901889801
+          },
+          "1": {
+            "count": 360,
+            "active": 214,
+            "shift_near_two": 214,
+            "median_overlapping_nmse": 1.7933337688446045,
+            "median_overlapping_phase_cosine": 0.09929876029491425
+          },
+          "3": {
+            "count": 360,
+            "active": 133,
+            "shift_near_two": 133,
+            "median_overlapping_nmse": 1.9259899854660034,
+            "median_overlapping_phase_cosine": 0.0463651679456234
+          },
+          "4": {
+            "count": 360,
+            "active": 226,
+            "shift_near_two": 226,
+            "median_overlapping_nmse": 1.7155184745788574,
+            "median_overlapping_phase_cosine": 0.13083234429359436
+          },
+          "6": {
+            "count": 360,
+            "active": 203,
+            "shift_near_two": 203,
+            "median_overlapping_nmse": 1.7114591598510742,
+            "median_overlapping_phase_cosine": 0.14353948831558228
+          },
+          "8": {
+            "count": 360,
+            "active": 115,
+            "shift_near_two": 115,
+            "median_overlapping_nmse": 1.9124042987823486,
+            "median_overlapping_phase_cosine": 0.042065247893333435
+          }
+        },
+        "smooth_full": {
+          "all": {
+            "count": 1800,
+            "active": 607,
+            "shift_near_two": 606,
+            "median_overlapping_nmse": 1.9542901515960693,
+            "median_overlapping_phase_cosine": 0.021878181025385857
+          },
+          "1": {
+            "count": 360,
+            "active": 178,
+            "shift_near_two": 178,
+            "median_overlapping_nmse": 1.912074327468872,
+            "median_overlapping_phase_cosine": 0.047515809535980225
+          },
+          "3": {
+            "count": 360,
+            "active": 27,
+            "shift_near_two": 27,
+            "median_overlapping_nmse": 2.0360894203186035,
+            "median_overlapping_phase_cosine": -0.02443017065525055
+          },
+          "4": {
+            "count": 360,
+            "active": 189,
+            "shift_near_two": 189,
+            "median_overlapping_nmse": 1.8473081588745117,
+            "median_overlapping_phase_cosine": 0.07275041192770004
+          },
+          "6": {
+            "count": 360,
+            "active": 189,
+            "shift_near_two": 188,
+            "median_overlapping_nmse": 1.853811502456665,
+            "median_overlapping_phase_cosine": 0.06965947896242142
+          },
+          "8": {
+            "count": 360,
+            "active": 24,
+            "shift_near_two": 24,
+            "median_overlapping_nmse": 1.9899709224700928,
+            "median_overlapping_phase_cosine": -0.007089757360517979
+          }
+        },
+        "smooth_held": {
+          "all": {
+            "count": 1800,
+            "active": 502,
+            "shift_near_two": 502,
+            "median_overlapping_nmse": 1.9713081121444702,
+            "median_overlapping_phase_cosine": 0.01578493043780327
+          },
+          "1": {
+            "count": 360,
+            "active": 146,
+            "shift_near_two": 146,
+            "median_overlapping_nmse": 1.9362518787384033,
+            "median_overlapping_phase_cosine": 0.034094519913196564
+          },
+          "3": {
+            "count": 360,
+            "active": 18,
+            "shift_near_two": 18,
+            "median_overlapping_nmse": 2.0447776317596436,
+            "median_overlapping_phase_cosine": -0.026484616100788116
+          },
+          "4": {
+            "count": 360,
+            "active": 160,
+            "shift_near_two": 160,
+            "median_overlapping_nmse": 1.9007203578948975,
+            "median_overlapping_phase_cosine": 0.051815204322338104
+          },
+          "6": {
+            "count": 360,
+            "active": 166,
+            "shift_near_two": 166,
+            "median_overlapping_nmse": 1.9044568538665771,
+            "median_overlapping_phase_cosine": 0.04561426863074303
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.0044238567352295,
+            "median_overlapping_phase_cosine": -0.018437229096889496
+          }
+        },
+        "smooth_held_reflect": {
+          "all": {
+            "count": 1800,
+            "active": 502,
+            "shift_near_two": 502,
+            "median_overlapping_nmse": 1.9713081121444702,
+            "median_overlapping_phase_cosine": 0.01578493043780327
+          },
+          "1": {
+            "count": 360,
+            "active": 146,
+            "shift_near_two": 146,
+            "median_overlapping_nmse": 1.9362518787384033,
+            "median_overlapping_phase_cosine": 0.034094519913196564
+          },
+          "3": {
+            "count": 360,
+            "active": 18,
+            "shift_near_two": 18,
+            "median_overlapping_nmse": 2.0447776317596436,
+            "median_overlapping_phase_cosine": -0.026484616100788116
+          },
+          "4": {
+            "count": 360,
+            "active": 160,
+            "shift_near_two": 160,
+            "median_overlapping_nmse": 1.9007203578948975,
+            "median_overlapping_phase_cosine": 0.051815204322338104
+          },
+          "6": {
+            "count": 360,
+            "active": 166,
+            "shift_near_two": 166,
+            "median_overlapping_nmse": 1.9044568538665771,
+            "median_overlapping_phase_cosine": 0.04561426863074303
+          },
+          "8": {
+            "count": 360,
+            "active": 12,
+            "shift_near_two": 12,
+            "median_overlapping_nmse": 2.0044238567352295,
+            "median_overlapping_phase_cosine": -0.018437229096889496
+          }
+        }
+      }
+    }
+  }
+}

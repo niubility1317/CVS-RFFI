@@ -1,0 +1,408 @@
+[
+  {
+    "side": "lora",
+    "tables": {
+      "2_aligned": {
+        "selected": 64,
+        "accepted": 62,
+        "readouts": {
+          "raw": {
+            "matches": 50,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.4867609143257141
+          },
+          "global_only": {
+            "matches": 50,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.018033742904663,
+            "phase_chord_mean": 0.4867609441280365
+          },
+          "affine": {
+            "matches": 50,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.3735052347183228,
+            "phase_chord_mean": 0.024369046092033386
+          },
+          "affine_plus_slow": {
+            "matches": 48,
+            "repaired": 1,
+            "harmed": 3,
+            "edit_rms_p50": 1.3646438121795654,
+            "phase_chord_mean": 0.015791647136211395
+          },
+          "pixel_phase_bound": {
+            "matches": 54,
+            "repaired": 10,
+            "harmed": 6,
+            "edit_rms_p50": 1.0612435340881348,
+            "phase_chord_mean": 0.161910742521286
+          },
+          "paired_reference": {
+            "matches": 62,
+            "repaired": 12,
+            "harmed": 0,
+            "edit_rms_p50": 1.3705737590789795,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 92,
+        "accepted": 87,
+        "readouts": {
+          "raw": {
+            "matches": 67,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.43621519207954407
+          },
+          "global_only": {
+            "matches": 67,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.0987987518310547,
+            "phase_chord_mean": 0.43621519207954407
+          },
+          "affine": {
+            "matches": 67,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.312749981880188,
+            "phase_chord_mean": 0.019113989546895027
+          },
+          "affine_plus_slow": {
+            "matches": 66,
+            "repaired": 2,
+            "harmed": 3,
+            "edit_rms_p50": 1.3174201250076294,
+            "phase_chord_mean": 0.011382419615983963
+          },
+          "pixel_phase_bound": {
+            "matches": 77,
+            "repaired": 15,
+            "harmed": 5,
+            "edit_rms_p50": 1.0454981327056885,
+            "phase_chord_mean": 0.1392185240983963
+          },
+          "paired_reference": {
+            "matches": 87,
+            "repaired": 20,
+            "harmed": 0,
+            "edit_rms_p50": 1.3175904750823975,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 83,
+        "accepted": 81,
+        "readouts": {
+          "raw": {
+            "matches": 38,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.7332243323326111
+          },
+          "global_only": {
+            "matches": 38,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.2191555500030518,
+            "phase_chord_mean": 0.7332242131233215
+          },
+          "affine": {
+            "matches": 38,
+            "repaired": 1,
+            "harmed": 1,
+            "edit_rms_p50": 1.4070358276367188,
+            "phase_chord_mean": 0.13967357575893402
+          },
+          "affine_plus_slow": {
+            "matches": 36,
+            "repaired": 1,
+            "harmed": 3,
+            "edit_rms_p50": 1.4041978120803833,
+            "phase_chord_mean": 0.13191474974155426
+          },
+          "pixel_phase_bound": {
+            "matches": 42,
+            "repaired": 12,
+            "harmed": 8,
+            "edit_rms_p50": 1.0823535919189453,
+            "phase_chord_mean": 0.2064516544342041
+          },
+          "paired_reference": {
+            "matches": 81,
+            "repaired": 43,
+            "harmed": 0,
+            "edit_rms_p50": 1.4051713943481445,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 81,
+        "accepted": 79,
+        "readouts": {
+          "raw": {
+            "matches": 34,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.7445676922798157
+          },
+          "global_only": {
+            "matches": 34,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.3555248975753784,
+            "phase_chord_mean": 0.7445676326751709
+          },
+          "affine": {
+            "matches": 34,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.4136416912078857,
+            "phase_chord_mean": 0.1933562159538269
+          },
+          "affine_plus_slow": {
+            "matches": 34,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 1.4119542837142944,
+            "phase_chord_mean": 0.1852966994047165
+          },
+          "pixel_phase_bound": {
+            "matches": 35,
+            "repaired": 10,
+            "harmed": 9,
+            "edit_rms_p50": 1.087812900543213,
+            "phase_chord_mean": 0.20822086930274963
+          },
+          "paired_reference": {
+            "matches": 79,
+            "repaired": 45,
+            "harmed": 0,
+            "edit_rms_p50": 1.4125587940216064,
+            "phase_chord_mean": 0.0
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true,
+    "source_canonical_timing_for_time_phase_diagnostic": true
+  },
+  {
+    "side": "wisig",
+    "tables": {
+      "2_aligned": {
+        "selected": 64,
+        "accepted": 62,
+        "readouts": {
+          "raw": {
+            "matches": 54,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.02948719635605812
+          },
+          "global_only": {
+            "matches": 57,
+            "repaired": 4,
+            "harmed": 1,
+            "edit_rms_p50": 0.05753469839692116,
+            "phase_chord_mean": 0.02948720008134842
+          },
+          "affine": {
+            "matches": 57,
+            "repaired": 4,
+            "harmed": 1,
+            "edit_rms_p50": 0.05753469839692116,
+            "phase_chord_mean": 0.02948720008134842
+          },
+          "affine_plus_slow": {
+            "matches": 56,
+            "repaired": 3,
+            "harmed": 1,
+            "edit_rms_p50": 0.05839322879910469,
+            "phase_chord_mean": 0.02892402373254299
+          },
+          "pixel_phase_bound": {
+            "matches": 58,
+            "repaired": 5,
+            "harmed": 1,
+            "edit_rms_p50": 0.09580202400684357,
+            "phase_chord_mean": 0.013800260610878468
+          },
+          "paired_reference": {
+            "matches": 62,
+            "repaired": 8,
+            "harmed": 0,
+            "edit_rms_p50": 0.11782552301883698,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 92,
+        "accepted": 88,
+        "readouts": {
+          "raw": {
+            "matches": 76,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.03617031127214432
+          },
+          "global_only": {
+            "matches": 81,
+            "repaired": 5,
+            "harmed": 0,
+            "edit_rms_p50": 0.054891638457775116,
+            "phase_chord_mean": 0.03617031127214432
+          },
+          "affine": {
+            "matches": 81,
+            "repaired": 5,
+            "harmed": 0,
+            "edit_rms_p50": 0.054891638457775116,
+            "phase_chord_mean": 0.03617031127214432
+          },
+          "affine_plus_slow": {
+            "matches": 81,
+            "repaired": 5,
+            "harmed": 0,
+            "edit_rms_p50": 0.056245289742946625,
+            "phase_chord_mean": 0.03534393385052681
+          },
+          "pixel_phase_bound": {
+            "matches": 82,
+            "repaired": 10,
+            "harmed": 4,
+            "edit_rms_p50": 0.3706890642642975,
+            "phase_chord_mean": 0.0116633465513587
+          },
+          "paired_reference": {
+            "matches": 88,
+            "repaired": 12,
+            "harmed": 0,
+            "edit_rms_p50": 0.4637409448623657,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 83,
+        "accepted": 80,
+        "readouts": {
+          "raw": {
+            "matches": 45,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.21069355309009552
+          },
+          "global_only": {
+            "matches": 46,
+            "repaired": 8,
+            "harmed": 7,
+            "edit_rms_p50": 0.655731201171875,
+            "phase_chord_mean": 0.2106935828924179
+          },
+          "affine": {
+            "matches": 46,
+            "repaired": 8,
+            "harmed": 7,
+            "edit_rms_p50": 0.655731201171875,
+            "phase_chord_mean": 0.20903867483139038
+          },
+          "affine_plus_slow": {
+            "matches": 46,
+            "repaired": 9,
+            "harmed": 8,
+            "edit_rms_p50": 0.6575202345848083,
+            "phase_chord_mean": 0.20440241694450378
+          },
+          "pixel_phase_bound": {
+            "matches": 51,
+            "repaired": 13,
+            "harmed": 7,
+            "edit_rms_p50": 0.9400961995124817,
+            "phase_chord_mean": 0.11812864243984222
+          },
+          "paired_reference": {
+            "matches": 80,
+            "repaired": 35,
+            "harmed": 0,
+            "edit_rms_p50": 1.140570044517517,
+            "phase_chord_mean": 0.0
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 81,
+        "accepted": 78,
+        "readouts": {
+          "raw": {
+            "matches": 51,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0,
+            "phase_chord_mean": 0.1528509110212326
+          },
+          "global_only": {
+            "matches": 55,
+            "repaired": 8,
+            "harmed": 4,
+            "edit_rms_p50": 0.16224032640457153,
+            "phase_chord_mean": 0.1528509110212326
+          },
+          "affine": {
+            "matches": 53,
+            "repaired": 6,
+            "harmed": 4,
+            "edit_rms_p50": 0.16224032640457153,
+            "phase_chord_mean": 0.149064838886261
+          },
+          "affine_plus_slow": {
+            "matches": 53,
+            "repaired": 6,
+            "harmed": 4,
+            "edit_rms_p50": 0.19366073608398438,
+            "phase_chord_mean": 0.14562217891216278
+          },
+          "pixel_phase_bound": {
+            "matches": 52,
+            "repaired": 7,
+            "harmed": 6,
+            "edit_rms_p50": 0.454576313495636,
+            "phase_chord_mean": 0.071057990193367
+          },
+          "paired_reference": {
+            "matches": 78,
+            "repaired": 27,
+            "harmed": 0,
+            "edit_rms_p50": 0.5371626615524292,
+            "phase_chord_mean": 0.0
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true,
+    "source_canonical_timing_for_time_phase_diagnostic": true
+  }
+]

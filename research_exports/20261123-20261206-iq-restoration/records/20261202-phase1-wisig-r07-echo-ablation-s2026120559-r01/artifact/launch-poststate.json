@@ -1,0 +1,36 @@
+{
+  "status": "VERIFIED",
+  "frozen_output_verified": true,
+  "live_worker_observed": false,
+  "observed_worker": null,
+  "terminal": {
+    "dataset": "wisig",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r07-echo-ablation-s2026120559-r01-release",
+      "code_commit": "c9d80919161a244ad54fcb1ece1a4c573c95c015",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r07-echo-ablation-s2026120559-r01"
+    },
+    "logs": {
+      "predict": {
+        "size": 539,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "SOURCE_NO_QUERY_SMOKE_PASS wisig",
+          "CROSSFIT_VIEW_PREDICTED clean 1200",
+          "CROSSFIT_VIEW_PREDICTED practical_low_urban 1200"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    }
+  }
+}

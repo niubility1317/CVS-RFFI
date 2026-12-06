@@ -1,0 +1,192 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "接收算子分量诊断的 LoRa 原生格式修复与双侧评分",
+  "description": "R109 WiSig 三景预测只读复用。独立补跑 LoRa，保持仿真作用、权重、两种求解设置与评分矩阵。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "exact-action",
+    "stationary-propagation",
+    "iq-image",
+    "matched-solver"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109",
+    "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105",
+    "20261206-diagnostic-source-v-noise-axes-lora-wisig-s2026120541-r106",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101",
+    "20261206-diagnostic-exact-source-v-solver-lora-wisig-s2026120541-r102"
+  ],
+  "replaces_run_id": "20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109",
+  "authorization": "当前双侧共享恢复研发目标已授权在合法源 V 对同包模拟接收作用和已冻结 R105 进行配对诊断。",
+  "code": {
+    "commit": "1df8926f4e44a7e37823dc5281d480059a039319",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_action_components.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "每侧从 R105/R106 固定源 V 物理包使用原 R101 不变的抽样法，五个 RX 各 24 包。三景均复现原观测和 R106 五条判决。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "固定同侧 R105 forward_adjoint，不更新模型。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105/SIDE/forward_adjoint/model.pt",
+        "role": "模型在各自合法 U_s 独立从零训练并已冻结评分。"
+      }
+    ],
+    "contract_check_ref": "R105 原物理包、冻结默认识别头和同包强参照；R100 无附加噪声源 V 精确重放规则。",
+    "provenance_verdict": "VERIFIED R105、R106 和 R101 均 SOURCE_SCORED、truth-last、target_reads=0；各侧模型、预测和权重在实际路径核实。",
+    "selection_rule": "各固定接收算子与求解条件。原设定 0.7/CG2，压力 12/CG12。所有接收算子读出均指定同包同真噪声，仅用于反事实。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "仅 LoRa 使用 GPU2，预检可用 10860 MiB。本轮直接复用 R109 已冻结 WiSig 三景判决。原 GPU3 已释放，其他 owner 保持。",
+    "remote_run_root": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110",
+    "remote_log_root": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_action_components dispatch n607-project:/releases/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110-release/runtime.json",
+    "stop_rule": "原 WiSig 未达到冻结、LoRa 原生长度或重放判决不一致、数值或数据权限错误即停止。双侧证据完整前不评分。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/state.json",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/prediction.json",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/predictions.npz",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/source-scores.json",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/prediction.json",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/predictions.npz",
+    "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "三景与逐侧同包改对/改错、正确率、源 RX 分层配对 95% 区间。",
+      "固定与压力两求解条件对照。在同样真实噪声下隔离真实传播时变与镜像项，给出对照间同包改对和误改。",
+      "按原模拟无附加噪声观测计算前向误差，并将每阶段求解前后状态通过同一个真实算子，比较观测拟合。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "solver",
+      "receiver_component"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/predictions.npz; n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_action_components score n607-project:/releases/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-action-components",
+      "method": "exact_source_v_receiver_components",
+      "purpose": "两阶段同样扣除精确噪声，使用学习算子、平稳传播、无共轭镜像及完整精确算子配对。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_action_components.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R105 模型 seed 2026120541。R101 面板随机种子 2026120701，评估 seed 2026120315 仅用于配对区间。",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_action_components predict n607-project:/releases/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110-release/runtime.json lora",
+      "output_root": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora",
+      "log_path": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/predict.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/prediction.json",
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/predictions.npz",
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-action-components",
+      "method": "exact_source_v_receiver_components",
+      "purpose": "R109 三景全量冻结，源标签未读取，本次仅参加同一独立评分。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_action_components.py",
+      "resolved_config_ref": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": null,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R105 模型 seed 2026120541。R101 面板随机种子 2026120701，评估 seed 2026120315 仅用于配对区间。",
+      "command": "只读复用 n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/predictions.npz",
+      "output_root": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig",
+      "log_path": "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/predict.log",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/prediction.json",
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r109/wisig/predictions.npz",
+        "n607-project:/runs/20261206-diagnostic-source-v-action-components-lora-wisig-s2026120541-r110/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "LoRa uses registered 8192 native capture with provided zero external context and latency compensation. WiSig uses archived 256-point validation_full post-sync/no-EQ and uncropped draw0 realization.",
+    "Oracle trace provides simulated additive noise only and retains channel effects and original capture noise. Both model variants maintain learned channel/priors and replace noise at both stages only in the oracle readout.",
+    "No source TX truth reads during prediction. Independent CPU scorer after both complete frozen matrices. No target data; no deployment claim for these readouts."
+  ],
+  "registered_at": "2026-12-06T10:18:46+00:00"
+}

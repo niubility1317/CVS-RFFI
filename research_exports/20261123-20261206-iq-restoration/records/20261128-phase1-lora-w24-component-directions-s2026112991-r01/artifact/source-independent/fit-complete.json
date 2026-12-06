@@ -1,0 +1,149 @@
+{
+  "status": "SOURCE_FROZEN",
+  "base": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+  "steps": 48000,
+  "model_seed": 2026112991,
+  "batch": 16,
+  "branch_weights": [
+    0.35,
+    0.65
+  ],
+  "parameters": 25732,
+  "fit": 20000,
+  "held": 500,
+  "seconds": 5373.0791621408425,
+  "peak_cuda": 5836035072,
+  "held_trajectory": {
+    "2000": [
+      {
+        "center_cosine": 0.9285243148803711,
+        "edge_cosine": 0.9409722747802735,
+        "native_cosine": 0.9565861153602601,
+        "weak_spectrum": 0.09684145611524582,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9285849471092225,
+        "edge_cosine": 0.9410229630470276,
+        "native_cosine": 0.9566405773162842,
+        "weak_spectrum": 0.09676351761817932,
+        "identity": 0.0,
+        "common_near": 0.8277026753425598,
+        "common_far": 0.9421753764152527,
+        "private_near": 0.8785534906387329,
+        "private_far": 0.9410019445419312
+      }
+    ],
+    "6000": [
+      {
+        "center_cosine": 0.9287988624572754,
+        "edge_cosine": 0.9409585371017456,
+        "native_cosine": 0.9570339579582214,
+        "weak_spectrum": 0.096519602060318,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9291419572830201,
+        "edge_cosine": 0.9408172445297242,
+        "native_cosine": 0.9572833905220032,
+        "weak_spectrum": 0.09610244393348694,
+        "identity": 0.0,
+        "common_near": 0.8423196196556091,
+        "common_far": 0.9429580459594726,
+        "private_near": 0.879336838722229,
+        "private_far": 0.9410572967529297
+      }
+    ],
+    "12000": [
+      {
+        "center_cosine": 0.9290749320983887,
+        "edge_cosine": 0.941215606212616,
+        "native_cosine": 0.957529974937439,
+        "weak_spectrum": 0.09620624786615371,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9300907802581787,
+        "edge_cosine": 0.9416566095352172,
+        "native_cosine": 0.958242184638977,
+        "weak_spectrum": 0.09454394853115082,
+        "identity": 0.0,
+        "common_near": 0.8553462543487549,
+        "common_far": 0.9441384372711181,
+        "private_near": 0.881191541671753,
+        "private_far": 0.9415185832977295
+      }
+    ],
+    "24000": [
+      {
+        "center_cosine": 0.929341721534729,
+        "edge_cosine": 0.941370735168457,
+        "native_cosine": 0.9579124374389648,
+        "weak_spectrum": 0.09592804390192032,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9319024410247803,
+        "edge_cosine": 0.9423282480239868,
+        "native_cosine": 0.960087405204773,
+        "weak_spectrum": 0.09123540478944779,
+        "identity": 0.0,
+        "common_near": 0.8598729133605957,
+        "common_far": 0.9445448942184448,
+        "private_near": 0.8828884024620056,
+        "private_far": 0.9436016707420349
+      }
+    ],
+    "36000": [
+      {
+        "center_cosine": 0.9294506511688232,
+        "edge_cosine": 0.941345805644989,
+        "native_cosine": 0.9580577249526978,
+        "weak_spectrum": 0.09576357960700989,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9330211567878723,
+        "edge_cosine": 0.9426110391616821,
+        "native_cosine": 0.9609250707626342,
+        "weak_spectrum": 0.0891597375869751,
+        "identity": 0.0,
+        "common_near": 0.8620625486373902,
+        "common_far": 0.9450523467063904,
+        "private_near": 0.8837472424507141,
+        "private_far": 0.9447919878959655
+      }
+    ],
+    "48000": [
+      {
+        "center_cosine": 0.9294925990104675,
+        "edge_cosine": 0.9414945645332337,
+        "native_cosine": 0.9581261100769043,
+        "weak_spectrum": 0.09570251160860062,
+        "identity": 0.0
+      },
+      {
+        "center_cosine": 0.9335285215377808,
+        "edge_cosine": 0.9433558568954468,
+        "native_cosine": 0.9613038358688355,
+        "weak_spectrum": 0.08825781869888305,
+        "identity": 0.0,
+        "common_near": 0.863123475074768,
+        "common_far": 0.9452292184829711,
+        "private_near": 0.8841659803390503,
+        "private_far": 0.945323145866394
+      }
+    ]
+  },
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0,
+  "component_angle_weight": 0.5,
+  "component_groups": [
+    "common_near",
+    "common_far",
+    "private_near",
+    "private_far"
+  ]
+}

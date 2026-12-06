@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-lora-multiview-s2026114913-r01",
+  "group_id": "phase1-staged-scratch-dura-real-gain",
+  "display_name": "lora 多场景双分支保持 train",
+  "description": "Fresh 18000-step source-only fusion, persistent branch teacher constraints, and fixed full formal test.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "scratch",
+    "dura",
+    "real-gain",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "User requested both data sets retrained and complete seven-view formal tests; existing per-dataset source teacher permissions apply.",
+  "code": {
+    "commit": "6e35cb5da5986a2cad01299ed0a1d5ae11dc9dc1",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261130-phase1-lora-multiview-s2026114913-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "All registered source L/U roles, U TX hidden.",
+    "label_map_ref": "TX31-40 mapped 0-9; L_s labels only in training, U_s true TX hidden; source V truth only in independent scorer",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "15 registered held-out LoRa RX remain unopened by this run"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Online generic source-only paired perturbations; exact simulated action/noise excluded from losses."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": "LoRa authorized E104 source L/clean-pseudo U guidance and same-contract source teacher; only generic source U perturbations.",
+    "claim_scope": "L true labels, U hidden TX and E104 clean pseudo labels; no source V/target/exact action."
+  },
+  "checkpoint": {
+    "initialization": "All deployment recovery parameters random or fixed identity/zero physical initialization.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa source waveform teacher"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "same-contract source R17 waveform teacher"
+      },
+      {
+        "ref": "LoRa W24 E104",
+        "role": "frozen source L and U clean pseudo-label teacher"
+      }
+    ],
+    "contract_check_ref": "Existing source contract, frozen source teacher provenance and source role metadata; no target-selected candidates.",
+    "provenance_verdict": "Fresh deployment recovery parameters. Teachers have same dataset source contract and do not enter deployment.",
+    "selection_rule": "Fixed final source step 18000; no V or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU1 >=10240 MiB free",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-lora-multiview-s2026114913-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-lora-multiview-s2026114913-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-lora-multiview-s2026114913-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_multiview_source publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-lora-multiview-s2026114913-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset lora",
+    "stop_rule": "Stop on illegal data/checkpoint, collision, nonfinite loss/gradients, no first-step source smoke, or systemic technical failure; preserve artifacts and other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.log",
+    "fit.json",
+    "model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "clean",
+      "six practical accuracy",
+      "paired repaired/harmed/net",
+      "RX-stratified paired bootstrap",
+      "RX/TX/day",
+      "training seconds",
+      "peak CUDA",
+      "parameters",
+      "measured latency"
+    ],
+    "dimensions": [
+      "complete registered target matrix; all candidate predictions frozen before independent truth-last scoring"
+    ],
+    "prediction_ref": "formal predictions registered separately after source freeze",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_formal_score"
+  },
+  "rows": [
+    {
+      "row_id": "lora_staged_scratch",
+      "method": "Fresh DURA/R17 plus real frequency gain, teacher branch retention in joint training.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_multiview_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-lora-multiview-s2026114913-r01-release/runtime.json",
+      "data_overrides": {
+        "phase_steps": 6000,
+        "total_steps": 18000,
+        "target_reads": 0,
+        "V_reads": 0,
+        "F_reads": "frozen E104 guidance",
+        "TX_reads": "source L only",
+        "U_truth_reads": 0,
+        "exact_action_reads": 0
+      },
+      "seeds": {
+        "model": 2026114913,
+        "split": 392005,
+        "data": 2026114913,
+        "augmentation": 2026114914,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and lawful source sampling/augmentation seeds; evaluation uses existing frozen observation keys when applicable.",
+      "k": null,
+      "scenario": [
+        "source generic independent perturbation"
+      ],
+      "optimizer": "AdamW each phase reset, lr1e-4 to 1e-6 cosine, clip1",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3 source phases x 6000 updates; fresh weights; fixed terminal step",
+      "output_root": "n607-project:/runs/20261130-phase1-lora-multiview-s2026114913-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-lora-multiview-s2026114913-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_multiview_source fit n607-project:/releases/20261130-phase1-lora-multiview-s2026114913-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "fit.log",
+        "fit.json",
+        "model.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Fixed method and full formal matrix: project:/automation_reports/CV-SincNet/20261130-phase1-multiview-branch-retention-r01/preregistration.md.",
+    "Previous target results exposed; no target data or statistics used for training, thresholds, schedule or weight selection."
+  ],
+  "registered_at": "2026-11-29T17:22:00+00:00"
+}

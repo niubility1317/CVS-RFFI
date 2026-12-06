@@ -1,0 +1,173 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-lora-r69-formal-control-s2026114433-r01",
+  "group_id": "phase1-lora-hard-margin-development-screen",
+  "display_name": "LoRa adapted R69 formal control predictions",
+  "description": "Fixed LoRa-source-trained R69 adaptation with historical gate and half-dose, 2000 packets per registered RX x seven scenes; truth scoring deferred.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "recognizer-guided",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261123-phase1-lora-dura-residual-practical-m1-r01",
+    "20261123-phase1-lora-dura-residual-gate-m1-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "6b6739bccd1697da1ce3aee80030437c7c2f8e7e",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off, independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-lora-r69-formal-control-s2026114433-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "Original registered 2000 blind indices per target RX; original full 8192-point channel_job per RX, view and index.",
+    "label_map_ref": "Official ten-class labels connected after all six modes and both views freeze.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "all registered LoRa target receivers"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "not used by this run"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Original native 8192-point Full practical_low_urban post_sync/noEQ, same per-ID target channel_job and session/seed as historical full test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Fixed per-packet adapted R69 and frozen E104/default head predictions; no target fitting or truth scoring.",
+    "external_method_exception": null,
+    "claim_scope": "Fixed source L and E104 U pseudo-label trained trio gate, current packet predictions only; no target fitting."
+  },
+  "checkpoint": {
+    "initialization": "LoRa source-trained R69 architecture, historical source-trained gate and half-dose; frozen E104 default head. Not original WiSig DURA v1 weights.",
+    "sources": [
+      {
+        "ref": "20261123-phase1-lora-dura-residual-practical-m1-r01",
+        "role": "LoRa source-trained adapted R69"
+      },
+      {
+        "ref": "20261123-phase1-lora-dura-residual-gate-m1-r01",
+        "role": "LoRa source-trained frozen gate"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "frozen E104/default head"
+      }
+    ],
+    "contract_check_ref": "Prior frozen checkpoints and same lora_rx5_main_v1:392005 role/receiver/ten-class identities; strict loads",
+    "provenance_verdict": "No cross-dataset checkpoint. LoRa source-only pretarget fixed weights; historic target results have been exposed and source V used by E104 selection.",
+    "selection_rule": "Previously fixed LoRa adapted R69 baseline; no target-dependent selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 3,7,2,1,6,4,0,5; four CPU channel workers; protect others.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-lora-r69-formal-control-s2026114433-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-lora-r69-formal-control-s2026114433-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-lora-r69-formal-control-s2026114433-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_lora_formal_r69 publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-lora-r69-formal-control-s2026114433-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, target contract mismatch, output collision, nonfinite outputs, incomplete predictions or scoring failure; preserve all other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "predictions-frozen.json",
+    "predictions/*__*__adapted_r69.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "frozen per-packet default-head predictions",
+      "per-receiver/view inference and channel time"
+    ],
+    "dimensions": [
+      "all registered LoRa RX, 2000 packets each",
+      "clean and six practical views"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-lora-r69-formal-control-s2026114433-r01/predictions",
+    "scorer_ref": "deferred independent truth-side scoring after candidate formal predictions freeze"
+  },
+  "rows": [
+    {
+      "row_id": "lora_adapted_r69_formal_control",
+      "method": "Previously frozen source-trained LoRa R69 adaptation, source gate and half-dose, followed by frozen E104 default head.",
+      "purpose": "baseline",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_lora_formal_r69.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-lora-r69-formal-control-s2026114433-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_per_receiver": 2000,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed source-trained LoRa adaptation; original registered per-packet full channel observations.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; frozen inference only.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "All registered RX x 2000 packets x seven views x one fixed adapted R69 baseline; no truth scoring.",
+      "output_root": "n607-project:/runs/20261128-phase1-lora-r69-formal-control-s2026114433-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-lora-r69-formal-control-s2026114433-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_lora_formal_r69 predict n607-project:/releases/20261128-phase1-lora-r69-formal-control-s2026114433-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "predictions-frozen.json",
+        "predictions/*__*__adapted_r69.npy"
+      ]
+    }
+  ],
+  "notes": [
+    "Historic full target benchmark exposed.",
+    "Adapted LoRa R69 source weights and gate have a distinct identity from fixed WiSig DURA v1.",
+    "Only baseline predictions; independent truth-side scoring deferred until all candidate formal predictions freeze."
+  ],
+  "registered_at": "2026-11-29T01:54:22+00:00"
+}

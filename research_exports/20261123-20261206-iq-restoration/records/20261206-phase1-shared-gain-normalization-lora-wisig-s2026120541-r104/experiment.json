@@ -1,0 +1,430 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "共享接收响应归一化与幅度监督",
+  "description": "固定滤波、相位和时序复合响应对当前包 anchor 的 RMS，将整体幅度交由独立正实头。第二版再加同侧源 U 的精确无附加噪声观测幅度监督。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "F-free",
+    "receive-gain",
+    "response-normalization",
+    "source-amplitude-supervision"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103",
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户持续授权开展 LoRa 和 WiSig 数据独立、结构同一的并行源域恢复网络研发。",
+  "code": {
+    "commit": "51c2a20d53c22952bf1b586efcf33f3f9a5ffe8e",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261206-phase1-expanded-source-lora-wisig-s2026120541-r60/SIDE/expanded_selection.npz（源 U）及 n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/predictions.npz（源 V）",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "读取各自 R60 独立已验证的 12,800 源包及同源受扰、参考、无附加噪声仿真信号，不读取 TX 标签。",
+      "V": "同侧 R103、R92 的源 V 物理接收包，三景每侧 600 包。预测固定前不读取 V TX。"
+    },
+    "train_ratio": "Own-side source U: 2560 packets per each of 5 source receivers, 12800 physical packets in training pool per dataset; separate dataset pools. 60 held-out source U packets are not used for training.",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "仅复用已核实的同侧 R60 源 U 仿真缓存及 R92 原源 V 观测和固定分类器输入，目标访问为 0。",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子源域筛查。按原项目双侧共同晋级触发正式实验；本次发布不读取正式目标。"
+  },
+  "checkpoint": {
+    "initialization": "四个 source-U 训练行各自随机初始化。冻结历史模型只用于源域相同输入的比较。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "R92 基准只用于既有源晋级对照。"
+      },
+      {
+        "ref": "n607-project:/runs/20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103/SIDE/predictions.npz",
+        "role": "只读同包已冻结 gain_delay 判决，隔离归一化的作用。"
+      }
+    ],
+    "contract_check_ref": "R60 自有侧源 U 与 R92、R103 自有侧源 V 已验证。保留原受扰观测、识别器和默认头。",
+    "provenance_verdict": "VERIFIED 同侧 R60/R92/R103 产物和状态，均无目标读取。",
+    "selection_rule": "各侧各版固定 1280 步。保持对 R92 和现行强对照的源晋级规则。额外报告同包 R103 gain_delay 配对区间，以及两版直接对比。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 共享恢复研发",
+    "gpu_policy": "LoRa normalized_gain GPU2（10690 MiB free）、supervised_gain GPU3（16307 MiB）；WiSig normalized_gain GPU7（12367 MiB）、supervised_gain GPU6（7975 MiB）。单 GPU 一个本任务进程，其他 owner 保持，CPU mmap 流式输入。",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/state.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/source-scores.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/model.pt",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/fit.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/model.pt",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/fit.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/model.pt",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/fit.json",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/model.pt",
+    "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/fit.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean 与两困难源域场景正确包数、同包改对／改错、RX 分层 95% 配对区间。保留 R92 与各强恢复对照，并比较同侧 R103 gain_delay 和两版。",
+      "Clean 与困难视图的实际幅度和复合响应归一化尺度，Clean 前投影误差，扰动 RMS，实际源包、参数、耗时和单包延迟。"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-normalized_gain",
+      "method": "normalized_gain",
+      "purpose": "在包内共同坐标下固定复合接收响应 RMS",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.9,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_action_weight": 1.0,
+        "action_half_width": 16,
+        "action_gain_limit": 4.0,
+        "bound_noise_by_innovation": false,
+        "cg_steps": 2,
+        "normalize_receive_response": true,
+        "response_floor": 0.125,
+        "receive_amplitude_weight": 0.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json lora normalized_gain",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/normalized_gain/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-supervised_gain",
+      "method": "supervised_gain",
+      "purpose": "在包内共同坐标下固定复合接收响应 RMS并监督近无噪声的幅度投影",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.9,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_action_weight": 1.0,
+        "action_half_width": 16,
+        "action_gain_limit": 4.0,
+        "bound_noise_by_innovation": false,
+        "cg_steps": 2,
+        "normalize_receive_response": true,
+        "response_floor": 0.125,
+        "receive_amplitude_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json lora supervised_gain",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/lora/supervised_gain/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-normalized_gain",
+      "method": "normalized_gain",
+      "purpose": "在包内共同坐标下固定复合接收响应 RMS",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.9,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_action_weight": 1.0,
+        "action_half_width": 16,
+        "action_gain_limit": 4.0,
+        "bound_noise_by_innovation": false,
+        "cg_steps": 2,
+        "normalize_receive_response": true,
+        "response_floor": 0.125,
+        "receive_amplitude_weight": 0.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json wisig normalized_gain",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/normalized_gain/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-supervised_gain",
+      "method": "supervised_gain",
+      "purpose": "在包内共同坐标下固定复合接收响应 RMS并监督近无噪声的幅度投影",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 6,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.9,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_action_weight": 1.0,
+        "action_half_width": 16,
+        "action_gain_limit": 4.0,
+        "bound_noise_by_innovation": false,
+        "cg_steps": 2,
+        "normalize_receive_response": true,
+        "response_floor": 0.125,
+        "receive_amplitude_weight": 1.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104-release/runtime.json wisig supervised_gain",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/wisig/supervised_gain/fit.json"
+      ]
+    }
+  ],
+  "notes": "同一恢复器类和前向，唯一版差为源训练的接收幅度损失。两侧独立训练。R104 仍在单种子双侧源晋级阶段。",
+  "registered_at": "2026-12-06T08:04:29+00:00"
+}

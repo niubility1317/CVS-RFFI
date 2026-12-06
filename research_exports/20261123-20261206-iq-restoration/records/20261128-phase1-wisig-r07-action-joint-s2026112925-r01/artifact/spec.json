@@ -1,0 +1,211 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+  "group_id": "phase1-wisig-r07-action-internal-real-gain",
+  "display_name": "WiSig R07 信道估计与内部实增益联合训练",
+  "description": "冻结 R02、R17 先验和 WiSig 实增益，只用源 U 真实 Full 低城区配对联合训练 R07 信道估计与内部三方向增益。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "source-screen",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-wisig-r17-spectral-gain-s2026112877-r01",
+    "20261128-phase1-wisig-r17-full-source-s2026112889-r01",
+    "20261128-phase1-wisig-r17-urban-source-s2026112893-r01",
+    "20261128-phase1-wisig-r17-gain-dose-s2026112901-r01",
+    "20261128-phase1-wisig-r17-amplitude-gain-s2026112905-r01",
+    "20261128-phase1-wisig-r17-internal-gain-s2026112909-r01",
+    "20261128-phase1-wisig-r17-internal-joint-s2026112917-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "c919c0ffccdc3d652bc6196f1ceef63df07fd98a",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-r07-action-joint-s2026112925-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Source V RX3: seed 2026112925+day choose 100 per day 1/2/3, excluding original 1800 and six additional 300 panels plus smoke ID.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Original source full/post_sync/noEQ, 25MHz, 2462MHz, reference SNR 30 dB, reflect boundary, restoration/validation/draw0; clean and practical_low_urban."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Only source U_s IQ and simulated paired disturbances. Frozen R17/realgain IQ models; no F weights or outputs in fit, no TX labels or V/target. Source V labels only in independent scorer after all two-view predictions fixed."
+  },
+  "checkpoint": {
+    "initialization": "Same-contract source-selected original R17 with R07 estimator trainable, R02 and R17 priors frozen; new three-direction gain head zero initialized, separate WiSig realgain source prior frozen. Previous candidates only supply exclusion IDs or controls.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-only realgain and prior physical-gain candidate as frozen controls; source V RX1 already exposed"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Full unroll_unshared R17 E20/4940; source-only TX-free F-free training"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source U-trained PacketUNet parent of realgain"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Fixed final 1500 steps; low-urban paired net >=2 in each deterministic half vs direct, R17, WiSig realgain, first fusion and urban fusion; clean net >=-2 vs each; 2000 paired bootstrap 95% interval."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 7,2,3,6,1,4,0,5; LoRa GPU5 protected.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_action_joint publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-r07-action-joint-s2026112925-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source/checkpoint, output collision, nonfinite update, absent finite nonzero first-step gradients for all three directions, incomplete predictions or scorer failure. Preserve other owners and outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.log",
+    "fit.json",
+    "gain.pt",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "score.log",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "two half nets",
+      "2000 paired-bootstrap 95% interval",
+      "source fit seconds",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "source V RX3, 100/day for days 1,2,3",
+      "300 IDs excluding prior 3600 and one smoke",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_r07_action_internal_gain",
+      "method": "Train R07 action estimator and internal three-direction real gain; frozen R02, original R17 priors and WiSig realgain; 3 stages/6 CG.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_action_joint.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-r07-action-joint-s2026112925-r01-release/runtime.json",
+      "data_overrides": {
+        "U_batch": 16,
+        "V": 300,
+        "screen_RX": 3,
+        "screen_per_day": 100,
+        "exclude_previous_panel": 3600,
+        "exclude_smoke_count": 1,
+        "F_reads": 0
+      },
+      "seeds": {
+        "model": 2026112925,
+        "split": 392005,
+        "data": 2026112925,
+        "augmentation": 2026101902,
+        "support": null,
+        "evaluation": 2026112928
+      },
+      "seed_notes": "Existing epoch01 Full low urban source observations; source selector seed model + day, halves +3. No support.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW weight_decay 1e-4, R07 LR 1e-5, gain LR 3e-4, cosine to 1e-6, gradient clip 1",
+      "lr": 1e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1500 updates x16 source U = 24000 exposures; 3 stages/6 CG per noisy and clean pass; inherited R17 and realgain costs separate.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-r07-action-joint-s2026112925-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_action_joint fit n607-project:/releases/20261128-phase1-wisig-r07-action-joint-s2026112925-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "fit.log",
+        "fit.json",
+        "gain.pt",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "score.log",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "All prior 3600 source-screen IDs and source V smoke ID 5fa0fd382eb8af0fbc4cc08b excluded; source V historically exposed.",
+    "Source U Full low urban paired cache quantile>=0.15; no F/TX/V/target training. Same-contract source-selected R17 and independent realgain.",
+    "R02 and R17 priors frozen; R07 estimator and internal gain trainable; no LoRa checkpoint transfer.",
+    "Loss waveform MSE + .3 spectral + 1.5 clean R17 retention + 1.0 noisy R17 retention + .1 physical |A(clean)-observed|².",
+    "Frozen default-head source scoring after all predictions fixed; target benchmark historically exposed, full target and DURA v1 remain missing."
+  ]
+}

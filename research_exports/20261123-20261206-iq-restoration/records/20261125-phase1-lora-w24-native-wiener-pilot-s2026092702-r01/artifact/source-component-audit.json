@@ -1,0 +1,54 @@
+{
+  "n": 100,
+  "threshold_unchanged": true,
+  "target_reads": 0,
+  "score_after_predictions": true,
+  "scenes": {
+    "practical_high": {
+      "active": 94,
+      "true_signal_power_retained": {
+        "0-100kHz": 0.9867355823516846,
+        "100-200kHz": 0.6496447324752808,
+        "200-350kHz": 0.747041642665863,
+        "350-500kHz": 0.7125270962715149
+      },
+      "noise_power_retained": {
+        "0-100kHz": 0.7439579367637634,
+        "100-200kHz": 0.3144790530204773,
+        "200-350kHz": 0.2907297611236572,
+        "350-500kHz": 0.281441330909729
+      },
+      "correct": {
+        "raw": 91,
+        "no_noise": 99,
+        "half_actual": 33,
+        "half_signal_only": 33,
+        "half_noise_only": 92,
+        "half_signal_no_noise": 33
+      }
+    },
+    "practical_low_urban": {
+      "active": 100,
+      "true_signal_power_retained": {
+        "0-100kHz": 0.8345144987106323,
+        "100-200kHz": 0.3616977334022522,
+        "200-350kHz": 0.40290769934654236,
+        "350-500kHz": 0.3913830816745758
+      },
+      "noise_power_retained": {
+        "0-100kHz": 0.6149020791053772,
+        "100-200kHz": 0.2857897877693176,
+        "200-350kHz": 0.28331443667411804,
+        "350-500kHz": 0.28144267201423645
+      },
+      "correct": {
+        "raw": 39,
+        "no_noise": 88,
+        "half_actual": 20,
+        "half_signal_only": 17,
+        "half_noise_only": 48,
+        "half_signal_no_noise": 28
+      }
+    }
+  }
+}

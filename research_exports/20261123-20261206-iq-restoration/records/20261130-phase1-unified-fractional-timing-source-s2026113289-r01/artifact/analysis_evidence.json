@@ -1,0 +1,249 @@
+{
+  "run_id": "20261130-phase1-unified-fractional-timing-source-s2026113289-r01",
+  "observed_at": "2026-11-30T22:55:02+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "c06938e68281551ea0d28608b5256587a3fb6e96"
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "source_role": "U_s",
+      "packets": 256,
+      "code_commit": "c06938e68281551ea0d28608b5256587a3fb6e96",
+      "matched_source_run": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+      "frozen_parent_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 21.64474220899865,
+      "screening_seconds": 19.079137357883155,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "round": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "original_clock": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "full_integer": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "moving": 0,
+          "median_abs_offset": 0,
+          "fractional_count": 0,
+          "nominal_median_abs_offset": 0
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "round": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "original_clock": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            },
+            "full_integer": {
+              "matches": 239,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "moving": 0,
+          "median_abs_offset": 0,
+          "fractional_count": 0,
+          "nominal_median_abs_offset": 0
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 136,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 138,
+              "recovered": 4,
+              "lost": 2
+            },
+            "round": {
+              "matches": 138,
+              "recovered": 4,
+              "lost": 2
+            },
+            "original_clock": {
+              "matches": 138,
+              "recovered": 4,
+              "lost": 2
+            },
+            "full_integer": {
+              "matches": 138,
+              "recovered": 4,
+              "lost": 2
+            }
+          },
+          "moving": 0,
+          "median_abs_offset": 0,
+          "fractional_count": 0,
+          "nominal_median_abs_offset": 0
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "source_role": "U_s",
+      "packets": 256,
+      "code_commit": "c06938e68281551ea0d28608b5256587a3fb6e96",
+      "matched_source_run": "20261130-phase1-unified-continuous-sync-spectral-source-s2026113289-r01",
+      "frozen_parent_commit": "9355cecd18e700cb3f634891fc65105f6894c321",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 7.989495783112943,
+      "screening_seconds": 0.7952361898496747,
+      "views": {
+        "clean": {
+          "candidates": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "round": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "original_clock": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "full_integer": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            }
+          },
+          "moving": 0,
+          "median_abs_offset": 0,
+          "fractional_count": 0,
+          "nominal_median_abs_offset": 0
+        },
+        "practical_high": {
+          "candidates": {
+            "raw": {
+              "matches": 249,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 242,
+              "recovered": 1,
+              "lost": 8
+            },
+            "round": {
+              "matches": 242,
+              "recovered": 1,
+              "lost": 8
+            },
+            "original_clock": {
+              "matches": 251,
+              "recovered": 2,
+              "lost": 0
+            },
+            "full_integer": {
+              "matches": 242,
+              "recovered": 1,
+              "lost": 8
+            }
+          },
+          "moving": 245,
+          "median_abs_offset": 1.9756152629852295,
+          "fractional_count": 245,
+          "nominal_median_abs_offset": 24
+        },
+        "practical_low_urban": {
+          "candidates": {
+            "raw": {
+              "matches": 156,
+              "recovered": 0,
+              "lost": 0
+            },
+            "fractional": {
+              "matches": 147,
+              "recovered": 9,
+              "lost": 18
+            },
+            "round": {
+              "matches": 148,
+              "recovered": 10,
+              "lost": 18
+            },
+            "original_clock": {
+              "matches": 150,
+              "recovered": 3,
+              "lost": 9
+            },
+            "full_integer": {
+              "matches": 147,
+              "recovered": 12,
+              "lost": 21
+            }
+          },
+          "moving": 164,
+          "median_abs_offset": 1.8414068222045898,
+          "fractional_count": 164,
+          "nominal_median_abs_offset": 24
+        }
+      }
+    }
+  }
+}

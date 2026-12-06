@@ -1,0 +1,231 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 邻点复数预测融合",
+  "description": "用非零延迟的实收 IQ 预测中心复数采样，差值映射到强分支坐标，另一路提供相干信息用于估计修正幅度。按同一权重评估保相位幅度修正和完整复数修正，重点统计新产生的共同错包纠错以及最差接收机退化。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01"
+  ],
+  "code": {
+    "commit": "b81736dd9f0ef95f83c27bc15f16bd4776d9a86c",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, frozen legal source U and V branch caches, two native GPU workers.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_blind_innovation_source.py",
+      "experiments/pamf_lora_main/unified_stage_tail_cascade.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "4745 trainable parameters across two phases. 2048 existing lawful U physical packets, two Practical observations and existing Clean subset. Center-blind raw prediction 240 steps, then held predictor and teacher guided fusion 360 steps. Same split across views; 512 disjoint physical packets for the new head audit.",
+      "validation": "Original fixed blind V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Reuse cached seven views and archived predictions, independent CPU truth after both native matrices."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "The fixed V panel has prior source experiments. New head holds out 512 U physical packets. Earlier frozen branches used the original lawful source U pool. Current target reads zero.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Legal frozen realgain/R17 native branches and a new center-blind complex predictor and fusion head. Inherited control predictions retain their original identity.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Verified source U original observations, frozen branches, and frozen source teacher pseudo labels/logits. No U true TX."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+        "role": "Original source V controls on fixed physical rows, commit c2083aaa3d00efd8ac3bbbb21fde7e48c8177aeb."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Read archived half-strength decisions as a control only."
+      }
+    ],
+    "selection_rule": "Fixed seed, optimizer and last source step. Same paired full, alternate and half-strength controls. Independently evaluate same frozen weight with radial and full complex corrections. Original source promotion criterion and joint wrong-decision coverage."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-blind-innovation",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01 experiments.pamf_lora_main.unified_blind_innovation_source",
+    "gpu_policy": "GPU3 LoRa and GPU1 WiSig, one owned worker per GPU. Identical waveform generation and source V cache reuse; one native learner per dataset.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01",
+    "stop_rule": "Stop only the affected owned worker on contract/provenance violation, nonfinite execution, incompatible native IQ, colliding output, or incomplete prediction freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean and six Practical independent paired decisions",
+      "receiver-stratified intervals and receptor/TX/day breakouts",
+      "coverage among same-packet misses by full, other, and half strength",
+      "paired historical formal receiver results and actual preparation/fit/prediction times"
+    ],
+    "dimensions": [
+      "1200 LoRa source V physical packets",
+      "1800 WiSig source V physical packets",
+      "Clean and six Practical",
+      "radial-only and full complex, fixed shared weights"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_blind_innovation_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "BlindInnovationFusion",
+      "purpose": "Native noncentral complex predictor and one branch-conditioned dose, evaluated with and without orthogonal complex correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_blind_innovation_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122351,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122351
+      },
+      "seed_notes": "Original V packet order and observation seeds. New held U selection, fit seeds and V bootstrap 2026122351.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0005,
+        "steps": 600,
+        "predictor_steps": 240,
+        "predictor_lr": 0.0008,
+        "fusion_steps": 360,
+        "fusion_lr": 0.0005
+      },
+      "budget_ref": "240 predictor and 360 fusion steps on GPU3, batch 4.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_blind_innovation_source worker n607-project:/releases/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "BlindInnovationFusion",
+      "purpose": "Native noncentral complex predictor and one branch-conditioned dose, evaluated with and without orthogonal complex correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_blind_innovation_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122351,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122351
+      },
+      "seed_notes": "Original V packet order and observation seeds. New held U selection, fit seeds and V bootstrap 2026122351.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0005,
+        "steps": 600,
+        "predictor_steps": 240,
+        "predictor_lr": 0.0008,
+        "fusion_steps": 360,
+        "fusion_lr": 0.0005
+      },
+      "budget_ref": "240 predictor and 360 fusion steps on GPU1, batch 16.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_blind_innovation_source worker n607-project:/releases/20261202-phase1-unified-practical-blind-innovation-source-s2026122351-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ]
+}

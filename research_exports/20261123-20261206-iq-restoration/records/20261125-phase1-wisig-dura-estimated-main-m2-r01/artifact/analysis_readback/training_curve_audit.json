@@ -1,0 +1,195 @@
+{
+  "bank-iq.log": {
+    "lines": 4,
+    "flags": []
+  },
+  "fit-blind.log": {
+    "lines": 401,
+    "flags": [],
+    "initial": [
+      8.971285820007324,
+      {},
+      2.392539015971124
+    ],
+    "terminal": [
+      3.007035732269287,
+      {},
+      9371.73363272287
+    ],
+    "minimum": [
+      1.9345064163208008,
+      10200
+    ],
+    "bins": [
+      3.814642,
+      3.407463,
+      3.403829,
+      3.191432,
+      3.115478,
+      3.157724,
+      3.131825,
+      3.177231
+    ],
+    "min_window_last_5000": 2.023625612258911
+  },
+  "fit-estimated.log": {
+    "lines": 401,
+    "flags": [],
+    "initial": [
+      9.381620407104492,
+      {
+        "action": 0.9973028302192688,
+        "variance": 3.175553321838379
+      },
+      2.752797346096486
+    ],
+    "terminal": [
+      3.0059664249420166,
+      {},
+      9198.582588392077
+    ],
+    "minimum": [
+      1.9373955726623535,
+      10200
+    ],
+    "bins": [
+      3.876394,
+      3.424099,
+      3.442568,
+      3.209536,
+      3.114499,
+      3.151053,
+      3.119257,
+      3.170221
+    ],
+    "min_window_last_5000": 2.022831916809082,
+    "aux_rows": 101,
+    "action": {
+      "first": 0.9973028302192688,
+      "last": 0.9967256784439087,
+      "median_chunks": [
+        0.996143,
+        0.99555,
+        0.995199,
+        0.995399,
+        0.995381,
+        0.994786,
+        0.99534,
+        0.995954
+      ]
+    },
+    "variance": {
+      "first": 3.175553321838379,
+      "last": 3.72006893157959,
+      "median_chunks": [
+        4.039965,
+        4.024886,
+        4.088048,
+        4.063833,
+        3.883083,
+        4.163422,
+        4.353323,
+        3.984377
+      ]
+    },
+    "aux_fraction_median": 0.10752255267154825,
+    "aux_fraction_avg_over_logged_steps": 0.0270628334873835,
+    "last_aux_step": 39700
+  },
+  "fit-smoke-blind.log": {
+    "lines": 4,
+    "flags": []
+  },
+  "fit-smoke-estimated.log": {
+    "lines": 4,
+    "flags": []
+  },
+  "predict-default-full-cross_both.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-default-full-cross_rx.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-default-residual-cross_both.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-default-residual-cross_rx.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-strong-full-cross_both.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-strong-full-cross_rx.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-strong-residual-cross_both.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "predict-strong-residual-cross_rx.log": {
+    "lines": 9,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "score-cpu.log": {
+    "lines": 0,
+    "flags": []
+  },
+  "smoke-readout.log": {
+    "lines": 2,
+    "flags": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()"
+    ]
+  },
+  "controller.log": {
+    "lines": 23,
+    "flags": []
+  },
+  "paired": {
+    "early": [
+      [
+        1,
+        -6.282329554352373e-07
+      ],
+      [
+        100,
+        -0.012801576852798036
+      ],
+      [
+        200,
+        0.00020933151245117188
+      ]
+    ],
+    "last": [
+      40000,
+      -0.0010693073272705078
+    ],
+    "median_delta_common": -0.003961948156356865,
+    "median_delta_common_last5k": -0.004832314848899788,
+    "absolute_max_gap": [
+      0.025635957717895508,
+      1900
+    ]
+  }
+}

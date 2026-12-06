@@ -1,0 +1,110 @@
+{
+  "remote_submit": {
+    "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02-release",
+    "code_commit": "8aa17cb57da21a1ead01094c01ab824baf9a44aa",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02"
+  },
+  "controller": null,
+  "state": {
+    "status": "TECHNICAL_FAILURE",
+    "reason": "fit/lora/observation failed. See n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/lora/observation/fit.log",
+    "target_reads": 0
+  },
+  "workers": [],
+  "dispatcher": {
+    "bytes": 3248,
+    "tail": [
+      "    result = self.fn(*self.args, **self.kwargs)",
+      "  File \"n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02-release/experiments/pamf_lora_main/observation_gain_source.py\", line 415, in run_side",
+      "    job.result()",
+      "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/concurrent/futures/_base.py\", line 458, in result",
+      "    return self.__get_result()",
+      "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/concurrent/futures/_base.py\", line 403, in __get_result",
+      "    raise self._exception",
+      "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/concurrent/futures/thread.py\", line 58, in run",
+      "    result = self.fn(*self.args, **self.kwargs)",
+      "  File \"n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02-release/experiments/pamf_lora_main/observation_gain_source.py\", line 410, in two_arms",
+      "    child(root, runtime, \"fit\", side, arm, gpu=gpu)",
+      "  File \"n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02-release/experiments/pamf_lora_main/observation_gain_source.py\", line 402, in child",
+      "    raise RuntimeError(f\"{command}/{side}/{arm} failed. See {log.name}\")",
+      "RuntimeError: fit/lora/observation failed. See n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r02/lora/observation/fit.log"
+    ]
+  },
+  "logs": {
+    "lora/prepare.log": {
+      "bytes": 492,
+      "tail": [
+        "  return self.fget.__get__(instance, owner)()",
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS lora",
+        "SOURCE_PAIRS_READY lora 1280"
+      ]
+    },
+    "lora/observation_repeat/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    },
+    "lora/observation_variance/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    },
+    "lora/observation/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    },
+    "wisig/prepare.log": {
+      "bytes": 72,
+      "tail": [
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS wisig",
+        "SOURCE_PAIRS_READY wisig 1280"
+      ]
+    },
+    "wisig/observation_repeat/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    },
+    "wisig/observation_variance/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    },
+    "wisig/observation/fit.log": {
+      "bytes": 1441,
+      "tail": [
+        "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/serialization.py\", line 1002, in load",
+        "    raise ValueError(\"f must be a string filename in order to use mmap argument\")",
+        "ValueError: f must be a string filename in order to use mmap argument"
+      ]
+    }
+  },
+  "frozen_fits": {
+    "lora": [],
+    "wisig": []
+  },
+  "prediction_ready": {
+    "lora": false,
+    "wisig": false
+  },
+  "gpu_apps": []
+}

@@ -1,0 +1,41 @@
+{
+  "status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 5
+  },
+  "artifacts": [
+    "panel.json",
+    "state.json"
+  ],
+  "cwd": "n607-project:/releases/20261201-phase1-lora-unified-branch-refit-s2026120261-r01-release",
+  "args": [
+    "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.dura_real_gain_unified_branch_refit",
+    "fit",
+    "n607-project:/releases/20261201-phase1-lora-unified-branch-refit-s2026120261-r01-release/runtime.json"
+  ],
+  "gpu": [
+    "5"
+  ],
+  "smoke": {
+    "bytes": 517,
+    "tail": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+      "  return self.fget.__get__(instance, owner)()",
+      "UNIFIED_SOURCE_STEP lora 1 1.0111925601959229 986.2109375",
+      "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+    ]
+  },
+  "fit": {
+    "bytes": 810,
+    "tail": [
+      "UNIFIED_SOURCE_STEP lora 80 2.138221025466919 1967.5146484375",
+      "UNIFIED_SOURCE_STEP lora 120 2.0862956047058105 453.6917724609375",
+      "UNIFIED_SOURCE_STEP lora 160 2.014551877975464 452.8267517089844",
+      "UNIFIED_SOURCE_STEP lora 200 3.3751728534698486 663.8621826171875"
+    ]
+  }
+}

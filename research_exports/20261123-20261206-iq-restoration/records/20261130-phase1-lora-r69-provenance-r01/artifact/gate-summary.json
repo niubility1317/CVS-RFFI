@@ -1,0 +1,30 @@
+{
+  "schema": "lora_residual_disturbance_gate_v1",
+  "protocol": "lora_full_packets_v1",
+  "practical": {
+    "processing_route": "residual",
+    "snapshot_fs": 256000,
+    "snapshot_samples": 256,
+    "delay_samples": 8,
+    "power_reference": "packet_rms",
+    "geometry": "shared_within_packet",
+    "realization": "independent_per_chirp",
+    "equalization": false
+  },
+  "source_receivers": [
+    "b200_1",
+    "b200_mini_1",
+    "b210_1",
+    "pluto_1",
+    "rtl_1"
+  ],
+  "support_seed": 2026112379,
+  "margin": 0.5,
+  "fit_packets": 4000,
+  "calibration_packets": 6000,
+  "practical_realizations": 8000,
+  "threshold": 0.4528636537731776,
+  "F_reads": 0,
+  "TX_labels_read": 0,
+  "target_reads": 0
+}

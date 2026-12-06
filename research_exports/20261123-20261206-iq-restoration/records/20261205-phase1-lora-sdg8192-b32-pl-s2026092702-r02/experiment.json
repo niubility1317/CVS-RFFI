@@ -1,0 +1,168 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+  "group_id": "phase1-lora-sdg-8192-training-adjustment",
+  "display_name": "LoRa SDG 8192 点作者批次 32 源域训练调整",
+  "description": "保留当前 SDG 2×8192 原始 IQ、源端增强、PL、种子和源域预算，将批次从 4 调整为作者设置的 32，检查源 L/V 收敛。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "sdg",
+    "8192",
+    "batch32",
+    "semi-supervised",
+    "truth-last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261205-phase1-lora-native-iq-pl-m5-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-05 用户要求 SDG 全长输入并调整训练，使源训练和验证正常；当前批次 4 早期接近随机，增加同种子 batch 32 验证，不停止原训练。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "SDG full native packet unit-RMS I/Q [2,8192], 1 MHz; same physical L/U/V and target IDs as parent.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "Ordinary current-model source-U PL, threshold .95 weight 1, final 16 epochs.",
+    "claim_scope": "Same established, previously exposed LoRa target benchmark; native-input adaptations with different visible waveform lengths; one seed."
+  },
+  "checkpoint": {
+    "initialization": "Scratch, no parent classifier state loaded.",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch; same previously validated LoRa physical split as parent.",
+    "selection_rule": "Among the last 16 source-PL epochs choose best accuracy on fixed stratified 500 source-V packets, then minimum NLL; evaluate all source L and V after freezing."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex SDG batch-32 owner",
+    "gpu_policy": "One candidate worker on N607 GPU 5/6/7, live free memory >=8500 MiB; CUDA allocator capped to 25% of total GPU memory. Existing owners and the original batch-4 row continue.",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/logs",
+    "local_artifact_root": "project:/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.native_iq_sdg_b32_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop this candidate only for failed source smoke, invalid protocol, source worker failure or invalid frozen prediction. Keep all original run workers and partial artifacts."
+  },
+  "expected_artifacts": [
+    "32-packet actual-source GPU smoke with accepted-PL branch and checkpoint roundtrip",
+    "F/sdg-2026092702/resolved_config.json, epochs-stage1.jsonl, stage1.pt and complete.json",
+    "predictions/sdg-2026092702/complete.json with 15 receiver predictions",
+    "independent truth-last score and summary"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L accuracy/NLL",
+      "source V accuracy/NLL",
+      "PL accepted/exposed",
+      "clean target accuracy",
+      "macro F1",
+      "per RX and TX accuracy",
+      "duration",
+      "peak GPU memory"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.native_iq_sdg_b32_delivery watch-score; truth only after prediction freeze"
+  },
+  "rows": [
+    {
+      "row_id": "sdg-2026092702",
+      "method": "SDG author MACNN on 2×8192 IQ; source L batch 32, native depth 1/0 contrast and ordinary PL",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_sdg_b32.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "200 epochs; labeled and U batch 32, ordinary PL0.95 final 16 epochs; same optimizer, objectives and W24 source-L augmentation as batch-4 parent.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/logs/train-sdg-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_sdg_b32 train n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/configs/train-sdg-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/F/sdg-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/predictions/sdg-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-sdg8192-b32-pl-s2026092702-r02/readout/scores-sdg-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One same-seed candidate; the active original SDG batch-4 row is preserved and continues independently.",
+    "Batch size changes optimizer-step count per epoch and contrast sample composition, so this is a whole-training comparison, not an isolated memory change.",
+    "On one real balanced 4-sample source batch at initialization, weighted adversarial contrast first-convolution gradient norm 1.0343 versus identity CE 0.01789. This is a limited diagnostic, not proof of the sole cause.",
+    "Local actual-source GPU smoke forced all 32 U pseudo-labels to be accepted only for worst-case memory testing; training keeps the registered threshold 0.95."
+  ],
+  "registered_at": "2026-12-05T14:43:19+00:00"
+}

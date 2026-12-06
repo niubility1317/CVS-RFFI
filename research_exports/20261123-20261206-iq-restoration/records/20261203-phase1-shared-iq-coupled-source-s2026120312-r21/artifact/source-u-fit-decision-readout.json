@@ -1,0 +1,100 @@
+[
+  {
+    "side": "lora",
+    "physical_packets": 300,
+    "source_role": "U_s",
+    "training_rows_only": true,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "results": {
+      "21": {
+        "low_suburban_aligned": {
+          "selected": 93,
+          "admitted": 90,
+          "raw": 64,
+          "restored": 64,
+          "repaired": 1,
+          "harmed": 1,
+          "edit_rms_p50": 0.06284960359334946
+        },
+        "low_suburban_causal": {
+          "selected": 97,
+          "admitted": 1,
+          "raw": 1,
+          "restored": 1,
+          "repaired": 0,
+          "harmed": 0,
+          "edit_rms_p50": 0.046909134835004807
+        },
+        "low_urban_aligned": {
+          "selected": 98,
+          "admitted": 96,
+          "raw": 41,
+          "restored": 44,
+          "repaired": 4,
+          "harmed": 1,
+          "edit_rms_p50": 0.11485110968351364
+        },
+        "low_urban_causal": {
+          "selected": 102,
+          "admitted": 6,
+          "raw": 4,
+          "restored": 4,
+          "repaired": 0,
+          "harmed": 0,
+          "edit_rms_p50": 0.06843411177396774
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "physical_packets": 300,
+    "source_role": "U_s",
+    "training_rows_only": true,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "results": {
+      "21": {
+        "low_suburban_aligned": {
+          "selected": 93,
+          "admitted": 89,
+          "raw": 82,
+          "restored": 82,
+          "repaired": 0,
+          "harmed": 0,
+          "edit_rms_p50": 0.05169519782066345
+        },
+        "low_suburban_causal": {
+          "selected": 97,
+          "admitted": 88,
+          "raw": 80,
+          "restored": 79,
+          "repaired": 0,
+          "harmed": 1,
+          "edit_rms_p50": 0.05317219719290733
+        },
+        "low_urban_aligned": {
+          "selected": 98,
+          "admitted": 96,
+          "raw": 49,
+          "restored": 49,
+          "repaired": 1,
+          "harmed": 1,
+          "edit_rms_p50": 0.0659339427947998
+        },
+        "low_urban_causal": {
+          "selected": 102,
+          "admitted": 97,
+          "raw": 66,
+          "restored": 65,
+          "repaired": 1,
+          "harmed": 2,
+          "edit_rms_p50": 0.06321807950735092
+        }
+      }
+    }
+  }
+]

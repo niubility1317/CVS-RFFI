@@ -1,0 +1,33 @@
+{
+  "dataset": "wisig",
+  "first_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 2
+  },
+  "worker": null,
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-robust-worst-rx-s2026120789-r01-release",
+    "code_commit": "adab4ba0e5080c2982fdb3a28cb525c1b20c8ea6",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-robust-worst-rx-s2026120789-r01"
+  },
+  "initial_predict_bytes": 537,
+  "final_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 2
+  },
+  "final_predict_bytes": 537,
+  "pointers": {
+    "dataset": "wisig",
+    "read_only_pointers": true,
+    "files": {
+      "model.pt": "n607-project:/runs/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01/model.pt",
+      "fit.json": "n607-project:/runs/20261202-phase1-wisig-r17-robust-likelihood-s2026120769-r01/fit.json"
+    }
+  },
+  "first_process_observation": "terminal_prediction_readback",
+  "status": "VERIFIED",
+  "utc": "2026-12-02T05:22:10.915533+00:00"
+}

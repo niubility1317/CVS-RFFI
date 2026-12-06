@@ -1,0 +1,240 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 粗恢复与后段的分组权重合并",
+  "description": "从源域合法的半强度模型出发，按祖先更新一致性将同一层的参数分组，分别学习两阶段混合和强度。导出分组版和同权重阶段平均版。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261202-phase1-unified-practical-receiver-keep-source-s2026122397-r01",
+    "20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+    "20261202-phase1-unified-practical-low-panel-tuning-source-s2026122071-r01"
+  ],
+  "code": {
+    "commit": "a54afd942025c148e8fe07dab03127871297e9fc",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native IQ, frozen source teacher and complete same-contract frozen restoration branches, FP32 and CUDA Graph.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_coherent_stage_merge_source.py",
+      "experiments/pamf_lora_main/unified_coherent_stage_merge.py",
+      "experiments/pamf_lora_main/unified_final_residual_fusion_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "Use the original legal U physical split of 2048/512, two Practical views and aligned Clean subset. Fit only 16 scalar coefficients per dataset. Low-urban protection draws training-only source receiver and pseudo-category rows.",
+      "validation": "Fixed blind source V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Seven same-packet scenarios. Independent CPU scoring after both predictions freeze."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Repeated ordered V panel, used for frozen prediction and independent source truth only. Formal historical exposures are recorded separately.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Source IQ and cached source-only Clean pseudo-label guidance, lawful same-contract ancestry, and differentiable frozen source reader during fitting. Export plain folded native recovery without the reader or group side information.",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "No truth TX in U, zero V used for fitting, zero target inputs or statistics. Matching stage and alternate frozen V controls verify identical physical rows."
+  },
+  "checkpoint": {
+    "initialization": "Strict original half-strength mixture of the two lawful U-fitted single-domain native ancestors. Four update agreement groups per stage, initialize both learned coefficients at 0.5.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "The lawful half-strength state and unchanged initial objective reference."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-group-tuning-source-s2026122071-r01",
+        "role": "Same-contract frozen ancestor group_projected, code 9575bfba5a0a492b85a504b448b14f1e371e6c1b."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-low-panel-tuning-source-s2026122071-r01",
+        "role": "Same-contract frozen ancestor low_panel_projected, code 876056dee94d1432da1725a59d29b434d3e2c103."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Frozen stage-only source V controls, code 7a14291cc6bbb18a7254f11fc8b7bbb93ed86ea6."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-receiver-keep-source-s2026122397-r01",
+        "role": "Frozen alternate branch on matched physical rows, code ba27e7753ad79ae670aee42e3722e6c6288cf934."
+      }
+    ],
+    "selection_rule": "Fixed last 240-step export. Same-head comparison of four agreement groups versus their population-weighted average in each stage. Both share the existing two-data source promotion criterion."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-coherent-stage-merge",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01 experiments.pamf_lora_main.unified_coherent_stage_merge_source",
+    "gpu_policy": "GPU7 LoRa and GPU1 WiSig, one worker per GPU. Reuse source U and V views. CUDA Graph for teacher preparation and folded V prediction.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01",
+    "stop_rule": "Stop owned work on source provenance/row failure, nonfinite gradient or output, wrong native boundary, a failed exact folding check, colliding output or incomplete scoring prerequisite."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "lora/output-edits.json",
+    "wisig/output-edits.json",
+    "lora/head.pt",
+    "wisig/head.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "two-stage fitted mixture coefficients and group occupancy",
+      "separate source U fit and blind held rows",
+      "same-packet Clean and six Practical paired 95 percent intervals versus original, half-strength and stage substitution",
+      "all source RX/TX/day, actual IQ deformation and prediction/training duration"
+    ],
+    "dimensions": [
+      "1200 LoRa and 1800 WiSig source V",
+      "Clean and six Practical",
+      "group-specific and stage-averaged folded weights"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_coherent_stage_merge_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "NativeCoherentStageMerge",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_coherent_stage_merge_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122431,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Preserve physical split seed 2026122391. Use batch seed 2026122431, separate receiver keep seed 2026122432.",
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 240,
+        "batch": 4,
+        "lr": 0.025
+      },
+      "budget_ref": "GPU7, 240 coefficient steps after cached source views.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_coherent_stage_merge_source worker n607-project:/releases/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json",
+        "head.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "NativeCoherentStageMerge",
+      "purpose": "Fit 16 common-structure scalars and freeze two native forward arms from that one fit.",
+      "config_ref": "experiments/pamf_lora_main/unified_coherent_stage_merge_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122431,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Preserve physical split seed 2026122391. Use batch seed 2026122431, separate receiver keep seed 2026122432.",
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 240,
+        "batch": 16,
+        "lr": 0.025
+      },
+      "budget_ref": "GPU1, 240 coefficient steps after cached source views.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_coherent_stage_merge_source worker n607-project:/releases/20261202-phase1-unified-practical-coherent-stage-merge-source-s2026122431-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json",
+        "head.pt"
+      ]
+    }
+  ]
+}

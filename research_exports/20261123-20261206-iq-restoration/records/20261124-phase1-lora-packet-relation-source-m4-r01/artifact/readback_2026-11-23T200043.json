@@ -1,0 +1,121 @@
+{
+  "time": "2026-11-23T20:00:43.423442+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "waveform": 0,
+      "relation": 4
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "0",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "0"
+      },
+      "nvidia": {
+        "gpu": "0",
+        "mib": 856
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 856
+      }
+    }
+  ],
+  "logs": {
+    "fit-relation.log": {
+      "bytes": 19095,
+      "completed_views": 0,
+      "step": 6850,
+      "records": 138,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.754490613937378,
+          1.1548885107040405,
+          0.08399442583322525,
+          -3.710933208465576,
+          3.355055332183838,
+          2.5472359657287598
+        ],
+        "6000": [
+          1.6953246593475342,
+          1.0779401063919067,
+          0.08064046502113342,
+          -4.050953388214111,
+          3.1652679443359375,
+          2.3989946842193604
+        ]
+      }
+    },
+    "fit_smoke-relation.log": {
+      "bytes": 132,
+      "completed_views": 0
+    },
+    "fit_smoke-waveform.log": {
+      "bytes": 132,
+      "completed_views": 0
+    },
+    "fit-waveform.log": {
+      "bytes": 18284,
+      "completed_views": 0,
+      "step": 6550,
+      "records": 132,
+      "finite": true,
+      "held": {
+        "1800": [
+          1.7749015092849731,
+          1.1611990928649902,
+          0.08951782435178757,
+          -3.914120674133301,
+          3.529334306716919,
+          2.7520811557769775
+        ],
+        "6000": [
+          1.6993447542190552,
+          1.0414555072784424,
+          0.08220882713794708,
+          -4.531546115875244,
+          3.326495409011841,
+          2.5909807682037354
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

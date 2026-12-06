@@ -1,0 +1,22 @@
+{
+  "source_run": "20261205-phase1-lora-drift-raw-balanced-pl-s2026092702-r06",
+  "source_unlabeled_sample": {
+    "n": 2048,
+    "confidence_at_least_0_6": 59,
+    "at_least_0_7": 0
+  },
+  "source_validation_sample": {
+    "n": 4000,
+    "confidence_at_least_0_6": 106,
+    "correct_among_accepted": 90,
+    "accuracy": 0.8490566037735849
+  },
+  "source_training_trend": {
+    "epoch_75_val_500": 157,
+    "epoch_99_val_500": 200,
+    "epoch_100_val_500": 178
+  },
+  "target_reads": 0,
+  "unlabeled_tx_truth_reads": 0,
+  "note": "Source-only diagnostic; sample sizes are limited; target benchmark previously exposed."
+}

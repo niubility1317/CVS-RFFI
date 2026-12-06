@@ -1,0 +1,36 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-private-band-factorial-source-m2-r01-release",
+  "code_commit": "d5bc5e8ba08ab89b337e8447936ebb9dd19ddb65",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-private-band-factorial-source-m2-r01",
+  "state": "SOURCE_SCORED",
+  "smoke": {
+    "gpu": 3,
+    "status": "PASS"
+  },
+  "timing": {
+    "gpu": 3
+  },
+  "prediction_workers": [
+    {
+      "route": "full",
+      "gpu": 3
+    },
+    {
+      "route": "residual",
+      "gpu": 6
+    }
+  ],
+  "reserve": {
+    "gpu": 3,
+    "frozen_n": 11100
+  },
+  "scorer": {
+    "device": "CPU",
+    "clean_n": 12000,
+    "truth_after_all_predictions": true
+  },
+  "endpoint_top1_mismatches": 0
+}

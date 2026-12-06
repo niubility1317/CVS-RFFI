@@ -1,0 +1,407 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Matched source-only frozen recognizer guidance",
+  "description": "Supplementary comparison: split-specific source-only F guidance at weights .25 and 1.0, identical restoration architecture and budget to frozen F-free r92 local025. Keep only confident original clean predictions at .95 for KL on restored disturbed views. No true TX or target fitting.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-teacher",
+    "matched-budget"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-local-waveform-lora-wisig-s2026120541-r92",
+    "20261206-diagnostic-projected-gain-oracle-lora-wisig-s2026120541-r97",
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r27"
+  ],
+  "replaces_run_id": null,
+  "authorization": "docs/PROJECT_PROTOCOL.md source-only recognizer guidance exception explicitly authorizes both W24 E104 and Tri-SIG-TIME SSL F0 own-side source U. Active goal authorizes separate matched comparison when both permissions are available.",
+  "code": {
+    "commit": "99e616789ffad92c12fe549cd63ecd90841274f8",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "Own-side source U: 2560 packets per each of 5 source receivers, 12800 physical packets in training pool per dataset; separate dataset pools. 60 held-out source U packets are not used for training.",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Same 600 packets per side, each of Clean, low suburban and low urban, compared with matching r92 local025 and registered strong controls.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "No target data. Independent source V truth only after both fixed predictions.",
+    "external_method_exception": null,
+    "claim_scope": "Supplementary recognized-head guidance with pseudo-labels, distinct from the F-free primary method."
+  },
+  "checkpoint": {
+    "initialization": "Fresh independently for each dataset and variant, same shared code and training rules.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-local-waveform-lora-wisig-s2026120541-r92/SIDE/local025/model.pt",
+        "role": "Same-side matched source-V comparator only."
+      },
+      {
+        "ref": "n607-project:/releases/20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01-release/runtime.json",
+        "role": "LoRa native W24 E104 same-contract original frozen reader pointer; historical restorer weight is not used."
+      },
+      {
+        "ref": "n607-project:/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json",
+        "role": "WiSig same-contract Tri-SIG-TIME SSL F0 original frozen reader pointer."
+      }
+    ],
+    "contract_check_ref": "n607-project:/runs/20261203-phase1-shared-iq-coupled-source-s2026120312-r27/SIDE/coupled/fit.json: same training_recognizer implementation and reader identities, U_s from scratch, source_tx/source_v/target reads zero. r92 matched candidate weights are read only for evaluation.",
+    "provenance_verdict": "VERIFIED same-side W24 E104 and Tri-SIG-TIME SSL F0 under authorized source-only roles, and r92 comparator. Real-checkpoint smoke confirms input gradient and exact scoring equality.",
+    "selection_rule": "Two fixed source-verified strengths .25/1.0 and one fixed confidence .95, same-side r92 local025 matched comparison. No target evaluation unless both source gates pass."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa physical GPUs 3/7; WiSig 2/6. One run worker per GPU. Verified free GPU memory 18625/12355/10588/10097 MiB. Other workloads unchanged.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/state.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/score.log",
+    "n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/submit.json",
+    "n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/controller.log",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same-packet source V accuracy, paired repair/harm, equal edit and receiver-stratified intervals against matched F-free r92 and existing strong controls.",
+      "Measure qualifying pseudo-label coverage, teacher forward counts/cache time, training resource and existing batch-1 inference latency."
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-teacher025",
+      "method": "teacher025",
+      "purpose": "From scratch on own-side source U, add frozen recognition KL for eligible paired restored IQ. Compare to matched r92 F-free.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "training_teacher": true,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_teacher_weight": 0.25,
+        "teacher_confidence": 0.95
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher025",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json lora teacher025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher025/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher025/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-teacher100",
+      "method": "teacher100",
+      "purpose": "From scratch on own-side source U, add frozen recognition KL for eligible paired restored IQ. Compare to matched r92 F-free.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "training_teacher": true,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_teacher_weight": 1.0,
+        "teacher_confidence": 0.95
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher100",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json lora teacher100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher100/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/lora/teacher100/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-teacher025",
+      "method": "teacher025",
+      "purpose": "From scratch on own-side source U, add frozen recognition KL for eligible paired restored IQ. Compare to matched r92 F-free.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher025/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "training_teacher": true,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_teacher_weight": 0.25,
+        "teacher_confidence": 0.95
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher025",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher025/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json wisig teacher025",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher025/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher025/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-teacher100",
+      "method": "teacher100",
+      "purpose": "From scratch on own-side source U, add frozen recognition KL for eligible paired restored IQ. Compare to matched r92 F-free.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher100/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 6,
+        "training_teacher": true,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.3,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_teacher_weight": 1.0,
+        "teacher_confidence": 0.95
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher100",
+      "log_path": "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher100/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98-release/runtime.json wisig teacher100",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher100/model.pt",
+        "n607-project:/runs/20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98/wisig/teacher100/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Native 8192 and 256 complex IQ, same independently sourced r60 pools, 1280 updates, effective batch 20, same R92 local025 objective plus one confidence-masked KL term.",
+    "Read source U original Clean soft posterior from frozen teacher once per physical packet. Paired restored disturbed IQ uses own-side default reader and both views. True TX roles hidden.",
+    "Both sides share teacher confidence .95. Candidate weights are .25 and 1.0. Do not use a recognizer at inference inside G. Source V/target unread in fit, both source predictions fixed before scorer.",
+    "Published as an authorized split-specific recognition guidance ablation alongside the primary F-free recovery line."
+  ]
+}

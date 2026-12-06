@@ -1,0 +1,201 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-best-train-s2026120131-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Formal expanded source refit of the selected shared complex restorer",
+  "description": "One matched complex_direction architecture selected by the seven-view source ranking. Fresh 5120-U fit per dataset.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-formal-selection-s2026120121-r01",
+    "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "45145e0ce4ea575fba169ae6ac355555cb040519",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-best-train-s2026120131-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa8192 / WiSig256, identical UnifiedJointClockRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 prior lawful source U training physical packets, same six deterministic practical views.",
+      "screen": "256 wholly unused source U physical packets per side, clean, High and Low urban."
+    },
+    "physical_ids_ref": "Original combined source fit and disjoint new screen seed 2026113308.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source-only teacher guidance with exact parent provenance, receive-only inference."
+  },
+  "checkpoint": {
+    "initialization": "Seeded from scratch. Both spectral output heads start at exact identity.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+        "role": "reuse exact same-method source-only waveform targets for 2560 IDs; no model state inheritance"
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "reuse paired IQ and frozen source-only scores for 2560 fixed IDs"
+      },
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "same authorized frozen heads to generate 2560 additional source waveform targets"
+      }
+    ],
+    "selection_rule": "Fixed step 1200 freeze. No target reads. Source selection and all previous screen panels are excluded from expanded fit."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-best-train-s2026120131-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_best_formal_train publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261201-phase1-unified-best-train-s2026120131-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop a row for source ranking mismatch, cache identity or legal provenance mismatch, nonfinite loss or gradient, or exclusive output conflict. On matching formal freeze continue the separately registered seven-scene test."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/model.pt",
+    "wisig/fit.json",
+    "wisig/model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "formal training updates",
+      "fit source count and cohort separation",
+      "extra source target coverage",
+      "preparation/training elapsed seconds"
+    ],
+    "dimensions": [
+      "same selected native architecture",
+      "LoRa and WiSig"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Selected complex_direction, same two heads and loss, expanded source-only formal fit",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_best_formal_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-best-train-s2026120131-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 5120,
+        "screen_source": 0,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": null,
+        "reused_source": 2560,
+        "extra_source": 2560
+      },
+      "seeds": {
+        "model": 2026120131,
+        "split": 392005,
+        "data": 2026120132,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and optimizer 2026120131; 2560 extra legal source-U IDs fixed by 2026120132, exclude selection and past screens.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0008,
+        "end_lr": 8e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "1200 AdamW steps, 8 per side native batch. Same loss as the 600-step pilot.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_best_formal_train worker n607-project:/releases/20261201-phase1-unified-best-train-s2026120131-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Selected complex_direction, same two heads and loss, expanded source-only formal fit",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_best_formal_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-best-train-s2026120131-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 5120,
+        "screen_source": 0,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": null,
+        "reused_source": 2560,
+        "extra_source": 2560
+      },
+      "seeds": {
+        "model": 2026120131,
+        "split": 392005,
+        "data": 2026120132,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and optimizer 2026120131; 2560 extra legal source-U IDs fixed by 2026120132, exclude selection and past screens.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0008,
+        "end_lr": 8e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1.0
+      },
+      "budget_ref": "1200 AdamW steps, 32 per side native batch. Same loss as the 600-step pilot.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-best-train-s2026120131-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_best_formal_train worker n607-project:/releases/20261201-phase1-unified-best-train-s2026120131-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "User requested the best shared source candidate in formal training and testing. Both classifiers remain frozen.",
+    "Two sets of 5120 lawful source U packets each, 2560 exact cached pairs and simulated 2560 new, six scenarios. Neither U true TX, source V, target nor exact simulator components are read.",
+    "Same native IQ-only 13243-parameter class and all fit objective terms as selected pilot; fixed formal seed and last-step freeze. Copy only source targets from the pilot.",
+    "One independent launch review and local source split/cache-contract negatives pass."
+  ],
+  "registered_at": "2026-11-30T16:31:20+00:00"
+}

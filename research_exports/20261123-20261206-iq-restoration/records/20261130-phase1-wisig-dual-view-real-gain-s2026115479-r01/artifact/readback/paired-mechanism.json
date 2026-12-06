@@ -1,0 +1,114 @@
+{
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "truth_last": true,
+  "analysis_only": true,
+  "views": {
+    "clean": {
+      "ratio_median": 3.2660298541275986e-05,
+      "ratio_p95": 6.078933500460581e-05,
+      "dose_bins": [
+        {
+          "left": 0,
+          "right": 0.01,
+          "count": 1200,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.01,
+          "right": 0.03,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.03,
+          "right": 0.06,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.06,
+          "right": null,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        }
+      ],
+      "original_r17_vs_dura": {
+        "repaired": 7,
+        "harmed": 8,
+        "net": -1,
+        "half_nets": [
+          4,
+          -5
+        ],
+        "difference_pp": -0.08333333333333333,
+        "ci95_difference_pp": [
+          -0.6666666666666666,
+          0.5
+        ],
+        "passes": false
+      }
+    },
+    "practical_low_urban": {
+      "ratio_median": 0.006431196771722707,
+      "ratio_p95": 0.011062573302326106,
+      "dose_bins": [
+        {
+          "left": 0,
+          "right": 0.01,
+          "count": 1079,
+          "fixed": 4,
+          "harmed": 4,
+          "net": 0
+        },
+        {
+          "left": 0.01,
+          "right": 0.03,
+          "count": 121,
+          "fixed": 0,
+          "harmed": 1,
+          "net": -1
+        },
+        {
+          "left": 0.03,
+          "right": 0.06,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        },
+        {
+          "left": 0.06,
+          "right": null,
+          "count": 0,
+          "fixed": 0,
+          "harmed": 0,
+          "net": 0
+        }
+      ],
+      "original_r17_vs_dura": {
+        "repaired": 79,
+        "harmed": 155,
+        "net": -76,
+        "half_nets": [
+          -37,
+          -39
+        ],
+        "difference_pp": -6.333333333333333,
+        "ci95_difference_pp": [
+          -8.916666666666666,
+          -3.8333333333333335
+        ],
+        "passes": false
+      }
+    }
+  }
+}

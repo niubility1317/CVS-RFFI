@@ -1,0 +1,404 @@
+{
+  "run_id": "20261202-phase1-unified-practical-receiver-keep-source-s2026122397-r01",
+  "commit": "ba27e7753ad79ae670aee42e3722e6c6288cf934",
+  "scene": "practical_low_urban",
+  "truth_last": true,
+  "target_reads": 0,
+  "lora": {
+    "count": 1200,
+    "modes": {
+      "receiver_radial": {
+        "incremental_rx_repair_harm": {
+          "b200_1": [
+            0,
+            0
+          ],
+          "b200_mini_1": [
+            0,
+            0
+          ],
+          "b210_1": [
+            1,
+            0
+          ],
+          "pluto_1": [
+            0,
+            0
+          ],
+          "rtl_1": [
+            0,
+            0
+          ]
+        },
+        "tx": {
+          "0": {
+            "count": 134,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "1": {
+            "count": 121,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "2": {
+            "count": 118,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "3": {
+            "count": 110,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "4": {
+            "count": 123,
+            "new_harms": 0,
+            "old_harms": 1,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "5": {
+            "count": 114,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "6": {
+            "count": 124,
+            "new_harms": 1,
+            "old_harms": 1,
+            "persistent_harms": 1,
+            "repaired": 0,
+            "harm_competitors": {
+              "9": 1
+            }
+          },
+          "7": {
+            "count": 119,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "8": {
+            "count": 107,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "9": {
+            "count": 130,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          }
+        },
+        "retained_anchor_correct_superset_repaired": 14
+      },
+      "receiver_complex": {
+        "incremental_rx_repair_harm": {
+          "b200_1": [
+            1,
+            1
+          ],
+          "b200_mini_1": [
+            1,
+            0
+          ],
+          "b210_1": [
+            0,
+            1
+          ],
+          "pluto_1": [
+            1,
+            0
+          ],
+          "rtl_1": [
+            1,
+            0
+          ]
+        },
+        "tx": {
+          "0": {
+            "count": 134,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 3,
+            "harm_competitors": {}
+          },
+          "1": {
+            "count": 121,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "2": {
+            "count": 118,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "3": {
+            "count": 110,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "4": {
+            "count": 123,
+            "new_harms": 0,
+            "old_harms": 1,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "5": {
+            "count": 114,
+            "new_harms": 1,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {
+              "9": 1
+            }
+          },
+          "6": {
+            "count": 124,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "7": {
+            "count": 119,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "8": {
+            "count": 107,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "9": {
+            "count": 130,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          }
+        },
+        "retained_anchor_correct_superset_repaired": 13
+      }
+    }
+  },
+  "wisig": {
+    "count": 1800,
+    "modes": {
+      "receiver_radial": {
+        "incremental_rx_repair_harm": {
+          "1": [
+            0,
+            1
+          ],
+          "3": [
+            1,
+            1
+          ],
+          "4": [
+            2,
+            1
+          ],
+          "6": [
+            0,
+            2
+          ],
+          "8": [
+            0,
+            0
+          ]
+        },
+        "tx": {
+          "0": {
+            "count": 301,
+            "new_harms": 2,
+            "old_harms": 2,
+            "persistent_harms": 2,
+            "repaired": 4,
+            "harm_competitors": {
+              "3": 2
+            }
+          },
+          "1": {
+            "count": 299,
+            "new_harms": 2,
+            "old_harms": 2,
+            "persistent_harms": 2,
+            "repaired": 9,
+            "harm_competitors": {
+              "2": 1,
+              "3": 1
+            }
+          },
+          "2": {
+            "count": 286,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          },
+          "3": {
+            "count": 293,
+            "new_harms": 14,
+            "old_harms": 14,
+            "persistent_harms": 13,
+            "repaired": 3,
+            "harm_competitors": {
+              "1": 11,
+              "2": 2,
+              "5": 1
+            }
+          },
+          "4": {
+            "count": 308,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "5": {
+            "count": 313,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 2,
+            "harm_competitors": {}
+          }
+        },
+        "retained_anchor_correct_superset_repaired": 34
+      },
+      "receiver_complex": {
+        "incremental_rx_repair_harm": {
+          "1": [
+            0,
+            1
+          ],
+          "3": [
+            1,
+            0
+          ],
+          "4": [
+            0,
+            1
+          ],
+          "6": [
+            1,
+            1
+          ],
+          "8": [
+            1,
+            1
+          ]
+        },
+        "tx": {
+          "0": {
+            "count": 301,
+            "new_harms": 5,
+            "old_harms": 4,
+            "persistent_harms": 4,
+            "repaired": 4,
+            "harm_competitors": {
+              "3": 5
+            }
+          },
+          "1": {
+            "count": 299,
+            "new_harms": 6,
+            "old_harms": 6,
+            "persistent_harms": 6,
+            "repaired": 6,
+            "harm_competitors": {
+              "4": 1,
+              "3": 5
+            }
+          },
+          "2": {
+            "count": 286,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 0,
+            "harm_competitors": {}
+          },
+          "3": {
+            "count": 293,
+            "new_harms": 10,
+            "old_harms": 10,
+            "persistent_harms": 9,
+            "repaired": 7,
+            "harm_competitors": {
+              "1": 8,
+              "2": 2
+            }
+          },
+          "4": {
+            "count": 308,
+            "new_harms": 1,
+            "old_harms": 1,
+            "persistent_harms": 1,
+            "repaired": 1,
+            "harm_competitors": {
+              "3": 1
+            }
+          },
+          "5": {
+            "count": 313,
+            "new_harms": 0,
+            "old_harms": 0,
+            "persistent_harms": 0,
+            "repaired": 1,
+            "harm_competitors": {}
+          }
+        },
+        "retained_anchor_correct_superset_repaired": 30
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 1200,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 80.25,
+      "practical_low_urban": 60.416666666666664
+    },
+    "direct": {
+      "clean": 80.0,
+      "practical_low_urban": 47.75
+    },
+    "dura": {
+      "clean": 80.25,
+      "practical_low_urban": 69.75
+    },
+    "real_gain": {
+      "clean": 77.0,
+      "practical_low_urban": 40.91666666666667
+    },
+    "frozen_anchor": {
+      "clean": 80.16666666666666,
+      "practical_low_urban": 60.75000000000001
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 278,
+      "harmed": 126,
+      "net": 152,
+      "half_nets": [
+        83,
+        69
+      ],
+      "difference_pp": 12.666666666666666,
+      "ci95_difference_pp": [
+        9.5,
+        15.918749999999989
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 85,
+      "harmed": 197,
+      "net": -112,
+      "half_nets": [
+        -57,
+        -55
+      ],
+      "difference_pp": -9.333333333333334,
+      "ci95_difference_pp": [
+        -12.166666666666666,
+        -6.664583333333344
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 336,
+      "harmed": 102,
+      "net": 234,
+      "half_nets": [
+        120,
+        114
+      ],
+      "difference_pp": 19.5,
+      "ci95_difference_pp": [
+        16.333333333333332,
+        22.75
+      ],
+      "passes": true
+    },
+    "frozen_anchor": {
+      "repaired": 45,
+      "harmed": 49,
+      "net": -4,
+      "half_nets": [
+        -2,
+        -2
+      ],
+      "difference_pp": -0.3333333333333333,
+      "ci95_difference_pp": [
+        -1.9166666666666667,
+        1.25
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 3,
+    "dura": 0,
+    "real_gain": 39,
+    "frozen_anchor": 1
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=4 and full net >=12; clean net >=-3",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "dose": {
+    "clean": {
+      "applied": 1200,
+      "mean": 1.0,
+      "label_changes": 5
+    },
+    "practical_low_urban": {
+      "applied": 1200,
+      "mean": 1.0,
+      "label_changes": 125
+    }
+  }
+}

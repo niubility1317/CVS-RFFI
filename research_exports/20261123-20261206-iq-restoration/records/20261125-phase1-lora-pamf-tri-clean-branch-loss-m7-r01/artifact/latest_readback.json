@@ -1,0 +1,94 @@
+{
+  "at": "2026-11-24T17:17:18.384462+00:00",
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "jobs": [
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "dispatch",
+        "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release/runtime.json"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release",
+      "gpu": null
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01/configs/train-control.json",
+        "control"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release",
+      "gpu": "3256718, GPU-56adac86-77cd-36c9-8770-dbf002650461, 3020"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01/configs/train-frequency_pool4.json",
+        "frequency_pool4"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release",
+      "gpu": "3256719, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 3020"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01/configs/train-pa_pool4.json",
+        "pa_pool4"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release",
+      "gpu": "3256720, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 3022"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01/configs/train-frequency_grid2x.json",
+        "frequency_grid2x"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-branch-loss-m7-r01-release",
+      "gpu": "3256721, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 3056"
+    }
+  ],
+  "curves": {
+    "control": {
+      "epochs": 6,
+      "logs_bytes": 1945,
+      "validation": {
+        "2": 0.690750002861023,
+        "4": 0.674916684627533
+      },
+      "initial": 0.7350833415985107
+    },
+    "frequency_grid2x": {
+      "epochs": 5,
+      "logs_bytes": 1801,
+      "validation": {
+        "2": 0.6859999895095825,
+        "4": 0.6825833320617676
+      },
+      "initial": 0.734416663646698
+    },
+    "frequency_pool4": {
+      "epochs": 3,
+      "logs_bytes": 984,
+      "validation": {
+        "2": 0.6967499852180481
+      },
+      "initial": 0.7350833415985107
+    },
+    "pa_pool4": {
+      "epochs": 5,
+      "logs_bytes": 1814,
+      "validation": {
+        "2": 0.6862499713897705,
+        "4": 0.6958333253860474
+      },
+      "initial": 0.7350833415985107
+    }
+  }
+}

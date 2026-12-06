@@ -1,0 +1,34 @@
+{
+  "dataset": "wisig",
+  "run": "20261202-phase1-wisig-r17-observed-noise-s2026120999-r01",
+  "initial_smoke_bytes": 0,
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-observed-noise-s2026120999-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_observed_noise_run fit n607-project:/releases/20261202-phase1-wisig-r17-observed-noise-s2026120999-r01-release/runtime.json",
+    "cuda": "1"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-observed-noise-s2026120999-r01-release",
+    "code_commit": "ecd9d4344bc076f9e76fd09598d199d33e1d7865",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-observed-noise-s2026120999-r01"
+  },
+  "after": {
+    "smoke_bytes": 557,
+    "fit_bytes": 683
+  },
+  "followup": {
+    "fit_bytes": 1011,
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 1
+    }
+  },
+  "verification": "VERIFIED"
+}

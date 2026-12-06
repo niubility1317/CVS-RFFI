@@ -1,0 +1,37 @@
+{
+  "observed_at": "2026-11-30T16:18:31+08:00",
+  "verification": "VERIFIED",
+  "archive": "VERIFIED",
+  "compile": "PASS",
+  "controller_exited": true,
+  "worker_exited": true,
+  "state": {
+    "status": "COMPLETE",
+    "gpu": 0
+  },
+  "result": {
+    "status": "COMPLETE",
+    "source_only": true,
+    "target_reads": 0,
+    "truth_read": false,
+    "candidate": "feedback",
+    "source_packets": 192,
+    "decisions_equal": 192,
+    "view": "practical_low_urban",
+    "batch": 4,
+    "cpu_workers": 4,
+    "gpu": 0,
+    "training_code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+    "benchmark_code_commit": "b09825b9754332e5f466249605d613abd0c38f8f",
+    "staged_seconds": [
+      14.789570542052388,
+      14.86011283006519
+    ],
+    "streamed_seconds": [
+      14.842720105778426,
+      15.376777570229024
+    ],
+    "median_speedup": 0.9811441503760577,
+    "wall_time_reduction": -0.019218225595815985
+  }
+}

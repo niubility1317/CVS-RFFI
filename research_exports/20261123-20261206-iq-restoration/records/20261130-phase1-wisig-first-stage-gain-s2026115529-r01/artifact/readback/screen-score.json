@@ -1,0 +1,241 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 1200,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 78.25,
+      "practical_low_urban": 59.166666666666664
+    },
+    "direct": {
+      "clean": 78.33333333333333,
+      "practical_low_urban": 45.83333333333333
+    },
+    "dura": {
+      "clean": 78.66666666666666,
+      "practical_low_urban": 66.16666666666666
+    },
+    "real_gain": {
+      "clean": 75.83333333333333,
+      "practical_low_urban": 39.5
+    },
+    "frozen_anchor": {
+      "clean": 78.25,
+      "practical_low_urban": 59.25
+    },
+    "original_r17": {
+      "clean": 78.25,
+      "practical_low_urban": 61.083333333333336
+    },
+    "trained_map1": {
+      "clean": 78.25,
+      "practical_low_urban": 59.75
+    },
+    "original_map1": {
+      "clean": 78.25,
+      "practical_low_urban": 56.49999999999999
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 286,
+      "harmed": 126,
+      "net": 160,
+      "half_nets": [
+        67,
+        93
+      ],
+      "difference_pp": 13.333333333333334,
+      "ci95_difference_pp": [
+        10.083333333333334,
+        16.50208333333332
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 91,
+      "harmed": 175,
+      "net": -84,
+      "half_nets": [
+        -51,
+        -33
+      ],
+      "difference_pp": -7.0,
+      "ci95_difference_pp": [
+        -9.666666666666666,
+        -4.414583333333344
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 345,
+      "harmed": 109,
+      "net": 236,
+      "half_nets": [
+        98,
+        138
+      ],
+      "difference_pp": 19.666666666666668,
+      "ci95_difference_pp": [
+        16.5,
+        22.833333333333332
+      ],
+      "passes": true
+    },
+    "frozen_anchor": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "difference_pp": -0.08333333333333333,
+      "ci95_difference_pp": [
+        -0.25,
+        0.0
+      ],
+      "passes": false
+    },
+    "original_r17": {
+      "repaired": 24,
+      "harmed": 47,
+      "net": -23,
+      "half_nets": [
+        -11,
+        -12
+      ],
+      "difference_pp": -1.9166666666666667,
+      "ci95_difference_pp": [
+        -3.3333333333333335,
+        -0.5
+      ],
+      "passes": false
+    },
+    "trained_map1": {
+      "repaired": 116,
+      "harmed": 123,
+      "net": -7,
+      "half_nets": [
+        -10,
+        3
+      ],
+      "difference_pp": -0.5833333333333334,
+      "ci95_difference_pp": [
+        -3.0,
+        1.9166666666666667
+      ],
+      "passes": false
+    },
+    "original_map1": {
+      "repaired": 178,
+      "harmed": 146,
+      "net": 32,
+      "half_nets": [
+        7,
+        25
+      ],
+      "difference_pp": 2.6666666666666665,
+      "ci95_difference_pp": [
+        -0.25,
+        5.5
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "dura": -5,
+    "real_gain": 29,
+    "frozen_anchor": 0,
+    "original_r17": 0,
+    "trained_map1": 0,
+    "original_map1": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=4 and full net >=12; clean net >=-3",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "new_anchor_vs_original_r17": {
+    "clean": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "practical_low_urban": {
+      "repaired": 24,
+      "harmed": 46,
+      "net": -22,
+      "half_nets": [
+        -10,
+        -12
+      ],
+      "difference_pp": -1.8333333333333333,
+      "ci95_difference_pp": [
+        -3.25,
+        -0.4166666666666667
+      ],
+      "passes": false
+    }
+  },
+  "first_map_effect": {
+    "clean": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "practical_low_urban": {
+      "repaired": 182,
+      "harmed": 143,
+      "net": 39,
+      "half_nets": [
+        17,
+        22
+      ],
+      "difference_pp": 3.25,
+      "ci95_difference_pp": [
+        0.24791666666666676,
+        6.252083333333322
+      ],
+      "passes": true
+    }
+  },
+  "dose": {
+    "clean": {
+      "applied": 1200,
+      "mean": 3.6025026929564774e-05,
+      "label_changes": 0
+    },
+    "practical_low_urban": {
+      "applied": 1200,
+      "mean": 0.0028700102120637894,
+      "label_changes": 1
+    }
+  }
+}

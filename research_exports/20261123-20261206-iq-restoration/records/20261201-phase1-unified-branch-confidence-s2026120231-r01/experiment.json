@@ -1,0 +1,194 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-branch-confidence-s2026120231-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Frozen restored branch classifier score diagnostic on source V disagreements",
+  "description": "Replay same native waveform and teacher at only positions where the three frozen decisions disagree.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-v-truth-s2026120201-r01",
+    "20261201-phase1-unified-relative-routing-source-s2026120211-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "ac3d1746827c4918a5322718c25270725d249d9f",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-branch-confidence-s2026120231-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "Previously frozen source V, 300 LoRa / 1800 WiSig source IDs. Only replay packets with a raw or secondary prediction different from the lawful fixed source anchor.",
+      "score": "CPU compares both completed score caches; maps existing source V labels by physical ID only after both caches freeze."
+    },
+    "physical_ids_ref": "LoRa lora_rx5_main_v1 V original panel seed 2026112559, 60 per Rx; WiSig historical 1800 validation_full IDs, identified via the original R17 source cache arg.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Previously used source V only. No training, target reads, threshold selection or final candidature."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Native source V diagnostic of freeze-preserved reader confidence only."
+  },
+  "checkpoint": {
+    "initialization": "The exact frozen branch checkpoint used by original V predictions, the original reader on each side, and the original source U fixed anchor selection record.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "All branch and gate state stored and verified by source-only proof from original r02, legal physical split and path calibrations."
+      }
+    ],
+    "selection_rule": "Pure mechanism diagnostic. Compare alternate own top softmax score minus anchor top score, and mean support over anchor and alternative for the alternative predicted class minus anchor predicted class. A strictly positive excess over 0, 0.05, 0.15 or 0.30 authorizes a hypothetical switch to the strongest qualifying alternative under that rule. Ties keep the anchor when threshold is equal. Report both heads, all fixed thresholds, corrected and harmed counts, source receiver net change, and counterfactual repair-vs-harm rank (AUC). No deployment choice."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-branch-confidence-s2026120231-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-branch-confidence-s2026120231-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-branch-confidence-s2026120231-r01 experiments.pamf_lora_main.unified_branch_confidence",
+    "stop_rule": "Stop on mismatched frozen parent, physical source V panel or original top-1 replay, nonfinite logits, output conflict or unavailable capacity. Both truth-blind score cache rows must pass before a separate CPU scorer reads original V labels."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/logits.npz",
+    "wisig/logits.npz",
+    "lora/logits-frozen.json",
+    "wisig/logits-frozen.json",
+    "lora/confidence-scores.json",
+    "wisig/confidence-scores.json",
+    "lora/worker.log",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Exact replay counts and original top-1 agreement on all disagreement positions",
+      "Paired source TX repairs/harms, net and worst source receiver",
+      "AUC for ranking repairs above harms among discordant alternatives"
+    ],
+    "dimensions": [
+      "both datasets",
+      "Clean and six practical views",
+      "raw, native local gain, R17 posterior",
+      "two fixed scores and four thresholds"
+    ],
+    "prediction_ref": "Per-side logits.npz, linked to frozen predictions by original position and order",
+    "scorer_ref": "experiments/pamf_lora_main/unified_branch_confidence.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Frozen dual path plus original frozen teacher score recording",
+      "purpose": "source V confidence mechanism diagnostic",
+      "config_ref": "experiments/pamf_lora_main/unified_branch_confidence.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-branch-confidence-s2026120231-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "source_role": "V",
+        "source_v_packets": 300,
+        "packet_samples": 8192,
+        "prediction_truth_reads": 0,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026112559,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "Original fixed source V exact protocol and channel draws; use original top-1 and registered physical ordering.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero fitting, two extractor forwards plus original detector score on disagreement positions only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_branch_confidence worker n607-project:/releases/20261201-phase1-unified-branch-confidence-s2026120231-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "logits.npz",
+        "logits-frozen.json",
+        "confidence-scores.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Frozen dual path plus original frozen teacher score recording",
+      "purpose": "source V confidence mechanism diagnostic",
+      "config_ref": "experiments/pamf_lora_main/unified_branch_confidence.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-branch-confidence-s2026120231-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "source_role": "V",
+        "source_v_packets": 1800,
+        "packet_samples": 256,
+        "prediction_truth_reads": 0,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112981
+      },
+      "seed_notes": "Original fixed source V exact protocol and channel draws; use original top-1 and registered physical ordering.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero fitting, two extractor forwards plus original detector score on disagreement positions only.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-branch-confidence-s2026120231-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_branch_confidence worker n607-project:/releases/20261201-phase1-unified-branch-confidence-s2026120231-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "logits.npz",
+        "logits-frozen.json",
+        "confidence-scores.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "Truth does not participate in choosing the positions, frozen branch, scores or thresholds.",
+    "Both original output boundaries and all replayed top-1 decisions must exactly reproduce before independent scoring.",
+    "Report score signal as mechanism evidence. Reader is outside the deployed recovery network."
+  ],
+  "registered_at": "2026-12-01T02:32:02+00:00"
+}

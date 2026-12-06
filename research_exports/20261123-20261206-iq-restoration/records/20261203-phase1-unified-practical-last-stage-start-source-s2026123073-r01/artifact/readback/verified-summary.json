@@ -1,0 +1,79 @@
+{
+  "status": "VERIFIED",
+  "run": "20261203-phase1-unified-practical-last-stage-start-source-s2026123073-r01",
+  "commit": "1ac08154e03053f9bc26469d2dea3ad382d96c0b",
+  "truth_last": true,
+  "target_reads": 0,
+  "qualification": {
+    "prior_context": {
+      "lora": false,
+      "wisig": false
+    },
+    "cg_initial": {
+      "lora": false,
+      "wisig": false
+    },
+    "both": {
+      "lora": false,
+      "wisig": false
+    },
+    "learned_shares": {
+      "lora": false,
+      "wisig": false
+    }
+  },
+  "datasets": {
+    "lora": {
+      "coarse_map_wave": {
+        "net_vs_strong": "−5／−2,482／−363",
+        "six_scene_ci95_pp": "−35.9448 至 −33.0830"
+      },
+      "bypass_physical_wave": {
+        "net_vs_strong": "−5／−3,057／−430",
+        "six_scene_ci95_pp": "−43.9444 至 −40.8889"
+      },
+      "prior_context": {
+        "net_vs_strong": "0／−498／−100",
+        "six_scene_ci95_pp": "−7.8056 至 −6.0556"
+      },
+      "cg_initial": {
+        "net_vs_strong": "0／−9／−1",
+        "six_scene_ci95_pp": "−0.2639 至 +0.0139"
+      },
+      "both": {
+        "net_vs_strong": "0／−500／−100",
+        "six_scene_ci95_pp": "−7.8472 至 −6.0556"
+      },
+      "learned_shares": {
+        "net_vs_strong": "0／−4／−3",
+        "six_scene_ci95_pp": "−0.1389 至 +0.0278"
+      }
+    },
+    "wisig": {
+      "coarse_map_wave": {
+        "net_vs_strong": "0／−208／−125",
+        "six_scene_ci95_pp": "−2.3243 至 −1.5461"
+      },
+      "bypass_physical_wave": {
+        "net_vs_strong": "0／−211／−45",
+        "six_scene_ci95_pp": "−2.4722 至 −1.4630"
+      },
+      "prior_context": {
+        "net_vs_strong": "0／−210／−42",
+        "six_scene_ci95_pp": "−2.4167 至 −1.4813"
+      },
+      "cg_initial": {
+        "net_vs_strong": "0／−43／−6",
+        "six_scene_ci95_pp": "−0.6852 至 −0.1204"
+      },
+      "both": {
+        "net_vs_strong": "0／−209／−47",
+        "six_scene_ci95_pp": "−2.4537 至 −1.4442"
+      },
+      "learned_shares": {
+        "net_vs_strong": "0／+1／−2",
+        "six_scene_ci95_pp": "−0.0926 至 +0.1019"
+      }
+    }
+  }
+}

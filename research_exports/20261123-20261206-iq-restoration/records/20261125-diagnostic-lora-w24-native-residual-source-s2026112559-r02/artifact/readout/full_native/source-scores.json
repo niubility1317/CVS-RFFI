@@ -1,0 +1,140 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "direct": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 254,
+        "practical_low_suburban": 237,
+        "practical_high_urban": 265,
+        "practical_mid_urban": 204,
+        "practical_low_urban": 150
+      },
+      "six_correct": 1394,
+      "low_urban_correct": 150,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "prior_complex_response_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 284,
+        "practical_mid": 256,
+        "practical_low_suburban": 239,
+        "practical_high_urban": 268,
+        "practical_mid_urban": 201,
+        "practical_low_urban": 145
+      },
+      "six_correct": 1393,
+      "low_urban_correct": 145,
+      "six_corr": 32,
+      "six_harm": 33,
+      "net_six": -1,
+      "net_low": -5,
+      "CI95_net_six": [
+        -16.0,
+        15.0
+      ],
+      "CI95_net_low": [
+        -14.0,
+        5.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 4,
+        "b210_1": 5,
+        "pluto_1": -9,
+        "rtl_1": -1
+      }
+    },
+    "wide_dura_half": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 286,
+        "practical_mid": 257,
+        "practical_low_suburban": 245,
+        "practical_high_urban": 271,
+        "practical_mid_urban": 213,
+        "practical_low_urban": 165
+      },
+      "six_correct": 1437,
+      "low_urban_correct": 165,
+      "six_corr": 70,
+      "six_harm": 27,
+      "net_six": 43,
+      "net_low": 15,
+      "CI95_net_six": [
+        25.0,
+        62.024999999999864
+      ],
+      "CI95_net_low": [
+        3.0,
+        27.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 8,
+        "b200_mini_1": 11,
+        "b210_1": 8,
+        "pluto_1": 8,
+        "rtl_1": 8
+      }
+    }
+  },
+  "waveform": {
+    "route": "full_native",
+    "source_frozen_G": "20261125-phase1-lora-dura-w24-train-s2026112991-r01",
+    "threshold": 0.061487048864364624,
+    "activation": {
+      "clean": [
+        0,
+        0
+      ],
+      "practical_high": [
+        31,
+        10
+      ],
+      "practical_mid": [
+        196,
+        53
+      ],
+      "practical_low_suburban": [
+        282,
+        89
+      ],
+      "practical_high_urban": [
+        50,
+        31
+      ],
+      "practical_mid_urban": [
+        223,
+        138
+      ],
+      "practical_low_urban": [
+        285,
+        210
+      ]
+    }
+  }
+}

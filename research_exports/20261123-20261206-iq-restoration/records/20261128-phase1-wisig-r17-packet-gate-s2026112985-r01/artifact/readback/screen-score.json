@@ -1,0 +1,134 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "real_gain",
+    "prior_fusion",
+    "urban_fusion",
+    "action_fusion",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      294,
+      294,
+      294,
+      294,
+      294,
+      294,
+      294
+    ],
+    "practical_low_urban": [
+      182,
+      261,
+      153,
+      264,
+      261,
+      263,
+      263
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 88,
+      "harmed": 7,
+      "net": 81,
+      "half_nets": [
+        48,
+        33
+      ],
+      "ci95": [
+        64.0,
+        98.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        0,
+        2
+      ],
+      "ci95": [
+        0.0,
+        5.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 113,
+      "harmed": 3,
+      "net": 110,
+      "half_nets": [
+        56,
+        54
+      ],
+      "ci95": [
+        93.0,
+        126.0
+      ],
+      "passes": true
+    },
+    "prior_fusion": {
+      "repaired": 3,
+      "harmed": 4,
+      "net": -1,
+      "half_nets": [
+        -2,
+        1
+      ],
+      "ci95": [
+        -6.0,
+        4.0
+      ],
+      "passes": false
+    },
+    "urban_fusion": {
+      "repaired": 2,
+      "harmed": 0,
+      "net": 2,
+      "half_nets": [
+        0,
+        2
+      ],
+      "ci95": [
+        0.0,
+        5.0
+      ],
+      "passes": false
+    },
+    "action_fusion": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "wisig_r17": 0,
+    "real_gain": 0,
+    "prior_fusion": 0,
+    "urban_fusion": 0,
+    "action_fusion": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "DURA v1 comparison deferred to formal evaluation"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Physical IDs exclude our previous 5100 source V screens and one smoke packet; action parent chosen using exposed source V; source V historically exposed."
+}

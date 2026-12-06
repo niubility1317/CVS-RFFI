@@ -1,0 +1,727 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "target_reads": 0,
+  "n_per_view": 160,
+  "modes": [
+    "direct",
+    "dura",
+    "real_gain",
+    "structured_nuisance",
+    "generic_nuisance"
+  ],
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "results": {
+    "lora": {
+      "candidates": {
+        "structured_nuisance": {
+          "correct": {
+            "clean": {
+              "direct": 159,
+              "dura": 159,
+              "real_gain": 158,
+              "structured_nuisance": 159
+            },
+            "practical_low_urban": {
+              "direct": 74,
+              "dura": 44,
+              "real_gain": 95,
+              "structured_nuisance": 86
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 28,
+                "harms": 16,
+                "net": 12,
+                "ci95": [
+                  -1.0,
+                  25.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 59,
+                "harms": 17,
+                "net": 42,
+                "ci95": [
+                  26.0,
+                  57.02500000000009
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 11,
+                "harms": 20,
+                "net": -9,
+                "ci95": [
+                  -20.0,
+                  2.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "generic_nuisance": {
+          "correct": {
+            "clean": {
+              "direct": 159,
+              "dura": 159,
+              "real_gain": 158,
+              "generic_nuisance": 159
+            },
+            "practical_low_urban": {
+              "direct": 74,
+              "dura": 44,
+              "real_gain": 95,
+              "generic_nuisance": 78
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 30,
+                "harms": 26,
+                "net": 4,
+                "ci95": [
+                  -11.0,
+                  18.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 55,
+                "harms": 21,
+                "net": 34,
+                "ci95": [
+                  17.0,
+                  50.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 1,
+                "harms": 0,
+                "net": 1,
+                "ci95": [
+                  0.0,
+                  3.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 14,
+                "harms": 31,
+                "net": -17,
+                "ci95": [
+                  -30.0,
+                  -4.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 20,
+          "correct": {
+            "clean": {
+              "direct": 20,
+              "dura": 20,
+              "real_gain": 19,
+              "structured_nuisance": 20,
+              "generic_nuisance": 20
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 8,
+              "real_gain": 7,
+              "structured_nuisance": 7,
+              "generic_nuisance": 6
+            }
+          }
+        },
+        "1": {
+          "n": 12,
+          "correct": {
+            "clean": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 12,
+              "structured_nuisance": 12,
+              "generic_nuisance": 12
+            },
+            "practical_low_urban": {
+              "direct": 3,
+              "dura": 3,
+              "real_gain": 4,
+              "structured_nuisance": 2,
+              "generic_nuisance": 5
+            }
+          }
+        },
+        "2": {
+          "n": 11,
+          "correct": {
+            "clean": {
+              "direct": 11,
+              "dura": 11,
+              "real_gain": 11,
+              "structured_nuisance": 11,
+              "generic_nuisance": 11
+            },
+            "practical_low_urban": {
+              "direct": 9,
+              "dura": 3,
+              "real_gain": 10,
+              "structured_nuisance": 6,
+              "generic_nuisance": 6
+            }
+          }
+        },
+        "3": {
+          "n": 16,
+          "correct": {
+            "clean": {
+              "direct": 16,
+              "dura": 16,
+              "real_gain": 16,
+              "structured_nuisance": 16,
+              "generic_nuisance": 16
+            },
+            "practical_low_urban": {
+              "direct": 5,
+              "dura": 3,
+              "real_gain": 8,
+              "structured_nuisance": 7,
+              "generic_nuisance": 7
+            }
+          }
+        },
+        "4": {
+          "n": 15,
+          "correct": {
+            "clean": {
+              "direct": 15,
+              "dura": 15,
+              "real_gain": 15,
+              "structured_nuisance": 15,
+              "generic_nuisance": 15
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 4,
+              "real_gain": 10,
+              "structured_nuisance": 7,
+              "generic_nuisance": 7
+            }
+          }
+        },
+        "5": {
+          "n": 22,
+          "correct": {
+            "clean": {
+              "direct": 22,
+              "dura": 22,
+              "real_gain": 22,
+              "structured_nuisance": 22,
+              "generic_nuisance": 22
+            },
+            "practical_low_urban": {
+              "direct": 15,
+              "dura": 14,
+              "real_gain": 15,
+              "structured_nuisance": 15,
+              "generic_nuisance": 14
+            }
+          }
+        },
+        "6": {
+          "n": 12,
+          "correct": {
+            "clean": {
+              "direct": 12,
+              "dura": 12,
+              "real_gain": 12,
+              "structured_nuisance": 12,
+              "generic_nuisance": 12
+            },
+            "practical_low_urban": {
+              "direct": 6,
+              "dura": 0,
+              "real_gain": 7,
+              "structured_nuisance": 10,
+              "generic_nuisance": 4
+            }
+          }
+        },
+        "7": {
+          "n": 18,
+          "correct": {
+            "clean": {
+              "direct": 18,
+              "dura": 18,
+              "real_gain": 18,
+              "structured_nuisance": 18,
+              "generic_nuisance": 18
+            },
+            "practical_low_urban": {
+              "direct": 11,
+              "dura": 7,
+              "real_gain": 12,
+              "structured_nuisance": 13,
+              "generic_nuisance": 9
+            }
+          }
+        },
+        "8": {
+          "n": 18,
+          "correct": {
+            "clean": {
+              "direct": 18,
+              "dura": 18,
+              "real_gain": 18,
+              "structured_nuisance": 18,
+              "generic_nuisance": 18
+            },
+            "practical_low_urban": {
+              "direct": 5,
+              "dura": 1,
+              "real_gain": 14,
+              "structured_nuisance": 11,
+              "generic_nuisance": 13
+            }
+          }
+        },
+        "9": {
+          "n": 16,
+          "correct": {
+            "clean": {
+              "direct": 15,
+              "dura": 15,
+              "real_gain": 15,
+              "structured_nuisance": 15,
+              "generic_nuisance": 15
+            },
+            "practical_low_urban": {
+              "direct": 8,
+              "dura": 1,
+              "real_gain": 8,
+              "structured_nuisance": 8,
+              "generic_nuisance": 7
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 30,
+          "harms": 22,
+          "net": 8,
+          "ci95": [
+            -6.0,
+            22.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 1,
+        "practical_low_urban": 49
+      },
+      "corrected_when_both_wrong": {
+        "structured_nuisance": {
+          "clean": 0,
+          "practical_low_urban": 7
+        },
+        "generic_nuisance": {
+          "clean": 0,
+          "practical_low_urban": 11
+        }
+      }
+    },
+    "wisig": {
+      "candidates": {
+        "structured_nuisance": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "structured_nuisance": 160
+            },
+            "practical_low_urban": {
+              "direct": 99,
+              "dura": 141,
+              "real_gain": 91,
+              "structured_nuisance": 141
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 48,
+                "harms": 6,
+                "net": 42,
+                "ci95": [
+                  29.0,
+                  55.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 1,
+                "harms": 1,
+                "net": 0,
+                "ci95": [
+                  -3.0,
+                  3.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 53,
+                "harms": 3,
+                "net": 50,
+                "ci95": [
+                  38.0,
+                  62.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        },
+        "generic_nuisance": {
+          "correct": {
+            "clean": {
+              "direct": 160,
+              "dura": 160,
+              "real_gain": 160,
+              "generic_nuisance": 160
+            },
+            "practical_low_urban": {
+              "direct": 99,
+              "dura": 141,
+              "real_gain": 91,
+              "generic_nuisance": 142
+            }
+          },
+          "paired": {
+            "direct": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 50,
+                "harms": 7,
+                "net": 43,
+                "ci95": [
+                  30.0,
+                  57.0
+                ]
+              }
+            },
+            "dura": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 3,
+                "harms": 2,
+                "net": 1,
+                "ci95": [
+                  -3.0,
+                  6.0
+                ]
+              }
+            },
+            "real_gain": {
+              "clean": {
+                "repairs": 0,
+                "harms": 0,
+                "net": 0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "practical_low_urban": {
+                "repairs": 55,
+                "harms": 4,
+                "net": 51,
+                "ci95": [
+                  38.0,
+                  64.0
+                ]
+              }
+            }
+          },
+          "clean_pass": true,
+          "low_urban_pass": false,
+          "promote": false
+        }
+      },
+      "per_tx": {
+        "0": {
+          "n": 24,
+          "correct": {
+            "clean": {
+              "direct": 24,
+              "dura": 24,
+              "real_gain": 24,
+              "structured_nuisance": 24,
+              "generic_nuisance": 24
+            },
+            "practical_low_urban": {
+              "direct": 12,
+              "dura": 16,
+              "real_gain": 8,
+              "structured_nuisance": 16,
+              "generic_nuisance": 16
+            }
+          }
+        },
+        "1": {
+          "n": 28,
+          "correct": {
+            "clean": {
+              "direct": 28,
+              "dura": 28,
+              "real_gain": 28,
+              "structured_nuisance": 28,
+              "generic_nuisance": 28
+            },
+            "practical_low_urban": {
+              "direct": 15,
+              "dura": 22,
+              "real_gain": 16,
+              "structured_nuisance": 21,
+              "generic_nuisance": 23
+            }
+          }
+        },
+        "2": {
+          "n": 20,
+          "correct": {
+            "clean": {
+              "direct": 20,
+              "dura": 20,
+              "real_gain": 20,
+              "structured_nuisance": 20,
+              "generic_nuisance": 20
+            },
+            "practical_low_urban": {
+              "direct": 15,
+              "dura": 20,
+              "real_gain": 16,
+              "structured_nuisance": 20,
+              "generic_nuisance": 20
+            }
+          }
+        },
+        "3": {
+          "n": 28,
+          "correct": {
+            "clean": {
+              "direct": 28,
+              "dura": 28,
+              "real_gain": 28,
+              "structured_nuisance": 28,
+              "generic_nuisance": 28
+            },
+            "practical_low_urban": {
+              "direct": 14,
+              "dura": 23,
+              "real_gain": 13,
+              "structured_nuisance": 24,
+              "generic_nuisance": 23
+            }
+          }
+        },
+        "4": {
+          "n": 27,
+          "correct": {
+            "clean": {
+              "direct": 27,
+              "dura": 27,
+              "real_gain": 27,
+              "structured_nuisance": 27,
+              "generic_nuisance": 27
+            },
+            "practical_low_urban": {
+              "direct": 18,
+              "dura": 27,
+              "real_gain": 16,
+              "structured_nuisance": 27,
+              "generic_nuisance": 27
+            }
+          }
+        },
+        "5": {
+          "n": 33,
+          "correct": {
+            "clean": {
+              "direct": 33,
+              "dura": 33,
+              "real_gain": 33,
+              "structured_nuisance": 33,
+              "generic_nuisance": 33
+            },
+            "practical_low_urban": {
+              "direct": 25,
+              "dura": 33,
+              "real_gain": 22,
+              "structured_nuisance": 33,
+              "generic_nuisance": 33
+            }
+          }
+        }
+      },
+      "matched_ablation": {
+        "clean": {
+          "repairs": 0,
+          "harms": 0,
+          "net": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "practical_low_urban": {
+          "repairs": 2,
+          "harms": 3,
+          "net": -1,
+          "ci95": [
+            -5.0,
+            3.0
+          ]
+        }
+      },
+      "both_experts_wrong": {
+        "clean": 0,
+        "practical_low_urban": 16
+      },
+      "corrected_when_both_wrong": {
+        "structured_nuisance": {
+          "clean": 0,
+          "practical_low_urban": 1
+        },
+        "generic_nuisance": {
+          "clean": 0,
+          "practical_low_urban": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "cwd": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\code",
+  "local_root": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\pair-score",
+  "command": [
+    "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch",
+    "watch-local",
+    "--ssh-config",
+    "project:\\tools\\n607_ssh_config",
+    "--local-root",
+    "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\pair-score",
+    "--dataset",
+    "F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "--exposure-file",
+    "project:\\local_artifacts\\shared_formal_exposure.json",
+    "--project",
+    "n607-project:"
+  ]
+}

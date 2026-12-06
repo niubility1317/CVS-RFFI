@@ -1,0 +1,28 @@
+# WiSig 恢复教师来源复核与受影响范围
+
+## 发现和处理
+
+本轮复核发现：R69 的四条候选均按源域固定末步训练，并在目标预测固定后完成历史评分；随后用户在完整结果公布后指定其中两阶段权重为 DURA v1 默认版本。`experiments/pamf_stage2_inference/frozen_version.json` 记录了指定发生在查看完整结果之后，但现有记录不足以确认目标指标是否参与该默认版本的指定。按 `docs/PROJECT_PROTOCOL.md` 的 checkpoint 继承规则，本任务把该默认权重作为训练教师的资格标为 **CHECKPOINT_PROVENANCE_UNVERIFIED**；其未验证状态不得作为满足 source-only 继承的证据。DURA v1 仍作为用户指定的冻结评测对照保留。
+
+以下影响仅针对本对话的 WiSig 教师用途。保留原权重、预测和日志：
+
+- `20261129-phase1-shared-distill-relaxed-wisig-s2026112979-r02` 已训练完成并进入同包预测，WiSig 来源资格未核实，不进入正式有效结果汇总或晋级；其 WiSig truth-side 等待评分器在尚未读取真值时停止。该组 LoRa 训练和测试独立，LoRa 本地评分等待器继续。
+- `20261130-phase1-shared-extended-s2026112979-r01` 与 `20261130-phase1-shared-innovation-s2026112979-r01` 的 WiSig worker 分别为 PID 2522217 和 2565729，按预登记来源异常停止条件核对 PID／命令／工作目录后停止，独立读回确认退出；各自 LoRa worker 按原计划继续。合并训练状态在 LoRa 完成前可能仍显示 RUNNING；其 WiSig row 事件为 STOPPED，随后合并状态应记录失败。已排队的旧双侧 formal 会在缺失 WiSig 合法冻结权重时停止，不应重启或覆盖。
+
+上一版 LoRa 全部预测与原先已固定的其他预登记预测完成后，使用本地 CPU truth-last 评分及 `experiments.pamf_lora_main.shared_distilled_lora_report` 生成 LoRa 单侧报告，包含同包对照、配对区间和 RX/TX 分组；明确标为单数据集证据，不作双数据集达标声明。WiSig 旧结果不用于该报告的验收判断。
+
+## 待启动的合法源教师替代
+
+原 R17 `20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/unroll_unshared/native_map_prior/final.pt` 按目标访问前固定的源 V 规则选择 `unroll_unshared` 和固定末步 E20/4940，随后才执行目标确认；原报告明确 no-after-test-selection。R17 继承 R07，R07 为固定末步并继承从零训练、源 V 选定的 R02 `tf_unet_mixed`，三者的原 7/63/30 源角色和物理 ID 契约相同。本任务 WiSig 缓存来自原 R02 cache：`source_iq` 从 56700 个 U 中排除 4096 个源校准包，剩余 52604 个包仍属同一原 U 角色；不读取 U TX、源 V 或目标。[R17 实验](project:/automation_reports/CV-SincNet/20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/experiment.json)、[R07 实验](project:/automation_reports/CV-SincNet/20261019-phase1-restoration-learned-action-source-s2026092701-r07/experiment.json)、[R02 实验](project:/automation_reports/CV-SincNet/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/experiment.json)可追溯。
+
+本次选 R17 的依据是上述源域来源资格，而非依据目标分数择优。在已曝光的 WiSig Main 同包历史测试中，R17 的六景均值、低城区和 clean 分别为 78.0616%、67.3821% 和 86.3905%，对应 DURA v1 为 79.3768%、68.8089% 和 86.6155%，差距分别为 −1.3152、−1.4268 和 −0.2250 个百分点；参见[历史同口径报告](../../../../../records/20261129-phase1-shared-scratch-relaxed-formal-score-s2026112967-r01/artifact/analysis/report.md)。这是两个冻结对照的描述性差异，未在此计算两者直接配对区间。新恢复器是否超过 DURA 必须由其已登记正式测试判断，历史目标统计不进入训练、阈值或权重选择。
+
+可在相同用户授权内将 R17 作为冻结源波形教师，WiSig 新恢复器仍从随机初始化重新训练；识别教师、源 U 模拟配对、损失、seed 和各版原预算保持，分别使用新的不可覆盖 run。必须先在实际 checkpoint 上完成 no-query 首步检查，再冻结、预登记全七景、独立评分，并保留历史目标数据已曝光的范围说明。LoRa 已在对应结构从头训练，不因 WiSig 教师替代覆盖或停止；两侧结合时明确各自权重和来源。
+
+替代 run 分别为 `20261130-phase1-shared-extended-wisig-r17-s2026112979-r02` 和 `20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02`，两者模型 seed 2026112979、模拟 seed 2026112980、抽样 seed 2026112981，batch 16；依次固定 36000 和 10000 步末步，AdamW 3e-4、权重衰减 1e-4、余弦末值 3e-5。每个 run 仅有 WiSig 训练行，目标 GPU 分别 0 和 6、空闲显存至少 8192 MiB，其他 owner 健康任务不停止。源 U pseudo label 阈值、双教师 KL、波形及间隔损失沿用原版，新的波形教师为同合同源选择 R17，识别教师为授权的 Tri-SIG-TIME SSL F0 默认头。真实 checkpoint/source U 的 no-query 首步反向检查通过后立即训练；输出冲突、契约错误、非有限损失或梯度、非法目标访问及不能产生合法预测时停止受影响行并保留所有产物。
+
+冻结后每条替代 WiSig 与对应独立重训的 LoRa 权重组成新登记的双侧预测版本；输入和 LoRa 15 RX×2000、WiSig cross_rx 126000／cross_both 42000 物理包及 clean＋六 practical 不变。所有预测固定后独立评分，按三个主要指标、逐景与同包差、置信区间及 RX/TX/day 分组报告；目标历史已曝光。新版本与受影响旧 WiSig 权重分别保留，任何旧教师产生的 WiSig 分数不作为有效验收依据。
+
+每一结构各建独立正式预测、评分及时延 run：`20261130-phase1-shared-{extended|innovation}-r17-formal-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-formal-score-s2026112979-r02`、`20261130-phase1-shared-{extended|innovation}-r17-latency-s2026112979-r02`。预测在原 LoRa 行与替代 WiSig 行的固定末步权重均就绪后启动，真实源 U no-query smoke 后使用 GPU 3/7（各至少 8192 MiB 空闲）和原登记输入；LoRa 原组合 run 因停止其 WiSig 行而记为 FAILED 时，只有 LoRa 自身 `fit.json` 已冻结才能继续。沿用同包已固定直通、R17、实增益以及 DURA v1／LoRa 适配 R69 对照；DURA v1 只参与固定对照推理，不用作新训练教师。全部预测固定后独立 CPU truth-last，LoRa 本地、WiSig N607；按原始历史曝光标注。
+
+时延 run 在两侧权重固定后，以源 U 先核对 batch 1／2 结果一致，再于 GPU 0 或 5 的一张卡测量 10 次预热和 100 次同步单包恢复加默认头，记录平均、中位、P95、设备和共享负载。训练、测试、评分和时延使用独立 run/output root；任一 provenance／契约错误、模型身份不符、权重 smoke 失败、输出冲突、非法真值访问或无法形成合法预测时只停止受影响 run，保留已有产物。可用数据预先 `VALIDATED_ONCE`，不另行重复校验或根据目标结果选权／重跑。

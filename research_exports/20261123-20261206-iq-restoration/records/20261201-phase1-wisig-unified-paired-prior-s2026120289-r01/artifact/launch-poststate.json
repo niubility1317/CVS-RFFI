@@ -1,0 +1,39 @@
+{
+  "status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 7
+  },
+  "artifact_names": [
+    "panel.json",
+    "state.json"
+  ],
+  "pid_cwd": "n607-project:/releases/20261201-phase1-wisig-unified-paired-prior-s2026120289-r01-release",
+  "pid_args": [
+    "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "-u",
+    "-m",
+    "experiments.pamf_lora_main.dura_real_gain_unified_paired_prior",
+    "fit",
+    "n607-project:/releases/20261201-phase1-wisig-unified-paired-prior-s2026120289-r01-release/runtime.json"
+  ],
+  "pid_gpu": [
+    "7"
+  ],
+  "smoke": {
+    "bytes": 524,
+    "last": [
+      "  return self.fget.__get__(instance, owner)()",
+      "PAIR_SOURCE_STEP wisig 1 0.39865344762802124 11.004490852355957",
+      "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+    ]
+  },
+  "fit": {
+    "bytes": 486,
+    "last": [
+      "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+      "  return self.fget.__get__(instance, owner)()",
+      "PAIR_SOURCE_STEP wisig 1 0.36947953701019287 1.1810860633850098"
+    ]
+  }
+}

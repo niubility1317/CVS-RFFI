@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 受限径向分组残差",
+  "description": "对同 384×8 的无约束径向分组，从零使用同原分类头训练。每包以原分支合计的类间中心化分数 L2 为尺度，分组残差的对应改变量最多为原分支 35%。训练部署共用此上限。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-groupfusion98-m2-r01",
+    "20261125-phase1-lora-pamf-tri-clean-anchor98-m2-r01"
+  ],
+  "code": {
+    "commit": "69d78857c7575b4e4a25f1fb87c858a947769708",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01-release",
+    "local_cwd": null
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "从同一原始 1 MHz 前导生成的预登记 384-all8 缓存。",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "源验证只用于选模。源冠军达到 98% 后只读 clean IQ 推理，目标真值仅独立评分。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "完整 REPL 的 E100/104/108/112 按 12000 个源 V 正确数和 NLL 选优，源冠军至少 11760 正确才进相同 30000 个 clean 盲测。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --groupcap",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01",
+    "gpu_policy": "N607 GPU2/5/7/3/6，单行空闲至少 12000 MiB。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "n607-phase_groupcap",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 96,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "edge_features": true,
+          "ordinary_std": 0.003,
+          "first_edge": true,
+          "phase_curvature": true,
+          "clean_anchor_weight": 0.5,
+          "group_fusion": {
+            "activation": "exp(-0.5*x*x)-0.5",
+            "epochs": [
+              96,
+              16
+            ],
+            "degrees": [
+              64,
+              36,
+              160,
+              160,
+              160,
+              160,
+              320
+            ],
+            "projection_width": 32,
+            "scale": 0.25,
+            "group_logit_limit": 0.35
+          }
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#GROUP_CAP_ROWS[phase_groupcap]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/configs/train-phase_groupcap.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/F/phase_groupcap",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/logs/train-phase_groupcap.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/configs/train-phase_groupcap.json phase_groupcap",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "Prior references are only for physical source layout and clean cache origin, never for loading weights.",
+    "No satellite augmentation during warmup or REPL. Ordinary stochastic/noise and style training mechanics remain part of PAMF-Tri.",
+    "7 组输入依次是各 chirp 的共享压缩 (64)、相位和相对物理量 (36)、原模型融合特征 (160)、首／中／尾对齐向量 (各160)、首尾相对中段的差 (320)。两版各 527395 参数，头部保持原形状、联合训练。无替代分类器。",
+    "同一逐 IQ 前向施加 .35 约束，原 REPL 的合成特征外推保留既有两个端点与原头。实际部署与源 V 用相同逐包前向；不存在拟合后读出。"
+  ]
+}

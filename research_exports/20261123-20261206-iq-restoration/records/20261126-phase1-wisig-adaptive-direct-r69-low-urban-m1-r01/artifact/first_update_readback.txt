@@ -1,0 +1,24 @@
+2026-11-26T13:48:04+08:00
+{
+  "status": "SOURCE_TRAINING"
+}
+    PID    PPID     ELAPSED STAT COMMAND
+ 768373  765357       00:29 Sl   <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_r69_low_urban fit n607-project:/runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/source_runtime.json low_urban
+n607-project:/releases/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01-release
+0, GPU-56adac86-77cd-36c9-8770-dbf002650461
+1, GPU-a2d039ff-1792-4222-2b47-140429e10f94
+2, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562
+3, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97
+4, GPU-95d925a1-7218-ca7b-adef-164241f4f491
+5, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331
+6, GPU-5463e082-259e-537b-603a-01575d45801c
+7, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9
+GPU-5463e082-259e-537b-603a-01575d45801c, 768373, 1076 MiB
+135 runs/20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01/logs/fit-low_urban.log
+{
+  "updates": 1,
+  "loss": 0.06111355870962143,
+  "gradient_norm": 0.6049016714096069,
+  "trainable_parameters": 81336
+}
+

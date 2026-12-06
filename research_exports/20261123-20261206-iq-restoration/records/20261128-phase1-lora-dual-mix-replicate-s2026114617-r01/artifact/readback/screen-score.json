@@ -1,0 +1,114 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 600,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      581,
+      582,
+      584,
+      581,
+      585,
+      584
+    ],
+    "practical_low_urban": [
+      288,
+      176,
+      367,
+      282,
+      369,
+      366
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 123,
+      "harmed": 45,
+      "net": 78,
+      "half_nets": [
+        39,
+        39
+      ],
+      "ci95": [
+        53.0,
+        104.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 224,
+      "harmed": 34,
+      "net": 190,
+      "half_nets": [
+        88,
+        102
+      ],
+      "ci95": [
+        162.0,
+        218.02499999999986
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 3,
+      "harmed": 4,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -7.0,
+        4.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 125,
+      "harmed": 41,
+      "net": 84,
+      "half_nets": [
+        45,
+        39
+      ],
+      "ci95": [
+        59.0,
+        109.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 5,
+      "harmed": 8,
+      "net": -3,
+      "half_nets": [
+        -4,
+        1
+      ],
+      "ci95": [
+        -10.0,
+        4.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 3,
+    "lora_native_r17": 2,
+    "real_gain": 0,
+    "adapted_r69": 3,
+    "parent_fusion": -1
+  },
+  "promote": false,
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historical full benchmark included this receiver; 600 randomly selected packets on rtl_6 were not used in earlier goal screening."
+}

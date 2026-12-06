@@ -1,0 +1,331 @@
+{
+  "status": "RUNNING",
+  "code_commit": "27399485e12efebb197e35aefa190f72a24947c0",
+  "jobs": {
+    "smoke": {
+      "status": "COMPLETE",
+      "gpu": 5,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "smoke",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/smoke.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/smoke.log",
+      "exit_code": 0
+    },
+    "predict-stress-2026092702": {
+      "status": "COMPLETE",
+      "gpu": 5,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-stress-2026092702.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-stress-2026092702.log",
+      "exit_code": 0
+    },
+    "predict-stress-2026092703": {
+      "status": "COMPLETE",
+      "gpu": 1,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-stress-2026092703.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-stress-2026092703.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092702-2026120402": {
+      "status": "COMPLETE",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092702-2026120402.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092702-2026120402.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092702-2026120402": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092702-2026120402.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092702-2026120402.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092702-2026120403": {
+      "status": "COMPLETE",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092702-2026120403.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092702-2026120403.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092702-2026120403": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092702-2026120403.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092702-2026120403.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092702-2026120404": {
+      "status": "COMPLETE",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092702-2026120404.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092702-2026120404.log",
+      "exit_code": 0
+    },
+    "score-stress-2026092702": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-stress-2026092702.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-stress-2026092702.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092702-2026120405": {
+      "status": "COMPLETE",
+      "gpu": 5,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092702-2026120405.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092702-2026120405.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092703-2026120402": {
+      "status": "COMPLETE",
+      "gpu": 1,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092703-2026120402.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092703-2026120402.log",
+      "exit_code": 0
+    },
+    "score-stress-2026092703": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-stress-2026092703.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-stress-2026092703.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092702-2026120404": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092702-2026120404.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092702-2026120404.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092703-2026120403": {
+      "status": "COMPLETE",
+      "gpu": 3,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092703-2026120403.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092703-2026120403.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092702-2026120405": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092702-2026120405.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092702-2026120405.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092703-2026120404": {
+      "status": "COMPLETE",
+      "gpu": 5,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092703-2026120404.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092703-2026120404.log",
+      "exit_code": 0
+    },
+    "predict-channel-2026092703-2026120405": {
+      "status": "COMPLETE",
+      "gpu": 1,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "predict",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/predict-channel-2026092703-2026120405.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/predict-channel-2026092703-2026120405.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092703-2026120402": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092703-2026120402.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092703-2026120402.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092703-2026120403": {
+      "status": "COMPLETE",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092703-2026120403.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092703-2026120403.log",
+      "exit_code": 0
+    },
+    "score-channel-2026092703-2026120404": {
+      "status": "RUNNING",
+      "gpu": null,
+      "cwd": "n607-project:/releases/20261205-phase1-dura-stress-channel-f3-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_advisor_supplements.dura_three_seed",
+        "score",
+        "--config",
+        "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/configs/score-channel-2026092703-2026120404.json"
+      ],
+      "log": "n607-project:/runs/20261205-phase1-dura-stress-channel-f3-r01/logs/score-channel-2026092703-2026120404.log"
+    }
+  },
+  "stages": {
+    "SCORED": 8,
+    "score": 2
+  },
+  "failed": {},
+  "updated_at": 1796438635.8408654
+}

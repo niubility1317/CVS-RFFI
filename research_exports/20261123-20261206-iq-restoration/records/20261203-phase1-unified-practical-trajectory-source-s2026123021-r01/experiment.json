@@ -1,0 +1,273 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-unified-practical-trajectory-source-s2026123021-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 宽先验逐阶段轨迹与末端融合",
+  "description": "完整实增益和宽 R17 连续状态固定。在 r2471 直接增益上加共用局部残差头。联合拟合同一份权重的仅终点和全轨迹读出。另以独立源 V 真值精确归因各原分支的相邻阶段。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active unified restoration goal. Approved same-contract frozen source teachers and independently scored source-only experiment.",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "20261203-phase1-unified-practical-compact-stage-source-s2026123011-r01"
+  ],
+  "code": {
+    "commit": "5d91847a231aca80b71ad961a4c258499ae7c6d2",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 TF32 off, CUDA Graph, independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_trajectory_source.py",
+      "experiments/pamf_lora_main/unified_practical_trajectory.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full native and WiSig/ManySig Main, Phase1 source",
+    "contract_ref": "LoRa lora_rx5_main_v1:392005 and ManySig Main 7/63/30 F0:392005, existing validated source observations",
+    "representation": "LoRa native complex64 [B,8192], WiSig native float32 [B,2,256] I then Q, same forward and independently fitted head.",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig source RX 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "2,048 legal U_s physical packets, paired existing Practical observations plus Clean subset, 512 physical heldout.",
+      "validation": "1,200 LoRa and 1,800 WiSig same archived source V physical packets across all seven views.",
+      "scoring": "After both predicted matrices freeze, separate CPU scorer opens only source V truth."
+    },
+    "physical_ids_ref": "r2171 source U and r2181 source V exact physical identity checks plus r2471 frozen decisions",
+    "exposure": "Repeated ordered source V development panel. Historical formal RX results are reported only as archived risk evidence.",
+    "completion_criterion": "Existing standard on complete legal strong branch: positive six-view paired lower bound, Clean and low urban net nonnegative, key RX and TX drops at most 1 pp. Also report both new arms versus direct incumbent."
+  },
+  "permissions": {
+    "regime": "Lawful frozen source W24 E104/Tri-SIG-TIME SSL F0 teachers and source U IQ only in fit.",
+    "query_use": "Source V predictions read only IQ after fit; target reads and source U TX truth reads are zero.",
+    "claim_scope": "No access to target predictions or true labels for this new candidate."
+  },
+  "checkpoint": {
+    "initialization": "Exact r2471 direct multiplication waveform at zero-initialized head, original full native branches frozen.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+        "role": "Exact source-scored direct deployable readout and archive controls, target-free fit ancestry"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01",
+        "role": "Source-only separately substituted refinement"
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Lawful frozen local detail gain head"
+      }
+    ],
+    "selection_rule": "Two fixed same-weight readouts. Mask trajectory directions and their evidence for endpoint control in every fit step and at inference. No target-based selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Current unified restoration goal",
+    "gpu_policy": "One worker per GPU, LoRa 2 and WiSig 5; CPU only for scorer",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261203-phase1-unified-practical-trajectory-source-s2026123021-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261203-phase1-unified-practical-trajectory-source-s2026123021-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261203-phase1-unified-practical-trajectory-source-s2026123021-r01 experiments.pamf_lora_main.unified_practical_trajectory_source",
+    "stop_rule": "Technical failure only: wrong native shape or role, invalid frozen anchors, non-finite fit, missing seven-view closure or off-scope access."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/state.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/head.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/head.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "adjacent repaired/harmed",
+      "all seven accuracies and six-view paired 95% CI",
+      "paired native edit size/timing"
+    ],
+    "dimensions": [
+      "by RX",
+      "by TX",
+      "available by-day metrics",
+      "archived formal priority RX"
+    ],
+    "prediction_ref": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_trajectory_source score n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "native_trajectory_correction",
+      "purpose": "Fit both matched readouts and freeze the native seven-view predictions",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_trajectory_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "steps": 360,
+        "source_u": 2560,
+        "source_v": 1200,
+        "clean_and_practical": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail"
+        ],
+        "readouts": [
+          "raw_trace",
+          "realgain_coarse",
+          "realgain_final",
+          "physical_coarse",
+          "physical_step1",
+          "physical_step2",
+          "physical_step3",
+          "direct_replay",
+          "endpoint_correction",
+          "trajectory_correction"
+        ]
+      },
+      "seeds": {
+        "model": 2026123021,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Uses existing fixed physical packet order and observations. Only the new source-U head and fit/holdout order use the registered seed.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_trajectory_source worker n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/head.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/source-predictions.npz"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "native_trajectory_correction",
+      "purpose": "Fit both matched readouts and freeze the native seven-view predictions",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_trajectory_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 5,
+        "steps": 360,
+        "source_u": 2560,
+        "source_v": 1800,
+        "clean_and_practical": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail"
+        ],
+        "readouts": [
+          "raw_trace",
+          "realgain_coarse",
+          "realgain_final",
+          "physical_coarse",
+          "physical_step1",
+          "physical_step2",
+          "physical_step3",
+          "direct_replay",
+          "endpoint_correction",
+          "trajectory_correction"
+        ]
+      },
+      "seeds": {
+        "model": 2026123021,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Uses existing fixed physical packet order and observations. Only the new source-U head and fit/holdout order use the registered seed.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_trajectory_source worker n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/head.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/source-predictions.npz"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "native_trajectory_correction",
+      "purpose": "Independent CPU source V truth-last of stage transitions and both learned arms",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_trajectory_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json",
+      "data_overrides": {
+        "target_reads": 0,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Uses existing fixed physical packet order and observations. Only the new source-U head and fit/holdout order use the registered seed.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/score",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_trajectory_source score n607-project:/releases/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/lora/source-scores.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-trajectory-source-s2026123021-r01/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "One full trajectory per packet. Frozen Clean class teacher is retained outside the inference graph.",
+    "Same-weight contrast changes intermediate inputs and their residual directions jointly. Flag structural effects in paired actual truth counts."
+  ],
+  "registered_at": "2026-12-02T16:17:50+00:00"
+}

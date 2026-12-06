@@ -1,0 +1,181 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-routed-score-source-s2026113267-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Frozen source router score discrimination",
+  "description": "Same source panel, same branches, fixed ranker; discriminate utility versus its raw fallback threshold.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01"
+  ],
+  "code": {
+    "commit": "9109b234e4ce010683142c6c59c33c1a82953aed",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU3 LoRa / GPU5 WiSig, FP32, TF32 disabled.",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-routed-score-source-s2026113267-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex packets with the same UnifiedRoutedRestorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "diagnostic": "Exact 256-packet screen per dataset reused once with all three registered source views."
+    },
+    "physical_ids_ref": "Exact same source screen seed 2026113268 and physical IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Repeated source-only diagnostic. No base model or threshold selection in this run."
+  },
+  "checkpoint": {
+    "initialization": "Load full frozen prior routed restorer for read-only evaluation.",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "authorized source-only frozen recognizers"
+      },
+      {
+        "ref": "20261130-phase1-unified-sync-gain-source-s2026113251-r01",
+        "role": "frozen IQ-only synchronization submodule from the same dataset"
+      },
+      {
+        "ref": "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01",
+        "role": "frozen parent common ranker and candidates"
+      }
+    ],
+    "selection_rule": "No optimization or promotion; fixed threshold and ranking readouts."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-unified-routed-score-source-s2026113267-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_routed_score_probe publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-unified-routed-score-source-s2026113267-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop affected source row for invalid source contract, provenance, or nonfinite predictions."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "wisig/screen.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "reproduction of original scores and counts",
+      "outcomes at fixed fallback cutoffs",
+      "probability score(good) > score(harm), with ties half",
+      "score range, fixed best nonraw option"
+    ],
+    "dimensions": [
+      "dataset",
+      "fixed three source views",
+      "fixed branches and scores"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_routed_score_probe.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Fixed routed restorer threshold-and-ranking mechanism diagnostic",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_routed_score_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-routed-score-source-s2026113267-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113268,
+        "policy_source": 0
+      },
+      "seeds": {
+        "model": 2026113267,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Init and first fit seed 2026113267; disjoint source draw 2026113268; guide 2026113269; policy 2026113270.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training, 256 repeated source physical packets x three views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_routed_score_probe worker n607-project:/releases/20261130-phase1-unified-routed-score-source-s2026113267-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Fixed routed restorer threshold-and-ranking mechanism diagnostic",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_routed_score_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-routed-score-source-s2026113267-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113268,
+        "policy_source": 0
+      },
+      "seeds": {
+        "model": 2026113267,
+        "split": 392005,
+        "data": 2026113192,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Init and first fit seed 2026113267; disjoint source draw 2026113268; guide 2026113269; policy 2026113270.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training, 256 repeated source physical packets x three views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-routed-score-source-s2026113267-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_routed_score_probe worker n607-project:/releases/20261130-phase1-unified-routed-score-source-s2026113267-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Compare frozen thresholds -0.04, 0, 0.02, 0.04 and 0.06 and a no-fallback readout.",
+    "No optimization and no threshold chosen; repeat original score and paired decisions only.",
+    "Within candidate and per held-out top-score candidate rank beneficial vs harmful with ties half.",
+    "No actual U TX, source V, registered target or simulation decomposition."
+  ],
+  "registered_at": "2026-11-30T14:35:32+00:00"
+}

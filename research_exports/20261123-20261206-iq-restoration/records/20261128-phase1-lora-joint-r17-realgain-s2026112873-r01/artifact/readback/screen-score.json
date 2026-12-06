@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      299,
+      299,
+      299,
+      296
+    ],
+    "practical_low_urban": [
+      131,
+      74,
+      185,
+      175
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 60,
+      "harmed": 16,
+      "net": 44,
+      "half_nets": [
+        21,
+        23
+      ],
+      "ci95": [
+        27.0,
+        61.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 120,
+      "harmed": 19,
+      "net": 101,
+      "half_nets": [
+        52,
+        49
+      ],
+      "ci95": [
+        80.0,
+        121.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 8,
+      "harmed": 18,
+      "net": -10,
+      "half_nets": [
+        -2,
+        -8
+      ],
+      "ci95": [
+        -20.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -3,
+    "lora_native_r17": -3,
+    "real_gain": -3
+  },
+  "promote": false,
+  "missing_controls": [
+    "same-contract LoRa DURA v1"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Fresh source V packets; E104 selection historically saw source V."
+}

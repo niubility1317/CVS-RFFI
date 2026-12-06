@@ -1,0 +1,745 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-phase-group-s2026113057-r02",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "统一恢复两臂显存授权启动和完整验证",
+  "description": "r01 未启动训练。r02 按用户授权以显存启动，科学配方及评分矩阵沿用 r01。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户于 2026-11-30 明确授权在显存够用时直接启动。每张登记卡最多一个本组训练或预测 worker。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-phase-feedback-train-s2026113057-r01",
+    "20261130-phase1-unified-phase-feedback-formal-s2026113057-r01",
+    "20261130-phase1-unified-phase-feedback-score-s2026113057-r01",
+    "20261130-phase1-unified-phase-terminal-train-s2026113057-r01",
+    "20261130-phase1-unified-phase-terminal-formal-s2026113057-r01",
+    "20261130-phase1-unified-phase-terminal-score-s2026113057-r01",
+    "20261130-phase1-unified-phase-b1-s2026113057-r01",
+    "20261130-phase1-unified-phase-pair-score-s2026113057-r01"
+  ],
+  "code": {
+    "commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32-off; native Windows LoRa CPU truth side",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, identical UnifiedPhaseFeedback",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "train": "source U only",
+      "formal": "registered frozen prediction only",
+      "score": "independent per-dataset truth after completed predictions",
+      "b1": "source U only"
+    },
+    "physical_ids_ref": "Source-only training; LoRa Full 15x2000 and WiSig Main 168000 frozen predictions",
+    "views": [
+      "online clean/received generic simulation"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "prediction_only and independent_truth_last in separate child processes",
+    "claim_scope": "New source-only F-free / TX-free recovery training; no U TX, F, V, exact action or target use."
+  },
+  "checkpoint": {
+    "initialization": "new random/identity parameters; independent per dataset and matched across arms",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "frozen LoRa raw_r17 IQ teacher"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "frozen WiSig source-selected R17 IQ teacher"
+      }
+    ],
+    "selection_rule": "Three fixed 3000-step stages, freeze at step 9000. Same model and losses; only feedback flag differs."
+  },
+  "execution": {
+    "host": "N607 and local Windows",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "Feedback LoRa/WiSig 3/5, terminal LoRa/WiSig 7/6, B1 GPU0 after source freeze; >=8192 MiB free, one own worker per card.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-phase-group-s2026113057-r02",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-phase-group-s2026113057-r02/controllers",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_phase_feedback_group publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\release --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Affected row on wrong sources, output collision, nonfinite loss/gradient, failed real-source smoke, or illegal prediction/truth access. Preserve everyone else."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "four source models and fit.json",
+    "both frozen seven-view matrices",
+    "per-arm and direct paired truth-last scores",
+    "source-only B1 LoRa/WiSig timing"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "six practical mean",
+      "low urban accuracy",
+      "clean accuracy",
+      "paired repaired/harmed and 95% interval",
+      "RX/TX/day groups",
+      "batch-1 latency and costs"
+    ],
+    "dimensions": [
+      "dataset",
+      "variant",
+      "physical IDs",
+      "view",
+      "RX",
+      "TX",
+      "available day"
+    ],
+    "prediction_ref": [
+      "20261130-phase1-unified-phase-feedback-formal-s2026113057-r02",
+      "20261130-phase1-unified-phase-terminal-formal-s2026113057-r02"
+    ],
+    "scorer_ref": [
+      "20261130-phase1-unified-phase-feedback-score-s2026113057-r02",
+      "20261130-phase1-unified-phase-terminal-score-s2026113057-r02",
+      "20261130-phase1-unified-phase-pair-score-s2026113057-r02"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "feedback-train-lora",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-train-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 3
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "online clean/received generic simulation"
+      ],
+      "optimizer": "AdamW lr=0.0003, cosine to 0.00003, wd=0.0001, clip=1",
+      "budget_ref": "3x3000 fixed updates, batch 2",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-feedback-train-s2026113057-r02/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-feedback-train-s2026113057-r02/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-train-s2026113057-r02.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    },
+    {
+      "row_id": "feedback-train-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-train-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 5
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "online clean/received generic simulation"
+      ],
+      "optimizer": "AdamW lr=0.0003, cosine to 0.00003, wd=0.0001, clip=1",
+      "budget_ref": "3x3000 fixed updates, batch 16",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-feedback-train-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-feedback-train-s2026113057-r02/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-train-s2026113057-r02.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    },
+    {
+      "row_id": "feedback-formal-lora",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 3
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "seven views for all fixed physical IDs",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02.json lora",
+      "expected_artifacts": [
+        "state.json",
+        "lora/complete.json",
+        "wisig/complete.json",
+        "candidate/lora/complete.json",
+        "candidate/wisig/complete.json"
+      ]
+    },
+    {
+      "row_id": "feedback-formal-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 5
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "seven views for all fixed physical IDs",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02.json wisig",
+      "expected_artifacts": [
+        "state.json",
+        "lora/complete.json",
+        "wisig/complete.json",
+        "candidate/lora/complete.json",
+        "candidate/wisig/complete.json"
+      ]
+    },
+    {
+      "row_id": "feedback-score-lora",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "independent CPU truth-last",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\feedback-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\watchers\\feedback-score.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.unified_phase_feedback_train watch-local --ssh-config project:\\tools\\n607_ssh_config --local-root project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\feedback-score --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json --variant feedback --prediction-remote n607-project:/runs/20261130-phase1-unified-phase-feedback-formal-s2026113057-r02",
+      "expected_artifacts": [
+        "state.json",
+        "wisig/scores.json",
+        "local/lora/scores.json"
+      ]
+    },
+    {
+      "row_id": "feedback-score-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=True)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "independent CPU truth-last",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-feedback-score-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-feedback-score-s2026113057-r02/wisig-score.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train dispatch n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-feedback-score-s2026113057-r02.json",
+      "expected_artifacts": [
+        "state.json",
+        "wisig/scores.json",
+        "local/lora/scores.json"
+      ]
+    },
+    {
+      "row_id": "terminal-train-lora",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-train-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 7
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "online clean/received generic simulation"
+      ],
+      "optimizer": "AdamW lr=0.0003, cosine to 0.00003, wd=0.0001, clip=1",
+      "budget_ref": "3x3000 fixed updates, batch 2",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-terminal-train-s2026113057-r02/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-terminal-train-s2026113057-r02/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-train-s2026113057-r02.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    },
+    {
+      "row_id": "terminal-train-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-train-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 6
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "online clean/received generic simulation"
+      ],
+      "optimizer": "AdamW lr=0.0003, cosine to 0.00003, wd=0.0001, clip=1",
+      "budget_ref": "3x3000 fixed updates, batch 16",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-terminal-train-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-terminal-train-s2026113057-r02/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-train-s2026113057-r02.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    },
+    {
+      "row_id": "terminal-formal-lora",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 7
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "seven views for all fixed physical IDs",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02.json lora",
+      "expected_artifacts": [
+        "state.json",
+        "lora/complete.json",
+        "wisig/complete.json",
+        "candidate/lora/complete.json",
+        "candidate/wisig/complete.json"
+      ]
+    },
+    {
+      "row_id": "terminal-formal-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only",
+        "physical_gpu": 6
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "seven views for all fixed physical IDs",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train worker n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02.json wisig",
+      "expected_artifacts": [
+        "state.json",
+        "lora/complete.json",
+        "wisig/complete.json",
+        "candidate/lora/complete.json",
+        "candidate/wisig/complete.json"
+      ]
+    },
+    {
+      "row_id": "terminal-score-lora",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "independent CPU truth-last",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\terminal-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\watchers\\terminal-score.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.unified_phase_feedback_train watch-local --ssh-config project:\\tools\\n607_ssh_config --local-root project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\terminal-score --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json --variant terminal --prediction-remote n607-project:/runs/20261130-phase1-unified-phase-terminal-formal-s2026113057-r02",
+      "expected_artifacts": [
+        "state.json",
+        "wisig/scores.json",
+        "local/lora/scores.json"
+      ]
+    },
+    {
+      "row_id": "terminal-score-wisig",
+      "method": "UnifiedPhaseFeedback(feedback=False)",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "independent CPU truth-last",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-terminal-score-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-terminal-score-s2026113057-r02/wisig-score.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_train dispatch n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-terminal-score-s2026113057-r02.json",
+      "expected_artifacts": [
+        "state.json",
+        "wisig/scores.json",
+        "local/lora/scores.json"
+      ]
+    },
+    {
+      "row_id": "b1-lora",
+      "method": "UnifiedPhaseFeedback, both frozen arms on identical source input",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_latency.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-b1-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "source U native-length B1 without simulation"
+      ],
+      "optimizer": null,
+      "budget_ref": "10 warmups and 100 timed B1 calls each for terminal G/G+F and feedback G/G+F",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r02/lora.json",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r02/lora.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_latency dispatch n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-b1-s2026113057-r02.json",
+      "expected_artifacts": [
+        "lora.json"
+      ]
+    },
+    {
+      "row_id": "b1-wisig",
+      "method": "UnifiedPhaseFeedback, both frozen arms on identical source input",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_latency.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-b1-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "target_reads": 0,
+        "truth_reads": 0
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "source U native-length B1 without simulation"
+      ],
+      "optimizer": null,
+      "budget_ref": "10 warmups and 100 timed B1 calls each for terminal G/G+F and feedback G/G+F",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r02/wisig.json",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-b1-s2026113057-r02/wisig.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_latency dispatch n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-b1-s2026113057-r02.json",
+      "expected_artifacts": [
+        "wisig.json"
+      ]
+    },
+    {
+      "row_id": "pair-score-lora",
+      "method": "UnifiedPhaseFeedback feedback minus terminal",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_pair_dispatch.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-pair-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "same_physical_packet": true,
+        "both_arms_frozen": true
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "One CPU truth-last same-packet score with receiver-stratified bootstrap",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\pair-score\\lora",
+      "log_path": "project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\watchers\\pair-score.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch watch-local --ssh-config project:\\tools\\n607_ssh_config --local-root project:\\local_artifacts\\20261130-phase1-unified-phase-group-s2026113057-r02\\local\\pair-score --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json --project n607-project:",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "pair-score-wisig",
+      "method": "UnifiedPhaseFeedback feedback minus terminal",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_phase_feedback_pair_dispatch.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-pair-score-s2026113057-r02.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "same_physical_packet": true,
+        "both_arms_frozen": true
+      },
+      "seeds": {
+        "model": 2026113057,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "matched across arms: model 2026113057, simulated 2026113058, sampling 2026113059",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "One CPU truth-last same-packet score with receiver-stratified bootstrap",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-phase-pair-score-s2026113057-r02/wisig-score.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch dispatch n607-project:/releases/20261130-phase1-unified-phase-group-s2026113057-r02-release/child-runtimes/20261130-phase1-unified-phase-pair-score-s2026113057-r02.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "八个子运行各有独立输出根，仅共用一份 Git 发布归档。",
+    "外部训练和计算进程按原归属继续，原 r01 运行目录与日志保留。",
+    "LoRa 本机 CPU 等待器从对应发布归档启动，WiSig 在 N607 CPU 按已冻结矩阵评分。",
+    "数据、配方和权重选择仍按既有统一恢复目标登记。"
+  ],
+  "registered_at": "2026-11-30T06:25:06+00:00"
+}

@@ -1,0 +1,42 @@
+# 三步先验共同 MAP 的已曝光目标筛查
+
+- run_id：`20261129-phase1-shared-allpriors-target-pilot-s2026112957-r01`
+- group_id：`phase1-crossdata-shared-dura-realgain`；类别：`comparison`；阶段：`Phase1`
+- 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
+- 当前状态：两侧已曝光目标预测与独立评分完成，均未通过筛查。
+
+## 目的与对照
+
+三先验和共同逐频 MAP 在源 U 固定 1000 步后，复用已曝光同包开发样本进行 clean 与低城区配对测试。
+
+## 数据、seed与模型来源
+
+实际数据契约、权限例外、完整seed角色、checkpoint来源和选择规则见experiment.json。
+逐行配置通过config_ref/resolved_config_ref定位；待补项必须在对应生命周期补齐。
+
+## 执行与存储
+
+命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
+实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
+
+N607 控制器 PID 186298，代码 `4ae3efb578857481fd58cb65c2da4db321c78ef8`，单归档传输 VERIFIED、远端编译 PASS，独立只读审查未发现 P0/P1。两侧固定源 U 第 1000 步并保存三先验后均在 GPU 6 完成目标预测，真实 checkpoint 无查询 smoke 通过；两数据集 clean／低城区五路预测全部固定后连接真值，WiSig 在 N607 CPU 独立评分、LoRa 在本机独立连接官方真值。
+
+## 结果与覆盖
+
+正确包数依次为直通、R17、实增益、DURA 对照、共同候选。LoRa 对照是本数据集源训练的 R69 架构适配，WiSig 为原固定 DURA v1。
+
+| 数据集、接收机 | 包数 | clean | 低城区 |
+| --- | ---: | --- | --- |
+| LoRa b200_2 | 200 | 200 / 200 / 200 / 200 / 200 | 91 / 51 / 118 / 95 / 115 |
+| WiSig 1-1 | 259 | 226 / 226 / 218 / 227 / 227 | 139 / 182 / 116 / 172 / 179 |
+
+LoRa 低城区相对实增益改对 4、改错 7、净 -3，配对 bootstrap 95% 区间 -9 至 +3 包，固定半区 +1、-4。WiSig 相对 R17 改对 9、改错 12、净 -3，区间 -12 至 +6、半区 +1、-4；相对 DURA v1 改对 25、改错 18、净 +7，区间 -6 至 +20、半区 +3、+4。WiSig clean 与 DURA 同为 227，但改对 1、改错 1。两侧均未满足相对全部可用对照每半区净增至少 2 的门槛，本版不晋级。
+
+LoRa TX8 候选 20/26、实增益 22/26；WiSig TX4 候选 43/49、DURA 和 R17 均 45/49。WiSig 三日期低城区候选分别 60/81、51/81、68/97，DURA 为 60/81、44/81、68/97；LoRa 为单次采集。完整逐 TX/day、各对照配对数据和原始预测位于 `project:/local_artifacts/20261129-phase1-shared-allpriors-target-pilot-s2026112957-r01/score-local/{lora,wisig}`。N607 state 显示 LoRa 待本机评分，实际已独立评分并保存。
+
+有意复用完整融合版已预测并评分的 LoRa b200_2 位置 200..399，以及同一组 WiSig 2000 个 cross_rx 位置中的预定 RX0/1-1，以保留未使用物理样本。上述样本、得分、历史 Full/Main、WiSig 真值文件均在本设计前曝光，本轮属于开发测试。低城区相对每个可用对照两个固定半区须各净增至少 2 包，clean 相对每个对照净损失至多 2 包；报告配对改对／改错、区间及逐 TX/day。若通过该已曝光样本，须先用独立预留样本复核再考虑正式扩展。
+源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
+
+## 交接
+
+本版不晋级；保留权重、预测及负结果。两侧完整七景／全部 RX、正式独立评分、端到端时延以及原固定 WiSig DURA 在 LoRa 契约的匹配对照仍待完成。正式验收排除所有已曝光 pilot 物理位置。

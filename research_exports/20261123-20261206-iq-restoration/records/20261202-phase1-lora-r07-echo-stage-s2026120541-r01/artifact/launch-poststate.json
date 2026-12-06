@@ -1,0 +1,91 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "dataset": "lora",
+    "state": {
+      "status": "FIT",
+      "gpu": 1
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release",
+      "code_commit": "8973123456e8dbf9fc20716cf375e08d0f89e092",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r07-echo-stage-s2026120541-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1215,
+        "tail": [
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4",
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283, 'echo_source_rows': 4, 'echo_transfer_real': [0.9924298064688241, -0.9965610023349264, -0.9974808559887269, 0.9869107733830992], 'echo_transfer_imag': [0.12281318834820928, 0.08286234745170423, 0.07093618213575045, 0.1612672483189722], 'echo_source_reprojection_gain': 0.031772800950695235, 'echo_calibration_seconds': 0.587527115829289}",
+          "PAIR_SOURCE_STEP lora 1 0.40339794754981995 0.20524121820926666",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 1127,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840",
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 3070, 'source_guard_calibration_rows': 770, 'source_clean_strength_median': 0.0012599016772583127, 'source_clean_strength_p95': 0.005814602132886648, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 16.629341504480948, 'echo_source_rows': 770, 'echo_transfer_real': [0.9993914608514473, -0.9940439317061872, -0.9844205400640125, 0.9994812412913995], 'echo_transfer_imag': [-0.034881341390635597, -0.10898009835793533, 0.1758300324178946, -0.032206339540576515], 'echo_source_reprojection_gain': 0.0397591924106263, 'echo_calibration_seconds': 8.442963725887239}"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_echo_run fit n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release/runtime.json",
+      "cuda": "1"
+    }
+  },
+  "followup": {
+    "dataset": "lora",
+    "state": {
+      "status": "FIT",
+      "gpu": 1
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release",
+      "code_commit": "8973123456e8dbf9fc20716cf375e08d0f89e092",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r07-echo-stage-s2026120541-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1215,
+        "tail": [
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4",
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 4, 'source_guard_calibration_rows': 4, 'source_clean_strength_median': 0.0016734335804358125, 'source_clean_strength_p95': 0.013786036521196365, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 11.939432074859283, 'echo_source_rows': 4, 'echo_transfer_real': [0.9924298064688241, -0.9965610023349264, -0.9974808559887269, 0.9869107733830992], 'echo_transfer_imag': [0.12281318834820928, 0.08286234745170423, 0.07093618213575045, 0.1612672483189722], 'echo_source_reprojection_gain': 0.031772800950695235, 'echo_calibration_seconds': 0.587527115829289}",
+          "PAIR_SOURCE_STEP lora 1 0.40339794754981995 0.20524121820926666",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 1378,
+        "tail": [
+          "PAIR_SOURCE_STEP lora 1 0.7608835697174072 4.408822536468506",
+          "PAIR_SOURCE_STEP lora 50 1.2738538980484009 2.8470516204833984",
+          "PAIR_SOURCE_STEP lora 100 0.7643737196922302 1.8673650026321411",
+          "PAIR_SOURCE_STEP lora 150 0.12160675972700119 2.02825665473938"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_echo_run fit n607-project:/releases/20261202-phase1-lora-r07-echo-stage-s2026120541-r01-release/runtime.json",
+      "cuda": "1"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "display_name": "最强共同困难包恢复双侧源域重训",
+  "description": "Reproduce the previously strongest comparable joint-failure shared recovery architecture with independently trained fusion heads and legal matched parents. Fix full seven-view formal testing after both source rows freeze.",
+  "authorization": "User request on 2026-12-01 selects one best matched architecture for official new training and full testing; existing shared source teacher authorization and each dataset source simulator permissions.",
+  "parent_run_ids": [
+    "20261129-phase1-shared-jointfailure-gain-s2026112957-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "463b7ad9fb09659649388b8ceeeedb7cda43e958",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "4096 unique lawful U_s positions per dataset, draw seed 2026120174. Full test separately locked immediately after source fit on both datasets.",
+    "roles": {
+      "source": "LoRa explicitly allowed generic impairment and clean source pairs; WiSig lawful same-contract practical source U only. No source V or true U TX.",
+      "target": "None in this training release; automatic complete registration follows both fixed last-step weights."
+    },
+    "exposure": "The architecture was selected for a development repeat using disclosed earlier independently scored complete results. Current training reads no target IQ, truth, metrics, or earlier fusion checkpoint."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Frozen W24 E104/SSL F0 are allowed to supply source pseudo-label/teacher signals on current lawful U pairs. No target access or source V."
+  },
+  "checkpoint": {
+    "initialization": "Fresh fusion head and optimizer, fine-tune same-contract original R17 priors/action and own dataset real-gain module. No earlier joint-failure training output or DURA v1 loaded.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa lawful native gain and W24 E104"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa same-contract R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original source-selected R17 E20/4940"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-U matched real gain"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source-U PacketUNet"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "role": "frozen Tri-SIG-TIME SSL F0 default head"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "archived matched four controls only"
+      }
+    ],
+    "selection_rule": "Fixed last step 1000 on both datasets. Formal clean plus all six practical scenes after both freeze; no source or pilot threshold."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "Fixed LoRa GPU 7 and WiSig GPU 3, at least 8192 MiB free on each and one owned worker per GPU; preserve other owners.",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain dispatch n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-s2026120113-r01",
+    "stop_rule": "Illegal/incorrect checkpoint or source, nonfinite smoke/gradient, output collision or resource failure; stop only this run and retain completed rows."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "source fixed end step, two real no-query smokes, parameters, CUDA peak, elapsed time and hidden-TX pseudo-label use"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "candidate",
+      "method": "Joint-failure common real spectral gain, R17 priors and action with native legal sources",
+      "config_ref": "experiments.pamf_lora_main.shared_jointfailure_retrain",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120113,
+        "split": 392005,
+        "data": 2026120174,
+        "augmentation": 2026120176,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source positions 2026120174 and simulation 2026120176; fit batches and model fixed seed 2026120113.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "4096 unique source U pairs, fixed 1000 steps of batch 2, GPU 7.",
+      "output_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-s2026120113-r01\\lora",
+      "log_path": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01/lora-worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain worker n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "prior_all.pt",
+        "prior_last.pt",
+        "action.pt",
+        "real_expert.pt",
+        "u_positions.npy"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "candidate",
+      "method": "Joint-failure common real spectral gain, R17 priors and action with native legal sources",
+      "config_ref": "experiments.pamf_lora_main.shared_jointfailure_retrain",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026120113,
+        "split": 2026092701,
+        "data": 2026120174,
+        "augmentation": 2026120176,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Source positions 2026120174 and simulation 2026120176; fit batches and model fixed seed 2026120113.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "4096 unique source U pairs, fixed 1000 steps of batch 16, GPU 3.",
+      "output_root": "project:\\local_artifacts\\20261201-phase1-shared-jointfailure-retrain-s2026120113-r01\\wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01/wisig-worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_jointfailure_retrain worker n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "prior_all.pt",
+        "prior_last.pt",
+        "action.pt",
+        "real_expert.pt",
+        "u_positions.npy"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "{dataset}/fit.json",
+    "{dataset}/gain.pt",
+    "{dataset}/prior_all.pt",
+    "{dataset}/prior_last.pt",
+    "{dataset}/action.pt",
+    "{dataset}/real_expert.pt",
+    "{dataset}/u_positions.npy"
+  ],
+  "registered_at": "2026-11-30T16:27:52+00:00"
+}

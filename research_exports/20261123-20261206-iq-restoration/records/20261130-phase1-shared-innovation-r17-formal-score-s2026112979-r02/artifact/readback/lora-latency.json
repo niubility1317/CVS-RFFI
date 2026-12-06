@@ -1,0 +1,28 @@
+{
+  "dataset": "lora",
+  "candidate": "20261130-phase1-shared-innovation-s2026112979-r01",
+  "batch": 1,
+  "samples": 100,
+  "warmup": 10,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "recovery": {
+    "unique_parameters": 4676467,
+    "modules": {
+      "SharedInnovationDura": 1
+    }
+  },
+  "classifier": {
+    "unique_parameters": 507589,
+    "modules": {
+      "TimeFrequencyAligned": 1
+    }
+  },
+  "ms_mean": 148.3426157431677,
+  "ms_median": 148.42670131474733,
+  "ms_p95": 178.52250416763127,
+  "source_only": true,
+  "truth_read": false,
+  "scope": "CPU input to synchronized default-head prediction",
+  "checkpoint_load_included": false,
+  "signal_generation_included": false
+}

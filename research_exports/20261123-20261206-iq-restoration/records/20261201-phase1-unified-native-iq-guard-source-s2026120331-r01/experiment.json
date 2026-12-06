@@ -1,0 +1,205 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-native-iq-guard-source-s2026120331-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "仅凭原生接收 IQ 的困难修正保护",
+  "description": "先用冻结合法源 U 的 received IQ 求物理质量分位数，在登记源 V 上用六条固定规则选当前包两条已冻结判决中的一路。两侧矩阵冻结后独立真值。零训练、零模型重跑、零目标访问。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+    "20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+    "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01"
+  ],
+  "code": {
+    "commit": "bfa6ddd141dc6d990d57f39fb5c0eac90909e1f0",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account and CVS-RFFI CPU, PyTorch float32/complex64, two OMP threads",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "thresholds": "Source U_s received IQ only. Quantiles 0.10, 0.25, 0.50, 0.75, 0.90. No true or pseudo labels needed for thresholds.",
+      "validation": "Source V only. Both seven-view IQ masks and reused exact decision matrices freeze before CPU scorer joins registered truth. No model updates."
+    },
+    "physical_ids_ref": "Incoming native waveform thresholds from 2560 immutable registered source U_s received IQ per dataset. V uses exact same 1200 LoRa and 1800 WiSig IDs, receiver, day and matched views as the previously frozen full/hard candidate comparison.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Both historical source V panels already exposed. Each side uses one predefined panel, and target is outside this diagnostic.",
+    "claim_scope": "Phase1 source V threshold/rule selection. Raw IQ only guard inference. New forward waveform deployment and independent target evidence require a separately qualified candidate."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen source V mechanism diagnostic, zero fitting, promotion, target access or target feedback."
+  },
+  "checkpoint": {
+    "initialization": "Use actual archived full and hard-pair model decision matrices without rerunning the recognizer or loading unverified weights.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Immutable legal source U_s IQ thresholds."
+      },
+      {
+        "ref": "20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+        "role": "Truth-blind native LoRa V waveforms only."
+      },
+      {
+        "ref": "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+        "role": "Both real-checkpoint full and hard-pair frozen source predictions, exact registered source V IDs and scene order."
+      }
+    ],
+    "selection_rule": "Six preset rules from three raw IQ features: high/low coherence half (median), even block energy (peak/mean at most median), central spectrum (Q25-Q75 flatness), typical input (all Q10-Q90), at least two of high coherence/even energy/central spectrum. Against full after both sides freeze: six-scene lower 95% bound >0, Clean/six/low urban net nonnegative, no RX/TX loss >1 pp on those three metrics. Best passing shared rule maximizes its weaker side six-scene gain."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "CPU only, CUDA_VISIBLE_DEVICES empty, 2 threads per scoring or prediction process.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01",
+    "remote_log_root": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-native-iq-guard-source-s2026120331-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-native-iq-guard-source-s2026120331-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-native-iq-guard-source-s2026120331-r01 experiments.pamf_lora_main.unified_native_iq_guard_source",
+    "stop_rule": "Stop on immutable output conflict, mismatched U cache/roles, IQ shape or nonfinite features, mismatched source V rows/decisions, invalid masks, or incomplete independent scoring. GPU and target access not used."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/thresholds.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/thresholds.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source V true paired top-1; repairs, harms, net, 95% interval per practical scene",
+      "minimum subgroup delta and guard application counts"
+    ],
+    "dimensions": [
+      "LoRa and WiSig",
+      "seven exact reference views",
+      "same packet fixed versus guarded full decision",
+      "receiver, TX, day"
+    ],
+    "prediction_ref": "source-predictions.npz exact selected prior decisions and native IQ-only boolean masks",
+    "scorer_ref": "experiments/pamf_lora_main/unified_native_iq_guard_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "One native input quality guard family in both datasets",
+      "purpose": "V truth-last paired detection of harmful versus helpful hard corrections; keep both strong tails frozen.",
+      "config_ref": "experiments/pamf_lora_main/unified_native_iq_guard_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "threshold_role": "U_s",
+        "threshold_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "target_reads": 0,
+        "optimizer_steps": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120311
+      },
+      "seed_notes": "Deterministic IQ rules on exact registered observations; physical-packet bootstrap seed matches parent evaluation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No model updates, no GPU or recognition rerun. Six deterministic rules choose between two immutable exact predictions.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01/lora",
+      "log_path": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_iq_guard_source dispatch n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/runtime.json",
+      "expected_artifacts": [
+        "thresholds.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "One native input quality guard family in both datasets",
+      "purpose": "V truth-last paired detection of harmful versus helpful hard corrections; keep both strong tails frozen.",
+      "config_ref": "experiments/pamf_lora_main/unified_native_iq_guard_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "threshold_role": "U_s",
+        "threshold_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "target_reads": 0,
+        "optimizer_steps": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120311
+      },
+      "seed_notes": "Deterministic IQ rules on exact registered observations; physical-packet bootstrap seed matches parent evaluation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No model updates, no GPU or recognition rerun. Six deterministic rules choose between two immutable exact predictions.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01/wisig",
+      "log_path": "n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/controller.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_iq_guard_source dispatch n607-project:/releases/20261201-phase1-unified-native-iq-guard-source-s2026120331-r01-release/runtime.json",
+      "expected_artifacts": [
+        "thresholds.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-01T14:31:31+00:00"
+}

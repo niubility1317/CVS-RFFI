@@ -1,0 +1,91 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "dataset": "wisig",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release",
+      "code_commit": "6898c40222752f41550fae7c408e877cd97f826a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-session-risk-s2026120619-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1029,
+        "tail": [
+          "SOURCE_SESSION_EXCESS 1 [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+          "PAIR_SOURCE_STEP wisig 1 0.085169717669487 0.7806737422943115",
+          "PAIR_SOURCE_AUXILIARY wisig 1 0.08399681746959686",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 1167,
+        "tail": [
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 5175, 'source_guard_calibration_rows': 1305, 'source_clean_strength_median': 0.0039605009369552135, 'source_clean_strength_p95': 0.008273553103208542, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 314.5230507715133}",
+          "SOURCE_SESSION_EXCESS 1 [-1.5716067336413175e-11, 4.4703482582342247e-10, 0.0, 1.396983778656491e-10, 1.5658443291988178e-11, 0.0, -4.656612768993984e-12, 0.0, 0.0, 0.0, 3.8649200506668535e-10, 2.5844201778646436e-10, -1.746229788372744e-12, 2.96311974956609e-10, 0.0]",
+          "PAIR_SOURCE_STEP wisig 1 0.7292271852493286 69.65889739990234",
+          "PAIR_SOURCE_AUXILIARY wisig 1 0.07282421737909317"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_session_risk_run fit n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release/runtime.json",
+      "cuda": "7"
+    }
+  },
+  "followup": {
+    "dataset": "wisig",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release",
+      "code_commit": "6898c40222752f41550fae7c408e877cd97f826a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-session-risk-s2026120619-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1029,
+        "tail": [
+          "SOURCE_SESSION_EXCESS 1 [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]",
+          "PAIR_SOURCE_STEP wisig 1 0.085169717669487 0.7806737422943115",
+          "PAIR_SOURCE_AUXILIARY wisig 1 0.08399681746959686",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 2099,
+        "tail": [
+          "PAIR_SOURCE_STEP wisig 200 0.2567059397697449 21.887189865112305",
+          "PAIR_SOURCE_AUXILIARY wisig 200 0.06929226219654083",
+          "PAIR_SOURCE_STEP wisig 250 0.7314413189888 52.73895263671875",
+          "PAIR_SOURCE_AUXILIARY wisig 250 0.053292132914066315"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_session_risk_run fit n607-project:/releases/20261202-phase1-wisig-r17-session-risk-s2026120619-r01-release/runtime.json",
+      "cuda": "7"
+    }
+  }
+}

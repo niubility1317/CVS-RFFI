@@ -1,0 +1,40 @@
+{
+  "arm": "cross_chirp_covariance",
+  "steps": 1,
+  "seed": 2026113005,
+  "g_parent": "20261127-phase1-lora-w24-strong-source-s2026112997-r01",
+  "f_parent": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+  "L_s": 2800,
+  "U_s": 25200,
+  "labeled_exposures": 2,
+  "unlabeled_exposures": 2,
+  "U_TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0,
+  "practical_reads": 0,
+  "trace_reads": 0,
+  "G_trainable": true,
+  "F_trainable": false,
+  "U_PL_teacher": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+  "U_PL_threshold": 0.95,
+  "U_PL_accepted": 1,
+  "cross_chirp_covariance": true,
+  "strong_fraction": 0.3333333333333333,
+  "strong_snr_db": [
+    -8.0,
+    4.0
+  ],
+  "strong_exposures": 1,
+  "status": "PASS",
+  "CE_to_G_norm": 342.2185245638925,
+  "gradients": {
+    "G": 317.95705253360774,
+    "F": 0.0
+  },
+  "worker_seconds": 2.8118104417808354,
+  "peak_cuda_bytes": 281402368,
+  "G_parameters": 618248,
+  "F_parameters": 507589,
+  "G_trainable_parameters": 309572,
+  "G1_gradient_norm": 0.0
+}

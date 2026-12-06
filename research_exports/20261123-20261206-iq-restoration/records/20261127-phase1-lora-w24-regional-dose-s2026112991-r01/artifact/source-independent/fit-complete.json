@@ -1,0 +1,65 @@
+{
+  "status": "SOURCE_FROZEN",
+  "parent": "20261127-phase1-lora-w24-fixed-dose-direction-s2026112991-r01",
+  "base": "20261127-phase1-lora-w24-native-practical-supervision-s2026112991-r02",
+  "base_arm": "practical_exact_additive",
+  "source_fit": 4000,
+  "source_clean": 4000,
+  "source_held": 500,
+  "seconds": 701.5377656393684,
+  "device": "cpu",
+  "peak_cuda": 0,
+  "held_waveform": {
+    "n": 500,
+    "modes": [
+      "fixed_dose_direction",
+      "constant_gain",
+      "adaptive_gain",
+      "optimal_amplitude_on_learned_direction"
+    ],
+    "median_residual": [
+      [
+        0.10937873274087906,
+        0.07589209079742432
+      ],
+      [
+        0.10811224579811096,
+        0.0748710036277771
+      ],
+      [
+        0.09330946952104568,
+        0.07478830963373184
+      ],
+      [
+        0.09174361079931259,
+        0.07391197234392166
+      ]
+    ],
+    "mean_residual": [
+      [
+        0.12580333650112152,
+        0.09350559860467911
+      ],
+      [
+        0.12310069799423218,
+        0.09230749309062958
+      ],
+      [
+        0.11423639953136444,
+        0.0917181670665741
+      ],
+      [
+        0.11058857291936874,
+        0.08932461589574814
+      ]
+    ],
+    "median_adaptive_gain": [
+      1.0384620428085327,
+      1.023008108139038
+    ]
+  },
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0
+}

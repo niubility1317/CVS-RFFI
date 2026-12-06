@@ -1,0 +1,132 @@
+{
+  "status": "SCORED",
+  "oracle_last": true,
+  "target_reads": 0,
+  "packets": 60,
+  "seed": 2026112507,
+  "results": {
+    "guarded": {
+      "practical/strong/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.14796293725008475,
+          0.6044015699312244
+        ],
+        "variance": [
+          0.5202101998129629,
+          1.5644799945811592
+        ],
+        "bias": 0.07097990091084139,
+        "within_3db": 0.9833333333333333
+      },
+      "practical/strong/full/practical_mid_urban": {
+        "count": 60,
+        "action": [
+          0.00369620057716184,
+          0.34136537348683105
+        ],
+        "variance": [
+          0.6425823380742053,
+          1.5465923565947317
+        ],
+        "bias": 0.3049833242012603,
+        "within_3db": 1.0
+      },
+      "practical/default/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.03677933019141419,
+          0.17694089915573352
+        ],
+        "variance": [
+          0.568144261420577,
+          2.1430296113552605
+        ],
+        "bias": 0.25188224518091973,
+        "within_3db": 0.9833333333333333
+      }
+    },
+    "adaptive": {
+      "practical/strong/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.03963868052974622,
+          0.1841827168136081
+        ],
+        "variance": [
+          0.27419069972624543,
+          0.5910630620677815
+        ],
+        "bias": 0.03369353487108954,
+        "within_3db": 1.0
+      },
+      "practical/strong/full/practical_mid_urban": {
+        "count": 60,
+        "action": [
+          0.0008036928872642557,
+          0.12292700985880964
+        ],
+        "variance": [
+          0.17358210593038526,
+          0.5677223239346675
+        ],
+        "bias": 0.04785552787924942,
+        "within_3db": 1.0
+      },
+      "practical/default/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.010647088762240957,
+          0.04787696623264523
+        ],
+        "variance": [
+          0.2569723419248495,
+          0.8018171155609295
+        ],
+        "bias": 0.1087679106630326,
+        "within_3db": 1.0
+      }
+    },
+    "posterior": {
+      "practical/strong/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.03963868052974622,
+          0.1841827168136081
+        ],
+        "variance": [
+          0.27419069972624543,
+          0.5910630620677815
+        ],
+        "bias": 0.03369353487108954,
+        "within_3db": 1.0
+      },
+      "practical/strong/full/practical_mid_urban": {
+        "count": 60,
+        "action": [
+          0.0008036928872642557,
+          0.12292700985880964
+        ],
+        "variance": [
+          0.17358210593038526,
+          0.5677223239346675
+        ],
+        "bias": 0.04785552787924942,
+        "within_3db": 1.0
+      },
+      "practical/default/full/practical_low_urban": {
+        "count": 60,
+        "action": [
+          0.010647088762240957,
+          0.04787696623264523
+        ],
+        "variance": [
+          0.2569723419248495,
+          0.8018171155609295
+        ],
+        "bias": 0.1087679106630326,
+        "within_3db": 1.0
+      }
+    }
+  }
+}

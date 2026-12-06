@@ -1,0 +1,200 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s_diagnostic_only",
+    "fit_physical": 1000,
+    "heldout_physical": 600,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "restorer_weight_writes": 0,
+    "step_budget": 480,
+    "results": {
+      "clean_false_positive": 0,
+      "clean_count": 600,
+      "panels": {
+        "low_suburban_aligned": {
+          "n": 177,
+          "predicted_shifts": 0,
+          "raw": 132,
+          "learned": 132,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_suburban_causal": {
+          "n": 212,
+          "predicted_shifts": 190,
+          "raw": 28,
+          "learned": 159,
+          "known_correctable": 139,
+          "repaired": 134,
+          "harmed": 3
+        },
+        "low_urban_aligned": {
+          "n": 184,
+          "predicted_shifts": 0,
+          "raw": 89,
+          "learned": 89,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_causal": {
+          "n": 186,
+          "predicted_shifts": 84,
+          "raw": 34,
+          "learned": 79,
+          "known_correctable": 63,
+          "repaired": 46,
+          "harmed": 1
+        }
+      },
+      "fixed_thresholds": {
+        "0.2": {
+          "clean_triggered": 0,
+          "suburban_repaired": 136,
+          "suburban_harmed": 3,
+          "urban_repaired": 51,
+          "urban_harmed": 2
+        },
+        "0.3": {
+          "clean_triggered": 0,
+          "suburban_repaired": 136,
+          "suburban_harmed": 3,
+          "urban_repaired": 50,
+          "urban_harmed": 1
+        },
+        "0.4": {
+          "clean_triggered": 0,
+          "suburban_repaired": 135,
+          "suburban_harmed": 3,
+          "urban_repaired": 50,
+          "urban_harmed": 1
+        },
+        "0.5": {
+          "clean_triggered": 0,
+          "suburban_repaired": 134,
+          "suburban_harmed": 3,
+          "urban_repaired": 46,
+          "urban_harmed": 1
+        }
+      },
+      "causal_opportunity_ranking": {
+        "suburban": {
+          "helpful": 139,
+          "harmful": 6,
+          "auc": 0.8705036044120789,
+          "helpful_score_median": 0.8414232134819031,
+          "harmful_score_median": 0.09691939502954483
+        },
+        "urban": {
+          "helpful": 63,
+          "harmful": 9,
+          "auc": 0.7989417910575867,
+          "helpful_score_median": 0.8316566348075867,
+          "harmful_score_median": 0.0565742664039135
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s_diagnostic_only",
+    "fit_physical": 1000,
+    "heldout_physical": 600,
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "restorer_weight_writes": 0,
+    "step_budget": 480,
+    "results": {
+      "clean_false_positive": 0,
+      "clean_count": 600,
+      "panels": {
+        "low_suburban_aligned": {
+          "n": 179,
+          "predicted_shifts": 0,
+          "raw": 155,
+          "learned": 155,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_suburban_causal": {
+          "n": 202,
+          "predicted_shifts": 0,
+          "raw": 186,
+          "learned": 186,
+          "known_correctable": 8,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_aligned": {
+          "n": 188,
+          "predicted_shifts": 0,
+          "raw": 107,
+          "learned": 107,
+          "known_correctable": 0,
+          "repaired": 0,
+          "harmed": 0
+        },
+        "low_urban_causal": {
+          "n": 174,
+          "predicted_shifts": 0,
+          "raw": 114,
+          "learned": 114,
+          "known_correctable": 16,
+          "repaired": 0,
+          "harmed": 0
+        }
+      },
+      "fixed_thresholds": {
+        "0.2": {
+          "clean_triggered": 0,
+          "suburban_repaired": 0,
+          "suburban_harmed": 0,
+          "urban_repaired": 0,
+          "urban_harmed": 0
+        },
+        "0.3": {
+          "clean_triggered": 0,
+          "suburban_repaired": 0,
+          "suburban_harmed": 0,
+          "urban_repaired": 0,
+          "urban_harmed": 0
+        },
+        "0.4": {
+          "clean_triggered": 0,
+          "suburban_repaired": 0,
+          "suburban_harmed": 0,
+          "urban_repaired": 0,
+          "urban_harmed": 0
+        },
+        "0.5": {
+          "clean_triggered": 0,
+          "suburban_repaired": 0,
+          "suburban_harmed": 0,
+          "urban_repaired": 0,
+          "urban_harmed": 0
+        }
+      },
+      "causal_opportunity_ranking": {
+        "suburban": {
+          "helpful": 8,
+          "harmful": 7,
+          "auc": 0.6071428656578064,
+          "helpful_score_median": 0.04062837362289429,
+          "harmful_score_median": 0.03322760388255119
+        },
+        "urban": {
+          "helpful": 16,
+          "harmful": 16,
+          "auc": 0.375,
+          "helpful_score_median": 0.03341882303357124,
+          "harmful_score_median": 0.03965793922543526
+        }
+      }
+    }
+  }
+]

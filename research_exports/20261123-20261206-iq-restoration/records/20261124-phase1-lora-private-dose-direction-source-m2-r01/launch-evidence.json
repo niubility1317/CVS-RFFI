@@ -1,0 +1,32 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-private-dose-direction-source-m2-r01-release",
+  "code_commit": "4985c2578becf67cd2c63c839d476c32378d4cf3",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "FAILED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-private-dose-direction-source-m2-r01",
+  "state": "FAILED",
+  "smoke": {
+    "gpu": 3,
+    "status": "PASS"
+  },
+  "timing": {
+    "gpu": 3
+  },
+  "prediction_workers": [
+    {
+      "route": "full",
+      "gpu": 3,
+      "memory_mib": 1570
+    },
+    {
+      "route": "residual",
+      "gpu": 6,
+      "memory_mib": 1374
+    }
+  ],
+  "failure": "mixed ndarray NumPy telemetry aggregation of active and bypass batches",
+  "controller_and_workers_terminal": true,
+  "independent_score_started": false,
+  "target_reads": 0
+}

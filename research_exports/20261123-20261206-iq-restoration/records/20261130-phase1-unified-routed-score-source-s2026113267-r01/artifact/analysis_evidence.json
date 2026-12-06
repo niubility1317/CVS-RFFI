@@ -1,0 +1,903 @@
+{
+  "run_id": "20261130-phase1-unified-routed-score-source-s2026113267-r01",
+  "observed_at": "2026-11-30T22:36:00+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "9109b234e4ce010683142c6c59c33c1a82953aed"
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "packets": 256,
+      "source_role": "U_s",
+      "code_commit": "9109b234e4ce010683142c6c59c33c1a82953aed",
+      "matched_source_run": "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01",
+      "frozen_parent_commit": "ce1e983252c39cf1febb3ca70b05e0dd9befefb7",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 22.54005318786949,
+      "screening_seconds": 20.294928268995136,
+      "views": {
+        "clean": {
+          "baseline": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 251,
+                "recovered": 0,
+                "lost": 5
+              },
+              "fused": {
+                "matches": 251,
+                "recovered": 0,
+                "lost": 5
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 0,
+                "sync": 256,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 4,
+                "sync": 252,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 256,
+            "recovered": 0,
+            "lost": 0,
+            "route_counts": {
+              "raw": 0,
+              "sync": 256,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -2.247339580208063e-06,
+            "median": 2.444331767037511e-05,
+            "max": 0.00013445434160530567
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 0,
+              "harmful": 0,
+              "good_beats_harm": null
+            },
+            "spectral": {
+              "beneficial": 0,
+              "harmful": 5,
+              "good_beats_harm": null
+            },
+            "fused": {
+              "beneficial": 0,
+              "harmful": 5,
+              "good_beats_harm": null
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 0,
+            "harmful": 0,
+            "good_beats_harm": null
+          }
+        },
+        "practical_high": {
+          "baseline": {
+            "raw": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 246,
+              "recovered": 6,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 240,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 240,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 238,
+                "recovered": 6,
+                "lost": 8
+              },
+              "fused": {
+                "matches": 238,
+                "recovered": 6,
+                "lost": 8
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 0,
+                "sync": 256,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 105,
+                "sync": 151,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 240,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 240,
+            "recovered": 0,
+            "lost": 0,
+            "route_counts": {
+              "raw": 0,
+              "sync": 256,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -6.499339360743761e-05,
+            "median": 5.2013201639056206e-06,
+            "max": 0.0001422239001840353
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 0,
+              "harmful": 0,
+              "good_beats_harm": null
+            },
+            "spectral": {
+              "beneficial": 6,
+              "harmful": 8,
+              "good_beats_harm": 0.5416666865348816
+            },
+            "fused": {
+              "beneficial": 6,
+              "harmful": 8,
+              "good_beats_harm": 0.5625
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 0,
+            "harmful": 0,
+            "good_beats_harm": null
+          }
+        },
+        "practical_low_urban": {
+          "baseline": {
+            "raw": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 142,
+              "recovered": 19,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 123,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 123,
+                "recovered": 0,
+                "lost": 0
+              },
+              "spectral": {
+                "matches": 118,
+                "recovered": 19,
+                "lost": 24
+              },
+              "fused": {
+                "matches": 118,
+                "recovered": 19,
+                "lost": 24
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 0,
+                "sync": 256,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 70,
+                "sync": 186,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 123,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 123,
+            "recovered": 0,
+            "lost": 0,
+            "route_counts": {
+              "raw": 0,
+              "sync": 256,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -0.0007007127278484404,
+            "median": 2.936029341071844e-05,
+            "max": 0.0003233536262996495
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 0,
+              "harmful": 0,
+              "good_beats_harm": null
+            },
+            "spectral": {
+              "beneficial": 19,
+              "harmful": 24,
+              "good_beats_harm": 0.5372806787490845
+            },
+            "fused": {
+              "beneficial": 19,
+              "harmful": 24,
+              "good_beats_harm": 0.5372806787490845
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 0,
+            "harmful": 0,
+            "good_beats_harm": null
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "packets": 256,
+      "source_role": "U_s",
+      "code_commit": "9109b234e4ce010683142c6c59c33c1a82953aed",
+      "matched_source_run": "20261130-phase1-unified-routed-spectral-sync-source-s2026113267-r01",
+      "frozen_parent_commit": "ce1e983252c39cf1febb3ca70b05e0dd9befefb7",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 7.105545183178037,
+      "screening_seconds": 0.6351784327998757,
+      "views": {
+        "clean": {
+          "baseline": {
+            "raw": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              },
+              "spectral": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              },
+              "fused": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 255,
+              "recovered": 0,
+              "lost": 1,
+              "route_counts": {
+                "raw": 0,
+                "sync": 252,
+                "spectral": 4,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 254,
+                "sync": 0,
+                "spectral": 2,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 255,
+            "recovered": 0,
+            "lost": 1,
+            "route_counts": {
+              "raw": 0,
+              "sync": 252,
+              "spectral": 4,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -0.020916985347867012,
+            "median": -0.0076300944201648235,
+            "max": 0.019655514508485794
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 0,
+              "harmful": 3,
+              "good_beats_harm": null
+            },
+            "spectral": {
+              "beneficial": 0,
+              "harmful": 1,
+              "good_beats_harm": null
+            },
+            "fused": {
+              "beneficial": 0,
+              "harmful": 3,
+              "good_beats_harm": null
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 0,
+            "harmful": 1,
+            "good_beats_harm": null
+          }
+        },
+        "practical_high": {
+          "baseline": {
+            "raw": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 247,
+              "recovered": 4,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 243,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 241,
+                "recovered": 2,
+                "lost": 4
+              },
+              "spectral": {
+                "matches": 237,
+                "recovered": 1,
+                "lost": 7
+              },
+              "fused": {
+                "matches": 241,
+                "recovered": 3,
+                "lost": 5
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 237,
+              "recovered": 1,
+              "lost": 7,
+              "route_counts": {
+                "raw": 0,
+                "sync": 2,
+                "spectral": 254,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 254,
+                "sync": 1,
+                "spectral": 1,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 255,
+                "sync": 1,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 243,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 237,
+            "recovered": 1,
+            "lost": 7,
+            "route_counts": {
+              "raw": 0,
+              "sync": 2,
+              "spectral": 254,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -0.02505982294678688,
+            "median": -0.022670915350317955,
+            "max": 0.02020702324807644
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 2,
+              "harmful": 4,
+              "good_beats_harm": 1
+            },
+            "spectral": {
+              "beneficial": 1,
+              "harmful": 7,
+              "good_beats_harm": 0
+            },
+            "fused": {
+              "beneficial": 3,
+              "harmful": 5,
+              "good_beats_harm": 0.9333333969116211
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 1,
+            "harmful": 7,
+            "good_beats_harm": 0
+          }
+        },
+        "practical_low_urban": {
+          "baseline": {
+            "raw": {
+              "matches": 149,
+              "recovered": 0,
+              "lost": 0
+            },
+            "selected": {
+              "matches": 149,
+              "recovered": 0,
+              "lost": 0
+            },
+            "oracle": {
+              "matches": 185,
+              "recovered": 36,
+              "lost": 0
+            },
+            "candidates": {
+              "raw": {
+                "matches": 149,
+                "recovered": 0,
+                "lost": 0
+              },
+              "sync": {
+                "matches": 152,
+                "recovered": 28,
+                "lost": 25
+              },
+              "spectral": {
+                "matches": 141,
+                "recovered": 11,
+                "lost": 19
+              },
+              "fused": {
+                "matches": 150,
+                "recovered": 28,
+                "lost": 27
+              }
+            },
+            "route_counts": {
+              "raw": 256,
+              "sync": 0,
+              "spectral": 0,
+              "fused": 0
+            }
+          },
+          "threshold": {
+            "-0.04": {
+              "matches": 141,
+              "recovered": 11,
+              "lost": 19,
+              "route_counts": {
+                "raw": 0,
+                "sync": 27,
+                "spectral": 229,
+                "fused": 0
+              }
+            },
+            "0.0": {
+              "matches": 146,
+              "recovered": 6,
+              "lost": 9,
+              "route_counts": {
+                "raw": 187,
+                "sync": 22,
+                "spectral": 47,
+                "fused": 0
+              }
+            },
+            "0.02": {
+              "matches": 146,
+              "recovered": 1,
+              "lost": 4,
+              "route_counts": {
+                "raw": 245,
+                "sync": 8,
+                "spectral": 3,
+                "fused": 0
+              }
+            },
+            "0.04": {
+              "matches": 149,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            },
+            "0.06": {
+              "matches": 149,
+              "recovered": 0,
+              "lost": 0,
+              "route_counts": {
+                "raw": 256,
+                "sync": 0,
+                "spectral": 0,
+                "fused": 0
+              }
+            }
+          },
+          "no_fallback": {
+            "matches": 141,
+            "recovered": 11,
+            "lost": 19,
+            "route_counts": {
+              "raw": 0,
+              "sync": 27,
+              "spectral": 229,
+              "fused": 0
+            }
+          },
+          "score_range": {
+            "min": -0.024945493787527084,
+            "median": -0.013697364367544651,
+            "max": 0.02663731575012207
+          },
+          "by_branch": {
+            "sync": {
+              "beneficial": 28,
+              "harmful": 25,
+              "good_beats_harm": 0.5285714268684387
+            },
+            "spectral": {
+              "beneficial": 11,
+              "harmful": 19,
+              "good_beats_harm": 0.4306219816207886
+            },
+            "fused": {
+              "beneficial": 28,
+              "harmful": 27,
+              "good_beats_harm": 0.5158730149269104
+            }
+          },
+          "top_score_ranking": {
+            "beneficial": 11,
+            "harmful": 19,
+            "good_beats_harm": 0.45454543828964233
+          }
+        }
+      }
+    }
+  }
+}

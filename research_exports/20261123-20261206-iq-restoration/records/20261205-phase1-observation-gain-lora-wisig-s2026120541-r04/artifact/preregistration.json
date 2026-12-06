@@ -1,0 +1,237 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "共享恢复器十二行冻结预测与逐阶段机制核查",
+  "description": "恢复 r03 全部冻结权重的独立源验证。已在 N607 实际环境验证从登记的归档加载 WiSig 冻结默认头和 R17 参考。复用 r03 权重，不新增训练。为基本观测端增加同权重关停求解及逐阶段残差、先验、输出与扰动重算的诊断。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-evaluation",
+    "truth-last",
+    "intervention",
+    "six-arms"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03",
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r26",
+    "20261203-phase1-shared-iq-coupled-source-s2026120312-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "同一结构跨数据集恢复器的当前目标及一次发布多个实验版本；本发布只补齐 r03 双侧冻结模型的源预测和评分。",
+  "code": {
+    "commit": "58175e7cac6df2a89c769f0705508357d7c17376",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz 及 n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不参与",
+      "U_s": "读取原登记 60 包/侧留出配对，仅用于同权重反事实，无 TX 真值。",
+      "V": "每侧五个 RX、600 包，固定三景，全部预测冻结后独立评分。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r17 固定 600 源物理包的三景；R26 同合同的冻结参考输出",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "直接加载 r03 已冻结模型的六组 × 两侧权重。本次只推理。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/ARM/model.pt",
+        "role": "完全复用 r03 同合同源 U、零目标来源的 12 条权重，训练 commit 2133ad20d92f2ea916d5ecd7b9cc2cea6ce4c124。"
+      },
+      {
+        "ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0",
+        "role": "只用于无查询 smoke、冻结预测和留出源 U 机制代理评分。"
+      },
+      {
+        "ref": "20261203-phase1-shared-iq-coupled-source-s2026120312-r17/SIDE/coupled/model.pt",
+        "role": "训练全部冻结后仅作原源 V 既有同合同参考的等编辑读出。"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "全量固定读取 r03 十二行末步权重。任何行缺失均未满足预登记覆盖；不重新训练或替换。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复方法 r03 预测恢复",
+    "gpu_policy": "LoRa 使用 GPU 7，WiSig 使用 GPU 2，各一个预测进程。LoRa 在 r03 台账同侧六权重全部冻结后可执行，最多等待 60 分钟；r03 的 LoRa 预测指定 GPU 6，任务互不抢占。",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04",
+    "local_artifact_root": "project:\\local_artifacts\\20261205-phase1-observation-gain-lora-wisig-s2026120541-r04",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source dispatch n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json",
+    "stop_rule": "来源不符、父运行结束却没有冻结权重、等待超时、预测或 scorer 发生系统错误时保留产物并停止。"
+  },
+  "expected_artifacts": [
+    "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/submit.json",
+    "n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/controller.log",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/state.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/score.log",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/prediction.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/predictions.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/oracle.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/source-scores.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/prediction.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/predictions.npz",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/oracle.json",
+    "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "四组同包净纠错",
+      "共同错包修对和已有正确受损",
+      "Clean 误改",
+      "分层配对 95% 区间",
+      "RX/TX/day",
+      "同权重关闭、固定系数等剂量",
+      "两种等最终 IQ 编辑",
+      "逐阶段实际 RHS 编辑与求解后保留",
+      "独立源 U 真噪声及真算子反事实",
+      "训练参数、更新和 B1 延迟",
+      "同权重关增益和关求解的逐阶段残差、先验、更新与扰动估计量差"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source score n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-three-scene-evaluation",
+      "method": "r03_frozen_observation_gain",
+      "purpose": "同侧六臂、两种等剂量和基本观测端的逐阶段机制读出",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/lora/ARM/fit.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "arms": [
+          "residual",
+          "physics",
+          "prior",
+          "observation",
+          "observation_variance",
+          "observation_repeat"
+        ],
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "validation_packets": 600
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "没有训练或新增 V 视图。机制反事实使用 r03 源 U 预留物理包，单独固定模拟命名空间。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/predict.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source predict n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/prediction.json",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/predictions.npz",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/oracle.json",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-three-scene-evaluation",
+      "method": "r03_frozen_observation_gain",
+      "purpose": "同侧六臂、两种等剂量和基本观测端的逐阶段机制读出",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/wisig/ARM/fit.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 2,
+        "arms": [
+          "residual",
+          "physics",
+          "prior",
+          "observation",
+          "observation_variance",
+          "observation_repeat"
+        ],
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "validation_packets": 600
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "没有训练或新增 V 视图。机制反事实使用 r03 源 U 预留物理包，单独固定模拟命名空间。",
+      "output_root": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig",
+      "log_path": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/predict.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_source predict n607-project:/releases/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04-release/runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/prediction.json",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/predictions.npz",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/oracle.json",
+        "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R27 N607 独立评分已完成，两侧均未晋级。与 R26 源 V 物理 ID 相同。其分析仅用于追溯，不加载为新模型。",
+    "r03 的 WiSig 默认头预测入口遗漏源归档激活。恢复已经用普通 N607 账户对真实源 IQ 验证原冻结默认头和 R17 参考输出。r03 原 LoRa 正常训练保持，r04 不启动训练。",
+    "两侧全部合法预测冻结后独立评分。关停求解保留 A 估计及其读入的残差，只跳过严格物理解算。每步统计 e_k 和 n̂_k 的变化。"
+  ]
+}

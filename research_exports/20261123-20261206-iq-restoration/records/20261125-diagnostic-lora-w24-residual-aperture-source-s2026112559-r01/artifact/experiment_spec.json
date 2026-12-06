@@ -1,0 +1,157 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01",
+  "group_id": "lora-w24-receive-aperture",
+  "display_name": "增强 W24 的 LoRa Residual 输入缺失诊断",
+  "description": "在同一源 V 物理包上量化原生边缘、首尾 chirp 和已有 256 kHz 六窗对冻结 W24 的影响。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "w24",
+    "source_only",
+    "residual",
+    "truth_last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-diagnostic-lora-w24-distortion-source-s2026112559-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "接续任务 01a208a9-57df-7f82-a078-cd9477adf998 使用 W24 原配方继续研发",
+  "code": {
+    "commit": "e2d4d367ce2e340c939229d77e712cc8cdee0dfe",
+    "checkout": "n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010",
+    "environment": "N607 registered LoRa FP32 environment and frozen W24 source release",
+    "cwd": "n607-project:/releases/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "Native eight chirps and registered six 256 kHz windows; 300 fixed source V IDs.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids; target order is the registered per-receiver packet_indices permutation",
+    "label_map_ref": "official LoRa transmitter 31-40 mapped to 0-9 by independent score",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": "historical 7/63/30; frozen evaluation only",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE registered physical source V; 300 sampled indices and IDs",
+    "support_query_ref": null,
+    "leo_config_ref": "Existing native Full and existing 256 kHz Residual. Clean plus six practical, no Weak."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Source-V diagnostics only; cannot count as target or native Residual."
+  },
+  "checkpoint": {
+    "initialization": "Frozen augmented W24 E104 seed 2026092702 on CPU, no G.",
+    "sources": [
+      "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+    ],
+    "contract_check_ref": "source_contract plus frozen per-checkpoint source provenance and W24 selection",
+    "provenance_verdict": "Same validated physical LoRa source split; exact E104 receipt and W24 commit; no target for inference or scores.",
+    "selection_rule": "Five fixed inputs and no parameter selection or new training."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex 01a208a9-57df-7f82-a078-cd9477adf998",
+    "gpu_policy": "CPU only, 6 channel workers, nice 8.",
+    "remote_run_root": "n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01",
+    "remote_log_root": "n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01",
+    "local_artifact_root": "project:/local_artifacts/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_residual_aperture publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/release",
+    "stop_rule": "Stop if source/no-query smoke, legality, numeric or full prediction/score validation fails."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "predictions.npz",
+    "source-predictions.json",
+    "source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source_IQ_SNR",
+      "paired_CFO",
+      "waveform_residual_NMSE",
+      "accuracy",
+      "net_correction",
+      "paired_interval"
+    ],
+    "dimensions": [
+      "mode",
+      "view",
+      "receiver",
+      "W24_seed"
+    ],
+    "prediction_ref": "n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/predictions",
+    "scorer_ref": "python -m experiments.pamf_lora_main.w24_residual_aperture score-source <registered runtime>"
+  },
+  "rows": [
+    {
+      "row_id": "source-v-apertures-w24-e104",
+      "method": "Frozen W24 on five matched source aperture readouts",
+      "purpose": "Separate missing inputs from same-six-window Full/Residual scores",
+      "config_ref": "experiments.pamf_lora_main.w24_residual_aperture",
+      "resolved_config_ref": "n607-project:/releases/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01-release/runtime.json",
+      "data_overrides": {
+        "panel_per_rx": 60,
+        "modes": [
+          "native",
+          "native_without_edges",
+          "native_middle_only",
+          "full_middle_256",
+          "residual_middle_256"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 2026112207,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "Frozen W24 seed, split and Full stream entropy given; no new training, support or independent scoring seed.",
+      "k": null,
+      "scenario": "clean plus six practical",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 source V packets x seven views, no updates.",
+      "output_root": "n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/predictions",
+      "log_path": "n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/predict-source.log; n607-project:/runs/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/score-source.log",
+      "command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_residual_aperture publish --repo n607-project:/lora-dura-stage-supervision/standard_ce_baselines_20261010 --context project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json --ssh-config project:/tools/n607_ssh_config --output project:/local_artifacts/20261125-diagnostic-lora-w24-residual-aperture-source-s2026112559-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "predictions.npz",
+        "source-predictions.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Source IQ only until blind output freeze; independent scorer opens source V y after validation.",
+    "Low-rate projection leaves missing columns zero. No native Residual or target data claim."
+  ]
+}

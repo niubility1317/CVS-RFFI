@@ -1,0 +1,267 @@
+{
+  "side": "lora",
+  "source_role": "V",
+  "truth_last": true,
+  "target_reads": 0,
+  "count": 600,
+  "scenes": {
+    "clean": {
+      "raw": {
+        "correct": 593,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.33333333333332993,
+        "ci95_pp_vs_r11": [
+          -0.6666666666666667,
+          1.3333333333333335
+        ]
+      },
+      "full": {
+        "correct": 594,
+        "repaired_vs_raw": 3,
+        "harmed_vs_raw": 2,
+        "edit_rms_p50_p95": [
+          0.016248020343482494,
+          0.022278480418026447
+        ],
+        "delta_vs_r11_pp": 0.5000000000000004,
+        "ci95_pp_vs_r11": [
+          -0.5,
+          1.5
+        ]
+      },
+      "r11_coupled": {
+        "correct": 591,
+        "repaired_vs_raw": 4,
+        "harmed_vs_raw": 6,
+        "edit_rms_p50_p95": [
+          0.05376112088561058,
+          0.06291402690112591
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 100,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 494,
+        "edit_rms_p50_p95": [
+          1.3879595398902893,
+          1.3917937934398652
+        ],
+        "delta_vs_r11_pp": -81.83333333333334,
+        "ci95_pp_vs_r11": [
+          -85.0,
+          -78.66666666666666
+        ]
+      },
+      "shift_only_zero": {
+        "correct": 97,
+        "repaired_vs_raw": 1,
+        "harmed_vs_raw": 497,
+        "edit_rms_p50_p95": [
+          1.3868516683578491,
+          1.3908023118972779
+        ],
+        "delta_vs_r11_pp": -82.33333333333334,
+        "ci95_pp_vs_r11": [
+          -85.25416666666668,
+          -79.16666666666666
+        ]
+      },
+      "shift_if_reflection_high": {
+        "correct": 593,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 0.33333333333332993,
+        "ci95_pp_vs_r11": [
+          -0.6666666666666667,
+          1.3333333333333335
+        ]
+      }
+    },
+    "practical_low_suburban": {
+      "raw": {
+        "correct": 447,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": -0.8333333333333304,
+        "ci95_pp_vs_r11": [
+          -2.7541666666666664,
+          1.0
+        ]
+      },
+      "full": {
+        "correct": 518,
+        "repaired_vs_raw": 84,
+        "harmed_vs_raw": 13,
+        "edit_rms_p50_p95": [
+          0.06730175390839577,
+          0.4930025413632378
+        ],
+        "delta_vs_r11_pp": 10.999999999999998,
+        "ci95_pp_vs_r11": [
+          8.0,
+          14.166666666666666
+        ]
+      },
+      "r11_coupled": {
+        "correct": 452,
+        "repaired_vs_raw": 21,
+        "harmed_vs_raw": 16,
+        "edit_rms_p50_p95": [
+          0.07387717068195343,
+          0.1383244581520555
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 84,
+        "repaired_vs_raw": 12,
+        "harmed_vs_raw": 375,
+        "edit_rms_p50_p95": [
+          1.388890266418457,
+          1.395480865240097
+        ],
+        "delta_vs_r11_pp": -61.33333333333333,
+        "ci95_pp_vs_r11": [
+          -65.33333333333333,
+          -57.166666666666664
+        ]
+      },
+      "shift_only_zero": {
+        "correct": 78,
+        "repaired_vs_raw": 10,
+        "harmed_vs_raw": 379,
+        "edit_rms_p50_p95": [
+          1.3880223631858826,
+          1.3944188714027406
+        ],
+        "delta_vs_r11_pp": -62.33333333333333,
+        "ci95_pp_vs_r11": [
+          -66.16666666666666,
+          -58.166666666666664
+        ]
+      },
+      "shift_if_reflection_high": {
+        "correct": 447,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": -0.8333333333333304,
+        "ci95_pp_vs_r11": [
+          -2.7541666666666664,
+          1.0
+        ]
+      }
+    },
+    "practical_low_urban": {
+      "raw": {
+        "correct": 287,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 1.3333333333333308,
+        "ci95_pp_vs_r11": [
+          -0.5874999999999998,
+          3.166666666666667
+        ]
+      },
+      "full": {
+        "correct": 377,
+        "repaired_vs_raw": 129,
+        "harmed_vs_raw": 39,
+        "edit_rms_p50_p95": [
+          0.4046982228755951,
+          0.7316671580076217
+        ],
+        "delta_vs_r11_pp": 16.33333333333333,
+        "ci95_pp_vs_r11": [
+          12.412500000000001,
+          20.5
+        ]
+      },
+      "r11_coupled": {
+        "correct": 279,
+        "repaired_vs_raw": 13,
+        "harmed_vs_raw": 21,
+        "edit_rms_p50_p95": [
+          0.11764175072312355,
+          0.2124276168644428
+        ],
+        "delta_vs_r11_pp": 0.0,
+        "ci95_pp_vs_r11": [
+          0.0,
+          0.0
+        ]
+      },
+      "shift_only_reflect": {
+        "correct": 83,
+        "repaired_vs_raw": 34,
+        "harmed_vs_raw": 238,
+        "edit_rms_p50_p95": [
+          1.3922527432441711,
+          1.411451905965805
+        ],
+        "delta_vs_r11_pp": -32.666666666666664,
+        "ci95_pp_vs_r11": [
+          -37.420833333333334,
+          -27.912500000000023
+        ]
+      },
+      "shift_only_zero": {
+        "correct": 81,
+        "repaired_vs_raw": 32,
+        "harmed_vs_raw": 238,
+        "edit_rms_p50_p95": [
+          1.3912612199783325,
+          1.4105091512203216
+        ],
+        "delta_vs_r11_pp": -33.0,
+        "ci95_pp_vs_r11": [
+          -37.5875,
+          -28.333333333333332
+        ]
+      },
+      "shift_if_reflection_high": {
+        "correct": 287,
+        "repaired_vs_raw": 0,
+        "harmed_vs_raw": 0,
+        "edit_rms_p50_p95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_r11_pp": 1.3333333333333308,
+        "ci95_pp_vs_r11": [
+          -0.5874999999999998,
+          3.166666666666667
+        ]
+      }
+    }
+  }
+}

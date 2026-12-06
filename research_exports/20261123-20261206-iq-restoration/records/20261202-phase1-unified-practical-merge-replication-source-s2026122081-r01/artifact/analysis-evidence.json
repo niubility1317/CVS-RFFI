@@ -1,0 +1,493 @@
+{
+  "lora": {
+    "packets": 10500,
+    "passes": false,
+    "pairs": {
+      "clean": {
+        "repaired": 2,
+        "harmed": 2,
+        "net": 0,
+        "difference_pp": 0.0
+      },
+      "practical_high": {
+        "repaired": 22,
+        "harmed": 8,
+        "net": 14,
+        "difference_pp": 0.13333333333333333
+      },
+      "practical_mid": {
+        "repaired": 34,
+        "harmed": 29,
+        "net": 5,
+        "difference_pp": 0.047619047619047616
+      },
+      "practical_low_suburban": {
+        "repaired": 49,
+        "harmed": 56,
+        "net": -7,
+        "difference_pp": -0.06666666666666667
+      },
+      "practical_high_urban": {
+        "repaired": 23,
+        "harmed": 24,
+        "net": -1,
+        "difference_pp": -0.009523809523809525
+      },
+      "practical_mid_urban": {
+        "repaired": 68,
+        "harmed": 68,
+        "net": 0,
+        "difference_pp": 0.0
+      },
+      "practical_low_urban": {
+        "repaired": 88,
+        "harmed": 96,
+        "net": -8,
+        "difference_pp": -0.0761904761904762
+      },
+      "six_scene": {
+        "repaired": 284,
+        "harmed": 281,
+        "net": 3,
+        "difference_pp": 0.004761904761904762
+      }
+    },
+    "six_interval": [
+      -0.06988095238095238,
+      0.0794047619047617
+    ],
+    "key_intervals": {
+      "clean": [
+        -0.0380952380952381,
+        0.0380952380952381
+      ],
+      "six_scene": [
+        -0.06988095238095238,
+        0.0794047619047617
+      ],
+      "practical_low_urban": [
+        -0.3333333333333333,
+        0.18095238095238095
+      ]
+    },
+    "readouts": {
+      "full": {
+        "clean": {
+          "correct": 10357,
+          "count": 10500,
+          "accuracy_percent": 98.63809523809523
+        },
+        "practical_high": {
+          "correct": 10005,
+          "count": 10500,
+          "accuracy_percent": 95.28571428571429
+        },
+        "practical_mid": {
+          "correct": 9537,
+          "count": 10500,
+          "accuracy_percent": 90.82857142857142
+        },
+        "practical_low_suburban": {
+          "correct": 9054,
+          "count": 10500,
+          "accuracy_percent": 86.22857142857143
+        },
+        "practical_high_urban": {
+          "correct": 9660,
+          "count": 10500,
+          "accuracy_percent": 92.0
+        },
+        "practical_mid_urban": {
+          "correct": 7897,
+          "count": 10500,
+          "accuracy_percent": 75.20952380952382
+        },
+        "practical_low_urban": {
+          "correct": 6615,
+          "count": 10500,
+          "accuracy_percent": 63.0
+        },
+        "six_scene_accuracy_percent": 83.75873015873016
+      },
+      "half_strength_merge": {
+        "clean": {
+          "correct": 10357,
+          "count": 10500,
+          "accuracy_percent": 98.63809523809523
+        },
+        "practical_high": {
+          "correct": 10019,
+          "count": 10500,
+          "accuracy_percent": 95.41904761904762
+        },
+        "practical_mid": {
+          "correct": 9542,
+          "count": 10500,
+          "accuracy_percent": 90.87619047619047
+        },
+        "practical_low_suburban": {
+          "correct": 9047,
+          "count": 10500,
+          "accuracy_percent": 86.16190476190476
+        },
+        "practical_high_urban": {
+          "correct": 9659,
+          "count": 10500,
+          "accuracy_percent": 91.99047619047619
+        },
+        "practical_mid_urban": {
+          "correct": 7897,
+          "count": 10500,
+          "accuracy_percent": 75.20952380952382
+        },
+        "practical_low_urban": {
+          "correct": 6607,
+          "count": 10500,
+          "accuracy_percent": 62.923809523809524
+        },
+        "six_scene_accuracy_percent": 83.76349206349207
+      }
+    },
+    "worst_groups": {
+      "by_receiver": {
+        "clean": {
+          "group": "b200_1",
+          "count": 2100,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.047619047619047616
+        },
+        "six_scene": {
+          "group": "pluto_1",
+          "count": 2100,
+          "repaired": 45,
+          "harmed": 58,
+          "net": -13,
+          "difference_pp": -0.10317460317460317
+        },
+        "practical_low_urban": {
+          "group": "b210_1",
+          "count": 2100,
+          "repaired": 16,
+          "harmed": 25,
+          "net": -9,
+          "difference_pp": -0.42857142857142855
+        }
+      },
+      "by_transmitter": {
+        "clean": {
+          "group": "7",
+          "count": 1060,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.09433962264150944
+        },
+        "six_scene": {
+          "group": "2",
+          "count": 1053,
+          "repaired": 6,
+          "harmed": 104,
+          "net": -98,
+          "difference_pp": -1.5511237733459955
+        },
+        "practical_low_urban": {
+          "group": "2",
+          "count": 1053,
+          "repaired": 3,
+          "harmed": 34,
+          "net": -31,
+          "difference_pp": -2.943969610636277
+        }
+      },
+      "by_day": {
+        "clean": {
+          "group": "unavailable",
+          "count": 10500,
+          "repaired": 2,
+          "harmed": 2,
+          "net": 0,
+          "difference_pp": 0.0
+        },
+        "six_scene": {
+          "group": "unavailable",
+          "count": 10500,
+          "repaired": 284,
+          "harmed": 281,
+          "net": 3,
+          "difference_pp": 0.004761904761904762
+        },
+        "practical_low_urban": {
+          "group": "unavailable",
+          "count": 10500,
+          "repaired": 88,
+          "harmed": 96,
+          "net": -8,
+          "difference_pp": -0.0761904761904762
+        }
+      }
+    },
+    "violations": {
+      "by_receiver": {
+        "clean": 0,
+        "six_scene": 0,
+        "practical_low_urban": 0
+      },
+      "by_transmitter": {
+        "clean": 0,
+        "six_scene": 1,
+        "practical_low_urban": 1
+      }
+    },
+    "prediction_seconds": {
+      "lora-0": 658.9360402747989,
+      "lora-1": 648.6168373702094
+    }
+  },
+  "wisig": {
+    "packets": 25200,
+    "passes": false,
+    "pairs": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 1,
+        "net": -1,
+        "difference_pp": -0.003968253968253968
+      },
+      "practical_high": {
+        "repaired": 33,
+        "harmed": 24,
+        "net": 9,
+        "difference_pp": 0.03571428571428571
+      },
+      "practical_mid": {
+        "repaired": 57,
+        "harmed": 48,
+        "net": 9,
+        "difference_pp": 0.03571428571428571
+      },
+      "practical_low_suburban": {
+        "repaired": 94,
+        "harmed": 68,
+        "net": 26,
+        "difference_pp": 0.10317460317460317
+      },
+      "practical_high_urban": {
+        "repaired": 69,
+        "harmed": 51,
+        "net": 18,
+        "difference_pp": 0.07142857142857142
+      },
+      "practical_mid_urban": {
+        "repaired": 253,
+        "harmed": 171,
+        "net": 82,
+        "difference_pp": 0.3253968253968254
+      },
+      "practical_low_urban": {
+        "repaired": 407,
+        "harmed": 260,
+        "net": 147,
+        "difference_pp": 0.5833333333333334
+      },
+      "six_scene": {
+        "repaired": 913,
+        "harmed": 622,
+        "net": 291,
+        "difference_pp": 0.19246031746031747
+      }
+    },
+    "six_interval": [
+      0.13756613756613756,
+      0.2414021164021164
+    ],
+    "key_intervals": {
+      "clean": [
+        -0.011904761904761904,
+        0.0
+      ],
+      "six_scene": [
+        0.13756613756613756,
+        0.2414021164021164
+      ],
+      "practical_low_urban": [
+        0.373015873015873,
+        0.7698412698412699
+      ]
+    },
+    "readouts": {
+      "full": {
+        "clean": {
+          "correct": 24809,
+          "count": 25200,
+          "accuracy_percent": 98.4484126984127
+        },
+        "practical_high": {
+          "correct": 24670,
+          "count": 25200,
+          "accuracy_percent": 97.89682539682539
+        },
+        "practical_mid": {
+          "correct": 24466,
+          "count": 25200,
+          "accuracy_percent": 97.08730158730158
+        },
+        "practical_low_suburban": {
+          "correct": 24206,
+          "count": 25200,
+          "accuracy_percent": 96.05555555555556
+        },
+        "practical_high_urban": {
+          "correct": 24447,
+          "count": 25200,
+          "accuracy_percent": 97.01190476190476
+        },
+        "practical_mid_urban": {
+          "correct": 23086,
+          "count": 25200,
+          "accuracy_percent": 91.61111111111111
+        },
+        "practical_low_urban": {
+          "correct": 21685,
+          "count": 25200,
+          "accuracy_percent": 86.0515873015873
+        },
+        "six_scene_accuracy_percent": 94.28571428571429
+      },
+      "half_strength_merge": {
+        "clean": {
+          "correct": 24808,
+          "count": 25200,
+          "accuracy_percent": 98.44444444444444
+        },
+        "practical_high": {
+          "correct": 24679,
+          "count": 25200,
+          "accuracy_percent": 97.93253968253968
+        },
+        "practical_mid": {
+          "correct": 24475,
+          "count": 25200,
+          "accuracy_percent": 97.12301587301587
+        },
+        "practical_low_suburban": {
+          "correct": 24232,
+          "count": 25200,
+          "accuracy_percent": 96.15873015873017
+        },
+        "practical_high_urban": {
+          "correct": 24465,
+          "count": 25200,
+          "accuracy_percent": 97.08333333333333
+        },
+        "practical_mid_urban": {
+          "correct": 23168,
+          "count": 25200,
+          "accuracy_percent": 91.93650793650794
+        },
+        "practical_low_urban": {
+          "correct": 21832,
+          "count": 25200,
+          "accuracy_percent": 86.63492063492063
+        },
+        "six_scene_accuracy_percent": 94.47817460317461
+      }
+    },
+    "worst_groups": {
+      "by_receiver": {
+        "clean": {
+          "group": "3",
+          "count": 5040,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.01984126984126984
+        },
+        "six_scene": {
+          "group": "6",
+          "count": 5040,
+          "repaired": 100,
+          "harmed": 90,
+          "net": 10,
+          "difference_pp": 0.03306878306878307
+        },
+        "practical_low_urban": {
+          "group": "1",
+          "count": 5040,
+          "repaired": 45,
+          "harmed": 40,
+          "net": 5,
+          "difference_pp": 0.0992063492063492
+        }
+      },
+      "by_transmitter": {
+        "clean": {
+          "group": "4",
+          "count": 4192,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.02385496183206107
+        },
+        "six_scene": {
+          "group": "5",
+          "count": 4187,
+          "repaired": 12,
+          "harmed": 2,
+          "net": 10,
+          "difference_pp": 0.03980574795000398
+        },
+        "practical_low_urban": {
+          "group": "3",
+          "count": 4207,
+          "repaired": 96,
+          "harmed": 113,
+          "net": -17,
+          "difference_pp": -0.40408842405514617
+        }
+      },
+      "by_day": {
+        "clean": {
+          "group": "3",
+          "count": 8400,
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.011904761904761904
+        },
+        "six_scene": {
+          "group": "3",
+          "count": 8400,
+          "repaired": 305,
+          "harmed": 217,
+          "net": 88,
+          "difference_pp": 0.1746031746031746
+        },
+        "practical_low_urban": {
+          "group": "1",
+          "count": 8400,
+          "repaired": 127,
+          "harmed": 88,
+          "net": 39,
+          "difference_pp": 0.4642857142857143
+        }
+      }
+    },
+    "violations": {
+      "by_receiver": {
+        "clean": 0,
+        "six_scene": 0,
+        "practical_low_urban": 0
+      },
+      "by_transmitter": {
+        "clean": 0,
+        "six_scene": 0,
+        "practical_low_urban": 0
+      }
+    },
+    "prediction_seconds": {
+      "wisig-0": 521.1283324877732
+    }
+  }
+}

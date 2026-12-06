@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "device": "NVIDIA GeForce RTX 3090",
+  "source_examples": 60,
+  "target_reads": 0,
+  "seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "latency": {
+    "estimated": {
+      "clean_bypass_ms": 1.0420228354632854,
+      "active_restoration_ms": 55.520538007840514,
+      "naturally_active": 0
+    },
+    "blind": {
+      "clean_bypass_ms": 1.0331538505852222,
+      "active_restoration_ms": 41.73160088248551,
+      "naturally_active": 0
+    }
+  }
+}

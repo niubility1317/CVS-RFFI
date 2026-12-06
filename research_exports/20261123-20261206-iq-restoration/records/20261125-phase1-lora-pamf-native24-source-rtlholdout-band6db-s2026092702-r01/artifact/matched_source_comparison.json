@@ -1,0 +1,57 @@
+{
+  "status": "VERIFIED",
+  "protocol": "lora_full_packets_v1",
+  "seed": 2026092702,
+  "held_rx": "rtl_1",
+  "checkpoint": "F/native24_band/model.pt",
+  "frozen_epoch": 48,
+  "n_L": 2240,
+  "held": {
+    "n": 2400,
+    "baseline": 1954,
+    "with_band": 1959,
+    "delta": 5
+  },
+  "seen": {
+    "n": 9600,
+    "baseline": 9473,
+    "with_band": 9450,
+    "delta": -23
+  },
+  "V": {
+    "n": 12000,
+    "baseline": 11427,
+    "with_band": 11409,
+    "delta": -18,
+    "baseline_nll": 0.18007692694664001,
+    "band_nll": 0.17615549266338348
+  },
+  "per_rx": {
+    "b200_1": {
+      "baseline": 0.9920833706855774,
+      "band": 0.9920833706855774
+    },
+    "b200_mini_1": {
+      "baseline": 0.98375004529953,
+      "band": 0.9825000166893005
+    },
+    "b210_1": {
+      "baseline": 0.9850000143051147,
+      "band": 0.9787500500679016
+    },
+    "pluto_1": {
+      "baseline": 0.9862500429153442,
+      "band": 0.98416668176651
+    },
+    "rtl_1": {
+      "baseline": 0.8141666650772095,
+      "band": 0.8162500262260437
+    }
+  },
+  "hypothesis_pass": false,
+  "epochs": 48,
+  "target_reads": 0,
+  "U_reads": 0,
+  "satellite_batches": 0,
+  "V_reads_during_fit": 0
+}

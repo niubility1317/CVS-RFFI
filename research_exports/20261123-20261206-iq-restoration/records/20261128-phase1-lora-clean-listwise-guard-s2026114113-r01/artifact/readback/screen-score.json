@@ -1,0 +1,161 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "small_gate",
+    "scale_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      295,
+      294,
+      292,
+      295,
+      293,
+      293,
+      288,
+      293
+    ],
+    "practical_low_urban": [
+      156,
+      92,
+      183,
+      154,
+      188,
+      188,
+      188,
+      187
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 54,
+      "harmed": 23,
+      "net": 31,
+      "half_nets": [
+        22,
+        9
+      ],
+      "ci95": [
+        15.0,
+        47.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 112,
+      "harmed": 17,
+      "net": 95,
+      "half_nets": [
+        53,
+        42
+      ],
+      "ci95": [
+        76.975,
+        113.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 4,
+      "harmed": 0,
+      "net": 4,
+      "half_nets": [
+        3,
+        1
+      ],
+      "ci95": [
+        1.0,
+        8.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 54,
+      "harmed": 21,
+      "net": 33,
+      "half_nets": [
+        25,
+        8
+      ],
+      "ci95": [
+        17.0,
+        48.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -3.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "small_gate": {
+      "repaired": 0,
+      "harmed": 1,
+      "net": -1,
+      "half_nets": [
+        -1,
+        0
+      ],
+      "ci95": [
+        -3.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "scale_fusion": {
+      "repaired": 2,
+      "harmed": 3,
+      "net": -1,
+      "half_nets": [
+        0,
+        -1
+      ],
+      "ci95": [
+        -5.0,
+        3.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -2,
+    "lora_native_r17": -1,
+    "real_gain": 1,
+    "adapted_r69": -2,
+    "parent_fusion": 0,
+    "small_gate": 0,
+    "scale_fusion": 5
+  },
+  "promote": false,
+  "promotion_controls": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69"
+  ],
+  "exploratory_controls": [
+    "parent_fusion",
+    "small_gate",
+    "scale_fusion"
+  ],
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historic full benchmark exposed; this n210_1 panel excludes 300 previously goal-exposed physical IDs and is a targeted clean guard."
+}

@@ -1,0 +1,215 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 偏移提案的逐包等幅对照",
+  "description": "固定原未投影偏移的方向，每包分别缩放至整包与局部投影的实测 RMS。隔离改动方向与幅度的影响。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-shift-consensus-source-s2026122401-r01",
+    "20261202-phase1-unified-practical-tangent-shift-source-s2026122421-r01"
+  ],
+  "code": {
+    "commit": "7e65c538f7099c35fe0963a7ab9d9e051b09abf9",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, frozen source-only strong and alternate branches. FP32 original policy. CUDA Graph source V prediction.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_shift_tangent_control.py",
+      "experiments/pamf_lora_main/unified_shift_tangent.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "No optimizer. Blind source U smoke only. This predeclared matched-dose attribution reads the same ordered source V after freezing.",
+      "validation": "Fixed blind source V 1200 LoRa and 1800 WiSig physical packets, five source receivers each. Seven same-packet scenarios. Independent CPU scoring after both predictions freeze."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "The joint fixed source V matrices are previously used. Historical formal receive groups are external diagnostic evidence. No target access.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Frozen recovered IQ and deterministic per-packet scalar magnitude matching. Source classifier evaluates the held V after frozen readout. No source truth or target in prediction.",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "No source U true TX, train, calibration, source V fitting or target data. Fixed shifts are internal input transformations of the same Practical observation."
+  },
+  "checkpoint": {
+    "initialization": "Same frozen native reference branches and r2401 shift-average. r2421 projections provide only a matched final IQ edit level.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Blind source U native checkpoint smoke only."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-tangent-shift-source-s2026122421-r01",
+        "role": "Frozen whole and local projection predictions in the same physical order; commit 78ea867a92ce73b02bcd280dd5ca55c30ed06776."
+      }
+    ],
+    "selection_rule": "Match numerical dose on each packet before assessment, with prior theoretical retest criteria unchanged. Scores compare projected and matched amplitudes on independent source truth."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-tangent-dose",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01 experiments.pamf_lora_main.unified_shift_tangent_control",
+    "gpu_policy": "GPU7 LoRa and GPU1 WiSig. One owned worker per GPU; CUDA Graph reuses both runs already frozen.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01",
+    "stop_rule": "Stop owned work on nonfinite or original shape failure, RMS mismatch exceeding numerical tolerance, unauthorized data, output collision or incomplete freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "lora/output-edits.json",
+    "wisig/output-edits.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same waveform RMS on predetermined whole and local pairs",
+      "source V seven-scene same-row count, interval and transmitter/receiver effects"
+    ],
+    "dimensions": [
+      "LoRa 1200",
+      "WiSig 1800",
+      "Clean and six Practical",
+      "whole/local projections and matched-dose controls"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_shift_tangent_control.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "NativeMagnitudeMatchedShift",
+      "purpose": "Preserve the original draft orientation with a fixed numerical dose matching the chosen projection.",
+      "config_ref": "experiments/pamf_lora_main/unified_shift_tangent_control.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Same physical matrix, no optimizer steps or source/target tuning.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "RMS equality per packet, zero new fitting, one CUDA Graph worker on GPU7.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_shift_tangent_control worker n607-project:/releases/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "NativeMagnitudeMatchedShift",
+      "purpose": "Preserve the original draft orientation with a fixed numerical dose matching the chosen projection.",
+      "config_ref": "experiments/pamf_lora_main/unified_shift_tangent_control.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "held_packets": 0,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "Same physical matrix, no optimizer steps or source/target tuning.",
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "RMS equality per packet, zero new fitting, one CUDA Graph worker on GPU1.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_shift_tangent_control worker n607-project:/releases/20261202-phase1-unified-practical-tangent-dose-source-s2026122422-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json",
+        "output-edits.json"
+      ]
+    }
+  ]
+}

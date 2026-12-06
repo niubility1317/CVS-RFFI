@@ -1,0 +1,20 @@
+2026-11-26T20:45:36+08:00
+{
+  "status": "FROZEN_CHECKPOINT_SMOKE"
+}
+2026-11-26 20:45:22.567735252 +0800 2018 runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/complete.json
+2026-11-26 20:45:22.565735252 +0800 1509662 runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/final.pt
+WISIG_STRESS_STARTED fit r69_base 993937 0
+PACKET_COMPLETED fit r69_base
+WISIG_STRESS_STARTED fit r17_strong 1024373 0
+PACKET_COMPLETED fit r17_strong
+WISIG_STRESS_STARTED fit r69_strong 1081800 0
+PACKET_COMPLETED fit r69_strong
+{
+  "status": "SOURCE_IQ_COMPLETE",
+  "default_groups": 10,
+  "strong_groups": 20,
+  "simulator_supervision_reads": 0,
+  "target_reads": 0
+}
+

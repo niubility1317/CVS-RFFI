@@ -1,0 +1,23 @@
+{
+  "cwd": "n607-project:/releases/20261124-phase1-lora-shared-spectrum-covariance-source-m4-r01-release",
+  "code_commit": "47edb35687032789e993b760092718ea746527bd",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "status": "SUBMITTED_NOT_YET_VERIFIED",
+  "run_root": "n607-project:/runs/20261124-phase1-lora-shared-spectrum-covariance-source-m4-r01",
+  "state": "RUNNING_VERIFIED",
+  "workers": [
+    {
+      "arm": "diagonal",
+      "gpu": 3,
+      "log_step": 100
+    },
+    {
+      "arm": "rank",
+      "gpu": 6,
+      "log_step": 100
+    }
+  ],
+  "checkpoint_smoke_pid": 2217774,
+  "checkpoint_smoke": "PASS"
+}

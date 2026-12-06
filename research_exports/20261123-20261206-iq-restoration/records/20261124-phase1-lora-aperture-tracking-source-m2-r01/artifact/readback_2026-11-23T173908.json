@@ -1,0 +1,95 @@
+{
+  "time": "2026-11-23T17:39:08.231594+00:00",
+  "state": {
+    "status": "PREDICT",
+    "gpus": {
+      "full": 4,
+      "residual": 1
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "target_reads": 0,
+    "V_reads": 0,
+    "parameters": 0,
+    "b1": {
+      "source_clean": {
+        "active": false,
+        "median_ms": 3.333177068270743
+      },
+      "generic_disturbed": {
+        "active": true,
+        "median_ms": 16.32974052336067
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "calibrate",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "5",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 1104
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "1",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "1"
+      },
+      "nvidia": {
+        "gpu": "1",
+        "mib": 820
+      }
+    }
+  ],
+  "logs": {
+    "evaluate-full.log": {
+      "bytes": 547,
+      "completed_views": 3
+    },
+    "calibrate-source.log": {
+      "bytes": 0,
+      "completed_views": 0
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 729,
+      "completed_views": 6
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

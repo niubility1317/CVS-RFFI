@@ -1,0 +1,175 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_FIRST_PRIOR_FUSION_SCORED",
+    "truth_last": true,
+    "optimizer_steps": 0,
+    "target_reads": 0,
+    "passes": {
+      "first_prior_uniform": {
+        "lora": false,
+        "wisig": false
+      },
+      "first_prior_precision": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "workers": {
+    "lora": {
+      "log_bytes": 814,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "FIRST_PRIOR_SOURCE_CASE lora practical_low_urban 1200",
+      "tail": null,
+      "log_growth": 108,
+      "smoke_edit": {
+        "first_prior_uniform": {
+          "prior_median_rms_percent": 0.00014148089394439012,
+          "final_median_rms_percent": 0.00015398797404486686
+        },
+        "first_prior_precision": {
+          "prior_median_rms_percent": 0.00014148089394439012,
+          "final_median_rms_percent": 0.00015398797404486686
+        }
+      },
+      "prediction_seconds": 143.32502150069922
+    },
+    "wisig": {
+      "log_bytes": 822,
+      "smoke": true,
+      "views": 7,
+      "failed": false,
+      "last": "FIRST_PRIOR_SOURCE_CASE wisig practical_low_urban 1800",
+      "tail": null,
+      "log_growth": 0,
+      "smoke_edit": {
+        "first_prior_uniform": {
+          "prior_median_rms_percent": 9.946817590389401e-05,
+          "final_median_rms_percent": 0.00010235160152660683
+        },
+        "first_prior_precision": {
+          "prior_median_rms_percent": 0.00010276807006448507,
+          "final_median_rms_percent": 0.00010238602408207953
+        }
+      },
+      "prediction_seconds": 24.234179717022926
+    }
+  },
+  "results": {
+    "lora": {
+      "first_prior_uniform": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 105,
+            "harmed": 904,
+            "net": -799,
+            "difference_pp": -11.097222222222221
+          },
+          "practical_low_urban": {
+            "repaired": 15,
+            "harmed": 88,
+            "net": -73,
+            "difference_pp": -6.083333333333333
+          }
+        },
+        "ci": [
+          -12.069444444444445,
+          -10.097222222222221
+        ],
+        "passes": false
+      },
+      "first_prior_precision": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 104,
+            "harmed": 901,
+            "net": -797,
+            "difference_pp": -11.069444444444445
+          },
+          "practical_low_urban": {
+            "repaired": 15,
+            "harmed": 88,
+            "net": -73,
+            "difference_pp": -6.083333333333333
+          }
+        },
+        "ci": [
+          -12.041666666666666,
+          -10.055555555555555
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "first_prior_uniform": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      },
+      "first_prior_precision": {
+        "metrics": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "practical_low_urban": {
+            "repaired": 0,
+            "harmed": 0,
+            "net": 0,
+            "difference_pp": 0.0
+          }
+        },
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "passes": false
+      }
+    }
+  }
+}

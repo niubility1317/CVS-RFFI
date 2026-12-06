@@ -1,0 +1,15 @@
+{
+  "scope": "B1 two-stage recovery with or without final variance projection",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "precision": "FP32",
+  "timings": {
+    "variance_capped": {
+      "median_ms": 35.11866205371916,
+      "p95_ms": 41.43437882885337
+    },
+    "same_unbounded": {
+      "median_ms": 29.757413547486067,
+      "p95_ms": 35.54610405117273
+    }
+  }
+}

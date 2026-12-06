@@ -1,0 +1,44 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-shared-balanced-matched-diagnostic-s2026120187-r01",
+    "gpu_by_dataset": {
+      "lora": 5,
+      "wisig": 3
+    },
+    "target_truth_read": false,
+    "status": "RUNNING",
+    "phase": "predict",
+    "workers": {
+      "lora": {
+        "gpu": 5
+      },
+      "wisig": {
+        "gpu": 3
+      }
+    }
+  },
+  "controller": {
+    "path": true,
+    "cmd": true
+  },
+  "workers": {
+    "lora": {
+      "path": true,
+      "cmd": true,
+      "registered_gpu": 5,
+      "active_gpu": [
+        5
+      ]
+    },
+    "wisig": {
+      "path": true,
+      "cmd": true,
+      "registered_gpu": 3,
+      "active_gpu": [
+        3
+      ]
+    }
+  },
+  "observed": 1796068144.5291507,
+  "watcher_pid": 24356
+}

@@ -1,0 +1,3 @@
+{"at":"2026-11-24T19:09:39+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T19:11:33+00:00","status":"RUNNING","note":"N607 归档传输、编译、真实源 smoke VERIFIED。通过命令行、CWD 和增长日志读回四行物理 GPU3/6/5/7。本机独立提交包通过 smoke，RTX 5070 Ti 组合候选已进入训练。独立评分器等待源验证晋级。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T19:54:48+00:00","status":"ANALYZED","note":"4 行从零训练均完成，源最高为联合特征跨 RX 约束，11536/12000（96.133%），同预算对照11486/12000。频谱和组合分别11475、11504。没有候选过98%源门槛，收尾状态 SOURCE_DIAGNOSTIC_COMPLETE，未发起 clean 目标预测。","evidence":["experiment.json","report.md"],"row_id":null}

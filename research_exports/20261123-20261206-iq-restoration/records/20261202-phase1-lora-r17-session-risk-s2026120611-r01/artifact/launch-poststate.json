@@ -1,0 +1,90 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "dataset": "lora",
+    "state": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release",
+      "code_commit": "6898c40222752f41550fae7c408e877cd97f826a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r17-session-risk-s2026120611-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 972,
+        "tail": [
+          "SOURCE_SESSION_EXCESS 1 [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "PAIR_SOURCE_STEP lora 1 1.606948733329773 1.0109550952911377",
+          "PAIR_SOURCE_AUXILIARY lora 1 1.2035508155822754",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 468,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_session_risk_run fit n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release/runtime.json",
+      "cuda": "3"
+    }
+  },
+  "followup": {
+    "dataset": "lora",
+    "state": {
+      "status": "FIT",
+      "gpu": 3
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release",
+      "code_commit": "6898c40222752f41550fae7c408e877cd97f826a",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-r17-session-risk-s2026120611-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 972,
+        "tail": [
+          "SOURCE_SESSION_EXCESS 1 [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "PAIR_SOURCE_STEP lora 1 1.606948733329773 1.0109550952911377",
+          "PAIR_SOURCE_AUXILIARY lora 1 1.2035508155822754",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+        ]
+      },
+      "fit": {
+        "size": 784,
+        "tail": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840",
+          "SOURCE_OBSERVATION_CALIBRATION lora {'source_guard_fit_rows': 3070, 'source_guard_calibration_rows': 770, 'source_clean_strength_median': 0.0012599016772583127, 'source_clean_strength_p95': 0.005814602132886648, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 16.629341504480948}"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_session_risk_run fit n607-project:/releases/20261202-phase1-lora-r17-session-risk-s2026120611-r01-release/runtime.json",
+      "cuda": "3"
+    }
+  }
+}

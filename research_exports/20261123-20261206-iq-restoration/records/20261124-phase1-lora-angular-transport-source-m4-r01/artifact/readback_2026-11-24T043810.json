@@ -1,0 +1,107 @@
+{
+  "time": "2026-11-24T04:38:10.320022+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "parallel": 4,
+      "angular": 5
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "4"
+      },
+      "nvidia": {
+        "gpu": "4",
+        "mib": 786
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 784
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-parallel.log": {
+      "bytes": 147,
+      "completed_views": 0
+    },
+    "fit_smoke-angular.log": {
+      "bytes": 145,
+      "completed_views": 0
+    },
+    "fit-parallel.log": {
+      "bytes": 5985,
+      "completed_views": 0,
+      "step": 1950,
+      "records": 40,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.08371026068925858,
+          0.09983547776937485,
+          1.4959129095077515,
+          0.26249760389328003,
+          0.006608275696635246,
+          0.03130798041820526,
+          0.0
+        ]
+      }
+    },
+    "fit-angular.log": {
+      "bytes": 6444,
+      "completed_views": 0,
+      "step": 2100,
+      "records": 43,
+      "finite": true,
+      "held": {
+        "1800": [
+          0.08322826772928238,
+          0.09731508791446686,
+          1.5543206930160522,
+          0.2558819353580475,
+          0.006554673425853252,
+          0.02666040137410164,
+          0.0
+        ]
+      }
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

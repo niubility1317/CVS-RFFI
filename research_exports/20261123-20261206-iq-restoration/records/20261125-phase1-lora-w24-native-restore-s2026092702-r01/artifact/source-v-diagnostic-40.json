@@ -1,0 +1,109 @@
+{
+  "n": 40,
+  "purpose": "source-V diagnostic only",
+  "seed": 2026112532,
+  "processing_route": "full_native",
+  "truth_opened_after_predictions": true,
+  "active": {
+    "clean": {
+      "direct": 0,
+      "coherent_half_center": 0,
+      "complex_response_half_center": 0,
+      "native_half": 0,
+      "native_quarter": 0
+    },
+    "practical_high": {
+      "direct": 0,
+      "coherent_half_center": 6,
+      "complex_response_half_center": 6,
+      "native_half": 37,
+      "native_quarter": 37
+    },
+    "practical_mid": {
+      "direct": 0,
+      "coherent_half_center": 27,
+      "complex_response_half_center": 27,
+      "native_half": 40,
+      "native_quarter": 40
+    },
+    "practical_low_suburban": {
+      "direct": 0,
+      "coherent_half_center": 38,
+      "complex_response_half_center": 40,
+      "native_half": 40,
+      "native_quarter": 40
+    },
+    "practical_high_urban": {
+      "direct": 0,
+      "coherent_half_center": 7,
+      "complex_response_half_center": 9,
+      "native_half": 38,
+      "native_quarter": 38
+    },
+    "practical_mid_urban": {
+      "direct": 0,
+      "coherent_half_center": 26,
+      "complex_response_half_center": 32,
+      "native_half": 40,
+      "native_quarter": 40
+    },
+    "practical_low_urban": {
+      "direct": 0,
+      "coherent_half_center": 29,
+      "complex_response_half_center": 39,
+      "native_half": 40,
+      "native_quarter": 40
+    }
+  },
+  "correct": {
+    "clean": {
+      "direct": 40,
+      "coherent_half_center": 40,
+      "complex_response_half_center": 40,
+      "native_half": 40,
+      "native_quarter": 40
+    },
+    "practical_high": {
+      "direct": 34,
+      "coherent_half_center": 34,
+      "complex_response_half_center": 35,
+      "native_half": 34,
+      "native_quarter": 34
+    },
+    "practical_mid": {
+      "direct": 29,
+      "coherent_half_center": 32,
+      "complex_response_half_center": 32,
+      "native_half": 31,
+      "native_quarter": 29
+    },
+    "practical_low_suburban": {
+      "direct": 27,
+      "coherent_half_center": 29,
+      "complex_response_half_center": 29,
+      "native_half": 28,
+      "native_quarter": 27
+    },
+    "practical_high_urban": {
+      "direct": 31,
+      "coherent_half_center": 30,
+      "complex_response_half_center": 30,
+      "native_half": 31,
+      "native_quarter": 31
+    },
+    "practical_mid_urban": {
+      "direct": 20,
+      "coherent_half_center": 19,
+      "complex_response_half_center": 20,
+      "native_half": 21,
+      "native_quarter": 20
+    },
+    "practical_low_urban": {
+      "direct": 13,
+      "coherent_half_center": 13,
+      "complex_response_half_center": 13,
+      "native_half": 14,
+      "native_quarter": 13
+    }
+  }
+}

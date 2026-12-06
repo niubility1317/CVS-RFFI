@@ -1,0 +1,38 @@
+{
+  "unet_coherence_control": {
+    "report_steps": 181,
+    "joint_conflict_fraction": 0.0019567219736003087,
+    "peak_conflict_fraction": 0.02083333395421505,
+    "nonzero_conflict_steps": 17,
+    "held": {
+      "3000": {
+        "neighbor_frequency": 0.0934307873249054,
+        "adjacent_chirp": 0.1454046666622162,
+        "weak_transfer": 0.03019574098289013
+      },
+      "6000": {
+        "neighbor_frequency": 0.08691420406103134,
+        "adjacent_chirp": 0.1399032026529312,
+        "weak_transfer": 0.029827898368239403
+      }
+    }
+  },
+  "unet_coherence_projected": {
+    "report_steps": 181,
+    "joint_conflict_fraction": 0.0014963168033414124,
+    "peak_conflict_fraction": 0.0416666679084301,
+    "nonzero_conflict_steps": 12,
+    "held": {
+      "3000": {
+        "neighbor_frequency": 0.07213891297578812,
+        "adjacent_chirp": 0.12027783691883087,
+        "weak_transfer": 0.03534650802612305
+      },
+      "6000": {
+        "neighbor_frequency": 0.06680479645729065,
+        "adjacent_chirp": 0.11449088901281357,
+        "weak_transfer": 0.034436021000146866
+      }
+    }
+  }
+}

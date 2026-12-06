@@ -1,0 +1,259 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261203-phase1-unified-practical-final-prior-source-s2026123041-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 接收作用归一化的末步先验融合",
+  "description": "保留完整原生强支路和直接增益锚点。用局部实增益、观测和归一化反投影估计末步频谱先验增益。比较同权直接转移及原两次 CG 再求解，逐包等 RMS 单列。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "Active unified restoration goal; authorized source-U teachers and frozen source V truth-last protocol.",
+  "parent_run_ids": [
+    "20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01",
+    "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-stage-attribution-source-s2026122091-r01"
+  ],
+  "code": {
+    "commit": "6db54a0d28135bde1259e28a98bb548357a4562c",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account FP32, TF32 off, CUDA Graph, independent CPU source scoring",
+    "cwd": "n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_final_prior_source.py",
+      "experiments/pamf_lora_main/unified_practical_final_prior.py"
+    ]
+  },
+  "data": {
+    "contract_ref": "LoRa lora_rx5_main_v1:392005 and ManySig Main 7/63/30 F0:392005, existing validated source observations",
+    "representation": "LoRa native complex64 [B,8192], WiSig native float32 [B,2,256] I then Q, same forward and independently fitted head.",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig source RX 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "physical_ids_ref": "r2171 source U and r2181 source V exact physical identity checks plus r2471 frozen decisions",
+    "exposure": "Repeated ordered source V development panel. Historical formal RX results are reported only as archived risk evidence.",
+    "completion_criterion": "Existing standard on complete legal strong branch: positive six-view paired lower bound, Clean and low urban net nonnegative, key RX and TX drops at most 1 pp. Also report both new arms versus direct incumbent.",
+    "dataset": "LoRa native Full and WiSig ManySig Main, Phase1 source only",
+    "roles": {
+      "fit": "2,048 lawful U_s physical fit packets with registered Practical pairs and Clean subset; 512 physical U_s held out.",
+      "validation": "Frozen source V exact ordered physical rows, LoRa 1,200, WiSig 1,800; Clean and six Practical.",
+      "scoring": "Connect only source V true TX in an independent CPU scorer after both predictions freeze."
+    }
+  },
+  "permissions": {
+    "regime": "Same-contract W24 E104 and Tri-SIG-TIME SSL F0 only guide source U. Five-source-RX metadata enters the low-urban preservation loss.",
+    "query_use": "Zero target reads. No source-U true TX. Frozen V outputs before source V truth connection.",
+    "claim_scope": "Source-only mechanism test. Historical DURA and other formal results are retrospective evidence only."
+  },
+  "checkpoint": {
+    "initialization": "Zero-output fresh spectral gain head, full frozen legal R17, real gain and r2471 direct fusion.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-refinement-tail-source-s2026122471-r01",
+        "role": "Exact frozen direct incumbent components and source-accounted ancestors"
+      },
+      {
+        "ref": "20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01",
+        "role": "Independent frozen V same-row comparisons, no candidate weight reuse"
+      }
+    ],
+    "selection_rule": "Natural edit pairs share training and weights. Two equal-RMS directions serve diagnostic attribution. Existing two-dataset source gates apply to natural outputs."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current unified restoration goal",
+    "gpu_policy": "LoRa GPU2; WiSig GPU7; one run GPU worker per side",
+    "remote_run_root": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01",
+    "remote_log_root": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261203-phase1-unified-practical-final-prior-source-s2026123041-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261203-phase1-unified-practical-final-prior-source-s2026123041-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261203-phase1-unified-practical-final-prior-source-s2026123041-r01 experiments.pamf_lora_main.unified_practical_final_prior_source",
+    "stop_rule": "Technical only: role or checkpoint mismatch, invalid fit or native waveform, missing frozen matrix or unexplained realized equal-RMS discrepancy."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/state.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/head.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/dose.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/head.pt",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/fit.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/predictions-frozen.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/source-scores.json",
+    "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/dose.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired gains/harms and confidence intervals",
+      "realized normalized edit RMS",
+      "by receiver, TX and day"
+    ],
+    "dimensions": [
+      "seven source views",
+      "per source RX",
+      "per TX",
+      "historical formal risk"
+    ],
+    "prediction_ref": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_final_prior_source score n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "shared_final_prior",
+      "purpose": "Fit one spectral prior gain and freeze both natural and both equal-RMS readouts",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_final_prior_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "steps": 360,
+        "source_u": 2560,
+        "source_v": 1200,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions"
+        ],
+        "readouts": [
+          "prior_transfer",
+          "solve_transfer",
+          "prior_equal_dose",
+          "solve_equal_dose"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026123041,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_final_prior_source worker n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/head.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/dose.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "shared_final_prior",
+      "purpose": "Fit one spectral prior gain and freeze both natural and both equal-RMS readouts",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_final_prior_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 360,
+        "source_u": 2560,
+        "source_v": 1800,
+        "controls": [
+          "full",
+          "other",
+          "half_strength_merge",
+          "refinement_full_tail",
+          "factor_directions"
+        ],
+        "readouts": [
+          "prior_transfer",
+          "solve_transfer",
+          "prior_equal_dose",
+          "solve_equal_dose"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ]
+      },
+      "seeds": {
+        "model": 2026123041,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_final_prior_source worker n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/fit.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/head.pt",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/predictions-frozen.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/dose.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "shared_final_prior",
+      "purpose": "Independent CPU source V scoring after both complete matrices freeze",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_final_prior_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": null,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Physical IDs, partnered Practical channels and Clean subset inherit the validated source observation contract.",
+      "output_root": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/score",
+      "log_path": "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/score.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_final_prior_source score n607-project:/releases/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/lora/source-scores.json",
+        "n607-project:/runs/20261203-phase1-unified-practical-final-prior-source-s2026123041-r01/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Receiver action power normalizes guide features. The same original measurement, variance, action and two-CG budget are used in each observed and counterfactual solve."
+  ],
+  "registered_at": "2026-12-02T16:59:51+00:00"
+}

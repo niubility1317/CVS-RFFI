@@ -1,0 +1,18 @@
+{
+  "time": "2026-11-24T07:21:20.040826+00:00",
+  "state": {
+    "status": "FAILED",
+    "error": "No-query guard-half smoke failed"
+  },
+  "active": [],
+  "logs": {
+    "smoke-source.log": {
+      "bytes": 1364,
+      "views": 0,
+      "error": "ModuleNotFoundError: No module named 'experiments.pamf_unrolled_restore.denoise'"
+    }
+  },
+  "smoke": null,
+  "files": 0,
+  "final": null
+}

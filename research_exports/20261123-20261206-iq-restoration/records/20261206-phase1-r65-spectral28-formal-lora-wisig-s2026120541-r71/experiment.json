@@ -1,0 +1,194 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "R65 spectral28 双数据集单种子七景正式预测",
+  "description": "Explicitly user-selected single-seed R65 spectral28, separately frozen own-side weights; LoRa Full 15x2000 and WiSig Main 126000+42000 physical packets, clean and six practical views, same frozen per-side classifier and paired controls.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户于侧对话明确指定 R65 spectral28 两侧正式评测，已知原双侧源域晋级门槛未通过，授权直接进入正式预测与独立评分。",
+  "parent_run_ids": [
+    "20261206-phase1-spectral-capacity-lora-wisig-s2026120541-r65",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "f0938e8d4f7561b7470db55299927a073dc06fc6",
+    "checkout": "n607-project:/shared-iq-restoration/CVS-RFFI-repo",
+    "environment": "N607 FP32 TF32 off for predictions, independent CPU scoring; LoRa truth-side local Windows",
+    "cwd": "n607-project:/releases/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_formal.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex IQ 8192 samples at 1 MHz, then frozen W24 aperture/default head; WiSig native 256 IQ samples at 25 MHz, then frozen Main default head.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "target": "fixed physical IDs; truth independent and after predictions"
+    },
+    "physical_ids_ref": "LoRa Full 15x2000; WiSig Main 126000 cross_rx and 42000 cross_both; canonical observation",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical LoRa Full and WiSig Main are exposed fixed benchmarks; report as fixed-benchmark re-evaluation."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "formal_prediction_only; truth remains closed until both sides and all seven views freeze.",
+    "claim_scope": "One actual source-trained seed 2026120541, same model and training recipe, independently trained source weights for each dataset, exact per-packet source-independent formal view comparisons."
+  },
+  "checkpoint": {
+    "initialization": "Frozen R65 spectral28 independently initialized and trained from scratch per side; no target-based weight fitting or selection.",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-spectral-capacity-lora-wisig-s2026120541-r65/SIDE/spectral28/model.pt",
+        "role": "Same-side frozen candidate weight; 1280 source-only updates, source role U_s, code commit 3f97a35a310cc5ed00063de67c48cd0e57ac804b."
+      },
+      {
+        "ref": "n607-project:/runs/20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+        "role": "Frozen same-packet and same-channel observation controls only, no model initialization or distillation."
+      }
+    ],
+    "contract_check_ref": "n607-project:/runs/20261206-phase1-spectral-capacity-lora-wisig-s2026120541-r65/SIDE/spectral28/fit.json and source pre-registered own-side pool",
+    "provenance_verdict": "VERIFIED r65 two side fits fresh, recognizer_reads=0, source_truth_reads=0, target_reads=0.",
+    "selection_rule": "User explicitly selects spectral28 after being informed source gate did not pass; no target score feeds weight selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Current shared-restorer owner",
+    "gpu_policy": "LoRa GPU6/3 one shard each, >=6144 MiB before worker; WiSig GPU0/1 one shard each, >=4096 MiB. Preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71",
+    "launch_command": "experiments.pamf_lora_main.observation_gain_formal publish; dispatcher runs four preregistered workers",
+    "stop_rule": "On source checkpoint mismatch, input contract, physical ID/control mismatch, incomplete shard, numerical or systemic technical failure, stop the affected run and preserve all completed artifacts; truth remains closed."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/state.json",
+    "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/lora/complete.json",
+    "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/wisig/complete.json",
+    "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/lora-latency.json",
+    "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/wisig-latency.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "all seven-view predictions, same-packet frozen controls and actual B1 inference latency"
+    ],
+    "dimensions": [
+      "dataset",
+      "seed",
+      "view",
+      "receiver",
+      "physical packet"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71",
+    "scorer_ref": "experiments.pamf_lora_main.observation_gain_formal score-wisig / watch-local"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "R65 spectral28",
+      "purpose": "Fixed single-seed same-side frozen candidate and exact paired controls.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "source_seed": 2026120541,
+        "F_role": "frozen own-side default head for prediction only",
+        "formal_views": 7,
+        "target_physical_packets": 30000
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Only one frozen model seed per dataset; channel observation and physical ordering match existing controls.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Frozen r65 1280-step training, no new training.",
+      "output_root": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/candidate/lora",
+      "log_path": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/lora-SHARD.log",
+      "command": "experiments.pamf_lora_main.observation_gain_formal worker runtime.json lora-SHARD",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/lora/complete.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "R65 spectral28",
+      "purpose": "Fixed single-seed same-side frozen candidate and exact paired controls.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "source_seed": 2026120541,
+        "F_role": "frozen own-side default head for prediction only",
+        "formal_views": 7,
+        "target_physical_packets": 168000
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Only one frozen model seed per dataset; channel observation and physical ordering match existing controls.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Frozen r65 1280-step training, no new training.",
+      "output_root": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/candidate/wisig",
+      "log_path": "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/wisig-SHARD.log",
+      "command": "experiments.pamf_lora_main.observation_gain_formal worker runtime.json wisig-SHARD",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-r65-spectral28-formal-lora-wisig-s2026120541-r71/wisig/complete.json"
+      ]
+    }
+  ],
+  "notes": [
+    "User explicitly overrides the original dual-side source advancement gate for this fixed R65 spectral28 formal test.",
+    "LoRa and WiSig source samples and trained weights remain separate. LoRa full 8192 IQ is restored before original W24 eight-chirp aperture and default head; WiSig uses native 256 IQ.",
+    "One trained seed is available; no multi-seed statistics are claimed. Same baseline IDs and channel observations; predictions all fixed before independent truth-last scores.",
+    "Existing control row named fusion in scoring matrix denotes this R65 spectral28 candidate. Original fixed DURA v1 has no compatible LoRa checkpoint; use the registered LoRa strong real-gain control and list available DURA adaptation separately.",
+    "LoRa truth archive available under G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers; it will not be opened before all predictions freeze."
+  ],
+  "registered_at": "2026-12-06T01:38:06+00:00"
+}

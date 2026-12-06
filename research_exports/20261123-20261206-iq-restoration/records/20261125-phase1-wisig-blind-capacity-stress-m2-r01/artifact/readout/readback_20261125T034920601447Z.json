@@ -1,0 +1,20 @@
+{
+  "status": null,
+  "controller": null,
+  "workers": {},
+  "frozen": [
+    null,
+    null
+  ],
+  "predictions": 0,
+  "checkpoint_smoke": null,
+  "scored": false,
+  "last_controller": [
+    "    from .calibration import collect_moments,validate_calibration,none_info",
+    "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r01-release/experiments/pamf_r17_task/calibration.py\", line 1, in <module>",
+    "    from experiments.pamf_r17_calibrated.calibration import collect_moments,source_batches,smoke_info",
+    "  File \"n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r01-release/experiments/pamf_r17_calibrated/calibration.py\", line 6, in <module>",
+    "    from tools.r17_activation_factorization import InputSecondMoment,factor_rank",
+    "ModuleNotFoundError: No module named 'tools.r17_activation_factorization'"
+  ]
+}

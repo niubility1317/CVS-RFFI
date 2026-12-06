@@ -1,0 +1,800 @@
+{
+  "run_id": "20261130-phase1-unified-sync-component-source-s2026113251-r01",
+  "observed_at": "2026-11-30T22:15:10+08:00",
+  "state": {
+    "status": "COMPLETE",
+    "source_screen_pass": false
+  },
+  "receipt": {
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "9f08b4634697fd3e3be1b9a73cf6f6e9006b006c"
+  },
+  "rows": {
+    "lora": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "lora",
+      "source_role": "U_s",
+      "packets": 256,
+      "code_commit": "9f08b4634697fd3e3be1b9a73cf6f6e9006b006c",
+      "matched_source_run": "20261130-phase1-unified-sync-gain-source-s2026113251-r01",
+      "frozen_parent_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 22.0078171659261,
+      "screening_seconds": 25.813467962201685,
+      "views": {
+        "clean": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 0
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.6567269994993694e-05,
+              "median_nmse_to_clean": 1.6567269994993694e-05
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 0
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0.00015845592133700848,
+              "median_nmse_to_clean": 0.00015845592133700848
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.8291677529932382e-23,
+              "median_nmse_to_clean": 1.8291677529932382e-23
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.6567269994993694e-05,
+              "median_nmse_to_clean": 1.6567269994993694e-05
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 242,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.8291677529932382e-23,
+              "median_nmse_to_clean": 1.8291677529932382e-23
+            }
+          },
+          "nonzero_shift": 0,
+          "nonzero_ramp": 0,
+          "median_abs_shift": 0,
+          "median_abs_cycles": 0,
+          "shift_counts": {
+            "0": 256
+          }
+        },
+        "practical_high": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.8721519708633423
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.713942037895322e-05,
+              "median_nmse_to_clean": 1.873016357421875
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.8721519708633423
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0.00016024957585614175,
+              "median_nmse_to_clean": 1.8724620342254639
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.3690412044525146,
+              "median_nmse_to_clean": 0.971086859703064
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.9910106658935547,
+              "median_nmse_to_clean": 0.7098497152328491
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 239,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 228,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.9355180263519287,
+              "median_nmse_to_clean": 0.21046727895736694
+            }
+          },
+          "nonzero_shift": 2,
+          "nonzero_ramp": 147,
+          "median_abs_shift": 0,
+          "median_abs_cycles": 1,
+          "shift_counts": {
+            "0": 254,
+            "1": 1,
+            "-1": 1
+          }
+        },
+        "practical_low_urban": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.986110806465149
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.986110806465149
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.986110806465149
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0.00015496194828301668,
+              "median_nmse_to_clean": 1.986129641532898
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 1.6719197034835815,
+              "median_nmse_to_clean": 1.7880306243896484
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 1,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 1,
+                "lost": 1
+              },
+              "median_nmse_to_received": 2.000741720199585,
+              "median_nmse_to_clean": 1.3608570098876953
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 131,
+                "recovered": 1,
+                "lost": 1
+              },
+              "high_confidence": {
+                "packets": 242,
+                "matches": 129,
+                "recovered": 1,
+                "lost": 1
+              },
+              "median_nmse_to_received": 1.9981911182403564,
+              "median_nmse_to_clean": 0.4672594368457794
+            }
+          },
+          "nonzero_shift": 32,
+          "nonzero_ramp": 202,
+          "median_abs_shift": 0,
+          "median_abs_cycles": 1,
+          "shift_counts": {
+            "0": 224,
+            "1": 17,
+            "8": 5,
+            "9": 1,
+            "-8": 5,
+            "-1": 4
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "SOURCE_SCREENED",
+      "dataset": "wisig",
+      "source_role": "U_s",
+      "packets": 256,
+      "code_commit": "9f08b4634697fd3e3be1b9a73cf6f6e9006b006c",
+      "matched_source_run": "20261130-phase1-unified-sync-gain-source-s2026113251-r01",
+      "frozen_parent_commit": "e677ae31394a51ef0531da1a436d590613318ff0",
+      "trained_parameters": 0,
+      "source_tx_reads": 0,
+      "source_v_reads": 0,
+      "target_reads": 0,
+      "passes": false,
+      "preparation_seconds": 7.266523406840861,
+      "screening_seconds": 0.8745075543411076,
+      "views": {
+        "clean": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 0
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 6.795018271077424e-05,
+              "median_nmse_to_clean": 6.795018271077424e-05
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 0
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 6.921763997524977e-05,
+              "median_nmse_to_clean": 6.921763997524977e-05
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 4.706063149361455e-21,
+              "median_nmse_to_clean": 4.706063149361455e-21
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 6.795018271077424e-05,
+              "median_nmse_to_clean": 6.795018271077424e-05
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 251,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 4.706063149361455e-21,
+              "median_nmse_to_clean": 4.706063149361455e-21
+            }
+          },
+          "nonzero_shift": 0,
+          "nonzero_ramp": 0,
+          "median_abs_shift": 0,
+          "median_abs_cycles": 0,
+          "shift_counts": {
+            "0": 256
+          }
+        },
+        "practical_high": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 250,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 247,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.988286018371582
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 246,
+                "recovered": 3,
+                "lost": 7
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 243,
+                "recovered": 2,
+                "lost": 6
+              },
+              "median_nmse_to_received": 1.823773741722107,
+              "median_nmse_to_clean": 0.20180121064186096
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 246,
+                "recovered": 3,
+                "lost": 7
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 243,
+                "recovered": 2,
+                "lost": 6
+              },
+              "median_nmse_to_received": 1.8239858150482178,
+              "median_nmse_to_clean": 0.20182162523269653
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 245,
+                "recovered": 3,
+                "lost": 8
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 242,
+                "recovered": 2,
+                "lost": 7
+              },
+              "median_nmse_to_received": 1.8246783018112183,
+              "median_nmse_to_clean": 0.20181304216384888
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 249,
+                "recovered": 3,
+                "lost": 4
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 246,
+                "recovered": 2,
+                "lost": 3
+              },
+              "median_nmse_to_received": 1.8269366025924683,
+              "median_nmse_to_clean": 0.19506189227104187
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 246,
+                "recovered": 3,
+                "lost": 7
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 243,
+                "recovered": 2,
+                "lost": 6
+              },
+              "median_nmse_to_received": 1.826198935508728,
+              "median_nmse_to_clean": 0.2013275921344757
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 250,
+                "recovered": 3,
+                "lost": 3
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 246,
+                "recovered": 2,
+                "lost": 3
+              },
+              "median_nmse_to_received": 1.8274376392364502,
+              "median_nmse_to_clean": 0.19393841922283173
+            }
+          },
+          "nonzero_shift": 256,
+          "nonzero_ramp": 0,
+          "median_abs_shift": 24,
+          "median_abs_cycles": 0,
+          "shift_counts": {
+            "24": 254,
+            "27": 1,
+            "32": 1
+          }
+        },
+        "practical_low_urban": {
+          "rows": {
+            "raw": {
+              "all": {
+                "packets": 256,
+                "matches": 148,
+                "recovered": 0,
+                "lost": 0
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 146,
+                "recovered": 0,
+                "lost": 0
+              },
+              "median_nmse_to_received": 0,
+              "median_nmse_to_clean": 1.9967596530914307
+            },
+            "learned": {
+              "all": {
+                "packets": 256,
+                "matches": 145,
+                "recovered": 11,
+                "lost": 14
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 143,
+                "recovered": 11,
+                "lost": 14
+              },
+              "median_nmse_to_received": 1.7528046369552612,
+              "median_nmse_to_clean": 1.161933183670044
+            },
+            "learned_no_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 145,
+                "recovered": 11,
+                "lost": 14
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 143,
+                "recovered": 11,
+                "lost": 14
+              },
+              "median_nmse_to_received": 1.7528693675994873,
+              "median_nmse_to_clean": 1.161982774734497
+            },
+            "learned_ungated_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 154,
+                "recovered": 26,
+                "lost": 20
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 150,
+                "recovered": 24,
+                "lost": 20
+              },
+              "median_nmse_to_received": 1.853880524635315,
+              "median_nmse_to_clean": 1.1405671834945679
+            },
+            "learned_timing_paired_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 156,
+                "recovered": 28,
+                "lost": 20
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 154,
+                "recovered": 27,
+                "lost": 19
+              },
+              "median_nmse_to_received": 1.8022083044052124,
+              "median_nmse_to_clean": 0.6441394686698914
+            },
+            "paired_timing_learned_phase": {
+              "all": {
+                "packets": 256,
+                "matches": 151,
+                "recovered": 24,
+                "lost": 21
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 149,
+                "recovered": 24,
+                "lost": 21
+              },
+              "median_nmse_to_received": 1.8127259016036987,
+              "median_nmse_to_clean": 1.0829108953475952
+            },
+            "paired": {
+              "all": {
+                "packets": 256,
+                "matches": 163,
+                "recovered": 33,
+                "lost": 18
+              },
+              "high_confidence": {
+                "packets": 251,
+                "matches": 161,
+                "recovered": 33,
+                "lost": 18
+              },
+              "median_nmse_to_received": 1.8094967603683472,
+              "median_nmse_to_clean": 0.5753440856933594
+            }
+          },
+          "nonzero_shift": 256,
+          "nonzero_ramp": 0,
+          "median_abs_shift": 24,
+          "median_abs_cycles": 0,
+          "shift_counts": {
+            "24": 216,
+            "27": 38,
+            "32": 2
+          }
+        }
+      }
+    }
+  }
+}

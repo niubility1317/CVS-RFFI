@@ -1,0 +1,270 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-channel-structure-source-s2026120351-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "主径、回波和频谱三分量的跨信道结构对照",
+  "description": "两侧共用同一个结构，将原生输入和两条粗恢复送进主径、回波和保相位频谱分量。和参数量接近的纯时域卷积比较，先看已见和未见干扰，再检查原 Practical 表现。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "f5df22088847e55dd601371e185adf2de5a79a27",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32 TF32 off, LoRa GPU 2 B8 and WiSig GPU 6 B32. Paired heads reuse one common coarse preparation and one teacher pass per training batch.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-channel-structure-source-s2026120351-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "One cached Practical and one nominal synthetic view per legal source U physical packet, plus fixed Clean preservation. Synthetic fit families sparse_doppler, image_ar, multipath_burst, fractional_clock and accelerating_doppler. No true U TX, source V or target in training.",
+      "validation": "Original Clean and six Practical plus nominal/stress for seven synthetic families, and one stress compound interference, totaling 22 conditions. Entire time_selective, narrowband and compound families withheld from both fits. Both complete prediction matrices freeze before CPU joins source V true TX."
+    },
+    "physical_ids_ref": "The exact 2560 registered source U fit cache rows per native dataset. Source-V pilot is a deterministic label-blind balanced selection of 60 per LoRa source receiver (300) and 24 per WiSig source RX/day (360) from the matched cached source V panels.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban",
+      "sparse_doppler/nominal",
+      "sparse_doppler/stress",
+      "image_ar/nominal",
+      "image_ar/stress",
+      "multipath_burst/nominal",
+      "multipath_burst/stress",
+      "fractional_clock/nominal",
+      "fractional_clock/stress",
+      "accelerating_doppler/nominal",
+      "accelerating_doppler/stress",
+      "time_selective/nominal",
+      "time_selective/stress",
+      "narrowband/nominal",
+      "narrowband/stress",
+      "compound/stress"
+    ],
+    "exposure": "Both historical source V panels already exposed. Each side uses one predefined panel, and target is outside this diagnostic.",
+    "claim_scope": "Phase1 architecture pilot on source only. Native generic simulators reproduce interference mechanisms but use the ranges and seeds in unified_channel_stress.py. This is a recovery comparison, distinct from paired-IQ channel-estimation accuracy."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Frozen source V mechanism diagnostic, zero fitting, promotion, target access or target feedback."
+  },
+  "checkpoint": {
+    "initialization": "Same frozen lawful local and posterior backbone, source-selected full branch, original readers. Zero-init time-only 10444 trainable parameters and structured 10485 trainable parameters, each model seed 2026120351. No prior correction head copied.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Lawful exact native restoration branches."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Source inputs and exact clean teacher pseudo readouts."
+      },
+      {
+        "ref": "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+        "role": "Matched truth-blind source V physical metadata and cached observations. No target setup read."
+      }
+    ],
+    "selection_rule": "One matched architecture pilot, report structured vs time-only and against fixed full in each condition, weakest family and Practical Clean/six/Low Urban RX/TX. Follow-up priority requires each held-out synthetic family nonnegative against both fixed and time-only on both sides, a positive sum over synthetic views against time-only on each side, and nonnegative Practical Clean, six-mean and Low Urban versus fixed with all corresponding RX/TX drops at most 1 pp. No automatic formal promotion from this small pilot."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker for this run per GPU: physical GPU2 LoRa and GPU6 WiSig, >=8192 MiB each. Existing experiments remain independent.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-channel-structure-source-s2026120351-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-channel-structure-source-s2026120351-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-channel-structure-source-s2026120351-r01 experiments.pamf_lora_main.unified_channel_structure_source",
+    "stop_rule": "Stop on incorrect role/IDs, frozen bases or readers, invalid native shape, zero-init real parity failure, invalid gradients/outputs, missing GPU, output collision, or incomplete independent score."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "per-case true source paired recognition, Clean/Practical 95% paired interval, widest family/regression",
+      "per-case waveform shape NMSE after global complex gain and P95",
+      "parameter audit, training/validation wall clock"
+    ],
+    "dimensions": [
+      "two native datasets",
+      "four arms, same inputs",
+      "22 conditions each with the same balanced source V physical IDs"
+    ],
+    "prediction_ref": "source-predictions.npz with label-free native readouts and same-source clean wave shape error; true TX applied separately",
+    "scorer_ref": "experiments/pamf_lora_main/unified_channel_structure_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Matched time-only and structured main/echo/spectrum restoration",
+      "purpose": "Isolate architecture under matched resource and data exposure",
+      "config_ref": "experiments/pamf_lora_main/unified_channel_structure_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-channel-structure-source-s2026120351-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 300,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026120351,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Same cached U physical IDs. Fixed synthetic fit 2026120351 + family index and V 2026120351 + 500 + case index, fixed RX/day source V rows under seed 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban",
+        "sparse_doppler/nominal",
+        "sparse_doppler/stress",
+        "image_ar/nominal",
+        "image_ar/stress",
+        "multipath_burst/nominal",
+        "multipath_burst/stress",
+        "fractional_clock/nominal",
+        "fractional_clock/stress",
+        "accelerating_doppler/nominal",
+        "accelerating_doppler/stress",
+        "time_selective/nominal",
+        "time_selective/stress",
+        "narrowband/nominal",
+        "narrowband/stress",
+        "compound/stress"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "minimum_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "gradient_clip_per_head": 1.0
+      },
+      "budget_ref": "360 steps per head, B8 physical pairs, same data, training objective, sampler and fixed backbone.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_channel_structure_source worker n607-project:/releases/20261201-phase1-unified-channel-structure-source-s2026120351-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Matched time-only and structured main/echo/spectrum restoration",
+      "purpose": "Isolate architecture under matched resource and data exposure",
+      "config_ref": "experiments/pamf_lora_main/unified_channel_structure_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-channel-structure-source-s2026120351-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 360,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026120351,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Same cached U physical IDs. Fixed synthetic fit 2026120351 + family index and V 2026120351 + 500 + case index, fixed RX/day source V rows under seed 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban",
+        "sparse_doppler/nominal",
+        "sparse_doppler/stress",
+        "image_ar/nominal",
+        "image_ar/stress",
+        "multipath_burst/nominal",
+        "multipath_burst/stress",
+        "fractional_clock/nominal",
+        "fractional_clock/stress",
+        "accelerating_doppler/nominal",
+        "accelerating_doppler/stress",
+        "time_selective/nominal",
+        "time_selective/stress",
+        "narrowband/nominal",
+        "narrowband/stress",
+        "compound/stress"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "minimum_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "gradient_clip_per_head": 1.0
+      },
+      "budget_ref": "360 steps per head, B32 physical pairs, same data, training objective, sampler and fixed backbone.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-channel-structure-source-s2026120351-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_channel_structure_source worker n607-project:/releases/20261201-phase1-unified-channel-structure-source-s2026120351-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "heads.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-01T15:13:33+00:00"
+}

@@ -1,0 +1,32 @@
+{
+  "observed_at": "2026-11-30T11:53:32.701809+08:00",
+  "remote_pid": 3529834,
+  "local_pid": 53884,
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "code_commit": "ee42aa9ca40a183e7783b8f78e98d61cc0042c2b",
+  "remote": {
+    "cwd": "n607-project:/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release",
+    "args": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch",
+      "dispatch",
+      "n607-project:/releases/20261130-phase1-unified-phase-pair-score-s2026113057-r01-release/runtime.json"
+    ],
+    "state": {
+      "status": "WAIT_ALL_FORMAL_PREDICTIONS",
+      "truth_read": false
+    },
+    "cpu": true
+  },
+  "local": {
+    "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -u -m experiments.pamf_lora_main.unified_phase_feedback_pair_dispatch watch-local --ssh-config project:\\tools\\n607_ssh_config --local-root project:\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json --project n607-project:",
+    "cwd": "project:\\local_artifacts\\20261130-phase1-unified-phase-pair-score-s2026113057-r01\\code",
+    "state": {
+      "status": "WAIT_ALL_FORMAL_PREDICTIONS",
+      "truth_read": false
+    }
+  }
+}

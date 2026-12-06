@@ -1,0 +1,34 @@
+{
+  "status": "VERIFIED",
+  "n_source_packets": 40,
+  "medians": {
+    "native_restore_original": {
+      "clean": {
+        "native_relative_edit": 0.0015931656816974282,
+        "w24_center_edit_rms": 0.001400805078446865,
+        "w24_edge_edit_rms": 0.0038491818122565746
+      },
+      "generic": {
+        "native_relative_edit": 0.19273948669433594,
+        "w24_center_edit_rms": 0.16441498696804047,
+        "w24_edge_edit_rms": 0.19955404102802277,
+        "native_remaining_additive_power": 0.291782021522522,
+        "removed_additive_cosine": 0.8720892667770386
+      }
+    },
+    "native_remove_additive": {
+      "clean": {
+        "native_relative_edit": 0.0020369207486510277,
+        "w24_center_edit_rms": 0.0015973030822351575,
+        "w24_edge_edit_rms": 0.004684170708060265
+      },
+      "generic": {
+        "native_relative_edit": 0.1475362479686737,
+        "w24_center_edit_rms": 0.08843618631362915,
+        "w24_edge_edit_rms": 0.14544671773910522,
+        "native_remaining_additive_power": 0.030068056657910347,
+        "removed_additive_cosine": 0.9910610914230347
+      }
+    }
+  }
+}

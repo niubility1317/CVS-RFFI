@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "seed": 2026112991,
+  "steps": 1,
+  "fit_per_rx": 4000,
+  "calibration_per_rx": 500,
+  "held_per_rx": 100,
+  "F_reads": 0,
+  "TX_reads": 0,
+  "V_reads": 0,
+  "target_reads": 0,
+  "practical_reads": 0,
+  "trace_reads": 0,
+  "batch": 16,
+  "estimator": "w24_posterior_exclude_bin",
+  "threshold": null,
+  "held_waveform": [
+    0.9745715260505676,
+    1.0458420515060425,
+    0.0318121574819088,
+    1.01937735080719,
+    0.18644587695598602,
+    0.04994175583124161,
+    0.0655200257897377,
+    0.0
+  ],
+  "n_fit": 25,
+  "n_calibration": 0,
+  "n_held": 15,
+  "worker_seconds": 1.565103244036436,
+  "bf16_training_convolutions": true,
+  "input_gate": false,
+  "prior_count": 0,
+  "spectral_prior_gradient_norms": [
+    0.029337345934927726,
+    0.03471332531189003,
+    0.9989663564972517
+  ],
+  "parameters": 258987,
+  "initialization": "random",
+  "excludes_center_bin": true,
+  "objective": "actual_posterior_with_prior_auxiliary"
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-lora-cross-channel-s2026120401-r01",
+  "group_id": "phase1-native-ten-channel-recovery",
+  "display_name": "LoRa 十类信道同包恢复压力测试",
+  "description": "冻结指纹特征版使用同一组逐包信道恢复规则和本数据集已冻结权重。与输入直通、原实增益和正式 DURA 同包适配对照接收完全相同的 IQ。保持原默认头与分类前处理。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "recovery",
+    "unified",
+    "source-teacher",
+    "DURA",
+    "real-gain",
+    "truth-last",
+    "lora"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261201-phase1-lora-unified-fingerprint-s2026120381-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested deep optimization of the shared unified version. Existing shared-source teacher authorization from 2026-11-28 applies.",
+  "code": {
+    "commit": "f879f3791ef1368e3e62f3813d36ce01200a978f",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "complex64 [B,8192], W24 E104 original default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "固定接收机 rtl_4，160 个物理包，种子 2026120401。排除三份已有 RTL-4 面板的 1,800 个唯一包，从余下 200 包抽取。历史正式 Practical 七景已曝光。按族报告准确率、同包改对改错与 95% 配对区间，十族等权均值、最差一族、每 TX 与可用日期。全部数据集和方法盲预测封存后才读取真值。本次是独立的小规模跨干扰验证。",
+    "label_map_ref": "Only frozen LoRa W24 E104 soft distributions and target truth-last scoring.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "rtl_4"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Ten-channel comparison from reference 54df5bb2db5668d86641b465cfbfef5d442e0c56"
+  },
+  "permissions": {
+    "regime": "frozen_recognizer_guided_legal_source_U",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Fixed same-packet cross-channel recognition on one RX per dataset. Truth last. Historical full exposure disclosed."
+  },
+  "checkpoint": {
+    "initialization": "Existing source-qualified frozen fingerprint recovery and exact matched historical controls.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-lora-unified-fingerprint-s2026120381-r01",
+        "role": "frozen source-only candidate"
+      },
+      {
+        "ref": "same-contract formal reference methods",
+        "role": "DURA and realgain controls"
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Existing lawful native branches and frozen authorized default head. DURA v1 only used for evaluation.",
+    "selection_rule": "No training, refit, or checkpoint selection in this screen."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU5 >=8192 MiB",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-lora-cross-channel-s2026120401-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-lora-cross-channel-s2026120401-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-lora-cross-channel-s2026120401-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_cross_channel_screen dispatch n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r01-release/runtime.json",
+    "stop_rule": "真实源权重烟测、输入契约、盲预测行或渲染失败时停止该子任务，保留产物。"
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "received-frozen.json",
+    "candidate.npz",
+    "dura.npz",
+    "real_gain.npz",
+    "state.json",
+    "independent-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "十族逐条件准确率",
+      "十族等权均值",
+      "最差条件",
+      "95% 配对区间",
+      "逐 TX 和日期"
+    ],
+    "dimensions": [
+      "clean",
+      "practical/practical_low_urban",
+      "weak_leo/leo_low_elev_weak",
+      "legacy_sat/storm_mp",
+      "sparse_doppler/sparse_wide",
+      "image_ar/colored_reverse",
+      "multipath_burst/impulse_heavy",
+      "fractional_clock/stress",
+      "accelerating_doppler/stress",
+      "time_selective/stress",
+      "narrowband/stress"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-lora-cross-channel-s2026120401-r01/candidate.npz",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_cross_channel_score"
+  },
+  "rows": [
+    {
+      "row_id": "lora_ten_channel",
+      "method": "frozen_fingerprint_default_head_ten_channel_diagnostic",
+      "purpose": "diagnostic",
+      "config_ref": "preregistration.md",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r01-release/runtime.json",
+      "data_overrides": {
+        "receiver": "rtl_4",
+        "count": 160,
+        "conditions": [
+          "clean",
+          "practical/practical_low_urban",
+          "weak_leo/leo_low_elev_weak",
+          "legacy_sat/storm_mp",
+          "sparse_doppler/sparse_wide",
+          "image_ar/colored_reverse",
+          "multipath_burst/impulse_heavy",
+          "fractional_clock/stress",
+          "accelerating_doppler/stress",
+          "time_selective/stress",
+          "narrowband/stress"
+        ]
+      },
+      "seeds": {
+        "model": null,
+        "data": 2026120401,
+        "split": null,
+        "augmentation": 2026120401,
+        "evaluation": 2026120401,
+        "support": null
+      },
+      "seed_notes": "Registered matched-source namespaces and fixed target complement. Source views never come from target observations.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical/practical_low_urban",
+        "weak_leo/leo_low_elev_weak",
+        "legacy_sat/storm_mp",
+        "sparse_doppler/sparse_wide",
+        "image_ar/colored_reverse",
+        "multipath_burst/impulse_heavy",
+        "fractional_clock/stress",
+        "accelerating_doppler/stress",
+        "time_selective/stress",
+        "narrowband/stress"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "160 × 11 IQ views × 4 fixed methods",
+      "output_root": "n607-project:/runs/20261201-phase1-lora-cross-channel-s2026120401-r01",
+      "log_path": "n607-project:/runs/20261201-phase1-lora-cross-channel-s2026120401-r01/candidate.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_cross_channel_screen dispatch n607-project:/releases/20261201-phase1-lora-cross-channel-s2026120401-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "received-frozen.json",
+        "candidate.npz",
+        "dura.npz",
+        "real_gain.npz",
+        "state.json",
+        "independent-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "真实源权重烟测、输入契约、盲预测行或渲染失败时停止该子任务，保留产物。"
+  ],
+  "registered_at": "2026-12-01T15:15:29+00:00"
+}

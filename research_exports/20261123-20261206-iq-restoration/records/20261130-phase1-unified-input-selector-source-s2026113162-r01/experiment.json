@@ -1,0 +1,197 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-input-selector-source-s2026113162-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "双数据集共用恢复输出选择对照",
+  "description": "Measure frozen recovery headroom and learn an IQ-only packet selector with a direct fallback.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-input-projected-map-source-s2026113151-r01"
+  ],
+  "code": {
+    "commit": "290c8bae554b7451bf531e005d21054237738786",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090 GPU3 LoRa / GPU5 WiSig, FP32 TF32 disabled",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-input-selector-source-s2026113162-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, identical UnifiedPhaseFeedback",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "256 authorized source U packets with all three selected views",
+      "screen": "128 disjoint source U packets"
+    },
+    "physical_ids_ref": "Fixed draw seed 2026113163 after all previous source fit and exposed source panels excluded.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U training with explicitly authorized frozen default-head soft labels. Source screen measures only clean-reference decision agreement."
+  },
+  "checkpoint": {
+    "initialization": "Frozen MAP-projected backbone; fresh selector initialized to raw",
+    "sources": [
+      {
+        "ref": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+        "role": "same-contract projected MAP backbone, frozen readout only"
+      },
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME F0",
+        "role": "authorized clean-agreement teaching and source evaluation"
+      }
+    ],
+    "selection_rule": "Fixed final optimizer step 400 and original paired source promotion threshold"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-unified-input-selector-source-s2026113162-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_packet_selector_screen publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-unified-input-selector-source-s2026113162-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop on source identity conflict, nonfinite classifier/features, unavailable registered device or invalid artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/screen.json",
+    "lora/model.pt",
+    "wisig/fit.json",
+    "wisig/screen.json",
+    "wisig/model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "raw, each recovery candidate and selector source agreement",
+      "paired repairs and losses",
+      "source oracle recovery ceiling",
+      "selected mode counts"
+    ],
+    "dimensions": [
+      "dataset",
+      "source view",
+      "raw vs fixed restoration branch or selector"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_packet_selector_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "UnifiedPacketSelector on frozen projected-MAP outputs",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_packet_selector_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-input-selector-source-s2026113162-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 256,
+        "screen_source": 128,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113163
+      },
+      "seeds": {
+        "model": 2026113162,
+        "split": 392005,
+        "data": 2026113163,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Partition seed 2026113163, selector mini-batch RNG seed 2026113164.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.001,
+        "end_lr": 0.001,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "400 ranker-only updates at batch 32; each of 256 fit packets supplies three fixed views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01/lora/worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_packet_selector_screen worker n607-project:/releases/20261130-phase1-unified-input-selector-source-s2026113162-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "UnifiedPacketSelector on frozen projected-MAP outputs",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_packet_selector_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-input-selector-source-s2026113162-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 256,
+        "screen_source": 128,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113163
+      },
+      "seeds": {
+        "model": 2026113162,
+        "split": 392005,
+        "data": 2026113163,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Partition seed 2026113163, selector mini-batch RNG seed 2026113164.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.001,
+        "end_lr": 0.001,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "400 ranker-only updates at batch 32; each of 256 fit packets supplies three fixed views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-input-selector-source-s2026113162-r01/wisig/worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_packet_selector_screen worker n607-project:/releases/20261130-phase1-unified-input-selector-source-s2026113162-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Four fixed outputs: raw, amplitude, bounded physical, fused, from the same frozen native-length recovery backbone.",
+    "Oracle result is a source diagnostic bound only. IQ-only selector predicts signed correctness change; fixed switch threshold 0.10.",
+    "Fit 256 and screen 128 distinct source U packets after excluding the backbone fit and all four previous diagnostic panels.",
+    "Source soft-reference outputs are legal. During inference the selector has no classifier or clean input.",
+    "Use raw-relative screening clean >= -1, High >= 0, Low urban >= +3 per dataset."
+  ],
+  "registered_at": "2026-11-30T12:15:24+00:00"
+}

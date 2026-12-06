@@ -1,0 +1,14 @@
+{
+  "status": "VERIFIED",
+  "dataset": "lora",
+  "commit": "8c526ad264b3cfae0a6cb6b09a3bb5ef9d47a03a",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4041064, 'gpu': 5}\nsmoke 553 COUPLED_SOURCE_EPOCH lora 1 1 [0.0, 0.03654453903436661]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora\nfit 463   return self.fget.__get__(instance, owner)()\nCOUPLED_SOURCE_OBSERVATIONS lora 24 3840\nLIVE 4041064 n607-project:/releases/20261202-phase1-lora-r17-inverse-prior-s2026121221-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_inverse_prior_run fit n607-project:/releases/20261202-phase1-lora-r17-inverse-prior-s2026121221-r01-release/runtime.json ['4041064, 2256']",
+  "prediction_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 5
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

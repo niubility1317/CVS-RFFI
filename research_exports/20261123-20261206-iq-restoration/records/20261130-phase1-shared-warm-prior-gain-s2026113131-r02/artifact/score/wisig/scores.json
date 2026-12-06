@@ -1,0 +1,476 @@
+{
+  "status": "ANALYZED",
+  "run_id": "20261130-phase1-shared-warm-prior-gain-s2026113131-r02",
+  "truth_last": true,
+  "dataset": "wisig",
+  "receiver": "8-8",
+  "count": 600,
+  "views": {
+    "clean": {
+      "correct": {
+        "direct": 561,
+        "r17": 559,
+        "real_gain": 548,
+        "dura_v1": 562,
+        "warm_prior_gain": 559
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 103,
+            "correct": {
+              "direct": 102,
+              "r17": 102,
+              "real_gain": 101,
+              "dura_v1": 102,
+              "warm_prior_gain": 102
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 1,
+              "dura_v1": 0
+            }
+          },
+          "1": {
+            "count": 121,
+            "correct": {
+              "direct": 109,
+              "r17": 107,
+              "real_gain": 95,
+              "dura_v1": 110,
+              "warm_prior_gain": 107
+            },
+            "pair_nets": {
+              "direct": -2,
+              "r17": 0,
+              "real_gain": 12,
+              "dura_v1": -3
+            }
+          },
+          "2": {
+            "count": 80,
+            "correct": {
+              "direct": 55,
+              "r17": 55,
+              "real_gain": 57,
+              "dura_v1": 55,
+              "warm_prior_gain": 55
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": -2,
+              "dura_v1": 0
+            }
+          },
+          "3": {
+            "count": 100,
+            "correct": {
+              "direct": 99,
+              "r17": 99,
+              "real_gain": 99,
+              "dura_v1": 99,
+              "warm_prior_gain": 99
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0
+            }
+          },
+          "4": {
+            "count": 107,
+            "correct": {
+              "direct": 107,
+              "r17": 107,
+              "real_gain": 107,
+              "dura_v1": 107,
+              "warm_prior_gain": 107
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0
+            }
+          },
+          "5": {
+            "count": 89,
+            "correct": {
+              "direct": 89,
+              "r17": 89,
+              "real_gain": 89,
+              "dura_v1": 89,
+              "warm_prior_gain": 89
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0
+            }
+          }
+        },
+        "day": {
+          "2021_03_08": {
+            "count": 191,
+            "correct": {
+              "direct": 187,
+              "r17": 186,
+              "real_gain": 182,
+              "dura_v1": 187,
+              "warm_prior_gain": 186
+            },
+            "pair_nets": {
+              "direct": -1,
+              "r17": 0,
+              "real_gain": 4,
+              "dura_v1": -1
+            }
+          },
+          "2021_03_15": {
+            "count": 212,
+            "correct": {
+              "direct": 188,
+              "r17": 187,
+              "real_gain": 180,
+              "dura_v1": 189,
+              "warm_prior_gain": 187
+            },
+            "pair_nets": {
+              "direct": -1,
+              "r17": 0,
+              "real_gain": 7,
+              "dura_v1": -2
+            }
+          },
+          "2021_03_23": {
+            "count": 197,
+            "correct": {
+              "direct": 186,
+              "r17": 186,
+              "real_gain": 186,
+              "dura_v1": 186,
+              "warm_prior_gain": 186
+            },
+            "pair_nets": {
+              "direct": 0,
+              "r17": 0,
+              "real_gain": 0,
+              "dura_v1": 0
+            }
+          }
+        }
+      },
+      "pairs": {
+        "direct": {
+          "repaired": 0,
+          "harmed": 2,
+          "net": -2,
+          "half_nets": [
+            -2,
+            0
+          ],
+          "ci95_packets": [
+            -5.0,
+            0.0
+          ]
+        },
+        "r17": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "half_nets": [
+            0,
+            0
+          ],
+          "ci95_packets": [
+            0.0,
+            0.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 15,
+          "harmed": 4,
+          "net": 11,
+          "half_nets": [
+            6,
+            5
+          ],
+          "ci95_packets": [
+            3.0,
+            19.0
+          ]
+        },
+        "dura_v1": {
+          "repaired": 0,
+          "harmed": 3,
+          "net": -3,
+          "half_nets": [
+            -2,
+            -1
+          ],
+          "ci95_packets": [
+            -7.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "practical_low_urban": {
+      "correct": {
+        "direct": 308,
+        "r17": 439,
+        "real_gain": 272,
+        "dura_v1": 444,
+        "warm_prior_gain": 429
+      },
+      "groups": {
+        "tx": {
+          "0": {
+            "count": 103,
+            "correct": {
+              "direct": 46,
+              "r17": 64,
+              "real_gain": 41,
+              "dura_v1": 72,
+              "warm_prior_gain": 62
+            },
+            "pair_nets": {
+              "direct": 16,
+              "r17": -2,
+              "real_gain": 21,
+              "dura_v1": -10
+            }
+          },
+          "1": {
+            "count": 121,
+            "correct": {
+              "direct": 43,
+              "r17": 50,
+              "real_gain": 36,
+              "dura_v1": 61,
+              "warm_prior_gain": 62
+            },
+            "pair_nets": {
+              "direct": 19,
+              "r17": 12,
+              "real_gain": 26,
+              "dura_v1": 1
+            }
+          },
+          "2": {
+            "count": 80,
+            "correct": {
+              "direct": 37,
+              "r17": 51,
+              "real_gain": 40,
+              "dura_v1": 54,
+              "warm_prior_gain": 51
+            },
+            "pair_nets": {
+              "direct": 14,
+              "r17": 0,
+              "real_gain": 11,
+              "dura_v1": -3
+            }
+          },
+          "3": {
+            "count": 100,
+            "correct": {
+              "direct": 48,
+              "r17": 85,
+              "real_gain": 41,
+              "dura_v1": 71,
+              "warm_prior_gain": 68
+            },
+            "pair_nets": {
+              "direct": 20,
+              "r17": -17,
+              "real_gain": 27,
+              "dura_v1": -3
+            }
+          },
+          "4": {
+            "count": 107,
+            "correct": {
+              "direct": 57,
+              "r17": 103,
+              "real_gain": 54,
+              "dura_v1": 102,
+              "warm_prior_gain": 102
+            },
+            "pair_nets": {
+              "direct": 45,
+              "r17": -1,
+              "real_gain": 48,
+              "dura_v1": 0
+            }
+          },
+          "5": {
+            "count": 89,
+            "correct": {
+              "direct": 77,
+              "r17": 86,
+              "real_gain": 60,
+              "dura_v1": 84,
+              "warm_prior_gain": 84
+            },
+            "pair_nets": {
+              "direct": 7,
+              "r17": -2,
+              "real_gain": 24,
+              "dura_v1": 0
+            }
+          }
+        },
+        "day": {
+          "2021_03_08": {
+            "count": 191,
+            "correct": {
+              "direct": 106,
+              "r17": 149,
+              "real_gain": 93,
+              "dura_v1": 152,
+              "warm_prior_gain": 139
+            },
+            "pair_nets": {
+              "direct": 33,
+              "r17": -10,
+              "real_gain": 46,
+              "dura_v1": -13
+            }
+          },
+          "2021_03_15": {
+            "count": 212,
+            "correct": {
+              "direct": 102,
+              "r17": 146,
+              "real_gain": 86,
+              "dura_v1": 145,
+              "warm_prior_gain": 149
+            },
+            "pair_nets": {
+              "direct": 47,
+              "r17": 3,
+              "real_gain": 63,
+              "dura_v1": 4
+            }
+          },
+          "2021_03_23": {
+            "count": 197,
+            "correct": {
+              "direct": 100,
+              "r17": 144,
+              "real_gain": 93,
+              "dura_v1": 147,
+              "warm_prior_gain": 141
+            },
+            "pair_nets": {
+              "direct": 41,
+              "r17": -3,
+              "real_gain": 48,
+              "dura_v1": -6
+            }
+          }
+        }
+      },
+      "pairs": {
+        "direct": {
+          "repaired": 172,
+          "harmed": 51,
+          "net": 121,
+          "half_nets": [
+            57,
+            64
+          ],
+          "ci95_packets": [
+            95.0,
+            150.0
+          ]
+        },
+        "r17": {
+          "repaired": 40,
+          "harmed": 50,
+          "net": -10,
+          "half_nets": [
+            -5,
+            -5
+          ],
+          "ci95_packets": [
+            -29.0,
+            9.0
+          ]
+        },
+        "real_gain": {
+          "repaired": 198,
+          "harmed": 41,
+          "net": 157,
+          "half_nets": [
+            78,
+            79
+          ],
+          "ci95_packets": [
+            130.975,
+            185.0
+          ]
+        },
+        "dura_v1": {
+          "repaired": 56,
+          "harmed": 71,
+          "net": -15,
+          "half_nets": [
+            -9,
+            -6
+          ],
+          "ci95_packets": [
+            -38.0,
+            8.0
+          ]
+        }
+      }
+    }
+  },
+  "promotion": {
+    "controls": {
+      "direct": true,
+      "r17": false,
+      "real_gain": true,
+      "dura_v1": false
+    },
+    "passed": false,
+    "half_margin": 3,
+    "clean_allowance": 3
+  },
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 2026113134,
+  "historical_formal_exposure": true,
+  "prediction_cost": {
+    "status": "PREDICTIONS_FROZEN",
+    "dataset": "wisig",
+    "count": 7200,
+    "modes": [
+      "direct",
+      "r17",
+      "real_gain",
+      "dura_v1",
+      "warm_prior_gain"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ],
+    "controls_from": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "target_truth_read": false,
+    "trainable_parameters": 1672141,
+    "batch": 128,
+    "seconds_per_packet": {
+      "clean": 0.0027287162877877966,
+      "practical_low_urban": 0.002562797916535702
+    },
+    "peak_cuda_bytes": 109633024
+  },
+  "data_scope": "one registered receiver, never used for model fitting"
+}

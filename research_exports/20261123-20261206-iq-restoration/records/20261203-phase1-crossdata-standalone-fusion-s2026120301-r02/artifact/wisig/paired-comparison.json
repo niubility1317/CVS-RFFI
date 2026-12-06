@@ -1,0 +1,254 @@
+{
+  "status": "ANALYZED",
+  "dataset": "wisig",
+  "truth_last": true,
+  "n_physical": 168000,
+  "paired": {
+    "dura": {
+      "clean": {
+        "repaired": 14357,
+        "harmed": 5181,
+        "net": 9176,
+        "difference_pp": 5.461904761904762,
+        "ci95_difference_pp": [
+          5.311294642857143,
+          5.625624999999999
+        ]
+      },
+      "practical_high": {
+        "repaired": 21219,
+        "harmed": 15210,
+        "net": 6009,
+        "difference_pp": 3.5767857142857142,
+        "ci95_difference_pp": [
+          3.3642708333333333,
+          3.793482142857142
+        ]
+      },
+      "practical_mid": {
+        "repaired": 21703,
+        "harmed": 20925,
+        "net": 778,
+        "difference_pp": 0.4630952380952381,
+        "ci95_difference_pp": [
+          0.2154613095238095,
+          0.7036011904761903
+        ]
+      },
+      "practical_low_suburban": {
+        "repaired": 22210,
+        "harmed": 24012,
+        "net": -1802,
+        "difference_pp": -1.0726190476190476,
+        "ci95_difference_pp": [
+          -1.3286160714285713,
+          -0.8231994047619048
+        ]
+      },
+      "practical_high_urban": {
+        "repaired": 22937,
+        "harmed": 15508,
+        "net": 7429,
+        "difference_pp": 4.422023809523809,
+        "ci95_difference_pp": [
+          4.18985119047619,
+          4.650044642857143
+        ]
+      },
+      "practical_mid_urban": {
+        "repaired": 27689,
+        "harmed": 21038,
+        "net": 6651,
+        "difference_pp": 3.9589285714285714,
+        "ci95_difference_pp": [
+          3.7029761904761904,
+          4.213720238095237
+        ]
+      },
+      "practical_low_urban": {
+        "repaired": 30825,
+        "harmed": 22880,
+        "net": 7945,
+        "difference_pp": 4.729166666666667,
+        "ci95_difference_pp": [
+          4.474404761904762,
+          5.004955357142856
+        ]
+      },
+      "six_scene": {
+        "repaired": 146583,
+        "harmed": 119573,
+        "net": 27010,
+        "difference_pp": 2.679563492063492,
+        "ci95_difference_pp": [
+          2.5243973214285713,
+          2.8360441468253965
+        ]
+      }
+    },
+    "physical": {
+      "clean": {
+        "repaired": 3,
+        "harmed": 3,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          -0.002976190476190476,
+          0.002976190476190476
+        ]
+      },
+      "practical_high": {
+        "repaired": 3498,
+        "harmed": 4127,
+        "net": -629,
+        "difference_pp": -0.3744047619047619,
+        "ci95_difference_pp": [
+          -0.4750595238095238,
+          -0.2791666666666667
+        ]
+      },
+      "practical_mid": {
+        "repaired": 3557,
+        "harmed": 4411,
+        "net": -854,
+        "difference_pp": -0.5083333333333333,
+        "ci95_difference_pp": [
+          -0.6101190476190477,
+          -0.4059226190476192
+        ]
+      },
+      "practical_low_suburban": {
+        "repaired": 3548,
+        "harmed": 4259,
+        "net": -711,
+        "difference_pp": -0.4232142857142857,
+        "ci95_difference_pp": [
+          -0.5244196428571428,
+          -0.32319940476190484
+        ]
+      },
+      "practical_high_urban": {
+        "repaired": 3616,
+        "harmed": 4469,
+        "net": -853,
+        "difference_pp": -0.5077380952380952,
+        "ci95_difference_pp": [
+          -0.6089434523809524,
+          -0.39879464285714294
+        ]
+      },
+      "practical_mid_urban": {
+        "repaired": 5379,
+        "harmed": 5673,
+        "net": -294,
+        "difference_pp": -0.175,
+        "ci95_difference_pp": [
+          -0.29345238095238096,
+          -0.05772321428571437
+        ]
+      },
+      "practical_low_urban": {
+        "repaired": 6645,
+        "harmed": 6881,
+        "net": -236,
+        "difference_pp": -0.14047619047619048,
+        "ci95_difference_pp": [
+          -0.2732291666666667,
+          -0.008898809523809685
+        ]
+      },
+      "six_scene": {
+        "repaired": 26243,
+        "harmed": 29820,
+        "net": -3577,
+        "difference_pp": -0.3548611111111111,
+        "ci95_difference_pp": [
+          -0.4054588293650794,
+          -0.3046626984126984
+        ]
+      }
+    },
+    "gain": {
+      "clean": {
+        "repaired": 2315,
+        "harmed": 1037,
+        "net": 1278,
+        "difference_pp": 0.7607142857142857,
+        "ci95_difference_pp": [
+          0.6910714285714286,
+          0.825610119047619
+        ]
+      },
+      "practical_high": {
+        "repaired": 11891,
+        "harmed": 12978,
+        "net": -1087,
+        "difference_pp": -0.6470238095238096,
+        "ci95_difference_pp": [
+          -0.8226785714285715,
+          -0.46361607142857186
+        ]
+      },
+      "practical_mid": {
+        "repaired": 12685,
+        "harmed": 19861,
+        "net": -7176,
+        "difference_pp": -4.271428571428571,
+        "ci95_difference_pp": [
+          -4.480357142857143,
+          -4.061830357142858
+        ]
+      },
+      "practical_low_suburban": {
+        "repaired": 13812,
+        "harmed": 23920,
+        "net": -10108,
+        "difference_pp": -6.016666666666667,
+        "ci95_difference_pp": [
+          -6.255967261904762,
+          -5.796428571428572
+        ]
+      },
+      "practical_high_urban": {
+        "repaired": 14157,
+        "harmed": 13874,
+        "net": 283,
+        "difference_pp": 0.16845238095238096,
+        "ci95_difference_pp": [
+          -0.03038690476190476,
+          0.3678571428571429
+        ]
+      },
+      "practical_mid_urban": {
+        "repaired": 22064,
+        "harmed": 21157,
+        "net": 907,
+        "difference_pp": 0.5398809523809524,
+        "ci95_difference_pp": [
+          0.2940029761904762,
+          0.7756845238095232
+        ]
+      },
+      "practical_low_urban": {
+        "repaired": 27948,
+        "harmed": 23048,
+        "net": 4900,
+        "difference_pp": 2.9166666666666665,
+        "ci95_difference_pp": [
+          2.6404464285714284,
+          3.1678720238095237
+        ]
+      },
+      "six_scene": {
+        "repaired": 102557,
+        "harmed": 114838,
+        "net": -12281,
+        "difference_pp": -1.2183531746031746,
+        "ci95_difference_pp": [
+          -1.339389880952381,
+          -1.095513392857143
+        ]
+      }
+    }
+  }
+}

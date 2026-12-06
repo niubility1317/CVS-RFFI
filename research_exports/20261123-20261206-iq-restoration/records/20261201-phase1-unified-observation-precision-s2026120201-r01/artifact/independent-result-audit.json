@@ -1,0 +1,797 @@
+{
+  "status": "ANALYZED",
+  "run_id": "20261201-phase1-unified-observation-precision-s2026120201-r01",
+  "state": {
+    "run_id": "20261201-phase1-unified-observation-precision-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "ALL_SCREEN_PREDICTIONS_FROZEN",
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ]
+  },
+  "datasets": {
+    "lora": {
+      "receiver": "rtl_5",
+      "promoted": {
+        "controls": {
+          "direct": true,
+          "r17": true,
+          "real_gain": false,
+          "lora_r69_adapt": true
+        },
+        "passed": false,
+        "half_margin": 3,
+        "clean_allowance": 3
+      },
+      "prior_wisig_overlap": {},
+      "class_changes": {
+        "clean": {
+          "real_gain": 0,
+          "lora_r69_adapt": 8,
+          "original_raw_protection": 8,
+          "unit_precision_map": 0
+        },
+        "practical_low_urban": {
+          "real_gain": 56,
+          "lora_r69_adapt": 281,
+          "original_raw_protection": 56,
+          "unit_precision_map": 0
+        }
+      },
+      "scores": {
+        "clean": {
+          "correct": {
+            "direct": 562,
+            "r17": 557,
+            "real_gain": 567,
+            "lora_r69_adapt": 562,
+            "original_raw_protection": 562,
+            "unit_precision_map": 567,
+            "unified_observation_precision": 567
+          },
+          "pairs": {
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "half_nets": [
+                0,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                0.0
+              ]
+            },
+            "lora_r69_adapt": {
+              "repaired": 6,
+              "harmed": 1,
+              "net": 5,
+              "half_nets": [
+                4,
+                1
+              ],
+              "ci95_packets": [
+                0.0,
+                11.0
+              ]
+            },
+            "original_raw_protection": {
+              "repaired": 6,
+              "harmed": 1,
+              "net": 5,
+              "half_nets": [
+                4,
+                1
+              ],
+              "ci95_packets": [
+                0.0,
+                11.0
+              ]
+            },
+            "unit_precision_map": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "half_nets": [
+                0,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "groups": {
+            "tx": {
+              "0": {
+                "n": 69,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "1": {
+                "n": 54,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "2": {
+                "n": 62,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "3": {
+                "n": 64,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 1,
+                  "original_raw_protection": 1,
+                  "unit_precision_map": 0
+                }
+              },
+              "4": {
+                "n": 65,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 4,
+                  "original_raw_protection": 4,
+                  "unit_precision_map": 0
+                }
+              },
+              "5": {
+                "n": 48,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "6": {
+                "n": 51,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "7": {
+                "n": 52,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "8": {
+                "n": 69,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "9": {
+                "n": 66,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              }
+            },
+            "day": {
+              "unavailable": {
+                "n": 600,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 5,
+                  "original_raw_protection": 5,
+                  "unit_precision_map": 0
+                }
+              }
+            }
+          }
+        },
+        "practical_low_urban": {
+          "correct": {
+            "direct": 295,
+            "r17": 182,
+            "real_gain": 379,
+            "lora_r69_adapt": 294,
+            "original_raw_protection": 379,
+            "unit_precision_map": 374,
+            "unified_observation_precision": 374
+          },
+          "pairs": {
+            "real_gain": {
+              "repaired": 20,
+              "harmed": 25,
+              "net": -5,
+              "half_nets": [
+                -7,
+                2
+              ],
+              "ci95_packets": [
+                -19.0,
+                8.0
+              ]
+            },
+            "lora_r69_adapt": {
+              "repaired": 121,
+              "harmed": 41,
+              "net": 80,
+              "half_nets": [
+                39,
+                41
+              ],
+              "ci95_packets": [
+                54.0,
+                105.0
+              ]
+            },
+            "original_raw_protection": {
+              "repaired": 20,
+              "harmed": 25,
+              "net": -5,
+              "half_nets": [
+                -7,
+                2
+              ],
+              "ci95_packets": [
+                -19.0,
+                8.0
+              ]
+            },
+            "unit_precision_map": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "half_nets": [
+                0,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "groups": {
+            "tx": {
+              "0": {
+                "n": 69,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 6,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "1": {
+                "n": 54,
+                "net": {
+                  "real_gain": 1,
+                  "lora_r69_adapt": 9,
+                  "original_raw_protection": 1,
+                  "unit_precision_map": 0
+                }
+              },
+              "2": {
+                "n": 62,
+                "net": {
+                  "real_gain": -3,
+                  "lora_r69_adapt": 11,
+                  "original_raw_protection": -3,
+                  "unit_precision_map": 0
+                }
+              },
+              "3": {
+                "n": 64,
+                "net": {
+                  "real_gain": -4,
+                  "lora_r69_adapt": 0,
+                  "original_raw_protection": -4,
+                  "unit_precision_map": 0
+                }
+              },
+              "4": {
+                "n": 65,
+                "net": {
+                  "real_gain": -3,
+                  "lora_r69_adapt": 9,
+                  "original_raw_protection": -3,
+                  "unit_precision_map": 0
+                }
+              },
+              "5": {
+                "n": 48,
+                "net": {
+                  "real_gain": 0,
+                  "lora_r69_adapt": 10,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "6": {
+                "n": 51,
+                "net": {
+                  "real_gain": 1,
+                  "lora_r69_adapt": 11,
+                  "original_raw_protection": 1,
+                  "unit_precision_map": 0
+                }
+              },
+              "7": {
+                "n": 52,
+                "net": {
+                  "real_gain": 3,
+                  "lora_r69_adapt": 6,
+                  "original_raw_protection": 3,
+                  "unit_precision_map": 0
+                }
+              },
+              "8": {
+                "n": 69,
+                "net": {
+                  "real_gain": -2,
+                  "lora_r69_adapt": 15,
+                  "original_raw_protection": -2,
+                  "unit_precision_map": 0
+                }
+              },
+              "9": {
+                "n": 66,
+                "net": {
+                  "real_gain": 2,
+                  "lora_r69_adapt": 3,
+                  "original_raw_protection": 2,
+                  "unit_precision_map": 0
+                }
+              }
+            },
+            "day": {
+              "unavailable": {
+                "n": 600,
+                "net": {
+                  "real_gain": -5,
+                  "lora_r69_adapt": 80,
+                  "original_raw_protection": -5,
+                  "unit_precision_map": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "training": {
+        "params": 837483,
+        "gain_params": 1641,
+        "restore_parameters": 5829876,
+        "seconds": 463.62613898236305,
+        "peak_cuda_bytes": 5442822656,
+        "pseudo_labels_by_view": [
+          3766,
+          3766
+        ],
+        "teacher_forward_samples": 21186,
+        "source_likelihood_weight": 0.1,
+        "architecture": "UnifiedCorrectiveMAP with ObservationPrecisionUpdate"
+      },
+      "b1": {
+        "batch": 1,
+        "source_only": true,
+        "warmups": 8,
+        "trials": 20,
+        "device": "NVIDIA GeForce RTX 3090",
+        "median_ms": 213.36117549799383,
+        "p95_ms": 247.2546752076596,
+        "scope": "actual recovery and final frozen head, CUDA-synchronized, source tensors staged before timing"
+      },
+      "prediction": {
+        "status": "PREDICTIONS_FROZEN",
+        "dataset": "lora",
+        "count": 600,
+        "modes": [
+          "direct",
+          "r17",
+          "real_gain",
+          "lora_r69_adapt",
+          "original_raw_protection",
+          "unit_precision_map",
+          "unified_observation_precision"
+        ],
+        "views": [
+          "clean",
+          "practical_low_urban"
+        ],
+        "controls_from": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "target_truth_read": false,
+        "trainable_parameters": 837483,
+        "batch": 16,
+        "seconds_per_packet": {
+          "clean": 0.034373148311084754,
+          "practical_low_urban": 0.027652209733302395
+        },
+        "peak_cuda_bytes": 275831296
+      }
+    },
+    "wisig": {
+      "receiver": "8-8",
+      "promoted": {
+        "controls": {
+          "direct": true,
+          "r17": false,
+          "real_gain": true,
+          "dura_v1": false
+        },
+        "passed": false,
+        "half_margin": 3,
+        "clean_allowance": 3
+      },
+      "prior_wisig_overlap": {
+        "20261201-phase1-shared-repair-margin-prior-gain-s2026120201-r01": 0,
+        "20261201-phase1-unified-corrective-map-s2026120201-r02": 0,
+        "20261201-phase1-unified-guarded-map-s2026120201-r02": 0
+      },
+      "class_changes": {
+        "clean": {
+          "r17": 0,
+          "dura_v1": 40,
+          "original_raw_protection": 35,
+          "unit_precision_map": 0
+        },
+        "practical_low_urban": {
+          "r17": 575,
+          "dura_v1": 1257,
+          "original_raw_protection": 699,
+          "unit_precision_map": 7
+        }
+      },
+      "scores": {
+        "clean": {
+          "correct": {
+            "direct": 491,
+            "r17": 490,
+            "real_gain": 487,
+            "dura_v1": 493,
+            "original_raw_protection": 491,
+            "unit_precision_map": 490,
+            "unified_observation_precision": 490
+          },
+          "pairs": {
+            "r17": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "half_nets": [
+                0,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                0.0
+              ]
+            },
+            "dura_v1": {
+              "repaired": 0,
+              "harmed": 3,
+              "net": -3,
+              "half_nets": [
+                -2,
+                -1
+              ],
+              "ci95_packets": [
+                -7.0,
+                0.0
+              ]
+            },
+            "original_raw_protection": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1,
+              "half_nets": [
+                0,
+                -1
+              ],
+              "ci95_packets": [
+                -3.0,
+                0.0
+              ]
+            },
+            "unit_precision_map": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0,
+              "half_nets": [
+                0,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "groups": {
+            "tx": {
+              "0": {
+                "n": 96,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "1": {
+                "n": 108,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": -2,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "2": {
+                "n": 96,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": -1,
+                  "original_raw_protection": -1,
+                  "unit_precision_map": 0
+                }
+              },
+              "3": {
+                "n": 89,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "4": {
+                "n": 106,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "5": {
+                "n": 105,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              }
+            },
+            "day": {
+              "2021_03_01": {
+                "n": 600,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": -3,
+                  "original_raw_protection": -1,
+                  "unit_precision_map": 0
+                }
+              }
+            }
+          }
+        },
+        "practical_low_urban": {
+          "correct": {
+            "direct": 335,
+            "r17": 444,
+            "real_gain": 287,
+            "dura_v1": 442,
+            "original_raw_protection": 442,
+            "unit_precision_map": 428,
+            "unified_observation_precision": 429
+          },
+          "pairs": {
+            "r17": {
+              "repaired": 11,
+              "harmed": 26,
+              "net": -15,
+              "half_nets": [
+                -6,
+                -9
+              ],
+              "ci95_packets": [
+                -27.0,
+                -4.0
+              ]
+            },
+            "dura_v1": {
+              "repaired": 44,
+              "harmed": 57,
+              "net": -13,
+              "half_nets": [
+                -4,
+                -9
+              ],
+              "ci95_packets": [
+                -33.0,
+                7.0
+              ]
+            },
+            "original_raw_protection": {
+              "repaired": 12,
+              "harmed": 25,
+              "net": -13,
+              "half_nets": [
+                -2,
+                -11
+              ],
+              "ci95_packets": [
+                -25.0,
+                -1.0
+              ]
+            },
+            "unit_precision_map": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1,
+              "half_nets": [
+                1,
+                0
+              ],
+              "ci95_packets": [
+                0.0,
+                3.0
+              ]
+            }
+          },
+          "groups": {
+            "tx": {
+              "0": {
+                "n": 96,
+                "net": {
+                  "r17": -14,
+                  "dura_v1": -14,
+                  "original_raw_protection": -13,
+                  "unit_precision_map": 0
+                }
+              },
+              "1": {
+                "n": 108,
+                "net": {
+                  "r17": -2,
+                  "dura_v1": -13,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "2": {
+                "n": 96,
+                "net": {
+                  "r17": 4,
+                  "dura_v1": 2,
+                  "original_raw_protection": 2,
+                  "unit_precision_map": 0
+                }
+              },
+              "3": {
+                "n": 89,
+                "net": {
+                  "r17": -3,
+                  "dura_v1": 12,
+                  "original_raw_protection": -2,
+                  "unit_precision_map": 1
+                }
+              },
+              "4": {
+                "n": 106,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              },
+              "5": {
+                "n": 105,
+                "net": {
+                  "r17": 0,
+                  "dura_v1": 0,
+                  "original_raw_protection": 0,
+                  "unit_precision_map": 0
+                }
+              }
+            },
+            "day": {
+              "2021_03_01": {
+                "n": 600,
+                "net": {
+                  "r17": -15,
+                  "dura_v1": -13,
+                  "original_raw_protection": -13,
+                  "unit_precision_map": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "training": {
+        "params": 837483,
+        "gain_params": 1641,
+        "restore_parameters": 5829876,
+        "seconds": 462.87014535581693,
+        "peak_cuda_bytes": 620901888,
+        "pseudo_labels_by_view": [
+          11537,
+          11537
+        ],
+        "teacher_forward_samples": 67202,
+        "source_likelihood_weight": 0.1,
+        "architecture": "UnifiedCorrectiveMAP with ObservationPrecisionUpdate"
+      },
+      "b1": {
+        "batch": 1,
+        "source_only": true,
+        "warmups": 8,
+        "trials": 20,
+        "device": "NVIDIA GeForce RTX 3090",
+        "median_ms": 218.92184764146805,
+        "p95_ms": 242.13060184847564,
+        "scope": "actual recovery and final frozen head, CUDA-synchronized, source tensors staged before timing"
+      },
+      "prediction": {
+        "status": "PREDICTIONS_FROZEN",
+        "dataset": "wisig",
+        "count": 5200,
+        "modes": [
+          "direct",
+          "r17",
+          "real_gain",
+          "dura_v1",
+          "original_raw_protection",
+          "unit_precision_map",
+          "unified_observation_precision"
+        ],
+        "views": [
+          "clean",
+          "practical_low_urban"
+        ],
+        "controls_from": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "target_truth_read": false,
+        "trainable_parameters": 837483,
+        "batch": 128,
+        "seconds_per_packet": {
+          "clean": 0.004343469283239056,
+          "practical_low_urban": 0.004012301352698929
+        },
+        "peak_cuda_bytes": 97968128,
+        "wisig_split": "cross_both"
+      }
+    }
+  }
+}

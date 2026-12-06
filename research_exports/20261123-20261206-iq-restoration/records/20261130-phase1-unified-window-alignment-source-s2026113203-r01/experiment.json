@@ -1,0 +1,172 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-window-alignment-source-s2026113203-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Source packet phase and timing alignment before band restoration",
+  "description": "No-training same-panel diagnostic isolating constant rotation, linear phase and integer delay.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-window-projection-source-s2026113203-r02",
+    "20261130-phase1-unified-window-identity-source-s2026113217-r01"
+  ],
+  "code": {
+    "commit": "f41b5167c7370884a517e280662fbda6d9338ea6",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090 GPUs 3 / 5, FP32 with TF32 disabled.",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-window-alignment-source-s2026113203-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, common 128 point overlap transform.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "diagnostic": "Same 256 source U packets per dataset and three views as the parent projection."
+    },
+    "physical_ids_ref": "Exact repeat of previous independent source projection panel, source seed 2026113203.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Diagnostic only. Paired source IQ for offline nuisance fitting; no deployment use."
+  },
+  "checkpoint": {
+    "initialization": "No restorer weights. Source frozen recognizers only for comparison.",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "authorized source-only frozen recognizers"
+      }
+    ],
+    "selection_rule": "Fixed primary diagnostic: ramp-aligned 8-bin projection. No checkpoint fitted."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-unified-window-alignment-source-s2026113203-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_window_alignment_probe publish --repo n607-project:\\unified-restoration\\CVS-RFFI-repo --output project:\\local_artifacts\\20261130-phase1-unified-window-alignment-source-s2026113203-r01 --context project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json --ssh-config project:\\tools\\n607_ssh_config",
+    "stop_rule": "Stop on source contract, illegal access or invalid predictions. After diagnostic, record any scientific threshold miss."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "wisig/screen.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired recovered, harmed and net relative to raw",
+      "waveform NMSE to original clean and received",
+      "chosen integer shifts and ramps"
+    ],
+    "dimensions": [
+      "dataset",
+      "fixed source view",
+      "raw / phase and delay replay / bounded band restore"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_window_alignment_probe.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Paired source phase/ramp/delay nuisance replay and shared bounded 8-bin projection",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_window_alignment_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-window-alignment-source-s2026113203-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113203
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113203,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same physical sample and augmentation seeds as unaligned projection.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training; 256 physical packets x 3 views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_window_alignment_probe worker n607-project:/releases/20261130-phase1-unified-window-alignment-source-s2026113203-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Paired source phase/ramp/delay nuisance replay and shared bounded 8-bin projection",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_window_alignment_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-window-alignment-source-s2026113203-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 0,
+        "screen_source": 256,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113203
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026113203,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Same physical sample and augmentation seeds as unaligned projection.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "No training; 256 physical packets x 3 views.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-window-alignment-source-s2026113203-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_window_alignment_probe worker n607-project:/releases/20261130-phase1-unified-window-alignment-source-s2026113203-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "No fit. Only authorized source U clean and same-packet practical observations.",
+    "Integer phase slope grid ±8 cycles per native packet; zero-padded shift ±8 samples; data-only complex correlation.",
+    "Replay identifies frozen-head sensitivity to the fitted nuisance. Fixed primary arm is band correction toward ramp-aligned reference.",
+    "Fixed joint-ramp capacity hurdle per side: Low urban net >=6, High >=0, clean >=-2.",
+    "No exact simulated channel component, source U TX, source V or target input access."
+  ],
+  "registered_at": "2026-11-30T13:43:13+00:00"
+}

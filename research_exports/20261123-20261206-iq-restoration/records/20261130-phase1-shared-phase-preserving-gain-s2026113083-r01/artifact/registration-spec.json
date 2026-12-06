@@ -1,0 +1,172 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "DURA 保相位实增益源域重训和同包对照",
+  "description": "Same source seed, U physical packets, two DURA directions, optimization and default-head loss; train with bounded positive anchor-frequency gains. Compare against the unchanged frozen unconstrained sibling on the same target packages.",
+  "authorization": "Current Phase1 shared restoration task and explicit dataset-specific frozen source-U teacher permission.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261130-phase1-shared-real-gain-subspace-s2026113071-r01",
+    "20261130-phase1-shared-learned-physical-gain-s2026113083-r02"
+  ],
+  "code": {
+    "commit": "5d0c8ba793a5d37fbfcdac86e9efb8444f4a1c1b",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "LoRa b210_2 blind physical positions 1000..1599. WiSig 7200 canonical cross_rx blind IDs (seed 2026113091), exclude known development and speedcheck positions, both prior blind pools, and four recorded 14-7 target panels. Score first 600 from 14-7 after closure.",
+    "roles": {
+      "source": "U_s only, 2400 LoRa and 3600 WiSig, fixed independent Full practical simulations",
+      "target": "registered same-packet clean and low urban predictions with independent truth-last"
+    },
+    "exposure": "Historical Full/Main already exposed. This panel excludes this shared task's known development and prior timing samples."
+  },
+  "permissions": {
+    "regime": "phase1_frozen_prediction",
+    "query_use": "source U teacher is explicit. No TX or V. No target training, threshold selection, or weight selection. Only both frozen predictions unlock independent scoring."
+  },
+  "checkpoint": {
+    "initialization": "Both new gain networks start at the exact original lawful anchor. New positive radial spectral projection is the only training mechanism difference.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa lawful native gain and W24 E104"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa same-contract R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original source-selected R17 E20/4940"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-U matched real gain"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source-U PacketUNet"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "role": "frozen Tri-SIG-TIME SSL F0 default head"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "archived matched four controls only"
+      },
+      {
+        "ref": "20261130-phase1-shared-learned-physical-gain-s2026113083-r02",
+        "role": "Frozen unconstrained sibling for same-row mechanism diagnostic only"
+      }
+    ],
+    "selection_rule": "Same 700 fixed source updates and 2026113083 source seed as unconstrained r02. Compare all four official controls for a >=3 low-urban net per half and at most 3 clean losses. Unconstrained sibling is a separate mechanism comparator."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 7; separate source and target workers, one process per stage, batches 16/128 at prediction",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_learned_physical_gain dispatch n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+    "stop_rule": "Wrong source or target contract, nonfinite loss/output, mismatched raw controls, output collision or insufficient prediction/score coverage; stop this run only."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy and net repairs/harms versus all matched controls",
+      "fixed-half net and 95% paired physical-packet bootstrap interval",
+      "TX and available date group losses",
+      "prediction time per packet and peak CUDA allocation",
+      "paired phase-preserving versus unconstrained trained models on the exact same target packages"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "diagnostic",
+      "method": "Source-trained real radial corrections with anchor spectral phase preserved",
+      "config_ref": "experiments.pamf_lora_main.shared_learned_physical_gain",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113083,
+        "split": 392005,
+        "data": 2026113083,
+        "augmentation": 2026113083,
+        "support": null,
+        "evaluation": 2026113092
+      },
+      "seed_notes": "Same lawful training recipe and source RNG as the frozen comparison. Target panel seed is independent and preregistered.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "2400 unique source U physical packets, 700 updates at batch 12, then 600 target packets scored per clean/low view.",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-phase-preserving-gain-s2026113083-r01\\score\\lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01/fit-lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_learned_physical_gain worker n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release/runtime.json lora fit",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "u_positions.npy",
+        "predictions.npz",
+        "frozen.json",
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "diagnostic",
+      "method": "Source-trained real radial corrections with anchor spectral phase preserved",
+      "config_ref": "experiments.pamf_lora_main.shared_learned_physical_gain",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113083,
+        "split": 2026092701,
+        "data": 2026113083,
+        "augmentation": 2026113083,
+        "support": null,
+        "evaluation": 2026113092
+      },
+      "seed_notes": "Same lawful training recipe and source RNG as the frozen comparison. Target panel seed is independent and preregistered.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "3600 unique source U physical packets, 700 updates at batch 48, then 600 target packets scored per clean/low view.",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-phase-preserving-gain-s2026113083-r01\\score\\wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01/fit-wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_learned_physical_gain worker n607-project:/releases/20261130-phase1-shared-phase-preserving-gain-s2026113083-r01-release/runtime.json wisig fit",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "u_positions.npy",
+        "predictions.npz",
+        "frozen.json",
+        "scores.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "source/{dataset}/gain.pt",
+    "source/{dataset}/fit.json",
+    "source/{dataset}/u_positions.npy",
+    "{dataset}/predictions.npz",
+    "{dataset}/frozen.json",
+    "independent scores.json"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "run": "20261202-phase1-wisig-r17-mirror-warm-s2026120899-r01",
+  "dataset": "wisig",
+  "remote_status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 7
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-mirror-warm-s2026120899-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_mirror_warm_run fit n607-project:/releases/20261202-phase1-wisig-r17-mirror-warm-s2026120899-r01-release/runtime.json",
+    "cuda": "7"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-wisig-r17-mirror-warm-s2026120899-r01-release",
+    "code_commit": "e88eade105b823d6eda63f5f96a4dfecac27a422",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-wisig-r17-mirror-warm-s2026120899-r01"
+  },
+  "fit_bytes_before": 786,
+  "fit_bytes_now": 1362,
+  "last_step": "PAIR_SOURCE_STEP wisig 200 0.1637437641620636 4.92132568359375"
+}

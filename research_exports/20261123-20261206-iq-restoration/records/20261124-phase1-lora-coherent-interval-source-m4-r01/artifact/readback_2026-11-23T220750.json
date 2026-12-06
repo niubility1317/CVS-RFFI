@@ -1,0 +1,125 @@
+{
+  "time": "2026-11-23T22:07:50.770956+00:00",
+  "state": {
+    "status": "FIT",
+    "gpus": {
+      "scalar": 6,
+      "interval": 3
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "3",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "6",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "6"
+      },
+      "nvidia": {
+        "gpu": "6",
+        "mib": 946
+      }
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "3",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "3"
+      },
+      "nvidia": {
+        "gpu": "3",
+        "mib": 942
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-interval.log": {
+      "bytes": 160,
+      "completed_views": 0
+    },
+    "fit-interval.log": {
+      "bytes": 31194,
+      "completed_views": 0,
+      "step": 9550,
+      "records": 192,
+      "finite": true,
+      "held": {
+        "1800": [
+          2.6891930103302,
+          2.633463144302368,
+          0.3418838083744049,
+          0.003990315832197666,
+          0.011285797692835331,
+          -4.278465747833252,
+          0.023741116747260094
+        ],
+        "6000": [
+          2.681434154510498,
+          2.618527889251709,
+          0.3417811393737793,
+          0.0029755006544291973,
+          0.00872078537940979,
+          -4.6257758140563965,
+          0.023741116747260094
+        ]
+      }
+    },
+    "fit-scalar.log": {
+      "bytes": 29610,
+      "completed_views": 0,
+      "step": 9050,
+      "records": 182,
+      "finite": true,
+      "held": {
+        "1800": [
+          2.689183473587036,
+          2.6334567070007324,
+          0.34189075231552124,
+          0.003996844869107008,
+          0.011281503364443779,
+          -4.2780280113220215,
+          0.023741116747260094
+        ],
+        "6000": [
+          2.6813623905181885,
+          2.6184892654418945,
+          0.34172147512435913,
+          0.0029983757995069027,
+          0.00875148642808199,
+          -4.62516975402832,
+          0.023741116747260094
+        ]
+      }
+    },
+    "fit_smoke-scalar.log": {
+      "bytes": 161,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

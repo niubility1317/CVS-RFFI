@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+  "group_id": "phase1-wisig-formal-rx-decomposition",
+  "display_name": "WiSig RX14-7 formal error attribution",
+  "description": "Reuse the complete formal four-phase predictions. On the 2,400 previously scored RX14-7 physical IDs, predict only the fixed R38 anchor and the source-frozen single orientation on clean and practical_low_urban. Use matching direct, fixed DURA, and real gain controls. No fitting or promotion.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "paired-clean",
+    "real-gain",
+    "physical-retrain",
+    "truth-last",
+    "wisig",
+    "local-complex-shape",
+    "packetwise-rms",
+    "complex-phase-average"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-wisig-phase-average-formal-s2026115257-r01",
+    "20261130-phase1-wisig-local-shape-s2026115193-r02"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "96b1ae43a095fa47bc255cdf06322742640a91ca",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; independent CPU truth-last",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Reused 2400 matched physical IDs from the registered RX14-7 prior development panels. Exact formal order; no novel target sample accessed.",
+    "label_map_ref": "Task labels used by independent scoring only. Hidden U training does not read F, label metadata or pseudo labels.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      2
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Existing matching native Full observations (LoRa) or original residual/post-sync/noEQ reference (WiSig). No target channel data are used during fitting."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Disclosed development diagnostic on historically exposed predictions. No training, updates or retuning. CPU truth comes after all diagnostic rows freeze."
+  },
+  "checkpoint": {
+    "initialization": "No fit in this version. Load the eligible immediate source-frozen recovery and gain.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-wisig-local-shape-s2026115193-r02",
+        "role": "Verified immediate frozen source-only parent"
+      }
+    ],
+    "contract_check_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "provenance_verdict": "Frozen R38 dense_three_quarter picked on archived lawful source-V, E20/4940. Physical branch initializes from original source-selected R17 unroll_unshared E20/4940 before historic target access. Coarse stays frozen. Current DURA v1 weight used as comparator only.",
+    "selection_rule": "Compare all preregistered inference rows. Use the original trained checkpoint and source-selected anchor. No changes to training, gain limit or orientation."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU 3, one run-owned worker, 8192 MiB free minimum.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_rx_decomposition publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on invalid expected panel union, frozen formal physical IDs and decisions, failed real-source smoke or malformed output. Preserve previous artifacts."
+  },
+  "expected_artifacts": [
+    "panel.json",
+    "state.json",
+    "predict.log",
+    "screen.npz",
+    "screen-frozen.json",
+    "diagnosis-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired net, repaired, harmed and 95% interval by restoration component"
+    ],
+    "dimensions": [
+      "RX14-7 / 2400 exposed same-packet rows / clean and practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_wisig_rx_decomposition score"
+  },
+  "rows": [
+    {
+      "row_id": "rx14_paired_decomposition",
+      "method": "Frozen anchor, single orientation and archived four-phase prediction",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_rx_decomposition.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01-release/runtime.json",
+      "data_overrides": {
+        "screen_count": 2400,
+        "receiver": "14-7",
+        "training_steps": 0
+      },
+      "seeds": {
+        "model": 2026115193,
+        "split": 392005,
+        "data": 2026115194,
+        "augmentation": 2026115177,
+        "support": null,
+        "evaluation": 2026115265
+      },
+      "seed_notes": "No fit or initialization. Separate immutable target ordinals selected by the registered evaluation seed.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "0 fit steps; two diagnostic inference rows in two views. Additional predictions reused from matched frozen artifacts.",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_rx_decomposition dispatch n607-project:/releases/20261130-phase1-wisig-rx14-decomposition-s2026115265-r01-release/runtime.json",
+      "expected_artifacts": [
+        "panel.json",
+        "state.json",
+        "predict.log",
+        "screen.npz",
+        "screen-frozen.json",
+        "diagnosis-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Reuse the complete formal four-phase predictions. On the 2,400 previously scored RX14-7 physical IDs, predict only the fixed R38 anchor and the source-frozen single orientation on clean and practical_low_urban. Use matching direct, fixed DURA, and real gain controls. No fitting or promotion.",
+    "Prior metadata panels: 20261128-phase1-wisig-extrap-replicate-s2026113641-r01, 20261128-phase1-wisig-global-contrast-replicate-s2026113865-r01, 20261128-phase1-wisig-sample-risk-replicate-s2026113953-r01, 20261128-phase1-wisig-broad-groups-target-s2026114409-r01, 20261128-phase1-wisig-domain-robust-replicate-s2026114585-r01, 20261128-phase1-wisig-pair-rank-replicate-s2026114625-r01"
+  ],
+  "registered_at": "2026-11-30T10:26:43+00:00"
+}

@@ -1,0 +1,408 @@
+[
+  {
+    "side": "lora",
+    "tables": {
+      "2_aligned": {
+        "selected": 100,
+        "accepted": 95,
+        "readouts": {
+          "raw": {
+            "matches": 67,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 68,
+            "repaired": 3,
+            "harmed": 2,
+            "edit_rms_p50": 0.07597009092569351
+          },
+          "paired_reference": {
+            "matches": 95,
+            "repaired": 28,
+            "harmed": 0,
+            "edit_rms_p50": 1.113958716392517
+          },
+          "time_phase_0.35": {
+            "matches": 64,
+            "repaired": 6,
+            "harmed": 9,
+            "edit_rms_p50": 0.3270246386528015
+          },
+          "time_phase_0.70": {
+            "matches": 68,
+            "repaired": 10,
+            "harmed": 9,
+            "edit_rms_p50": 0.6030477285385132
+          },
+          "time_phase_1.40": {
+            "matches": 72,
+            "repaired": 12,
+            "harmed": 7,
+            "edit_rms_p50": 0.9769564270973206
+          },
+          "time_phase_2.80": {
+            "matches": 83,
+            "repaired": 19,
+            "harmed": 3,
+            "edit_rms_p50": 1.1017303466796875
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 100,
+        "accepted": 96,
+        "readouts": {
+          "raw": {
+            "matches": 73,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 77,
+            "repaired": 4,
+            "harmed": 0,
+            "edit_rms_p50": 0.07382555305957794
+          },
+          "paired_reference": {
+            "matches": 96,
+            "repaired": 23,
+            "harmed": 0,
+            "edit_rms_p50": 0.8632119297981262
+          },
+          "time_phase_0.35": {
+            "matches": 72,
+            "repaired": 6,
+            "harmed": 7,
+            "edit_rms_p50": 0.32151347398757935
+          },
+          "time_phase_0.70": {
+            "matches": 80,
+            "repaired": 13,
+            "harmed": 6,
+            "edit_rms_p50": 0.5773205161094666
+          },
+          "time_phase_1.40": {
+            "matches": 79,
+            "repaired": 14,
+            "harmed": 8,
+            "edit_rms_p50": 0.8475136756896973
+          },
+          "time_phase_2.80": {
+            "matches": 91,
+            "repaired": 20,
+            "harmed": 2,
+            "edit_rms_p50": 0.8629376888275146
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 39,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 42,
+            "repaired": 4,
+            "harmed": 1,
+            "edit_rms_p50": 0.11637971550226212
+          },
+          "paired_reference": {
+            "matches": 98,
+            "repaired": 59,
+            "harmed": 0,
+            "edit_rms_p50": 1.322614073753357
+          },
+          "time_phase_0.35": {
+            "matches": 43,
+            "repaired": 8,
+            "harmed": 4,
+            "edit_rms_p50": 0.33211588859558105
+          },
+          "time_phase_0.70": {
+            "matches": 44,
+            "repaired": 12,
+            "harmed": 7,
+            "edit_rms_p50": 0.6210671663284302
+          },
+          "time_phase_1.40": {
+            "matches": 48,
+            "repaired": 16,
+            "harmed": 7,
+            "edit_rms_p50": 1.0439103841781616
+          },
+          "time_phase_2.80": {
+            "matches": 67,
+            "repaired": 31,
+            "harmed": 3,
+            "edit_rms_p50": 1.3175970315933228
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 51,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 51,
+            "repaired": 1,
+            "harmed": 1,
+            "edit_rms_p50": 0.1245860829949379
+          },
+          "paired_reference": {
+            "matches": 98,
+            "repaired": 47,
+            "harmed": 0,
+            "edit_rms_p50": 1.3376953601837158
+          },
+          "time_phase_0.35": {
+            "matches": 42,
+            "repaired": 3,
+            "harmed": 12,
+            "edit_rms_p50": 0.33203351497650146
+          },
+          "time_phase_0.70": {
+            "matches": 41,
+            "repaired": 6,
+            "harmed": 16,
+            "edit_rms_p50": 0.6214004755020142
+          },
+          "time_phase_1.40": {
+            "matches": 44,
+            "repaired": 9,
+            "harmed": 16,
+            "edit_rms_p50": 1.0441570281982422
+          },
+          "time_phase_2.80": {
+            "matches": 67,
+            "repaired": 24,
+            "harmed": 8,
+            "edit_rms_p50": 1.3297505378723145
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true,
+    "source_canonical_timing_for_time_phase_diagnostic": true
+  },
+  {
+    "side": "wisig",
+    "tables": {
+      "2_aligned": {
+        "selected": 100,
+        "accepted": 97,
+        "readouts": {
+          "raw": {
+            "matches": 85,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 0,
+            "edit_rms_p50": 0.01738789677619934
+          },
+          "paired_reference": {
+            "matches": 96,
+            "repaired": 11,
+            "harmed": 0,
+            "edit_rms_p50": 0.11190176755189896
+          },
+          "time_phase_0.35": {
+            "matches": 87,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.07653786242008209
+          },
+          "time_phase_0.70": {
+            "matches": 87,
+            "repaired": 2,
+            "harmed": 0,
+            "edit_rms_p50": 0.07787428051233292
+          },
+          "time_phase_1.40": {
+            "matches": 89,
+            "repaired": 4,
+            "harmed": 0,
+            "edit_rms_p50": 0.07787813991308212
+          },
+          "time_phase_2.80": {
+            "matches": 88,
+            "repaired": 3,
+            "harmed": 0,
+            "edit_rms_p50": 0.07790515571832657
+          }
+        }
+      },
+      "2_causal": {
+        "selected": 100,
+        "accepted": 98,
+        "readouts": {
+          "raw": {
+            "matches": 80,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 81,
+            "repaired": 2,
+            "harmed": 1,
+            "edit_rms_p50": 0.0179823599755764
+          },
+          "paired_reference": {
+            "matches": 93,
+            "repaired": 13,
+            "harmed": 0,
+            "edit_rms_p50": 0.4579761326313019
+          },
+          "time_phase_0.35": {
+            "matches": 84,
+            "repaired": 5,
+            "harmed": 1,
+            "edit_rms_p50": 0.1288914680480957
+          },
+          "time_phase_0.70": {
+            "matches": 85,
+            "repaired": 8,
+            "harmed": 3,
+            "edit_rms_p50": 0.2109595537185669
+          },
+          "time_phase_1.40": {
+            "matches": 83,
+            "repaired": 6,
+            "harmed": 3,
+            "edit_rms_p50": 0.35718125104904175
+          },
+          "time_phase_2.80": {
+            "matches": 90,
+            "repaired": 11,
+            "harmed": 1,
+            "edit_rms_p50": 0.4578634202480316
+          }
+        }
+      },
+      "5_aligned": {
+        "selected": 100,
+        "accepted": 99,
+        "readouts": {
+          "raw": {
+            "matches": 48,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 46,
+            "repaired": 0,
+            "harmed": 2,
+            "edit_rms_p50": 0.02183634787797928
+          },
+          "paired_reference": {
+            "matches": 88,
+            "repaired": 40,
+            "harmed": 0,
+            "edit_rms_p50": 0.7363709211349487
+          },
+          "time_phase_0.35": {
+            "matches": 46,
+            "repaired": 2,
+            "harmed": 4,
+            "edit_rms_p50": 0.283111035823822
+          },
+          "time_phase_0.70": {
+            "matches": 50,
+            "repaired": 8,
+            "harmed": 6,
+            "edit_rms_p50": 0.4354332685470581
+          },
+          "time_phase_1.40": {
+            "matches": 55,
+            "repaired": 14,
+            "harmed": 7,
+            "edit_rms_p50": 0.5717610120773315
+          },
+          "time_phase_2.80": {
+            "matches": 58,
+            "repaired": 17,
+            "harmed": 7,
+            "edit_rms_p50": 0.6028976440429688
+          }
+        }
+      },
+      "5_causal": {
+        "selected": 100,
+        "accepted": 96,
+        "readouts": {
+          "raw": {
+            "matches": 58,
+            "repaired": 0,
+            "harmed": 0,
+            "edit_rms_p50": 0.0
+          },
+          "trained": {
+            "matches": 58,
+            "repaired": 1,
+            "harmed": 1,
+            "edit_rms_p50": 0.021387703716754913
+          },
+          "paired_reference": {
+            "matches": 81,
+            "repaired": 23,
+            "harmed": 0,
+            "edit_rms_p50": 0.7437189221382141
+          },
+          "time_phase_0.35": {
+            "matches": 57,
+            "repaired": 4,
+            "harmed": 5,
+            "edit_rms_p50": 0.2732900083065033
+          },
+          "time_phase_0.70": {
+            "matches": 55,
+            "repaired": 6,
+            "harmed": 9,
+            "edit_rms_p50": 0.4250822067260742
+          },
+          "time_phase_1.40": {
+            "matches": 56,
+            "repaired": 9,
+            "harmed": 11,
+            "edit_rms_p50": 0.5688707828521729
+          },
+          "time_phase_2.80": {
+            "matches": 59,
+            "repaired": 10,
+            "harmed": 9,
+            "edit_rms_p50": 0.647901177406311
+          }
+        }
+      }
+    },
+    "source_role": "U_s",
+    "source_TX_reads": 0,
+    "source_V_reads": 0,
+    "target_reads": 0,
+    "known_clean_used_only_for_diagnostic": true,
+    "source_canonical_timing_for_time_phase_diagnostic": true
+  }
+]

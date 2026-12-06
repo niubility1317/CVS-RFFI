@@ -1,0 +1,163 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+  "group_id": "phase1-training-testing-throughput",
+  "display_name": "LoRa channel/inference overlap and WiSig reuse timing",
+  "description": "Eight alternating same-GPU timings per variant at frozen source models. LoRa compares serial and overlapped four-process channel rendering and candidate W24 default-head inference on the same 259 authorized source packets, with byte-for-byte IQ and exact prediction parity. WiSig compares fresh vs cached source-only frozen R17 anchor forwards across 15 unchanged U pairs, and candidate-only vs dual candidate/anchor inference on 256 source U packets. No optimizer updates, target signals or TX labels.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "performance",
+    "LoRa",
+    "WiSig",
+    "DURA",
+    "real-gain"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-lora-spectral-likelihood-s2026115361-r01",
+    "20261130-phase1-wisig-spectral-likelihood-s2026115369-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "Active user goal and later direction separation: lawful source fit, fixed one-receiver target screen, full only upon promotion.",
+  "code": {
+    "commit": "b1c39a2abcfc0bde4da2eaa126958d59cdead26b",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off, eight alternating repeats",
+    "cwd": "n607-project:/releases/20261130-phase1-fusion-pipeline-speed-s2026115401-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa native Full and WiSig/ManySig Main source U",
+    "version": "LoRa Full/WiSig 25 MHz source",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005 and existing WiSig 5-source-RX x 3-day Main source U",
+    "physical_ids_ref": "LoRa 259 source U packets; WiSig fixed 15 paired source U samples and 256 source U predictions.",
+    "label_map_ref": "Hidden TX labels remain unopened.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa distinct source-throughput practical-low-urban snapshot namespace. WiSig existing source-only residual/post-sync/no-EQ 25 MHz source timing pairs. No test roles."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Source-only engineering measurement. WiSig gradient check uses raw source U and existing lawful R17 frozen source anchor, F-free. Frozen classifiers only used for no-query decision replay."
+  },
+  "checkpoint": {
+    "initialization": "Load actual LoRa and WiSig frozen spectral likelihood models, perform no optimizer update.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-lora-spectral-likelihood-s2026115361-r01",
+        "role": "Existing eligible source-only frozen spectral-likelihood checkpoint"
+      },
+      {
+        "ref": "20261130-phase1-wisig-spectral-likelihood-s2026115369-r01",
+        "role": "Existing eligible source-only frozen spectral-likelihood checkpoint"
+      }
+    ],
+    "contract_check_ref": "lora_rx5_main_v1:392005",
+    "provenance_verdict": "Inherit exactly the legal model identity used by the frozen spectral-likelihood runs. No target decision or score enters the timing comparison.",
+    "selection_rule": "Eight fixed alternating synchronized measurements per dataset and identical-source numerical check."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "N607 GPU 7 LoRa; GPU 2 WiSig; at least 8192 MiB free and one benchmark per card. Same card within each comparison.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.dura_real_gain_cue_speed publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-fusion-pipeline-speed-s2026115401-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --pipeline",
+    "stop_rule": "Stop if ordered byte-equivalent LoRa observations, frozen predictions, WiSig checked loss or relative source gradient (1e-5) fail."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora.log",
+    "wisig.log",
+    "lora.json",
+    "wisig.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "median and p95 wall time",
+      "peak CUDA bytes",
+      "source IQ and prediction parity",
+      "relative gradient L2"
+    ],
+    "dimensions": [
+      "LoRa 259 source U packets with CPU rendering and W24 predictions.",
+      "WiSig 15 paired source U batch, fresh versus cached anchors; 256 same-row source candidate decisions."
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+    "scorer_ref": "Compare output arrays; no ground-truth reads."
+  },
+  "rows": [
+    {
+      "row_id": "lo_wi_pipeline_speed",
+      "method": "Overlap LoRa exact receive observation and default-head prediction, reuse WiSig frozen source anchor results, skip WiSig anchor inference for candidate-only formal rows",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_cue_speed.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-fusion-pipeline-speed-s2026115401-r01-release/runtime.json",
+      "data_overrides": {
+        "target_reads": 0,
+        "TX_reads": 0,
+        "lora_timing_packets": 259,
+        "wisig_training_pairs": 15,
+        "wisig_prediction_packets": 256
+      },
+      "seeds": {
+        "model": 2026115313,
+        "split": 392005,
+        "data": 2026115313,
+        "augmentation": 2026115320,
+        "support": null,
+        "evaluation": 2026115313
+      },
+      "seed_notes": "Fixed RNG and source role samples. Target uses independent fixed sampler with no target scores or statistics entering the fit.",
+      "k": null,
+      "scenario": [
+        "source_clean",
+        "source_synthetic"
+      ],
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "Eight alternating same-card timings per comparison, two warmups, no optimizer steps.",
+      "output_root": "n607-project:/runs/20261130-phase1-fusion-pipeline-speed-s2026115401-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-fusion-pipeline-speed-s2026115401-r01/lora.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_cue_speed dispatch n607-project:/releases/20261130-phase1-fusion-pipeline-speed-s2026115401-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "lora.log",
+        "wisig.log",
+        "lora.json",
+        "wisig.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Eight alternating same-GPU timings per variant at frozen source models. LoRa compares serial and overlapped four-process channel rendering and candidate W24 default-head inference on the same 259 authorized source packets, with byte-for-byte IQ and exact prediction parity. WiSig compares fresh vs cached source-only frozen R17 anchor forwards across 15 unchanged U pairs, and candidate-only vs dual candidate/anchor inference on 256 source U packets. No optimizer updates, target signals or TX labels.",
+    "Stop on numerical parity failure or process error. The standalone benchmark makes no recognition accuracy or entire formal-matrix speed claim."
+  ],
+  "registered_at": "2026-11-30T12:01:33+00:00"
+}

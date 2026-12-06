@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_packets": 2,
+  "target_reads": 0,
+  "source_truth_reads": 0,
+  "parent_steps": 40000,
+  "parameters": 1271038,
+  "ungated": true,
+  "candidate_steps": 48000,
+  "candidate_parameters": {
+    "projection_control": 346154,
+    "projection_clean_aux": 346154
+  },
+  "b1_ungated_g_only": {
+    "projection_control": {
+      "median_ms": 9.493571007624269,
+      "p95_ms": 12.235050182789562
+    },
+    "projection_clean_aux": {
+      "median_ms": 9.672401007264853,
+      "p95_ms": 11.516705481335519
+    }
+  }
+}

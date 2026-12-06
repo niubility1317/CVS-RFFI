@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "arms": [
+    "direction_only",
+    "exact_denoise"
+  ],
+  "seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "source_only": true,
+  "target_reads": 0,
+  "tx_reads": 0,
+  "device": "cpu",
+  "threads": 2,
+  "batch": 1,
+  "restoration_and_three_readers_median_ms": {
+    "direction_only": 55.45164062641561,
+    "exact_denoise": 56.11437372863293
+  }
+}

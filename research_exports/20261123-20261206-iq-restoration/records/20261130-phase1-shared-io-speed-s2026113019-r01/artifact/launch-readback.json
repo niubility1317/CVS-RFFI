@@ -1,0 +1,27 @@
+{
+  "state": {
+    "status": "RUNNING",
+    "dataset": "lora",
+    "worker": 401830,
+    "gpu": 7,
+    "target_reads": 0
+  },
+  "owner": {
+    "controller": {
+      "cwd_matches": true,
+      "command_matches": true,
+      "phase": "dispatch"
+    },
+    "worker": {
+      "cwd_matches": true,
+      "command_matches": true,
+      "phase": "worker",
+      "visible_gpu": "7",
+      "active_gpu": [
+        7
+      ]
+    }
+  },
+  "lora_log_bytes": 470,
+  "source_smoke": true
+}

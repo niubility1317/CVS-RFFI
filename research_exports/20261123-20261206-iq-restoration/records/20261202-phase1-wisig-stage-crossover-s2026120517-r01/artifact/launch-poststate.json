@@ -1,0 +1,89 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "state": {
+      "status": "PREDICT",
+      "gpu": 1,
+      "model": "uncalibrated"
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-crossover-s2026120517-r01-release",
+      "code_commit": "623f07860cea01fb25b9f38022ede031f859b1e2",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-crossover-s2026120517-r01"
+    },
+    "uncalibrated": {
+      "log_size": 422,
+      "log_tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()"
+      ],
+      "frozen": null
+    },
+    "calibrated": {
+      "log_size": null,
+      "log_tail": null,
+      "frozen": null
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-crossover-s2026120517-r01-release",
+      "cuda": "1"
+    }
+  },
+  "final": {
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 1
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-stage-crossover-s2026120517-r01-release",
+      "code_commit": "623f07860cea01fb25b9f38022ede031f859b1e2",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-stage-crossover-s2026120517-r01"
+    },
+    "uncalibrated": {
+      "log_size": 539,
+      "log_tail": [
+        "SOURCE_NO_QUERY_SMOKE_PASS wisig",
+        "CROSSFIT_VIEW_PREDICTED clean 1200",
+        "CROSSFIT_VIEW_PREDICTED practical_low_urban 1200"
+      ],
+      "frozen": {
+        "status": "PREDICTIONS_FROZEN",
+        "dataset": "wisig",
+        "receiver": "index-7",
+        "count": 1200,
+        "views": [
+          "clean",
+          "practical_low_urban"
+        ],
+        "target_truth_read": false,
+        "target_fitting": false
+      }
+    },
+    "calibrated": {
+      "log_size": 539,
+      "log_tail": [
+        "SOURCE_NO_QUERY_SMOKE_PASS wisig",
+        "CROSSFIT_VIEW_PREDICTED clean 1200",
+        "CROSSFIT_VIEW_PREDICTED practical_low_urban 1200"
+      ],
+      "frozen": {
+        "status": "PREDICTIONS_FROZEN",
+        "dataset": "wisig",
+        "receiver": "index-7",
+        "count": 1200,
+        "views": [
+          "clean",
+          "practical_low_urban"
+        ],
+        "target_truth_read": false,
+        "target_fitting": false
+      }
+    }
+  }
+}

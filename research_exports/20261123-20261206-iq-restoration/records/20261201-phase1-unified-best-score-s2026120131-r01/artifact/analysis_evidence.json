@@ -1,0 +1,524 @@
+{
+  "status": "SCORED",
+  "truth_last": true,
+  "datasets": [
+    "lora",
+    "wisig"
+  ],
+  "fit": {
+    "status": "SOURCE_FROZEN",
+    "method": "complex_direction",
+    "target_reads": 0
+  },
+  "prediction": {
+    "status": "ALL_FORMAL_PREDICTIONS_FROZEN",
+    "method": "complex_direction",
+    "target_truth_read": false,
+    "waiting": [],
+    "done": [
+      "lora-0",
+      "lora-1",
+      "lora-2",
+      "lora-3",
+      "wisig-0",
+      "wisig-1"
+    ],
+    "workers": {},
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "controls_from": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+    "candidate": "20261201-phase1-unified-best-train-s2026120131-r01"
+  },
+  "remote_wisig": {
+    "status": "WISIG_SCORED_LORA_LOCAL_PENDING",
+    "truth_last": true
+  },
+  "local_lora": {
+    "status": "LORA_SCORED",
+    "truth_last": true
+  },
+  "versions": {
+    "train": "45145e0ce4ea575fba169ae6ac355555cb040519",
+    "formal": "985001ccd98dbc883e52c0643b378737db2d83b9"
+  },
+  "scores": {
+    "LoRa": "project:/local_artifacts/20261201-phase1-unified-best-score-s2026120131-r01/local/lora/scores.json",
+    "WiSig": "project:/local_artifacts/20261201-phase1-unified-best-score-s2026120131-r01/wisig-scores.json"
+  },
+  "runtime": {
+    "end": {
+      "time": "2026-12-01T01:10:21+08:00",
+      "pred": {
+        "status": "ALL_FORMAL_PREDICTIONS_FROZEN",
+        "method": "complex_direction",
+        "target_truth_read": false,
+        "waiting": [],
+        "done": [
+          "lora-0",
+          "lora-1",
+          "lora-2",
+          "lora-3",
+          "wisig-0",
+          "wisig-1"
+        ],
+        "workers": {},
+        "datasets": [
+          "lora",
+          "wisig"
+        ],
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "controls_from": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+        "candidate": "20261201-phase1-unified-best-train-s2026120131-r01"
+      },
+      "score": {
+        "status": "WISIG_SCORED_LORA_LOCAL_PENDING",
+        "truth_last": true
+      },
+      "counts": {
+        "lora": 105,
+        "wisig": 14
+      },
+      "train": {
+        "status": "SOURCE_FROZEN",
+        "method": "complex_direction",
+        "target_reads": 0
+      },
+      "fit": {
+        "lora": {
+          "status": "SOURCE_FROZEN",
+          "run_id": "20261201-phase1-unified-best-train-s2026120131-r01",
+          "code_commit": "45145e0ce4ea575fba169ae6ac355555cb040519",
+          "dataset": "lora",
+          "method": "complex_direction",
+          "architecture": "UnifiedComplexDirectionRestorer",
+          "initialization": "fresh_identity_heads",
+          "seed": 2026120131,
+          "steps": 1200,
+          "batch": 8,
+          "fit_source_u": 5120,
+          "reused_source_u": 2560,
+          "new_source_u": 2560,
+          "selection": "20261201-phase1-unified-formal-selection-s2026120121-r01",
+          "selection_excluded": true,
+          "source_target_ancestor": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+          "parameters": 13243,
+          "teacher_in_optimizer": false,
+          "source_tx_reads": 0,
+          "source_v_reads": 0,
+          "target_reads": 0,
+          "extra_source_coverage": {
+            "raw_disagreements": 600,
+            "radial_repairs": 464,
+            "complex_repairs": 581,
+            "selected_repairs": 581,
+            "selected_improvements": 600
+          },
+          "cached_preparation_seconds": 40.72348045697436,
+          "observation_seconds": 79.49042909964919,
+          "target_seconds": 44.95646200608462,
+          "training_seconds": 23.53338061692193,
+          "peak_cuda_bytes": 2905759744
+        },
+        "wisig": {
+          "status": "SOURCE_FROZEN",
+          "run_id": "20261201-phase1-unified-best-train-s2026120131-r01",
+          "code_commit": "45145e0ce4ea575fba169ae6ac355555cb040519",
+          "dataset": "wisig",
+          "method": "complex_direction",
+          "architecture": "UnifiedComplexDirectionRestorer",
+          "initialization": "fresh_identity_heads",
+          "seed": 2026120131,
+          "steps": 1200,
+          "batch": 32,
+          "fit_source_u": 5120,
+          "reused_source_u": 2560,
+          "new_source_u": 2560,
+          "selection": "20261201-phase1-unified-formal-selection-s2026120121-r01",
+          "selection_excluded": true,
+          "source_target_ancestor": "20261201-phase1-unified-complex-direction-source-s2026120111-r01",
+          "parameters": 13243,
+          "teacher_in_optimizer": false,
+          "source_tx_reads": 0,
+          "source_v_reads": 0,
+          "target_reads": 0,
+          "extra_source_coverage": {
+            "raw_disagreements": 371,
+            "radial_repairs": 140,
+            "complex_repairs": 216,
+            "selected_repairs": 216,
+            "selected_improvements": 371
+          },
+          "cached_preparation_seconds": 67.09081752318889,
+          "observation_seconds": 9.00484893284738,
+          "target_seconds": 3.2171979541890323,
+          "training_seconds": 21.786006080918014,
+          "peak_cuda_bytes": 137113088
+        }
+      },
+      "latency": {
+        "lora": {
+          "batch": 1,
+          "iterations": 50,
+          "warmup": 16,
+          "input": "source_U",
+          "tf32": false,
+          "restoration": {
+            "p50_ms": 4.507964476943016,
+            "p95_ms": 5.577537952922285
+          },
+          "recognition": {
+            "p50_ms": 33.59653474763036,
+            "p95_ms": 37.86811667960137
+          },
+          "restored_recognition": {
+            "p50_ms": 39.707578951492906,
+            "p95_ms": 52.17921664007007
+          }
+        },
+        "wisig": {
+          "batch": 1,
+          "iterations": 50,
+          "warmup": 16,
+          "input": "source_U",
+          "tf32": false,
+          "restoration": {
+            "p50_ms": 3.950509475544095,
+            "p95_ms": 5.520902341231704
+          },
+          "recognition": {
+            "p50_ms": 22.782934131100774,
+            "p95_ms": 32.23544200882315
+          },
+          "restored_recognition": {
+            "p50_ms": 25.493657682090998,
+            "p95_ms": 29.3364567682147
+          }
+        }
+      }
+    },
+    "first": {
+      "time": "2026-12-01T00:36:26+08:00",
+      "gpu_verified": {
+        "lora-0": true,
+        "lora-1": true,
+        "lora-2": true,
+        "lora-3": true,
+        "wisig-0": true,
+        "wisig-1": true
+      },
+      "workers": {
+        "lora-0": true,
+        "lora-1": true,
+        "lora-2": true,
+        "lora-3": true,
+        "wisig-0": true,
+        "wisig-1": true
+      },
+      "log_bytes": {
+        "lora-0": 462,
+        "lora-1": 462,
+        "lora-2": 462,
+        "lora-3": 462,
+        "wisig-0": 463,
+        "wisig-1": 463
+      }
+    },
+    "verified_headlines": {
+      "lora": {
+        "side": "lora",
+        "core": {
+          "six_scene": {
+            "control": "real_gain",
+            "candidate": 74.29722222222222,
+            "control_accuracy": 82.29666666666667,
+            "raw_accuracy": 74.285,
+            "paired": {
+              "repaired": 6318,
+              "harmed": 20717,
+              "net": -14399,
+              "difference_pp": -7.999444444444444
+            },
+            "ci95": [
+              -8.172805555555554,
+              -7.802777777777778
+            ],
+            "direct": {
+              "repaired": 316,
+              "harmed": 294,
+              "net": 22,
+              "difference_pp": 0.012222222222222223
+            },
+            "direct_ci": [
+              -0.014458333333333333,
+              0.03834722222222221
+            ]
+          },
+          "practical_low_urban": {
+            "control": "real_gain",
+            "candidate": 47.71333333333333,
+            "control_accuracy": 62.11666666666667,
+            "raw_accuracy": 47.71666666666667,
+            "paired": {
+              "repaired": 2026,
+              "harmed": 6347,
+              "net": -4321,
+              "difference_pp": -14.403333333333334
+            },
+            "ci95": [
+              -14.933666666666667,
+              -13.8
+            ],
+            "direct": {
+              "repaired": 40,
+              "harmed": 41,
+              "net": -1,
+              "difference_pp": -0.0033333333333333335
+            },
+            "direct_ci": [
+              -0.06333333333333334,
+              0.056666666666666664
+            ]
+          },
+          "clean": {
+            "control": "real_gain",
+            "candidate": 95.29,
+            "control_accuracy": 95.54666666666667,
+            "raw_accuracy": 95.22,
+            "paired": {
+              "repaired": 144,
+              "harmed": 221,
+              "net": -77,
+              "difference_pp": -0.25666666666666665
+            },
+            "ci95": [
+              -0.3734166666666667,
+              -0.1365833333333334
+            ],
+            "direct": {
+              "repaired": 32,
+              "harmed": 11,
+              "net": 21,
+              "difference_pp": 0.07
+            },
+            "direct_ci": [
+              0.02666666666666667,
+              0.11666666666666667
+            ]
+          }
+        },
+        "worst": {
+          "six_scene": {
+            "by_receiver": {
+              "group": "b210_2",
+              "count": 2000,
+              "delta": -9.508333333333333
+            },
+            "by_transmitter": {
+              "group": "4",
+              "count": 3000,
+              "delta": -14.822222222222223
+            },
+            "by_day": {
+              "group": "date_unavailable",
+              "count": 30000,
+              "delta": -7.999444444444444
+            }
+          },
+          "practical_low_urban": {
+            "by_receiver": {
+              "group": "n210_3",
+              "count": 2000,
+              "delta": -16.3
+            },
+            "by_transmitter": {
+              "group": "8",
+              "count": 3000,
+              "delta": -25.633333333333333
+            },
+            "by_day": {
+              "group": "date_unavailable",
+              "count": 30000,
+              "delta": -14.403333333333334
+            }
+          },
+          "clean": {
+            "by_receiver": {
+              "group": "rtl_4",
+              "count": 2000,
+              "delta": -1.85
+            },
+            "by_transmitter": {
+              "group": "4",
+              "count": 3000,
+              "delta": -2.2666666666666666
+            },
+            "by_day": {
+              "group": "date_unavailable",
+              "count": 30000,
+              "delta": -0.25666666666666665
+            }
+          }
+        },
+        "count": 30000,
+        "holdout_count": 28800
+      },
+      "wisig": {
+        "side": "wisig",
+        "core": {
+          "six_scene": {
+            "control": "dura_v1",
+            "candidate": 70.96736111111112,
+            "control_accuracy": 79.37678571428572,
+            "raw_accuracy": 70.98680555555555,
+            "paired": {
+              "repaired": 67998,
+              "harmed": 152765,
+              "net": -84767,
+              "difference_pp": -8.409424603174603
+            },
+            "ci95": [
+              -8.538214285714286,
+              -8.288866567460317
+            ],
+            "direct": {
+              "repaired": 691,
+              "harmed": 887,
+              "net": -196,
+              "difference_pp": -0.019444444444444445
+            },
+            "direct_ci": [
+              -0.02738343253968254,
+              -0.011706349206349206
+            ]
+          },
+          "practical_low_urban": {
+            "control": "dura_v1",
+            "candidate": 51.579166666666666,
+            "control_accuracy": 68.80892857142857,
+            "raw_accuracy": 51.58273809523809,
+            "paired": {
+              "repaired": 16516,
+              "harmed": 45462,
+              "net": -28946,
+              "difference_pp": -17.229761904761904
+            },
+            "ci95": [
+              -17.498377976190476,
+              -16.958839285714287
+            ],
+            "direct": {
+              "repaired": 105,
+              "harmed": 111,
+              "net": -6,
+              "difference_pp": -0.0035714285714285713
+            },
+            "direct_ci": [
+              -0.020833333333333332,
+              0.013095238095238096
+            ]
+          },
+          "clean": {
+            "control": "dura_v1",
+            "candidate": 86.56428571428572,
+            "control_accuracy": 86.61547619047619,
+            "raw_accuracy": 86.53869047619048,
+            "paired": {
+              "repaired": 213,
+              "harmed": 299,
+              "net": -86,
+              "difference_pp": -0.05119047619047619
+            },
+            "ci95": [
+              -0.07678571428571429,
+              -0.026770833333333344
+            ],
+            "direct": {
+              "repaired": 76,
+              "harmed": 33,
+              "net": 43,
+              "difference_pp": 0.025595238095238095
+            },
+            "direct_ci": [
+              0.01369047619047619,
+              0.0375
+            ]
+          }
+        },
+        "worst": {
+          "six_scene": {
+            "by_receiver": {
+              "group": "14-7",
+              "count": 24000,
+              "delta": -19.275694444444444
+            },
+            "by_transmitter": {
+              "group": "0",
+              "count": 28000,
+              "delta": -16.145238095238096
+            },
+            "by_day": {
+              "group": "2021_03_23",
+              "count": 42000,
+              "delta": -9.836507936507937
+            }
+          },
+          "practical_low_urban": {
+            "by_receiver": {
+              "group": "8-8",
+              "count": 24000,
+              "delta": -24.2625
+            },
+            "by_transmitter": {
+              "group": "4",
+              "count": 28000,
+              "delta": -40.625
+            },
+            "by_day": {
+              "group": "2021_03_08",
+              "count": 42000,
+              "delta": -18.557142857142857
+            }
+          },
+          "clean": {
+            "by_receiver": {
+              "group": "14-7",
+              "count": 24000,
+              "delta": -0.375
+            },
+            "by_transmitter": {
+              "group": "1",
+              "count": 28000,
+              "delta": -0.3964285714285714
+            },
+            "by_day": {
+              "group": "2021_03_08",
+              "count": 42000,
+              "delta": -0.1619047619047619
+            }
+          }
+        },
+        "count": 168000,
+        "holdout_count": 154032
+      }
+    }
+  }
+}

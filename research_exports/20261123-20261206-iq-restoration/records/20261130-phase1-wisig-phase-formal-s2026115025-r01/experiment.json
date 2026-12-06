@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-wisig-phase-formal-s2026115025-r01",
+  "group_id": "phase1-phase-preserving-scratch-two-dataset",
+  "display_name": "wisig 相位保持融合 formal",
+  "description": "Fresh phase-preserving positive real gain fusion; fixed 18000 source steps and registered seven-view formal test.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "phase-preserving",
+    "wisig",
+    "scratch",
+    "real-gain",
+    "R17",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-wisig-phase-scratch-s2026115009-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User selected two methods, each retrained from scratch and formally tested on LoRa and WiSig.",
+  "code": {
+    "commit": "0a4e61e908b944e4e9e7630ddd2f4ce613e94ca7",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261130-phase1-wisig-phase-formal-s2026115025-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "168000 registered physical IDs from existing seven-view reference manifest.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Six registered source residual/post-sync/noEQ scenes; same frozen seven-view reference for testing."
+  },
+  "permissions": {
+    "regime": "frozen_test",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Fixed terminal candidate; prediction-only query; all four frozen before independent truth-last."
+  },
+  "checkpoint": {
+    "initialization": "All deployment recovery parameters fresh; gain starts at identity; source teachers only for training.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-wisig-phase-scratch-s2026115009-r01",
+        "role": "fresh phase-preserving recovery model"
+      }
+    ],
+    "contract_check_ref": "Original source-selected R17 E20/4940 chosen before target; full source ancestry and source-V/F50 selection disclosed in preregistration.",
+    "provenance_verdict": "Fresh candidate; R17 fixed source-selected before target. Historical DURA v1 not used for candidate training or prediction.",
+    "selection_rule": "Fixed terminal source step 18000; no target, source V or metric-based checkpoint selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "First available registered candidates, up to 3 LoRa or 1 WiSig prediction worker; preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-wisig-phase-formal-s2026115025-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-wisig-phase-formal-s2026115025-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-wisig-phase-formal-s2026115025-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_phase_scratch_formal publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-wisig-phase-formal-s2026115025-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on source run failure, invalid proof, nonfinite or malformed predictions, output collision, missing physical IDs or truth-boundary violation; preserve partial artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predictions-frozen.json",
+    "predict-0.log",
+    "physical_ids.npy",
+    "*.prediction.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "scene accuracy",
+      "six-scene equal mean",
+      "low urban",
+      "clean",
+      "paired corrected/harmed/net",
+      "paired bootstrap 95%",
+      "receiver/transmitter/date"
+    ],
+    "dimensions": [
+      "all registered physical IDs and seven views; direct, DURA, real gain, candidate"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-wisig-phase-formal-s2026115025-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_formal_score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_phase_formal",
+      "method": "Fresh anchor and R02/R07/R17, positive real phase-preserving frequency gain.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_phase_scratch_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-wisig-phase-formal-s2026115025-r01-release/runtime.json",
+      "data_overrides": {
+        "target_truth_reads": 0,
+        "target_fitting": false,
+        "physical_packets": 168000
+      },
+      "seeds": {
+        "model": 2026115009,
+        "split": 392005,
+        "data": 2026115013,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": 2026101901
+      },
+      "seed_notes": "Model and lawful source sampling/augmentation seeds; evaluation uses existing frozen observation keys when applicable.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "not applicable: frozen prediction",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "168000 packets x 7 views",
+      "output_root": "n607-project:/runs/20261130-phase1-wisig-phase-formal-s2026115025-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-wisig-phase-formal-s2026115025-r01/predict-0.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_phase_scratch_formal dispatch n607-project:/releases/20261130-phase1-wisig-phase-formal-s2026115025-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predictions-frozen.json",
+        "predict-0.log",
+        "physical_ids.npy",
+        "*.prediction.npy"
+      ]
+    }
+  ],
+  "notes": [
+    "Pre-registration project:/automation_reports/CV-SincNet/20261130-phase1-two-method-phase-scratch-r01/preregistration.md.",
+    "Historical target results exposed and used for design selection; no target data or statistics used for model fitting or checkpoint selection.",
+    "WiSig R17 source selection used frozen F50 and source V labels; candidate training does not read F, TX, V, pseudo labels or target.",
+    "Corrected prediction_ref copied from earlier run; actual runtime, output root, commands, and weights unchanged."
+  ],
+  "registered_at": "2026-11-29T22:48:31+00:00"
+}

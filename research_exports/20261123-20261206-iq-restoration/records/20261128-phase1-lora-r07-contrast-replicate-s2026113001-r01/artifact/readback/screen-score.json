@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      294,
+      293,
+      299,
+      299
+    ],
+    "practical_low_urban": [
+      139,
+      66,
+      190,
+      182
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 64,
+      "harmed": 21,
+      "net": 43,
+      "half_nets": [
+        17,
+        26
+      ],
+      "ci95": [
+        26.0,
+        60.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 132,
+      "harmed": 16,
+      "net": 116,
+      "half_nets": [
+        52,
+        64
+      ],
+      "ci95": [
+        96.0,
+        136.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 5,
+      "harmed": 13,
+      "net": -8,
+      "half_nets": [
+        -5,
+        -3
+      ],
+      "ci95": [
+        -16.025,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 5,
+    "lora_native_r17": 6,
+    "real_gain": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "same-contract LoRa DURA v1"
+  ],
+  "formal_acceptance_complete": false,
+  "exposure": "Fixed checkpoint selected using an exposed source screen; fresh RX3 packets exclude previous screens, source V historically exposed."
+}

@@ -1,0 +1,24 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-corrective-map-s2026120201-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "FAILED",
+    "error": "fit worker failed for lora"
+  },
+  "controller": {
+    "exited": true
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 2937,
+      "last": [
+        "  File \"n607-project:/releases/20261201-phase1-unified-corrective-map-s2026120201-r01-release/experiments/pamf_lora_main/unified_inherited_fusion.py\", line 47, in __init__",
+        "    self.anchor = PacketUNet(across_chirps=True, center=1024, native_width=True)",
+        "TypeError: PacketUNet.__init__() got an unexpected keyword argument 'native_width'"
+      ]
+    }
+  },
+  "fits": {}
+}

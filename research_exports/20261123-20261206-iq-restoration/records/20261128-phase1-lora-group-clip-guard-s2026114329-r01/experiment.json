@@ -1,0 +1,190 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-lora-group-clip-guard-s2026114329-r01",
+  "group_id": "phase1-lora-hard-margin-development-screen",
+  "display_name": "LoRa jointly trained restoration n210_1 guard",
+  "description": "Fixed source-trained s4289 native R02/R07/R17/gain on n210_1, 300 physical packets.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "recognizer-guided",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-lora-group-clip-s2026114289-r01",
+    "20261128-phase1-lora-group-clip-target-s2026114297-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+    "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "ac3f2b7639d1b26fcd797df4ea9b2ea4a7f163a4",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off, independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-lora-group-clip-guard-s2026114329-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "n210_1 registered 2000 packets; exclude 1200 IDs from s4065/s4113/s4169/s4225, select 300 of remaining 800 by seed 2026114329; historical full benchmark exposed.",
+    "label_map_ref": "Official ten-class labels connected only after all six modes and views freeze.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "n210_1"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "not used by this run"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Original native 8192-point Full practical_low_urban post_sync/noEQ, same per-ID target channel_job and session/seed as historical full test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Six per-packet predictions and both views fixed before independent truth scoring.",
+    "external_method_exception": null,
+    "claim_scope": "Fixed source L and E104 U pseudo-label trained trio gate, current packet predictions only; no target fitting."
+  },
+  "checkpoint": {
+    "initialization": "Fixed s4289 joint candidate, original native R17, same-contract realgain, adapted R69, frozen E104/default head.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-group-clip-s2026114289-r01",
+        "role": "fixed source-trained joint candidate"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "original same-contract native R17"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "same-contract LoRa realgain control"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "frozen E104/default head"
+      },
+      {
+        "ref": "20261128-phase1-lora-r07-2d-diverse-s2026113273-r01",
+        "role": "exploratory source-only fusion control"
+      }
+    ],
+    "contract_check_ref": "Prior frozen checkpoints and same lora_rx5_main_v1:392005 role/receiver/ten-class identities; strict loads",
+    "provenance_verdict": "No cross-dataset checkpoint. LoRa source-only pretarget fixed weights; historic target results have been exposed and source V used by E104 selection.",
+    "selection_rule": "Fixed s4289, low urban net >=2 each half vs direct/R17/realgain/adapted R69, clean >=−2 vs each; inspect TX groups and freeze both panels before scoring."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker; first GPU with >=8192 MiB free in order 5,7,2,3,6,1,4,0; concurrent WiSig worker preserved.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-lora-group-clip-guard-s2026114329-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_lora_group_clip_guard publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-lora-group-clip-guard-s2026114329-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, target contract mismatch, output collision, nonfinite outputs, incomplete predictions or scoring failure; preserve all other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "panel.json",
+    "screen.npz",
+    "screen-frozen.json",
+    "screen-score.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "same-packet accuracy",
+      "repaired/harmed/net",
+      "two half nets",
+      "2000 bootstrap 95% interval",
+      "pseudo accepted/exposed",
+      "source fit seconds",
+      "peak CUDA memory"
+    ],
+    "dimensions": [
+      "n210_1, 300 fixed IDs",
+      "clean",
+      "practical_low_urban"
+    ],
+    "prediction_ref": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01/screen.npz",
+    "scorer_ref": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01/screen-score.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora_listwise_gate_receiver_replication",
+      "method": "Fixed source-trained native LoRa R02/R07/R17 and real gain; E104 scores six modes on clean and low urban.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_lora_group_clip_guard.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-lora-group-clip-guard-s2026114329-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 300,
+        "target_receiver": "n210_1",
+        "selector_seed": 2026114329,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026114289,
+        "split": 392005,
+        "data": 2026114329,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026114332
+      },
+      "seed_notes": "Fixed s4289, selection seed 2026114329, paired halves 2026114332.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "None during target prediction; fixed source-trained listwise gate, no target-dependent fitting.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "No target training; 300 packets x 2 views x 6 modes; report source training and inherited costs.",
+      "output_root": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-lora-group-clip-guard-s2026114329-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_lora_group_clip_guard predict n607-project:/releases/20261128-phase1-lora-group-clip-guard-s2026114329-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "panel.json",
+        "screen.npz",
+        "screen-frozen.json",
+        "screen-score.json"
+      ]
+    }
+  ],
+  "notes": [
+    "n210_1 clean follow-up excludes four prior 300-packet goal panels; new IDs fixed before prediction; historical full benchmark exposed.",
+    "Fixed weights and both target matrices before scoring; report TX7 and all other groups."
+  ],
+  "registered_at": "2026-11-29T00:16:11+00:00"
+}

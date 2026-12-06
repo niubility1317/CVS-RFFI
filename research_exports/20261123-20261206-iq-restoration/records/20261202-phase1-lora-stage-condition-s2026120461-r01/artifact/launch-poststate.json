@@ -1,0 +1,70 @@
+{
+  "status": "VERIFIED",
+  "no_query": true,
+  "initial": {
+    "dataset": "lora",
+    "status": {
+      "status": "FIT",
+      "gpu": 5
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-condition-s2026120461-r01-release",
+      "code_commit": "aaea0945a1aae3a7ac87922e4a6ffc873140d4d1",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-stage-condition-s2026120461-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 564,
+        "last": "  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4\nPAIR_SOURCE_STEP lora 1 0.4033980667591095 0.6600848436355591\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      },
+      "fit": {
+        "bytes": 468,
+        "last": "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-condition-s2026120461-r01-release",
+      "cuda": "5"
+    }
+  },
+  "followup": {
+    "dataset": "lora",
+    "status": {
+      "status": "FIT",
+      "gpu": 5
+    },
+    "submit": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-condition-s2026120461-r01-release",
+      "code_commit": "aaea0945a1aae3a7ac87922e4a6ffc873140d4d1",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-lora-stage-condition-s2026120461-r01"
+    },
+    "logs": {
+      "smoke": {
+        "bytes": 564,
+        "last": "  return self.fget.__get__(instance, owner)()\nVERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 4\nPAIR_SOURCE_STEP lora 1 0.4033980667591095 0.6600848436355591\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora"
+      },
+      "fit": {
+        "bytes": 658,
+        "last": "VERIFIED_EXISTING_SOURCE_PAIR_CACHE lora 3840\nPAIR_SOURCE_STEP lora 1 0.31565093994140625 15.466827392578125\nPAIR_SOURCE_STEP lora 50 0.48194414377212524 47.117530822753906\nPAIR_SOURCE_STEP lora 100 0.7562643885612488 18.78968048095703"
+      },
+      "dispatch": {
+        "bytes": 0,
+        "last": ""
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-lora-stage-condition-s2026120461-r01-release",
+      "cuda": "5"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-innovation-s2026112979-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "Shared source-U real innovation DURA",
+  "description": "Same source-teacher training, packet relaxation and MAP; bounded real spectral gain applied to observed-minus-estimate innovation.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户于 2026-11-28 明确授权两数据集源域教师指导训练；只用各自合法源 U 模拟 clean/受扰配对，隐藏 U 的 TX 真值，禁止源 V 和目标参与训练。",
+  "parent_run_ids": [],
+  "code": {
+    "commit": "22fedca377bc00f899aef2e6f77ecd5e89864afb",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-innovation-s2026112979-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 and WiSig 256 complex IQ; identical source-trained restorer architecture",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "train": "source U only",
+      "validation": "none; fixed terminal checkpoint"
+    },
+    "physical_ids_ref": "registered source U pools; full target physical IDs fixed in separate formal run",
+    "views": [
+      "source U online simulated clean and received"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "User-authorized frozen source teachers and simulated source U pairs; no U TX truth, V, or target for training or selection."
+  },
+  "checkpoint": {
+    "initialization": "Random hidden layers, zero identity output heads, three copied random priors; no restoration checkpoint.",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "frozen source teacher"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0 default head",
+        "role": "frozen source teacher"
+      },
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01/frequency_inphase_native/model.pt",
+        "role": "frozen LoRa restoration waveform teacher only"
+      },
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69/stage2/native_map_prior/final.pt",
+        "role": "frozen WiSig DURA v1 waveform teacher only"
+      }
+    ],
+    "selection_rule": "Fixed terminal step 10000, no source V or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "N607 GPU 2/6, each >=8192 MiB free, one run worker per GPU",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-shared-innovation-s2026112979-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.shared_innovation_train publish --repo n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-shared-innovation-s2026112979-r01/release --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop affected run on provenance/data-contract mismatch, occupied immutable output, no source-only checkpoint smoke, nonfinite loss/gradient, prediction matrix mismatch, query or truth-boundary violation; preserve partial artifacts and all other processes."
+  },
+  "expected_artifacts": [
+    "lora/model.pt",
+    "wisig/model.pt",
+    "lora/fit.json",
+    "wisig/fit.json",
+    "state.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "fixed two-half net",
+      "training seconds",
+      "peak GPU bytes",
+      "parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "source U simulation only",
+      "training and GPU costs"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Shared scratch physical real-gain restoration with source expert distillation",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_innovation_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-innovation-s2026112979-r01-release/runtime.json",
+      "data_overrides": {
+        "training": "source U generic paired simulation; same-contract frozen waveform and recognition teachers; no U TX, V or target"
+      },
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026112981,
+        "augmentation": 2026112980,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed 2026112979; data selection seed +2; simulation seed +1; source split 392005.",
+      "scenario": [
+        "online source U identity, random FIR, phase and noise"
+      ],
+      "optimizer": "AdamW lr 0.0003, weight decay 0.0001, cosine ending 0.00003",
+      "budget_ref": "10000 updates, batch 2; fixed final checkpoint",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01/lora-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_innovation_train worker n607-project:/releases/20261130-phase1-shared-innovation-s2026112979-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Shared scratch physical real-gain restoration with source expert distillation",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_innovation_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-innovation-s2026112979-r01-release/runtime.json",
+      "data_overrides": {
+        "training": "source U generic paired simulation; same-contract frozen waveform and recognition teachers; no U TX, V or target"
+      },
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026112981,
+        "augmentation": 2026112980,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed 2026112979; data selection seed +2; simulation seed +1; source split 392005.",
+      "scenario": [
+        "online source U identity, random FIR, phase and noise"
+      ],
+      "optimizer": "AdamW lr 0.0003, weight decay 0.0001, cosine ending 0.00003",
+      "budget_ref": "10000 updates, batch 16; fixed final checkpoint",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-innovation-s2026112979-r01/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_innovation_train worker n607-project:/releases/20261130-phase1-shared-innovation-s2026112979-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Shared random-initialized packet-relaxed architecture; each dataset trains independently.",
+    "Frozen restoration experts and default-head classifier provide source-only guidance; no teacher at inference.",
+    "Previous target results exposed; this is developmental formal evaluation, not a pristine holdout.",
+    "Methods, losses, full matrix and legal boundaries: docs/goals/SHARED_INNOVATION_GAIN_20261130.md.",
+    "Shared 1024/256 block real innovation; historical test exposed, previous 10000-step test predictions not yet scored."
+  ],
+  "registered_at": "2026-11-29T17:54:21+00:00"
+}

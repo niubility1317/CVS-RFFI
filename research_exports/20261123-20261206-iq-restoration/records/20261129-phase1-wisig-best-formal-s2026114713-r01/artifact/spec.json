@@ -1,0 +1,195 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261129-phase1-wisig-best-formal-s2026114713-r01",
+  "group_id": "phase1-wisig-multiscene-development-screen",
+  "display_name": "WiSig retrained explored fusion formal seven-view test",
+  "description": "Fixed final independently retrained explored fusion; complete seven-view target predictions before independent truth-last scoring.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "target-screen",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261129-phase1-wisig-best-retrain-s2026114697-r01",
+    "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User requested retrain of best explored fusion on both datasets and full formal testing.",
+  "code": {
+    "commit": "8ffe22d9bf241924ab17c510292cf888de8d6862",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261129-phase1-wisig-best-formal-s2026114713-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, original formal residual/post_sync/noEQ IQ; frozen current Tri-SIG-TIME SSL default head for every row.",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Original registered 168000 unique formal physical IDs reused in exact reference order.",
+    "label_map_ref": "Original class labels connected only after complete formal candidate and matched control predictions freeze.",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      "all registered target receivers"
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": "not used by target screen"
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Original registered clean and six practical received IQ / channel_job, no equalization, no weak scene."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Frozen per-packet candidate predictions only; truth read independently after all candidate and control predictions complete; no target fitting.",
+    "external_method_exception": null,
+    "claim_scope": "One from-scratch trainable gain, fixed source-trained physical anchors and classifier; full target outcomes reported including exposure and negative results."
+  },
+  "checkpoint": {
+    "initialization": "Fresh source-U trained real-frequency mixer with fixed original WiSig DURA v1 and R17.",
+    "sources": [
+      {
+        "ref": "20261129-phase1-wisig-best-retrain-s2026114697-r01",
+        "role": "new source-trained final fixed gain"
+      },
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "role": "fixed DURA v1"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "source-only native R17 loaded by common source setup"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "WiSig same-contract source-only parents; no LoRa checkpoint; prior full target benchmark exposed.",
+    "selection_rule": "Fresh candidate fixed at final 2000 source updates; no target-screened candidate weights or target-dependent selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "Wait for this candidate training to freeze, then use free >=8192 MiB GPU excluding other active task-owned GPUs; do not alter other owners.",
+    "remote_run_root": "n607-project:/runs/20261129-phase1-wisig-best-formal-s2026114713-r01",
+    "remote_log_root": "n607-project:/runs/20261129-phase1-wisig-best-formal-s2026114713-r01",
+    "local_artifact_root": "project:/local_artifacts/20261129-phase1-wisig-best-formal-s2026114713-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_best_formal publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261129-phase1-wisig-best-formal-s2026114713-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source or checkpoint, mismatched reference, output collision, nonfinite output, incomplete predictions or scorer failure. Preserve other owners and outputs."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predict.log",
+    "physical_ids.npy",
+    "predictions-frozen.json",
+    "clean.prediction.npy",
+    "practical_high.prediction.npy",
+    "practical_mid.prediction.npy",
+    "practical_low_suburban.prediction.npy",
+    "practical_high_urban.prediction.npy",
+    "practical_mid_urban.prediction.npy",
+    "practical_low_urban.prediction.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "frozen per-packet default-head predictions",
+      "per-view prediction time"
+    ],
+    "dimensions": [
+      "all 168000 registered physical packets",
+      "clean and six practical views"
+    ],
+    "prediction_ref": "n607-project:/runs/20261129-phase1-wisig-best-formal-s2026114713-r01",
+    "scorer_ref": "Independent truth-last scoring after full candidate plus matched controls freeze; per-view, equal-six, clean, lowurban, paired bootstrap and RX/TX/day."
+  },
+  "rows": [
+    {
+      "row_id": "wisig_best_retrained_fusion_formal",
+      "method": "Newly retrained explored WiSig DURA/R17 real-frequency mixer.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_best_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-wisig-best-formal-s2026114713-r01-release/runtime.json",
+      "data_overrides": {
+        "training_updates": 0,
+        "target_count": 168000,
+        "historical_target_exposure": true
+      },
+      "seeds": {
+        "model": 2026114697,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026101902,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fresh source training final checkpoint, original registered physical observations and fixed dataset reader.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "None; frozen inference only.",
+      "lr": 0.0,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "168000 packets x seven views x one candidate.",
+      "output_root": "n607-project:/runs/20261129-phase1-wisig-best-formal-s2026114713-r01",
+      "log_path": "n607-project:/runs/20261129-phase1-wisig-best-formal-s2026114713-r01/predict.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_best_formal predict n607-project:/releases/20261129-phase1-wisig-best-formal-s2026114713-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predict.log",
+        "physical_ids.npy",
+        "predictions-frozen.json",
+        "clean.prediction.npy",
+        "practical_high.prediction.npy",
+        "practical_mid.prediction.npy",
+        "practical_low_suburban.prediction.npy",
+        "practical_high_urban.prediction.npy",
+        "practical_mid_urban.prediction.npy",
+        "practical_low_urban.prediction.npy"
+      ]
+    }
+  ],
+  "notes": [
+    "Candidate recipe selected using explicitly disclosed historic target screens; retrained new weights do not inherit target-screened candidate states.",
+    "Existing full benchmark and development panels exposed; no target IQ/truth/statistics used for training, thresholds or checkpoint selection.",
+    "User explicitly requested full formal testing of the retrained explored route; score all controls after all predictions freeze."
+  ]
+}

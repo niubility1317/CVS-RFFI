@@ -1,0 +1,221 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-two-stage-source-s2026122121-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 原生双阶段后验与实增益先验引导",
+  "description": "Train the two reused late R17 prior networks and one shared local-spectrum guide. The candidate runs two posterior stages.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-gain-physical-source-s2026122101-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02"
+  ],
+  "code": {
+    "commit": "791f117c5049650fd46cbf4ab7bb8aed6b200344",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native FP32 TF32 off; LoRa GPU2 fit/predict B4/B8, WiSig GPU5 B16/B32.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_practical_two_stage_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 lawful source U physical packets, fixed two Practical views per packet and Clean checks, hidden TX. Cached legal local and R17 trajectories and frozen W24 E104/Tri-SIG-TIME SSL F0 default heads. No V/target.",
+      "validation": "Same LoRa 1200 and WiSig 1800 source V panel, all seven registered views. Ten frozen old readouts. CPU truth after both complete."
+    },
+    "physical_ids_ref": "Reuse exact roles and physical IDs of the Practical matched stages.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "The small source V panel was used in prior frozen diagnostics. No target access.",
+    "claim_scope": "Paired source structure comparison. Guide-disabled uses the same trained weight and is an inference ablation."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U-only fit on permission-checked paired IQ and frozen W24 E104 / Tri-SIG-TIME SSL F0. Source V fit and target reads are zero, independent truth-last score on both frozen V panels."
+  },
+  "checkpoint": {
+    "initialization": "Only same-contract source-qualified native real gain and R17 coarse, action and late two priors. Copy indices 1,2; zero-init spectral guide. DURA v1 not consumed.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Initialization and waveform teacher from legal inherited source-native branches."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-gain-physical-source-s2026122101-r01",
+        "role": "Ten frozen source V output controls, no inherited weights."
+      }
+    ],
+    "selection_rule": "Train one candidate to step 480. Compare untrained warm and guide-disabled same-fit readouts. Use the existing source acceptance with positive paired six-scene lower bound, Clean and Low urban net nonnegative, key RX/TX losses at most 1 pp on both datasets."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "GPU2 LoRa and GPU5 WiSig. One worker per card; reference contexts computed once.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-two-stage-source-s2026122121-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-two-stage-source-s2026122121-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-two-stage-source-s2026122121-r01 experiments.pamf_lora_main.unified_practical_two_stage_source",
+    "stop_rule": "Stop owned workers on illegal ancestry/access, native trace or smoke mismatch, nonfinite gradients or objective, wrong frozen controls, or incomplete predictions/scoring."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired seven views, source RX/TX and bootstrap confidence intervals",
+      "initialization vs trained and guide enabled vs disabled",
+      "parameter count, CG steps and measured timings"
+    ],
+    "dimensions": [
+      "two native datasets",
+      "ten reused controls, three new outputs",
+      "Clean and six Practical"
+    ],
+    "prediction_ref": "source-predictions.npz and frozen manifests",
+    "scorer_ref": "experiments/pamf_lora_main/unified_practical_two_stage_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Native two-stage guided posterior",
+      "purpose": "Warm-start and update both physical priors using paired source waveform and identity guidance.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_two_stage_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122121,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Seed 2026122121 initializes the guide and drives source sampling; fixed original native observation seeds. Paired bootstrap 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 480,
+        "initial_lr": 8e-05,
+        "weight_decay": 0.0001
+      },
+      "budget_ref": "GPU2, fit B4, predict B8, both priors and shared guide trained.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_two_stage_source worker n607-project:/releases/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "student.pt",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Native two-stage guided posterior",
+      "purpose": "Warm-start and update both physical priors using paired source waveform and identity guidance.",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_two_stage_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122121,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120351
+      },
+      "seed_notes": "Seed 2026122121 initializes the guide and drives source sampling; fixed original native observation seeds. Paired bootstrap 2026120351.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "steps": 480,
+        "initial_lr": 8e-05,
+        "weight_decay": 0.0001
+      },
+      "budget_ref": "GPU5, fit B16, predict B32, both priors and shared guide trained.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_two_stage_source worker n607-project:/releases/20261202-phase1-unified-practical-two-stage-source-s2026122121-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "student.pt",
+        "fit.json",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-02T04:10:53+00:00"
+}

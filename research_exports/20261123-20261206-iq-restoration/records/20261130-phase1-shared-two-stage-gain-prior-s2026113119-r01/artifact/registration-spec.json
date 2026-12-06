@@ -1,0 +1,167 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "display_name": "联合训练两轮 DURA 实增益与 IQ 先验",
+  "description": "Use the same learned real spectral gains and complex IQ prior in each of two shared-parameter DURA MAP solves, with legally frozen source-U teacher supervision directly on the final packet.",
+  "authorization": "Current Phase1 shared restoration task and explicit dataset-specific frozen source-U teacher permission.",
+  "parent_run_ids": [
+    "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+    "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261130-phase1-shared-real-gain-subspace-s2026113071-r01",
+    "20261130-phase1-shared-learned-physical-gain-s2026113083-r02",
+    "20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+    "20261130-phase1-shared-observation-action-gain-s2026113107-r01"
+  ],
+  "code": {
+    "commit": "f6426f62a5abf71b9f512ff9c21a49bc823bec26",
+    "checkout": "n607-project:\\wisig-r69-screen-audit\\CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; WiSig Main original7/63/30",
+    "physical_ids_ref": "LoRa n210_1 positions 1000..1599; WiSig cross_rx 7200 fixed blind selection seed 2026113121 excluding prior blind pools, known 14-7 screen IDs and timing samples; independent 14-7 score of first 600.",
+    "roles": {
+      "source": "U_s only, 4800 LoRa and 7200 WiSig; physical Full source simulations, high-confidence pseudoclass and stratified replay of 50% impaired anchor errors, 25% impaired anchor hits and 25% clean.",
+      "target": "registered same-packet clean and low urban predictions with independent truth-last"
+    },
+    "exposure": "Historical Full/Main already exposed. This panel excludes this shared task's known development and prior timing samples."
+  },
+  "permissions": {
+    "regime": "phase1_frozen_prediction",
+    "query_use": "source U teacher is explicit. No TX or V. No target training, threshold selection, or weight selection. Only both frozen predictions unlock independent scoring."
+  },
+  "checkpoint": {
+    "initialization": "Fresh common spectral and IQ correction heads zero initialized. Same-dataset lawful frozen W24/native gain or F0/original R17 source anchor; DURA v1 uses archived comparator predictions only.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "role": "LoRa lawful native gain and W24 E104"
+      },
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "LoRa same-contract R02/R07/R17"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "WiSig original source-selected R17 E20/4940"
+      },
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-U matched real gain"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source-U PacketUNet"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02",
+        "role": "frozen Tri-SIG-TIME SSL F0 default head"
+      },
+      {
+        "ref": "20261130-phase1-shared-innovation-fresh-formal-s2026113019-r02",
+        "role": "archived matched four controls only"
+      }
+    ],
+    "selection_rule": "Fixed 1200 source U updates with model/input seeds fixed before target work; both freeze before predictions. Each of four controls must gain >=3 per low-urban half and clean loss must be <=3."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "GPU 7 with one owned worker per stage. Batches 16/128 at prediction.",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_two_stage_gain_prior dispatch n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release/runtime.json",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01",
+    "stop_rule": "Wrong source or target contract, nonfinite loss/output, mismatched raw controls, output collision or insufficient prediction/score coverage; stop this run only."
+  },
+  "metrics_plan": {
+    "metric_names": [
+      "clean and low urban accuracy; paired repairs, harms, nets and interval",
+      "RX TX and date group effects; source and inference costs"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "purpose": "diagnostic",
+      "method": "Shared two-stage DURA MAP with learned real frequency gain and complex IQ prior",
+      "config_ref": "experiments.pamf_lora_main.shared_two_stage_gain_prior",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113119,
+        "split": 392005,
+        "data": 2026113120,
+        "augmentation": 2026113120,
+        "support": null,
+        "evaluation": 2026113121
+      },
+      "seed_notes": "Full source physical simulations use seed 2026113120, with model seed 2026113119, replay 2026113122 and target panel seed 2026113121.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "4800 legal U positions, 1200 updates at size 8, 600 scored target packets per scene",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01\\score\\lora",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/fit-lora.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_two_stage_gain_prior worker n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release/runtime.json lora fit",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "u_positions.npy",
+        "predictions.npz",
+        "frozen.json",
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "purpose": "diagnostic",
+      "method": "Shared two-stage DURA MAP with learned real frequency gain and complex IQ prior",
+      "config_ref": "experiments.pamf_lora_main.shared_two_stage_gain_prior",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release/runtime.json",
+      "seeds": {
+        "model": 2026113119,
+        "split": 2026092701,
+        "data": 2026113120,
+        "augmentation": 2026113120,
+        "support": null,
+        "evaluation": 2026113121
+      },
+      "seed_notes": "Full source physical simulations use seed 2026113120, with model seed 2026113119, replay 2026113122 and target panel seed 2026113121.",
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "budget_ref": "7200 legal U positions, 1200 updates at size 32, 600 scored target packets per scene",
+      "output_root": "project:\\local_artifacts\\20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01\\score\\wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01/fit-wisig.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.shared_two_stage_gain_prior worker n607-project:/releases/20261130-phase1-shared-two-stage-gain-prior-s2026113119-r01-release/runtime.json wisig fit",
+      "expected_artifacts": [
+        "fit.json",
+        "gain.pt",
+        "u_positions.npy",
+        "predictions.npz",
+        "frozen.json",
+        "scores.json"
+      ]
+    }
+  ],
+  "expected_artifacts": [
+    "state.json",
+    "source/{dataset}/gain.pt",
+    "source/{dataset}/fit.json",
+    "source/{dataset}/u_positions.npy",
+    "{dataset}/predictions.npz",
+    "{dataset}/frozen.json",
+    "independent scores.json"
+  ]
+}

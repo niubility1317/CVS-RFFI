@@ -1,0 +1,843 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "rtl_4",
+  "count": 600,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 92.5,
+      "practical_low_urban": 61.33333333333333
+    },
+    "direct": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 45.0
+    },
+    "dura": {
+      "clean": 90.83333333333333,
+      "practical_low_urban": 45.0
+    },
+    "real_gain": {
+      "clean": 92.5,
+      "practical_low_urban": 62.0
+    },
+    "frozen_parent": {
+      "clean": 92.5,
+      "practical_low_urban": 62.33333333333333
+    }
+  },
+  "clean_net": {
+    "direct": 10,
+    "dura": 10,
+    "real_gain": 0,
+    "frozen_parent": 0
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 129,
+      "harmed": 31,
+      "net": 98,
+      "half_nets": [
+        38,
+        60
+      ],
+      "difference_pp": 16.333333333333332,
+      "ci95_difference_pp": [
+        12.166666666666666,
+        20.333333333333332
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 127,
+      "harmed": 29,
+      "net": 98,
+      "half_nets": [
+        39,
+        59
+      ],
+      "difference_pp": 16.333333333333332,
+      "ci95_difference_pp": [
+        12.5,
+        20.166666666666668
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 8,
+      "harmed": 12,
+      "net": -4,
+      "half_nets": [
+        0,
+        -4
+      ],
+      "difference_pp": -0.6666666666666666,
+      "ci95_difference_pp": [
+        -2.1666666666666665,
+        0.8333333333333334
+      ],
+      "passes": false
+    },
+    "frozen_parent": {
+      "repaired": 3,
+      "harmed": 9,
+      "net": -6,
+      "half_nets": [
+        -3,
+        -3
+      ],
+      "difference_pp": -1.0,
+      "ci95_difference_pp": [
+        -2.1666666666666665,
+        0.16666666666666666
+      ],
+      "passes": false
+    }
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=2 and full net >=6; clean net >=-1",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "clean_pairs": {
+    "direct": {
+      "repaired": 12,
+      "harmed": 2,
+      "net": 10,
+      "half_nets": [
+        7,
+        3
+      ],
+      "difference_pp": 1.6666666666666667,
+      "ci95_difference_pp": [
+        0.5,
+        3.0
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 12,
+      "harmed": 2,
+      "net": 10,
+      "half_nets": [
+        7,
+        3
+      ],
+      "difference_pp": 1.6666666666666667,
+      "ci95_difference_pp": [
+        0.5,
+        3.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "frozen_parent": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "by_tx": {
+    "0": {
+      "count": 51,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 90.19607843137256,
+            "direct": 90.19607843137256,
+            "dura": 90.19607843137256,
+            "real_gain": 90.19607843137256,
+            "frozen_parent": 90.19607843137256
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 47.05882352941176,
+            "direct": 47.05882352941176,
+            "dura": 41.17647058823529,
+            "real_gain": 56.86274509803921,
+            "frozen_parent": 58.82352941176471
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 6,
+              "harmed": 6,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 7,
+              "harmed": 4,
+              "net": 3
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 5,
+              "net": -5
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 6,
+              "net": -6
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "count": 62,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 82.25806451612904,
+            "direct": 79.03225806451613,
+            "dura": 79.03225806451613,
+            "real_gain": 82.25806451612904,
+            "frozen_parent": 82.25806451612904
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            },
+            "dura": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 38.70967741935484,
+            "direct": 29.03225806451613,
+            "dura": 24.193548387096776,
+            "real_gain": 35.483870967741936,
+            "frozen_parent": 38.70967741935484
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 10,
+              "harmed": 4,
+              "net": 6
+            },
+            "dura": {
+              "repaired": 13,
+              "harmed": 4,
+              "net": 9
+            },
+            "real_gain": {
+              "repaired": 3,
+              "harmed": 1,
+              "net": 2
+            },
+            "frozen_parent": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "count": 73,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 82.1917808219178,
+            "direct": 82.1917808219178,
+            "dura": 82.1917808219178,
+            "real_gain": 82.1917808219178,
+            "frozen_parent": 82.1917808219178
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 60.273972602739725,
+            "direct": 27.397260273972602,
+            "dura": 31.506849315068493,
+            "real_gain": 57.534246575342465,
+            "frozen_parent": 60.273972602739725
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 25,
+              "harmed": 1,
+              "net": 24
+            },
+            "dura": {
+              "repaired": 23,
+              "harmed": 2,
+              "net": 21
+            },
+            "real_gain": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "count": 49,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 97.95918367346938,
+            "direct": 91.83673469387756,
+            "dura": 91.83673469387756,
+            "real_gain": 97.95918367346938,
+            "frozen_parent": 97.95918367346938
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3
+            },
+            "dura": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 42.857142857142854,
+            "direct": 40.816326530612244,
+            "dura": 38.775510204081634,
+            "real_gain": 42.857142857142854,
+            "frozen_parent": 38.775510204081634
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 6,
+              "harmed": 5,
+              "net": 1
+            },
+            "dura": {
+              "repaired": 7,
+              "harmed": 5,
+              "net": 2
+            },
+            "real_gain": {
+              "repaired": 2,
+              "harmed": 2,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "count": 58,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 75.86206896551724,
+            "direct": 70.6896551724138,
+            "dura": 70.6896551724138,
+            "real_gain": 75.86206896551724,
+            "frozen_parent": 75.86206896551724
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3
+            },
+            "dura": {
+              "repaired": 3,
+              "harmed": 0,
+              "net": 3
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 53.44827586206896,
+            "direct": 36.206896551724135,
+            "dura": 43.103448275862064,
+            "real_gain": 53.44827586206896,
+            "frozen_parent": 53.44827586206896
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 13,
+              "harmed": 3,
+              "net": 10
+            },
+            "dura": {
+              "repaired": 9,
+              "harmed": 3,
+              "net": 6
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "5": {
+      "count": 56,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "frozen_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 82.14285714285714,
+            "direct": 71.42857142857143,
+            "dura": 67.85714285714286,
+            "real_gain": 80.35714285714286,
+            "frozen_parent": 82.14285714285714
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 8,
+              "harmed": 2,
+              "net": 6
+            },
+            "dura": {
+              "repaired": 10,
+              "harmed": 2,
+              "net": 8
+            },
+            "real_gain": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "6": {
+      "count": 56,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "frozen_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 83.92857142857143,
+            "direct": 60.71428571428571,
+            "dura": 58.92857142857143,
+            "real_gain": 83.92857142857143,
+            "frozen_parent": 83.92857142857143
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 13,
+              "harmed": 0,
+              "net": 13
+            },
+            "dura": {
+              "repaired": 14,
+              "harmed": 0,
+              "net": 14
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "count": 64,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "frozen_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 70.3125,
+            "direct": 43.75,
+            "dura": 39.0625,
+            "real_gain": 75.0,
+            "frozen_parent": 71.875
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 18,
+              "harmed": 1,
+              "net": 17
+            },
+            "dura": {
+              "repaired": 20,
+              "harmed": 0,
+              "net": 20
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 3,
+              "net": -3
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            }
+          }
+        }
+      }
+    },
+    "8": {
+      "count": 70,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 98.57142857142858,
+            "direct": 95.71428571428572,
+            "dura": 95.71428571428572,
+            "real_gain": 98.57142857142858,
+            "frozen_parent": 98.57142857142858
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            },
+            "dura": {
+              "repaired": 2,
+              "harmed": 0,
+              "net": 2
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 68.57142857142857,
+            "direct": 45.714285714285715,
+            "dura": 52.85714285714286,
+            "real_gain": 70.0,
+            "frozen_parent": 68.57142857142857
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 20,
+              "harmed": 4,
+              "net": 16
+            },
+            "dura": {
+              "repaired": 16,
+              "harmed": 5,
+              "net": 11
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "9": {
+      "count": 61,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "frozen_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 62.295081967213115,
+            "direct": 54.09836065573771,
+            "dura": 55.73770491803278,
+            "real_gain": 62.295081967213115,
+            "frozen_parent": 63.934426229508205
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 10,
+              "harmed": 5,
+              "net": 5
+            },
+            "dura": {
+              "repaired": 8,
+              "harmed": 4,
+              "net": 4
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "frozen_parent": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            }
+          }
+        }
+      }
+    }
+  },
+  "median_relative_iq_edit": {
+    "clean": 0.0,
+    "practical_low_urban": 0.057147420942783356
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-24T17:17:18.385406+00:00",
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "jobs": [
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "dispatch",
+        "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01-release/runtime.json"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01-release",
+      "gpu": null
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-control.json",
+        "control"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01-release",
+      "gpu": "3260393, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 3020"
+    },
+    {
+      "arguments": [
+        "experiments.pamf_lora_main.tri_clean95",
+        "train",
+        "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01/configs/train-raw_ce.json",
+        "raw_ce"
+      ],
+      "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-transfer-m5-r01-release",
+      "gpu": "3260394, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 3020"
+    }
+  ],
+  "curves": {
+    "control": {
+      "epochs": 0,
+      "logs_bytes": 0,
+      "validation": {},
+      "initial": 0.7350833415985107
+    },
+    "raw_ce": {
+      "epochs": 0,
+      "logs_bytes": 0,
+      "validation": {},
+      "initial": 0.7350833415985107
+    }
+  }
+}

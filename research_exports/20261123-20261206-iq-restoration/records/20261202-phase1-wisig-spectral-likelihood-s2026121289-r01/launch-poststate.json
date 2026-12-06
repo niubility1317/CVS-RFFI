@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED",
+  "commit": "215791dc78cf1105a00b1891e50191f144e40613",
+  "dataset": "wisig",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4120969, 'gpu': 1}\nsmoke 571 COUPLED_SOURCE_EPOCH wisig 1 1 [0.5205835103988647, 0.12396742403507233]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS wisig\nfit 422 <host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nLIVE 4120969 n607-project:/releases/20261202-phase1-wisig-spectral-likelihood-s2026121289-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_spectral_likelihood_run fit n607-project:/releases/20261202-phase1-wisig-spectral-likelihood-s2026121289-r01-release/runtime.json ['4120969, 500']",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 1
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

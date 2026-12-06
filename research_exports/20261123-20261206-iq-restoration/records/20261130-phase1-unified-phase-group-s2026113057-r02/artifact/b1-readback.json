@@ -1,0 +1,200 @@
+{
+  "state": {
+    "status": "COMPLETE",
+    "measured": [
+      "lora",
+      "wisig"
+    ],
+    "gpu": 0,
+    "target_reads": 0,
+    "truth_read": false
+  },
+  "measurements": {
+    "lora": {
+      "status": "COMPLETE",
+      "dataset": "lora",
+      "iq_points": 8192,
+      "batch": 1,
+      "samples": 100,
+      "warmup": 10,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "physical_gpu": 0,
+      "source_only": true,
+      "target_reads": 0,
+      "truth_read": false,
+      "training_code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+      "benchmark_code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+      "sample_choice": "First legal source-U packet",
+      "timing_order": "Rotate both arms and both paths on the same packet each repeat",
+      "clock": "perf_counter with CUDA synchronization after every measured path",
+      "numeric_policy": "FP32, TF32 off",
+      "gpu_allocation": "Shared host, no exclusivity asserted",
+      "checkpoint_load_included": false,
+      "source_file_io_included": false,
+      "signal_generation_included": false,
+      "boundaries": {
+        "G": "Host IQ conversion and CUDA transfer through synchronized restored CUDA IQ",
+        "G+F": "Same host IQ input through CPU-visible frozen default-head class index, including LoRa aperture"
+      },
+      "variants": {
+        "feedback": {
+          "candidate": "20261130-phase1-unified-phase-feedback-train-s2026113057-r02",
+          "recovery": {
+            "unique_parameters": 3835088,
+            "modules": {
+              "UnifiedPhaseFeedback": 1
+            }
+          },
+          "classifier": {
+            "unique_parameters": 507589,
+            "modules": {
+              "TimeFrequencyAligned": 1
+            }
+          },
+          "recovery_and_classifier": {
+            "unique_parameters": 4342677,
+            "modules": {
+              "UnifiedPhaseFeedback": 1,
+              "TimeFrequencyAligned": 1
+            }
+          },
+          "paths": {
+            "G": {
+              "ms_median": 68.99311556480825,
+              "ms_p95": 93.12762818299232
+            },
+            "G+F": {
+              "ms_median": 102.55480231717229,
+              "ms_p95": 128.86715354397893
+            }
+          }
+        },
+        "terminal": {
+          "candidate": "20261130-phase1-unified-phase-terminal-train-s2026113057-r02",
+          "recovery": {
+            "unique_parameters": 3835088,
+            "modules": {
+              "UnifiedPhaseFeedback": 1
+            }
+          },
+          "classifier": {
+            "unique_parameters": 507589,
+            "modules": {
+              "TimeFrequencyAligned": 1
+            }
+          },
+          "recovery_and_classifier": {
+            "unique_parameters": 4342677,
+            "modules": {
+              "UnifiedPhaseFeedback": 1,
+              "TimeFrequencyAligned": 1
+            }
+          },
+          "paths": {
+            "G": {
+              "ms_median": 71.29831495694816,
+              "ms_p95": 82.79502317309378
+            },
+            "G+F": {
+              "ms_median": 102.8289224486798,
+              "ms_p95": 123.61427503637967
+            }
+          }
+        }
+      }
+    },
+    "wisig": {
+      "status": "COMPLETE",
+      "dataset": "wisig",
+      "iq_points": 256,
+      "batch": 1,
+      "samples": 100,
+      "warmup": 10,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "physical_gpu": 0,
+      "source_only": true,
+      "target_reads": 0,
+      "truth_read": false,
+      "training_code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+      "benchmark_code_commit": "9dbd07c77307aca80428409f0a0b492e63a6002a",
+      "sample_choice": "First legal source-U packet",
+      "timing_order": "Rotate both arms and both paths on the same packet each repeat",
+      "clock": "perf_counter with CUDA synchronization after every measured path",
+      "numeric_policy": "FP32, TF32 off",
+      "gpu_allocation": "Shared host, no exclusivity asserted",
+      "checkpoint_load_included": false,
+      "source_file_io_included": false,
+      "signal_generation_included": false,
+      "boundaries": {
+        "G": "Host IQ conversion and CUDA transfer through synchronized restored CUDA IQ",
+        "G+F": "Same host IQ input through CPU-visible frozen default-head class index, including LoRa aperture"
+      },
+      "variants": {
+        "feedback": {
+          "candidate": "20261130-phase1-unified-phase-feedback-train-s2026113057-r02",
+          "recovery": {
+            "unique_parameters": 3835088,
+            "modules": {
+              "UnifiedPhaseFeedback": 1
+            }
+          },
+          "classifier": {
+            "unique_parameters": 232993,
+            "modules": {
+              "SequenceReference": 1
+            }
+          },
+          "recovery_and_classifier": {
+            "unique_parameters": 4068081,
+            "modules": {
+              "UnifiedPhaseFeedback": 1,
+              "SequenceReference": 1
+            }
+          },
+          "paths": {
+            "G": {
+              "ms_median": 69.8202543426305,
+              "ms_p95": 126.33433085866272
+            },
+            "G+F": {
+              "ms_median": 91.73837793059647,
+              "ms_p95": 156.58965427428484
+            }
+          }
+        },
+        "terminal": {
+          "candidate": "20261130-phase1-unified-phase-terminal-train-s2026113057-r02",
+          "recovery": {
+            "unique_parameters": 3835088,
+            "modules": {
+              "UnifiedPhaseFeedback": 1
+            }
+          },
+          "classifier": {
+            "unique_parameters": 232993,
+            "modules": {
+              "SequenceReference": 1
+            }
+          },
+          "recovery_and_classifier": {
+            "unique_parameters": 4068081,
+            "modules": {
+              "UnifiedPhaseFeedback": 1,
+              "SequenceReference": 1
+            }
+          },
+          "paths": {
+            "G": {
+              "ms_median": 69.484933745116,
+              "ms_p95": 121.05389100033788
+            },
+            "G+F": {
+              "ms_median": 88.94908591173589,
+              "ms_p95": 145.29827449005091
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "small_gate",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      299
+    ],
+    "practical_low_urban": [
+      140,
+      90,
+      173,
+      139,
+      179,
+      178,
+      171
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 52,
+      "harmed": 21,
+      "net": 31,
+      "half_nets": [
+        15,
+        16
+      ],
+      "ci95": [
+        16.0,
+        48.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 110,
+      "harmed": 29,
+      "net": 81,
+      "half_nets": [
+        44,
+        37
+      ],
+      "ci95": [
+        60.0,
+        104.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 2,
+      "harmed": 4,
+      "net": -2,
+      "half_nets": [
+        -1,
+        -1
+      ],
+      "ci95": [
+        -7.0,
+        3.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 54,
+      "harmed": 22,
+      "net": 32,
+      "half_nets": [
+        15,
+        17
+      ],
+      "ci95": [
+        16.0,
+        49.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 0,
+      "harmed": 8,
+      "net": -8,
+      "half_nets": [
+        -4,
+        -4
+      ],
+      "ci95": [
+        -14.0,
+        -3.0
+      ],
+      "passes": false
+    },
+    "small_gate": {
+      "repaired": 1,
+      "harmed": 8,
+      "net": -7,
+      "half_nets": [
+        -4,
+        -3
+      ],
+      "ci95": [
+        -13.0,
+        -1.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "lora_native_r17": -1,
+    "real_gain": -1,
+    "adapted_r69": -1,
+    "parent_fusion": -1,
+    "small_gate": -1
+  },
+  "promote": false,
+  "promotion_controls": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69"
+  ],
+  "exploratory_controls": [
+    "parent_fusion",
+    "small_gate"
+  ],
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historic target benchmark and this development panel previously exposed; all five earlier panels remain excluded from held-out subset analysis."
+}

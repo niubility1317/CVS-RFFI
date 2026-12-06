@@ -1,0 +1,438 @@
+{
+  "terminal": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 514,
+      "wisig": 94
+    },
+    "time": "2026-12-01T01:24:01+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "69b85dc6fc57e25cbd18885a4519c7197ed2001e",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "diagnostic_ready": true
+    },
+    "fits": {
+      "lora": {},
+      "wisig": {}
+    },
+    "weights": {
+      "lora": 0,
+      "wisig": 0
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "lora",
+        "code_commit": "69b85dc6fc57e25cbd18885a4519c7197ed2001e",
+        "seed": 2026120141,
+        "source_role": "U_s",
+        "expert": "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+        "packets": 192,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 90.86390351410955,
+        "scoring_seconds": 26.250749405939132,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 2
+              },
+              "rms_matched": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 2
+              },
+              "cap_03": {
+                "matches": 191,
+                "recovered": 0,
+                "lost": 1
+              },
+              "cap_30": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 2
+              },
+              "magnitude": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 2
+              },
+              "phase": {
+                "matches": 189,
+                "recovered": 0,
+                "lost": 3
+              },
+              "raw_real_band": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 2
+              },
+              "repeat_real_band": {
+                "matches": 189,
+                "recovered": 0,
+                "lost": 3
+              }
+            },
+            "median_expert_change_rms": 0.016336319968104362,
+            "median_gauge_coverage": 1,
+            "median_edit_errors": {
+              "magnitude": 0.4505014717578888,
+              "phase": 0.6065794229507446,
+              "raw_real_band": 0.5414935946464539,
+              "repeat_real_band": 0.5628914833068848
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 178,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 182,
+                "recovered": 10,
+                "lost": 6
+              },
+              "rms_matched": {
+                "matches": 182,
+                "recovered": 10,
+                "lost": 6
+              },
+              "cap_03": {
+                "matches": 182,
+                "recovered": 9,
+                "lost": 5
+              },
+              "cap_30": {
+                "matches": 181,
+                "recovered": 9,
+                "lost": 6
+              },
+              "magnitude": {
+                "matches": 174,
+                "recovered": 8,
+                "lost": 12
+              },
+              "phase": {
+                "matches": 179,
+                "recovered": 6,
+                "lost": 5
+              },
+              "raw_real_band": {
+                "matches": 169,
+                "recovered": 5,
+                "lost": 14
+              },
+              "repeat_real_band": {
+                "matches": 179,
+                "recovered": 6,
+                "lost": 5
+              }
+            },
+            "median_expert_change_rms": 0.027669986709952354,
+            "median_gauge_coverage": 1,
+            "median_edit_errors": {
+              "magnitude": 0.23912109434604645,
+              "phase": 0.6569781303405762,
+              "raw_real_band": 0.3426209092140198,
+              "repeat_real_band": 0.3897508978843689
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 89,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 117,
+                "recovered": 38,
+                "lost": 10
+              },
+              "rms_matched": {
+                "matches": 117,
+                "recovered": 38,
+                "lost": 10
+              },
+              "cap_03": {
+                "matches": 97,
+                "recovered": 9,
+                "lost": 1
+              },
+              "cap_30": {
+                "matches": 107,
+                "recovered": 23,
+                "lost": 5
+              },
+              "magnitude": {
+                "matches": 97,
+                "recovered": 25,
+                "lost": 17
+              },
+              "phase": {
+                "matches": 102,
+                "recovered": 28,
+                "lost": 15
+              },
+              "raw_real_band": {
+                "matches": 94,
+                "recovered": 21,
+                "lost": 16
+              },
+              "repeat_real_band": {
+                "matches": 97,
+                "recovered": 21,
+                "lost": 13
+              }
+            },
+            "median_expert_change_rms": 0.4413931667804718,
+            "median_gauge_coverage": 1,
+            "median_edit_errors": {
+              "magnitude": 0.07762683928012848,
+              "phase": 0.7155375480651855,
+              "raw_real_band": 0.14083608984947205,
+              "repeat_real_band": 0.2903088331222534
+            }
+          }
+        }
+      },
+      "wisig": {
+        "status": "SOURCE_DIAGNOSTIC",
+        "dataset": "wisig",
+        "code_commit": "69b85dc6fc57e25cbd18885a4519c7197ed2001e",
+        "seed": 2026120141,
+        "source_role": "U_s",
+        "expert": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "packets": 192,
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "optimizer_steps": 0,
+        "preparation_seconds": 117.8363004969433,
+        "scoring_seconds": 2.558341530151665,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "rms_matched": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "cap_03": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "cap_30": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "magnitude": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "phase": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "raw_real_band": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              },
+              "repeat_real_band": {
+                "matches": 192,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "median_expert_change_rms": 0.00880173034965992,
+            "median_gauge_coverage": 0.9921875,
+            "median_edit_errors": {
+              "magnitude": 0.37385550141334534,
+              "phase": 0.44867849349975586,
+              "raw_real_band": 0.7042083740234375,
+              "repeat_real_band": 0.8324219584465027
+            }
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 189,
+                "recovered": 2,
+                "lost": 3
+              },
+              "rms_matched": {
+                "matches": 189,
+                "recovered": 2,
+                "lost": 3
+              },
+              "cap_03": {
+                "matches": 190,
+                "recovered": 0,
+                "lost": 0
+              },
+              "cap_30": {
+                "matches": 178,
+                "recovered": 1,
+                "lost": 13
+              },
+              "magnitude": {
+                "matches": 161,
+                "recovered": 0,
+                "lost": 29
+              },
+              "phase": {
+                "matches": 155,
+                "recovered": 1,
+                "lost": 36
+              },
+              "raw_real_band": {
+                "matches": 73,
+                "recovered": 0,
+                "lost": 117
+              },
+              "repeat_real_band": {
+                "matches": 66,
+                "recovered": 0,
+                "lost": 124
+              }
+            },
+            "median_expert_change_rms": 1.4118777513504028,
+            "median_gauge_coverage": 0.99609375,
+            "median_edit_errors": {
+              "magnitude": 0.9621937870979309,
+              "phase": 0.028742972761392593,
+              "raw_real_band": 0.4491787552833557,
+              "repeat_real_band": 0.4809875786304474
+            }
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 115,
+                "recovered": 0,
+                "lost": 0
+              },
+              "expert": {
+                "matches": 170,
+                "recovered": 60,
+                "lost": 5
+              },
+              "rms_matched": {
+                "matches": 171,
+                "recovered": 61,
+                "lost": 5
+              },
+              "cap_03": {
+                "matches": 117,
+                "recovered": 5,
+                "lost": 3
+              },
+              "cap_30": {
+                "matches": 104,
+                "recovered": 12,
+                "lost": 23
+              },
+              "magnitude": {
+                "matches": 108,
+                "recovered": 22,
+                "lost": 29
+              },
+              "phase": {
+                "matches": 138,
+                "recovered": 43,
+                "lost": 20
+              },
+              "raw_real_band": {
+                "matches": 47,
+                "recovered": 12,
+                "lost": 80
+              },
+              "repeat_real_band": {
+                "matches": 56,
+                "recovered": 15,
+                "lost": 74
+              }
+            },
+            "median_expert_change_rms": 1.4120988845825195,
+            "median_gauge_coverage": 0.9921875,
+            "median_edit_errors": {
+              "magnitude": 0.9560616612434387,
+              "phase": 0.08357993513345718,
+              "raw_real_band": 0.44850876927375793,
+              "repeat_real_band": 0.47389063239097595
+            }
+          }
+        }
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_EXPERT_MECHANISM_REAL_SOURCE_SMOKE lora PASS",
+        "UNIFIED_EXPERT_MECHANISM_COMPLETE lora"
+      ],
+      "wisig": [
+        "UNIFIED_EXPERT_MECHANISM_REAL_SOURCE_SMOKE wisig PASS",
+        "UNIFIED_EXPERT_MECHANISM_COMPLETE wisig"
+      ]
+    },
+    "controller_log": []
+  },
+  "post_launch": {
+    "time": "2026-12-01T01:21:53+08:00",
+    "workers": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 422,
+      "wisig": 0
+    }
+  },
+  "counts_verified": true
+}

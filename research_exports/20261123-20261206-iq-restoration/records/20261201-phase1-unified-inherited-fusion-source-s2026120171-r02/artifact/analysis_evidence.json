@@ -1,0 +1,433 @@
+{
+  "verified": "VERIFIED",
+  "state": {
+    "gpu_verified": {
+      "lora": false,
+      "wisig": false
+    },
+    "log_bytes": {
+      "lora": 1380,
+      "wisig": 1395
+    },
+    "time": "2026-12-01T02:37:56+08:00",
+    "archive": "VERIFIED",
+    "compile": "PASS",
+    "commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+    "controller": false,
+    "workers": {
+      "lora": false,
+      "wisig": false
+    },
+    "state": {
+      "status": "COMPLETE",
+      "source_screen_pass": false
+    },
+    "fits": {
+      "lora": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "lora",
+        "architecture": "UnifiedInheritedFusion",
+        "code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "model_seed": 2026120171,
+        "steps": 760,
+        "stage_steps": [
+          600,
+          160
+        ],
+        "fit_source_u": 2560,
+        "batch": 8,
+        "clean_fit": 512,
+        "parameters": 4992393,
+        "fitted_parameters": 2291,
+        "frozen_branches": true,
+        "inheritance": {
+          "references": [
+            "20261128-phase1-lora-raw8192-frequency-quadrature-s2026113037-r01",
+            "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01"
+          ],
+          "max_iq_difference": {
+            "local": 0,
+            "posterior": 0
+          }
+        },
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 102.83497606916353,
+        "gate_seconds": 5.2106564356945455,
+        "guidance_seconds": 20.339041515253484,
+        "peak_cuda_bytes": 1207079936
+      },
+      "wisig": {
+        "status": "SOURCE_FROZEN",
+        "dataset": "wisig",
+        "architecture": "UnifiedInheritedFusion",
+        "code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "model_seed": 2026120171,
+        "steps": 760,
+        "stage_steps": [
+          600,
+          160
+        ],
+        "fit_source_u": 2560,
+        "batch": 32,
+        "clean_fit": 512,
+        "parameters": 4992393,
+        "fitted_parameters": 2291,
+        "frozen_branches": true,
+        "inheritance": {
+          "references": [
+            "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+            "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+            "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17"
+          ],
+          "max_iq_difference": {
+            "local": 2.6656007889869215e-07,
+            "posterior": 0
+          }
+        },
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "recognizer_trained": false,
+        "preparation_seconds": 43.88863578205928,
+        "gate_seconds": 5.289024128112942,
+        "guidance_seconds": 10.755969339050353,
+        "peak_cuda_bytes": 110648320
+      }
+    },
+    "weights": {
+      "lora": 20321910,
+      "wisig": 20321974
+    },
+    "results": {
+      "lora": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "lora",
+        "code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 254,
+                "recovered": 0,
+                "lost": 2
+              },
+              "restored": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "hard_choice": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "attainable": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.9982606768608093,
+              0.0012169124092906713,
+              0.0005223913467489183
+            ],
+            "largest_weights": [
+              256,
+              0,
+              0
+            ]
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 234,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 238,
+                "recovered": 9,
+                "lost": 5
+              },
+              "posterior": {
+                "matches": 143,
+                "recovered": 4,
+                "lost": 95
+              },
+              "restored": {
+                "matches": 230,
+                "recovered": 4,
+                "lost": 8
+              },
+              "hard_choice": {
+                "matches": 236,
+                "recovered": 3,
+                "lost": 1
+              }
+            },
+            "attainable": {
+              "matches": 245,
+              "recovered": 11,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.47579270601272583,
+              0.3668246269226074,
+              0.15738265216350555
+            ],
+            "largest_weights": [
+              247,
+              9,
+              0
+            ]
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 130,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 169,
+                "recovered": 60,
+                "lost": 21
+              },
+              "posterior": {
+                "matches": 72,
+                "recovered": 28,
+                "lost": 86
+              },
+              "restored": {
+                "matches": 151,
+                "recovered": 45,
+                "lost": 24
+              },
+              "hard_choice": {
+                "matches": 162,
+                "recovered": 52,
+                "lost": 20
+              }
+            },
+            "attainable": {
+              "matches": 202,
+              "recovered": 72,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.32457953691482544,
+              0.491954505443573,
+              0.18346595764160156
+            ],
+            "largest_weights": [
+              72,
+              184,
+              0
+            ]
+          }
+        },
+        "passes": false,
+        "simulation_seconds": 15.218084808904678,
+        "scoring_seconds": 28.352988180238754
+      },
+      "wisig": {
+        "status": "SOURCE_SCREENED",
+        "dataset": "wisig",
+        "code_commit": "80c0c87dd90fe8cd7e5e8da592b452763a933fc1",
+        "packets": 256,
+        "source_role": "U_s",
+        "source_tx_reads": 0,
+        "source_v_reads": 0,
+        "target_reads": 0,
+        "views": {
+          "clean": {
+            "candidates": {
+              "raw": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 253,
+                "recovered": 0,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 255,
+                "recovered": 0,
+                "lost": 1
+              },
+              "restored": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              },
+              "hard_choice": {
+                "matches": 256,
+                "recovered": 0,
+                "lost": 0
+              }
+            },
+            "attainable": {
+              "matches": 256,
+              "recovered": 0,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.9989078640937805,
+              0.0010251954663544893,
+              6.696888885926455e-05
+            ],
+            "largest_weights": [
+              256,
+              0,
+              0
+            ]
+          },
+          "practical_high": {
+            "candidates": {
+              "raw": {
+                "matches": 243,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 242,
+                "recovered": 2,
+                "lost": 3
+              },
+              "posterior": {
+                "matches": 253,
+                "recovered": 12,
+                "lost": 2
+              },
+              "restored": {
+                "matches": 225,
+                "recovered": 3,
+                "lost": 21
+              },
+              "hard_choice": {
+                "matches": 245,
+                "recovered": 2,
+                "lost": 0
+              }
+            },
+            "attainable": {
+              "matches": 255,
+              "recovered": 12,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.5316556096076965,
+              0.26128166913986206,
+              0.2070627510547638
+            ],
+            "largest_weights": [
+              254,
+              0,
+              2
+            ]
+          },
+          "practical_low_urban": {
+            "candidates": {
+              "raw": {
+                "matches": 147,
+                "recovered": 0,
+                "lost": 0
+              },
+              "local": {
+                "matches": 132,
+                "recovered": 21,
+                "lost": 36
+              },
+              "posterior": {
+                "matches": 217,
+                "recovered": 80,
+                "lost": 10
+              },
+              "restored": {
+                "matches": 195,
+                "recovered": 71,
+                "lost": 23
+              },
+              "hard_choice": {
+                "matches": 213,
+                "recovered": 74,
+                "lost": 8
+              }
+            },
+            "attainable": {
+              "matches": 231,
+              "recovered": 84,
+              "lost": 0
+            },
+            "branch_mean_weights": [
+              0.2618095278739929,
+              0.17611026763916016,
+              0.5620802044868469
+            ],
+            "largest_weights": [
+              87,
+              0,
+              169
+            ]
+          }
+        },
+        "passes": false,
+        "simulation_seconds": 1.5281451470218599,
+        "scoring_seconds": 3.340177664067596
+      }
+    },
+    "logs": {
+      "lora": [
+        "UNIFIED_ROUTED_SOURCE_STEP lora inherited-fusion-weights 600 0.9280291199684143",
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE lora inherited-fusion-judgment PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP lora inherited-fusion-judgment 1 1.2331650257110596",
+        "UNIFIED_ROUTED_SOURCE_STEP lora inherited-fusion-judgment 100 1.3175241947174072",
+        "UNIFIED_INHERITED_FUSION_SOURCE_SCREENED lora False"
+      ],
+      "wisig": [
+        "UNIFIED_ROUTED_SOURCE_STEP wisig inherited-fusion-weights 600 1.0359126329421997",
+        "UNIFIED_ROUTED_REAL_SOURCE_SMOKE wisig inherited-fusion-judgment PASS",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig inherited-fusion-judgment 1 1.3562886714935303",
+        "UNIFIED_ROUTED_SOURCE_STEP wisig inherited-fusion-judgment 100 1.3470721244812012",
+        "UNIFIED_INHERITED_FUSION_SOURCE_SCREENED wisig False"
+      ]
+    },
+    "controller_log": []
+  },
+  "live": {
+    "time": "2026-12-01T02:35:45+08:00",
+    "workers": {
+      "lora": true,
+      "wisig": true
+    },
+    "gpu_verified": {
+      "lora": true,
+      "wisig": true
+    },
+    "log_bytes": {
+      "lora": 475,
+      "wisig": 1342
+    }
+  }
+}

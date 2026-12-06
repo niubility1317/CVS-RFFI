@@ -1,0 +1,103 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 600,
+  "modes": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain",
+    "pair_rank"
+  ],
+  "correct": {
+    "clean": [
+      470,
+      470,
+      471,
+      466,
+      472
+    ],
+    "practical_low_urban": [
+      294,
+      368,
+      402,
+      247,
+      406
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 163,
+      "harmed": 51,
+      "net": 112,
+      "half_nets": [
+        58,
+        54
+      ],
+      "ci95": [
+        86.0,
+        139.0
+      ],
+      "passes": true
+    },
+    "wisig_r17": {
+      "repaired": 61,
+      "harmed": 23,
+      "net": 38,
+      "half_nets": [
+        15,
+        23
+      ],
+      "ci95": [
+        20.0,
+        55.0
+      ],
+      "passes": true
+    },
+    "dura_v1": {
+      "repaired": 26,
+      "harmed": 22,
+      "net": 4,
+      "half_nets": [
+        6,
+        -2
+      ],
+      "ci95": [
+        -9.0,
+        16.024999999999864
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 202,
+      "harmed": 43,
+      "net": 159,
+      "half_nets": [
+        88,
+        71
+      ],
+      "ci95": [
+        131.0,
+        188.0
+      ],
+      "passes": true
+    }
+  },
+  "clean_net": {
+    "direct": 2,
+    "wisig_r17": 2,
+    "dura_v1": 1,
+    "real_gain": 6
+  },
+  "promote": false,
+  "promotion_controls": [
+    "direct",
+    "wisig_r17",
+    "dura_v1",
+    "real_gain"
+  ],
+  "exploratory_controls": [],
+  "missing_controls": [],
+  "formal_acceptance_complete": false,
+  "exposure": "Historical full benchmark and receiver exposed; these 600 packets exclude five prior goal panels totaling 1800 IDs. Selector reads receiver field of mixed truth index only; TX truth after prediction freeze."
+}

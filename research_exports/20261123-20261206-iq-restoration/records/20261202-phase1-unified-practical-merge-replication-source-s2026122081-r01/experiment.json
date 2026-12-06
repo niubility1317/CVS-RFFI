@@ -1,0 +1,260 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 半强度合并扩大源域复核",
+  "description": "Replicate the already frozen half-strength candidate and original strong control on the complete remaining source V. This diagnostic does not change the failed promotion decision on the original panel or access formal target.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+    "20261201-phase1-unified-spectral-guard-confirm-source-s2026120341-r01"
+  ],
+  "code": {
+    "commit": "995293f6226c6cc950338c222e1278627d53961a",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, native IQ, FP32 and TF32 off, CUDA Graph. LoRa B8 on GPUs 1 and 7, WiSig B32 on GPU 5. Stream one common received view into both arms.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "Zero optimizer steps. Read the existing, frozen half-strength weights and original strong comparators, and perform real-checkpoint no-query smoke on the known panel.",
+      "validation": "Fixed Clean and six Practical paired source V, 10500 remaining LoRa across 5 receivers, 25200 remaining WiSig across 15 receiver-day groups. Both datasets fully frozen before independent CPU source truth join."
+    },
+    "physical_ids_ref": "Previously registered expanded spectral guard panel. Exclude original merge V of 1200 LoRa and 1800 WiSig and the earlier 900 LoRa source V panel. Match original session counts and use all remaining IDs.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Distinct physical IDs from the immediately preceding Practical stage and merge comparisons. Some packets had partial predictions under the earlier spectral guard diagnostic. No target observations or statistics used.",
+    "claim_scope": "A fixed candidate source-only replication of aggregate and RX/TX behavior. No new optimization, coefficient or checkpoint selection, or formal target test."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U-only fit on permission-checked paired IQ and frozen W24 E104 / Tri-SIG-TIME SSL F0. Source V fit and target reads are zero, independent truth-last score on both frozen V panels."
+  },
+  "checkpoint": {
+    "initialization": "Use existing immutable half-strength merge from 89e3dd9ea032ac41cf27c0244495ed2d7447a9dd and its original source-qualified reference.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-parameter-merge-source-s2026122071-r01",
+        "role": "Frozen half-strength coefficients, original reference, and matched smoke decisions."
+      },
+      {
+        "ref": "20261201-phase1-unified-spectral-guard-confirm-source-s2026120341-r01",
+        "role": "Source panel construction and original Practical channel recipe, no reused partial decision."
+      }
+    ],
+    "selection_rule": "Fixed strength 0.5 before access. Report paired Clean, six-scene mean, low urban and every RX/TX subgroup. Read against the same source check of six-scene CI lower >0, clean/low net >=0 and no key RX/TX loss >1 pp. Replication is diagnostic only."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on physical GPU2 LoRa and GPU6 WiSig, >=8192 MiB free. Preserve other owners.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01 experiments.pamf_lora_main.unified_practical_merge_replication",
+    "stop_rule": "Systemic technical failures only. Reject wrong source manifest or run root, loss of bitwise observation replay, mismatch in prior native IQ decisions, nonfinite recovery or missing/wrong physical ID or view. Preserve all output."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/heads.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/heads.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "native IQ parity",
+      "paired accuracy and corrections in seven views and six-scene equal mean",
+      "receiver-stratified physical-packet 95% bootstrap with 2000 draws",
+      "all source RX/TX/day group differences",
+      "per shard prediction wall time"
+    ],
+    "dimensions": [
+      "two datasets, three worker shards",
+      "two readouts: original source strongest, fixed half strength",
+      "Clean plus six Practical views"
+    ],
+    "prediction_ref": "Each shard source-predictions.npz and predictions-frozen.json, combined before independent score.",
+    "scorer_ref": "experiments/pamf_lora_main/unified_practical_merge_replication.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora-0",
+      "method": "Existing half-strength native stage merge and its matched frozen reference",
+      "purpose": "Paired remaining source V replication of the fixed strength and original reference",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_replication.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 5250,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122081
+      },
+      "seed_notes": "Reuse previous frozen weights and expanded source V channel recipe. Bootstrap seed 2026122081.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Prediction B8, GPU1, 5250 source V packets.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/lora-0",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/lora-0/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_replication worker n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json lora-0",
+      "expected_artifacts": [
+        "worker.log",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "../lora-source-scores.json"
+      ]
+    },
+    {
+      "row_id": "lora-1",
+      "method": "Existing half-strength native stage merge and its matched frozen reference",
+      "purpose": "Paired remaining source V replication of the fixed strength and original reference",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_replication.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 5250,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122081
+      },
+      "seed_notes": "Reuse previous frozen weights and expanded source V channel recipe. Bootstrap seed 2026122081.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Prediction B8, GPU7, 5250 source V packets.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/lora-1",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/lora-1/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_replication worker n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json lora-1",
+      "expected_artifacts": [
+        "worker.log",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "../lora-source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-0",
+      "method": "Existing half-strength native stage merge and its matched frozen reference",
+      "purpose": "Paired remaining source V replication of the fixed strength and original reference",
+      "config_ref": "experiments/pamf_lora_main/unified_practical_merge_replication.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "none",
+        "fit_packets": 0,
+        "source_role": "V",
+        "validation_packets": 25200,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122071,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122081
+      },
+      "seed_notes": "Reuse previous frozen weights and expanded source V channel recipe. Bootstrap seed 2026122081.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "none",
+        "steps": 0
+      },
+      "budget_ref": "Prediction B32, GPU5, 25200 source V packets.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/wisig-0",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01/wisig-0/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_practical_merge_replication worker n607-project:/releases/20261202-phase1-unified-practical-merge-replication-source-s2026122081-r01-release/runtime.json wisig-0",
+      "expected_artifacts": [
+        "worker.log",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "../wisig-source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Before target scoring, the frozen hard route screened with Clean-direct pseudo-decision agreement; that comparator cannot measure true Clean accuracy. This diagnostic measures both proxy and true labels on the same V packets.",
+    "The original target results, parent weights, classifier/heads, interfaces and routing threshold are fixed. There is no new target read.",
+    "One scoped independent P0/P1 review and focused native route and truth-last negative checks. Real U-only checkpoint smoke is the worker first step.",
+    "Hard route is classified by gathering precomputed branch decisions. The actual source U smoke compares this to direct classification of selected native waveforms."
+  ],
+  "registered_at": "2026-12-02T02:12:55+00:00"
+}

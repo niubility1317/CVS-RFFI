@@ -1,0 +1,181 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "真实源接收作用下的求解强度和相位坐标诊断",
+  "description": "独立固定r07两侧noise64，从相同受扰观测中代入真噪声与源仿真真接收作用。相同源U留出包上比较三个物理一致性权重和两组CG迭代，并读取仿真Clean参考的冻结分类。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "oracle-action",
+    "cg",
+    "phase-reference"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-clean-noise-lora-wisig-s2026120541-r07",
+    "20261206-diagnostic-noise-direction-dose-lora-wisig-s2026120541-r08"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "41c1032733eb19a9dc26f849418f9b381ae52a43",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_oracle_solve_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz:oracle_ids",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不适用",
+      "U_s": "每侧原合法源U中5接收机共60个物理包，和r07拟合包互斥。两个已登记困难场景独立仿真。",
+      "V": "不读取"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "同一r08源U oracle包、场景、噪声及原始Clean冻结判决；真实作用仅机制诊断。",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "源 V 及目标读取为零。无真值连接。",
+    "external_method_exception": null,
+    "claim_scope": "只报告源 U Clean 对同一冻结识别器原始判决的一致率。"
+  },
+  "checkpoint": {
+    "initialization": "r07 noise64各自固定权重，仅进行前向干预，无训练或模型选择。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07/SIDE/noise64/model.pt",
+        "role": "固定本侧合法源训练权重；仅用于源U真作用反事实。"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "末步冻结，两侧按既有源筛查。配对父对照为 r05 clean48，强参考仍固定 r04。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "LoRa GPU6，WiSig GPU4，各一条短时源诊断进程。",
+    "remote_run_root": null,
+    "remote_log_root": null,
+    "local_artifact_root": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10",
+    "launch_command": "git show 41c1032733eb19a9dc26f849418f9b381ae52a43:experiments/pamf_lora_main/observation_gain_oracle_solve_probe.py | N607 frozen r07 environment per dataset",
+    "stop_rule": "源U角色、固定权重、模拟作用或原生IQ合同异常立即终止，保留本地日志。"
+  },
+  "expected_artifacts": [
+    "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\lora\\oracle-solve.json",
+    "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\wisig\\oracle-solve.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "原始Clean代理类别匹配",
+      "固定真扰动真作用时三种权重和两组CG迭代的匹配",
+      "相位对齐Clean参考识别与相对RMS",
+      "分RX"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "receive_action",
+      "weight",
+      "CG_steps",
+      "RX"
+    ],
+    "prediction_ref": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\SIDE\\noise-mechanisms.json",
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "lora-oracle-solve",
+      "method": "frozen_oracle_solve",
+      "purpose": "识别求解权重、迭代和相位坐标对源仿真真作用读出的影响",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_oracle_solve_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\lora\\oracle-solve.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_packets": 60,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "N607 lora GPU 6 python stdin, runtime n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\lora",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\lora\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\lora\\oracle-solve.json"
+      ]
+    },
+    {
+      "row_id": "wisig-oracle-solve",
+      "method": "frozen_oracle_solve",
+      "purpose": "识别求解权重、迭代和相位坐标对源仿真真作用读出的影响",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_oracle_solve_probe.py",
+      "resolved_config_ref": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\wisig\\oracle-solve.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "physical_packets": 60,
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "N607 wisig GPU 4 python stdin, runtime n607-project:/releases/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07-release/runtime.json",
+      "output_root": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\wisig",
+      "log_path": "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\wisig\\remote.log",
+      "expected_artifacts": [
+        "project:\\local_artifacts\\20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10\\wisig\\oracle-solve.json"
+      ]
+    }
+  ],
+  "notes": [
+    "两侧保留同一模型、原样推理，F-free、阶段两次、原噪声对齐方式、相同采样与冻结规则。只改变既有 Clean 扰动监督项权重。",
+    "R06 在各五个源 RX、60 个 Clean 源 U 留出包上完成。LoRa 关增益修正 22/60，恒等作用单独替换少匹配 3/60。WiSig 所有读出一致 60/60。",
+    "R05 clean48 父对照判决稳定且严格对齐物理 ID、RX、day。等编辑波形评估用该同一个父模型。"
+  ],
+  "registered_at": "2026-12-05T16:38:25+00:00"
+}

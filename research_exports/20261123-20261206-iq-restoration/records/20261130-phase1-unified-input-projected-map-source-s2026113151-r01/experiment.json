@@ -1,0 +1,200 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "共用恢复器 MAP 阶段限幅对照",
+  "description": "Match architecture, fits and teacher loss; move the existing norm cap into both MAP stages.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261130-phase1-unified-input-physical-identity-source-s2026113151-r01",
+    "20261130-phase1-unified-input-restorer-source-s2026113151-r02",
+    "20261130-phase1-unified-phase-source-probe-s2026113057-r01"
+  ],
+  "code": {
+    "commit": "8ca59f1489a4de191945a9328f2e2eee4c5cdb1b",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090 GPU3 LoRa / GPU5 WiSig, FP32 TF32 disabled",
+    "cwd": "n607-project:/releases/20261130-phase1-unified-input-projected-map-source-s2026113151-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa 8192 / WiSig 256 complex IQ, identical UnifiedPhaseFeedback",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "256 authorized source U physical packets with cyclic six practical views",
+      "screen": "128 separate source U packets"
+    },
+    "physical_ids_ref": "Fit positions unchanged. Screen seed 2026113156 and excludes previous fit and all three diagnostic panels.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Source U training with explicitly authorized frozen default-head soft labels. Source screen measures only clean-reference decision agreement."
+  },
+  "checkpoint": {
+    "initialization": "Random restorer initialization; classifier checkpoints used only as frozen legal source teachers",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104 and WiSig Tri-SIG-TIME SSL F0",
+        "role": "authorized frozen soft-label teachers"
+      },
+      {
+        "ref": "20261130-phase1-unified-input-physical-identity-source-s2026113151-r01",
+        "role": "same-fit frozen comparison only; no initialization"
+      }
+    ],
+    "selection_rule": "Fixed final update 400; compare source-only with primary baseline and raw on one fixed panel."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker on each of physical GPUs 3 and 5 with at least 8192 MiB free.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-unified-input-projected-map-source-s2026113151-r01",
+    "launch_command": "python -m experiments.pamf_lora_main.unified_input_restorer_screen publish --repo n607-project:/unified-restoration/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-unified-input-projected-map-source-s2026113151-r01 --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Abort the affected row on bad source contract, nonfinite loss/gradients or invalid freeze. Below the fixed source screen threshold, retain evidence and skip promotion of this candidate."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/fit.json",
+    "lora/screen.json",
+    "lora/model.pt",
+    "wisig/fit.json",
+    "wisig/screen.json",
+    "wisig/model.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "paired net, recovered and lost relative to raw",
+      "median waveform NMSE",
+      "source screen pass",
+      "separate setup, fit and screen wall seconds"
+    ],
+    "dimensions": [
+      "dataset",
+      "fixed source view",
+      "raw / training baseline / new trial",
+      "fused, amplitude, bounded physical"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": "experiments/pamf_lora_main/unified_input_restorer_screen.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "UnifiedInputRestorer with bounded output reference versus MAP-stage projection",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_input_restorer_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-input-projected-map-source-s2026113151-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_source": 256,
+        "screen_source": 128,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113156
+      },
+      "seeds": {
+        "model": 2026113151,
+        "split": 392005,
+        "data": 2026113152,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Matched model and fit seeds; fresh disjoint screen seed 2026113156.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0003,
+        "end_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "400 updates; native batch 2 for LoRa and 16 for WiSig. Six fixed source practical assignments.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01/lora",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01/lora/worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_input_restorer_screen worker n607-project:/releases/20261130-phase1-unified-input-projected-map-source-s2026113151-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "UnifiedInputRestorer with bounded output reference versus MAP-stage projection",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_input_restorer_screen.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-unified-input-projected-map-source-s2026113151-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_source": 256,
+        "screen_source": 128,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026113156
+      },
+      "seeds": {
+        "model": 2026113151,
+        "split": 392005,
+        "data": 2026113152,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Matched model and fit seeds; fresh disjoint screen seed 2026113156.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "initial_lr": 0.0003,
+        "end_lr": 3e-05,
+        "weight_decay": 0.0001,
+        "clip_norm": 1
+      },
+      "budget_ref": "400 updates; native batch 2 for LoRa and 16 for WiSig. Six fixed source practical assignments.",
+      "output_root": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-unified-input-projected-map-source-s2026113151-r01/wisig/worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.unified_input_restorer_screen worker n607-project:/releases/20261130-phase1-unified-input-projected-map-source-s2026113151-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json",
+        "screen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both MAP stages project their outputs onto the same 0.35 input-RMS ball before later operations.",
+    "Same 256 source training IDs, all six practical pair assignments, seed, 400-step budget, and bounded-physical teacher loss.",
+    "Fresh 128 source positions per dataset, seed 2026113156; excludes the training and all three previous development panels.",
+    "Frozen reference 20261130-phase1-unified-input-physical-identity-source-s2026113151-r01 is evaluated only on the same fixed panel.",
+    "Advance both only if paired raw-relative net is clean >= -1, High >= 0, Low urban >= +3."
+  ],
+  "registered_at": "2026-11-30T12:02:16+00:00"
+}

@@ -1,0 +1,62 @@
+{
+  "time": "2026-11-30T19:37:51+08:00",
+  "archive": "VERIFIED",
+  "compile": "PASS",
+  "commit": "d3ac16292cf0afc162e1b7e23e62a2e49b0f2b12",
+  "controller": false,
+  "workers": {
+    "lora": false,
+    "wisig": false
+  },
+  "state": {
+    "status": "FAILED",
+    "exit_codes": {
+      "lora": 1,
+      "wisig": 1
+    }
+  },
+  "fits": {
+    "lora": {},
+    "wisig": {}
+  },
+  "weights": {
+    "lora": 0,
+    "wisig": 0
+  },
+  "results": {
+    "lora": {},
+    "wisig": {}
+  },
+  "logs": {
+    "lora": [
+      "    return _run_code(code, main_globals, None,",
+      "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 86, in _run_code",
+      "    exec(code, run_globals)",
+      "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 191, in <module>",
+      "    {'dispatch': dispatch, 'worker': worker, 'publish': publish}[action](**args)",
+      "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 82, in worker",
+      "    ix = torch.as_tensor(rng.choice(FIT_COUNT, batch, replace=False), device=clean.device)",
+      "RuntimeError: Could not infer dtype of numpy.int64"
+    ],
+    "wisig": [
+      "    return _run_code(code, main_globals, None,",
+      "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 86, in _run_code",
+      "    exec(code, run_globals)",
+      "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 191, in <module>",
+      "    {'dispatch': dispatch, 'worker': worker, 'publish': publish}[action](**args)",
+      "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 82, in worker",
+      "    ix = torch.as_tensor(rng.choice(FIT_COUNT, batch, replace=False), device=clean.device)",
+      "RuntimeError: Could not infer dtype of numpy.int64"
+    ]
+  },
+  "controller_log": [
+    "    return _run_code(code, main_globals, None,",
+    "  File \"<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/runpy.py\", line 86, in _run_code",
+    "    exec(code, run_globals)",
+    "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 191, in <module>",
+    "    {'dispatch': dispatch, 'worker': worker, 'publish': publish}[action](**args)",
+    "  File \"n607-project:/releases/20261130-phase1-unified-input-restorer-source-s2026113151-r01-release/experiments/pamf_lora_main/unified_input_restorer_screen.py\", line 160, in dispatch",
+    "    raise RuntimeError('At least one source-only worker failed')",
+    "RuntimeError: At least one source-only worker failed"
+  ]
+}

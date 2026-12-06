@@ -1,0 +1,111 @@
+{
+  "status": "VERIFIED_MATCHED_COVERAGE",
+  "scope": "already_scored_diagnostic",
+  "truth_last": true,
+  "dataset": "lora",
+  "receiver": "n210_2",
+  "count": 600,
+  "strong": "real_gain",
+  "views": {
+    "clean": {
+      "strong_correct": 571,
+      "candidate_new_correct": 1,
+      "candidate_repaired_strong_only": 0,
+      "coverage": [
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior"
+          ],
+          "correct": 592,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 21
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate"
+          ],
+          "correct": 593,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 22
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate",
+            "unit_front_gain"
+          ],
+          "correct": 593,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 22
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate",
+            "unit_front_gain",
+            "direct",
+            "real_gain"
+          ],
+          "correct": 593,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 22
+        }
+      ]
+    },
+    "practical_low_urban": {
+      "strong_correct": 393,
+      "candidate_new_correct": 24,
+      "candidate_repaired_strong_only": 0,
+      "coverage": [
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior"
+          ],
+          "correct": 420,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 27
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate"
+          ],
+          "correct": 444,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 51
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate",
+            "unit_front_gain"
+          ],
+          "correct": 470,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 77
+        },
+        {
+          "endpoints": [
+            "original_anchor",
+            "windowed_prior",
+            "candidate",
+            "unit_front_gain",
+            "direct",
+            "real_gain"
+          ],
+          "correct": 485,
+          "misses_among_strong_correct": 0,
+          "covered_while_strong_wrong": 92
+        }
+      ]
+    }
+  }
+}

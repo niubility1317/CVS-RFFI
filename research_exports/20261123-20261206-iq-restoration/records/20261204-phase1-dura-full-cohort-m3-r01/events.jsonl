@@ -1,0 +1,6 @@
+{"at":"2026-12-04T14:33:21+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-12-04T14:42:36+00:00","status":"RUNNING","note":"PID、CWD、GPU、源域冒烟及预测日志增长已核实","evidence":["n607_launch_readback.json"],"row_id":null}
+{"at":"2026-12-04T14:56:35+00:00","status":"ANALYZED","note":"首个模型种子的完整七景预测和独立评分已完成","evidence":["report.md"],"row_id":"s2026092701"}
+{"at":"2026-12-04T15:17:51+00:00","status":"ANALYZED","note":"Second model seed completed all predictions and independent truth-last scoring.","evidence":["report.md"],"row_id":"s2026092702"}
+{"at":"2026-12-04T15:33:28+00:00","status":"ANALYZED","note":"All three classifier seeds and both populations completed independent seven-view scoring.","evidence":["summary_3seeds.json"],"row_id":null}
+{"at":"2026-12-04T15:35:11+00:00","status":"ANALYZED","note":"Third classifier seed completed all predictions and independent truth-last scoring.","evidence":["summary_3seeds.json"],"row_id":"s2026092703"}

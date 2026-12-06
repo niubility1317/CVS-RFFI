@@ -1,0 +1,155 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa W24 RTL 留出诊断本机环境恢复",
+  "description": "同一 LoRa 固定物理划分，使用合法源 L 中的四台非 rtl_1 接收机 2240 包，在本机只训练 48 轮监督，从零训练 W24 原版和 ±0.5 原生样点训练增强版。两个检查点都冻结后一次完整源 V 读数，按 2400 条留出接收机与 9600 条已见接收机报告。诊断不访问 U 或目标，不向正式五源训练继承参数。 首次仅在 Windows 缓存路径处失败，代码、源数据与矩阵相同。用显式缓存环境重启并保留旧目录。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+    "20261125-phase1-lora-pamf-tri-clean-nativejitter05-s2026092702-r01",
+    "20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r01"
+  ],
+  "code": {
+    "commit": "48d0c6a73cec3f2f0165366cc0b6b6b17cb11adf",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "Windows ssr-gpu; RTX 5070 Ti; FP32 TF32 off; explicit per-run TorchInductor cache",
+    "cwd": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "local_cwd": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\data\\source\\contract.json",
+    "physical_ids_ref": "project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\data\\source\\contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "本机物理源，384×8 中心加 W24 原生边缘。拟合 L 2240 个非 rtl_1 源包，冻结后分层读源 V。",
+    "target_packets": 0,
+    "target_receiver_count": 0
+  },
+  "permissions": {
+    "regime": "source-only held-receiver falsification",
+    "training": "L_s 四接收机 2240，U_s 不打开",
+    "query_use": "源 V 只在两个模型固定 E48 冻结后读取；无目标数据路径。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "Fixed E48 for each source-only diagnostic, no model selection and no official target prediction."
+  },
+  "execution": {
+    "host": "Windows local",
+    "launch_owner": "current LoRa goal",
+    "launch_command": "\"<host-home>/.conda/envs/ssr-gpu/python.exe\" -u \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\launch_explicit_cache.py\" \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\torch_compile\" \"project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\runtime.json\"",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02",
+    "local_run_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\local-fit",
+    "gpu_policy": "Verified local RTX 5070 Ti, two rows serially in one process",
+    "stop_rule": "Source-role violation, nonfinite loss/gradient or output collision."
+  },
+  "expected_artifacts": [
+    "local-fit/F/<row>/epochs.jsonl",
+    "local-fit/F/<row>/model.pt",
+    "local-fit/F/<row>/frozen.json",
+    "local-fit/source_holdout_scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source held RTL V correctness",
+      "seen 4 source RX V correctness",
+      "source V NLL"
+    ],
+    "dimensions": [
+      "arm",
+      "receiver",
+      "TX",
+      "seed"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "native24",
+      "method": "PAMF-Tri W24 source supervised diagnostic",
+      "purpose": {
+        "excluded_RX": "rtl_1",
+        "n_L": 2240,
+        "augmentation": "original clean"
+      },
+      "config_ref": "experiments/pamf_lora_main/native_source_holdout.py#ROWS",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\runtime.json",
+      "epochs": 48,
+      "updates": 3360,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "unlabeled_batch": 0,
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\local-fit\\F\\native24",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\fit.stdout.log",
+      "seed_notes": "固定原 LoRa 物理角色。模型与数据顺序沿用登记种子，无 Phase1 support 和测试选择。"
+    },
+    {
+      "row_id": "native24_jitter",
+      "method": "PAMF-Tri W24 source supervised diagnostic",
+      "purpose": {
+        "excluded_RX": "rtl_1",
+        "n_L": 2240,
+        "augmentation": "±.5 source L samples, 12.5% each direction"
+      },
+      "config_ref": "experiments/pamf_lora_main/native_source_holdout.py#ROWS",
+      "resolved_config_ref": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\runtime.json",
+      "epochs": 48,
+      "updates": 3360,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "unlabeled_batch": 0,
+      "output_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\local-fit\\F\\native24_jitter",
+      "log_path": "project:\\local_artifacts\\20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r02\\fit.stdout.log",
+      "seed_notes": "固定原 LoRa 物理角色。模型与数据顺序沿用登记种子，无 Phase1 support 和测试选择。"
+    }
+  ],
+  "notes": [
+    "保持原默认联合训练分类头。源 V 仅用冻结。各方法从零独立训练，REPL 仍只使用原 L/U 角色和实际相同的 source contract。",
+    "源诊断采用不同源 RX 的 L 邻居直接匹配。实际候选197维判对5705/12000，为特征诊断。诊断文件 project:/local_artifacts/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/native_boundary_diagnostic/exact_candidate/source_exact_phase.json。"
+  ],
+  "registered_at": "2026-11-25T01:39:33+00:00",
+  "replaces_run_id": "20261125-phase1-lora-pamf-native24-source-rtlholdout-s2026092702-r01"
+}

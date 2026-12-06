@@ -1,0 +1,76 @@
+{
+  "state": {
+    "run_id": "20261201-phase1-unified-guarded-map-s2026120201-r02",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "ALL_SCREEN_PREDICTIONS_FROZEN",
+    "datasets": [
+      "lora",
+      "wisig"
+    ],
+    "views": [
+      "clean",
+      "practical_low_urban"
+    ]
+  },
+  "controller": {
+    "live": false
+  },
+  "worker": null,
+  "logs": {
+    "fit-lora.log": {
+      "bytes": 573,
+      "last": [
+        "UNIFIED_GUARD_REUSED_COMPLETED_SOURCE_WAVE lora 20261201-phase1-unified-guarded-map-s2026120201-r01",
+        "UNIFIED_DOSE_GUARD_SOURCE_FROZEN lora 1874 949 1.0"
+      ]
+    },
+    "predict-lora.log": {
+      "bytes": 566,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED lora clean 600",
+        "SUBSPACE_SCREEN_PREDICTED lora practical_low_urban 600"
+      ]
+    },
+    "fit-wisig.log": {
+      "bytes": 2400,
+      "last": [
+        "DUALVIEW_PRIOR_GAIN_TRAIN wisig 1200 0.367479532957077 0.0 16.520952224731445 0.9576300978660583",
+        "UNIFIED_DOSE_GUARD_SOURCE_FROZEN wisig 3955 1988 0.0"
+      ]
+    },
+    "predict-wisig.log": {
+      "bytes": 571,
+      "last": [
+        "SUBSPACE_SCREEN_PREDICTED wisig clean 5200",
+        "SUBSPACE_SCREEN_PREDICTED wisig practical_low_urban 5200"
+      ]
+    }
+  },
+  "markers": {
+    "wave": {
+      "lora": 1200,
+      "wisig": 1200
+    },
+    "guard": {
+      "lora": {
+        "steps": 350,
+        "threshold": 1.0
+      },
+      "wisig": {
+        "steps": 350,
+        "threshold": 0.0
+      }
+    },
+    "predictions": [
+      "lora",
+      "wisig"
+    ]
+  },
+  "log_growth": {
+    "fit-lora.log": 0,
+    "predict-lora.log": 0,
+    "fit-wisig.log": 0,
+    "predict-wisig.log": 57
+  }
+}

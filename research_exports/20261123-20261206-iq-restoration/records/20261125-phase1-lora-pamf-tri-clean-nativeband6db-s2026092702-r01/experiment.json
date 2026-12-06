@@ -1,0 +1,148 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri W24 源域带外幅度增强（单种子）",
+  "description": "五源诊断的 RTL 80–192 kHz 带外相对功率为 −37.08 dB，另外四台为 −43.64 至 −44.33 dB。只在前 96 轮的有标签包上以各 12.5% 概率施加 0.5× 或 2× 带外幅度，75% 维持原样，80–120 kHz 平滑过渡。E97–112 保持原 REPL。原默认联合头，384 点、8 个 chirp、两端各 24 点，从零训练。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01"
+  ],
+  "code": {
+    "commit": "cd76a2e2f8107d600e3809bd1ba2a664f9774bb4",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01-release",
+    "local_cwd": null
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "复用对应 VALIDATED_ONCE 物理数据的原 384-all8-nativeedges24 缓存，合规有标签原包生成训练增强变体。源 V 与目标 clean 仍采用原 W24。",
+    "target_packets": 30000,
+    "target_receiver_count": 15,
+    "test_scenarios": [
+      "clean"
+    ]
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "源验证只用于选模。源冠军达到 98% 后只读 clean IQ 推理，目标真值仅独立评分。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "Compare identical full source V at E100/104/108/112, maximize correct then minimize NLL. Freeze each row, select one winner using those same source metrics. Independently predict clean only when the selected row reaches 11760/12000. No prior checkpoint."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --nativeband",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01",
+    "gpu_policy": "N607 物理 GPU2/3/7/6，剩余至少 12000 MiB，单条 worker。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json",
+    "same_row_source_and_clean.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "n607-phase_native24_band",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "training_only": "在有标签 L 包的原生 1 MHz IQ 上做全包频域带外幅度增强",
+          "supervised_epochs": "1–96",
+          "gain_each_probability": 0.125,
+          "gains": [
+            0.5,
+            2
+          ],
+          "transition_hz": [
+            80000,
+            120000
+          ],
+          "inference": "原 W24 输入 8×2×432"
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#NATIVE_BAND_ROWS[phase_native24_band]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01/configs/train-phase_native24_band.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01/F/phase_native24_band",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01/logs/train-phase_native24_band.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativeband6db-s2026092702-r01/configs/train-phase_native24_band.json phase_native24_band",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "L_s 2800、U_s 25200、V 12000。无星地增强，源 V 达到 11,760 才开放 15 RX 的 30,000 包 clean 盲预测，并在全量预测完成后独立评分。",
+    "训练日志记录每轮增强 L 数量。"
+  ],
+  "registered_at": "2026-11-25T02:55:55+00:00"
+}

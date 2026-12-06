@@ -1,0 +1,36 @@
+{
+  "dataset": "lora",
+  "first_state": {
+    "status": "PREDICT",
+    "gpu": 3
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-robust-worst-rx-s2026120781-r01-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_robust_likelihood_run predict n607-project:/releases/20261202-phase1-lora-r17-robust-worst-rx-s2026120781-r01-release/runtime.json",
+    "cuda": "3"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-r17-robust-worst-rx-s2026120781-r01-release",
+    "code_commit": "adab4ba0e5080c2982fdb3a28cb525c1b20c8ea6",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-r17-robust-worst-rx-s2026120781-r01"
+  },
+  "initial_predict_bytes": 454,
+  "final_state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 3
+  },
+  "final_predict_bytes": 536,
+  "pointers": {
+    "dataset": "lora",
+    "read_only_pointers": true,
+    "files": {
+      "model.pt": "n607-project:/runs/20261202-phase1-lora-r17-robust-likelihood-s2026120761-r01/model.pt",
+      "fit.json": "n607-project:/runs/20261202-phase1-lora-r17-robust-likelihood-s2026120761-r01/fit.json"
+    }
+  },
+  "status": "VERIFIED",
+  "utc": "2026-12-02T05:22:10.915533+00:00"
+}

@@ -1,0 +1,132 @@
+{
+  "lora": {
+    "all": {
+      "count": 1200,
+      "joint_harms": 38,
+      "joint_repairs": 26,
+      "joint_harms_still_present": {
+        "frame_only": 36,
+        "frequency_only": 34,
+        "pointwise": 36
+      },
+      "joint_harms_avoided": {
+        "frame_only": 2,
+        "frequency_only": 4,
+        "pointwise": 2
+      },
+      "joint_harms_absent_under_all_ablations": 2,
+      "joint_repairs_retained": {
+        "frame_only": 22,
+        "frequency_only": 26,
+        "pointwise": 22
+      }
+    },
+    "B200_mini_1": {
+      "count": 240,
+      "joint_harms": 13,
+      "joint_repairs": 2,
+      "joint_harms_still_present": {
+        "frame_only": 13,
+        "frequency_only": 12,
+        "pointwise": 13
+      },
+      "joint_harms_avoided": {
+        "frame_only": 0,
+        "frequency_only": 1,
+        "pointwise": 0
+      },
+      "joint_harms_absent_under_all_ablations": 0,
+      "joint_repairs_retained": {
+        "frame_only": 2,
+        "frequency_only": 2,
+        "pointwise": 2
+      }
+    },
+    "TX0": {
+      "count": 134,
+      "joint_harms": 8,
+      "joint_repairs": 1,
+      "joint_harms_still_present": {
+        "frame_only": 8,
+        "frequency_only": 7,
+        "pointwise": 8
+      },
+      "joint_harms_avoided": {
+        "frame_only": 0,
+        "frequency_only": 1,
+        "pointwise": 0
+      },
+      "joint_harms_absent_under_all_ablations": 0,
+      "joint_repairs_retained": {
+        "frame_only": 0,
+        "frequency_only": 1,
+        "pointwise": 0
+      }
+    }
+  },
+  "wisig": {
+    "all": {
+      "count": 1800,
+      "joint_harms": 27,
+      "joint_repairs": 28,
+      "joint_harms_still_present": {
+        "frame_only": 8,
+        "frequency_only": 20,
+        "pointwise": 3
+      },
+      "joint_harms_avoided": {
+        "frame_only": 19,
+        "frequency_only": 7,
+        "pointwise": 24
+      },
+      "joint_harms_absent_under_all_ablations": 6,
+      "joint_repairs_retained": {
+        "frame_only": 11,
+        "frequency_only": 22,
+        "pointwise": 5
+      }
+    },
+    "TX3": {
+      "count": 293,
+      "joint_harms": 23,
+      "joint_repairs": 0,
+      "joint_harms_still_present": {
+        "frame_only": 6,
+        "frequency_only": 17,
+        "pointwise": 2
+      },
+      "joint_harms_avoided": {
+        "frame_only": 17,
+        "frequency_only": 6,
+        "pointwise": 21
+      },
+      "joint_harms_absent_under_all_ablations": 6,
+      "joint_repairs_retained": {
+        "frame_only": 0,
+        "frequency_only": 0,
+        "pointwise": 0
+      }
+    },
+    "RX4": {
+      "count": 360,
+      "joint_harms": 7,
+      "joint_repairs": 4,
+      "joint_harms_still_present": {
+        "frame_only": 3,
+        "frequency_only": 4,
+        "pointwise": 1
+      },
+      "joint_harms_avoided": {
+        "frame_only": 4,
+        "frequency_only": 3,
+        "pointwise": 6
+      },
+      "joint_harms_absent_under_all_ablations": 2,
+      "joint_repairs_retained": {
+        "frame_only": 2,
+        "frequency_only": 3,
+        "pointwise": 1
+      }
+    }
+  }
+}

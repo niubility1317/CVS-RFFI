@@ -1,0 +1,236 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 困难源包的有效修正选择",
+  "description": "Learn from actual source teacher repairs with three frozen crossband waveform proposals and a fixed strong anchor; calibrate only within held-out source U.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-separate-spectral-source-s2026122221-r01",
+    "20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01"
+  ],
+  "code": {
+    "commit": "47185ebed77fa57865f65ec8060bbd76dc4e27f6",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32/TF32 off, LoRa GPU5 and WiSig GPU1.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_repair_choice_source.py",
+      "experiments/pamf_lora_main/unified_repair_choice.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2,560 lawful source U physical packets with matched Practical pair and deterministic clean subset. Fit 2,048 and calibrate on 512 physically disjoint packets; the Clean view follows corresponding roles. Frozen generator had trained on the original full U pool.",
+      "validation": "Original fixed source V seven scenes and exact 23 archived controls. Open only after chooser fit and its threshold freeze; both blind matrices before independent CPU truth."
+    },
+    "physical_ids_ref": "Existing verified U source and separate prediction-only V cache, exact per-dataset identity/order/scene/branch/source reader contract.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Previously reported source V panel; zero target access.",
+    "claim_scope": "Actual repairs versus harms of independent IQ-only inference and coverage loss between a taught source-U oracle and new source-V predictions."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Same-contract original frozen native paths and original 3232-parameter crossband head with 360 source-U steps. New IQ-only choice policy, initialized to exact strong fallback.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Same-contract 2,560 physical source U IDs, frozen dual-path waveforms and authorized W24 E104 or Tri-SIG-TIME SSL F0 pseudo-teacher cache."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+        "role": "Frozen crossband source-only head, code commit 93a6466a4 and fit proof. Generate frame, frequency and joint corrections on both sides."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+        "role": "Frozen legal source V observations after candidate and threshold freeze."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-separate-spectral-source-s2026122221-r01",
+        "role": "23 source V readout controls. No forecast fitting with these rows."
+      }
+    ],
+    "selection_rule": "Source clean teacher confidence ≥0.80 and real proposal correct-class logit gap ≥0.02. When anchor misses, imitate smallest RMS repairing proposal. Use source-only AdamW 400, LR 0.001, B64. Compare fixed >0.50 with frozen threshold selected to maximize repairs minus twice harms, uncertain switches and clean switches. Promotion unchanged."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-repair-choice",
+    "gpu_policy": "LoRa GPU5 B8 render and prediction. WiSig GPU1 B32 render and prediction. Shared chooser B64 for 400 steps.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01 experiments.pamf_lora_main.unified_repair_choice_source",
+    "stop_rule": "Wrong fit role or frozen proposal lineage, nonfinite measurements, mismatched exact parent readout or native layout, collisions or incomplete blind freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json",
+    "lora/head.pt",
+    "wisig/head.pt",
+    "lora/routes.json",
+    "wisig/routes.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Teacher-demonstrated correction count",
+      "withheld source U calibration and policy utility",
+      "same-packet corrections, harms and routing rates in new source V",
+      "worst receiver/transmitter vs anchors",
+      "complete two-axis protocol"
+    ],
+    "dimensions": [
+      "two native datasets, Clean and six Practical, 23 archival controls and two new selections"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_repair_choice_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Source-taught exact waveform repair choice",
+      "purpose": "Test whether an IQ-only chooser recovers successful source repairs without shrinking every candidate correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_repair_choice_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0,
+        "source_u_smoke_packets": 1,
+        "chooser_fit_packets": 2048,
+        "chooser_calibration_packets": 512
+      },
+      "seeds": {
+        "model": 2026122231,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Original source split and simulation. Chooser and physical split seed 2026122231. Evaluation bootstrap 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B4; B8 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_repair_choice_source worker n607-project:/releases/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Source-taught exact waveform repair choice",
+      "purpose": "Test whether an IQ-only chooser recovers successful source repairs without shrinking every candidate correction.",
+      "config_ref": "experiments/pamf_lora_main/unified_repair_choice_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0,
+        "source_u_smoke_packets": 1,
+        "chooser_fit_packets": 2048,
+        "chooser_calibration_packets": 512
+      },
+      "seeds": {
+        "model": 2026122231,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Original source split and simulation. Chooser and physical split seed 2026122231. Evaluation bootstrap 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B16; B32 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_repair_choice_source worker n607-project:/releases/20261202-phase1-unified-practical-repair-choice-source-s2026122231-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both held source matrices freeze before one independent CPU truth scorer.",
+    "Target weakest receiver checks continue under their previous approved independent historical audit. No target read in this source study."
+  ],
+  "registered_at": "2026-12-02T07:15:15+00:00"
+}

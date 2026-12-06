@@ -1,0 +1,28 @@
+{
+  "state": {
+    "run_id": "20261130-phase1-shared-phase-preserving-gain-s2026113083-r01",
+    "gpu": 7,
+    "target_truth_read": false,
+    "status": "RUNNING",
+    "dataset": "lora",
+    "phase": "fit",
+    "worker": 506551
+  },
+  "owner": {
+    "controller": {
+      "cwd_matches": true,
+      "command_matches": true,
+      "phase": "dispatch"
+    },
+    "worker": {
+      "cwd_matches": true,
+      "command_matches": true,
+      "phase": "worker",
+      "visible_gpu": "7",
+      "active_gpu": [
+        7
+      ]
+    }
+  },
+  "source_smoke": true
+}

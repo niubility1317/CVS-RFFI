@@ -1,0 +1,83 @@
+{
+  "wisig_coarse": {
+    "baseline": "wisig_r17",
+    "by_class_index": {
+      "0": {
+        "count": 48,
+        "baseline_correct": 45,
+        "fusion_correct": 45,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "1": {
+        "count": 54,
+        "baseline_correct": 44,
+        "fusion_correct": 41,
+        "repaired": 0,
+        "harmed": 3,
+        "net": -3
+      },
+      "2": {
+        "count": 52,
+        "baseline_correct": 51,
+        "fusion_correct": 51,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "3": {
+        "count": 51,
+        "baseline_correct": 44,
+        "fusion_correct": 45,
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1
+      },
+      "4": {
+        "count": 49,
+        "baseline_correct": 47,
+        "fusion_correct": 47,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "5": {
+        "count": 46,
+        "baseline_correct": 45,
+        "fusion_correct": 45,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      }
+    },
+    "by_day_index": {
+      "1": {
+        "count": 100,
+        "baseline_correct": 92,
+        "fusion_correct": 92,
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0
+      },
+      "2": {
+        "count": 100,
+        "baseline_correct": 96,
+        "fusion_correct": 96,
+        "repaired": 1,
+        "harmed": 1,
+        "net": 0
+      },
+      "3": {
+        "count": 100,
+        "baseline_correct": 88,
+        "fusion_correct": 86,
+        "repaired": 0,
+        "harmed": 2,
+        "net": -2
+      }
+    },
+    "source_only": true,
+    "target_reads": 0
+  }
+}

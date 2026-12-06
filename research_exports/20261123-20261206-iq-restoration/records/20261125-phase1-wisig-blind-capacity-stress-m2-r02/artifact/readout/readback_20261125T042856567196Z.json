@@ -1,0 +1,109 @@
+{
+  "status": {
+    "status": "SOURCE_TRAINING"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_unrolled_restore.wisig_dura_stress",
+      "dispatch",
+      "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release/runtime.json"
+    ],
+    "visible_gpu": [
+      ""
+    ]
+  },
+  "workers": {
+    "fit-smoke/default": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 108,
+      "tail": [
+        "WISIG_STRESS_FIT default 1 7.578357219696045 3.8593307780101895",
+        "SOURCE_IQ_SMOKE_PASS default target_reads=0"
+      ]
+    },
+    "source-iq/cpu": {
+      "process": null,
+      "gpu": "None",
+      "log_size": 208,
+      "tail": [
+        "STRONG_SOURCE_IQ 4 full",
+        "STRONG_SOURCE_IQ 4 residual"
+      ]
+    },
+    "fit-smoke/strong": {
+      "process": null,
+      "gpu": "3",
+      "log_size": 105,
+      "tail": [
+        "WISIG_STRESS_FIT strong 1 8.068978309631348 2.673276438843459",
+        "SOURCE_IQ_SMOKE_PASS strong target_reads=0"
+      ]
+    },
+    "fit/default": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "fit",
+          "n607-project:/runs/20261125-phase1-wisig-blind-capacity-stress-m2-r02/source_runtime.json",
+          "default"
+        ],
+        "visible_gpu": [
+          "3"
+        ]
+      },
+      "gpu": "3",
+      "log_size": 5873,
+      "tail": [
+        "WISIG_STRESS_FIT default 8600 3.032853364944458 1925.2987857300323",
+        "WISIG_STRESS_FIT default 8700 2.258490562438965 1947.8881979789585"
+      ]
+    },
+    "fit/strong": {
+      "process": {
+        "cwd": "n607-project:/releases/20261125-phase1-wisig-blind-capacity-stress-m2-r02-release",
+        "argv": [
+          "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+          "-u",
+          "-m",
+          "experiments.pamf_unrolled_restore.wisig_dura_stress",
+          "fit",
+          "n607-project:/runs/20261125-phase1-wisig-blind-capacity-stress-m2-r02/source_runtime.json",
+          "strong"
+        ],
+        "visible_gpu": [
+          "6"
+        ]
+      },
+      "gpu": "6",
+      "log_size": 5595,
+      "tail": [
+        "WISIG_STRESS_FIT strong 8300 3.360403060913086 1922.3383352051023",
+        "WISIG_STRESS_FIT strong 8400 3.5260207653045654 1945.5880858381279"
+      ]
+    }
+  },
+  "frozen": [
+    null,
+    null
+  ],
+  "predictions": 0,
+  "checkpoint_smoke": null,
+  "scored": false,
+  "last_controller": [
+    "PACKET_COMPLETED fit-smoke default",
+    "WISIG_STRESS_STARTED source-iq cpu 3691836 None",
+    "WISIG_STRESS_STARTED fit-smoke strong 3693596 3",
+    "PACKET_COMPLETED fit-smoke strong",
+    "WISIG_STRESS_STARTED fit default 3694140 3",
+    "WISIG_STRESS_STARTED fit strong 3694141 6"
+  ]
+}

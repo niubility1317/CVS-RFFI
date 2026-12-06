@@ -1,0 +1,238 @@
+{
+  "state": {
+    "status": "SOURCE_PRACTICAL_EXPANDED_FROZEN_SCORED",
+    "truth_last": true,
+    "target_reads": 0,
+    "optimizer_steps": 0,
+    "passes": {
+      "half_strength_merge": {
+        "lora": false,
+        "wisig": false
+      },
+      "packet_detail_gate": {
+        "lora": false,
+        "wisig": false
+      },
+      "dual_amplitude_proposal": {
+        "lora": false,
+        "wisig": false
+      }
+    }
+  },
+  "controller": false,
+  "shards": {
+    "lora-0": {
+      "smoke": true,
+      "views": 7,
+      "log_bytes": 1597,
+      "failed": false,
+      "most_recent": "EXPANDED_FROZEN_VIEW lora-0 practical_low_urban 3500",
+      "time": 615.4927596696652,
+      "log_growth": 1089
+    },
+    "lora-1": {
+      "smoke": true,
+      "views": 7,
+      "log_bytes": 1597,
+      "failed": false,
+      "most_recent": "EXPANDED_FROZEN_VIEW lora-1 practical_low_urban 3500",
+      "time": 595.4204056216404,
+      "log_growth": 1089
+    },
+    "lora-2": {
+      "smoke": true,
+      "views": 7,
+      "log_bytes": 1597,
+      "failed": false,
+      "most_recent": "EXPANDED_FROZEN_VIEW lora-2 practical_low_urban 3500",
+      "time": 602.1164767947048,
+      "log_growth": 1089
+    },
+    "wisig-0": {
+      "smoke": true,
+      "views": 7,
+      "log_bytes": 3677,
+      "failed": false,
+      "most_recent": "EXPANDED_FROZEN_VIEW wisig-0 practical_low_urban 12600",
+      "time": 402.54407068295404,
+      "log_growth": 2674
+    },
+    "wisig-1": {
+      "smoke": true,
+      "views": 7,
+      "log_bytes": 3677,
+      "failed": false,
+      "most_recent": "EXPANDED_FROZEN_VIEW wisig-1 practical_low_urban 12600",
+      "time": 409.36619128100574,
+      "log_growth": 2674
+    }
+  },
+  "results": {
+    "lora": {
+      "half_strength_merge": {
+        "paired": {
+          "clean": {
+            "repaired": 2,
+            "harmed": 2,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 284,
+            "harmed": 281,
+            "net": 3,
+            "difference_pp": 0.004761904761904762
+          },
+          "practical_low_urban": {
+            "repaired": 88,
+            "harmed": 96,
+            "net": -8,
+            "difference_pp": -0.0761904761904762
+          }
+        },
+        "ci": [
+          -0.07142857142857142,
+          0.07936507936507936
+        ],
+        "passes": false
+      },
+      "packet_detail_gate": {
+        "paired": {
+          "clean": {
+            "repaired": 1,
+            "harmed": 1,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 294,
+            "harmed": 284,
+            "net": 10,
+            "difference_pp": 0.015873015873015872
+          },
+          "practical_low_urban": {
+            "repaired": 79,
+            "harmed": 89,
+            "net": -10,
+            "difference_pp": -0.09523809523809523
+          }
+        },
+        "ci": [
+          -0.05714285714285714,
+          0.09206349206349207
+        ],
+        "passes": false
+      },
+      "dual_amplitude_proposal": {
+        "paired": {
+          "clean": {
+            "repaired": 1,
+            "harmed": 1,
+            "net": 0,
+            "difference_pp": 0.0
+          },
+          "six_scene": {
+            "repaired": 281,
+            "harmed": 269,
+            "net": 12,
+            "difference_pp": 0.01904761904761905
+          },
+          "practical_low_urban": {
+            "repaired": 78,
+            "harmed": 84,
+            "net": -6,
+            "difference_pp": -0.05714285714285714
+          }
+        },
+        "ci": [
+          -0.05238095238095238,
+          0.0905158730158728
+        ],
+        "passes": false
+      }
+    },
+    "wisig": {
+      "half_strength_merge": {
+        "paired": {
+          "clean": {
+            "repaired": 0,
+            "harmed": 1,
+            "net": -1,
+            "difference_pp": -0.003968253968253968
+          },
+          "six_scene": {
+            "repaired": 913,
+            "harmed": 622,
+            "net": 291,
+            "difference_pp": 0.19246031746031747
+          },
+          "practical_low_urban": {
+            "repaired": 407,
+            "harmed": 260,
+            "net": 147,
+            "difference_pp": 0.5833333333333334
+          }
+        },
+        "ci": [
+          0.1402116402116402,
+          0.2447089947089947
+        ],
+        "passes": false
+      },
+      "packet_detail_gate": {
+        "paired": {
+          "clean": {
+            "repaired": 2,
+            "harmed": 0,
+            "net": 2,
+            "difference_pp": 0.007936507936507936
+          },
+          "six_scene": {
+            "repaired": 471,
+            "harmed": 493,
+            "net": -22,
+            "difference_pp": -0.01455026455026455
+          },
+          "practical_low_urban": {
+            "repaired": 212,
+            "harmed": 179,
+            "net": 33,
+            "difference_pp": 0.13095238095238096
+          }
+        },
+        "ci": [
+          -0.05555555555555555,
+          0.026455026455026454
+        ],
+        "passes": false
+      },
+      "dual_amplitude_proposal": {
+        "paired": {
+          "clean": {
+            "repaired": 2,
+            "harmed": 0,
+            "net": 2,
+            "difference_pp": 0.007936507936507936
+          },
+          "six_scene": {
+            "repaired": 423,
+            "harmed": 453,
+            "net": -30,
+            "difference_pp": -0.01984126984126984
+          },
+          "practical_low_urban": {
+            "repaired": 178,
+            "harmed": 167,
+            "net": 11,
+            "difference_pp": 0.04365079365079365
+          }
+        },
+        "ci": [
+          -0.05952380952380952,
+          0.017873677248677156
+        ],
+        "passes": false
+      }
+    }
+  }
+}

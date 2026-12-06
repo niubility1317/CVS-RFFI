@@ -1,0 +1,226 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 两路保相位径向幅度提案",
+  "description": "冻结上一版全包输出，加入可变符号的新幅度修正。比较接收幅度方向与加入备选恢复幅度方向。在同包源 U 上用冻结教师保护原判对包对实际竞争类的余量。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "20261130-phase1-unified-source-fit-cache-s2026113307-r01"
+  ],
+  "code": {
+    "commit": "c2083aaa3d00efd8ac3bbbb21fde7e48c8177aeb",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, original FP32 numerical policy; GPU3 LoRa and GPU1 WiSig.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_radial_proposal_source.py",
+      "experiments/pamf_lora_main/unified_radial_proposal.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa complex64 [B,8192]. WiSig float32 [B,2,256], I then Q. Identical fusion and independent fits.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "roles": {
+      "fit": "Same 2048 U physical training packets and 512 held, two registered Practical observations, Clean controls. Rival inferred from same-packet frozen parent logits. TX labels and target remain outside fit.",
+      "validation": "Original 1200/1800 V physical rows. Clean and six Practical. 37 existing reads plus two new matched reads before separate CPU truth."
+    },
+    "physical_ids_ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01 / 20261130-phase1-unified-source-fit-cache-s2026113307-r01 source U and 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 for prediction-only source V",
+    "completion_criterion": "Same source gate both sides. Positive six-scene paired 95% lower bound, Clean and low urban net ≥0, worst source RX and TX in three key fields ≥−1 pp.",
+    "exposure": "Previously reported source V panel. Historical worst target receiver evidence stays external and is not read by this run.",
+    "claim_scope": "Phase1 source-only falsification in Clean and six Practical scenes."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Frozen same-source 9197-parameter parent, zero-initialized addition from 2618 new parameters, archive 0b8a086fd.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Same-contract original 2560 source U physical IDs, Practical paired frozen branches plus W24 E104 or Tri-SIG-TIME SSL F0 teacher outputs.."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Same source U physical order and paired Clean IQ."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+        "role": "Source V IQ cache for frozen prediction only."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-local-detail-source-s2026122291-r01",
+        "role": "Same-contract frozen parent and 37 archived V readouts. V rows accessed only after current fitting."
+      }
+    ],
+    "selection_rule": "300 AdamW steps lr .00035. Positive-real amplitude on original phase. New measurement and alternate directions use RMS-normalized log amplitude gaps and 64/32 local averaging. 4% combined RMS cap. Preserves true-class proxy margin against exact strongest rival of the frozen parent, all rules identical for every class and dataset. Original source promotion rule."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-radial-proposal",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01 experiments.pamf_lora_main.unified_radial_proposal_source",
+    "gpu_policy": "One owned worker each on GPU3 LoRa and GPU1 WiSig; measured available capacity before release.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01",
+    "stop_rule": "Stop only the affected owned worker on contract/provenance violation, nonfinite execution, incompatible native IQ, colliding output, or incomplete prediction freeze."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "repair and harm against full strong branches and prior whole-packet gate",
+      "two directions at matched weights and total cap",
+      "held source U original harm recovery and full seven-view RX/TX source truth"
+    ],
+    "dimensions": [
+      "native LoRa 8192 and WiSig 256",
+      "Clean and six Practical",
+      "37 archived and two new reads"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_radial_proposal_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "RadialProposalFusion",
+      "purpose": "Same-weight received-only direction versus adding the alternate recovery amplitude direction.",
+      "config_ref": "experiments/pamf_lora_main/unified_radial_proposal_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "native_points": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122301,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122301
+      },
+      "seed_notes": "Physical role assignment from original U split seed 2026122261. Optimizer and paired bootstrap use 2026122301. Source V panel and simulated views remain registered.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00035,
+        "steps": 300
+      },
+      "budget_ref": "300 new-proposal steps on GPU3. Same fixed U partition as parent.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_radial_proposal_source worker n607-project:/releases/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "RadialProposalFusion",
+      "purpose": "Same-weight received-only direction versus adding the alternate recovery amplitude direction.",
+      "config_ref": "experiments/pamf_lora_main/unified_radial_proposal_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01-release/runtime.json",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2048,
+        "held_packets": 512,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "native_points": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122301,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122301
+      },
+      "seed_notes": "Physical role assignment from original U split seed 2026122261. Optimizer and paired bootstrap use 2026122301. Source V panel and simulated views remain registered.",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.00035,
+        "steps": 300
+      },
+      "budget_ref": "300 new-proposal steps on GPU1. Same fixed U partition as parent.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_radial_proposal_source worker n607-project:/releases/20261202-phase1-unified-practical-radial-proposal-source-s2026122301-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "head.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ]
+}

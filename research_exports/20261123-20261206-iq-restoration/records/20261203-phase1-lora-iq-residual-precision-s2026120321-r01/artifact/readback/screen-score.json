@@ -1,0 +1,843 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "lora",
+  "receiver": "n210_3",
+  "count": 600,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 99.83333333333333,
+      "practical_low_urban": 60.0
+    },
+    "direct": {
+      "clean": 99.83333333333333,
+      "practical_low_urban": 44.666666666666664
+    },
+    "dura": {
+      "clean": 99.83333333333333,
+      "practical_low_urban": 45.0
+    },
+    "real_gain": {
+      "clean": 99.83333333333333,
+      "practical_low_urban": 60.16666666666667
+    },
+    "isotropic_parent": {
+      "clean": 99.83333333333333,
+      "practical_low_urban": 60.0
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "dura": 0,
+    "real_gain": 0,
+    "isotropic_parent": 0
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 140,
+      "harmed": 48,
+      "net": 92,
+      "half_nets": [
+        51,
+        41
+      ],
+      "difference_pp": 15.333333333333334,
+      "ci95_difference_pp": [
+        11.0,
+        19.5
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 138,
+      "harmed": 48,
+      "net": 90,
+      "half_nets": [
+        52,
+        38
+      ],
+      "difference_pp": 15.0,
+      "ci95_difference_pp": [
+        10.6625,
+        19.166666666666668
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 5,
+      "harmed": 6,
+      "net": -1,
+      "half_nets": [
+        3,
+        -4
+      ],
+      "difference_pp": -0.16666666666666666,
+      "ci95_difference_pp": [
+        -1.1666666666666667,
+        0.8333333333333334
+      ],
+      "passes": false
+    },
+    "isotropic_parent": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=2 and full net >=6; clean net >=-1",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "clean_pairs": {
+    "direct": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "dura": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "isotropic_parent": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "by_tx": {
+    "0": {
+      "count": 68,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 48.529411764705884,
+            "direct": 36.76470588235294,
+            "dura": 30.88235294117647,
+            "real_gain": 48.529411764705884,
+            "isotropic_parent": 48.529411764705884
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 15,
+              "harmed": 7,
+              "net": 8
+            },
+            "dura": {
+              "repaired": 17,
+              "harmed": 5,
+              "net": 12
+            },
+            "real_gain": {
+              "repaired": 1,
+              "harmed": 1,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "count": 69,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 57.971014492753625,
+            "direct": 43.47826086956522,
+            "dura": 43.47826086956522,
+            "real_gain": 62.31884057971014,
+            "isotropic_parent": 57.971014492753625
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 17,
+              "harmed": 7,
+              "net": 10
+            },
+            "dura": {
+              "repaired": 18,
+              "harmed": 8,
+              "net": 10
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 3,
+              "net": -3
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "count": 56,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 55.35714285714286,
+            "direct": 30.357142857142854,
+            "dura": 35.714285714285715,
+            "real_gain": 53.57142857142857,
+            "isotropic_parent": 55.35714285714286
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 17,
+              "harmed": 3,
+              "net": 14
+            },
+            "dura": {
+              "repaired": 15,
+              "harmed": 4,
+              "net": 11
+            },
+            "real_gain": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "count": 57,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 98.24561403508771,
+            "direct": 98.24561403508771,
+            "dura": 98.24561403508771,
+            "real_gain": 98.24561403508771,
+            "isotropic_parent": 98.24561403508771
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 31.57894736842105,
+            "direct": 28.07017543859649,
+            "dura": 28.07017543859649,
+            "real_gain": 29.82456140350877,
+            "isotropic_parent": 31.57894736842105
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 7,
+              "harmed": 5,
+              "net": 2
+            },
+            "dura": {
+              "repaired": 7,
+              "harmed": 5,
+              "net": 2
+            },
+            "real_gain": {
+              "repaired": 1,
+              "harmed": 0,
+              "net": 1
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "count": 59,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 49.152542372881356,
+            "direct": 33.89830508474576,
+            "dura": 37.28813559322034,
+            "real_gain": 49.152542372881356,
+            "isotropic_parent": 49.152542372881356
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 14,
+              "harmed": 5,
+              "net": 9
+            },
+            "dura": {
+              "repaired": 12,
+              "harmed": 5,
+              "net": 7
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "5": {
+      "count": 51,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 90.19607843137256,
+            "direct": 72.54901960784314,
+            "dura": 68.62745098039215,
+            "real_gain": 90.19607843137256,
+            "isotropic_parent": 90.19607843137256
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 11,
+              "harmed": 2,
+              "net": 9
+            },
+            "dura": {
+              "repaired": 12,
+              "harmed": 1,
+              "net": 11
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "6": {
+      "count": 55,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 69.0909090909091,
+            "direct": 49.09090909090909,
+            "dura": 49.09090909090909,
+            "real_gain": 69.0909090909091,
+            "isotropic_parent": 69.0909090909091
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 12,
+              "harmed": 1,
+              "net": 11
+            },
+            "dura": {
+              "repaired": 12,
+              "harmed": 1,
+              "net": 11
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "count": 63,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 65.07936507936508,
+            "direct": 49.2063492063492,
+            "dura": 41.269841269841265,
+            "real_gain": 63.49206349206349,
+            "isotropic_parent": 65.07936507936508
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 20,
+              "harmed": 10,
+              "net": 10
+            },
+            "dura": {
+              "repaired": 21,
+              "harmed": 6,
+              "net": 15
+            },
+            "real_gain": {
+              "repaired": 2,
+              "harmed": 1,
+              "net": 1
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "8": {
+      "count": 61,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 73.77049180327869,
+            "direct": 55.73770491803278,
+            "dura": 65.57377049180327,
+            "real_gain": 75.40983606557377,
+            "isotropic_parent": 73.77049180327869
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 13,
+              "harmed": 2,
+              "net": 11
+            },
+            "dura": {
+              "repaired": 10,
+              "harmed": 5,
+              "net": 5
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 1,
+              "net": -1
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    },
+    "9": {
+      "count": 61,
+      "views": {
+        "clean": {
+          "accuracy_percent": {
+            "candidate": 100.0,
+            "direct": 100.0,
+            "dura": 100.0,
+            "real_gain": 100.0,
+            "isotropic_parent": 100.0
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "dura": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        },
+        "practical_low_urban": {
+          "accuracy_percent": {
+            "candidate": 63.934426229508205,
+            "direct": 50.81967213114754,
+            "dura": 54.09836065573771,
+            "real_gain": 63.934426229508205,
+            "isotropic_parent": 63.934426229508205
+          },
+          "candidate_minus": {
+            "direct": {
+              "repaired": 14,
+              "harmed": 6,
+              "net": 8
+            },
+            "dura": {
+              "repaired": 14,
+              "harmed": 8,
+              "net": 6
+            },
+            "real_gain": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            },
+            "isotropic_parent": {
+              "repaired": 0,
+              "harmed": 0,
+              "net": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "median_relative_iq_edit": {
+    "clean": 3.0598390488023597e-09,
+    "practical_low_urban": 7.325829187720956e-08
+  }
+}

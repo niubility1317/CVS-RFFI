@@ -1,0 +1,230 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+  "group_id": "phase1-wisig-paired-residual-consistency",
+  "display_name": "WiSig real-frequency mixture with physical error guard",
+  "description": "Continue fixed source-only s3465 frequency mixture with per-source-packet IQ error guard relative to the better fixed DURA/R17 teacher.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "r02",
+    "r07",
+    "r17",
+    "real-gain",
+    "F-free",
+    "source-screen",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+    "20261128-phase1-wisig-r17-spectral-gain-s2026112877-r01",
+    "20261128-phase1-wisig-r17-full-source-s2026112889-r01",
+    "20261128-phase1-wisig-r17-urban-source-s2026112893-r01",
+    "20261128-phase1-wisig-r17-gain-dose-s2026112901-r01",
+    "20261128-phase1-wisig-r17-amplitude-gain-s2026112905-r01",
+    "20261128-phase1-wisig-r17-internal-gain-s2026112909-r01",
+    "20261128-phase1-wisig-r17-internal-joint-s2026112917-r01",
+    "20261128-phase1-wisig-r07-action-joint-s2026112925-r01",
+    "20261128-phase1-wisig-r07-action-strong-s2026112937-r01",
+    "20261128-phase1-wisig-r07-action-continue-s2026112945-r01",
+    "20261128-phase1-wisig-r02-coarse-joint-s2026112953-r01",
+    "20261128-phase1-wisig-r07-packet-contrast-s2026112969-r01",
+    "20261128-phase1-wisig-r17-packet-gate-s2026112985-r01",
+    "20261128-phase1-wisig-r17-consensus-s2026113009-r01",
+    "20261128-phase1-wisig-r07-group-robust-s2026113025-r01",
+    "20261128-phase1-wisig-r07-paired-residual-s2026113049-r01",
+    "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+    "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+    "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+    "20261128-phase1-wisig-frequency-mix-s2026113465-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前聊天 01a2204f-647a-7903-ba29-81cfe8f8749b 的融合研发目标及 N607 有显存即启动要求。",
+  "code": {
+    "commit": "bab926fb6ab76804bcdd4cffa44cdd489dcbea5b",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI PyTorch CUDA FP32 TF32off; independent CPU scorer",
+    "cwd": "n607-project:/releases/20261128-phase1-wisig-frequency-guard-s2026113505-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "Source U_s only: same physical row in independently generated epochs 01 and 02, both low urban and quantile >=0.15, intersect existing allowed U pool. Verified 1039 IDs; no V or target.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Two original source residual/post_sync/noEQ simulations, 25 MHz, 2462 MHz, different epoch namespaces; target historical residual uses 2450 MHz."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "external_method_exception": null,
+    "claim_scope": "Only source U clean IQ and its two allowed simulated residual views; no F, TX labels, pseudo labels, V or target reads. Both views matched by source physical row."
+  },
+  "checkpoint": {
+    "initialization": "Fixed s3465 source-only frequency mixture, DURA v1 and R17 frozen.",
+    "sources": [
+      {
+        "ref": "20261128-phase1-dura-realgain-crossdata-s2026112845-r02",
+        "role": "WiSig source-only realgain and prior physical-gain candidate as frozen controls; source V RX1 already exposed"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "Full unroll_unshared R17 E20/4940; source-only TX-free F-free training"
+      },
+      {
+        "ref": "20261127-phase1-lora-wisig-packet-dura-s2026113021-r02",
+        "role": "WiSig source U-trained PacketUNet parent of realgain"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-probe-action-s2026113073-r01",
+        "role": "source-only frozen probe estimator and packet gain, selected on source V; no target feedback"
+      },
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "role": "fixed DURA v1 source-only waveform teacher, same original 7/63/30 contract"
+      },
+      {
+        "ref": "20261128-phase1-wisig-r07-physical-distill-s2026113169-r01",
+        "role": "source-only physical-teacher R07 estimator and real gain initialization"
+      },
+      {
+        "ref": "20261128-phase1-wisig-pair-consistency-s2026113297-r01",
+        "role": "source-only paired residual R07 and gain final 1500 steps fixed before later screening"
+      },
+      {
+        "ref": "20261128-phase1-wisig-frequency-mix-s2026113465-r01",
+        "role": "source-only frequency mixture fixed final 1500 steps before target screen"
+      }
+    ],
+    "contract_check_ref": "Original F0 source roles, existing validation_full IDs, strict source-only frozen checkpoint proofs",
+    "provenance_verdict": "No LoRa checkpoints used. WiSig source U-only parents and fixed source-selected R17 have compatible original contract; prior RX1 screen used for development.",
+    "selection_rule": "Fixed final 1500 additional source updates; no target-based checkpoint selection; separately preregister target screen."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "One worker on first GPU with >=8192 MiB free in order 7,2,3,6,1,4,0,5; LoRa GPU5 protected.",
+    "remote_run_root": "n607-project:/runs/20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+    "remote_log_root": "n607-project:/runs/20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+    "local_artifact_root": "project:/local_artifacts/20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_wisig_frequency_guard_train publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261128-phase1-wisig-frequency-guard-s2026113505-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop on illegal source/checkpoint, output collision, nonfinite update, absent finite nonzero first-step gradients for gain directions or R07. Preserve other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.log",
+    "fit.json",
+    "gain.pt"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source loss",
+      "training seconds",
+      "peak CUDA memory",
+      "finite gradients",
+      "frozen checkpoint proof"
+    ],
+    "dimensions": [
+      "source U_s training only; later target screen separately preregistered"
+    ],
+    "prediction_ref": "pending separately registered target screen",
+    "scorer_ref": "pending separately registered independent target scorer"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_frequency_guard",
+      "method": "Continue per-frequency real mixing with coefficient 2.0 source IQ error hinge against the better fixed DURA/R17 source teacher, plus paired consistency, clean and spectral smoothness.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_wisig_frequency_guard_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261128-phase1-wisig-frequency-guard-s2026113505-r01-release/runtime.json",
+      "data_overrides": {
+        "U_pool": 1039,
+        "U_batch": 16,
+        "views_per_packet": 2,
+        "source_V_reads": 0,
+        "target_reads": 0,
+        "F_reads": 0,
+        "TX_reads": 0,
+        "pseudo_labels": 0
+      },
+      "seeds": {
+        "model": 2026113505,
+        "split": 392005,
+        "data": 2026113505,
+        "augmentation": 2026101912,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model and source batch RNG 2026113505; frozen parent s3465 and original source cache epochs 01/02.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "optimizer": "AdamW frequency-mixing network LR 1e-4, weight decay 1e-4, cosine to 1e-6; DURA and R17 frozen.",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1500 additional source updates x16 U packets x two views, 1039 source physical packets plus s3465 and earlier model costs.",
+      "output_root": "n607-project:/runs/20261128-phase1-wisig-frequency-guard-s2026113505-r01",
+      "log_path": "n607-project:/runs/20261128-phase1-wisig-frequency-guard-s2026113505-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_wisig_frequency_guard_train fit n607-project:/releases/20261128-phase1-wisig-frequency-guard-s2026113505-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "fit.log",
+        "fit.json",
+        "gain.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "s3465 source-only final checkpoint was fixed before its target screen; its development screen did not meet all pre-registered control thresholds.",
+    "Source clean IQ determines physical teacher error only during training; no F/TX/V/target or pseudo-label reads.",
+    "Source simulation is 2462 MHz; historical target is 2450 MHz residual/post-sync/noEQ; target test decides recognition benefit."
+  ],
+  "registered_at": "2026-11-28T16:29:00+00:00"
+}

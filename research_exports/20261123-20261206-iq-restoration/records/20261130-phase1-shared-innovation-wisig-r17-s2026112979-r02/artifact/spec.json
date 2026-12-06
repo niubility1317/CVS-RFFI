@@ -1,0 +1,132 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+  "group_id": "phase1-crossdata-shared-dura-realgain",
+  "display_name": "Shared innovation WiSig source-selected R17 teacher replacement",
+  "description": "Random-initialized WiSig source-U restoration; source-selected R17 waveform teacher and authorized frozen F0 teacher.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户于 2026-11-28 明确授权两数据集源域教师指导训练；只用各自合法源 U 模拟 clean/受扰配对，隐藏 U 的 TX 真值，禁止源 V 和目标参与训练。",
+  "parent_run_ids": [
+    "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+    "20261027-phase1-pamf-repl-shuffled-views-m16-r02"
+  ],
+  "code": {
+    "commit": "aa3161150197f9032482aee0a1b09d6d5b2d465d",
+    "checkout": "n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 / TF32 off, CPU independent scorer",
+    "cwd": "n607-project:/releases/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "contract_ref": "ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE R02 source cache",
+    "representation": "256 complex IQ; source U subset of original 56700 U, excluding 4096 source calibration IDs",
+    "source_receivers": [
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "train": "source U only",
+      "validation": "none; fixed terminal checkpoint"
+    },
+    "physical_ids_ref": "R02 source U 56700; source_iq excludes fixed 4096 calibration IDs and trains on remaining 52604",
+    "views": [
+      "source U online simulated clean and received"
+    ],
+    "exposure": "Historical Full and previous formal target results exposed; new method fixed afterwards."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "User-authorized frozen source teachers and simulated source U pairs; no U TX truth, V, or target for training or selection."
+  },
+  "checkpoint": {
+    "initialization": "Random hidden layers, zero identity output heads, three copied random priors; no restoration checkpoint.",
+    "sources": [
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17/unroll_unshared/native_map_prior/final.pt",
+        "role": "frozen source-selected R17 waveform teacher, selected before target evaluation"
+      },
+      {
+        "ref": "20261027-phase1-pamf-repl-shuffled-views-m16-r02 Main split F0 seed2026092701",
+        "role": "frozen authorized default-head recognition teacher"
+      }
+    ],
+    "selection_rule": "Fixed terminal step 10000; no source V or target selection for student."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a2204f-bfeb-7fa1-bda9-d8961e4ee178",
+    "gpu_policy": "N607 GPU 6, >=8192 MiB free, one run worker",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02",
+    "launch_command": "python -m experiments.pamf_lora_main.shared_r17_replacement_train publish --variant innovation --repo n607-project:/wisig-r69-screen-audit/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02/release --context project:/local_artifacts/20261129-phase1-shared-scratch-relaxed-s2026112967-r01/context.json --ssh-config project:/tools/n607_ssh_config",
+    "stop_rule": "Stop affected run on provenance/data-contract mismatch, occupied immutable output, no source-only checkpoint smoke, nonfinite loss/gradient, prediction matrix mismatch, query or truth-boundary violation; preserve partial artifacts and all other processes."
+  },
+  "expected_artifacts": [
+    "wisig/model.pt",
+    "wisig/fit.json",
+    "wisig-worker.log",
+    "state.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "paired repaired/harmed/net",
+      "95% paired bootstrap",
+      "fixed two-half net",
+      "training seconds",
+      "peak GPU bytes",
+      "parameters"
+    ],
+    "dimensions": [
+      "dataset",
+      "source U simulation only",
+      "training and GPU costs"
+    ],
+    "prediction_ref": null,
+    "scorer_ref": null
+  },
+  "rows": [
+    {
+      "row_id": "wisig",
+      "method": "Shared innovation restoration, independent source-selected R17 teacher replacement",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/shared_r17_replacement_train.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02-release/runtime.json",
+      "data_overrides": {
+        "training": "source U generic paired simulation; same-contract frozen waveform and recognition teachers; no U TX, V or target"
+      },
+      "seeds": {
+        "model": 2026112979,
+        "split": 392005,
+        "data": 2026112981,
+        "augmentation": 2026112980,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed 2026112979; data selection seed +2; simulation seed +1; source split 392005.",
+      "scenario": [
+        "online source U identity, random FIR, phase and noise"
+      ],
+      "optimizer": "AdamW lr 0.0003, weight decay 0.0001, cosine ending 0.00003",
+      "budget_ref": "10000 updates, batch 16; fixed final checkpoint",
+      "output_root": "n607-project:/runs/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02/wisig",
+      "log_path": "n607-project:/runs/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02/wisig-worker.log",
+      "command": "python -u -m experiments.pamf_lora_main.shared_r17_replacement_train worker n607-project:/releases/20261130-phase1-shared-innovation-wisig-r17-s2026112979-r02-release/runtime.json",
+      "expected_artifacts": [
+        "model.pt",
+        "fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R69 default-teacher eligibility unresolved after target-informed designation; old WiSig row stopped and preserved.",
+    "R17/R07/R02 have the original 7/63/30 source contract and source-before-target selection.",
+    "Target history exposed; this is developmental formal evaluation.",
+    "docs/goals/SHARED_WISIG_TEACHER_ELIGIBILITY_20261130.md"
+  ],
+  "registered_at": "2026-11-29T18:41:24.579801+00:00",
+  "replaces_run_id": "20261130-phase1-shared-innovation-s2026112979-r01"
+}

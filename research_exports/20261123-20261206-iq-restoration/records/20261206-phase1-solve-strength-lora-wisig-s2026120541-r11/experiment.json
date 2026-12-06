@@ -1,0 +1,294 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-phase1-solve-strength-lora-wisig-s2026120541-r11",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "接收一致性求解强度的双侧匹配试验",
+  "description": "r10固定真扰动真接收作用显示求解强度增大可增加低城区冻结判决匹配。此轮训练和推理只将求解强度由0.7改变到1.5或3，实际使用估计接收作用和扰动；两侧各自从零训练。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "f-free",
+    "solver-strength",
+    "one-mechanism"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-clean-noise-lora-wisig-s2026120541-r07",
+    "20261206-diagnostic-oracle-solver-lora-wisig-s2026120541-r10"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前目标要求根据已核实同权重机制证据改进，用户授权两侧并行版本。",
+  "code": {
+    "commit": "8512f7dbb5c44f750b844394903648ff094cfc97",
+    "checkout": "n607-project:\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "n607-project:/runs/20261205-phase1-observation-gain-lora-wisig-s2026120541-r03/SIDE/source-selection.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "两侧分别使用各自数据集的合法源 U IQ，各1280物理包，隐藏真实TX。",
+      "V": "各自既有600个源物理包三景，独立预测冻结后评分。"
+    },
+    "train_ratio": "既有 LoRa 与 WiSig 7%/63%/30% 合同。每侧 U_s 取 1280 包；模拟反事实另外 60 包。",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "三景 600 源 V 包及强对照复用 r04。Clean48 父比较采用 r05 冻结同包判决。",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子已曝光源开发面板；正式三种子七景按源筛查结果晋级。"
+  },
+  "checkpoint": {
+    "initialization": "各侧及各强度从零初始化，同一个seed和原共享结构；不加载历史恢复器进入训练。",
+    "sources": [
+      {
+        "ref": "n607-project:/runs/20261206-phase1-clean-noise-lora-wisig-s2026120541-r07/SIDE/noise64/model.pt",
+        "role": "冻结后等编辑量比较，训练不读取。"
+      }
+    ],
+    "contract_check_ref": "R26 同源 U/V 角色、392005 split、LoRa W24 E104 / WiSig F0 原头与冻结 V 分支 cache。",
+    "provenance_verdict": "两个恢复器训练均从零，识别器与 R17 仅按既有同合同推理用途加载。",
+    "selection_rule": "固定640次更新末步冻结。对r07 noise64同包判决、等编辑波形及原强对照分别评分；双侧满足原筛查才可进入正式验证。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前共享恢复虚假扰动抑制",
+    "gpu_policy": "LoRa GPU3、6，WiSig GPU0、4，各卡一个本轮训练或预测进程。",
+    "remote_run_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11",
+    "remote_log_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11",
+    "local_artifact_root": "project:\\local_artifacts\\20261206-phase1-solve-strength-lora-wisig-s2026120541-r11",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json",
+    "stop_rule": "数据合同不匹配、系统技术失败、非法数据或模型状态、预测不完整时中止，保留所有已写产物。"
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/state.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/score.log",
+    "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/submit.json",
+    "n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/controller.log",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/prepare.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/predictions.npz",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/prediction.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/source-scores.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/prepare.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/predictions.npz",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/prediction.json",
+    "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同配方0.7对照的各景改对改错及配对区间",
+      "等编辑量配对",
+      "两强对照共同错包修正",
+      "最差RX和逐TX/day",
+      "实际训练与B1延迟"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/SIDE/predictions.npz",
+    "scorer_ref": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-solve15",
+      "method": "solve15",
+      "purpose": "同一物理求解器的观测一致性权重单因素",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve15/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "solve_strength": 1.5
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve15",
+      "log_path": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve15/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json lora solve15",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve15/model.pt",
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve15/fit.json"
+      ]
+    },
+    {
+      "row_id": "lora-solve30",
+      "method": "solve30",
+      "purpose": "同一物理求解器的观测一致性权重单因素",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve30/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 6,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 5,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "solve_strength": 3.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve30",
+      "log_path": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve30/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json lora solve30",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve30/model.pt",
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/lora/solve30/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-solve15",
+      "method": "solve15",
+      "purpose": "同一物理求解器的观测一致性权重单因素",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve15/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 0,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "solve_strength": 1.5
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve15",
+      "log_path": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve15/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json wisig solve15",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve15/model.pt",
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve15/fit.json"
+      ]
+    },
+    {
+      "row_id": "wisig-solve30",
+      "method": "solve30",
+      "purpose": "同一物理求解器的观测一致性权重单因素",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve30/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "physical_fit_packets": 1280,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "solve_strength": 3.0
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。",
+      "output_root": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve30",
+      "log_path": "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve30/train.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train n607-project:/releases/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11-release/runtime.json wisig solve30",
+      "expected_artifacts": [
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve30/model.pt",
+        "n607-project:/runs/20261206-phase1-solve-strength-lora-wisig-s2026120541-r11/wisig/solve30/fit.json"
+      ]
+    }
+  ],
+  "notes": [
+    "r10真噪声真作用低城区：0.7到3.0分别让LoRa和WiSig多匹配22和4包。真量只用于源诊断，训练和正式推理使用当前IQ估计。",
+    "r07/noise64作为完全匹配的0.7求解对照，冻结预测与等最终编辑波形均复用该权重。",
+    "两侧分别使用各自数据集的源U，绝不混合作同一训练集。"
+  ],
+  "registered_at": "2026-12-05T16:43:25+00:00"
+}

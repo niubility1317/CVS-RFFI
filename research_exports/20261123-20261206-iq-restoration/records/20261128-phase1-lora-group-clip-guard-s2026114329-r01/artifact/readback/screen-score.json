@@ -1,0 +1,114 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 300,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "adapted_r69",
+    "parent_fusion",
+    "joint_fusion"
+  ],
+  "correct": {
+    "clean": [
+      293,
+      291,
+      289,
+      293,
+      289,
+      292
+    ],
+    "practical_low_urban": [
+      132,
+      81,
+      186,
+      132,
+      185,
+      186
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 71,
+      "harmed": 17,
+      "net": 54,
+      "half_nets": [
+        25,
+        29
+      ],
+      "ci95": [
+        37.0,
+        72.0
+      ],
+      "passes": true
+    },
+    "lora_native_r17": {
+      "repaired": 124,
+      "harmed": 19,
+      "net": 105,
+      "half_nets": [
+        63,
+        42
+      ],
+      "ci95": [
+        84.0,
+        126.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 9,
+      "harmed": 9,
+      "net": 0,
+      "half_nets": [
+        -2,
+        2
+      ],
+      "ci95": [
+        -8.0,
+        9.0
+      ],
+      "passes": false
+    },
+    "adapted_r69": {
+      "repaired": 69,
+      "harmed": 15,
+      "net": 54,
+      "half_nets": [
+        28,
+        26
+      ],
+      "ci95": [
+        38.0,
+        72.0
+      ],
+      "passes": true
+    },
+    "parent_fusion": {
+      "repaired": 7,
+      "harmed": 6,
+      "net": 1,
+      "half_nets": [
+        -1,
+        2
+      ],
+      "ci95": [
+        -6.0,
+        8.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "lora_native_r17": 1,
+    "real_gain": 3,
+    "adapted_r69": -1,
+    "parent_fusion": 3
+  },
+  "promote": false,
+  "formal_acceptance_complete": false,
+  "r69_identity": "LoRa source-trained R69 architecture with historical gate and half-dose; not WiSig DURA v1",
+  "exposure": "Historical full benchmark exposed; n210_1 clean guard excludes 1200 goal-exposed IDs."
+}

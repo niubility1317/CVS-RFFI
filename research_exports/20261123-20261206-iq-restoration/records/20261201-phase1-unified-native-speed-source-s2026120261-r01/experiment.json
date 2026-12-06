@@ -1,0 +1,191 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-native-speed-source-s2026120261-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Native fused runtime exact recognition parity and latency comparison",
+  "description": "Use the formal model and original raw protection. Reuse the three adjoint innovations and then capture the same compute using CUDA Graph at each fixed native shape.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "20261201-phase1-unified-measurement-fusion-source-s2026120251-r01"
+  ],
+  "code": {
+    "commit": "d7ae1f85bcc83d3b8187e3641d9c4e029c3857f4",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 RTX 3090, physical GPU 1 LoRa and GPU 5 WiSig, FP32 and TF32 disabled.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-native-speed-source-s2026120261-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa input/output complex64 [B,8192]. WiSig input/output float32 [B,2,256] native I then Q. Both deployment sides execute the same UnifiedInheritedFusion modules, with independent legally sourced weights and phase/scale state.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "screen": "First 128 rows of a new physical-ID-disjoint source U panel in all seven views, plus real source cached impaired U checkpoint smoke."
+    },
+    "physical_ids_ref": "Fixed new panel seed 2026120262 excludes all previous U panels through 2026120252 as well as fit. Use true original paired IQ shape.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Known source-trained dual paths only. No source V, source U true TX or target use."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "none",
+    "claim_scope": "Execution parity and latency of the original candidate on the fixed source panel. Zero optimization and target reads."
+  },
+  "checkpoint": {
+    "initialization": "Formal same source-frozen parent run 20261201-phase1-unified-inherited-fusion-source-s2026120171-r02, same raw_protection mode.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Same frozen dual branches and raw guard for all execution comparisons."
+      },
+      {
+        "ref": "20261130-phase1-unified-source-fit-cache-s2026113307-r01",
+        "role": "Original lawful source U impaired IQ for actual no-query smoke."
+      }
+    ],
+    "selection_rule": "All three execution modes retain original stages and six CG updates. Declare source parity where every replayed class equals original and maximum complex native error is at most 0.0005. These runs never select a new accuracy algorithm."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "One worker per physical GPU, LoRa 1 and WiSig 5, at least 8192 MiB free on both.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-native-speed-source-s2026120261-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261201-phase1-unified-native-speed-source-s2026120261-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261201-phase1-unified-native-speed-source-s2026120261-r01 experiments.pamf_lora_main.unified_native_speed_probe",
+    "stop_rule": "Stop on malformed frozen source or checkpoint, failed source-cached native I/Q or graph replay smoke, nonfinite/invalid solve, missing source rows, duplicate output or no capacity."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "lora/screen.json",
+    "lora/worker.log",
+    "wisig/screen.json",
+    "wisig/worker.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Same packet top-1 parity and maximum complex IQ error",
+      "36 synchronous alternating G trials after six warmups per mode and batch",
+      "Median and P95 B1 and LoRa B4/WiSig B32, graph setup and maximum CUDA allocated bytes"
+    ],
+    "dimensions": [
+      "both original native I/Q formats",
+      "Clean plus six practical",
+      "Original; CG residual reuse; residual reuse plus graph"
+    ],
+    "prediction_ref": "Same-packet truth-blind row counts in screen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_native_speed_probe.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Native dual-path raw-protection runtime, same weights and recognition heads.",
+      "purpose": "source-only runtime parity and timing",
+      "config_ref": "experiments/pamf_lora_main/unified_native_speed_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-speed-source-s2026120261-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "screen_source": 128,
+        "packet_samples": 8192,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120262,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120262,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed inherited source model and same fixed source-view generation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero parameter updates. Preserve three priors and six CG.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_speed_probe worker n607-project:/releases/20261201-phase1-unified-native-speed-source-s2026120261-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Native dual-path raw-protection runtime, same weights and recognition heads.",
+      "purpose": "source-only runtime parity and timing",
+      "config_ref": "experiments/pamf_lora_main/unified_native_speed_probe.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-native-speed-source-s2026120261-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "screen_source": 128,
+        "packet_samples": 256,
+        "V_reads": 0,
+        "TX_reads": 0,
+        "target_reads": 0,
+        "screen_seed": 2026120262,
+        "source_role": "U_s"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026120262,
+        "augmentation": 2026113130,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed inherited source model and same fixed source-view generation.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "Zero parameter updates. Preserve three priors and six CG.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-native-speed-source-s2026120261-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_native_speed_probe worker n607-project:/releases/20261201-phase1-unified-native-speed-source-s2026120261-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "screen.json",
+        "worker.log"
+      ]
+    }
+  ],
+  "notes": [
+    "No change in forward calibration, output phase or sampling grid.",
+    "All paths checked at identical positions with the same original frozen reader. Timing includes the output clone and the boundary validity check in the accelerated graph.",
+    "CUDA Graph capture and warmup are separately reported. No original input or output reshaping outside its own interface."
+  ],
+  "registered_at": "2026-12-01T12:13:26+00:00"
+}

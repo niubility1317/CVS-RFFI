@@ -1,0 +1,117 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 800,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 75.375,
+      "practical_low_urban": 58.375
+    },
+    "direct": {
+      "clean": 75.5,
+      "practical_low_urban": 42.375
+    },
+    "dura": {
+      "clean": 76.5,
+      "practical_low_urban": 65.125
+    },
+    "real_gain": {
+      "clean": 73.5,
+      "practical_low_urban": 36.875
+    },
+    "frozen_anchor": {
+      "clean": 75.375,
+      "practical_low_urban": 58.375
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 205,
+      "harmed": 77,
+      "net": 128,
+      "half_nets": [
+        73,
+        55
+      ],
+      "difference_pp": 16.0,
+      "ci95_difference_pp": [
+        12.125,
+        20.125
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 54,
+      "harmed": 108,
+      "net": -54,
+      "half_nets": [
+        -14,
+        -40
+      ],
+      "difference_pp": -6.75,
+      "ci95_difference_pp": [
+        -10.0,
+        -3.75
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 243,
+      "harmed": 71,
+      "net": 172,
+      "half_nets": [
+        102,
+        70
+      ],
+      "difference_pp": 21.5,
+      "ci95_difference_pp": [
+        17.625,
+        25.5
+      ],
+      "passes": true
+    },
+    "frozen_anchor": {
+      "repaired": 0,
+      "harmed": 0,
+      "net": 0,
+      "half_nets": [
+        0,
+        0
+      ],
+      "difference_pp": 0.0,
+      "ci95_difference_pp": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": -1,
+    "dura": -9,
+    "real_gain": 15,
+    "frozen_anchor": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=8; clean net >=-2",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true,
+  "dose": {
+    "clean": {
+      "applied": 123,
+      "mean": 0.0029704077169299126,
+      "label_changes": 0
+    },
+    "practical_low_urban": {
+      "applied": 18,
+      "mean": 0.0037830404471606016,
+      "label_changes": 0
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "status": "ALL_FORMAL_PREDICTIONS_FROZEN",
+  "method": "practical_half_strength_merge",
+  "target_truth_read": false,
+  "waiting": [],
+  "done": [
+    "lora-0",
+    "lora-1",
+    "lora-2",
+    "lora-3",
+    "wisig-0",
+    "wisig-1"
+  ],
+  "workers": {},
+  "datasets": [
+    "lora",
+    "wisig"
+  ],
+  "views": [
+    "clean",
+    "practical_high",
+    "practical_mid",
+    "practical_low_suburban",
+    "practical_high_urban",
+    "practical_mid_urban",
+    "practical_low_urban"
+  ],
+  "controls_from": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+  "candidate": "20261202-phase1-unified-practical-half-merge-train-s2026122071-r01"
+}

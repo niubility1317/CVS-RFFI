@@ -1,0 +1,105 @@
+{
+  "status": "TARGET_SCREEN_SCORED",
+  "dataset": "wisig",
+  "receiver": "14-7",
+  "count": 1000,
+  "truth_last": true,
+  "views": [
+    "clean",
+    "practical_low_urban"
+  ],
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 78.3,
+      "practical_low_urban": 59.099999999999994
+    },
+    "direct": {
+      "clean": 78.2,
+      "practical_low_urban": 44.0
+    },
+    "dura": {
+      "clean": 78.8,
+      "practical_low_urban": 65.60000000000001
+    },
+    "real_gain": {
+      "clean": 76.3,
+      "practical_low_urban": 37.1
+    },
+    "unit_preconditioner": {
+      "clean": 78.3,
+      "practical_low_urban": 59.0
+    }
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 256,
+      "harmed": 105,
+      "net": 151,
+      "half_nets": [
+        69,
+        82
+      ],
+      "difference_pp": 15.1,
+      "ci95_difference_pp": [
+        11.7,
+        18.7
+      ],
+      "passes": true
+    },
+    "dura": {
+      "repaired": 68,
+      "harmed": 133,
+      "net": -65,
+      "half_nets": [
+        -36,
+        -29
+      ],
+      "difference_pp": -6.5,
+      "ci95_difference_pp": [
+        -9.3,
+        -3.8
+      ],
+      "passes": false
+    },
+    "real_gain": {
+      "repaired": 298,
+      "harmed": 78,
+      "net": 220,
+      "half_nets": [
+        103,
+        117
+      ],
+      "difference_pp": 22.0,
+      "ci95_difference_pp": [
+        18.3,
+        25.6
+      ],
+      "passes": true
+    },
+    "unit_preconditioner": {
+      "repaired": 1,
+      "harmed": 0,
+      "net": 1,
+      "half_nets": [
+        0,
+        1
+      ],
+      "difference_pp": 0.1,
+      "ci95_difference_pp": [
+        0.0,
+        0.3
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 1,
+    "dura": -5,
+    "real_gain": 20,
+    "unit_preconditioner": 0
+  },
+  "promote": false,
+  "criterion": "against dura and real_gain: each half >=3 and full net >=10; clean net >=-3",
+  "formal_acceptance_complete": false,
+  "historic_exposure": true
+}

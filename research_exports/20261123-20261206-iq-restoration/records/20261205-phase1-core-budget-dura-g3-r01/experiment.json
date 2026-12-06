@@ -1,0 +1,1052 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-core-budget-dura-g3-r01",
+  "group_id": "phase1-core-budget-matched-dura",
+  "display_name": "核心标签预算：三个契约匹配 DURA",
+  "description": "三个标签预算各使用一个匹配恢复器，连接该预算三个 PAMF 种子。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "PAMF",
+    "DURA",
+    "contract-matched",
+    "three-model-seeds",
+    "advisor"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261205-phase1-advisor-contract-dura-f3-r01",
+    "20261205-phase1-core-budget-f4-r01",
+    "20261205-phase1-pamf-star-b-advisor-m144-r03",
+    "20261205-phase1-pamf-star-b-advisor-m144-r02"
+  ],
+  "replaces_run_id": "20261205-phase1-advisor-contract-dura-f3-r01",
+  "authorization": "2026-12-05 用户要求只保留核心，已完成结果不重跑，每个数据契约使用匹配 DURA。",
+  "code": {
+    "commit": "Git HEAD at release; see runtime.json",
+    "checkout": "CVS-RFFI commit c9ebb6db301815159710b4c5cc461c9fd808dc55 plus this adapter",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261205-phase1-core-budget-dura-g3-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig ManySig",
+    "version": "20261023 retained eq1 role and fixed IQ caches",
+    "representation": "2x256 FP32 normalized IQ, eq=1",
+    "contract_ref": "n607-project:/runs/20261124-phase1-pamf-advisor-data-m32-r01/data/<setting>/source_contract.json",
+    "physical_ids_ref": "n607-project:/runs/20261124-phase1-pamf-advisor-data-m32-r01/data/<setting>/source_contract.json and original prediction handles",
+    "label_map_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "source_receivers": [],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "roles": {
+      "L_s": "source IQ; TX labels hidden to G",
+      "U_s": "source IQ; TX labels hidden to G",
+      "V": "source validation only; excluded from G training",
+      "target": "fixed blind predictions; independent truth-last score"
+    },
+    "train_ratio": "Fixed per-family counts in rows",
+    "capsule_id": null,
+    "split_id": null,
+    "validation_ref": "n607-project:/releases/20261027-phase1-pamf-paper-completion-m119-r03-release/context.json",
+    "support_query_ref": null,
+    "leo_config_ref": "Fixed clean, six practical and three weak-LEO views"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Fixed Phase1 matched source roles and cross-receiver/date test populations"
+  },
+  "checkpoint": {
+    "initialization": "One source-only G per exact budget contract; reuse existing G if already frozen; no F seed retraining.",
+    "sources": [
+      "Existing source-only G paired-IQ caches",
+      "20261021-phase1-T1-DURA-G-lineage-m35-r01: original G lineage algorithm and observation caches",
+      "Original F0 DURA-LU when source role physical IDs, receivers, days and classes match",
+      "20261205-phase1-pamf-star-b-advisor-m144-r03: fixed same-contract PAMF E50 checkpoints and raw predictions"
+    ],
+    "contract_check_ref": "n607-project:/runs/20261124-phase1-pamf-advisor-data-m32-r01/data/<setting>/source_contract.json",
+    "provenance_verdict": "Each G source L/U/V physical role matches the classifier contract; no G TX labels, F outputs or target access",
+    "selection_rule": "Fixed final G R69 and all three F seeds; no target-dependent selection"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex-core-budget-dura-20261205",
+    "gpu_policy": "All GPUs; one own worker per GPU; preserve core F worker; >=8500 MiB prediction/smoke, >=16000 MiB G training; fewer than four total CUDA processes",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs",
+    "local_artifact_root": "automation_reports/CV-SincNet/20261205-phase1-core-budget-dura-g3-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion dispatch --config n607-project:/releases/20261205-phase1-core-budget-dura-g3-r01-release/runtime.json",
+    "stop_rule": "Stop new dispatch after source contract, smoke, G lineage, blind prediction, scoring or parent technical failure; preserve completed artifacts"
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "G/<setting>/source/complete.json or original F0 G reference",
+    "G/<setting>/restored/complete.json",
+    "readouts/<row>/predictions/complete.json",
+    "readouts/<row>/scores/complete.json",
+    "analysis/per_seed.csv",
+    "analysis/summary.csv",
+    "pipeline_state.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "repairs",
+      "damage",
+      "net_correct"
+    ],
+    "dimensions": [
+      "setting",
+      "F model seed",
+      "population",
+      "scene",
+      "TX",
+      "RX",
+      "date",
+      "raw/DURA-LU"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts",
+    "scorer_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/analysis"
+  },
+  "rows": [
+    {
+      "row_id": "budget630-G-LU",
+      "method": "DURA source-only",
+      "purpose": "one fixed source-contract restorer shared by all three PAMF seeds",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget630.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget630/source/config.json",
+      "data_overrides": {
+        "row_id": "budget630-ssl-s2026092701",
+        "setting": "budget630",
+        "family": "label_budget",
+        "input_cache": "label01",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 450,
+          "U_s": 62370,
+          "V": 180
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "restorer_roles": "L_s+U_s, hidden TX labels"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "One G training seed per contract; same G is shared by three F seeds.",
+      "k": null,
+      "scenario": "source-only eight-stage G; then clean and all nine channels",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 160,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget630/source",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/train_g__budget630.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion train_g --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget630.json",
+      "expected_artifacts": [
+        "fixed final source-only R69 or source-equivalent original F0 G",
+        "same-observation restored-IQ cache"
+      ]
+    },
+    {
+      "row_id": "budget630-ssl-s2026092701",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092701.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092701.json",
+      "data_overrides": {
+        "row_id": "budget630-ssl-s2026092701",
+        "setting": "budget630",
+        "family": "label_budget",
+        "input_cache": "label01",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 450,
+          "U_s": 62370,
+          "V": 180
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget630-ssl-s2026092701",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget630-ssl-s2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092701.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget630-ssl-s2026092702",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092702.json",
+      "data_overrides": {
+        "row_id": "budget630-ssl-s2026092701",
+        "setting": "budget630",
+        "family": "label_budget",
+        "input_cache": "label01",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 450,
+          "U_s": 62370,
+          "V": 180
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget630-ssl-s2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget630-ssl-s2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092702.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget630-ssl-s2026092703",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092703.json",
+      "data_overrides": {
+        "row_id": "budget630-ssl-s2026092701",
+        "setting": "budget630",
+        "family": "label_budget",
+        "input_cache": "label01",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 450,
+          "U_s": 62370,
+          "V": 180
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget630-ssl-s2026092703",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget630-ssl-s2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget630-ssl-s2026092703.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget3150-G-LU",
+      "method": "DURA source-only",
+      "purpose": "one fixed source-contract restorer shared by all three PAMF seeds",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget3150.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget3150/source/config.json",
+      "data_overrides": {
+        "row_id": "budget3150-ssl-s2026092701",
+        "setting": "budget3150",
+        "family": "label_budget",
+        "input_cache": "label05",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 2520,
+          "U_s": 59850,
+          "V": 630
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "restorer_roles": "L_s+U_s, hidden TX labels"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "One G training seed per contract; same G is shared by three F seeds.",
+      "k": null,
+      "scenario": "source-only eight-stage G; then clean and all nine channels",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 160,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget3150/source",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/train_g__budget3150.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion train_g --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget3150.json",
+      "expected_artifacts": [
+        "fixed final source-only R69 or source-equivalent original F0 G",
+        "same-observation restored-IQ cache"
+      ]
+    },
+    {
+      "row_id": "budget3150-ssl-s2026092701",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092701.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092701.json",
+      "data_overrides": {
+        "row_id": "budget3150-ssl-s2026092701",
+        "setting": "budget3150",
+        "family": "label_budget",
+        "input_cache": "label05",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 2520,
+          "U_s": 59850,
+          "V": 630
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget3150-ssl-s2026092701",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget3150-ssl-s2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092701.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget3150-ssl-s2026092702",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092702.json",
+      "data_overrides": {
+        "row_id": "budget3150-ssl-s2026092701",
+        "setting": "budget3150",
+        "family": "label_budget",
+        "input_cache": "label05",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 2520,
+          "U_s": 59850,
+          "V": 630
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget3150-ssl-s2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget3150-ssl-s2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092702.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget3150-ssl-s2026092703",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092703.json",
+      "data_overrides": {
+        "row_id": "budget3150-ssl-s2026092701",
+        "setting": "budget3150",
+        "family": "label_budget",
+        "input_cache": "label05",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 2520,
+          "U_s": 59850,
+          "V": 630
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget3150-ssl-s2026092703",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget3150-ssl-s2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget3150-ssl-s2026092703.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget6300-G-LU",
+      "method": "DURA source-only",
+      "purpose": "one fixed source-contract restorer shared by all three PAMF seeds",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget6300.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget6300/source/config.json",
+      "data_overrides": {
+        "row_id": "budget6300-ssl-s2026092701",
+        "setting": "budget6300",
+        "family": "label_budget",
+        "input_cache": "F0",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 5040,
+          "U_s": 56700,
+          "V": 1260
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "restorer_roles": "L_s+U_s, hidden TX labels"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "One G training seed per contract; same G is shared by three F seeds.",
+      "k": null,
+      "scenario": "source-only eight-stage G; then clean and all nine channels",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 160,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/G/budget6300/source",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/train_g__budget6300.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion train_g --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/train_g__budget6300.json",
+      "expected_artifacts": [
+        "fixed final source-only R69 or source-equivalent original F0 G",
+        "same-observation restored-IQ cache"
+      ]
+    },
+    {
+      "row_id": "budget6300-ssl-s2026092701",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092701.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092701.json",
+      "data_overrides": {
+        "row_id": "budget6300-ssl-s2026092701",
+        "setting": "budget6300",
+        "family": "label_budget",
+        "input_cache": "F0",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 5040,
+          "U_s": 56700,
+          "V": 1260
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget6300-ssl-s2026092701",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget6300-ssl-s2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092701.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget6300-ssl-s2026092702",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092702.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092702.json",
+      "data_overrides": {
+        "row_id": "budget6300-ssl-s2026092701",
+        "setting": "budget6300",
+        "family": "label_budget",
+        "input_cache": "F0",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 5040,
+          "U_s": 56700,
+          "V": 1260
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget6300-ssl-s2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget6300-ssl-s2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092702.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    },
+    {
+      "row_id": "budget6300-ssl-s2026092703",
+      "method": "PAMF + contract-matched DURA",
+      "purpose": "reuse fixed F and raw predictions; evaluate one shared matching G",
+      "config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092703.json",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092703.json",
+      "data_overrides": {
+        "row_id": "budget6300-ssl-s2026092701",
+        "setting": "budget6300",
+        "family": "label_budget",
+        "input_cache": "F0",
+        "source_rxs": [
+          1,
+          3,
+          4,
+          6,
+          8
+        ],
+        "source_days": [
+          1,
+          2,
+          3
+        ],
+        "target_handle": "F0",
+        "target_rxs": [
+          0,
+          2,
+          5,
+          7,
+          9,
+          10,
+          11
+        ],
+        "counts": {
+          "L_s": 5040,
+          "U_s": 56700,
+          "V": 1260
+        },
+        "method": "ssl",
+        "endpoint": null,
+        "n_source_rx": 5,
+        "model_seed": 2026092701,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban",
+          "leo_clear_weak",
+          "leo_low_elev_weak",
+          "leo_rain_weak"
+        ]
+      },
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": 2026120503
+      },
+      "seed_notes": "Fixed F model seed; the same fixed source-contract G is shared across all three.",
+      "k": null,
+      "scenario": "clean, six practical, three weak-LEO; cross_rx and cross_both",
+      "optimizer": "Same native projected optimizer as paper E50",
+      "lr": "Same per-segment native cosine schedule as paper E50",
+      "epochs": 0,
+      "fl_rounds": null,
+      "budget_ref": "20+10+20 epochs x 222 updates; 11100 total, L128/U256",
+      "output_root": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/readouts/budget6300-ssl-s2026092703",
+      "log_path": "n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/logs/predict__budget6300-ssl-s2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_advisor_supplements.core_dura_completion predict --config n607-project:/runs/20261205-phase1-core-budget-dura-g3-r01/configs/predict__budget6300-ssl-s2026092703.json",
+      "expected_artifacts": [
+        "fixed raw and matched-G predictions",
+        "independent per-scene score"
+      ]
+    }
+  ],
+  "notes": [
+    "Three source contracts, one fixed G each, and nine fixed PAMF F readouts.",
+    "Reuse existing source-only G input selectors and observations; no repeated source cache generation.",
+    "Reuse all previously frozen F and raw predictions; only missing 6300-budget F rows come from the core classifier queue."
+  ],
+  "registered_at": "2026-12-05T12:45:15+00:00"
+}

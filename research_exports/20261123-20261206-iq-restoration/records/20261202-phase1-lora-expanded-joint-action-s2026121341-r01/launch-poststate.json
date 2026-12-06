@@ -1,0 +1,16 @@
+{
+  "status": "VERIFIED",
+  "run": "20261202-phase1-lora-expanded-joint-action-s2026121341-r01",
+  "commit": "de675bbf98044a5715174ac3161228bf2ec10ffa",
+  "dataset": "lora",
+  "archive_transfer": "VERIFIED",
+  "remote_compile": "PASS",
+  "independent_review": "P0/P1 PASS",
+  "worker_observation": "{'status': 'FIT', 'pid': 4182129, 'gpu': 5}\nsmoke 646 COUPLED_SOURCE_EPOCH lora 1 1 [0.005615804344415665, 0.6612774133682251]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora\nfit 422 <host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n  return self.fget.__get__(instance, owner)()\nLIVE 4182129 n607-project:/releases/20261202-phase1-lora-expanded-joint-action-s2026121341-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_joint_action_prior_run fit n607-project:/releases/20261202-phase1-lora-expanded-joint-action-s2026121341-r01-release/runtime.json ['4182129, 276']",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "gpu": 5
+  },
+  "truth_last": true,
+  "formal_qualification": false
+}

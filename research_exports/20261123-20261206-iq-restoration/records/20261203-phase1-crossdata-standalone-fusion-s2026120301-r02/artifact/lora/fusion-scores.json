@@ -1,0 +1,358 @@
+{
+  "status": "ANALYZED",
+  "truth_last": true,
+  "n_physical": 30000,
+  "accuracy": {
+    "clean": 0.9554666666666667,
+    "practical_high": 0.9261666666666667,
+    "practical_mid": 0.8854,
+    "practical_low_suburban": 0.8455666666666667,
+    "practical_high_urban": 0.8951666666666667,
+    "practical_mid_urban": 0.7472333333333333,
+    "practical_low_urban": 0.6195
+  },
+  "six_accuracy": 0.8198388888888889,
+  "macro_f1": {
+    "clean": 0.9555903453706291,
+    "practical_high": 0.9262891445515331,
+    "practical_mid": 0.8855674068829655,
+    "practical_low_suburban": 0.8456210374615123,
+    "practical_high_urban": 0.895415258290868,
+    "practical_mid_urban": 0.747145495941314,
+    "practical_low_urban": 0.6186089707475299
+  },
+  "groups": {
+    "receiver": {
+      "b200_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1998,
+          "practical_high": 1951,
+          "practical_mid": 1818,
+          "practical_low_suburban": 1697,
+          "practical_high_urban": 1874,
+          "practical_mid_urban": 1475,
+          "practical_low_urban": 1210
+        },
+        "six_correct": 10025
+      },
+      "b200_mini_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1996,
+          "practical_high": 1937,
+          "practical_mid": 1832,
+          "practical_low_suburban": 1706,
+          "practical_high_urban": 1845,
+          "practical_mid_urban": 1562,
+          "practical_low_urban": 1217
+        },
+        "six_correct": 10099
+      },
+      "b210_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 2000,
+          "practical_high": 1918,
+          "practical_mid": 1803,
+          "practical_low_suburban": 1663,
+          "practical_high_urban": 1845,
+          "practical_mid_urban": 1445,
+          "practical_low_urban": 1193
+        },
+        "six_correct": 9867
+      },
+      "n210_1": {
+        "count": 2000,
+        "correct": {
+          "clean": 1934,
+          "practical_high": 1829,
+          "practical_mid": 1762,
+          "practical_low_suburban": 1675,
+          "practical_high_urban": 1794,
+          "practical_mid_urban": 1497,
+          "practical_low_urban": 1208
+        },
+        "six_correct": 9765
+      },
+      "n210_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1876,
+          "practical_high": 1832,
+          "practical_mid": 1743,
+          "practical_low_suburban": 1682,
+          "practical_high_urban": 1763,
+          "practical_mid_urban": 1472,
+          "practical_low_urban": 1235
+        },
+        "six_correct": 9727
+      },
+      "n210_3": {
+        "count": 2000,
+        "correct": {
+          "clean": 1998,
+          "practical_high": 1908,
+          "practical_mid": 1811,
+          "practical_low_suburban": 1738,
+          "practical_high_urban": 1837,
+          "practical_mid_urban": 1515,
+          "practical_low_urban": 1236
+        },
+        "six_correct": 10045
+      },
+      "pluto_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1804,
+          "practical_high": 1791,
+          "practical_mid": 1704,
+          "practical_low_suburban": 1650,
+          "practical_high_urban": 1732,
+          "practical_mid_urban": 1468,
+          "practical_low_urban": 1223
+        },
+        "six_correct": 9568
+      },
+      "rtl_2": {
+        "count": 2000,
+        "correct": {
+          "clean": 1811,
+          "practical_high": 1762,
+          "practical_mid": 1715,
+          "practical_low_suburban": 1657,
+          "practical_high_urban": 1694,
+          "practical_mid_urban": 1468,
+          "practical_low_urban": 1266
+        },
+        "six_correct": 9562
+      },
+      "rtl_3": {
+        "count": 2000,
+        "correct": {
+          "clean": 1811,
+          "practical_high": 1782,
+          "practical_mid": 1745,
+          "practical_low_suburban": 1657,
+          "practical_high_urban": 1705,
+          "practical_mid_urban": 1496,
+          "practical_low_urban": 1199
+        },
+        "six_correct": 9584
+      },
+      "rtl_4": {
+        "count": 2000,
+        "correct": {
+          "clean": 1827,
+          "practical_high": 1827,
+          "practical_mid": 1743,
+          "practical_low_suburban": 1712,
+          "practical_high_urban": 1754,
+          "practical_mid_urban": 1512,
+          "practical_low_urban": 1287
+        },
+        "six_correct": 9835
+      },
+      "rtl_5": {
+        "count": 2000,
+        "correct": {
+          "clean": 1857,
+          "practical_high": 1825,
+          "practical_mid": 1768,
+          "practical_low_suburban": 1722,
+          "practical_high_urban": 1770,
+          "practical_mid_urban": 1515,
+          "practical_low_urban": 1240
+        },
+        "six_correct": 9840
+      },
+      "rtl_6": {
+        "count": 2000,
+        "correct": {
+          "clean": 1937,
+          "practical_high": 1857,
+          "practical_mid": 1778,
+          "practical_low_suburban": 1680,
+          "practical_high_urban": 1803,
+          "practical_mid_urban": 1505,
+          "practical_low_urban": 1218
+        },
+        "six_correct": 9841
+      },
+      "rtl_7": {
+        "count": 2000,
+        "correct": {
+          "clean": 1919,
+          "practical_high": 1835,
+          "practical_mid": 1779,
+          "practical_low_suburban": 1699,
+          "practical_high_urban": 1801,
+          "practical_mid_urban": 1489,
+          "practical_low_urban": 1279
+        },
+        "six_correct": 9882
+      },
+      "rtl_8": {
+        "count": 2000,
+        "correct": {
+          "clean": 1949,
+          "practical_high": 1881,
+          "practical_mid": 1783,
+          "practical_low_suburban": 1713,
+          "practical_high_urban": 1826,
+          "practical_mid_urban": 1508,
+          "practical_low_urban": 1282
+        },
+        "six_correct": 9993
+      },
+      "rtl_9": {
+        "count": 2000,
+        "correct": {
+          "clean": 1947,
+          "practical_high": 1850,
+          "practical_mid": 1778,
+          "practical_low_suburban": 1716,
+          "practical_high_urban": 1812,
+          "practical_mid_urban": 1490,
+          "practical_low_urban": 1292
+        },
+        "six_correct": 9938
+      }
+    },
+    "transmitter": {
+      "31": {
+        "count": 3000,
+        "correct": {
+          "clean": 2870,
+          "practical_high": 2748,
+          "practical_mid": 2524,
+          "practical_low_suburban": 2332,
+          "practical_high_urban": 2584,
+          "practical_mid_urban": 1951,
+          "practical_low_urban": 1460
+        },
+        "six_correct": 13599
+      },
+      "32": {
+        "count": 3000,
+        "correct": {
+          "clean": 2765,
+          "practical_high": 2625,
+          "practical_mid": 2429,
+          "practical_low_suburban": 2286,
+          "practical_high_urban": 2531,
+          "practical_mid_urban": 1937,
+          "practical_low_urban": 1516
+        },
+        "six_correct": 13324
+      },
+      "33": {
+        "count": 3000,
+        "correct": {
+          "clean": 2894,
+          "practical_high": 2809,
+          "practical_mid": 2720,
+          "practical_low_suburban": 2704,
+          "practical_high_urban": 2724,
+          "practical_mid_urban": 2330,
+          "practical_low_urban": 1909
+        },
+        "six_correct": 15196
+      },
+      "34": {
+        "count": 3000,
+        "correct": {
+          "clean": 2923,
+          "practical_high": 2712,
+          "practical_mid": 2475,
+          "practical_low_suburban": 2201,
+          "practical_high_urban": 2556,
+          "practical_mid_urban": 1823,
+          "practical_low_urban": 1270
+        },
+        "six_correct": 13037
+      },
+      "35": {
+        "count": 3000,
+        "correct": {
+          "clean": 2734,
+          "practical_high": 2685,
+          "practical_mid": 2540,
+          "practical_low_suburban": 2307,
+          "practical_high_urban": 2520,
+          "practical_mid_urban": 2007,
+          "practical_low_urban": 1602
+        },
+        "six_correct": 13661
+      },
+      "36": {
+        "count": 3000,
+        "correct": {
+          "clean": 3000,
+          "practical_high": 2994,
+          "practical_mid": 2959,
+          "practical_low_suburban": 2902,
+          "practical_high_urban": 2956,
+          "practical_mid_urban": 2744,
+          "practical_low_urban": 2513
+        },
+        "six_correct": 17068
+      },
+      "37": {
+        "count": 3000,
+        "correct": {
+          "clean": 2985,
+          "practical_high": 2957,
+          "practical_mid": 2909,
+          "practical_low_suburban": 2840,
+          "practical_high_urban": 2903,
+          "practical_mid_urban": 2540,
+          "practical_low_urban": 2210
+        },
+        "six_correct": 16359
+      },
+      "38": {
+        "count": 3000,
+        "correct": {
+          "clean": 2694,
+          "practical_high": 2448,
+          "practical_mid": 2285,
+          "practical_low_suburban": 2156,
+          "practical_high_urban": 2389,
+          "practical_mid_urban": 1982,
+          "practical_low_urban": 1695
+        },
+        "six_correct": 12955
+      },
+      "39": {
+        "count": 3000,
+        "correct": {
+          "clean": 2799,
+          "practical_high": 2822,
+          "practical_mid": 2796,
+          "practical_low_suburban": 2790,
+          "practical_high_urban": 2777,
+          "practical_mid_urban": 2552,
+          "practical_low_urban": 2292
+        },
+        "six_correct": 16029
+      },
+      "40": {
+        "count": 3000,
+        "correct": {
+          "clean": 3000,
+          "practical_high": 2985,
+          "practical_mid": 2925,
+          "practical_low_suburban": 2849,
+          "practical_high_urban": 2915,
+          "practical_mid_urban": 2551,
+          "practical_low_urban": 2118
+        },
+        "six_correct": 16343
+      }
+    }
+  },
+  "dataset": "lora",
+  "method": "fusion",
+  "exposure": "Historical full benchmark previously exposed."
+}

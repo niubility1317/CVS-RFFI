@@ -1,0 +1,25 @@
+{
+  "run": "20261202-phase1-lora-strong-block-project-s2026120831-r02",
+  "dataset": "lora",
+  "remote_status": "VERIFIED",
+  "state": {
+    "status": "FIT",
+    "gpu": 1
+  },
+  "worker": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r02-release",
+    "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_block_projection_run fit n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r02-release/runtime.json",
+    "cuda": "1"
+  },
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-strong-block-project-s2026120831-r02-release",
+    "code_commit": "5b493385ad1dd8a1874908b82a809baa99f67cfa",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-strong-block-project-s2026120831-r02"
+  },
+  "fit_bytes_before": 597,
+  "fit_bytes_now": 729,
+  "last_step": "BLOCK_PROJECT_STEP lora 180 1.1418983936309814 0.777749240398407"
+}

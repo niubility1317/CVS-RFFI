@@ -1,0 +1,14 @@
+{
+  "run": "20261202-phase1-lora-source-stable-metric-s2026121361-r01",
+  "dataset": "lora",
+  "status": "VERIFIED",
+  "submission": {
+    "cwd": "n607-project:/releases/20261202-phase1-lora-source-stable-metric-s2026121361-r01-release",
+    "code_commit": "69bcbf0cf78b6659fa9957ccaa2db63b74cb03e2",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261202-phase1-lora-source-stable-metric-s2026121361-r01"
+  },
+  "remote_poststate": "{'status': 'FIT', 'pid': 18337, 'gpu': 5}\nsmoke 663 COUPLED_SOURCE_EPOCH lora 1 1 [0.5004812479019165, 19.607669830322266]\nREAL_SOURCE_NO_QUERY_SMOKE_PASS lora\nfit 523 SOURCE_STABLE_METRIC lora 7680 [560, 24] 14.600467094489225\nCOUPLED_SOURCE_OBSERVATIONS lora 16 7680\nLIVE 18337 n607-project:/releases/20261202-phase1-lora-source-stable-metric-s2026121361-r01-release <host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_source_stable_metric_run fit n607-project:/releases/20261202-phase1-lora-source-stable-metric-s2026121361-r01-release/runtime.json ['18337, 1394']"
+}

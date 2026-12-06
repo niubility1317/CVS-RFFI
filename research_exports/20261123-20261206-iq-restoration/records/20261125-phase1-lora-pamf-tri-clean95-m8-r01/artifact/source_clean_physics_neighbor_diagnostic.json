@@ -1,0 +1,58 @@
+{
+  "source_only": true,
+  "candidate_training": false,
+  "V": 1200,
+  "L": 2800,
+  "metrics": {
+    "aligned_trace": {
+      "same_Rx": {
+        "top_neighbor": 0.4975000023841858,
+        "at_least_one_of_3": 0.7291666865348816
+      },
+      "cross_Rx": {
+        "top_neighbor": 0.3233333230018616,
+        "at_least_one_of_3": 0.5933333039283752
+      }
+    },
+    "trace_sd": {
+      "same_Rx": {
+        "top_neighbor": 0.30250000953674316,
+        "at_least_one_of_3": 0.5366666913032532
+      },
+      "cross_Rx": {
+        "top_neighbor": 0.12833333015441895,
+        "at_least_one_of_3": 0.2933333218097687
+      }
+    },
+    "residual_spectrum": {
+      "same_Rx": {
+        "top_neighbor": 0.5299999713897705,
+        "at_least_one_of_3": 0.778333306312561
+      },
+      "cross_Rx": {
+        "top_neighbor": 0.3541666567325592,
+        "at_least_one_of_3": 0.5816666483879089
+      }
+    },
+    "lag_products": {
+      "same_Rx": {
+        "top_neighbor": 0.5,
+        "at_least_one_of_3": 0.7333333492279053
+      },
+      "cross_Rx": {
+        "top_neighbor": 0.3449999988079071,
+        "at_least_one_of_3": 0.5866666436195374
+      }
+    },
+    "carrier_diagnostic": {
+      "same_Rx": {
+        "top_neighbor": 0.10333333164453506,
+        "at_least_one_of_3": 0.28999999165534973
+      },
+      "cross_Rx": {
+        "top_neighbor": 0.09166666865348816,
+        "at_least_one_of_3": 0.3016666769981384
+      }
+    }
+  }
+}

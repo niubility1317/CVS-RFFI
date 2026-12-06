@@ -1,0 +1,219 @@
+{
+  "remote_submit": {
+    "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+    "code_commit": "ac9a4bab537b71bbf38ad968bfbcd6c7c640b92c",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
+  },
+  "controller": {
+    "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+    "argv": [
+      "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+      "-u",
+      "-m",
+      "experiments.pamf_lora_main.observation_gain_clean_source",
+      "dispatch",
+      "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json"
+    ],
+    "gpu": ""
+  },
+  "state": {
+    "status": "RUNNING",
+    "target_reads": 0,
+    "gpu_assignments": {
+      "lora": [
+        6,
+        3
+      ],
+      "wisig": [
+        4,
+        2
+      ]
+    }
+  },
+  "workers": [
+    {
+      "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json",
+        "lora",
+        "clean48"
+      ],
+      "gpu": "3",
+      "action": "train",
+      "side": "lora",
+      "arm": "clean48"
+    },
+    {
+      "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json",
+        "lora",
+        "clean16"
+      ],
+      "gpu": "6",
+      "action": "train",
+      "side": "lora",
+      "arm": "clean16"
+    },
+    {
+      "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json",
+        "wisig",
+        "clean48"
+      ],
+      "gpu": "2",
+      "action": "train",
+      "side": "wisig",
+      "arm": "clean48"
+    },
+    {
+      "cwd": "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.observation_gain_clean_source",
+        "train",
+        "n607-project:/releases/20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05-release/runtime.json",
+        "wisig",
+        "clean16"
+      ],
+      "gpu": "4",
+      "action": "train",
+      "side": "wisig",
+      "arm": "clean16"
+    }
+  ],
+  "dispatcher": {
+    "bytes": 217,
+    "tail": [
+      "WORKER prepare lora None 3346526 6",
+      "WORKER prepare wisig None 3346527 4",
+      "WORKER train lora clean48 3346683 3",
+      "WORKER train lora clean16 3346684 6",
+      "WORKER train wisig clean48 3346692 2",
+      "WORKER train wisig clean16 3346693 4"
+    ]
+  },
+  "logs": {
+    "lora/prepare.log": {
+      "bytes": 463,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS lora"
+      ]
+    },
+    "lora/clean48/train.log": {
+      "bytes": 653,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_FIT observation 1 {'reconstruction': 1.53037, 'stage_pair': 0.05363, 'clean_identity': 0.0, 'timing': 1.30708, 'clean_trajectory': 0.0, 'action_fidelity': 1.50259, 'noise': 0.02661, 'direction': 0.02661, 'clean_noise': 0.0}"
+      ]
+    },
+    "lora/clean16/train.log": {
+      "bytes": 653,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_FIT observation 1 {'reconstruction': 1.53037, 'stage_pair': 0.05363, 'clean_identity': 0.0, 'timing': 1.30708, 'clean_trajectory': 0.0, 'action_fidelity': 1.50259, 'noise': 0.02661, 'direction': 0.02661, 'clean_noise': 0.0}"
+      ]
+    },
+    "wisig/prepare.log": {
+      "bytes": 464,
+      "tail": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS wisig"
+      ]
+    },
+    "wisig/clean48/train.log": {
+      "bytes": 894,
+      "tail": [
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_FIT observation 1 {'reconstruction': 1.38701, 'stage_pair': 0.14769, 'clean_identity': 0.0, 'timing': 1.30698, 'clean_trajectory': 0.0, 'action_fidelity': 1.31647, 'noise': 0.07529, 'direction': 0.07529, 'clean_noise': 0.0}",
+        "SOURCE_FIT observation 80 {'reconstruction': 0.96581, 'stage_pair': 0.1367, 'clean_identity': 0.00178, 'timing': 1.05984, 'clean_trajectory': 0.0002, 'action_fidelity': 0.94752, 'noise': 0.0742, 'direction': 0.07452, 'clean_noise': 0.00465}"
+      ]
+    },
+    "wisig/clean16/train.log": {
+      "bytes": 896,
+      "tail": [
+        "  return self.fget.__get__(instance, owner)()",
+        "SOURCE_FIT observation 1 {'reconstruction': 1.38701, 'stage_pair': 0.14769, 'clean_identity': 0.0, 'timing': 1.30698, 'clean_trajectory': 0.0, 'action_fidelity': 1.31647, 'noise': 0.07529, 'direction': 0.07529, 'clean_noise': 0.0}",
+        "SOURCE_FIT observation 80 {'reconstruction': 0.94894, 'stage_pair': 0.13436, 'clean_identity': 0.0034, 'timing': 1.05517, 'clean_trajectory': 0.00059, 'action_fidelity': 0.95987, 'noise': 0.07487, 'direction': 0.07526, 'clean_noise': 0.00542}"
+      ]
+    }
+  },
+  "frozen_fits": {
+    "lora": [],
+    "wisig": []
+  },
+  "prediction_ready": {
+    "lora": false,
+    "wisig": false
+  },
+  "gpu_apps": [
+    "4190065, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1704 MiB",
+    "1909557, GPU-56adac86-77cd-36c9-8770-dbf002650461, 6462 MiB",
+    "1934724, GPU-56adac86-77cd-36c9-8770-dbf002650461, 664 MiB",
+    "2008013, GPU-56adac86-77cd-36c9-8770-dbf002650461, 1506 MiB",
+    "2866093, GPU-56adac86-77cd-36c9-8770-dbf002650461, 7014 MiB",
+    "1909479, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 4952 MiB",
+    "1953636, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 306 MiB",
+    "2757377, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 934 MiB",
+    "3224808, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 3400 MiB",
+    "3242360, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 670 MiB",
+    "3251612, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 7192 MiB",
+    "3251571, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 1016 MiB",
+    "3251551, GPU-a2d039ff-1792-4222-2b47-140429e10f94, 1228 MiB",
+    "2863931, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7206 MiB",
+    "2897888, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 1138 MiB",
+    "2897886, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 3744 MiB",
+    "3250375, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 7826 MiB",
+    "3346692, GPU-4fb45b9a-894a-536b-0e0a-09f7c1341562, 428 MiB",
+    "2866080, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6996 MiB",
+    "2866118, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 6834 MiB",
+    "2905060, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1166 MiB",
+    "2905059, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 3288 MiB",
+    "3346683, GPU-7b4bacb3-4901-6845-a414-0dfdfeeade97, 1280 MiB",
+    "2011854, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 5986 MiB",
+    "3251564, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 7306 MiB",
+    "3346693, GPU-95d925a1-7218-ca7b-adef-164241f4f491, 428 MiB",
+    "1934410, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7670 MiB",
+    "1934772, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 300 MiB",
+    "2754677, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 7450 MiB",
+    "2754604, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 882 MiB",
+    "2897967, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 1506 MiB",
+    "2897968, GPU-ef5f59f2-e03e-fe6e-ea6b-3e03afc9b331, 724 MiB",
+    "2008097, GPU-5463e082-259e-537b-603a-01575d45801c, 362 MiB",
+    "2757442, GPU-5463e082-259e-537b-603a-01575d45801c, 2304 MiB",
+    "2907999, GPU-5463e082-259e-537b-603a-01575d45801c, 740 MiB",
+    "2907992, GPU-5463e082-259e-537b-603a-01575d45801c, 1342 MiB",
+    "3251553, GPU-5463e082-259e-537b-603a-01575d45801c, 7192 MiB",
+    "3346684, GPU-5463e082-259e-537b-603a-01575d45801c, 1280 MiB",
+    "4190073, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 298 MiB",
+    "537057, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 766 MiB",
+    "2866147, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 7008 MiB",
+    "2866078, GPU-9c4eb614-ca19-a390-aaf4-801f8980b6a9, 6410 MiB"
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261130-phase1-lora-multiviewformal-s2026114929-r01",
+  "group_id": "phase1-staged-scratch-dura-real-gain-formal",
+  "display_name": "lora 多场景双分支保持 formal",
+  "description": "Fresh 18000-step source-only fusion, persistent branch teacher constraints, and fixed full formal test.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "scratch",
+    "dura",
+    "real-gain",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261130-phase1-lora-multiview-s2026114913-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "User explicitly requested both retrained methods be formally tested; target predictions fixed before independent scoring.",
+  "code": {
+    "commit": "6e35cb5da5986a2cad01299ed0a1d5ae11dc9dc1",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261130-phase1-lora-multiviewformal-s2026114929-r01-release"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex points in 8 x 1024 chirps; frozen W24 E104/default head",
+    "contract_ref": "lora_rx5_main_v1:392005",
+    "physical_ids_ref": "15 registered receivers x 2000 physical packets; full native test contract.",
+    "label_map_ref": "TX31-40 mapped 0-9; L_s labels only in training, U_s true TX hidden; source V truth only in independent scorer",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "15 registered held-out LoRa RX remain unopened by this run"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "Original ten-class source contract",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": "300 selected on b200_1"
+    },
+    "train_ratio": "original 7/63/30",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing VALIDATED_ONCE source contract and physical ID ordering",
+    "support_query_ref": null,
+    "leo_config_ref": "Same original native Full practical channel observations and physical IDs as controls."
+  },
+  "permissions": {
+    "regime": "frozen_test",
+    "query_use": "test_only",
+    "external_method_exception": "LoRa authorized E104 source L/clean-pseudo U guidance and same-contract source teacher; only generic source U perturbations.",
+    "claim_scope": "Fixed candidate and all same-row controls, no target fitting or truth access until all predictions frozen."
+  },
+  "checkpoint": {
+    "initialization": "Frozen candidate from three source phases of 6000 steps each.",
+    "sources": [
+      {
+        "ref": "20261130-phase1-lora-multiview-s2026114913-r01",
+        "role": "fresh staged scratch candidate"
+      }
+    ],
+    "contract_check_ref": "Existing source contract, frozen source teacher provenance and source role metadata; no target-selected candidates.",
+    "provenance_verdict": "Source-run proof requires no target/V and dataset-specific U-label/F rules before prediction.",
+    "selection_rule": "Fixed final source step 18000; no V or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "Free GPUs among 1/2/4, up to 3 workers; at least 8 GiB each.",
+    "remote_run_root": "n607-project:/runs/20261130-phase1-lora-multiviewformal-s2026114929-r01",
+    "remote_log_root": "n607-project:/runs/20261130-phase1-lora-multiviewformal-s2026114929-r01",
+    "local_artifact_root": "project:/local_artifacts/20261130-phase1-lora-multiviewformal-s2026114929-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_multiview_formal publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261130-phase1-lora-multiviewformal-s2026114929-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset lora",
+    "stop_rule": "Stop on source run failure, invalid proof, nonfinite or malformed predictions, output collision, missing physical IDs or truth-boundary violation; preserve partial artifacts."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "predictions-frozen.json",
+    "predict-0.log",
+    "predictions/",
+    "shard-N-frozen.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "scene accuracy",
+      "six-scene equal mean",
+      "low urban",
+      "clean",
+      "paired corrected/harmed/net",
+      "paired bootstrap 95%",
+      "receiver/transmitter/date"
+    ],
+    "dimensions": [
+      "all registered physical IDs and seven views; direct, DURA, real gain, candidate"
+    ],
+    "prediction_ref": "n607-project:/runs/20261130-phase1-lora-multiviewformal-s2026114929-r01",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_formal_score"
+  },
+  "rows": [
+    {
+      "row_id": "lora_staged_formal",
+      "method": "Frozen three-phase scratch DURA/real-gain fusion with original fixed classifier and default head.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_multiview_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261130-phase1-lora-multiviewformal-s2026114929-r01-release/runtime.json",
+      "data_overrides": {
+        "target_truth_reads": 0,
+        "target_fitting": false,
+        "physical_packets": 30000
+      },
+      "seeds": {
+        "model": 2026114913,
+        "split": 392005,
+        "data": 2026114913,
+        "augmentation": 2026114914,
+        "support": null,
+        "evaluation": 2026112207
+      },
+      "seed_notes": "Model and lawful source sampling/augmentation seeds; evaluation uses existing frozen observation keys when applicable.",
+      "k": null,
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": "not applicable: frozen prediction",
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "105 receiver-view arrays, 2000 packets each",
+      "output_root": "n607-project:/runs/20261130-phase1-lora-multiviewformal-s2026114929-r01",
+      "log_path": "n607-project:/runs/20261130-phase1-lora-multiviewformal-s2026114929-r01/predict-0.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_multiview_formal dispatch n607-project:/releases/20261130-phase1-lora-multiviewformal-s2026114929-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "predictions-frozen.json",
+        "predict-0.log",
+        "predictions/",
+        "shard-N-frozen.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Fixed method and full formal matrix: project:/automation_reports/CV-SincNet/20261130-phase1-multiview-branch-retention-r01/preregistration.md.",
+    "Previous target results exposed; no target data or statistics used for training, thresholds, schedule or weight selection."
+  ],
+  "registered_at": "2026-11-29T17:22:00+00:00"
+}

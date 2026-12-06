@@ -1,0 +1,64 @@
+{
+  "status": "COMPLETE",
+  "source_pass": false,
+  "selected": null,
+  "matrix": {
+    "adapted": {
+      "lora": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": 0,
+          "practical_mid": 0,
+          "practical_low_suburban": 0,
+          "practical_high_urban": 0,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": 0,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -1,
+          "practical_mid": 1,
+          "practical_low_suburban": 2,
+          "practical_high_urban": -1,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": 1,
+        "passes": false
+      }
+    },
+    "adapted_guard": {
+      "lora": {
+        "by_scene": {
+          "clean": 8,
+          "practical_high": 0,
+          "practical_mid": 0,
+          "practical_low_suburban": 0,
+          "practical_high_urban": 0,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": 0,
+        "passes": false
+      },
+      "wisig": {
+        "by_scene": {
+          "clean": 0,
+          "practical_high": -1,
+          "practical_mid": 1,
+          "practical_low_suburban": 2,
+          "practical_high_urban": -1,
+          "practical_mid_urban": 0,
+          "practical_low_urban": 0
+        },
+        "practical_net": 1,
+        "passes": false
+      }
+    }
+  },
+  "target_reads": 0
+}

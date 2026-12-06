@@ -1,0 +1,327 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261204-phase1-lora-authorra-pl-m3-r03",
+  "group_id": "phase1-lora-receiver-agnostic-author-pl",
+  "display_name": "LoRa 论文接收机对抗网络加普通伪标签半监督",
+  "description": "Shen 等作者 CIS、九层残差网络和 TX/RX 对抗训练，配对原监督版及普通 PL 版；与已完成 W24 clean 直接识别比较。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "author_architecture",
+    "receiver_adversarial",
+    "plain_pl",
+    "truth_last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [],
+  "replaces_run_id": "20261204-phase1-lora-authorra-pl-m3-r02",
+  "authorization": "2026-12-04 本对话：在 W24 同数据设置运行 LoRa 论文方法及 PL；在已说明 N607 进程容量已满后，用户要求“607直接启动”。",
+  "code": {
+    "commit": "4eab30bcd20afac63b5299114141de29fe6df2f3",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261204-phase1-lora-authorra-pl-m3-r03-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "8192 complex64 samples per packet at 1 MHz; author CIS 52x126",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "Existing 20261122-phase1-lora-full-aligned-data-r01-release source and target contracts",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Clean target only; source author AWGN 0-49 dB, no satellite augmentation"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "Author architecture reimplemented in PyTorch with ordinary source-U PL explicitly requested.",
+    "claim_scope": "LoRa fixed split and clean target single-packet direct recognition; author AWGN differs from W24 source satellite augmentation."
+  },
+  "checkpoint": {
+    "initialization": "scratch",
+    "sources": [],
+    "contract_check_ref": "No inherited pretrained weights; same-source model is ordinary PL teacher.",
+    "provenance_verdict": "Scratch; no target use or U_s transmitter labels.",
+    "selection_rule": "Source V full accuracy at epochs 100/104/108/112, ties broken by lowest V TX NLL. Both pilot variants require source accuracy >=0.20 to add the other two seeds before any target prediction."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex current LoRa author comparison",
+    "gpu_policy": "User requested immediate N607 launch after being informed GPUs are busy. One worker belonging to this run; at least 8192 MiB free and fewer than four existing compute PIDs, preference GPU 6 then 4 and 2; no other owner modified.",
+    "remote_run_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03",
+    "remote_log_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs",
+    "local_artifact_root": "project:\\local_artifacts\\lora_author_ra_pl_20261204",
+    "launch_command": "& \"project:/local_envs/phase1-cu128/Scripts/python.exe\" -m experiments.pamf_lora_main.ra_author_pl_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\lora_author_ra_pl_20261204/release_r03\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop this run for failed real-source smoke, data contract mismatch, nonfinite loss/logits, failed worker, or malformed prediction; preserve artifacts and other owner processes. Low accuracy is a result."
+  },
+  "expected_artifacts": [
+    "controller.log",
+    "state.json",
+    "smoke_checkpoint.pt",
+    "source_decision.json",
+    "F/<variant>-<seed>/best.pt and complete.json, epochs.jsonl with PL acceptance",
+    "predictions/<variant>-<seed>/{15 receiver npy files,complete.json}",
+    "independent per-seed scores and summary"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_f1",
+      "pseudo-label acceptance rate",
+      "U exposure",
+      "training seconds",
+      "peak GPU bytes"
+    ],
+    "dimensions": [
+      "model seed",
+      "target receiver",
+      "TX",
+      "clean scene"
+    ],
+    "prediction_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions",
+    "scorer_ref": "& \"project:/local_envs/phase1-cu128/Scripts/python.exe\" -m experiments.pamf_lora_main.ra_author_pl_delivery watch-score --submit \"project:\\local_artifacts\\lora_author_ra_pl_20261204/release_r03/submit.json\" --ssh-config \"project:/tools/n607_ssh_config\" --dataset \"G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --output \"project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03\""
+  },
+  "rows": [
+    {
+      "row_id": "author-ra-pl-s2026092702",
+      "method": "Author CIS + residual encoder, TX and gradient-reversal RX heads, source U ordinary PL threshold .95 weight 1",
+      "purpose": "pilot",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092702.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96 supervised epochs +16 PL epochs, 88 steps/epoch, L batch 64, U batch 16 during PL.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092702",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-pl-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092702/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/pl-2026092702/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-pl-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "author-ra-sup-s2026092702",
+      "method": "Same author CIS, encoder and TX/RX adversarial losses, U and PL disabled",
+      "purpose": "pilot",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092702.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "112 supervised epochs, 88 steps/epoch, L batch 64, U disabled.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092702",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-sup-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092702/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/sup-2026092702/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-sup-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "author-ra-pl-s2026092701",
+      "method": "Author CIS + residual encoder, TX and gradient-reversal RX heads, source U ordinary PL threshold .95 weight 1",
+      "purpose": "conditional_paired_seed",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092701.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96 supervised epochs +16 PL epochs, 88 steps/epoch, L batch 64, U batch 16 during PL.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092701",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-pl-2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092701.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092701/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/pl-2026092701/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-pl-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "author-ra-sup-s2026092701",
+      "method": "Same author CIS, encoder and TX/RX adversarial losses, U and PL disabled",
+      "purpose": "conditional_paired_seed",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092701.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092701,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "112 supervised epochs, 88 steps/epoch, L batch 64, U disabled.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092701",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-sup-2026092701.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092701.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092701/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/sup-2026092701/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-sup-2026092701.json"
+      ]
+    },
+    {
+      "row_id": "author-ra-pl-s2026092703",
+      "method": "Author CIS + residual encoder, TX and gradient-reversal RX heads, source U ordinary PL threshold .95 weight 1",
+      "purpose": "conditional_paired_seed",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092703.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092703,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "96 supervised epochs +16 PL epochs, 88 steps/epoch, L batch 64, U batch 16 during PL.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092703",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-pl-2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-pl-2026092703.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/pl-2026092703/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/pl-2026092703/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-pl-2026092703.json"
+      ]
+    },
+    {
+      "row_id": "author-ra-sup-s2026092703",
+      "method": "Same author CIS, encoder and TX/RX adversarial losses, U and PL disabled",
+      "purpose": "conditional_paired_seed",
+      "config_ref": "experiments/pamf_lora_main/ra_author_pl.py",
+      "resolved_config_ref": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092703.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092703,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026092703,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Model seed also controls Torch AWGN and NumPy sampling. Support/evaluation seed not applicable; physical split stays fixed.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "SGD momentum 0.9; ReduceLROnPlateau factor .2 patience 10",
+      "lr": 0.001,
+      "epochs": 112,
+      "fl_rounds": null,
+      "budget_ref": "112 supervised epochs, 88 steps/epoch, L batch 64, U disabled.",
+      "output_root": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092703",
+      "log_path": "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/logs/train-sup-2026092703.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.ra_author_pl train n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/configs/train-sup-2026092703.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/F/sup-2026092703/best.pt",
+        "n607-project:/runs/20261204-phase1-lora-authorra-pl-m3-r03/predictions/sup-2026092703/complete.json",
+        "project:\\local_artifacts\\lora_author_ra_pl_20261204/readout_r03/scores-sup-2026092703.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Phase1 LoRa cached contract, so Phase2 p2_min_v1/capsule/support fields are not applicable.",
+    "No target-domain tuning. Both pilot variants determine expansion before any target data access.",
+    "AWGN is the original author augmentation. W24 95.22% used source satellite augmentation, so training augmentation differs.",
+    "All source V is permitted for selection; the scheduler sees a fixed stratified subset of 1200 each epoch.",
+    "PL acceptance is measured on actual U exposure and may be zero; no target labels or EMA.",
+    "r01 failed remote smoke before training due to NumPy 2 / Torch 2.1 interop; r02 passed smoke and waited for GPU. r03 changes only resource capacity after the user requested immediate N607 launch.",
+    "Publish from local Git checkout only after independent P0/P1 review, code commit and verified push."
+  ],
+  "registered_at": "2026-12-04T09:50:06+00:00"
+}

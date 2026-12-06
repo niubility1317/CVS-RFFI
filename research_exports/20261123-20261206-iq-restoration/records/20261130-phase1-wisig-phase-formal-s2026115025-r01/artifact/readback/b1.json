@@ -1,0 +1,35 @@
+{
+  "status": "BENCHMARKED",
+  "dataset": "wisig",
+  "source": "one lawful source U packet",
+  "target_reads": 0,
+  "precision": "FP32 TF32off",
+  "warmups": 12,
+  "trials": 40,
+  "timing_scope": "synchronized wall time, GPU input preloaded; G+F includes actual CPU aperture where applicable and fixed classifier; other workloads may share GPU",
+  "latency_ms": {
+    "baseline/G": {
+      "median": 5.37758762948215,
+      "p95": 9.628529055044055
+    },
+    "baseline/G+F": {
+      "median": 24.42849101498723,
+      "p95": 29.723406746052202
+    },
+    "scratch/G": {
+      "median": 146.69152908027172,
+      "p95": 167.22647238057107
+    },
+    "scratch/G+F": {
+      "median": 172.23947308957577,
+      "p95": 188.39278114028275
+    }
+  },
+  "unique_parameter_counts": {
+    "scratch_G": 4937881,
+    "baseline_G": 266951,
+    "scratch_G_plus_F": 5170874,
+    "reader": 232993
+  },
+  "peak_cuda_allocated_bytes": 40754176
+}

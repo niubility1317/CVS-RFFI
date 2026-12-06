@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "source_packets": 2,
+  "target_reads": 0,
+  "source_truth_reads": 0,
+  "parent_steps": 40000,
+  "parameters": 1271038,
+  "ungated": true,
+  "candidate_steps": 48000,
+  "candidate_parameters": {
+    "restore_original": 308676,
+    "remove_additive": 308676
+  },
+  "b1_ungated_g_only": {
+    "restore_original": {
+      "median_ms": 11.913306778296828,
+      "p95_ms": 13.40588650200516
+    },
+    "remove_additive": {
+      "median_ms": 11.56153273768723,
+      "p95_ms": 13.224618276581166
+    }
+  }
+}

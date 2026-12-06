@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "seeds": [
+    2026092701,
+    2026092702,
+    2026092703
+  ],
+  "source_u": 12,
+  "modified_in_probe": 0,
+  "timed_perturbed_active": false,
+  "recovery_b1_median_ms": {
+    "source_clean": {
+      "R69_ms": 4.5152760576456785,
+      "candidate_ms": 2.624582964926958
+    },
+    "source_perturbed": {
+      "R69_ms": 4.734862130135298,
+      "candidate_ms": 2.9753041453659534
+    }
+  },
+  "device": "NVIDIA GeForce RTX 3090",
+  "target_reads": 0
+}

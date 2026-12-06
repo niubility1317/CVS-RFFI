@@ -1,0 +1,757 @@
+{
+  "metrics": {
+    "2026092701": {
+      "source_v": 95.9888888888889,
+      "train_selected_epoch": 88.38095238095238,
+      "frozen_epoch": 49,
+      "cross_rx": {
+        "clean": {
+          "count": 126000,
+          "correct": 59503,
+          "accuracy": 47.224603174603175,
+          "macro_f1": 48.77311828855236
+        },
+        "practical_high": {
+          "count": 126000,
+          "correct": 63159,
+          "accuracy": 50.12619047619048,
+          "macro_f1": 51.24148729393785
+        },
+        "practical_mid": {
+          "count": 126000,
+          "correct": 61503,
+          "accuracy": 48.81190476190476,
+          "macro_f1": 49.83440107691972
+        },
+        "practical_low_suburban": {
+          "count": 126000,
+          "correct": 59824,
+          "accuracy": 47.479365079365074,
+          "macro_f1": 48.39243741083135
+        },
+        "practical_high_urban": {
+          "count": 126000,
+          "correct": 61569,
+          "accuracy": 48.864285714285714,
+          "macro_f1": 49.89202131343101
+        },
+        "practical_mid_urban": {
+          "count": 126000,
+          "correct": 53335,
+          "accuracy": 42.329365079365076,
+          "macro_f1": 42.802516427526946
+        },
+        "practical_low_urban": {
+          "count": 126000,
+          "correct": 46496,
+          "accuracy": 36.9015873015873,
+          "macro_f1": 36.966083300462245
+        },
+        "S6": {
+          "accuracy": 45.7521164021164,
+          "macro_f1": 46.52149113718485
+        }
+      },
+      "cross_both": {
+        "clean": {
+          "count": 42000,
+          "correct": 20989,
+          "accuracy": 49.97380952380953,
+          "macro_f1": 49.93777298249362
+        },
+        "practical_high": {
+          "count": 42000,
+          "correct": 21605,
+          "accuracy": 51.44047619047619,
+          "macro_f1": 50.84752185960887
+        },
+        "practical_mid": {
+          "count": 42000,
+          "correct": 20872,
+          "accuracy": 49.695238095238096,
+          "macro_f1": 49.235360198881686
+        },
+        "practical_low_suburban": {
+          "count": 42000,
+          "correct": 20087,
+          "accuracy": 47.826190476190476,
+          "macro_f1": 47.47169636104112
+        },
+        "practical_high_urban": {
+          "count": 42000,
+          "correct": 20816,
+          "accuracy": 49.56190476190476,
+          "macro_f1": 49.056940941490964
+        },
+        "practical_mid_urban": {
+          "count": 42000,
+          "correct": 18019,
+          "accuracy": 42.90238095238095,
+          "macro_f1": 42.59155364086571
+        },
+        "practical_low_urban": {
+          "count": 42000,
+          "correct": 15537,
+          "accuracy": 36.99285714285715,
+          "macro_f1": 36.64504276246099
+        },
+        "S6": {
+          "accuracy": 46.403174603174605,
+          "macro_f1": 45.97468596072489
+        }
+      },
+      "combined": {
+        "clean": {
+          "count": 168000,
+          "correct": 80492,
+          "accuracy": 47.91190476190476,
+          "macro_f1": 49.195552427559555
+        },
+        "practical_high": {
+          "count": 168000,
+          "correct": 84764,
+          "accuracy": 50.4547619047619,
+          "macro_f1": 51.28748892217862
+        },
+        "practical_mid": {
+          "count": 168000,
+          "correct": 82375,
+          "accuracy": 49.032738095238095,
+          "macro_f1": 49.82224049592401
+        },
+        "practical_low_suburban": {
+          "count": 168000,
+          "correct": 79911,
+          "accuracy": 47.566071428571426,
+          "macro_f1": 48.286916368921354
+        },
+        "practical_high_urban": {
+          "count": 168000,
+          "correct": 82385,
+          "accuracy": 49.038690476190474,
+          "macro_f1": 49.8180426840047
+        },
+        "practical_mid_urban": {
+          "count": 168000,
+          "correct": 71354,
+          "accuracy": 42.47261904761905,
+          "macro_f1": 42.81674231227275
+        },
+        "practical_low_urban": {
+          "count": 168000,
+          "correct": 62033,
+          "accuracy": 36.92440476190476,
+          "macro_f1": 36.91642384489152
+        },
+        "S6": {
+          "accuracy": 45.914880952380955,
+          "macro_f1": 46.49130910469883
+        }
+      }
+    },
+    "2026092702": {
+      "source_v": 95.91481481481482,
+      "train_selected_epoch": 88.09523809523809,
+      "frozen_epoch": 50,
+      "cross_rx": {
+        "clean": {
+          "count": 126000,
+          "correct": 59776,
+          "accuracy": 47.44126984126984,
+          "macro_f1": 48.53980928422188
+        },
+        "practical_high": {
+          "count": 126000,
+          "correct": 70075,
+          "accuracy": 55.61507936507937,
+          "macro_f1": 56.0192837547717
+        },
+        "practical_mid": {
+          "count": 126000,
+          "correct": 67443,
+          "accuracy": 53.52619047619047,
+          "macro_f1": 54.131930540451464
+        },
+        "practical_low_suburban": {
+          "count": 126000,
+          "correct": 64749,
+          "accuracy": 51.38809523809523,
+          "macro_f1": 52.19553989733268
+        },
+        "practical_high_urban": {
+          "count": 126000,
+          "correct": 67593,
+          "accuracy": 53.64523809523809,
+          "macro_f1": 54.23866218231404
+        },
+        "practical_mid_urban": {
+          "count": 126000,
+          "correct": 56964,
+          "accuracy": 45.20952380952381,
+          "macro_f1": 46.12241061408895
+        },
+        "practical_low_urban": {
+          "count": 126000,
+          "correct": 48048,
+          "accuracy": 38.13333333333333,
+          "macro_f1": 38.9821392161943
+        },
+        "S6": {
+          "accuracy": 49.58624338624338,
+          "macro_f1": 50.28166103419219
+        }
+      },
+      "cross_both": {
+        "clean": {
+          "count": 42000,
+          "correct": 20746,
+          "accuracy": 49.3952380952381,
+          "macro_f1": 49.812673944500695
+        },
+        "practical_high": {
+          "count": 42000,
+          "correct": 22821,
+          "accuracy": 54.33571428571429,
+          "macro_f1": 54.066288329919075
+        },
+        "practical_mid": {
+          "count": 42000,
+          "correct": 21948,
+          "accuracy": 52.25714285714286,
+          "macro_f1": 52.370748790457945
+        },
+        "practical_low_suburban": {
+          "count": 42000,
+          "correct": 21256,
+          "accuracy": 50.60952380952381,
+          "macro_f1": 51.10760859365484
+        },
+        "practical_high_urban": {
+          "count": 42000,
+          "correct": 22099,
+          "accuracy": 52.61666666666667,
+          "macro_f1": 52.7606761277546
+        },
+        "practical_mid_urban": {
+          "count": 42000,
+          "correct": 18754,
+          "accuracy": 44.65238095238095,
+          "macro_f1": 45.654692403208735
+        },
+        "practical_low_urban": {
+          "count": 42000,
+          "correct": 15871,
+          "accuracy": 37.78809523809524,
+          "macro_f1": 38.931056619984595
+        },
+        "S6": {
+          "accuracy": 48.709920634920636,
+          "macro_f1": 49.148511810829966
+        }
+      },
+      "combined": {
+        "clean": {
+          "count": 168000,
+          "correct": 80522,
+          "accuracy": 47.929761904761904,
+          "macro_f1": 48.9618036595924
+        },
+        "practical_high": {
+          "count": 168000,
+          "correct": 92896,
+          "accuracy": 55.2952380952381,
+          "macro_f1": 55.659594524375635
+        },
+        "practical_mid": {
+          "count": 168000,
+          "correct": 89391,
+          "accuracy": 53.20892857142857,
+          "macro_f1": 53.802562722075564
+        },
+        "practical_low_suburban": {
+          "count": 168000,
+          "correct": 86005,
+          "accuracy": 51.19345238095237,
+          "macro_f1": 52.01226242166592
+        },
+        "practical_high_urban": {
+          "count": 168000,
+          "correct": 89692,
+          "accuracy": 53.38809523809523,
+          "macro_f1": 53.98157018419324
+        },
+        "practical_mid_urban": {
+          "count": 168000,
+          "correct": 75718,
+          "accuracy": 45.070238095238096,
+          "macro_f1": 46.06199822486383
+        },
+        "practical_low_urban": {
+          "count": 168000,
+          "correct": 63919,
+          "accuracy": 38.047023809523814,
+          "macro_f1": 38.99408103571517
+        },
+        "S6": {
+          "accuracy": 49.3671626984127,
+          "macro_f1": 50.085344852148225
+        }
+      }
+    },
+    "2026092703": {
+      "source_v": 95.9888888888889,
+      "train_selected_epoch": 88.38095238095238,
+      "frozen_epoch": 50,
+      "cross_rx": {
+        "clean": {
+          "count": 126000,
+          "correct": 63992,
+          "accuracy": 50.78730158730159,
+          "macro_f1": 52.2897311481763
+        },
+        "practical_high": {
+          "count": 126000,
+          "correct": 65647,
+          "accuracy": 52.100793650793655,
+          "macro_f1": 52.454075109939545
+        },
+        "practical_mid": {
+          "count": 126000,
+          "correct": 63988,
+          "accuracy": 50.784126984126985,
+          "macro_f1": 51.07447335660046
+        },
+        "practical_low_suburban": {
+          "count": 126000,
+          "correct": 61856,
+          "accuracy": 49.092063492063495,
+          "macro_f1": 49.35568027044678
+        },
+        "practical_high_urban": {
+          "count": 126000,
+          "correct": 64066,
+          "accuracy": 50.84603174603175,
+          "macro_f1": 51.10299117040942
+        },
+        "practical_mid_urban": {
+          "count": 126000,
+          "correct": 55330,
+          "accuracy": 43.91269841269841,
+          "macro_f1": 43.795055782891225
+        },
+        "practical_low_urban": {
+          "count": 126000,
+          "correct": 48003,
+          "accuracy": 38.09761904761905,
+          "macro_f1": 37.72184829935396
+        },
+        "S6": {
+          "accuracy": 47.47222222222222,
+          "macro_f1": 47.58402066494023
+        }
+      },
+      "cross_both": {
+        "clean": {
+          "count": 42000,
+          "correct": 22133,
+          "accuracy": 52.69761904761905,
+          "macro_f1": 52.54038268246924
+        },
+        "practical_high": {
+          "count": 42000,
+          "correct": 22962,
+          "accuracy": 54.67142857142857,
+          "macro_f1": 54.32558231232125
+        },
+        "practical_mid": {
+          "count": 42000,
+          "correct": 22154,
+          "accuracy": 52.74761904761904,
+          "macro_f1": 52.451933032504485
+        },
+        "practical_low_suburban": {
+          "count": 42000,
+          "correct": 21175,
+          "accuracy": 50.416666666666664,
+          "macro_f1": 50.16004282201747
+        },
+        "practical_high_urban": {
+          "count": 42000,
+          "correct": 22304,
+          "accuracy": 53.10476190476191,
+          "macro_f1": 52.86273926234063
+        },
+        "practical_mid_urban": {
+          "count": 42000,
+          "correct": 18840,
+          "accuracy": 44.857142857142854,
+          "macro_f1": 44.520324910138385
+        },
+        "practical_low_urban": {
+          "count": 42000,
+          "correct": 16291,
+          "accuracy": 38.78809523809524,
+          "macro_f1": 38.30870502862327
+        },
+        "S6": {
+          "accuracy": 49.09761904761905,
+          "macro_f1": 48.77155456132425
+        }
+      },
+      "combined": {
+        "clean": {
+          "count": 168000,
+          "correct": 86125,
+          "accuracy": 51.264880952380956,
+          "macro_f1": 52.55545721330619
+        },
+        "practical_high": {
+          "count": 168000,
+          "correct": 88609,
+          "accuracy": 52.743452380952384,
+          "macro_f1": 53.10467955707845
+        },
+        "practical_mid": {
+          "count": 168000,
+          "correct": 86142,
+          "accuracy": 51.275000000000006,
+          "macro_f1": 51.575513874812074
+        },
+        "practical_low_suburban": {
+          "count": 168000,
+          "correct": 83031,
+          "accuracy": 49.42321428571429,
+          "macro_f1": 49.676475408042045
+        },
+        "practical_high_urban": {
+          "count": 168000,
+          "correct": 86370,
+          "accuracy": 51.410714285714285,
+          "macro_f1": 51.69783946616631
+        },
+        "practical_mid_urban": {
+          "count": 168000,
+          "correct": 74170,
+          "accuracy": 44.148809523809526,
+          "macro_f1": 44.040960262183276
+        },
+        "practical_low_urban": {
+          "count": 168000,
+          "correct": 64294,
+          "accuracy": 38.2702380952381,
+          "macro_f1": 37.89623306182074
+        },
+        "S6": {
+          "accuracy": 47.87857142857143,
+          "macro_f1": 47.99861693835048
+        }
+      }
+    }
+  },
+  "summary": {
+    "cross_rx": {
+      "clean": {
+        "accuracy": {
+          "mean": 48.484391534391534,
+          "sd": 1.997318738948983
+        },
+        "macro_f1": {
+          "mean": 49.86755290698351,
+          "sd": 2.1009090525189937
+        }
+      },
+      "practical_high": {
+        "accuracy": {
+          "mean": 52.61402116402117,
+          "sd": 2.7802027208267104
+        },
+        "macro_f1": {
+          "mean": 53.23828205288303,
+          "sd": 2.48355997558136
+        }
+      },
+      "practical_mid": {
+        "accuracy": {
+          "mean": 51.04074074074074,
+          "sd": 2.367595914433488
+        },
+        "macro_f1": {
+          "mean": 51.68026832465721,
+          "sd": 2.2118839323013826
+        }
+      },
+      "practical_low_suburban": {
+        "accuracy": {
+          "mean": 49.31984126984127,
+          "sd": 1.9642950136063337
+        },
+        "macro_f1": {
+          "mean": 49.98121919287027,
+          "sd": 1.9772130229968152
+        }
+      },
+      "practical_high_urban": {
+        "accuracy": {
+          "mean": 51.11851851851852,
+          "sd": 2.402095584717383
+        },
+        "macro_f1": {
+          "mean": 51.74455822205149,
+          "sd": 2.2432182065228465
+        }
+      },
+      "practical_mid_urban": {
+        "accuracy": {
+          "mean": 43.81719576719576,
+          "sd": 1.4424524755432655
+        },
+        "macro_f1": {
+          "mean": 44.23999427483571,
+          "sd": 1.7040839324113168
+        }
+      },
+      "practical_low_urban": {
+        "accuracy": {
+          "mean": 37.71084656084656,
+          "sd": 0.7010665368377361
+        },
+        "macro_f1": {
+          "mean": 37.890023605336836,
+          "sd": 1.018495244955212
+        }
+      },
+      "S6": {
+        "accuracy": {
+          "mean": 47.603527336860665,
+          "sd": 1.9204330780973151
+        },
+        "macro_f1": {
+          "mean": 48.12905761210576,
+          "sd": 1.9384319355916728
+        }
+      }
+    },
+    "cross_both": {
+      "clean": {
+        "accuracy": {
+          "mean": 50.68888888888889,
+          "sd": 1.763500457168599
+        },
+        "macro_f1": {
+          "mean": 50.76360986982119,
+          "sd": 1.540001189334169
+        }
+      },
+      "practical_high": {
+        "accuracy": {
+          "mean": 53.48253968253968,
+          "sd": 1.7764271726198275
+        },
+        "macro_f1": {
+          "mean": 53.0797975006164,
+          "sd": 1.9375498046254658
+        }
+      },
+      "practical_mid": {
+        "accuracy": {
+          "mean": 51.56666666666666,
+          "sd": 1.6391538661228198
+        },
+        "macro_f1": {
+          "mean": 51.352680673948036,
+          "sd": 1.8341025641688011
+        }
+      },
+      "practical_low_suburban": {
+        "accuracy": {
+          "mean": 49.61746031746031,
+          "sd": 1.5542793193534787
+        },
+        "macro_f1": {
+          "mean": 49.57978259223781,
+          "sd": 1.886131196792917
+        }
+      },
+      "practical_high_urban": {
+        "accuracy": {
+          "mean": 51.76111111111111,
+          "sd": 1.920140793055278
+        },
+        "macro_f1": {
+          "mean": 51.5601187771954,
+          "sd": 2.1684161682508813
+        }
+      },
+      "practical_mid_urban": {
+        "accuracy": {
+          "mean": 44.137301587301586,
+          "sd": 1.0743619456798612
+        },
+        "macro_f1": {
+          "mean": 44.255523651404275,
+          "sd": 1.5486428088208275
+        }
+      },
+      "practical_low_urban": {
+        "accuracy": {
+          "mean": 37.85634920634921,
+          "sd": 0.89956317609456
+        },
+        "macro_f1": {
+          "mean": 37.961601470356285,
+          "sd": 1.181873723931069
+        }
+      },
+      "S6": {
+        "accuracy": {
+          "mean": 48.070238095238096,
+          "sd": 1.456675334359173
+        },
+        "macro_f1": {
+          "mean": 47.964917444293036,
+          "sd": 1.7338656841370739
+        }
+      }
+    },
+    "combined": {
+      "clean": {
+        "accuracy": {
+          "mean": 49.035515873015875,
+          "sd": 1.930707438274147
+        },
+        "macro_f1": {
+          "mean": 50.23760443348605,
+          "sd": 2.010718964281561
+        }
+      },
+      "practical_high": {
+        "accuracy": {
+          "mean": 52.83115079365079,
+          "sd": 2.4214294737477076
+        },
+        "macro_f1": {
+          "mean": 53.35058766787757,
+          "sd": 2.196401590877276
+        }
+      },
+      "practical_mid": {
+        "accuracy": {
+          "mean": 51.172222222222224,
+          "sd": 2.0899914299010214
+        },
+        "macro_f1": {
+          "mean": 51.73343903093721,
+          "sd": 1.994855012827219
+        }
+      },
+      "practical_low_suburban": {
+        "accuracy": {
+          "mean": 49.39424603174603,
+          "sd": 1.8138639731874886
+        },
+        "macro_f1": {
+          "mean": 49.99188473287644,
+          "sd": 1.8825947744587133
+        }
+      },
+      "practical_high_urban": {
+        "accuracy": {
+          "mean": 51.27916666666666,
+          "sd": 2.1776843269348682
+        },
+        "macro_f1": {
+          "mean": 51.83248411145475,
+          "sd": 2.085026905482322
+        }
+      },
+      "practical_mid_urban": {
+        "accuracy": {
+          "mean": 43.897222222222226,
+          "sd": 1.3169579746059887
+        },
+        "macro_f1": {
+          "mean": 44.306566933106616,
+          "sd": 1.6388507138482966
+        }
+      },
+      "practical_low_urban": {
+        "accuracy": {
+          "mean": 37.74722222222223,
+          "sd": 0.7212680390043605
+        },
+        "macro_f1": {
+          "mean": 37.93557931414247,
+          "sd": 1.0393872937091977
+        }
+      },
+      "S6": {
+        "accuracy": {
+          "mean": 47.72020502645503,
+          "sd": 1.7315808532914274
+        },
+        "macro_f1": {
+          "mean": 48.19175696506584,
+          "sd": 1.8047854556499907
+        }
+      }
+    }
+  },
+  "baseline": {
+    "riei-C": {
+      "clean": 61.97480158730159,
+      "six_practical_mean": 50.36121031746032
+    },
+    "riei-D": {
+      "clean": 61.442460317460316,
+      "six_practical_mean": 50.240542328042324
+    },
+    "drift-C": {
+      "clean": 61.50297619047619,
+      "six_practical_mean": 55.52906746031745
+    },
+    "drift-D": {
+      "clean": 65.83373015873016,
+      "six_practical_mean": 56.81580687830687
+    },
+    "ibrff-C": {
+      "clean": 66.5890873015873,
+      "six_practical_mean": 53.60142195767196
+    },
+    "ibrff-D": {
+      "clean": 66.72559523809524,
+      "six_practical_mean": 53.51570767195767
+    },
+    "sdg-C": {
+      "clean": 72.62222222222222,
+      "six_practical_mean": 64.46613756613756
+    },
+    "sdg-D": {
+      "clean": 73.95238095238095,
+      "six_practical_mean": 64.8738425925926
+    },
+    "pamf-C": {
+      "clean": 83.76944444444445,
+      "six_practical_mean": 71.3025462962963
+    },
+    "REPL_three_view_ordered": {
+      "clean": 85.72678571428571,
+      "six_practical_mean": 70.08551587301588
+    },
+    "historical_REPL_three_view_shuffled": {
+      "clean": 86.71071428571429,
+      "six_practical_mean": 70.7633597883598
+    },
+    "new_1view_REPL_shuffled": {
+      "clean": 86.73392857142856,
+      "six_practical_mean": 70.160582010582
+    },
+    "new_3view_REPL_shuffled": {
+      "clean": 86.91884920634921,
+      "six_practical_mean": 70.57576058201059
+    },
+    "ordinary_PL_three_view_ordered": {
+      "clean": 84.98174603174603,
+      "six_practical_mean": 70.35935846560847
+    }
+  }
+}

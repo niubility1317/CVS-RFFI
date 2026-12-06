@@ -1,0 +1,80 @@
+{
+  "status": "SOURCE_SCREEN_SCORED",
+  "truth_last": true,
+  "count": 60,
+  "modes": [
+    "direct",
+    "lora_native_r17",
+    "real_gain",
+    "fusion"
+  ],
+  "correct": {
+    "clean": [
+      60,
+      59,
+      60,
+      60
+    ],
+    "practical_low_urban": [
+      30,
+      15,
+      34,
+      32
+    ]
+  },
+  "low_urban_pairs": {
+    "direct": {
+      "repaired": 9,
+      "harmed": 7,
+      "net": 2,
+      "half_nets": [
+        -2,
+        4
+      ],
+      "ci95": [
+        -6.0,
+        10.0
+      ],
+      "passes": false
+    },
+    "lora_native_r17": {
+      "repaired": 19,
+      "harmed": 2,
+      "net": 17,
+      "half_nets": [
+        4,
+        13
+      ],
+      "ci95": [
+        9.0,
+        25.0
+      ],
+      "passes": true
+    },
+    "real_gain": {
+      "repaired": 5,
+      "harmed": 7,
+      "net": -2,
+      "half_nets": [
+        -1,
+        -1
+      ],
+      "ci95": [
+        -8.0,
+        5.0
+      ],
+      "passes": false
+    }
+  },
+  "clean_net": {
+    "direct": 0,
+    "lora_native_r17": 1,
+    "real_gain": 0
+  },
+  "promote": false,
+  "missing_controls": [
+    "same-contract LoRa DURA v1"
+  ],
+  "formal_acceptance_complete": false,
+  "caveat": "source V receiver and historical benchmark already exposed"
+}

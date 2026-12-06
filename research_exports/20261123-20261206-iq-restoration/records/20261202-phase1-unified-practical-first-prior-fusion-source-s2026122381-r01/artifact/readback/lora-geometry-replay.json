@@ -1,0 +1,89 @@
+{
+  "clean": {
+    "packets": 80,
+    "prior_edit_percent": {
+      "p50": 0.03641263768076897,
+      "p95": 0.17555950582027435,
+      "maximum": 0.22473545372486115
+    },
+    "final_edit_percent": {
+      "p50": 0.0545852929353714,
+      "p95": 0.26331257820129395,
+      "maximum": 0.33704888820648193
+    },
+    "original_parity_percent": {
+      "p50": 0.004404079169034958,
+      "p95": 0.009326540865004063,
+      "maximum": 0.01265750452876091
+    },
+    "zero_edit_percent": {
+      "p50": 0.004404079169034958,
+      "p95": 0.009326540865004063,
+      "maximum": 0.01265750452876091
+    },
+    "eager_graph_max_abs": 0,
+    "disagreements_with_archived_predictions": [
+      0,
+      0,
+      0
+    ]
+  },
+  "practical_mid_urban": {
+    "packets": 80,
+    "prior_edit_percent": {
+      "p50": 3.702096939086914,
+      "p95": 8,
+      "maximum": 8.000000953674316
+    },
+    "final_edit_percent": {
+      "p50": 4.250882148742676,
+      "p95": 8.757769584655762,
+      "maximum": 9.774434089660645
+    },
+    "original_parity_percent": {
+      "p50": 0.00010125355765921995,
+      "p95": 0.0001614196808077395,
+      "maximum": 0.00021429642220027745
+    },
+    "zero_edit_percent": {
+      "p50": 0.00010125355765921995,
+      "p95": 0.0001614196808077395,
+      "maximum": 0.00021429642220027745
+    },
+    "eager_graph_max_abs": 0,
+    "disagreements_with_archived_predictions": [
+      0,
+      0,
+      0
+    ]
+  },
+  "practical_low_urban": {
+    "packets": 80,
+    "prior_edit_percent": {
+      "p50": 0.0001668452750891447,
+      "p95": 8,
+      "maximum": 8.000000953674316
+    },
+    "final_edit_percent": {
+      "p50": 0.000214334562770091,
+      "p95": 9.945068359375,
+      "maximum": 11.142866134643555
+    },
+    "original_parity_percent": {
+      "p50": 0.00010638019739417359,
+      "p95": 0.00021713438036385924,
+      "maximum": 0.0002950745401903987
+    },
+    "zero_edit_percent": {
+      "p50": 0.00010638019739417359,
+      "p95": 0.00021713438036385924,
+      "maximum": 0.0002950745401903987
+    },
+    "eager_graph_max_abs": 0,
+    "disagreements_with_archived_predictions": [
+      0,
+      0,
+      0
+    ]
+  }
+}

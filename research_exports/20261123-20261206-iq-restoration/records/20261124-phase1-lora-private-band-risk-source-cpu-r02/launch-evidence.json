@@ -1,0 +1,88 @@
+{
+  "submit": {
+    "cwd": "n607-project:/releases/20261124-phase1-lora-private-band-risk-source-cpu-r02-release",
+    "code_commit": "c5464264a15870f9ff633b4215aa4b12ae460931",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261124-phase1-lora-private-band-risk-source-cpu-r02"
+  },
+  "live": {
+    "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.private_band_risk_source dispatch n607-project:/releases/20261124-phase1-lora-private-band-risk-source-cpu-r02-release/runtime.json",
+    "cwd": "n607-project:/releases/20261124-phase1-lora-private-band-risk-source-cpu-r02-release",
+    "cuda": [
+      "CUDA_VISIBLE_DEVICES="
+    ]
+  },
+  "stages": {
+    "smoke": {
+      "live": null,
+      "bytes": 456,
+      "last": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "LORA_PRIVATE_RISK_CHECKPOINT_PASS"
+      ]
+    },
+    "probe": {
+      "live": {
+        "argv": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.private_band_risk_source probe n607-project:/runs/20261124-phase1-lora-private-band-risk-source-cpu-r02/configs/probe-source.json source",
+        "cwd": "n607-project:/releases/20261124-phase1-lora-private-band-risk-source-cpu-r02-release",
+        "cuda": [
+          "CUDA_VISIBLE_DEVICES="
+        ]
+      },
+      "bytes": 508,
+      "last": [
+        "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+        "  return self.fget.__get__(instance, owner)()",
+        "LORA_PRIVATE_RISK_READY generic_white 150",
+        "LORA_PRIVATE_RISK_READY generic_colored 140"
+      ]
+    }
+  },
+  "state": null,
+  "files": {
+    "smoke.json": 171
+  },
+  "terminal": {
+    "submit": {
+      "cwd": "n607-project:/releases/20261124-phase1-lora-private-band-risk-source-cpu-r02-release",
+      "code_commit": "c5464264a15870f9ff633b4215aa4b12ae460931",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261124-phase1-lora-private-band-risk-source-cpu-r02"
+    },
+    "live": null,
+    "stages": {
+      "smoke": {
+        "live": null,
+        "bytes": 456,
+        "last": [
+          "<host-home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()",
+          "  return self.fget.__get__(instance, owner)()",
+          "LORA_PRIVATE_RISK_CHECKPOINT_PASS"
+        ]
+      },
+      "probe": {
+        "live": null,
+        "bytes": 733,
+        "last": [
+          "LORA_PRIVATE_RISK_READY full practical_low_suburban 53",
+          "LORA_PRIVATE_RISK_READY full practical_low_urban 101",
+          "LORA_PRIVATE_RISK_READY residual practical_low_suburban 150",
+          "LORA_PRIVATE_RISK_READY residual practical_low_urban 150"
+        ]
+      }
+    },
+    "state": {
+      "status": "SOURCE_DIAGNOSTIC_COMPLETE"
+    },
+    "files": {
+      "smoke.json": 171,
+      "source-u-private-risk.json": 204549
+    }
+  },
+  "verification": "VERIFIED"
+}

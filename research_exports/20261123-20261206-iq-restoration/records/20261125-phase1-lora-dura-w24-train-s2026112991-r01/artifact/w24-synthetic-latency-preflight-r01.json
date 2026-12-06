@@ -1,0 +1,41 @@
+{
+  "status": "VERIFIED",
+  "scope": "randomly initialized graph timing with synthetic IQ and forced branches",
+  "batch": 1,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.10.0+cu128",
+  "warmup_per_gpu_branch": 12,
+  "samples_per_branch": 60,
+  "mode": "eager inference, synchronized wall clock, excludes H2D and frozen reader",
+  "parameters": {
+    "expanded_6": 1264702,
+    "w24_8": 1271038
+  },
+  "timing": {
+    "expanded_6_active": {
+      "p10_ms": 52.62620996218175,
+      "median_ms": 53.60535008367151,
+      "p90_ms": 55.668910034000874
+    },
+    "w24_8_active": {
+      "p10_ms": 53.116390062496066,
+      "median_ms": 54.81319996761158,
+      "p90_ms": 56.86362002743408
+    },
+    "expanded_6_bypass": {
+      "p10_ms": 2.5997300050221384,
+      "median_ms": 2.811600046698004,
+      "p90_ms": 3.0431499937549233
+    },
+    "w24_8_bypass": {
+      "p10_ms": 2.4797600344754755,
+      "median_ms": 2.699799952097237,
+      "p90_ms": 2.959629939869046
+    },
+    "cpu_w24_both_apertures": {
+      "p10_ms": 1.677129976451397,
+      "median_ms": 1.7669499502517283,
+      "p90_ms": 1.9439400173723698
+    }
+  }
+}

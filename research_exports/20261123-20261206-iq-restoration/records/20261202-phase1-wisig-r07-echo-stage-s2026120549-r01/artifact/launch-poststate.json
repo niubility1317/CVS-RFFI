@@ -1,0 +1,91 @@
+{
+  "status": "VERIFIED",
+  "initial": {
+    "dataset": "wisig",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release",
+      "code_commit": "8973123456e8dbf9fc20716cf375e08d0f89e092",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1226,
+        "tail": [
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15",
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487, 'echo_source_rows': 15, 'echo_transfer_real': [0.7397359080645344, 0.45903421009468776, 0.21601643476279045, 0.9884972147595611], 'echo_transfer_imag': [-0.13452099197037168, -0.461147529265547, -0.010703641209740497, 0.15123907039052462], 'echo_source_reprojection_gain': 0.028672684199166628, 'echo_calibration_seconds': 0.4842491718009114}",
+          "PAIR_SOURCE_STEP wisig 1 0.0012662255903705955 0.2655966281890869",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 1192,
+        "tail": [
+          "  return self.fget.__get__(instance, owner)()",
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 6480",
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 5175, 'source_guard_calibration_rows': 1305, 'source_clean_strength_median': 0.0039605009369552135, 'source_clean_strength_p95': 0.008273553103208542, 'source_practical_strength_median': 1.2869751453399658, 'source_guard_score_width': 314.5230507715133, 'echo_source_rows': 1305, 'echo_transfer_real': [0.640604250569879, 0.4820401042327479, 0.47166160430788345, 0.6428365569894632], 'echo_transfer_imag': [-0.00330330911687034, -0.025291847186941167, -0.04164012221505126, 0.07542314243834701], 'echo_source_reprojection_gain': 0.02036125567001838, 'echo_calibration_seconds': 3.581796919927001}",
+          "PAIR_SOURCE_STEP wisig 1 0.3825124204158783 0.4149729013442993"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_echo_run fit n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release/runtime.json",
+      "cuda": "7"
+    }
+  },
+  "followup": {
+    "dataset": "wisig",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "submission": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release",
+      "code_commit": "8973123456e8dbf9fc20716cf375e08d0f89e092",
+      "archive_transfer": "VERIFIED",
+      "remote_compile": "PASS",
+      "status": "SUBMITTED_NOT_YET_VERIFIED",
+      "run_root": "n607-project:/runs/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01"
+    },
+    "logs": {
+      "smoke": {
+        "size": 1226,
+        "tail": [
+          "VERIFIED_EXISTING_SOURCE_PAIR_CACHE wisig 15",
+          "SOURCE_OBSERVATION_CALIBRATION wisig {'source_guard_fit_rows': 15, 'source_guard_calibration_rows': 15, 'source_clean_strength_median': 0.00897914171218872, 'source_clean_strength_p95': 0.013411222957074642, 'source_practical_strength_median': 1.2869750261306763, 'source_guard_score_width': 1124.1566172856487, 'echo_source_rows': 15, 'echo_transfer_real': [0.7397359080645344, 0.45903421009468776, 0.21601643476279045, 0.9884972147595611], 'echo_transfer_imag': [-0.13452099197037168, -0.461147529265547, -0.010703641209740497, 0.15123907039052462], 'echo_source_reprojection_gain': 0.028672684199166628, 'echo_calibration_seconds': 0.4842491718009114}",
+          "PAIR_SOURCE_STEP wisig 1 0.0012662255903705955 0.2655966281890869",
+          "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+        ]
+      },
+      "fit": {
+        "size": 1715,
+        "tail": [
+          "PAIR_SOURCE_STEP wisig 250 0.8636537790298462 0.7655067443847656",
+          "PAIR_SOURCE_STEP wisig 300 0.0787203460931778 0.7280512452125549",
+          "PAIR_SOURCE_STEP wisig 350 0.33168667554855347 0.20405152440071106",
+          "PAIR_SOURCE_STEP wisig 400 0.002908163471147418 0.02092345990240574"
+        ]
+      },
+      "controller": {
+        "size": 0,
+        "tail": []
+      }
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release",
+      "cmd": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.dura_real_gain_stage_echo_run fit n607-project:/releases/20261202-phase1-wisig-r07-echo-stage-s2026120549-r01-release/runtime.json",
+      "cuda": "7"
+    }
+  }
+}

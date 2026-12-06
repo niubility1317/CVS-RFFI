@@ -1,0 +1,447 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01",
+  "group_id": "wisig-r17-r69-urban-continuation",
+  "display_name": "WiSig Adaptive R17 与直蒸馏 R69 城市续训",
+  "description": "Frozen original Adaptive R07. Continue existing R17 and Low Urban R69 through two successive blocks of 10 default and 20 stronger urban epochs.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "WiSig",
+    "DURA",
+    "Main_split",
+    "practical",
+    "truth-last",
+    "adaptive",
+    "matched-replay"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261126-phase1-wisig-original-dura-operator-m1-r01",
+    "20261126-phase1-wisig-r17-direct-r69-adaptive-m1-r01",
+    "20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01"
+  ],
+  "authorization": "User explicitly requested launch starting at R17 and skipping R07 continuation.",
+  "code": {
+    "commit": "dafe87549b116db18caff71d82ad93c61f1eb980",
+    "checkout": "n607-project:\\wisig-blind-dura-stress\\CVS-RFFI-repo",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig / ManySig Main split",
+    "version": "F0 Main split frozen",
+    "representation": "float32 (2, 256) post-sync noeq; 25 MS/s",
+    "contract_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "physical_ids_ref": "n607-project:/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/train/physical_ids.npy; n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/index.npz; fixed per-split wrappers",
+    "label_map_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json:classes",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700
+    },
+    "train_ratio": "63000 existing WiSig L/U physical records each epoch; 25% Mid Urban, 37.5% Low Urban, 25% clean, 12.5% mixed IQ replay.",
+    "capsule_id": null,
+    "split_id": "F0 Main split cross_rx=126000 and cross_both=42000",
+    "validation_ref": "n607-project:/runs/20261002-phase1-cvs-residual-sixscene-manysig-m8-r01/received_views/manifest.json",
+    "support_query_ref": "N/A Phase1; experiment has no support set",
+    "leo_config_ref": "Source-only independent namespaces for 10 default and 20 stronger Full practical views; stronger is -6 dB reference SNR and 1.5x residual phase tracking standard deviation. Registered Full test views reused."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Test only; four Full prediction shards and independent CPU truth-last score after freeze.",
+    "external_method_exception": null,
+    "claim_scope": "Matched Phase1 stress comparison on the previously evaluated WiSig Main benchmark."
+  },
+  "checkpoint": {
+    "initialization": "R17 from frozen Adaptive E20 with original R07; R69 from prior Low Urban E10 continuation of the same Adaptive-derived direct student.",
+    "sources": [
+      {
+        "role": "fixed_R07_context_and_R17_warm_start",
+        "run": "20261126-phase1-wisig-original-dura-operator-m1-r01",
+        "stage": "action/r17",
+        "epoch": 20
+      },
+      {
+        "role": "direct_R69_ancestry_and_paired_baseline",
+        "run": "20261126-phase1-wisig-r17-direct-r69-adaptive-m1-r01",
+        "stage": "r69",
+        "epoch": 20
+      },
+      {
+        "role": "R69_warm_start_and_paired_baseline",
+        "run": "20261126-phase1-wisig-adaptive-direct-r69-low-urban-m1-r01",
+        "stage": "r69",
+        "epoch": 10
+      }
+    ]
+  },
+  "execution": {
+    "host": "N607 ordinary account",
+    "launch_owner": "current Codex chat",
+    "gpu_policy": "One source GPU with at least 12 GiB free, ordered by utilization and memory; prediction up to two GPUs.",
+    "remote_run_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01",
+    "remote_log_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs",
+    "local_artifact_root": "project:/local_artifacts/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01",
+    "launch_command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release/runtime.json",
+    "stop_rule": "Initial provenance mismatch, nonfinite loss or gradients, IQ generator/worker failure, or inability to close blind predictions."
+  },
+  "expected_artifacts": [
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/urban_iq/complete.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/evaluation_smoke.json",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/predictions",
+    "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "accuracy",
+      "macro_F1",
+      "paired net correction",
+      "95% paired bootstrap interval",
+      "clean retention",
+      "Low Urban accuracy",
+      "source training wall time"
+    ],
+    "dimensions": [
+      "default Full",
+      "strong Full",
+      "clean",
+      "six scenes with Mid and Low Urban priority",
+      "cross_rx/cross_both",
+      "three frozen PAMF seeds",
+      "same-packet"
+    ],
+    "prediction_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/predictions",
+    "scorer_ref": "wisig_dura_stress_score:score"
+  },
+  "rows": [
+    {
+      "row_id": "r17_base",
+      "method": "r17_base",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_urban_r17_r69",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_runtime.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "none",
+        "source_low_urban_default_fraction": 0.25,
+        "source_low_urban_strong_fraction": 0.25,
+        "source_historical_replay_fraction": 0.375,
+        "source_explicit_clean_fraction": 0.125,
+        "source_groups": [
+          "mid_urban",
+          "low_urban",
+          "clean",
+          "mixed_replay"
+        ],
+        "source_group_ratios": [
+          0.25,
+          0.375,
+          0.25,
+          0.125
+        ],
+        "source_profile": "default"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026112621,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Independent source-only augmentation namespaces per epoch; augmentation 2026112621, receiver 2026112622, shuffle 2026112623 plus epoch; test seeds fixed.",
+      "k": null,
+      "scenario": "Default Full Mid/Low Urban, explicit clean and historical replay",
+      "optimizer": "Fresh AdamW, WD 1e-4, clip 1; R17 priors only, or R69 priors then compact action head at one tenth LR from epoch three",
+      "lr": "2e-5 to 5e-5 then 5e-6",
+      "epochs": 10,
+      "fl_rounds": null,
+      "budget_ref": "10 epochs, 2470 updates and B256 effective batch",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_base",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs/fit-r17_base.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_base/first_update.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_base/training.jsonl",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_base/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_base/final.pt"
+      ]
+    },
+    {
+      "row_id": "r69_base",
+      "method": "r69_base",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_urban_r17_r69",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_runtime.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "none",
+        "source_low_urban_default_fraction": 0.25,
+        "source_low_urban_strong_fraction": 0.25,
+        "source_historical_replay_fraction": 0.375,
+        "source_explicit_clean_fraction": 0.125,
+        "source_groups": [
+          "mid_urban",
+          "low_urban",
+          "clean",
+          "mixed_replay"
+        ],
+        "source_group_ratios": [
+          0.25,
+          0.375,
+          0.25,
+          0.125
+        ],
+        "source_profile": "default"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026112621,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Independent source-only augmentation namespaces per epoch; augmentation 2026112621, receiver 2026112622, shuffle 2026112623 plus epoch; test seeds fixed.",
+      "k": null,
+      "scenario": "Default Full Mid/Low Urban, explicit clean and historical replay",
+      "optimizer": "Fresh AdamW, WD 1e-4, clip 1; R17 priors only, or R69 priors then compact action head at one tenth LR from epoch three",
+      "lr": "2e-5 to 5e-5 then 5e-6",
+      "epochs": 10,
+      "fl_rounds": null,
+      "budget_ref": "10 epochs, 2470 updates and B256 effective batch",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_base",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs/fit-r69_base.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_base/first_update.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_base/training.jsonl",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_base/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_base/final.pt"
+      ]
+    },
+    {
+      "row_id": "r17_strong",
+      "method": "r17_strong",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_urban_r17_r69",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_runtime.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "none",
+        "source_low_urban_default_fraction": 0.25,
+        "source_low_urban_strong_fraction": 0.25,
+        "source_historical_replay_fraction": 0.375,
+        "source_explicit_clean_fraction": 0.125,
+        "source_groups": [
+          "mid_urban",
+          "low_urban",
+          "clean",
+          "mixed_replay"
+        ],
+        "source_group_ratios": [
+          0.25,
+          0.375,
+          0.25,
+          0.125
+        ],
+        "source_profile": "strong"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026112621,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Independent source-only augmentation namespaces per epoch; augmentation 2026112621, receiver 2026112622, shuffle 2026112623 plus epoch; test seeds fixed.",
+      "k": null,
+      "scenario": "Strong Full Mid/Low Urban, explicit clean and historical replay",
+      "optimizer": "Fresh AdamW, WD 1e-4, clip 1; R17 priors only, or R69 priors then compact action head at one tenth LR from epoch three",
+      "lr": "1e-5 to 3e-5 then 3e-6",
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "20 epochs, 4940 updates and B256 effective batch",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_strong",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs/fit-r17_strong.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_strong/first_update.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_strong/training.jsonl",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_strong/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r17_strong/final.pt"
+      ]
+    },
+    {
+      "row_id": "r69_strong",
+      "method": "r69_strong",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_unrolled_restore.wisig_urban_r17_r69",
+      "resolved_config_ref": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/source_runtime.json",
+      "data_overrides": {
+        "test_profiles": [
+          "default",
+          "strong"
+        ],
+        "routes": [
+          "full"
+        ],
+        "splits": [
+          "cross_rx",
+          "cross_both"
+        ],
+        "clean": true,
+        "practical_scenes": 6,
+        "heldout_source_only": false,
+        "frozen_recognizer_seeds": [
+          2026092701,
+          2026092702,
+          2026092703
+        ],
+        "original_r07_iq": true,
+        "source_training_L_U": true,
+        "action_supervision": "none",
+        "source_low_urban_default_fraction": 0.25,
+        "source_low_urban_strong_fraction": 0.25,
+        "source_historical_replay_fraction": 0.375,
+        "source_explicit_clean_fraction": 0.125,
+        "source_groups": [
+          "mid_urban",
+          "low_urban",
+          "clean",
+          "mixed_replay"
+        ],
+        "source_group_ratios": [
+          0.25,
+          0.375,
+          0.25,
+          0.125
+        ],
+        "source_profile": "strong"
+      },
+      "seeds": {
+        "model": 2026092701,
+        "split": 392005,
+        "data": 2026101901,
+        "augmentation": 2026112621,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Independent source-only augmentation namespaces per epoch; augmentation 2026112621, receiver 2026112622, shuffle 2026112623 plus epoch; test seeds fixed.",
+      "k": null,
+      "scenario": "Strong Full Mid/Low Urban, explicit clean and historical replay",
+      "optimizer": "Fresh AdamW, WD 1e-4, clip 1; R17 priors only, or R69 priors then compact action head at one tenth LR from epoch three",
+      "lr": "1e-5 to 3e-5 then 3e-6",
+      "epochs": 20,
+      "fl_rounds": null,
+      "budget_ref": "20 epochs, 4940 updates and B256 effective batch",
+      "output_root": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong",
+      "log_path": "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/logs/fit-r69_strong.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_unrolled_restore.wisig_urban_r17_r69 dispatch n607-project:/releases/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01-release/runtime.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/first_update.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/training.jsonl",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/complete.json",
+        "n607-project:/runs/20261126-phase1-wisig-adaptive-r17-r69-urban-m1-r01/r69_strong/final.pt"
+      ]
+    }
+  ],
+  "notes": [
+    "Training order r17_base -> r69_base -> r17_strong -> r69_strong. R07 remains frozen in both R17 arms.",
+    "R69 aligns its two reconstruction trajectories with steps two and three of the matching frozen continued R17. Four-stage progressive distillation remains skipped.",
+    "No new simulator supervision, TX labels, classifier weights, or target IQ in training. Fixed E+10/+30 snapshots, no test-driven checkpoint selection.",
+    "Full-only comparison includes the original R17 and both R17/R69 continuation milestones, prior R69 starting points and same-parent multistage R69. All clean and practical packets go through each restorer."
+  ],
+  "registered_at": "2026-11-26T09:15:15.630858+00:00"
+}

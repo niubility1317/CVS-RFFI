@@ -1,0 +1,3 @@
+{"at":"2026-11-24T19:17:54+00:00","status":"PLANNED","note":"已登记，未启动","evidence":["experiment.json"],"row_id":null}
+{"at":"2026-11-24T19:22:35+00:00","status":"RUNNING","note":"N607 四行运行 VERIFIED。归档传输、编译与真实源 smoke 已核实。SDG 物理 GPU0，RIEI GPU1，DRIFT-v2 GPU2，IB-RFF GPU4。四条训练日志均已产出轮次。独立评分器等待四个冻结模型的 clean 盲预测。","evidence":["experiment.json","report.md"],"row_id":null}
+{"at":"2026-11-24T19:38:29+00:00","status":"FAILED","note":"独立读回为 FAILED，仅预测调度器因 Python 3.8 导入了含 zip(strict=True) 的训练模块退出。IB-RFF 原训练冻结 10310/12000，尚未读取目标记录。RIEI、DRIFT-v2、SDG 原 worker 的身份和活跃状态已核对，训练及已有产物保留。新不可覆盖评估接续各原冻结模型。","evidence":["experiment.json","report.md"],"row_id":null}

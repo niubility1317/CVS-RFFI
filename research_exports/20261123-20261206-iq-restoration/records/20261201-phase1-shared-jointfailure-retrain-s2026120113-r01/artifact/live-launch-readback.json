@@ -1,0 +1,66 @@
+{
+  "status": {
+    "status": "RUNNING",
+    "workers": {
+      "lora": 685194,
+      "wisig": 685195
+    },
+    "gpus": {
+      "lora": 7,
+      "wisig": 3
+    }
+  },
+  "submit": {
+    "cwd": "n607-project:/releases/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01-release",
+    "code_commit": "463b7ad9fb09659649388b8ceeeedb7cda43e958",
+    "archive_transfer": "VERIFIED",
+    "remote_compile": "PASS",
+    "status": "SUBMITTED_NOT_YET_VERIFIED",
+    "run_root": "n607-project:/runs/20261201-phase1-shared-jointfailure-retrain-s2026120113-r01"
+  },
+  "processes": {
+    "lora": {
+      "active_gpu": [
+        7
+      ],
+      "cwd_match": true,
+      "cmd_match": true,
+      "visible": true,
+      "registered_gpu": 7
+    },
+    "controller": {
+      "active_gpu": [],
+      "cwd_match": true,
+      "cmd_match": true,
+      "visible": false,
+      "registered_gpu": null
+    }
+  },
+  "logs": {
+    "lora-worker.log": {
+      "bytes": 1482,
+      "last": [
+        "SHARED_FULLFUSION_FIT lora 500 2.072061061859131 61.893775939941406",
+        "SHARED_FULLFUSION_FIT lora 550 16.768369674682617 146.6612548828125",
+        "SHARED_FULLFUSION_FIT lora 600 5.247121810913086 70.15182495117188",
+        "SHARED_FULLFUSION_FIT lora 650 1.031346082687378 97.27304077148438",
+        "SHARED_FULLFUSION_FIT lora 700 0.6510064601898193 69.25891876220703"
+      ],
+      "created": 1796057433.9890785,
+      "modified": 1796057433.9890785
+    },
+    "wisig-worker.log": {
+      "bytes": 3334,
+      "last": [
+        "SHARED_FULLFUSION_FIT wisig 800 1.6385278701782227 329.28179931640625",
+        "SHARED_FULLFUSION_FIT wisig 850 0.46992456912994385 106.18350982666016",
+        "SHARED_FULLFUSION_FIT wisig 900 0.16304095089435577 48.327701568603516",
+        "SHARED_FULLFUSION_FIT wisig 950 0.17376163601875305 35.460357666015625",
+        "SHARED_FULLFUSION_FIT wisig 1000 0.24982872605323792 65.90513610839844"
+      ],
+      "created": 1796057401.539077,
+      "modified": 1796057401.539077
+    }
+  },
+  "observed": 1796057449.1537833
+}

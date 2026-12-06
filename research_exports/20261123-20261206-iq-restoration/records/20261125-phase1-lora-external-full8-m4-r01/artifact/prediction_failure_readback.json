@@ -1,0 +1,139 @@
+{
+  "state": {
+    "status": "FAILED",
+    "error": "ibrff predict failed (1)"
+  },
+  "runtime": {
+    "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+    "code_commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+    "source_root": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source",
+    "clean_cache": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-relativetone-m2-r01/clean_cache/384-all8"
+  },
+  "workers": {
+    "train-sdg.json": {
+      "cwd": "n607-project:/releases/20261125-phase1-lora-external-full8-m4-r01-release"
+    },
+    "train-riei.json": {
+      "cwd": "n607-project:/releases/20261125-phase1-lora-external-full8-m4-r01-release"
+    },
+    "train-drift.json": {
+      "cwd": "n607-project:/releases/20261125-phase1-lora-external-full8-m4-r01-release"
+    }
+  },
+  "rows": {
+    "riei": {
+      "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+      "code_commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+      "family": "riei",
+      "initialization": "scratch",
+      "model_seed": 2026092702,
+      "split_seed": 392005,
+      "satellite_train_augmentation": false,
+      "U_s_use": false,
+      "complete": null,
+      "log_bytes": 2801
+    },
+    "drift": {
+      "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+      "code_commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+      "family": "drift",
+      "initialization": "scratch",
+      "model_seed": 2026092702,
+      "split_seed": 392005,
+      "satellite_train_augmentation": false,
+      "U_s_use": false,
+      "complete": null,
+      "log_bytes": 7332
+    },
+    "ibrff": {
+      "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+      "code_commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+      "family": "ibrff",
+      "initialization": "scratch",
+      "model_seed": 2026092702,
+      "split_seed": 392005,
+      "satellite_train_augmentation": false,
+      "U_s_use": false,
+      "complete": {
+        "status": "SOURCE_FROZEN",
+        "method": "ibrff",
+        "seed": 2026092702,
+        "checkpoint": "stage2.pt",
+        "frozen": {
+          "n": 12000,
+          "correct": 10310,
+          "accuracy": 0.85916668176651,
+          "nll": 0.36087673902511597,
+          "by_rx": {
+            "b200_1": 0.8566666841506958,
+            "b200_mini_1": 0.8391666412353516,
+            "b210_1": 0.8516666889190674,
+            "pluto_1": 0.8366666436195374,
+            "rtl_1": 0.9116666913032532
+          },
+          "by_tx": {
+            "31": 0.8675000071525574,
+            "32": 0.5841666460037231,
+            "33": 0.8141666650772095,
+            "34": 0.8224999904632568,
+            "35": 0.8608333468437195,
+            "36": 0.9825000166893005,
+            "37": 0.9433333277702332,
+            "38": 0.8374999761581421,
+            "39": 0.8933333158493042,
+            "40": 0.9858333468437195
+          },
+          "epoch": 73,
+          "stage": 2
+        },
+        "L": {
+          "n": 2800,
+          "correct": 2611,
+          "accuracy": 0.9325000047683716,
+          "nll": 0.21526002883911133,
+          "by_rx": {
+            "b200_1": 0.9285714030265808,
+            "b200_mini_1": 0.9160714149475098,
+            "b210_1": 0.9339285492897034,
+            "pluto_1": 0.8964285850524902,
+            "rtl_1": 0.987500011920929
+          },
+          "by_tx": {
+            "31": 0.9785714149475098,
+            "32": 0.7178571224212646,
+            "33": 0.9214285612106323,
+            "34": 0.9428571462631226,
+            "35": 0.9392856955528259,
+            "36": 1,
+            "37": 0.9750000238418579,
+            "38": 0.8928571343421936,
+            "39": 0.9571428298950195,
+            "40": 1
+          }
+        },
+        "stage_epochs": {
+          "1": 100,
+          "2": 100
+        },
+        "target_reads": 0,
+        "U_truth_reads": 0,
+        "satellite_batches": 0,
+        "peak_gpu_bytes": 313199104,
+        "seconds": 472.0020578170661
+      },
+      "log_bytes": 11291
+    },
+    "sdg": {
+      "run_id": "20261125-phase1-lora-external-full8-m4-r01",
+      "code_commit": "ef6f890b9aeeeffa2d223158e2b5a9c38ef98bf6",
+      "family": "sdg",
+      "initialization": "scratch",
+      "model_seed": 2026092702,
+      "split_seed": 392005,
+      "satellite_train_augmentation": false,
+      "U_s_use": false,
+      "complete": null,
+      "log_bytes": 2440
+    }
+  }
+}

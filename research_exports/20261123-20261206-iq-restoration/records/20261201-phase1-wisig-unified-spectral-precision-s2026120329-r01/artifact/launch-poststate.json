@@ -1,0 +1,50 @@
+{
+  "status": "VERIFIED",
+  "at": "2026-12-01T13:41:32+00:00",
+  "initial": {
+    "dataset": "wisig",
+    "run_id": "20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "panel": {
+      "receiver": "14-7",
+      "count": 1200,
+      "seed": 2026120329
+    },
+    "stages": {
+      "fit": 422,
+      "smoke": 524
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.dura_real_gain_unified_spectral_precision_run",
+        "fit",
+        "n607-project:/releases/20261201-phase1-wisig-unified-spectral-precision-s2026120329-r01-release/runtime.json"
+      ],
+      "cuda_index": 7
+    }
+  },
+  "later": {
+    "dataset": "wisig",
+    "state": {
+      "status": "FIT",
+      "gpu": 7
+    },
+    "stages": {
+      "fit": [
+        1327,
+        "PAIR_SOURCE_STEP wisig 650 0.3215342164039612 2.0111186504364014"
+      ],
+      "smoke": [
+        524,
+        "REAL_SOURCE_NO_QUERY_SMOKE_PASS wisig"
+      ]
+    }
+  }
+}

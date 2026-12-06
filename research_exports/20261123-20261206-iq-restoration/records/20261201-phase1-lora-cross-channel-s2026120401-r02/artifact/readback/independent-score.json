@@ -1,0 +1,2410 @@
+{
+  "accuracy_percent": {
+    "candidate": {
+      "clean": 86.875,
+      "practical/practical_low_urban": 59.375,
+      "weak_leo/leo_low_elev_weak": 76.25,
+      "legacy_sat/storm_mp": 37.5,
+      "sparse_doppler/sparse_wide": 25.624999999999996,
+      "image_ar/colored_reverse": 20.0,
+      "multipath_burst/impulse_heavy": 18.125,
+      "fractional_clock/stress": 24.375,
+      "accelerating_doppler/stress": 15.625,
+      "time_selective/stress": 15.0,
+      "narrowband/stress": 17.5
+    },
+    "direct": {
+      "clean": 86.875,
+      "practical/practical_low_urban": 46.25,
+      "weak_leo/leo_low_elev_weak": 63.125,
+      "legacy_sat/storm_mp": 31.25,
+      "sparse_doppler/sparse_wide": 11.875,
+      "image_ar/colored_reverse": 12.5,
+      "multipath_burst/impulse_heavy": 12.5,
+      "fractional_clock/stress": 13.125,
+      "accelerating_doppler/stress": 11.875,
+      "time_selective/stress": 16.25,
+      "narrowband/stress": 13.750000000000002
+    },
+    "dura": {
+      "clean": 86.875,
+      "practical/practical_low_urban": 45.625,
+      "weak_leo/leo_low_elev_weak": 65.625,
+      "legacy_sat/storm_mp": 28.749999999999996,
+      "sparse_doppler/sparse_wide": 12.5,
+      "image_ar/colored_reverse": 12.5,
+      "multipath_burst/impulse_heavy": 13.125,
+      "fractional_clock/stress": 13.125,
+      "accelerating_doppler/stress": 10.625,
+      "time_selective/stress": 15.0,
+      "narrowband/stress": 13.750000000000002
+    },
+    "real_gain": {
+      "clean": 86.875,
+      "practical/practical_low_urban": 59.375,
+      "weak_leo/leo_low_elev_weak": 76.25,
+      "legacy_sat/storm_mp": 37.5,
+      "sparse_doppler/sparse_wide": 25.624999999999996,
+      "image_ar/colored_reverse": 20.0,
+      "multipath_burst/impulse_heavy": 18.125,
+      "fractional_clock/stress": 24.375,
+      "accelerating_doppler/stress": 15.625,
+      "time_selective/stress": 15.0,
+      "narrowband/stress": 16.875
+    }
+  },
+  "disturbed_aggregate": {
+    "candidate": {
+      "mean_percent": 30.9375,
+      "worst_case": "time_selective/stress",
+      "worst_percent": 15.0
+    },
+    "direct": {
+      "mean_percent": 23.25,
+      "worst_case": "sparse_doppler/sparse_wide",
+      "worst_percent": 11.875
+    },
+    "dura": {
+      "mean_percent": 23.0625,
+      "worst_case": "accelerating_doppler/stress",
+      "worst_percent": 10.625
+    },
+    "real_gain": {
+      "mean_percent": 30.875000000000004,
+      "worst_case": "time_selective/stress",
+      "worst_percent": 15.0
+    }
+  },
+  "paired": {
+    "direct": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 34,
+        "harmed": 13,
+        "net": 21,
+        "difference_pp": 13.125,
+        "ci95_difference_pp": [
+          5.0,
+          20.625
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 1,
+              "difference_pp": 8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 3,
+              "difference_pp": 16.666666666666664
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 2,
+              "difference_pp": 14.285714285714285
+            },
+            "7": {
+              "count": 14,
+              "net": 6,
+              "difference_pp": 42.857142857142854
+            },
+            "8": {
+              "count": 20,
+              "net": 5,
+              "difference_pp": 25.0
+            },
+            "9": {
+              "count": 21,
+              "net": 3,
+              "difference_pp": 14.285714285714285
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 26,
+        "harmed": 5,
+        "net": 21,
+        "difference_pp": 13.125,
+        "ci95_difference_pp": [
+          6.25,
+          19.375
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 3,
+              "difference_pp": 25.0
+            },
+            "1": {
+              "count": 15,
+              "net": 4,
+              "difference_pp": 26.666666666666668
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 5,
+              "difference_pp": 35.714285714285715
+            },
+            "8": {
+              "count": 20,
+              "net": 4,
+              "difference_pp": 20.0
+            },
+            "9": {
+              "count": 21,
+              "net": 2,
+              "difference_pp": 9.523809523809524
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 28,
+        "harmed": 18,
+        "net": 10,
+        "difference_pp": 6.25,
+        "ci95_difference_pp": [
+          -1.875,
+          14.375
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 2,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 15,
+              "net": 4,
+              "difference_pp": 26.666666666666668
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 4,
+              "difference_pp": 25.0
+            },
+            "5": {
+              "count": 17,
+              "net": -2,
+              "difference_pp": -11.76470588235294
+            },
+            "6": {
+              "count": 14,
+              "net": -1,
+              "difference_pp": -7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 4,
+              "difference_pp": 20.0
+            },
+            "9": {
+              "count": 21,
+              "net": -1,
+              "difference_pp": -4.761904761904762
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 34,
+        "harmed": 12,
+        "net": 22,
+        "difference_pp": 13.750000000000002,
+        "ci95_difference_pp": [
+          5.625,
+          22.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 3,
+              "difference_pp": 25.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": -2,
+              "difference_pp": -11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 1,
+              "difference_pp": 7.6923076923076925
+            },
+            "4": {
+              "count": 16,
+              "net": 5,
+              "difference_pp": 31.25
+            },
+            "5": {
+              "count": 17,
+              "net": 5,
+              "difference_pp": 29.411764705882355
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": 1,
+              "difference_pp": 5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 3,
+              "difference_pp": 14.285714285714285
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 28,
+        "harmed": 16,
+        "net": 12,
+        "difference_pp": 7.5,
+        "ci95_difference_pp": [
+          -0.625,
+          15.640624999999915
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 2,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 15,
+              "net": 2,
+              "difference_pp": 13.333333333333334
+            },
+            "2": {
+              "count": 18,
+              "net": 1,
+              "difference_pp": 5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 11,
+              "difference_pp": 68.75
+            },
+            "5": {
+              "count": 17,
+              "net": -4,
+              "difference_pp": -23.52941176470588
+            },
+            "6": {
+              "count": 14,
+              "net": 5,
+              "difference_pp": 35.714285714285715
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": -3,
+              "difference_pp": -15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 19,
+        "harmed": 10,
+        "net": 9,
+        "difference_pp": 5.625,
+        "ci95_difference_pp": [
+          -1.25,
+          11.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": -1,
+              "difference_pp": -8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": -1,
+              "difference_pp": -6.25
+            },
+            "5": {
+              "count": 17,
+              "net": 2,
+              "difference_pp": 11.76470588235294
+            },
+            "6": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": 4,
+              "difference_pp": 20.0
+            },
+            "9": {
+              "count": 21,
+              "net": -1,
+              "difference_pp": -4.761904761904762
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 28,
+        "harmed": 10,
+        "net": 18,
+        "difference_pp": 11.25,
+        "ci95_difference_pp": [
+          4.375,
+          18.75
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 2,
+              "difference_pp": 13.333333333333334
+            },
+            "2": {
+              "count": 18,
+              "net": -2,
+              "difference_pp": -11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 2,
+              "difference_pp": 15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": -1,
+              "difference_pp": -5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 4,
+              "difference_pp": 28.57142857142857
+            },
+            "7": {
+              "count": 14,
+              "net": 2,
+              "difference_pp": 14.285714285714285
+            },
+            "8": {
+              "count": 20,
+              "net": 3,
+              "difference_pp": 15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 5,
+              "difference_pp": 23.809523809523807
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 19,
+        "harmed": 13,
+        "net": 6,
+        "difference_pp": 3.75,
+        "ci95_difference_pp": [
+          -3.125,
+          11.25
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": -1,
+              "difference_pp": -8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": -1,
+              "difference_pp": -6.666666666666667
+            },
+            "2": {
+              "count": 18,
+              "net": -2,
+              "difference_pp": -11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 6,
+              "difference_pp": 37.5
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 1,
+              "difference_pp": 5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 2,
+              "difference_pp": 9.523809523809524
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 20,
+        "harmed": 22,
+        "net": -2,
+        "difference_pp": -1.25,
+        "ci95_difference_pp": [
+          -8.75,
+          6.25
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 1,
+              "difference_pp": 6.666666666666667
+            },
+            "2": {
+              "count": 18,
+              "net": 1,
+              "difference_pp": 5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 2,
+              "difference_pp": 12.5
+            },
+            "5": {
+              "count": 17,
+              "net": -4,
+              "difference_pp": -23.52941176470588
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": -3,
+              "difference_pp": -21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": -2,
+              "difference_pp": -10.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 20,
+        "harmed": 14,
+        "net": 6,
+        "difference_pp": 3.75,
+        "ci95_difference_pp": [
+          -3.125,
+          11.25
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 2,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": -1,
+              "difference_pp": -5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": 1,
+              "difference_pp": 5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "8": {
+              "count": 20,
+              "net": -1,
+              "difference_pp": -5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 256,
+        "harmed": 133,
+        "net": 123,
+        "difference_pp": 7.6875,
+        "ci95_difference_pp": [
+          5.0,
+          10.625
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 11,
+              "difference_pp": 9.166666666666666
+            },
+            "1": {
+              "count": 15,
+              "net": 12,
+              "difference_pp": 8.0
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 1.1111111111111112
+            },
+            "3": {
+              "count": 13,
+              "net": -5,
+              "difference_pp": -3.8461538461538467
+            },
+            "4": {
+              "count": 16,
+              "net": 39,
+              "difference_pp": 24.375
+            },
+            "5": {
+              "count": 17,
+              "net": -3,
+              "difference_pp": -1.7647058823529413
+            },
+            "6": {
+              "count": 14,
+              "net": 21,
+              "difference_pp": 15.0
+            },
+            "7": {
+              "count": 14,
+              "net": 17,
+              "difference_pp": 12.142857142857142
+            },
+            "8": {
+              "count": 20,
+              "net": 16,
+              "difference_pp": 8.0
+            },
+            "9": {
+              "count": 21,
+              "net": 13,
+              "difference_pp": 6.190476190476191
+            }
+          }
+        }
+      }
+    },
+    "dura": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 37,
+        "harmed": 15,
+        "net": 22,
+        "difference_pp": 13.750000000000002,
+        "ci95_difference_pp": [
+          5.0,
+          21.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 1,
+              "difference_pp": 8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": 1,
+              "difference_pp": 6.666666666666667
+            },
+            "2": {
+              "count": 18,
+              "net": 3,
+              "difference_pp": 16.666666666666664
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": -1,
+              "difference_pp": -5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 2,
+              "difference_pp": 14.285714285714285
+            },
+            "7": {
+              "count": 14,
+              "net": 7,
+              "difference_pp": 50.0
+            },
+            "8": {
+              "count": 20,
+              "net": 3,
+              "difference_pp": 15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 5,
+              "difference_pp": 23.809523809523807
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 25,
+        "harmed": 8,
+        "net": 17,
+        "difference_pp": 10.625,
+        "ci95_difference_pp": [
+          3.75,
+          17.5
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 3,
+              "difference_pp": 25.0
+            },
+            "1": {
+              "count": 15,
+              "net": 4,
+              "difference_pp": 26.666666666666668
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 1,
+              "difference_pp": 6.25
+            },
+            "5": {
+              "count": 17,
+              "net": -1,
+              "difference_pp": -5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 5,
+              "difference_pp": 35.714285714285715
+            },
+            "8": {
+              "count": 20,
+              "net": 1,
+              "difference_pp": 5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 3,
+              "difference_pp": 14.285714285714285
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 30,
+        "harmed": 16,
+        "net": 14,
+        "difference_pp": 8.75,
+        "ci95_difference_pp": [
+          0.625,
+          16.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 3,
+              "difference_pp": 25.0
+            },
+            "1": {
+              "count": 15,
+              "net": 4,
+              "difference_pp": 26.666666666666668
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 1,
+              "difference_pp": 7.6923076923076925
+            },
+            "4": {
+              "count": 16,
+              "net": 1,
+              "difference_pp": 6.25
+            },
+            "5": {
+              "count": 17,
+              "net": -1,
+              "difference_pp": -5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 6,
+              "difference_pp": 30.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 34,
+        "harmed": 13,
+        "net": 21,
+        "difference_pp": 13.125,
+        "ci95_difference_pp": [
+          5.0,
+          21.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 3,
+              "difference_pp": 25.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": -3,
+              "difference_pp": -16.666666666666664
+            },
+            "3": {
+              "count": 13,
+              "net": 1,
+              "difference_pp": 7.6923076923076925
+            },
+            "4": {
+              "count": 16,
+              "net": 5,
+              "difference_pp": 31.25
+            },
+            "5": {
+              "count": 17,
+              "net": 5,
+              "difference_pp": 29.411764705882355
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": 1,
+              "difference_pp": 5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 3,
+              "difference_pp": 14.285714285714285
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 28,
+        "harmed": 16,
+        "net": 12,
+        "difference_pp": 7.5,
+        "ci95_difference_pp": [
+          -0.625,
+          15.640624999999915
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 2,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 15,
+              "net": 2,
+              "difference_pp": 13.333333333333334
+            },
+            "2": {
+              "count": 18,
+              "net": 1,
+              "difference_pp": 5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 11,
+              "difference_pp": 68.75
+            },
+            "5": {
+              "count": 17,
+              "net": -4,
+              "difference_pp": -23.52941176470588
+            },
+            "6": {
+              "count": 14,
+              "net": 5,
+              "difference_pp": 35.714285714285715
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": -3,
+              "difference_pp": -15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 19,
+        "harmed": 11,
+        "net": 8,
+        "difference_pp": 5.0,
+        "ci95_difference_pp": [
+          -1.875,
+          11.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": -1,
+              "difference_pp": -8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": -1,
+              "difference_pp": -6.666666666666667
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": -1,
+              "difference_pp": -6.25
+            },
+            "5": {
+              "count": 17,
+              "net": 2,
+              "difference_pp": 11.76470588235294
+            },
+            "6": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": 4,
+              "difference_pp": 20.0
+            },
+            "9": {
+              "count": 21,
+              "net": -1,
+              "difference_pp": -4.761904761904762
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 29,
+        "harmed": 11,
+        "net": 18,
+        "difference_pp": 11.25,
+        "ci95_difference_pp": [
+          4.375,
+          18.75
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 2,
+              "difference_pp": 13.333333333333334
+            },
+            "2": {
+              "count": 18,
+              "net": -2,
+              "difference_pp": -11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 2,
+              "difference_pp": 15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": -2,
+              "difference_pp": -11.76470588235294
+            },
+            "6": {
+              "count": 14,
+              "net": 4,
+              "difference_pp": 28.57142857142857
+            },
+            "7": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": 3,
+              "difference_pp": 15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 5,
+              "difference_pp": 23.809523809523807
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 19,
+        "harmed": 11,
+        "net": 8,
+        "difference_pp": 5.0,
+        "ci95_difference_pp": [
+          -1.875,
+          11.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": -1,
+              "difference_pp": -5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 5,
+              "difference_pp": 31.25
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 1,
+              "difference_pp": 5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 2,
+              "difference_pp": 9.523809523809524
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 22,
+        "harmed": 22,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          -8.125,
+          8.125
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 1,
+              "difference_pp": 8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": 1,
+              "difference_pp": 6.666666666666667
+            },
+            "2": {
+              "count": 18,
+              "net": 2,
+              "difference_pp": 11.11111111111111
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 1,
+              "difference_pp": 6.25
+            },
+            "5": {
+              "count": 17,
+              "net": -2,
+              "difference_pp": -11.76470588235294
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": -3,
+              "difference_pp": -21.428571428571427
+            },
+            "8": {
+              "count": 20,
+              "net": -3,
+              "difference_pp": -15.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 20,
+        "harmed": 14,
+        "net": 6,
+        "difference_pp": 3.75,
+        "ci95_difference_pp": [
+          -3.125,
+          11.25
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 2,
+              "difference_pp": 16.666666666666664
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": -1,
+              "difference_pp": -5.555555555555555
+            },
+            "3": {
+              "count": 13,
+              "net": -2,
+              "difference_pp": -15.384615384615385
+            },
+            "4": {
+              "count": 16,
+              "net": 3,
+              "difference_pp": 18.75
+            },
+            "5": {
+              "count": 17,
+              "net": 1,
+              "difference_pp": 5.88235294117647
+            },
+            "6": {
+              "count": 14,
+              "net": 3,
+              "difference_pp": 21.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": 1,
+              "difference_pp": 7.142857142857142
+            },
+            "8": {
+              "count": 20,
+              "net": -1,
+              "difference_pp": -5.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 263,
+        "harmed": 137,
+        "net": 126,
+        "difference_pp": 7.875,
+        "ci95_difference_pp": [
+          5.125,
+          10.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 14,
+              "difference_pp": 11.666666666666668
+            },
+            "1": {
+              "count": 15,
+              "net": 13,
+              "difference_pp": 8.666666666666668
+            },
+            "2": {
+              "count": 18,
+              "net": 3,
+              "difference_pp": 1.6666666666666665
+            },
+            "3": {
+              "count": 13,
+              "net": -4,
+              "difference_pp": -3.076923076923077
+            },
+            "4": {
+              "count": 16,
+              "net": 32,
+              "difference_pp": 20.0
+            },
+            "5": {
+              "count": 17,
+              "net": -3,
+              "difference_pp": -1.7647058823529413
+            },
+            "6": {
+              "count": 14,
+              "net": 23,
+              "difference_pp": 16.428571428571427
+            },
+            "7": {
+              "count": 14,
+              "net": 19,
+              "difference_pp": 13.571428571428573
+            },
+            "8": {
+              "count": 20,
+              "net": 12,
+              "difference_pp": 6.0
+            },
+            "9": {
+              "count": 21,
+              "net": 17,
+              "difference_pp": 8.095238095238095
+            }
+          }
+        }
+      }
+    },
+    "real_gain": {
+      "clean": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "practical/practical_low_urban": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "weak_leo/leo_low_elev_weak": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "legacy_sat/storm_mp": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "sparse_doppler/sparse_wide": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "image_ar/colored_reverse": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "multipath_burst/impulse_heavy": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "fractional_clock/stress": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "accelerating_doppler/stress": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "time_selective/stress": {
+        "repaired": 0,
+        "harmed": 0,
+        "net": 0,
+        "difference_pp": 0.0,
+        "ci95_difference_pp": [
+          0.0,
+          0.0
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "narrowband/stress": {
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1,
+        "difference_pp": 0.625,
+        "ci95_difference_pp": [
+          0.0,
+          1.875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 1,
+              "difference_pp": 8.333333333333332
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      },
+      "ten_family_mean": {
+        "repaired": 1,
+        "harmed": 0,
+        "net": 1,
+        "difference_pp": 0.0625,
+        "ci95_difference_pp": [
+          0.0,
+          0.1875
+        ],
+        "groups": {
+          "transmitter": {
+            "0": {
+              "count": 12,
+              "net": 1,
+              "difference_pp": 0.8333333333333333
+            },
+            "1": {
+              "count": 15,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "2": {
+              "count": 18,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "3": {
+              "count": 13,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "4": {
+              "count": 16,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "5": {
+              "count": 17,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "6": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "7": {
+              "count": 14,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "8": {
+              "count": 20,
+              "net": 0,
+              "difference_pp": 0.0
+            },
+            "9": {
+              "count": 21,
+              "net": 0,
+              "difference_pp": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": "ANALYZED",
+  "dataset": "lora",
+  "receiver": "rtl_4",
+  "count": 160,
+  "truth_last": true,
+  "historic_full_exposure": true,
+  "conditions": [
+    "clean",
+    "practical/practical_low_urban",
+    "weak_leo/leo_low_elev_weak",
+    "legacy_sat/storm_mp",
+    "sparse_doppler/sparse_wide",
+    "image_ar/colored_reverse",
+    "multipath_burst/impulse_heavy",
+    "fractional_clock/stress",
+    "accelerating_doppler/stress",
+    "time_selective/stress",
+    "narrowband/stress"
+  ],
+  "formal_seven_scene_complete": false
+}

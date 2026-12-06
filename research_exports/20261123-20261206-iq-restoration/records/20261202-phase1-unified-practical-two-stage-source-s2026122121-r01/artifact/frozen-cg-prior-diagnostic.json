@@ -1,0 +1,474 @@
+{
+  "lora": {
+    "dataset": "lora",
+    "source_role": "U_s",
+    "target_reads": 0,
+    "readout": "same-fit native counterfactual diagnostic",
+    "panels": {
+      "clean": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 1.0110235315607952e-08,
+            "p95": 1.01201020896724e-08
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.001845823833718896,
+            "p95": 0.0019899061881005764
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 1.3495281336872722e-06,
+            "p95": 1.5448052863575867e-06
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 5.982537269592285,
+            "p95": 7.243229866027832
+          },
+          "prior1_rx_residual_before": {
+            "median": 1.7346086502075195,
+            "p95": 2.1771841049194336
+          },
+          "prior1_rx_residual_after": {
+            "median": 0.0011341123608872294,
+            "p95": 0.0019483397481963038
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.0019869613461196423,
+            "p95": 0.002038564532995224
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 1.664084038566216e-06,
+            "p95": 1.7713656461637584e-06
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 50.74320602416992,
+            "p95": 51.2752571105957
+          },
+          "prior2_rx_residual_before": {
+            "median": 0.0011341123608872294,
+            "p95": 0.0019483397481963038
+          },
+          "prior2_rx_residual_after": {
+            "median": 4.1515027987770736e-05,
+            "p95": 4.236968015902676e-05
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "sigma_16": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "sigma_256": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "prior_only": {
+            "matches": 8,
+            "repaired": 0,
+            "harmed": 56
+          }
+        }
+      },
+      "practical_high": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 7.774162469331714e-08,
+            "p95": 0.001314388937316835
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.002078552730381489,
+            "p95": 0.002344875130802393
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 8.408857866015751e-06,
+            "p95": 0.00020939233945682645
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 29.042240142822266,
+            "p95": 144.15695190429688
+          },
+          "prior1_rx_residual_before": {
+            "median": 29.4217586517334,
+            "p95": 152.98184204101562
+          },
+          "prior1_rx_residual_after": {
+            "median": 0.30420950055122375,
+            "p95": 14.205570220947266
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.002965738996863365,
+            "p95": 0.00775209441781044
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 3.5348095934750745e-06,
+            "p95": 0.0007283926825039089
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 79.53446960449219,
+            "p95": 208.05569458007812
+          },
+          "prior2_rx_residual_before": {
+            "median": 0.30420950055122375,
+            "p95": 14.205570220947266
+          },
+          "prior2_rx_residual_after": {
+            "median": 0.00621713837608695,
+            "p95": 20.421133041381836
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 64,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 39,
+            "repaired": 0,
+            "harmed": 25
+          },
+          "sigma_16": {
+            "matches": 36,
+            "repaired": 0,
+            "harmed": 28
+          },
+          "sigma_256": {
+            "matches": 39,
+            "repaired": 0,
+            "harmed": 25
+          },
+          "prior_only": {
+            "matches": 18,
+            "repaired": 0,
+            "harmed": 46
+          }
+        }
+      },
+      "practical_low_urban": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 0.11691046506166458,
+            "p95": 0.42211323976516724
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.003770884359255433,
+            "p95": 0.006837335415184498
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 0.0032104304991662502,
+            "p95": 0.006669455207884312
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 10.019898414611816,
+            "p95": 129.1387481689453
+          },
+          "prior1_rx_residual_before": {
+            "median": 114.42027282714844,
+            "p95": 149.03921508789062
+          },
+          "prior1_rx_residual_after": {
+            "median": 70.9587173461914,
+            "p95": 120.95428466796875
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.0042771631851792336,
+            "p95": 0.007359334267675877
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 0.0030081477016210556,
+            "p95": 0.0051939585246145725
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 11.080343246459961,
+            "p95": 184.6041259765625
+          },
+          "prior2_rx_residual_before": {
+            "median": 70.9587173461914,
+            "p95": 120.95428466796875
+          },
+          "prior2_rx_residual_after": {
+            "median": 80.64999389648438,
+            "p95": 128.74195861816406
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 42,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 31,
+            "repaired": 3,
+            "harmed": 14
+          },
+          "sigma_16": {
+            "matches": 26,
+            "repaired": 2,
+            "harmed": 18
+          },
+          "sigma_256": {
+            "matches": 25,
+            "repaired": 2,
+            "harmed": 19
+          },
+          "prior_only": {
+            "matches": 24,
+            "repaired": 2,
+            "harmed": 20
+          }
+        }
+      }
+    }
+  },
+  "wisig": {
+    "dataset": "wisig",
+    "source_role": "U_s",
+    "target_reads": 0,
+    "readout": "same-fit native counterfactual diagnostic",
+    "panels": {
+      "clean": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 1.0238077940982748e-08,
+            "p95": 1.0339065603659492e-08
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.009090892970561981,
+            "p95": 0.009274035692214966
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 1.5162640920607373e-06,
+            "p95": 2.123219474015059e-06
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 20.49720001220703,
+            "p95": 21.945194244384766
+          },
+          "prior1_rx_residual_before": {
+            "median": 1.4338198900222778,
+            "p95": 2.6601476669311523
+          },
+          "prior1_rx_residual_after": {
+            "median": 0.0004342342435847968,
+            "p95": 0.0013052037684246898
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.0096534863114357,
+            "p95": 0.009910525754094124
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 1.1080664990004152e-06,
+            "p95": 1.5947015299389022e-06
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 41.30872344970703,
+            "p95": 41.62989807128906
+          },
+          "prior2_rx_residual_before": {
+            "median": 0.0004342342435847968,
+            "p95": 0.0013052037684246898
+          },
+          "prior2_rx_residual_after": {
+            "median": 3.4873410186264664e-05,
+            "p95": 3.628017657320015e-05
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 63,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 63,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "sigma_16": {
+            "matches": 63,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "sigma_256": {
+            "matches": 63,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "prior_only": {
+            "matches": 42,
+            "repaired": 1,
+            "harmed": 22
+          }
+        }
+      },
+      "practical_high": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 0.0005237446166574955,
+            "p95": 0.00122042465955019
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.004014110658317804,
+            "p95": 0.004303537309169769
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 0.00016049935948103666,
+            "p95": 0.000342170154908672
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 14.866731643676758,
+            "p95": 17.08847427368164
+          },
+          "prior1_rx_residual_before": {
+            "median": 6.227621555328369,
+            "p95": 9.525410652160645
+          },
+          "prior1_rx_residual_after": {
+            "median": 1.8750120401382446,
+            "p95": 3.004362106323242
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.003927126992493868,
+            "p95": 0.004421310964971781
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 0.0002835447958204895,
+            "p95": 0.00047702278243377805
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 34.6874885559082,
+            "p95": 39.722225189208984
+          },
+          "prior2_rx_residual_before": {
+            "median": 1.8750120401382446,
+            "p95": 3.004362106323242
+          },
+          "prior2_rx_residual_after": {
+            "median": 2.5590593814849854,
+            "p95": 3.8834445476531982
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 62,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 63,
+            "repaired": 1,
+            "harmed": 0
+          },
+          "sigma_16": {
+            "matches": 62,
+            "repaired": 2,
+            "harmed": 2
+          },
+          "sigma_256": {
+            "matches": 48,
+            "repaired": 2,
+            "harmed": 16
+          },
+          "prior_only": {
+            "matches": 47,
+            "repaired": 2,
+            "harmed": 17
+          }
+        }
+      },
+      "practical_low_urban": {
+        "packets": 64,
+        "observables": {
+          "inherited_sigma": {
+            "median": 0.09111874550580978,
+            "p95": 0.3068181276321411
+          },
+          "prior1_guide_rms_percent": {
+            "median": 0.0033115344122052193,
+            "p95": 0.0037781258579343557
+          },
+          "prior1_guide_after_cg_percent": {
+            "median": 0.00268672127276659,
+            "p95": 0.003424096154049039
+          },
+          "prior1_cg_move_rms_percent": {
+            "median": 3.7692923545837402,
+            "p95": 13.459064483642578
+          },
+          "prior1_rx_residual_before": {
+            "median": 38.40632629394531,
+            "p95": 81.31663513183594
+          },
+          "prior1_rx_residual_after": {
+            "median": 30.3217830657959,
+            "p95": 74.94405364990234
+          },
+          "prior2_guide_rms_percent": {
+            "median": 0.003520122729241848,
+            "p95": 0.003934803884476423
+          },
+          "prior2_guide_after_cg_percent": {
+            "median": 0.002997396979480982,
+            "p95": 0.0037090221885591745
+          },
+          "prior2_cg_move_rms_percent": {
+            "median": 5.635538101196289,
+            "p95": 29.156808853149414
+          },
+          "prior2_rx_residual_before": {
+            "median": 30.3217830657959,
+            "p95": 74.94405364990234
+          },
+          "prior2_rx_residual_after": {
+            "median": 40.289791107177734,
+            "p95": 80.6060562133789
+          }
+        },
+        "pseudo_agreement": {
+          "base": {
+            "matches": 56,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "normal": {
+            "matches": 60,
+            "repaired": 7,
+            "harmed": 3
+          },
+          "sigma_16": {
+            "matches": 60,
+            "repaired": 8,
+            "harmed": 4
+          },
+          "sigma_256": {
+            "matches": 59,
+            "repaired": 8,
+            "harmed": 5
+          },
+          "prior_only": {
+            "matches": 59,
+            "repaired": 8,
+            "harmed": 5
+          }
+        }
+      }
+    }
+  }
+}

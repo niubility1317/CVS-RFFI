@@ -1,0 +1,66 @@
+{
+  "status": "VERIFIED",
+  "worker": {
+    "dataset": "wisig",
+    "run_id": "20261201-phase1-wisig-cross-channel-s2026120409-r02",
+    "state": {
+      "status": "PREDICT",
+      "arm": "real_gain",
+      "gpu": 6
+    },
+    "logs": {
+      "dura": [
+        729,
+        "CROSS_CHANNEL_PREDICTED wisig dura narrowband/stress 200"
+      ],
+      "candidate": [
+        1792,
+        "CROSS_CHANNEL_PREDICTED wisig candidate narrowband/stress 200"
+      ],
+      "real_gain": [
+        0,
+        ""
+      ]
+    },
+    "panel": {
+      "receiver": "index-7",
+      "count": 200,
+      "seed": 2026120409
+    },
+    "worker": {
+      "cwd": "n607-project:/releases/20261201-phase1-wisig-cross-channel-s2026120409-r02-release",
+      "argv": [
+        "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+        "-u",
+        "-m",
+        "experiments.pamf_lora_main.dura_real_gain_cross_channel_screen",
+        "predict",
+        "n607-project:/releases/20261201-phase1-wisig-cross-channel-s2026120409-r02-release/runtime.json",
+        "real_gain"
+      ],
+      "cuda_index": 6
+    }
+  },
+  "subsequent": {
+    "dataset": "wisig",
+    "run_id": "20261201-phase1-wisig-cross-channel-s2026120409-r02",
+    "state": {
+      "status": "PREDICTIONS_FROZEN",
+      "gpu": 6
+    },
+    "logs": {
+      "dura": [
+        729,
+        "CROSS_CHANNEL_PREDICTED wisig dura narrowband/stress 200"
+      ],
+      "candidate": [
+        1792,
+        "CROSS_CHANNEL_PREDICTED wisig candidate narrowband/stress 200"
+      ],
+      "real_gain": [
+        1211,
+        "CROSS_CHANNEL_PREDICTED wisig real_gain narrowband/stress 200"
+      ]
+    }
+  }
+}

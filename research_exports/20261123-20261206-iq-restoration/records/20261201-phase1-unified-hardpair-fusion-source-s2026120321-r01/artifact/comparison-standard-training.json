@@ -1,0 +1,183 @@
+{
+  "status": "VERIFIED",
+  "truth_last": true,
+  "target_reads": 0,
+  "reference": "20261201-phase1-unified-coarse-fusion-source-s2026120311-r01",
+  "candidate": "20261201-phase1-unified-hardpair-fusion-source-s2026120321-r01",
+  "datasets": {
+    "lora": {
+      "packets": 1200,
+      "paired": {
+        "clean": {
+          "repaired": 2,
+          "harmed": 1,
+          "net": 1,
+          "difference_pp": 0.08333333333333333
+        },
+        "practical_high": {
+          "repaired": 6,
+          "harmed": 3,
+          "net": 3,
+          "difference_pp": 0.25
+        },
+        "practical_mid": {
+          "repaired": 1,
+          "harmed": 0,
+          "net": 1,
+          "difference_pp": 0.08333333333333333
+        },
+        "practical_low_suburban": {
+          "repaired": 3,
+          "harmed": 3,
+          "net": 0,
+          "difference_pp": 0
+        },
+        "practical_high_urban": {
+          "repaired": 0,
+          "harmed": 1,
+          "net": -1,
+          "difference_pp": -0.08333333333333333
+        },
+        "practical_mid_urban": {
+          "repaired": 7,
+          "harmed": 2,
+          "net": 5,
+          "difference_pp": 0.4166666666666667
+        },
+        "practical_low_urban": {
+          "repaired": 2,
+          "harmed": 4,
+          "net": -2,
+          "difference_pp": -0.16666666666666666
+        },
+        "six_scene": {
+          "repaired": 19,
+          "harmed": 13,
+          "net": 6,
+          "difference_pp": 0.08333333333333333
+        }
+      },
+      "ci95": {
+        "clean": [
+          -0.16666666666666666,
+          0.3333333333333333
+        ],
+        "practical_high": [
+          -0.25,
+          0.75
+        ],
+        "practical_mid": [
+          0,
+          0.25
+        ],
+        "practical_low_suburban": [
+          -0.4166666666666667,
+          0.4166666666666667
+        ],
+        "practical_high_urban": [
+          -0.25,
+          0
+        ],
+        "practical_mid_urban": [
+          -0.08333333333333333,
+          0.9166666666666666
+        ],
+        "practical_low_urban": [
+          -0.5833333333333334,
+          0.25
+        ],
+        "six_scene": [
+          -0.06944444444444445,
+          0.23611111111111113
+        ]
+      }
+    },
+    "wisig": {
+      "packets": 1800,
+      "paired": {
+        "clean": {
+          "repaired": 0,
+          "harmed": 0,
+          "net": 0,
+          "difference_pp": 0
+        },
+        "practical_high": {
+          "repaired": 2,
+          "harmed": 2,
+          "net": 0,
+          "difference_pp": 0
+        },
+        "practical_mid": {
+          "repaired": 3,
+          "harmed": 3,
+          "net": 0,
+          "difference_pp": 0
+        },
+        "practical_low_suburban": {
+          "repaired": 3,
+          "harmed": 1,
+          "net": 2,
+          "difference_pp": 0.1111111111111111
+        },
+        "practical_high_urban": {
+          "repaired": 3,
+          "harmed": 2,
+          "net": 1,
+          "difference_pp": 0.05555555555555555
+        },
+        "practical_mid_urban": {
+          "repaired": 9,
+          "harmed": 10,
+          "net": -1,
+          "difference_pp": -0.05555555555555555
+        },
+        "practical_low_urban": {
+          "repaired": 16,
+          "harmed": 14,
+          "net": 2,
+          "difference_pp": 0.1111111111111111
+        },
+        "six_scene": {
+          "repaired": 36,
+          "harmed": 32,
+          "net": 4,
+          "difference_pp": 0.037037037037037035
+        }
+      },
+      "ci95": {
+        "clean": [
+          0,
+          0
+        ],
+        "practical_high": [
+          -0.2222222222222222,
+          0.2222222222222222
+        ],
+        "practical_mid": [
+          -0.2777777777777778,
+          0.2777777777777778
+        ],
+        "practical_low_suburban": [
+          -0.1111111111111111,
+          0.3333333333333333
+        ],
+        "practical_high_urban": [
+          -0.16666666666666666,
+          0.3333333333333333
+        ],
+        "practical_mid_urban": [
+          -0.5,
+          0.4444444444444444
+        ],
+        "practical_low_urban": [
+          -0.4444444444444444,
+          0.668055555555548
+        ],
+        "six_scene": [
+          -0.11111111111111112,
+          0.1851851851851852
+        ]
+      }
+    }
+  }
+}

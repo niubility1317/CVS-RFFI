@@ -1,0 +1,62 @@
+{
+  "status": "VERIFIED",
+  "n_source_packets": 40,
+  "seed": 2026112996,
+  "medians": {
+    "original_unet": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007498925551772118,
+        "common_edit_power_fraction": 0.5269793272018433
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09265923500061035,
+        "common_edit_power_fraction": 0.13690254092216492,
+        "remaining_generic_disturbance_power": 0.1359841525554657
+      }
+    },
+    "weak_gain_control_24000": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.001059014699421823,
+        "common_edit_power_fraction": 0.44745638966560364
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09871060401201248,
+        "common_edit_power_fraction": 0.13700588047504425,
+        "remaining_generic_disturbance_power": 0.10937518626451492
+      }
+    },
+    "weak_gain_control_48000": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0008211228414438665,
+        "common_edit_power_fraction": 0.4220012426376343
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09918906539678574,
+        "common_edit_power_fraction": 0.1369509994983673,
+        "remaining_generic_disturbance_power": 0.10743466764688492
+      }
+    },
+    "weak_gain_private_24000": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.001157148159109056,
+        "common_edit_power_fraction": 0.4343317151069641
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09726302325725555,
+        "common_edit_power_fraction": 0.1401713788509369,
+        "remaining_generic_disturbance_power": 0.13378766179084778
+      }
+    },
+    "weak_gain_private_48000": {
+      "clean": {
+        "edit_rms_to_center_rms": 0.0007746789488010108,
+        "common_edit_power_fraction": 0.37786421179771423
+      },
+      "generic": {
+        "edit_rms_to_center_rms": 0.09805372357368469,
+        "common_edit_power_fraction": 0.13808521628379822,
+        "remaining_generic_disturbance_power": 0.13241225481033325
+      }
+    }
+  }
+}

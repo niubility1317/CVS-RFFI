@@ -1,0 +1,148 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "blind_filter_receives_only_disturbed_iq": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 133,
+        "decisions": {
+          "raw": {
+            "matches": 100,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "mild": {
+            "matches": 98,
+            "repaired": 4,
+            "harmed": 6
+          },
+          "strong": {
+            "matches": 100,
+            "repaired": 8,
+            "harmed": 8
+          },
+          "r22": {
+            "matches": 99,
+            "repaired": 2,
+            "harmed": 3
+          },
+          "known_clean": {
+            "matches": 133,
+            "repaired": 33,
+            "harmed": 0
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "decisions": {
+          "raw": {
+            "matches": 66,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "mild": {
+            "matches": 67,
+            "repaired": 5,
+            "harmed": 4
+          },
+          "strong": {
+            "matches": 70,
+            "repaired": 10,
+            "harmed": 6
+          },
+          "r22": {
+            "matches": 70,
+            "repaired": 4,
+            "harmed": 0
+          },
+          "known_clean": {
+            "matches": 137,
+            "repaired": 71,
+            "harmed": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "known_clean_only_for_diagnostics": true,
+    "blind_filter_receives_only_disturbed_iq": true,
+    "scenes": {
+      "low_suburban": {
+        "selected": 140,
+        "qualified": 138,
+        "decisions": {
+          "raw": {
+            "matches": 122,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "mild": {
+            "matches": 119,
+            "repaired": 0,
+            "harmed": 3
+          },
+          "strong": {
+            "matches": 113,
+            "repaired": 0,
+            "harmed": 9
+          },
+          "r22": {
+            "matches": 123,
+            "repaired": 1,
+            "harmed": 0
+          },
+          "known_clean": {
+            "matches": 138,
+            "repaired": 16,
+            "harmed": 0
+          }
+        }
+      },
+      "low_urban": {
+        "selected": 140,
+        "qualified": 137,
+        "decisions": {
+          "raw": {
+            "matches": 86,
+            "repaired": 0,
+            "harmed": 0
+          },
+          "mild": {
+            "matches": 84,
+            "repaired": 3,
+            "harmed": 5
+          },
+          "strong": {
+            "matches": 81,
+            "repaired": 7,
+            "harmed": 12
+          },
+          "r22": {
+            "matches": 86,
+            "repaired": 1,
+            "harmed": 1
+          },
+          "known_clean": {
+            "matches": 137,
+            "repaired": 51,
+            "harmed": 0
+          }
+        }
+      }
+    }
+  }
+]

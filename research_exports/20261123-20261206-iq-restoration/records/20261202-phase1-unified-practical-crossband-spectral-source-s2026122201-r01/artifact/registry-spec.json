@@ -1,0 +1,222 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Practical 邻窗跨频带复数残差",
+  "description": "Test additive complex spectral reconstruction and an exact same-weight local-bin-only readout, alongside all frozen source-V controls.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "用户指定当前先研究 LoRa 与 WiSig 的 Practical，依照已登记源 IQ、同包观测及冻结识别器权限。",
+  "parent_run_ids": [
+    "20261202-phase1-unified-practical-spectral-dose-source-s2026122191-r01",
+    "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01"
+  ],
+  "code": {
+    "commit": "93a6466a40f65d2c6e62d07bc92ff794936c9688",
+    "checkout": "n607-project:\\unified-restoration\\CVS-RFFI-repo",
+    "environment": "N607 ordinary account, FP32/TF32 off, LoRa GPU0 and WiSig GPU2.",
+    "cwd": "n607-project:/releases/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/unified_crossband_spectral_source.py",
+      "experiments/pamf_lora_main/unified_crossband_spectral.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "LoRa native complex64 [B,8192]; WiSig native float32 [B,2,256], I then Q. Same inverse and cascade structure with independently fitted weights.",
+    "source_receivers": [
+      "LoRa source V: b200_1, b200_mini_1, b210_1, pluto_1, rtl_1",
+      "WiSig source V: registered receiver indexes 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "roles": {
+      "fit": "2560 exact matched source U packets, previously determined paired Practical views. Only frozen default-head pseudo identities and group risk.",
+      "validation": "Original fixed independent source V seven views and IDs matched to the validated branch cache. Read after fit freeze. Both matrices before independent CPU truth."
+    },
+    "physical_ids_ref": "Existing verified U source and separate prediction-only V cache, exact per-dataset identity/order/scene/branch/source reader contract.",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "The fixed source V panel has prior diagnostic reads. This run has zero target access.",
+    "claim_scope": "Same-packet incremental coverage of both-path errors, harms to original correct decisions and weakest independent source RX/TX."
+  },
+  "permissions": {
+    "regime": "Same-contract source U teacher-guided restore",
+    "query_use": "No query/target in this run.",
+    "claim_scope": "Frozen source U Teacher, no true U TX, no V in fit, no target IQ/truth/statistics."
+  },
+  "checkpoint": {
+    "initialization": "Lawful real-gain and R17 frozen branches. New zero-output additive complex spectrum head.",
+    "sources": [
+      {
+        "ref": "20261202-phase1-unified-practical-lag-filter-source-s2026122171-r01",
+        "role": "Same-contract frozen U IQ/branches and frozen-source teacher arrays from 2560 registered packets per side. Original fixed LoRa W24 E104 and WiSig Tri-SIG-TIME F0 reader contract."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+        "role": "Frozen V-only three native waveforms; verified by original same-packet replay."
+      },
+      {
+        "ref": "20261202-phase1-unified-practical-spectral-dose-source-s2026122191-r01",
+        "role": "17 archived frozen source-V readouts for same-row comparison after candidate fit only."
+      }
+    ],
+    "selection_rule": "Train on matched source U for 360 AdamW steps at LR 0.00045. Primary crossband additive head, same-weight pointwise-only ablation and archived controls measured on frozen source V. Existing source promotion thresholds remain."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "codex/root/unified-practical-crossband-spectral",
+    "gpu_policy": "LoRa GPU0 train B4, predict B8. WiSig GPU2 train B16, predict B32. Existing owner processes retained.",
+    "remote_run_root": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+    "remote_log_root": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -X utf8 project:\\local_artifacts\\20261201-phase1-unified-reference-stage-source-s2026120151-r01\\source_release.py n607-project:\\unified-restoration\\CVS-RFFI-repo project:\\local_artifacts\\20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01 project:\\local_artifacts\\20261129-phase1-shared-scratch-relaxed-s2026112967-r01\\context.json project:\\tools\\n607_ssh_config 20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01 experiments.pamf_lora_main.unified_crossband_spectral_source",
+    "stop_rule": "Incorrect data roles/lineage, real IQ shape or anchor replay failure, nonfinite estimates, immutable root conflict, or inability to freeze both blind prediction matrices."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "score.log",
+    "lora/worker.log",
+    "lora/fit.json",
+    "lora/head.pt",
+    "lora/predictions-frozen.json",
+    "lora/source-predictions.npz",
+    "lora/source-scores.json",
+    "wisig/worker.log",
+    "wisig/fit.json",
+    "wisig/head.pt",
+    "wisig/predictions-frozen.json",
+    "wisig/source-predictions.npz",
+    "wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean, six-mean and Low urban paired corrections/harms",
+      "Worst RX/TX/day",
+      "New repairs of original common errors",
+      "Matched additive crossband off/on effect and warm timings"
+    ],
+    "dimensions": [
+      "two native datasets, seven source views, 17 exact archived controls and two new readouts"
+    ],
+    "prediction_ref": "source-predictions.npz and predictions-frozen.json",
+    "scorer_ref": "experiments/pamf_lora_main/unified_crossband_spectral_source.py"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "Common additive complex time-frequency correction",
+      "purpose": "Determine whether neighbouring times and bins improve correction beyond same-weight pointwise addition.",
+      "config_ref": "experiments/pamf_lora_main/unified_crossband_spectral_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1200,
+        "packet_samples": 8192,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": 2026120301,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Same fit RNG, source Practical and split seeds as legally archived fit; independent bootstrap seed 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B4; B8 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01/lora",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01/lora/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_crossband_spectral_source worker n607-project:/releases/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01-release/runtime.json lora",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "Common additive complex time-frequency correction",
+      "purpose": "Determine whether neighbouring times and bins improve correction beyond same-weight pointwise addition.",
+      "config_ref": "experiments/pamf_lora_main/unified_crossband_spectral_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "fit_role": "U_s",
+        "fit_packets": 2560,
+        "source_role": "V",
+        "validation_packets": 1800,
+        "packet_samples": 256,
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": 2026122151,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122201
+      },
+      "seed_notes": "Same fit RNG, source Practical and split seeds as legally archived fit; independent bootstrap seed 2026122201.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0008,
+        "steps": 360
+      },
+      "budget_ref": "360 gate-only steps B16; B32 frozen cache prediction.",
+      "output_root": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01/wisig",
+      "log_path": "n607-project:/runs/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01/wisig/worker.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.unified_crossband_spectral_source worker n607-project:/releases/20261202-phase1-unified-practical-crossband-spectral-source-s2026122201-r01-release/runtime.json wisig",
+      "expected_artifacts": [
+        "worker.log",
+        "fit.json",
+        "gate.pt",
+        "predictions-frozen.json",
+        "source-predictions.npz",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Both held source matrices freeze before one independent CPU truth scorer.",
+    "Target weakest receiver checks continue under their previous approved independent historical audit. No target read in this source study."
+  ],
+  "registered_at": "2026-12-02T06:15:17+00:00"
+}

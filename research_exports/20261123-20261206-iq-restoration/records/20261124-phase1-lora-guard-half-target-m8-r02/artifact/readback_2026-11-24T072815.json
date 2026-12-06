@@ -1,0 +1,105 @@
+{
+  "time": "2026-11-24T07:28:15.187982+00:00",
+  "state": {
+    "status": "PREDICTIONS_FROZEN",
+    "target_truth_read": false
+  },
+  "active": [],
+  "logs": {
+    "evaluate-residual-2.log": {
+      "bytes": 2107,
+      "views": 28
+    },
+    "evaluate-full-0.log": {
+      "bytes": 1995,
+      "views": 28
+    },
+    "evaluate-full-2.log": {
+      "bytes": 1995,
+      "views": 28
+    },
+    "evaluate-full-3.log": {
+      "bytes": 1606,
+      "views": 21
+    },
+    "evaluate-residual-0.log": {
+      "bytes": 2107,
+      "views": 28
+    },
+    "evaluate-residual-3.log": {
+      "bytes": 1690,
+      "views": 21
+    },
+    "evaluate-full-1.log": {
+      "bytes": 2030,
+      "views": 28
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "views": 0
+    },
+    "evaluate-residual-1.log": {
+      "bytes": 2142,
+      "views": 28
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "source_U": 12,
+    "active": 12,
+    "clean_active": 0,
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "target_reads": 0
+  },
+  "files": 1260,
+  "final": {
+    "status": "PREDICTIONS_FROZEN",
+    "candidate_run": "20261124-phase1-lora-rank-guard-extension-source-m2-r01",
+    "origin_commit": "0789ee3329648db6ee348c7fea56adf3a2171237",
+    "routes": [
+      "full",
+      "residual"
+    ],
+    "seeds": [
+      2026092701,
+      2026092702,
+      2026092703
+    ],
+    "modes": [
+      "direct",
+      "guard_half"
+    ],
+    "receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "per_receiver": 2000,
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "target_truth_read": false
+  }
+}

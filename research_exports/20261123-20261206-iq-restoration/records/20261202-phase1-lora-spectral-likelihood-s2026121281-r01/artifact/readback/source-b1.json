@@ -1,0 +1,15 @@
+{
+  "source_only": true,
+  "dataset": "lora",
+  "trials": 12,
+  "warmups": 4,
+  "recovery_ms": {
+    "median": 163.1834099534899,
+    "p95": 186.58610621932894
+  },
+  "recovery_and_default_head_ms": {
+    "median": 201.5421122778207,
+    "p95": 227.44698582682759
+  },
+  "peak_cuda_bytes": 73530880
+}

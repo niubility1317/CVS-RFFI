@@ -1,0 +1,218 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+  "group_id": "phase1-pamf-lora-transfer",
+  "display_name": "LoRa PAMF-Tri 每端 16／24 个原生样点的单种子对照",
+  "description": "固定原分割和原默认联合头，比较每 chirp 两端各 16 或 24 个 1 MHz 原生样点。384×8 主输入、训练配方和物理样本相同。源验证排序后，最多一个达到门槛的冠军做 clean truth-last。源相位匹配率 W16 为 6303/12000，最弱源 RX 为 48.00%；W24 为 6438/12000，五源域合计最高。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "authorization": "同原始十类、五源域、单模型种子，验证≥98%，有资格的冻结模型只测 clean，目标 clean≥95%；训练不使用星地增强。",
+  "parent_run_ids": [
+    "20261125-phase1-lora-pamf-tri-clean-nativeboundary98-s2026092702-r01"
+  ],
+  "code": {
+    "commit": "e6dde7d40f2cc3dd7b21d83daa4bcbabac52d3ae",
+    "checkout": "n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010",
+    "environment": "N607 CVS-RFFI and local ssr-gpu/CUDA 12.8; FP32 TF32 off",
+    "cwd": "n607-project:/releases/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01-release",
+    "local_cwd": null
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_status": "VALIDATED_ONCE",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json#role_ids",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "transmitter_range": [
+      31,
+      40
+    ],
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "V_screen": 12000,
+    "views_ref": "使用验证过的相同 1 MHz 数据，各行建立私有缓存 384-all8-nativeedges16/24；中心 384×8 逐值相同，附加包内每 chirp 原生首尾样点。目标仅 clean。",
+    "target_packets": 30000,
+    "target_receiver_count": 15
+  },
+  "permissions": {
+    "regime": "source-supervised and source-U REPL",
+    "query_use": "源验证只用于选模。源冠军达到 98% 后只读 clean IQ 推理，目标真值仅独立评分。",
+    "U_truth_reads": 0
+  },
+  "checkpoint": {
+    "initialization": "random_model_seed_only",
+    "sources": [],
+    "selection_rule": "Compare identical full source V at E100/104/108/112, maximize correct then minimize NLL. Freeze each row, select one winner using those same source metrics. Independently predict clean only when the selected row reaches 11760/12000. No prior checkpoint."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex goal",
+    "launch_command": "python -m experiments.pamf_lora_main.tri_clean95_delivery publish --repo \"n607-project:\\lora-pamf-tri-tuning\\standard_ce_baselines_20261010\" --output \"project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01\\release\" --context \"project:\\local_artifacts\\lora_packet_pilot_20261122\\full_v1\\dura_calibration_source_r01_context.json\" --ssh-config \"project:\\tools\\n607_ssh_config\" --nativewide",
+    "remote_run_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01",
+    "gpu_policy": "物理 GPU3/2/7/5/6，单卡一 worker，最少剩余 12000 MiB，最多 2 条并行。",
+    "stop_rule": "Contract failure, nonfinite loss/gradient, invalid state, or missing physical prediction matrix. Preserve outputs and other workload ownership."
+  },
+  "expected_artifacts": [
+    "smoke.json",
+    "F/<row>/best.pt",
+    "F/<row>/epochs.jsonl",
+    "F/<row>/complete.json",
+    "selection.json",
+    "predictions/<row>/complete.json",
+    "readout/scores.json",
+    "clean_cache/384-all8-nativeedges16 或 384-all8-nativeedges24/complete.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L and V clean accuracy",
+      "source NLL",
+      "target clean accuracy",
+      "macro-F1",
+      "U exposure"
+    ],
+    "dimensions": [
+      "method",
+      "receiver",
+      "transmitter",
+      "seed"
+    ],
+    "scorer_ref": "experiments/pamf_lora_main/tri_clean95_delivery.py#score"
+  },
+  "rows": [
+    {
+      "row_id": "n607-phase_native16",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 96,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "edge_features": true,
+          "ordinary_std": 0.003,
+          "first_edge": true,
+          "phase_curvature": true,
+          "clean_anchor_weight": 0.5,
+          "native_edges": {
+            "center_samples": 384,
+            "chirps": 8,
+            "native_rate_hz": 1000000,
+            "edge_samples_each_end": 16,
+            "features": 261,
+            "logit_cap": 0.35
+          }
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#NATIVE_WIDE_ROWS[phase_native16]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/configs/train-phase_native16.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/F/phase_native16",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/logs/train-phase_native16.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/configs/train-phase_native16.json phase_native16",
+      "unlabeled_batch": 16
+    },
+    {
+      "row_id": "n607-phase_native24",
+      "method": "LoRa PAMF-Tri REPL",
+      "purpose": {
+        "platform": "n607",
+        "isolated_change": {
+          "warmup": 96,
+          "samples": 384,
+          "chirps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "time_frequency": true,
+          "edge_features": true,
+          "ordinary_std": 0.003,
+          "first_edge": true,
+          "phase_curvature": true,
+          "clean_anchor_weight": 0.5,
+          "native_edges": {
+            "center_samples": 384,
+            "chirps": 8,
+            "native_rate_hz": 1000000,
+            "edge_samples_each_end": 24,
+            "features": 389,
+            "logit_cap": 0.35
+          }
+        }
+      },
+      "config_ref": "experiments/pamf_lora_main/tri_clean95.py#NATIVE_WIDE_ROWS[phase_native24]",
+      "resolved_config_ref": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/configs/train-phase_native24.json",
+      "epochs": 112,
+      "updates": 9856,
+      "optimizer": "AdamW",
+      "learning_rate": {
+        "start": 0.0003,
+        "end": 1e-05,
+        "weight_decay": 0.0005,
+        "stage_switch": 7.5e-05
+      },
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 721,
+        "augmentation": 2026092702,
+        "support": null,
+        "evaluation": 20261125
+      },
+      "seed_notes": "Phase1 has no target support. U package order has a dedicated generator using model seed. Augmentation, balanced L ordering, and source V subsampling are fixed. Target cache preserves existing draws and physical IDs.",
+      "output_root": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/F/phase_native24",
+      "log_path": "n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/logs/train-phase_native24.log",
+      "command": "python -u -m experiments.pamf_lora_main.tri_clean95 train n607-project:/runs/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01/configs/train-phase_native24.json phase_native24",
+      "unlabeled_batch": 16
+    }
+  ],
+  "notes": [
+    "保持原默认联合训练分类头。源 V 仅用冻结。各方法从零独立训练，REPL 仍只使用原 L/U 角色和实际相同的 source contract。",
+    "源诊断采用不同源 RX 的 L 邻居直接匹配。实际候选197维判对5705/12000，为特征诊断。诊断文件 project:/local_artifacts/20261125-phase1-lora-pamf-tri-clean-groupcap98-s2026092702-r01/native_boundary_diagnostic/exact_candidate/source_exact_phase.json。"
+  ],
+  "registered_at": "2026-11-24T23:50:32+00:00"
+}

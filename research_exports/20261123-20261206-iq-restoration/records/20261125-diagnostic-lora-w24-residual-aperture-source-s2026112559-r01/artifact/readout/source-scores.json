@@ -1,0 +1,183 @@
+{
+  "status": "ANALYZED",
+  "n_packets": 300,
+  "n_practical": 1800,
+  "source_truth_last": true,
+  "target_reads": 0,
+  "scores": {
+    "native": {
+      "by_scene": {
+        "clean": 297,
+        "practical_high": 283,
+        "practical_mid": 268,
+        "practical_low_suburban": 231,
+        "practical_high_urban": 261,
+        "practical_mid_urban": 189,
+        "practical_low_urban": 135
+      },
+      "six_correct": 1367,
+      "low_urban_correct": 135,
+      "six_corr": 0,
+      "six_harm": 0,
+      "net_six": 0,
+      "net_low": 0,
+      "CI95_net_six": [
+        0.0,
+        0.0
+      ],
+      "CI95_net_low": [
+        0.0,
+        0.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": 0,
+        "b200_mini_1": 0,
+        "b210_1": 0,
+        "pluto_1": 0,
+        "rtl_1": 0
+      }
+    },
+    "native_without_edges": {
+      "by_scene": {
+        "clean": 294,
+        "practical_high": 275,
+        "practical_mid": 260,
+        "practical_low_suburban": 214,
+        "practical_high_urban": 254,
+        "practical_mid_urban": 186,
+        "practical_low_urban": 135
+      },
+      "six_correct": 1324,
+      "low_urban_correct": 135,
+      "six_corr": 32,
+      "six_harm": 75,
+      "net_six": -43,
+      "net_low": 0,
+      "CI95_net_six": [
+        -66.0,
+        -21.0
+      ],
+      "CI95_net_low": [
+        -9.0,
+        9.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -2,
+        "b200_mini_1": -5,
+        "b210_1": -12,
+        "pluto_1": -11,
+        "rtl_1": -13
+      }
+    },
+    "native_middle_only": {
+      "by_scene": {
+        "clean": 112,
+        "practical_high": 120,
+        "practical_mid": 125,
+        "practical_low_suburban": 124,
+        "practical_high_urban": 115,
+        "practical_mid_urban": 115,
+        "practical_low_urban": 100
+      },
+      "six_correct": 699,
+      "low_urban_correct": 100,
+      "six_corr": 90,
+      "six_harm": 758,
+      "net_six": -668,
+      "net_low": -35,
+      "CI95_net_six": [
+        -749.0,
+        -593.9750000000001
+      ],
+      "CI95_net_low": [
+        -55.0,
+        -16.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -127,
+        "b200_mini_1": -148,
+        "b210_1": -121,
+        "pluto_1": -128,
+        "rtl_1": -144
+      }
+    },
+    "full_middle_256": {
+      "by_scene": {
+        "clean": 90,
+        "practical_high": 100,
+        "practical_mid": 103,
+        "practical_low_suburban": 106,
+        "practical_high_urban": 94,
+        "practical_mid_urban": 92,
+        "practical_low_urban": 82
+      },
+      "six_correct": 577,
+      "low_urban_correct": 82,
+      "six_corr": 83,
+      "six_harm": 873,
+      "net_six": -790,
+      "net_low": -53,
+      "CI95_net_six": [
+        -872.0,
+        -709.0
+      ],
+      "CI95_net_low": [
+        -74.0,
+        -32.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -136,
+        "b200_mini_1": -175,
+        "b210_1": -169,
+        "pluto_1": -154,
+        "rtl_1": -156
+      }
+    },
+    "residual_middle_256": {
+      "by_scene": {
+        "clean": 90,
+        "practical_high": 111,
+        "practical_mid": 103,
+        "practical_low_suburban": 110,
+        "practical_high_urban": 109,
+        "practical_mid_urban": 101,
+        "practical_low_urban": 79
+      },
+      "six_correct": 613,
+      "low_urban_correct": 79,
+      "six_corr": 110,
+      "six_harm": 864,
+      "net_six": -754,
+      "net_low": -56,
+      "CI95_net_six": [
+        -839.0,
+        -671.0
+      ],
+      "CI95_net_low": [
+        -79.0,
+        -34.0
+      ],
+      "net_six_by_rx": {
+        "b200_1": -130,
+        "b200_mini_1": -174,
+        "b210_1": -162,
+        "pluto_1": -147,
+        "rtl_1": -141
+      }
+    }
+  },
+  "waveform": {
+    "registered_residual_sample_rate": 256000,
+    "observed_chirps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "native_edge_samples_stored_in_residual": 0,
+    "native_complex_points_per_packet": 8192,
+    "residual_complex_points_per_packet": 1536
+  }
+}

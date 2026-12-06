@@ -1,0 +1,185 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261129-phase1-wisig-stagedscratch-s2026114841-r01",
+  "group_id": "phase1-staged-scratch-dura-real-gain",
+  "display_name": "wisig 三阶段从头融合训练",
+  "description": "Independently fit fresh anchor and physical branches to lawful source teachers, then jointly train real-gain fusion; fixed 3 x 3000 steps.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "wisig",
+    "scratch",
+    "dura",
+    "real-gain",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "User requested both data sets retrained and complete seven-view formal tests; existing per-dataset source teacher permissions apply.",
+  "code": {
+    "commit": "995bbd0d3315552f41bf567044e0597f1bcf31e4",
+    "checkout": "n607-project:/dura-real-gain-fusion/CVS-RFFI-repo",
+    "environment": "N607 CVS-RFFI CUDA FP32 TF32off; CPU truth-last scoring",
+    "cwd": "n607-project:/releases/20261129-phase1-wisig-stagedscratch-s2026114841-r01-release"
+  },
+  "data": {
+    "dataset": "WiSig/ManySig Main",
+    "version": "original 7/63/30 source cache",
+    "representation": "256 complex points, 8 x 32 groups; frozen Tri-SIG-TIME SSL default head for evaluation only",
+    "contract_ref": "20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "4500 source U: 5 RX x 3 days x 300; selector seed 2026114845.",
+    "label_map_ref": "Original six classes; no L/U TX label used in training, source V label only after independent freeze",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [
+      0,
+      2,
+      5,
+      7,
+      9,
+      10,
+      11
+    ],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tx_sets_ref": "original Main six TX",
+    "roles": {
+      "L_s": 6300,
+      "U_s": 56700,
+      "V": 360
+    },
+    "train_ratio": "7/63/30; use 52604 U after existing calibration exclusion",
+    "capsule_id": null,
+    "split_id": "original ManySig Main F0 seed392005",
+    "validation_ref": "Reuse existing registered source cache and validated source roles",
+    "support_query_ref": null,
+    "leo_config_ref": "Two source low-urban residual/post-sync/noEQ simulations, 2450 MHz; no target."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "Source U, fixed same-contract DURA IQ teacher; no F, TX, pseudo labels, V or target."
+  },
+  "checkpoint": {
+    "initialization": "All deployment recovery parameters random or fixed identity/zero physical initialization.",
+    "sources": [
+      {
+        "ref": "20261021-phase1-restoration-R65-four-route-s2026092701-m4-r69",
+        "role": "source DURA waveform teacher"
+      },
+      {
+        "ref": "20261020-phase1-restoration-unrolled-selfsup-s2026092701-m2-r17",
+        "role": "source R17 waveform teacher"
+      }
+    ],
+    "contract_check_ref": "Existing source contract, frozen source teacher provenance and source role metadata; no target-selected candidates.",
+    "provenance_verdict": "Fresh deployment recovery parameters. Teachers have same dataset source contract and do not enter deployment.",
+    "selection_rule": "Fixed terminal 9000 source steps, no V or target selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "current Codex chat 01a2204f-647a-7903-ba29-81cfe8f8749b",
+    "gpu_policy": "GPU 7; at least 6144 MiB free, one worker; protect other owners.",
+    "remote_run_root": "n607-project:/runs/20261129-phase1-wisig-stagedscratch-s2026114841-r01",
+    "remote_log_root": "n607-project:/runs/20261129-phase1-wisig-stagedscratch-s2026114841-r01",
+    "local_artifact_root": "project:/local_artifacts/20261129-phase1-wisig-stagedscratch-s2026114841-r01",
+    "launch_command": "project:/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.dura_real_gain_staged_source publish --repo n607-project:/dura-real-gain-fusion/CVS-RFFI-repo --output project:/local_artifacts/20261129-phase1-wisig-stagedscratch-s2026114841-r01/release --context project:/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config project:/tools/n607_ssh_config --dataset wisig",
+    "stop_rule": "Stop on illegal data/checkpoint, collision, nonfinite loss/gradients, no first-step source smoke, or systemic technical failure; preserve artifacts and other owners."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.log",
+    "fit.json",
+    "model.pt",
+    "train-source-indices.npy"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "clean",
+      "six practical accuracy",
+      "paired repaired/harmed/net",
+      "RX-stratified paired bootstrap",
+      "RX/TX/day",
+      "training seconds",
+      "peak CUDA",
+      "parameters",
+      "measured latency"
+    ],
+    "dimensions": [
+      "complete registered target matrix; all candidate predictions frozen before independent truth-last scoring"
+    ],
+    "prediction_ref": "formal predictions registered separately after source freeze",
+    "scorer_ref": "experiments.pamf_lora_main.dura_real_gain_formal_score"
+  },
+  "rows": [
+    {
+      "row_id": "wisig_staged_scratch",
+      "method": "Random source-trained anchor, R17 physical branch, then joint real-frequency fusion; independent lawful source teachers.",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/dura_real_gain_staged_source.py",
+      "resolved_config_ref": "n607-project:/releases/20261129-phase1-wisig-stagedscratch-s2026114841-r01-release/runtime.json",
+      "data_overrides": {
+        "phase_steps": 3000,
+        "total_steps": 9000,
+        "target_reads": 0,
+        "V_reads": 0,
+        "F_reads": 0,
+        "TX_reads": 0,
+        "U_truth_reads": 0,
+        "exact_action_reads": 0
+      },
+      "seeds": {
+        "model": 2026114841,
+        "split": 392005,
+        "data": 2026114845,
+        "augmentation": 2026101901,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Fixed model/sampler seed; selector/augmentation separately listed. Support/evaluation seeds are not applicable to training.",
+      "k": null,
+      "scenario": [
+        "source residual practical_low_urban"
+      ],
+      "optimizer": "AdamW each phase reset, lr1e-4 to 1e-6 cosine, clip1",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3 fixed stages x 3000 source updates; frozen final step",
+      "output_root": "n607-project:/runs/20261129-phase1-wisig-stagedscratch-s2026114841-r01",
+      "log_path": "n607-project:/runs/20261129-phase1-wisig-stagedscratch-s2026114841-r01/fit.log",
+      "command": "python -u -m experiments.pamf_lora_main.dura_real_gain_staged_source fit n607-project:/releases/20261129-phase1-wisig-stagedscratch-s2026114841-r01-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "fit.log",
+        "fit.json",
+        "model.pt",
+        "train-source-indices.npy"
+      ]
+    }
+  ],
+  "notes": [
+    "Each phase real-source no-query first-step gradient smoke; then continue without approval.",
+    "Full seven-view target matrix preregistered in project:/automation_reports/CV-SincNet/20261129-phase1-stagedscratch-r01/preregistration.md.",
+    "Historical target benchmarks and prior development panels already exposed; no target data used to fit or select weights."
+  ],
+  "registered_at": "2026-11-29T14:45:32+00:00"
+}

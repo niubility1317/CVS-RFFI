@@ -1,0 +1,286 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "grad_batches_per_panel": 12,
+    "batch": 8,
+    "releases": [
+      "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
+    ],
+    "panels": {
+      "initialization/low_suburban": {
+        "waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 6,
+          "cos_median": -0.10912516340613365,
+          "left_over_right_rms_median": 0.2542438432574272
+        },
+        "clean_vs_teacher": {
+          "nonzero": 8,
+          "negative": 4,
+          "cos_median": -0.004045218229293823,
+          "left_over_right_rms_median": 0.009530159644782543
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 4,
+          "cos_median": 0.0020212556701153517,
+          "left_over_right_rms_median": 0.7282031178474426
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 6,
+          "cos_median": -0.6251307427883148,
+          "left_over_right_rms_median": 0.6815235316753387
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 7,
+          "cos_median": -0.036483253352344036,
+          "left_over_right_rms_median": 0.24602603912353516
+        }
+      },
+      "initialization/low_urban": {
+        "waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 7,
+          "cos_median": -0.01674658991396427,
+          "left_over_right_rms_median": 0.44143590331077576
+        },
+        "clean_vs_teacher": {
+          "nonzero": 11,
+          "negative": 5,
+          "cos_median": 0.10680927336215973,
+          "left_over_right_rms_median": 0.017367759719491005
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 6,
+          "cos_median": -0.02663721889257431,
+          "left_over_right_rms_median": 2.2081596851348877
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 6,
+          "cos_median": -0.12229720503091812,
+          "left_over_right_rms_median": 1.9432638883590698
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 6,
+          "cos_median": -0.0008161621517501771,
+          "left_over_right_rms_median": 0.3053036034107208
+        }
+      },
+      "frozen_endpoint/low_suburban": {
+        "waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 6,
+          "cos_median": -0.10961131006479263,
+          "left_over_right_rms_median": 0.2125461995601654
+        },
+        "clean_vs_teacher": {
+          "nonzero": 8,
+          "negative": 4,
+          "cos_median": 0.03636864642612636,
+          "left_over_right_rms_median": 0.25457286089658737
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 5,
+          "cos_median": -0.288266122341156,
+          "left_over_right_rms_median": 0.3969876766204834
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 8,
+          "cos_median": -0.39124077558517456,
+          "left_over_right_rms_median": 0.5273687392473221
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 8,
+          "negative": 6,
+          "cos_median": -0.08395473659038544,
+          "left_over_right_rms_median": 0.20219721645116806
+        }
+      },
+      "frozen_endpoint/low_urban": {
+        "waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 6,
+          "cos_median": -0.015494967810809612,
+          "left_over_right_rms_median": 0.24786628782749176
+        },
+        "clean_vs_teacher": {
+          "nonzero": 11,
+          "negative": 4,
+          "cos_median": 0.06271824985742569,
+          "left_over_right_rms_median": 0.26519322395324707
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 7,
+          "cos_median": -0.19780807197093964,
+          "left_over_right_rms_median": 0.38440272212028503
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 4,
+          "cos_median": 0.032955437898635864,
+          "left_over_right_rms_median": 1.247559905052185
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 7,
+          "cos_median": -0.031680356711149216,
+          "left_over_right_rms_median": 0.21145212650299072
+        }
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "grad_batches_per_panel": 12,
+    "batch": 8,
+    "releases": [
+      "20261203-phase1-shared-iq-coupled-source-s2026120312-r25"
+    ],
+    "panels": {
+      "initialization/low_suburban": {
+        "waveform_vs_teacher": {
+          "nonzero": 6,
+          "negative": 3,
+          "cos_median": -0.03214484732598066,
+          "left_over_right_rms_median": 0.9382855147123337
+        },
+        "clean_vs_teacher": {
+          "nonzero": 6,
+          "negative": 0,
+          "cos_median": 0.3261733651161194,
+          "left_over_right_rms_median": 0.01964174536988139
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 6,
+          "negative": 3,
+          "cos_median": -0.018548323772847652,
+          "left_over_right_rms_median": 2.938047468662262
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 6,
+          "negative": 3,
+          "cos_median": 0.0815315693616867,
+          "left_over_right_rms_median": 4.966640472412109
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 6,
+          "negative": 4,
+          "cos_median": -0.0507407165132463,
+          "left_over_right_rms_median": 0.6274870187044144
+        }
+      },
+      "initialization/low_urban": {
+        "waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 6,
+          "cos_median": -0.08919642865657806,
+          "left_over_right_rms_median": 0.6356896758079529
+        },
+        "clean_vs_teacher": {
+          "nonzero": 11,
+          "negative": 4,
+          "cos_median": 0.3529717028141022,
+          "left_over_right_rms_median": 0.013189378194510937
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 5,
+          "cos_median": 0.03195580840110779,
+          "left_over_right_rms_median": 1.2812119722366333
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 7,
+          "cos_median": -0.4872313439846039,
+          "left_over_right_rms_median": 2.81734299659729
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 11,
+          "negative": 8,
+          "cos_median": -0.08187704533338547,
+          "left_over_right_rms_median": 0.4459854066371918
+        }
+      },
+      "frozen_endpoint/low_suburban": {
+        "waveform_vs_teacher": {
+          "nonzero": 7,
+          "negative": 6,
+          "cos_median": -0.3870624601840973,
+          "left_over_right_rms_median": 0.6399508714675903
+        },
+        "clean_vs_teacher": {
+          "nonzero": 7,
+          "negative": 0,
+          "cos_median": 0.3944532871246338,
+          "left_over_right_rms_median": 0.9423415660858154
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 7,
+          "negative": 6,
+          "cos_median": -0.8153391480445862,
+          "left_over_right_rms_median": 1.081146478652954
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 7,
+          "negative": 5,
+          "cos_median": -0.9711253046989441,
+          "left_over_right_rms_median": 1.245957374572754
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 7,
+          "negative": 7,
+          "cos_median": -0.3841482698917389,
+          "left_over_right_rms_median": 0.46342191100120544
+        }
+      },
+      "frozen_endpoint/low_urban": {
+        "waveform_vs_teacher": {
+          "nonzero": 12,
+          "negative": 10,
+          "cos_median": -0.16660291329026222,
+          "left_over_right_rms_median": 0.5719520300626755
+        },
+        "clean_vs_teacher": {
+          "nonzero": 12,
+          "negative": 3,
+          "cos_median": 0.23435128480196,
+          "left_over_right_rms_median": 0.5358026921749115
+        },
+        "temporal_waveform_vs_teacher": {
+          "nonzero": 12,
+          "negative": 9,
+          "cos_median": -0.292717806994915,
+          "left_over_right_rms_median": 1.1990267932415009
+        },
+        "spectral_waveform_vs_teacher": {
+          "nonzero": 12,
+          "negative": 9,
+          "cos_median": -0.7581484317779541,
+          "left_over_right_rms_median": 1.8092448711395264
+        },
+        "action_waveform_vs_teacher": {
+          "nonzero": 12,
+          "negative": 10,
+          "cos_median": -0.15332485362887383,
+          "left_over_right_rms_median": 0.37969523668289185
+        }
+      }
+    }
+  }
+]

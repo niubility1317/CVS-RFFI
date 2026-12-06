@@ -1,0 +1,195 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261201-phase1-unified-inherited-routing-score-s2026120191-r01",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Frozen native routing and matched seven-view truth-last scoring",
+  "description": "Evaluate one source-selected native hard routing method with the original two dataset reference IQ boundaries and exact controls on 30000 LoRa and 168000 WiSig physical IDs in seven views.",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "authorization": "当前目标明确要求研发并验证双侧共同恢复网络，沿用 CVS 现有同包数据与评分权限。",
+  "parent_run_ids": [
+    "20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+    "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+    "20261201-phase1-unified-inherited-routing-formal-s2026120191-r01",
+    "20261129-phase1-shared-jointfailure-formal-s2026112957-r03"
+  ],
+  "code": {
+    "commit": "fd8b59f799243861894d6cd7381d56fef34d437d",
+    "checkout": "n607-project:/unified-restoration/CVS-RFFI-repo",
+    "environment": "N607 CUDA FP32/TF32 off for prediction, independent CPU scoring; LoRa truth on local Windows.",
+    "cwd": "n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release"
+  },
+  "data": {
+    "dataset": "LoRa and WiSig/ManySig Main",
+    "contract_ref": "lora_rx5_main_v1:392005; ManySig Main original 7/63/30 F0 seed392005; VALIDATED_ONCE source caches",
+    "representation": "One UnifiedInheritedFusion forward and 0.90 raw_protection route. LoRa native complex64 [B,8192], WiSig float32 [B,2,256] I and Q. Original frozen classifier outside the restorer.",
+    "source_receivers": [
+      "LoRa registered source U receivers",
+      "WiSig registered source U receivers"
+    ],
+    "target_receivers": [
+      "LoRa Full 15 RX",
+      "WiSig Main cross_rx and cross_both"
+    ],
+    "roles": {
+      "target": "fixed physical IDs; truth independent and after predictions"
+    },
+    "physical_ids_ref": "LoRa Full 15x2000; WiSig Main 126000 cross_rx and 42000 cross_both; canonical observation",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ],
+    "exposure": "Historical Full/Main and prior development panels exposed; report as development formal test with fixed current selection from source only."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "independent_truth_last",
+    "claim_scope": "Frozen candidate and existing per-dataset default F; matching seven views. Scores and group analysis on fixed predictions only."
+  },
+  "checkpoint": {
+    "initialization": "Freeze and reuse verified legal checkpoint 20261201-phase1-unified-inherited-fusion-source-s2026120171-r02 step 760 per side, code 80c0c87dd90fe8cd7e5e8da592b452763a933fc1. Use one fixed raw_protection rule selected solely by full seven-source 20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01 before target access.",
+    "sources": [
+      {
+        "ref": "20261201-phase1-unified-inherited-fusion-source-s2026120171-r02",
+        "role": "Same-contract independent LoRa and WiSig weights and calibrated state. No new updates in the target workflow."
+      },
+      {
+        "ref": "20261201-phase1-unified-inherited-routing-seven-source-s2026120191-r01",
+        "role": "Frozen source-only seven-view paired selection raw_protection."
+      },
+      {
+        "ref": "20261129-phase1-shared-jointfailure-formal-s2026112957-r03",
+        "role": "Existing exact same-packet controls only. Acceptance references LoRa real gain/WiSig DURA v1.0."
+      }
+    ],
+    "selection_rule": "Use 0.90 raw protection for all observations and both datasets. Target decisions, truth and summary stay outside training and selection."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex chat 01a229e4-a364-7e52-98c8-a34c2ea78e4a",
+    "gpu_policy": "CPU only. WiSig on N607; LoRa on local workstation.",
+    "remote_run_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01",
+    "remote_log_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01",
+    "local_artifact_root": "project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-score-s2026120191-r01",
+    "launch_command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_inherited_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-score-s2026120191-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+    "stop_rule": "Truth stays closed until both prediction matrices are complete; preserve frozen predictions on score error."
+  },
+  "expected_artifacts": [
+    "state.json",
+    "wisig/scores.json",
+    "local/lora/scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "seven-view accuracy",
+      "six-scene mean",
+      "paired corrected and harmed counts",
+      "stratified 95% paired interval",
+      "per RX/TX/day",
+      "strongest matched control and one-pp group gate"
+    ],
+    "dimensions": [
+      "dataset",
+      "variant",
+      "physical IDs",
+      "view",
+      "RX",
+      "TX",
+      "available day"
+    ],
+    "prediction_ref": "n607-project:/runs/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01",
+    "scorer_ref": "experiments.pamf_lora_main.unified_inherited_formal"
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "UnifiedInheritedFusion, fixed 0.90 raw protection hard routing",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "lora",
+        "packet_samples": 8192,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Published same-side frozen step 760 seed 2026120171. Original physical split and target views unchanged. No target-selected model, optimizer or threshold.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "30,000 target physical IDs x seven views.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/lora",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/state.json",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_inherited_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-score-s2026120191-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "UnifiedInheritedFusion, fixed 0.90 raw protection hard routing",
+      "purpose": "candidate",
+      "config_ref": "experiments/pamf_lora_main/unified_inherited_formal.py",
+      "resolved_config_ref": "n607-project:/releases/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01-release/runtime.json",
+      "data_overrides": {
+        "dataset": "wisig",
+        "packet_samples": 256,
+        "waveform_only_train": true,
+        "F_role": "post-freeze prediction/smoke only"
+      },
+      "seeds": {
+        "model": 2026120171,
+        "split": 392005,
+        "data": 2026113059,
+        "augmentation": 2026113058,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "Published same-side frozen step 760 seed 2026120171. Original physical split and target views unchanged. No target-selected model, optimizer or threshold.",
+      "scenario": [
+        "clean",
+        "practical_high",
+        "practical_mid",
+        "practical_low_suburban",
+        "practical_high_urban",
+        "practical_mid_urban",
+        "practical_low_urban"
+      ],
+      "optimizer": null,
+      "budget_ref": "168,000 target physical IDs x seven views.",
+      "output_root": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/wisig",
+      "log_path": "n607-project:/runs/20261201-phase1-unified-inherited-routing-score-s2026120191-r01/wisig-score.log",
+      "command": "project:\\local_envs\\phase1-cu128\\Scripts\\python.exe -m experiments.pamf_lora_main.unified_inherited_formal watch-local --ssh-config project:\\tools\\n607_ssh_config --prediction-remote n607-project:/runs/20261201-phase1-unified-inherited-routing-formal-s2026120191-r01 --local-root project:\\local_artifacts\\20261201-phase1-unified-inherited-routing-score-s2026120191-r01\\local --dataset \"F:\\FULL wisig\\Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers\" --exposure-file project:\\local_artifacts\\shared_formal_exposure.json",
+      "expected_artifacts": [
+        "scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "N607 LoRa shards GPU 3/7/2/1 and WiSig GPU 5/6. Real frozen source smoke before any target IQ. Batch 8 LoRa / 64 WiSig requires matching source decisions against 4 / 32.",
+    "WiSig full registered observations and existing control predictions are reused. LoRa simulation uses per-GPU persistent four-process renderer. Each candidate physical packet and scene is predicted once.",
+    "Strict fixed same-packet seven views, one immutable output root per phase. Both complete before independent truth-last. CPU WiSig on N607 and CPU LoRa on local Windows.",
+    "Formal acceptance compares each dataset's practical mean, low urban, clean, and group losses against the matched strongest controls; include RX/TX/available day, paired percentile intervals, and restored B1/G+F latency."
+  ],
+  "registered_at": "2026-11-30T18:55:47+00:00"
+}

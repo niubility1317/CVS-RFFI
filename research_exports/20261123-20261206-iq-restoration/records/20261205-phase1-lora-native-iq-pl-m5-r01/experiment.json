@@ -1,0 +1,299 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261205-phase1-lora-native-iq-pl-m5-r01",
+  "group_id": "phase1-lora-native-iq-input-comparisons",
+  "display_name": "LoRa 原生 IQ 单种子 PL 对比与 SDG 8192 点训练",
+  "description": "同一 LoRa 划分，SDG 接收完整 2×8192 IQ，RIEI、DRIFT-v2、IB-RFF 和 STAR B 使用原 2×256 IQ；用源端 L/V 调整训练并报告 PL。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "lora",
+    "native-iq",
+    "sdg-8192",
+    "comparison",
+    "semi-supervised",
+    "truth-last"
+  ],
+  "comparison_group_id": "lora_rx5_main_v1:392005",
+  "parent_run_ids": [
+    "20261204-phase1-lora-cis-comparisons-pl-m18-r01",
+    "20261122-phase1-lora-full-external-m12-r02",
+    "20261122-phase1-lora-external-source-opt-m4-r06"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-05 用户要求 SDG 输入 2×8192、其他方法沿用原输入并调整训练与验证；本对话延续 N607 直接启动、单模型种子及源端星地增强与 PL。",
+  "code": {
+    "commit": "实际发布 Git commit 见 release/submit.json",
+    "checkout": "n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010",
+    "environment": "<host-home>/.conda/envs/CVS-RFFI/bin/python",
+    "cwd": "n607-project:/releases/20261205-phase1-lora-native-iq-pl-m5-r01-release"
+  },
+  "data": {
+    "dataset": "Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers",
+    "version": "lora_full_packets_v1",
+    "representation": "SDG unit-RMS full packet [2,8192]; RIEI/DRIFT/IB/STAR B fourth chirp center 1ms resampled to unit-RMS [2,256]; STAR B native [2,2048] time/FFT packing.",
+    "contract_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json; n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/target/contract.json",
+    "physical_ids_ref": "n607-project:/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json role_ids; fixed receiver packet permutations",
+    "label_map_ref": "G:/SAVE/数据集/F_Research_20261126/FULL wisig/Radio Frequency Fingerprint LoRa Dataset With Multiple Receivers/multiple_receiver_test.zip, independent scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": "TX physical labels 31 through 40",
+    "roles": {
+      "L_s": 2800,
+      "U_s": 25200,
+      "V": 12000
+    },
+    "train_ratio": 0.07,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "VALIDATED_ONCE 20261122-phase1-lora-full-aligned-data-r01-release; split lora_rx5_main_v1:392005",
+    "support_query_ref": "Phase1 held-out target receiver predictions only; no support",
+    "leo_config_ref": "Exact prior W24 source-L two-draw native packet cache; STAR B additionally reuses prior source-U-only W24-family draw."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "frozen_prediction_only",
+    "external_method_exception": "STAR B retains its source-only teacher, dual-confidence PL and EMA; other methods use ordinary current-model PL.",
+    "claim_scope": "Same established, previously exposed LoRa target benchmark; native-input adaptations with different visible waveform lengths; one seed."
+  },
+  "checkpoint": {
+    "initialization": "All official rows from scratch; IB-RFF stage 2 inherits only its own source-selected stage 1.",
+    "sources": [],
+    "contract_check_ref": "Full packet source contract and physical LoRa split lora_rx5_main_v1:392005; no external trained checkpoint used for training.",
+    "provenance_verdict": "Scratch training; prior source-only SDG checkpoint is used solely for local no-query interface smoke.",
+    "selection_rule": "Each non-STAR stage uses the last 16 PL epochs: intermediate stage selects minimum NLL on the fixed stratified 500 source-V examples; final stage selects best source-V accuracy then lowest NLL. STAR B uses its fixed E76–E100 inference EMA and source-L BN re-estimation. Each selected model is then measured on full source L and V."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "Codex native LoRa IQ owner",
+    "gpu_policy": "User authorized direct N607 start with existing compute jobs and requested parallel comparison work. At most one this-run worker per GPU; live free memory >=5000 MiB, SDG >=10000 MiB; torch allocator ceilings about 3 GiB (other methods) and 6 GiB (SDG). Existing owners are not changed.",
+    "remote_run_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01",
+    "remote_log_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs",
+    "local_artifact_root": "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01",
+    "launch_command": "<host-home>/.conda/envs/ssr-gpu/python.exe -m experiments.pamf_lora_main.native_iq_delivery publish --repo \"n607-project:/lora-pamf-tri-tuning/standard_ce_baselines_20261010\" --output \"project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/release\" --context \"project:/local_artifacts/lora_main_20261121/phase1_runtime_source.json\" --ssh-config \"project:/tools/n607_ssh_config\"",
+    "stop_rule": "Stop for source smoke/protocol errors. Isolate failed rows; two source training failures with the same final error stop pending training, while healthy workers and fixed predictions remain intact."
+  },
+  "expected_artifacts": [
+    "smoke/complete.json with source L/U checkpoint round trips",
+    "F/<method>-2026092702/resolved_config.json, epoch logs, stage checkpoints and complete.json",
+    "predictions/<method>-2026092702/complete.json plus 15 frozen clean predictions",
+    "independent per-row truth-last scores and summary"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "source L accuracy/NLL",
+      "source V accuracy/NLL",
+      "PL accepted/exposed",
+      "clean target accuracy",
+      "macro F1",
+      "per RX and TX accuracy",
+      "duration",
+      "peak GPU memory"
+    ],
+    "dimensions": [
+      "model seed",
+      "method",
+      "source role",
+      "target receiver",
+      "TX",
+      "clean"
+    ],
+    "prediction_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions",
+    "scorer_ref": "experiments.pamf_lora_main.native_iq_delivery watch-score; truth read only after each frozen row"
+  },
+  "rows": [
+    {
+      "row_id": "riei-2026092702",
+      "method": "RIEI with native 2×256 IQ and alternating objectives",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_train.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/riei-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam with alternating encoders",
+      "lr": 0.0001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "1 stages × 100 epochs; L batch 32; source L and V 500 stratified samples/epoch and full L/V after freeze. PL threshold .95, weight 1, final 16 epochs/stage; W24 source-L satellite CE .5.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/riei-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs/train-riei-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_run train n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/configs/train-riei-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/riei-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions/riei-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-riei-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "drift-2026092702",
+      "method": "DRIFT-v2 native 2×256 IQ, dropout .2, Adam weight decay 1e-4 and 20–40 dB clean AWGN",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_train.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/drift-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "1 stages × 100 epochs; L batch 32; source L and V 500 stratified samples/epoch and full L/V after freeze. PL threshold .95, weight 1, final 16 epochs/stage; W24 source-L satellite CE .5.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/drift-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs/train-drift-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_run train n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/configs/train-drift-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/drift-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions/drift-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-drift-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "ibrff-2026092702",
+      "method": "IB-RFF native 2×256 IQ, FAN dropout .1, two stages and HSIC",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_train.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/ibrff-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "2 stages × 200 epochs; L batch 32; source L and V 500 stratified samples/epoch and full L/V after freeze. PL threshold .95, weight 1, final 16 epochs/stage; W24 source-L satellite CE .5.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/ibrff-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs/train-ibrff-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_run train n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/configs/train-ibrff-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/ibrff-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions/ibrff-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-ibrff-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "sdg-2026092702",
+      "method": "SDG original MACNN on full 2×8192 IQ, augmentation depths 1/0 and native contrast losses",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_train.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/sdg-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 200,
+      "fl_rounds": null,
+      "budget_ref": "1 stages × 200 epochs; L batch 4; source L and V 500 stratified samples/epoch and full L/V after freeze. PL threshold .95, weight 1, final 16 epochs/stage; W24 source-L satellite CE .5.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/sdg-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs/train-sdg-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_run train n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/configs/train-sdg-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/sdg-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions/sdg-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-sdg-2026092702.json"
+      ]
+    },
+    {
+      "row_id": "star_b-2026092702",
+      "method": "WiSig STAR B native 2×256 IQ/FFT, dual BN and native semi-supervised objective",
+      "purpose": "single_seed_comparison",
+      "config_ref": "experiments/pamf_lora_main/native_iq_train.py",
+      "resolved_config_ref": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/star_b-2026092702/resolved_config.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026092702,
+        "split": 392005,
+        "data": 392005,
+        "augmentation": 2026112548,
+        "support": null,
+        "evaluation": 392005
+      },
+      "seed_notes": "Model seed controls initialization and sampling; W24 L/U caches use their registered fixed source seeds; no support.",
+      "k": null,
+      "scenario": "clean single-packet direct",
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "epochs": 100,
+      "fl_rounds": null,
+      "budget_ref": "1 stages × 100 epochs; L batch 16; source L and V 500 stratified samples/epoch and full L/V after freeze. STAR B retains its teacher, dual-confidence PL and fixed EMA.",
+      "output_root": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/star_b-2026092702",
+      "log_path": "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/logs/train-star_b-2026092702.log",
+      "command": "<host-home>/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.native_iq_run train n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/configs/train-star_b-2026092702.json",
+      "expected_artifacts": [
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/F/star_b-2026092702/complete.json",
+        "n607-project:/runs/20261205-phase1-lora-native-iq-pl-m5-r01/predictions/star_b-2026092702/complete.json",
+        "project:/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-star_b-2026092702.json"
+      ]
+    }
+  ],
+  "notes": [
+    "SDG full-length source training is from scratch; 2×8192 is the whole captured preamble at native 1 MHz.",
+    "RIEI and DRIFT are LoRa transfer implementations; adjustments, including DRIFT regularization, are reported and not claimed as untouched author originals.",
+    "Source V is an already-exposed source split; all target outcomes were already exposed in preceding LoRa studies. No target score is used to tune this matrix.",
+    "RIEI/DRIFT/IB/SDG use PL .95 for final 16 epochs per stage; STAR B retains its existing teacher-based PL, not ordinary PL.",
+    "Source-only prior diagnostics: RIEI overfit gap ~20pp, DRIFT 98.75%/38.68%, IB-RFF 49.18%/45.53%, SDG 59.79%/53.44%; historical settings differ from this run."
+  ],
+  "registered_at": "2026-12-05T14:26:33+00:00"
+}

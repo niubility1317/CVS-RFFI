@@ -1,0 +1,29 @@
+{
+  "run": "20261125-phase1-shen-wisig-main-m3-r02",
+  "delivery": "VERIFIED",
+  "status": "RUNNING",
+  "gpu": 4,
+  "model_seed": 2026092701,
+  "at": "2026-11-24T16:45:15.194002+00:00",
+  "commit": "4f55943e4aa87b0dda0d30c2e912bba641af9a03",
+  "source_smoke": {
+    "status": "PASS",
+    "source_packets": 6,
+    "target_reads": 0
+  },
+  "worker": 3238600,
+  "dispatcher": 3238152,
+  "path_and_argv_verified": true,
+  "old_dispatcher_stopped": true,
+  "memory_mib": 1030,
+  "train_log_bytes": 1550,
+  "epochs_completed": 10,
+  "latest_epoch": {
+    "epoch": 10,
+    "loss": 3.838346664186508,
+    "accuracy": 0.5980952380952381,
+    "val_loss": 2.785732638888889,
+    "val_accuracy": 0.637,
+    "lr": 0.001
+  }
+}

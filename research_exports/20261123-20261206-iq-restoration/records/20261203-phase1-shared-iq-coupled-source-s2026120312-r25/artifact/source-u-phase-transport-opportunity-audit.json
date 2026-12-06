@@ -1,0 +1,608 @@
+[
+  {
+    "side": "lora",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "diagnostic_reference": "per-packet paired U_s clean, no predictions on V or target",
+    "frozen_candidate": "20261203-phase1-shared-iq-coupled-source-s2026120312-r26",
+    "panels": {
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 227,
+        "accepted_by_rx": [
+          48,
+          47,
+          44,
+          45,
+          43
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 128,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 128,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "actual": {
+            "correct": 129,
+            "repaired": 5,
+            "harmed": 4,
+            "delta_pp": 0.4405286343612335,
+            "ci95_pp": [
+              -2.2026431718061676,
+              3.0837004405286343
+            ],
+            "normalized_edit_rms_p50": 0.11804724484682083
+          },
+          "model_bound": {
+            "correct": 128,
+            "repaired": 12,
+            "harmed": 12,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -4.405286343612335,
+              3.9647577092511015
+            ],
+            "normalized_edit_rms_p50": 0.1306818276643753
+          },
+          "constant_bound": {
+            "correct": 129,
+            "repaired": 14,
+            "harmed": 13,
+            "delta_pp": 0.4405286343612335,
+            "ci95_pp": [
+              -3.9647577092511015,
+              4.845814977973569
+            ],
+            "normalized_edit_rms_p50": 0.1306818425655365
+          },
+          "full_stage_rotation": {
+            "correct": 124,
+            "repaired": 12,
+            "harmed": 16,
+            "delta_pp": -1.762114537444934,
+            "ci95_pp": [
+              -6.167400881057269,
+              2.643171806167401
+            ],
+            "normalized_edit_rms_p50": 0.1306818425655365
+          },
+          "without_edit_budget": {
+            "correct": 131,
+            "repaired": 32,
+            "harmed": 29,
+            "delta_pp": 1.3215859030837005,
+            "ci95_pp": [
+              -5.286343612334802,
+              7.929515418502203
+            ],
+            "normalized_edit_rms_p50": 0.6835643649101257
+          },
+          "post_phase_025": {
+            "correct": 125,
+            "repaired": 16,
+            "harmed": 19,
+            "delta_pp": -1.3215859030837005,
+            "ci95_pp": [
+              -6.167400881057269,
+              3.524229074889868
+            ],
+            "normalized_edit_rms_p50": 0.40289443731307983
+          },
+          "post_phase_050": {
+            "correct": 124,
+            "repaired": 16,
+            "harmed": 20,
+            "delta_pp": -1.762114537444934,
+            "ci95_pp": [
+              -6.607929515418502,
+              3.524229074889868
+            ],
+            "normalized_edit_rms_p50": 0.7702288031578064
+          },
+          "post_phase_avg09": {
+            "correct": 134,
+            "repaired": 24,
+            "harmed": 18,
+            "delta_pp": 2.643171806167401,
+            "ci95_pp": [
+              -3.0837004405286343,
+              8.370044052863436
+            ],
+            "normalized_edit_rms_p50": 1.283016324043274
+          },
+          "post_phase_avg33": {
+            "correct": 129,
+            "repaired": 13,
+            "harmed": 12,
+            "delta_pp": 0.4405286343612335,
+            "ci95_pp": [
+              -3.9647577092511015,
+              4.845814977973569
+            ],
+            "normalized_edit_rms_p50": 1.2829803228378296
+          },
+          "post_phase_full": {
+            "correct": 175,
+            "repaired": 58,
+            "harmed": 11,
+            "delta_pp": 20.704845814977972,
+            "ci95_pp": [
+              14.096916299559473,
+              26.87224669603524
+            ],
+            "normalized_edit_rms_p50": 1.2893418073654175
+          }
+        },
+        "damage_p50": 0.11572626233100891,
+        "actual_edit_limit_p50": 0.1306818425655365
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 216,
+        "accepted_by_rx": [
+          43,
+          44,
+          42,
+          48,
+          39
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 37,
+            "repaired": 12,
+            "harmed": 86,
+            "delta_pp": -34.25925925925926,
+            "ci95_pp": [
+              -41.66666666666667,
+              -26.38888888888889
+            ]
+          },
+          "time_align": {
+            "correct": 111,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "actual": {
+            "correct": 113,
+            "repaired": 5,
+            "harmed": 3,
+            "delta_pp": 0.9259259259259258,
+            "ci95_pp": [
+              -1.3888888888888888,
+              3.7037037037037033
+            ],
+            "normalized_edit_rms_p50": 0.11619163677096367
+          },
+          "model_bound": {
+            "correct": 107,
+            "repaired": 15,
+            "harmed": 19,
+            "delta_pp": -1.8518518518518516,
+            "ci95_pp": [
+              -6.944444444444445,
+              3.2407407407407405
+            ],
+            "normalized_edit_rms_p50": 0.12900404632091522
+          },
+          "constant_bound": {
+            "correct": 113,
+            "repaired": 14,
+            "harmed": 12,
+            "delta_pp": 0.9259259259259258,
+            "ci95_pp": [
+              -3.7037037037037033,
+              5.555555555555555
+            ],
+            "normalized_edit_rms_p50": 0.12900405377149582
+          },
+          "full_stage_rotation": {
+            "correct": 108,
+            "repaired": 13,
+            "harmed": 16,
+            "delta_pp": -1.3888888888888888,
+            "ci95_pp": [
+              -6.018518518518518,
+              3.7037037037037033
+            ],
+            "normalized_edit_rms_p50": 0.12900405377149582
+          },
+          "without_edit_budget": {
+            "correct": 97,
+            "repaired": 23,
+            "harmed": 37,
+            "delta_pp": -6.481481481481481,
+            "ci95_pp": [
+              -13.425925925925927,
+              0.4629629629629629
+            ],
+            "normalized_edit_rms_p50": 0.6806207001209259
+          },
+          "post_phase_025": {
+            "correct": 115,
+            "repaired": 15,
+            "harmed": 11,
+            "delta_pp": 1.8518518518518516,
+            "ci95_pp": [
+              -2.314814814814815,
+              6.481481481481481
+            ],
+            "normalized_edit_rms_p50": 0.40901270508766174
+          },
+          "post_phase_050": {
+            "correct": 124,
+            "repaired": 30,
+            "harmed": 17,
+            "delta_pp": 6.018518518518518,
+            "ci95_pp": [
+              0.0,
+              12.048611111111047
+            ],
+            "normalized_edit_rms_p50": 0.7833888530731201
+          },
+          "post_phase_avg09": {
+            "correct": 133,
+            "repaired": 36,
+            "harmed": 14,
+            "delta_pp": 10.185185185185185,
+            "ci95_pp": [
+              4.166666666666666,
+              16.666666666666664
+            ],
+            "normalized_edit_rms_p50": 1.3106918931007385
+          },
+          "post_phase_avg33": {
+            "correct": 122,
+            "repaired": 20,
+            "harmed": 9,
+            "delta_pp": 5.092592592592593,
+            "ci95_pp": [
+              0.4629629629629629,
+              10.185185185185185
+            ],
+            "normalized_edit_rms_p50": 1.3104954361915588
+          },
+          "post_phase_full": {
+            "correct": 152,
+            "repaired": 55,
+            "harmed": 14,
+            "delta_pp": 18.98148148148148,
+            "ci95_pp": [
+              12.037037037037036,
+              25.925925925925924
+            ],
+            "normalized_edit_rms_p50": 1.3129647970199585
+          }
+        },
+        "damage_p50": 0.11379775777459145,
+        "actual_edit_limit_p50": 0.12900404632091522
+      }
+    }
+  },
+  {
+    "side": "wisig",
+    "source_role": "U_s",
+    "source_tx_reads": 0,
+    "source_v_reads": 0,
+    "target_reads": 0,
+    "diagnostic_reference": "per-packet paired U_s clean, no predictions on V or target",
+    "frozen_candidate": "20261203-phase1-shared-iq-coupled-source-s2026120312-r26",
+    "panels": {
+      "low_urban_aligned": {
+        "selected": 240,
+        "accepted": 233,
+        "accepted_by_rx": [
+          48,
+          43,
+          48,
+          48,
+          46
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 136,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "time_align": {
+            "correct": 136,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "actual": {
+            "correct": 134,
+            "repaired": 2,
+            "harmed": 4,
+            "delta_pp": -0.8583690987124464,
+            "ci95_pp": [
+              -3.004291845493562,
+              0.8583690987124464
+            ],
+            "normalized_edit_rms_p50": 0.05479353666305542
+          },
+          "model_bound": {
+            "correct": 136,
+            "repaired": 4,
+            "harmed": 4,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -2.575107296137339,
+              2.575107296137339
+            ],
+            "normalized_edit_rms_p50": 0.07060729712247849
+          },
+          "constant_bound": {
+            "correct": 138,
+            "repaired": 5,
+            "harmed": 3,
+            "delta_pp": 0.8583690987124464,
+            "ci95_pp": [
+              -1.7167381974248928,
+              3.4334763948497855
+            ],
+            "normalized_edit_rms_p50": 0.07060731202363968
+          },
+          "full_stage_rotation": {
+            "correct": 138,
+            "repaired": 6,
+            "harmed": 4,
+            "delta_pp": 0.8583690987124464,
+            "ci95_pp": [
+              -1.7167381974248928,
+              3.4334763948497855
+            ],
+            "normalized_edit_rms_p50": 0.07060730457305908
+          },
+          "without_edit_budget": {
+            "correct": 151,
+            "repaired": 26,
+            "harmed": 11,
+            "delta_pp": 6.437768240343347,
+            "ci95_pp": [
+              1.2875536480686696,
+              11.587982832618025
+            ],
+            "normalized_edit_rms_p50": 0.26702722907066345
+          },
+          "post_phase_025": {
+            "correct": 141,
+            "repaired": 12,
+            "harmed": 7,
+            "delta_pp": 2.1459227467811157,
+            "ci95_pp": [
+              -1.7167381974248928,
+              5.579399141630901
+            ],
+            "normalized_edit_rms_p50": 0.1156202033162117
+          },
+          "post_phase_050": {
+            "correct": 150,
+            "repaired": 26,
+            "harmed": 12,
+            "delta_pp": 6.008583690987124,
+            "ci95_pp": [
+              0.8583690987124464,
+              11.158798283261802
+            ],
+            "normalized_edit_rms_p50": 0.22868406772613525
+          },
+          "post_phase_avg09": {
+            "correct": 139,
+            "repaired": 16,
+            "harmed": 13,
+            "delta_pp": 1.2875536480686696,
+            "ci95_pp": [
+              -3.4334763948497855,
+              6.008583690987124
+            ],
+            "normalized_edit_rms_p50": 0.1372932344675064
+          },
+          "post_phase_avg33": {
+            "correct": 134,
+            "repaired": 4,
+            "harmed": 6,
+            "delta_pp": -0.8583690987124464,
+            "ci95_pp": [
+              -3.4334763948497855,
+              1.7167381974248928
+            ],
+            "normalized_edit_rms_p50": 0.06830926984548569
+          },
+          "post_phase_full": {
+            "correct": 159,
+            "repaired": 38,
+            "harmed": 15,
+            "delta_pp": 9.871244635193133,
+            "ci95_pp": [
+              3.862660944206009,
+              16.30901287553648
+            ],
+            "normalized_edit_rms_p50": 0.4388684034347534
+          }
+        },
+        "damage_p50": 0.04667506366968155,
+        "actual_edit_limit_p50": 0.07060730457305908
+      },
+      "low_urban_causal": {
+        "selected": 240,
+        "accepted": 212,
+        "accepted_by_rx": [
+          45,
+          34,
+          44,
+          47,
+          42
+        ],
+        "metrics": {
+          "raw": {
+            "correct": 129,
+            "repaired": 21,
+            "harmed": 19,
+            "delta_pp": 0.9433962264150944,
+            "ci95_pp": [
+              -5.188679245283019,
+              7.0754716981132075
+            ]
+          },
+          "time_align": {
+            "correct": 127,
+            "repaired": 0,
+            "harmed": 0,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              0.0,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.0
+          },
+          "actual": {
+            "correct": 126,
+            "repaired": 1,
+            "harmed": 2,
+            "delta_pp": -0.4716981132075472,
+            "ci95_pp": [
+              -2.358490566037736,
+              0.9433962264150944
+            ],
+            "normalized_edit_rms_p50": 0.05803769268095493
+          },
+          "model_bound": {
+            "correct": 128,
+            "repaired": 4,
+            "harmed": 3,
+            "delta_pp": 0.4716981132075472,
+            "ci95_pp": [
+              -1.8867924528301887,
+              3.30188679245283
+            ],
+            "normalized_edit_rms_p50": 0.07165239006280899
+          },
+          "constant_bound": {
+            "correct": 127,
+            "repaired": 4,
+            "harmed": 4,
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -2.358490566037736,
+              2.8301886792452833
+            ],
+            "normalized_edit_rms_p50": 0.07165239378809929
+          },
+          "full_stage_rotation": {
+            "correct": 128,
+            "repaired": 4,
+            "harmed": 3,
+            "delta_pp": 0.4716981132075472,
+            "ci95_pp": [
+              -1.8867924528301887,
+              2.8301886792452833
+            ],
+            "normalized_edit_rms_p50": 0.07165239006280899
+          },
+          "without_edit_budget": {
+            "correct": 140,
+            "repaired": 22,
+            "harmed": 9,
+            "delta_pp": 6.132075471698113,
+            "ci95_pp": [
+              0.9433962264150944,
+              11.320754716981133
+            ],
+            "normalized_edit_rms_p50": 0.31154027581214905
+          },
+          "post_phase_025": {
+            "correct": 126,
+            "repaired": 8,
+            "harmed": 9,
+            "delta_pp": -0.4716981132075472,
+            "ci95_pp": [
+              -4.245283018867925,
+              3.30188679245283
+            ],
+            "normalized_edit_rms_p50": 0.14102321863174438
+          },
+          "post_phase_050": {
+            "correct": 134,
+            "repaired": 19,
+            "harmed": 12,
+            "delta_pp": 3.30188679245283,
+            "ci95_pp": [
+              -1.8867924528301887,
+              8.49056603773585
+            ],
+            "normalized_edit_rms_p50": 0.27702876925468445
+          },
+          "post_phase_avg09": {
+            "correct": 125,
+            "repaired": 11,
+            "harmed": 13,
+            "delta_pp": -0.9433962264150944,
+            "ci95_pp": [
+              -5.660377358490567,
+              3.7735849056603774
+            ],
+            "normalized_edit_rms_p50": 0.18061213195323944
+          },
+          "post_phase_avg33": {
+            "correct": 121,
+            "repaired": 3,
+            "harmed": 9,
+            "delta_pp": -2.8301886792452833,
+            "ci95_pp": [
+              -6.132075471698113,
+              0.0
+            ],
+            "normalized_edit_rms_p50": 0.07659272849559784
+          },
+          "post_phase_full": {
+            "correct": 138,
+            "repaired": 24,
+            "harmed": 13,
+            "delta_pp": 5.188679245283019,
+            "ci95_pp": [
+              -0.4716981132075472,
+              10.849056603773585
+            ],
+            "normalized_edit_rms_p50": 0.5211018025875092
+          }
+        },
+        "damage_p50": 0.04787631519138813,
+        "actual_edit_limit_p50": 0.07165239378809929
+      }
+    }
+  }
+]

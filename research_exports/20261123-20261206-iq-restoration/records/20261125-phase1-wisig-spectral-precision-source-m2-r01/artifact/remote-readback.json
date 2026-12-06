@@ -1,0 +1,54 @@
+{
+  "code_commit": "69ece5f94b5a6d1490116eabae4e9a1371eb97d3",
+  "launch": {
+    "cwd_matches": true,
+    "cmdline_matches": true
+  },
+  "state": {
+    "status": "SOURCE_TRAINING"
+  },
+  "workers": [
+    {
+      "phase": "train_smoke",
+      "arm": "fixed_precision",
+      "gpu": "0",
+      "compute_seen": false,
+      "last_step": 3,
+      "log_bytes": 522,
+      "smoke": "PASS"
+    },
+    {
+      "phase": "train_smoke",
+      "arm": "spectral_precision",
+      "gpu": "5",
+      "compute_seen": false,
+      "last_step": 3,
+      "log_bytes": 528,
+      "smoke": "PASS"
+    },
+    {
+      "phase": "train",
+      "arm": "fixed_precision",
+      "gpu": "0",
+      "compute_seen": true,
+      "last_step": 100,
+      "log_bytes": 788,
+      "smoke": "PASS",
+      "exact_argv": true,
+      "cwd_matches": true,
+      "parent_matches": true
+    },
+    {
+      "phase": "train",
+      "arm": "spectral_precision",
+      "gpu": "5",
+      "compute_seen": true,
+      "last_step": 100,
+      "log_bytes": 790,
+      "smoke": "PASS",
+      "exact_argv": true,
+      "cwd_matches": true,
+      "parent_matches": true
+    }
+  ]
+}

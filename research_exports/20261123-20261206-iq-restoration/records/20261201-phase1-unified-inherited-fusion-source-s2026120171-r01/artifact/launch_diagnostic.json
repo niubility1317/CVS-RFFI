@@ -1,0 +1,55 @@
+{
+  "terminal_status": "FAILED",
+  "failed_smoke_state": {
+    "status": "FAILED",
+    "exit_codes": {
+      "lora": 1,
+      "wisig": 1
+    }
+  },
+  "log_tails": {
+    "lora": [
+      "    f=configure(construct(device),row)",
+      "  File \"<home>/2510044040/CV-SincNet/releases/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01-release/experiments/pamf_lora_main/holdout.py\", line 60, in construct",
+      "    return CoherentPacket(packet_tri('packet_sup',device)).to(device)",
+      "  File \"<home>/2510044040/CV-SincNet/releases/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01-release/experiments/pamf_lora_main/repair_features.py\", line 181, in __init__",
+      "    self.trace = AlignedTrace()",
+      "  File \"<home>/2510044040/CV-SincNet/releases/20261125-phase1-lora-pamf-tri-clean-nativewide98-m2-r01-release/experiments/pamf_lora_main/repair_features.py\", line 67, in __init__",
+      "    self.reference = ChirpResponse(samples=samples)",
+      "TypeError: ChirpResponse.__init__() got an unexpected keyword argument 'samples'"
+    ],
+    "wisig": [
+      "    torch.testing.assert_close(actual, expected, rtol=2.e-5, atol=3.e-6)",
+      "  File \"<home>/.conda/envs/CVS-RFFI/lib/python3.10/site-packages/torch/testing/_comparison.py\", line 1520, in assert_close",
+      "    raise error_metas[0].to_error(msg)",
+      "AssertionError: Tensor-likes are not close!",
+      "",
+      "Mismatched elements: 2 / 8192 (0.0%)",
+      "Greatest absolute difference: 5.4642378017888404e-06 at index (21, 247) (up to 3e-06 allowed)",
+      "Greatest relative difference: 7.466259557986632e-05 at index (21, 247) (up to 2e-05 allowed)"
+    ]
+  },
+  "replay": {
+    "local": {
+      "max_iq": 2.6656007889869215e-07,
+      "rms_iq": 6.120520623653647e-08,
+      "changed_labels": 0,
+      "max_score": 3.0994415283203125e-06
+    },
+    "posterior": {
+      "max_iq": 1.5924992112559266e-05,
+      "rms_iq": 1.5640920310033835e-06,
+      "changed_labels": 0,
+      "max_score": 8.356571197509766e-05
+    },
+    "internals": {
+      "base": 0,
+      "kernel": 0,
+      "main": 0,
+      "image": 0,
+      "variance": 2.086162567138672e-07
+    },
+    "after_original_estimator": 0
+  },
+  "fit_steps": 0
+}

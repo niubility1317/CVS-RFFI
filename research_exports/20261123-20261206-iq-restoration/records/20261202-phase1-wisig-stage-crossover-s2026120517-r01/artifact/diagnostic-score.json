@@ -1,0 +1,212 @@
+{
+  "status": "EXPOSED_CROSSOVER_SCORED",
+  "panels": {
+    "uncalibrated": {
+      "status": "TARGET_SCREEN_SCORED",
+      "dataset": "wisig",
+      "receiver": "index-7",
+      "count": 1200,
+      "truth_last": true,
+      "views": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "accuracy_percent": {
+        "candidate": {
+          "clean": 84.58333333333333,
+          "practical_low_urban": 61.416666666666664
+        },
+        "direct": {
+          "clean": 84.58333333333333,
+          "practical_low_urban": 50.74999999999999
+        },
+        "dura": {
+          "clean": 84.41666666666666,
+          "practical_low_urban": 62.5
+        },
+        "real_gain": {
+          "clean": 81.66666666666667,
+          "practical_low_urban": 47.66666666666667
+        },
+        "uncalibrated": {
+          "clean": 84.58333333333333,
+          "practical_low_urban": 62.0
+        }
+      },
+      "low_urban_pairs": {
+        "direct": {
+          "repaired": 258,
+          "harmed": 130,
+          "net": 128,
+          "half_nets": [
+            69,
+            59
+          ],
+          "difference_pp": 10.666666666666666,
+          "ci95_difference_pp": [
+            7.333333333333333,
+            13.75
+          ],
+          "passes": true
+        },
+        "dura": {
+          "repaired": 90,
+          "harmed": 103,
+          "net": -13,
+          "half_nets": [
+            -6,
+            -7
+          ],
+          "difference_pp": -1.0833333333333333,
+          "ci95_difference_pp": [
+            -3.3333333333333335,
+            1.1687499999999886
+          ],
+          "passes": false
+        },
+        "real_gain": {
+          "repaired": 291,
+          "harmed": 126,
+          "net": 165,
+          "half_nets": [
+            92,
+            73
+          ],
+          "difference_pp": 13.75,
+          "ci95_difference_pp": [
+            10.5,
+            17.0
+          ],
+          "passes": true
+        },
+        "uncalibrated": {
+          "repaired": 4,
+          "harmed": 11,
+          "net": -7,
+          "half_nets": [
+            -2,
+            -5
+          ],
+          "difference_pp": -0.5833333333333334,
+          "ci95_difference_pp": [
+            -1.25,
+            0.08333333333333333
+          ],
+          "passes": false
+        }
+      },
+      "clean_net": {
+        "direct": 0,
+        "dura": 2,
+        "real_gain": 35,
+        "uncalibrated": 0
+      },
+      "formal_acceptance_complete": false,
+      "historic_exposure": true
+    },
+    "calibrated": {
+      "status": "TARGET_SCREEN_SCORED",
+      "dataset": "wisig",
+      "receiver": "index-7",
+      "count": 1200,
+      "truth_last": true,
+      "views": [
+        "clean",
+        "practical_low_urban"
+      ],
+      "accuracy_percent": {
+        "candidate": {
+          "clean": 83.66666666666667,
+          "practical_low_urban": 59.583333333333336
+        },
+        "direct": {
+          "clean": 83.41666666666666,
+          "practical_low_urban": 47.333333333333336
+        },
+        "dura": {
+          "clean": 83.5,
+          "practical_low_urban": 62.583333333333336
+        },
+        "real_gain": {
+          "clean": 80.91666666666667,
+          "practical_low_urban": 44.83333333333333
+        },
+        "uncalibrated": {
+          "clean": 83.66666666666667,
+          "practical_low_urban": 59.166666666666664
+        }
+      },
+      "low_urban_pairs": {
+        "direct": {
+          "repaired": 279,
+          "harmed": 132,
+          "net": 147,
+          "half_nets": [
+            53,
+            94
+          ],
+          "difference_pp": 12.25,
+          "ci95_difference_pp": [
+            9.083333333333334,
+            15.333333333333334
+          ],
+          "passes": true
+        },
+        "dura": {
+          "repaired": 98,
+          "harmed": 134,
+          "net": -36,
+          "half_nets": [
+            -31,
+            -5
+          ],
+          "difference_pp": -3.0,
+          "ci95_difference_pp": [
+            -5.416666666666667,
+            -0.5
+          ],
+          "passes": false
+        },
+        "real_gain": {
+          "repaired": 314,
+          "harmed": 137,
+          "net": 177,
+          "half_nets": [
+            75,
+            102
+          ],
+          "difference_pp": 14.75,
+          "ci95_difference_pp": [
+            11.497916666666667,
+            18.0
+          ],
+          "passes": true
+        },
+        "uncalibrated": {
+          "repaired": 14,
+          "harmed": 9,
+          "net": 5,
+          "half_nets": [
+            1,
+            4
+          ],
+          "difference_pp": 0.4166666666666667,
+          "ci95_difference_pp": [
+            -0.3333333333333333,
+            1.1666666666666667
+          ],
+          "passes": false
+        }
+      },
+      "clean_net": {
+        "direct": 3,
+        "dura": 2,
+        "real_gain": 33,
+        "uncalibrated": 0
+      },
+      "formal_acceptance_complete": false,
+      "historic_exposure": true
+    }
+  },
+  "candidate_selection": false
+}

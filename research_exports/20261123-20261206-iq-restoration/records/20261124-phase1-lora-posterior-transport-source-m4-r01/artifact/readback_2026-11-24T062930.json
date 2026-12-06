@@ -1,0 +1,54 @@
+{
+  "time": "2026-11-24T06:29:30.948689+00:00",
+  "state": {
+    "status": "FIT_SMOKE",
+    "gpus": {
+      "fixed": 0,
+      "adaptive": 5
+    }
+  },
+  "smoke": null,
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": {
+        "gpu": "0",
+        "mib": 694
+      }
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 732
+      }
+    }
+  ],
+  "logs": {
+    "fit_smoke-adaptive.log": {
+      "bytes": 124,
+      "completed_views": 0
+    },
+    "fit_smoke-fixed.log": {
+      "bytes": 142,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 0,
+  "scores_present": 0
+}

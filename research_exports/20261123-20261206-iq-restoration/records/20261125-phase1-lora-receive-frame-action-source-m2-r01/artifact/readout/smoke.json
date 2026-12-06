@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "target_reads": 0,
+  "V_reads": 0,
+  "active_in_smoke": 10,
+  "clean_active": 0,
+  "modes": [
+    "direct",
+    "dura_half",
+    "expanded_half",
+    "tracked_half",
+    "receive_half",
+    "tracked_then_expanded",
+    "receive_then_expanded"
+  ],
+  "analytic_paired_b1": {
+    "clean": {
+      "median_ms": 7.295178947970271,
+      "active": false
+    },
+    "generic_disturbed": {
+      "median_ms": 15.419695060700178,
+      "active": true
+    }
+  },
+  "device": "NVIDIA GeForce RTX 3090"
+}

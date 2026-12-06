@@ -1,0 +1,126 @@
+{
+  "time": "2026-11-23T15:37:08.891125+00:00",
+  "state": {
+    "status": "EVALUATE",
+    "gpus": {
+      "full": 5,
+      "residual": 4
+    }
+  },
+  "smoke": {
+    "status": "PASS",
+    "target_reads": 0,
+    "V_reads": 0,
+    "parameters": {
+      "unmasked": 34693,
+      "masked": 34693
+    },
+    "b1": {
+      "source_clean": {
+        "active": false,
+        "median_ms": 2.3234705440700054
+      },
+      "generic_disturbed": {
+        "active": true,
+        "median_ms": 6.772307446226478
+      }
+    },
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "controller": {
+    "cwd_ok": true,
+    "argv_ok": true,
+    "run_binding": true,
+    "cuda_visible_devices": ""
+  },
+  "workers": [
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit_smoke",
+      "scheduled_gpu": "0",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "fit",
+      "scheduled_gpu": "1",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "smoke",
+      "scheduled_gpu": "6",
+      "process": null,
+      "nvidia": null
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "5",
+      "process": {
+        "cwd_ok": true,
+        "argv_ok": true,
+        "run_binding": true,
+        "cuda_visible_devices": "5"
+      },
+      "nvidia": {
+        "gpu": "5",
+        "mib": 1948
+      }
+    },
+    {
+      "step": "evaluate",
+      "scheduled_gpu": "4",
+      "process": null,
+      "nvidia": null
+    }
+  ],
+  "logs": {
+    "fit_smoke-unmasked.log": {
+      "bytes": 99,
+      "completed_views": 0
+    },
+    "fit-unmasked.log": {
+      "bytes": 3346,
+      "completed_views": 0,
+      "step": 1600,
+      "records": 33,
+      "finite": true
+    },
+    "evaluate-full.log": {
+      "bytes": 703,
+      "completed_views": 6
+    },
+    "fit-masked.log": {
+      "bytes": 3311,
+      "completed_views": 0,
+      "step": 1600,
+      "records": 33,
+      "finite": true
+    },
+    "smoke-source.log": {
+      "bytes": 422,
+      "completed_views": 0
+    },
+    "evaluate-residual.log": {
+      "bytes": 782,
+      "completed_views": 7
+    },
+    "fit_smoke-masked.log": {
+      "bytes": 99,
+      "completed_views": 0
+    }
+  },
+  "frozen_files": 1,
+  "scores_present": 0
+}
