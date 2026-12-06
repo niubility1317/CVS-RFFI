@@ -212,7 +212,9 @@ def objective(model, batch, weights, *, reader=None):
         probe_options = dict(action_probe=batch["action_probe"].repeat_interleave(2, dim=0),
                              probe_adjoint=bool(weights.get("operator_probe_adjoint")))
     noise_supervision = noise if weights.get("normal_equation_noise") else None
-    result = model._restore(observed, reference=reference, noise_supervision=noise_supervision, **probe_options)
+    direction_supervision = noise if weights.get("projected_noise_direction") else None
+    result = model._restore(observed, reference=reference, noise_supervision=noise_supervision,
+                            direction_supervision=direction_supervision, **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
     identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
@@ -235,6 +237,8 @@ def objective(model, batch, weights, *, reader=None):
                                    local_waveform_error(identity.restored, clean))
     if weights.get("normal_equation_noise"):
         costs["normal_equation_noise"] = result.normal_equation_noise_error
+    if weights.get("projected_noise_direction"):
+        costs["projected_noise_direction"] = result.projected_direction_error
     if weights.get("clean_teacher"):
         if reader is None:
             raise ValueError("Teacher supervision requires the registered frozen source reader")

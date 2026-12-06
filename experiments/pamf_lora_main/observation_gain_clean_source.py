@@ -57,7 +57,9 @@ TEACHER_RUN = "20261206-phase1-shared-clean-teacher-lora-wisig-s2026120541-r98"
 ACTION_SUPPORT_RUN = "20261206-phase1-shared-action-support-lora-wisig-s2026120541-r103"
 GAIN_NORMALIZATION_RUN = "20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104"
 OPERATOR_PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
-ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, OPERATOR_PROBE_RUN)
+PROJECTED_DIRECTION_RUN = "20261206-phase1-shared-projected-direction-lora-wisig-s2026120541-r107"
+PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN)
+ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
 MODULE = "experiments.pamf_lora_main.observation_gain_clean_source"
@@ -319,6 +321,12 @@ TRIALS[OPERATOR_PROBE_RUN] = {
     "forward_adjoint": {**TRIALS[GAIN_NORMALIZATION_RUN]["normalized_gain"], "operator_probe_forward": .375,
                         "operator_probe_adjoint": .375},
 }
+TRIALS[PROJECTED_DIRECTION_RUN] = {
+    "projected_direction": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "noise_direction": 0.,
+                            "projected_noise_direction": .5},
+    "mixed_direction": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "noise_direction": .25,
+                        "projected_noise_direction": .25},
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -407,6 +415,16 @@ def prepare_operator_probes(rt, source, ids, source_receivers, project, folder, 
                  cfg["sampling"], rt["release_root"], cache, folder / "operator-probes.pt")
     write(folder / "probe-prepare.json", dict(status="READY", source_role="U_s", exact_waveform_replay=True,
           count=len(fit), seed=PROBE_SEED, source_pool=LARGE_SOURCE_RUN, target_reads=0))
+
+
+def operator_probe_pool(run, project, root, side):
+    if run == OPERATOR_PROBE_RUN:
+        return root / side
+    parent = project / "runs" / OPERATOR_PROBE_RUN
+    state = read(parent / "state.json")
+    if (state.get("status"), state.get("target_reads")) != ("SOURCE_SCORED", 0):
+        raise ValueError("Expected the completed R105 same-side probe cache")
+    return parent / side
 
 
 def expanded_selection(ids, source_receivers, held, seed):
@@ -505,6 +523,10 @@ def prepare(runtime, side):
         del reader, model, candidate
         torch.cuda.empty_cache()
         prepare_operator_probes(rt, source, ids, source_receivers, project, root / side, side, cfg)
+    if rt["run_id"] == PROJECTED_DIRECTION_RUN:
+        probe_pool = operator_probe_pool(rt["run_id"], project, root, side)
+        if not (probe_pool / "operator-probes.pt").is_file():
+            raise FileNotFoundError("Missing verified R105 operator probe cache")
     write(root / side / "prepare.json", dict(status="READY", source_role="U_s", recognizer_reads_for_fit=0,
                                                source_v_reads=0, source_truth_reads=0, target_reads=0))
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -524,10 +546,10 @@ def train(runtime, side, arm):
     pairs = torch.load(str(pair_path), weights_only=True, mmap=True, map_location="cpu")
     data = (dict(pairs) if rt["run_id"] in (HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY) else
             {key: value.cuda() for key, value in pairs.items()})
-    if rt["run_id"] == OPERATOR_PROBE_RUN:
+    if rt["run_id"] in PROBE_FAMILY:
         from .observation_gain_probe_training import PROBE_KEYS, PROBE_SEED
 
-        folder = root / side
+        folder = operator_probe_pool(rt["run_id"], project, root, side)
         proof = dict(status="READY", source_role="U_s", exact_waveform_replay=True, count=len(pairs["clean"]),
                      seed=PROBE_SEED, source_pool=LARGE_SOURCE_RUN, target_reads=0)
         if read(folder / "probe-prepare.json") != proof:
@@ -611,6 +633,7 @@ def train(runtime, side, arm):
           receive_amplitude_weight=cfg["loss"].get("receive_amplitude", 0.),
           operator_probe_forward_weight=cfg["loss"].get("operator_probe_forward", 0.),
           operator_probe_adjoint_weight=cfg["loss"].get("operator_probe_adjoint", 0.),
+          projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           spectral_width=cfg["model"]["spectral_width"],
           timing_hard_threshold=cfg["model"].get("timing_hard_threshold"),
           source_pool_packets=len(data["clean"]),
@@ -692,11 +715,13 @@ def verify_weights(root, side, rt, cfg):
                             bound_noise_by_innovation=trial.get("bound_noise_by_innovation", False),
                             clean_action_weight=trial["clean_action"], cg_steps=cfg["model"]["cg_steps"],
                             solve_strength=cfg["model"]["solve_strength"])
-        if rt["run_id"] in (GAIN_NORMALIZATION_RUN, OPERATOR_PROBE_RUN):
+        if rt["run_id"] in (GAIN_NORMALIZATION_RUN, *PROBE_FAMILY):
             expected.update(normalize_receive_response=True, receive_amplitude_weight=trial.get("receive_amplitude", 0.))
-        if rt["run_id"] == OPERATOR_PROBE_RUN:
+        if rt["run_id"] in PROBE_FAMILY:
             expected.update(operator_probe_forward_weight=trial["operator_probe_forward"],
                             operator_probe_adjoint_weight=trial.get("operator_probe_adjoint", 0.))
+        if rt["run_id"] == PROJECTED_DIRECTION_RUN:
+            expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -821,7 +846,7 @@ def predict(runtime, side):
     mode_names = (*original.CONTROLS, *original.READOUTS)
     decided, edits = [], []
     action_diagnostics = {} if rt["run_id"] in ACTION_FAMILY else None
-    if rt["run_id"] == OPERATOR_PROBE_RUN:
+    if rt["run_id"] in PROBE_FAMILY:
         from .observation_gain_exact_source_v_probe import replay_inputs
 
         _, replay_received = replay_inputs(project, side, ids, rx, day)
@@ -835,7 +860,7 @@ def predict(runtime, side):
         by_view, edit_view = [], []
         action_batch = {arm: {} for arm in ("r92", *models)} if action_diagnostics is not None else None
         true_noise = None
-        if rt["run_id"] == OPERATOR_PROBE_RUN and scene != "clean":
+        if rt["run_id"] in PROBE_FAMILY and scene != "clean":
             received, signal = map(np.stack, zip(*(replay_received(j, scene) for j in range(len(ids))), strict=True))
             if not torch.equal(shared.source_iq_tensor(received, "cuda"), observed):
                 raise ValueError("Noise-direction audit requires the identical frozen received source V waveform")
@@ -1026,6 +1051,12 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], forward[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], forward[1:]),
             }
+        if arm == "mixed_direction" and "projected_direction" in arms:
+            projected = decisions[:, list(arms).index("projected_direction"), READOUTS.index("final")] == truth
+            report[arm]["matched_projected_direction"] = {
+                "scenes": {scene: delta(final[j], projected[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(final[1:], projected[1:]),
+            }
     return report
 
 
@@ -1038,7 +1069,8 @@ def score(runtime):
     matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
     matched_action = {}
     matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
-                     OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain")}
+                     OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain"),
+                     PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
