@@ -130,3 +130,5 @@ R114 用本侧仿真无附加噪声观测辅助求解，规范源 IQ 作为目�
 R115 两阶段使用同一 16 带方差头重估平均为 1 的观测精度。相比用注入噪声监督，余噪声目标让 WiSig 第二阶段分频带 MAE 从 0.506 到 0.349，困难两景却净少 4 包，LoRa 净差 0。相对 R105 两版均无可靠增益，两侧均未晋级。见 [R115 双侧逐景与频带诊断](../../automation_reports/CV-SincNet/20261206-phase1-shared-spectral-reliability-lora-wisig-s2026120541-r115/report.md)。
 
 R116 将有符号实增益直接作用于当前状态的物理残差。全包版对 R105 困难两景净增 LoRa 8 包、WiSig 0 包，分窗版净变 +2／−5 包，四组区间均跨零。LoRa 全包版 Clean 560／600。两版均未晋级。见 [R116 双侧逐景与物理残差实增益诊断](../../automation_reports/CV-SincNet/20261206-phase1-shared-innovation-gain-lora-wisig-s2026120541-r116/report.md)。
+
+R117 将实增益置于 DURA 法方程的先验残差右端。同权重关停相比，分窗版在 LoRa 困难两景净增 18 包（95% 区间 +0.33 至 +2.75 个百分点），WiSig 净少 5 包。WiSig 分窗较等剂量固定增益净增 6 包，仍低于关停。两版均未晋级。见 [R117 双侧逐景与同权重消融](../../automation_reports/CV-SincNet/20261206-phase1-shared-proximal-gain-lora-wisig-s2026120541-r117/report.md)。
