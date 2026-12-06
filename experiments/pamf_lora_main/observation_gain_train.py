@@ -132,10 +132,12 @@ def restoration_target(reference, causal, observation_frame):
     return reference
 
 
-def overlap_noise_error(estimate, noise, signal):
-    """Weight noise error toward frequency bins occupied by the simulated signal."""
+def overlap_noise_error(estimate, noise, signal, *, complement=False):
+    """Weight noise error toward occupied or complementary simulated-signal bins."""
     signal_power = torch.fft.fft(signal, dim=-1, norm="ortho").abs().square()
     weight = signal_power / (signal_power + signal_power.mean(-1, keepdim=True)).clamp_min(1e-12)
+    if complement:
+        weight = 1. - weight
     expected = torch.fft.fft(noise, dim=-1, norm="ortho")
     predicted = torch.fft.fft(estimate, dim=-1, norm="ortho")
     denominator = (weight * expected.abs().square()).sum(-1).clamp_min(1e-12)
@@ -186,6 +188,9 @@ def objective(model, batch, weights):
         costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
         if weights.get("noise_overlap"):
             costs["noise_overlap"] = sum(overlap_noise_error(stage.noise, noise, signal)
+                                         for stage in result.stages) / 2
+        if weights.get("noise_outside"):
+            costs["noise_outside"] = sum(overlap_noise_error(stage.noise, noise, signal, complement=True)
                                          for stage in result.stages) / 2
         if weights.get("noise_relative"):
             noise_power = power(noise).clamp_min(1e-8)
