@@ -18,6 +18,8 @@ from .shared_iq_restorer import (
 OBSERVATION_ARMS = ("observation", "observation_variance", "observation_repeat")
 GAIN_ARMS = ("prior", *OBSERVATION_ARMS)
 ARMS = ("residual", "physics", *GAIN_ARMS)
+PROBE_SOLVE_STRENGTH = 3.
+PROBE_SOLVE_STEPS = 2
 
 
 def rms(value):
@@ -124,6 +126,7 @@ class Restoration(NamedTuple):
     probe_adjoint: torch.Tensor | None = None
     projected_direction_error: torch.Tensor | None = None
     projected_dose_error: torch.Tensor | None = None
+    probe_solution: torch.Tensor | None = None
 
 
 def frozen_noise_projection(action, precision):
@@ -248,7 +251,8 @@ class ObservationGainRestorer(nn.Module):
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
-                 action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None):
+                 action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
+                 probe_observation=None):
         cfg = self.config
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
@@ -283,6 +287,13 @@ class ObservationGainRestorer(nn.Module):
             solve_action = action
         base_weight = cfg["solve_strength"]
         precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
+        probe_solution = None
+        if probe_observation is not None:
+            if action_probe is None or probe_observation.shape != iq.shape or known_action is not None or physics_off:
+                raise ValueError("The source probe solve requires a matched native probe and the learned receiver")
+            # Under the exact action, the source probe is already a fixed point of the solve.
+            probe_solution = proximal(action_probe, probe_observation, action,
+                                      PROBE_SOLVE_STRENGTH, PROBE_SOLVE_STEPS, precision)
         state = coarse
         traces = []
         noise_errors, direction_errors, dose_errors = [], [], []
@@ -339,7 +350,7 @@ class ObservationGainRestorer(nn.Module):
         dose_error = sum(dose_errors) / len(dose_errors) if dose_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
-                           direction_error, dose_error)
+                           direction_error, dose_error, probe_solution)
 
     def forward(self, iq):
         complex_input = iq.is_complex()

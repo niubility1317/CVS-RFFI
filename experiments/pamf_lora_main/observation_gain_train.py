@@ -211,6 +211,8 @@ def objective(model, batch, weights, *, reader=None):
     if weights.get("operator_probe_forward"):
         probe_options = dict(action_probe=batch["action_probe"].repeat_interleave(2, dim=0),
                              probe_adjoint=bool(weights.get("operator_probe_adjoint")))
+    if weights.get("operator_probe_solve"):
+        probe_options["probe_observation"] = batch["probe_forward_target"].repeat_interleave(2, dim=0)
     noise_supervision = noise if weights.get("normal_equation_noise") else None
     direction_supervision = noise if weights.get("projected_noise_direction") else None
     dose_supervision = noise if weights.get("projected_noise_dose") else None
@@ -266,6 +268,9 @@ def objective(model, batch, weights, *, reader=None):
         if prediction is not None:
             target = batch[f"probe_{name}_target"].repeat_interleave(2, dim=0)
             costs[f"operator_probe_{name}"] = relative_error(prediction, target, power(target).clamp_min(1e-5))
+    if weights.get("operator_probe_solve"):
+        probe = probe_options["action_probe"]
+        costs["operator_probe_solve"] = relative_error(result.probe_solution, probe, power(probe).clamp_min(1e-5))
     if clean_reference is not None:
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")

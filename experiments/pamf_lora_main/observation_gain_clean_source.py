@@ -59,7 +59,8 @@ GAIN_NORMALIZATION_RUN = "20261206-phase1-shared-gain-normalization-lora-wisig-s
 OPERATOR_PROBE_RUN = "20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105"
 PROJECTED_DIRECTION_RUN = "20261206-phase1-shared-projected-direction-lora-wisig-s2026120541-r107"
 CONDITIONAL_DOSE_RUN = "20261206-phase1-shared-conditional-dose-lora-wisig-s2026120541-r108"
-PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN)
+SOLVER_PROBE_RUN = "20261206-phase1-shared-solver-probe-lora-wisig-s2026120541-r111"
+PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
 FIT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r03"
 READOUT_REF = "20261205-phase1-observation-gain-lora-wisig-s2026120541-r04"
@@ -332,6 +333,13 @@ TRIALS[CONDITIONAL_DOSE_RUN] = {
     "observed_dose": {**TRIALS[PROJECTED_DIRECTION_RUN]["mixed_direction"], "noise": .5, "noise_dose": .5},
     "projected_dose": {**TRIALS[PROJECTED_DIRECTION_RUN]["mixed_direction"], "noise": .5, "projected_noise_dose": .5},
 }
+TRIALS[SOLVER_PROBE_RUN] = {
+    "fixed_probe": {**TRIALS[OPERATOR_PROBE_RUN]["forward_adjoint"], "operator_probe_adjoint": 0.,
+                    "operator_probe_solve": .375},
+}
+TRIALS[SOLVER_PROBE_RUN]["stronger_probe"] = {
+    **TRIALS[SOLVER_PROBE_RUN]["fixed_probe"], "solve_strength": 3.,
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -528,7 +536,7 @@ def prepare(runtime, side):
         del reader, model, candidate
         torch.cuda.empty_cache()
         prepare_operator_probes(rt, source, ids, source_receivers, project, root / side, side, cfg)
-    if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
+    if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN):
         probe_pool = operator_probe_pool(rt["run_id"], project, root, side)
         if not (probe_pool / "operator-probes.pt").is_file():
             raise FileNotFoundError("Missing verified R105 operator probe cache")
@@ -638,6 +646,7 @@ def train(runtime, side, arm):
           receive_amplitude_weight=cfg["loss"].get("receive_amplitude", 0.),
           operator_probe_forward_weight=cfg["loss"].get("operator_probe_forward", 0.),
           operator_probe_adjoint_weight=cfg["loss"].get("operator_probe_adjoint", 0.),
+          operator_probe_solve_weight=cfg["loss"].get("operator_probe_solve", 0.),
           projected_noise_direction_weight=cfg["loss"].get("projected_noise_direction", 0.),
           noise_weight=cfg["loss"]["noise"], noise_dose_weight=cfg["loss"].get("noise_dose", 0.),
           projected_noise_dose_weight=cfg["loss"].get("projected_noise_dose", 0.),
@@ -721,12 +730,14 @@ def verify_weights(root, side, rt, cfg):
             expected.update(action_half_width=trial["action_half_width"], action_gain_limit=trial["action_gain_limit"],
                             bound_noise_by_innovation=trial.get("bound_noise_by_innovation", False),
                             clean_action_weight=trial["clean_action"], cg_steps=cfg["model"]["cg_steps"],
-                            solve_strength=cfg["model"]["solve_strength"])
+                            solve_strength=trial.get("solve_strength", cfg["model"]["solve_strength"]))
         if rt["run_id"] in (GAIN_NORMALIZATION_RUN, *PROBE_FAMILY):
             expected.update(normalize_receive_response=True, receive_amplitude_weight=trial.get("receive_amplitude", 0.))
         if rt["run_id"] in PROBE_FAMILY:
             expected.update(operator_probe_forward_weight=trial["operator_probe_forward"],
                             operator_probe_adjoint_weight=trial.get("operator_probe_adjoint", 0.))
+        if rt["run_id"] == SOLVER_PROBE_RUN:
+            expected["operator_probe_solve_weight"] = trial["operator_probe_solve"]
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
@@ -1061,8 +1072,10 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], forward[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], forward[1:]),
             }
-        if arm in ("mixed_direction", "projected_dose"):
-            reference_arm = "projected_direction" if arm == "mixed_direction" else "observed_dose"
+        matched_arms = {"mixed_direction": "projected_direction", "projected_dose": "observed_dose",
+                        "stronger_probe": "fixed_probe"}
+        if arm in matched_arms:
+            reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
             report[arm][f"matched_{reference_arm}"] = {
                 "scenes": {scene: delta(final[j], reference[j]) for j, scene in enumerate(original.VIEWS)},
@@ -1082,7 +1095,8 @@ def score(runtime):
     matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
                      OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain"),
                      PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
-                     CONDITIONAL_DOSE_RUN: (PROJECTED_DIRECTION_RUN, "mixed_direction", "matched_r107_mixed_direction")}
+                     CONDITIONAL_DOSE_RUN: (PROJECTED_DIRECTION_RUN, "mixed_direction", "matched_r107_mixed_direction"),
+                     SOLVER_PROBE_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
