@@ -34,6 +34,7 @@ BAND_DIRECTION_RUN = "20261207-diagnostic-source-v-band-direction-lora-wisig-s20
 COMPLEX_PRIOR_RUN = "20261207-diagnostic-source-v-complex-prior-lora-wisig-s2026120541-r141"
 PRIOR_COMPONENT_RUN = "20261207-diagnostic-source-v-prior-components-lora-wisig-s2026120541-r143"
 PRIOR_SOLVE_OVERLAP_RUN = "20261207-diagnostic-source-v-prior-solve-overlap-lora-wisig-s2026120541-r144"
+JOINT_OBSERVATION_RUN = "20261207-diagnostic-source-v-joint-observation-evidence-lora-wisig-s2026120541-r146"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -170,6 +171,14 @@ PRIOR_SOLVE_CONTRASTS = (
     ("physics_only", "strongest"), ("dampen_aligned", "physics_only"), ("dampen_opposing", "physics_only"),
 )
 PRIOR_SOLVE_MIN_RMS = 1e-5
+JOINT_OBSERVATION_MODES = ("raw", "learned", "off", "first_solved", "noise_free_equal", "consistent_equal",
+                           "exact_action_equal", "target_equal", "consistent_full")
+JOINT_OBSERVATION_CONTRASTS = (
+    ("learned", "first_solved"), ("noise_free_equal", "learned"), ("consistent_equal", "noise_free_equal"),
+    ("exact_action_equal", "noise_free_equal"), ("target_equal", "consistent_equal"),
+    ("consistent_full", "consistent_equal"), ("consistent_equal", "learned"), ("target_equal", "learned"),
+    ("consistent_equal", "strongest"), ("target_equal", "strongest"),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -209,6 +218,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_COMPONENT_MODES, PRIOR_COMPONENT_CONTRASTS)
     if run_id == PRIOR_SOLVE_OVERLAP_RUN:
         return Diagnostic(protocol.BOUNDED_ACTIVATION_RUN, "radial", PRIOR_SOLVE_MODES, PRIOR_SOLVE_CONTRASTS)
+    if run_id == JOINT_OBSERVATION_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", JOINT_OBSERVATION_MODES, JOINT_OBSERVATION_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -970,6 +981,77 @@ def prior_activation_restore(model, raw, mode, matched_deltas=()):
     return output, readings
 
 
+def joint_observation_readouts(model, raw, noiseless, reference):
+    """Replace one observation-evidence term while reading out the actual latent writeback."""
+    cfg = model.config
+    if (cfg.get("joint_update") != "calibrated" or cfg.get("precision_gain") != "directional"
+            or cfg.get("precision_gain_limit") != .25 or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
+            or not cfg.get("observation_frame")):
+        raise ValueError("Expected the frozen R145 calibrated joint update")
+    solve = restoration.solve_receive_increment
+    executed = []
+
+    def capture_increment(rhs, action, weight, steps, precision=None, *, diagonal=None):
+        update = solve(rhs, action, weight, steps, precision, diagonal=diagonal)
+        executed.append((rhs, action, weight, steps, precision, diagonal, update))
+        return update
+
+    with patch.object(restoration, "solve_receive_increment", side_effect=capture_increment):
+        learned = model._restore(raw, capture=True)
+    if len(executed) != 2:
+        raise ValueError("Expected exactly two native joint solves")
+    off = model._restore(raw, solve_gain_mode="off")
+    rhs, estimated, weight, steps, precision, diagonal, baseline_update = executed[1]
+    scale = rms(raw)
+    first_in = learned.stages[0].trajectory[2] / scale
+    prior_edit = learned.stages[1].trajectory[1] / scale - first_in
+    canonical = reference.canonical / scale
+    receiver_clean = noiseless / scale
+    exact = receiving_coordinates(canonical, first_in, reference.action)
+    target = exact.factor * canonical
+    ideal_delta = target - first_in
+
+    def increment(action, residual):
+        term = weight * action.adjoint(restoration.apply_precision(residual, precision))
+        return solve(prior_edit + term, action, weight, steps, precision, diagonal=diagonal), term
+
+    noise_free, clean_term = increment(estimated, receiver_clean - estimated.apply(first_in))
+    consistent, consistent_term = increment(estimated, estimated.apply(ideal_delta))
+    exact_update, _ = increment(exact, receiver_clean - exact.apply(first_in))
+    variants = {"noise_free_equal": noise_free, "consistent_equal": consistent,
+                "exact_action_equal": exact_update, "target_equal": ideal_delta, "consistent_full": consistent}
+    output = [raw, learned.restored, off.restored, learned.timing.apply(learned.stages[0].trajectory[2])]
+    base_dose = precise_prior_norm(baseline_update)
+    raw_norm = nonzero(precise_prior_norm(raw / scale))
+    receive_norm = nonzero(precise_prior_norm(receiver_clean))
+    native_error = precise_prior_norm(reference.action.apply(canonical) - receiver_clean) / receive_norm
+    gauge_error = precise_prior_norm(exact.apply(target) - receiver_clean) / receive_norm
+    metrics = {
+        "native_action_replay_error": native_error.flatten().tolist(),
+        "aligned_action_replay_error": gauge_error.flatten().tolist(),
+        "estimated_action_error": (precise_prior_norm(estimated.apply(target) - receiver_clean) / receive_norm).flatten().tolist(),
+        "baseline_update_rms": (base_dose / raw_norm).flatten().tolist(),
+        "true_noise_term_shift": (precise_prior_norm(clean_term - (rhs - prior_edit)) / raw_norm).flatten().tolist(),
+        "operator_mismatch_term_shift": (precise_prior_norm(consistent_term - clean_term) / raw_norm).flatten().tolist(),
+    }
+    for name, requested in variants.items():
+        size = precise_prior_norm(requested)
+        metrics[f"{name}_before_scaling_rms"] = (size / raw_norm).flatten().tolist()
+        if name.endswith("_equal"):
+            fallback = size == 0.
+            delta = torch.where(fallback, baseline_update, requested * (base_dose / nonzero(size)))
+            written = (first_in + delta) - first_in
+            match = (precise_prior_norm(written) - base_dose).abs() <= 5e-6 * raw_norm
+            if not bool(match.all()):
+                raise ValueError(f"{name} did not match the actual second-stage writeback dose")
+            metrics[f"{name}_dose_match"] = match.flatten().tolist()
+            metrics[f"{name}_fallback_dose_count"] = fallback.flatten().tolist()
+        else:
+            delta = requested
+        output.append(learned.timing.apply((first_in + delta) * scale))
+    return output, metrics
+
+
 def complex_prior_readouts(model, raw, _noiseless, _reference):
     cfg = model.config
     if (cfg.get("precision_gain") != "directional" or cfg.get("precision_gain_limit") != .25
@@ -1040,7 +1122,8 @@ def predict(runtime, side):
                  ACTION_GAUGE_RUN: action_gauge_readouts, STAGE_BALANCE_RUN: stage_balance_readouts,
                  BAND_DIRECTION_RUN: band_direction_readouts, COMPLEX_PRIOR_RUN: complex_prior_readouts,
                  PRIOR_COMPONENT_RUN: component_prior_readouts,
-                 PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts}.get(
+                 PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts,
+                 JOINT_OBSERVATION_RUN: joint_observation_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -1063,7 +1146,7 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN)
+    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
     noiseless, oracle, _ = traced_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke), "cuda",
                                       include_canonical=full_reference)
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
@@ -1161,6 +1244,10 @@ def expected(rt):
         evidence.update(solve_strength=.7, cg_steps=4, stage=2, prior_fraction=PRIOR_COMPONENT_FRACTION,
                         overlap_attenuation=PRIOR_COMPONENT_ATTENUATION, first_stage_unchanged=True,
                         correction_frame="latent_second_solve_without_second_prior", min_rms=PRIOR_SOLVE_MIN_RMS)
+    if rt["run_id"] == JOINT_OBSERVATION_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4, stage=2,
+                        match="same_packet_learned_delivered_joint_increment",
+                        gauge="stage1_solved_rms_and_complex_phase", precision_and_diagonal="frozen_second_stage")
     return evidence
 
 
