@@ -229,9 +229,13 @@ def clip_and_route_timing(all_parameters, timing_parameters, supervised, mode, l
 
 def fit(arm, recipe, data, groups, microbatch, seed):
     torch.manual_seed(seed)
-    device = data["clean"].device
-    net = ObservationGainRestorer(recipe["model"], arm).to(device)
     optimizer = recipe["optimizer"]
+    stream_source = optimizer.get("stream_source", False)
+    data_device = data["clean"].device
+    device = torch.device("cuda") if stream_source else data_device
+    if stream_source and data_device.type != "cpu":
+        raise ValueError("Streaming requires CPU source tensors")
+    net = ObservationGainRestorer(recipe["model"], arm).to(device)
     batch = optimizer["effective_batch"]
     count = len(data["clean"]) // groups
     if batch % microbatch or len(data["clean"]) != count * groups:
@@ -256,8 +260,11 @@ def fit(arm, recipe, data, groups, microbatch, seed):
         adam.zero_grad(set_to_none=True)
         totals = {}
         timing_aux = [torch.zeros_like(p) for p in timing_params]
-        for rows in tensor(selected.astype(np.int64, copy=False), device).split(microbatch):
-            total, costs = objective(net, {key: value[rows] for key, value in data.items()}, recipe["loss"])
+        for rows in tensor(selected.astype(np.int64, copy=False), data_device).split(microbatch):
+            batch_data = {key: value[rows] for key, value in data.items()}
+            if stream_source:
+                batch_data = {key: value.to(device) for key, value in batch_data.items()}
+            total, costs = objective(net, batch_data, recipe["loss"])
             if timing_rule:
                 auxiliary = torch.autograd.grad(
                     costs["timing"] * recipe["loss"]["timing"] * microbatch / batch,
@@ -285,4 +292,4 @@ def fit(arm, recipe, data, groups, microbatch, seed):
                             parameter_count=sum(parameter.numel() for parameter in net.parameters()),
                             elapsed_seconds=time.monotonic() - started,
                             timing_gradient_rule=timing_rule, timing_gradient_conflict_steps=timing_conflicts,
-                            timing_gradient_capped_steps=timing_caps)
+                            timing_gradient_capped_steps=timing_caps, stream_source=stream_source)

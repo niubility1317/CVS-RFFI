@@ -180,6 +180,11 @@ class ObservationGainRestorer(nn.Module):
         scale = rms(iq)
         observed = iq / scale
         timing = self.timing(observed)
+        threshold = cfg.get("timing_hard_threshold")
+        if threshold is not None:
+            hard_gate = (timing.gate >= threshold).to(timing.gate.dtype)
+            # The forward operator uses a fixed discrete delay; training retains gate gradients.
+            timing = timing._replace(gate=timing.gate + (hard_gate - timing.gate).detach())
         anchor = timing.advance(observed)
         repeat = periodic_innovation(observed)
         coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
