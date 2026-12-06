@@ -5,7 +5,7 @@ import torch
 
 from experiments.pamf_lora_main import observation_gain as restoration
 from experiments.pamf_lora_main.observation_gain_clean_source import (
-    GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TRIALS, readouts, recipe_for,
+    DELIVERED_GAIN_RUN, GAIN_RESIDUAL_RUN, PROXIMAL_GAIN_RUN, TF_GAIN_RUN, TRIALS, readouts, recipe_for,
 )
 from experiments.pamf_lora_main.observation_gain_train import objective
 from test_observation_gain_projected_direction import RECIPE
@@ -79,3 +79,49 @@ def test_source_objective_uses_known_signal_and_updates_the_coupled_model(space)
     assert total.isfinite() and terms["gain_residual"].isfinite()
     total.backward()
     assert all(p.grad is None or p.grad.isfinite().all() for p in model.parameters())
+
+
+
+@pytest.mark.parametrize("scope,length", (("gain", 8192), ("total", 256)))
+def test_delivered_disturbance_claim_matches_forward_and_routes_gradients(scope, length):
+    torch.manual_seed(1259)
+    config = recipe_for(RECIPE, TRIALS[DELIVERED_GAIN_RUN][f"delivered_{scope}"])
+    control = recipe_for(RECIPE, TRIALS[TF_GAIN_RUN]["tf_real"])
+    assert config["model"] == control["model"]
+    assert config["loss"] == {**control["loss"], "gain_residual_space": f"solve_{scope}"}
+    assert readouts(DELIVERED_GAIN_RUN)[-2:] == ("solve_gain_off", "solve_gain_fixed_rms")
+    model = restoration.ObservationGainRestorer(config["model"])
+    with torch.no_grad():
+        model.stage.direction.bias.fill_(.1)
+    iq = torch.randn(2, length, dtype=torch.complex64, requires_grad=True)
+    reference = (.85 * iq.detach() + .11j).requires_grad_()
+    with patch.object(restoration, "delivered_disturbance_error",
+                      wraps=restoration.delivered_disturbance_error) as loss:
+        out = model._restore(iq, gain_residual_target=reference, gain_residual_space=f"solve_{scope}",
+                             capture=True)
+        assert loss.call_count == 2
+        scale = restoration.rms(iq).detach()
+        for call, stage in zip(loss.call_args_list, out.stages, strict=True):
+            actual, target, resid, action, _, weight, steps = call.args
+            assert (weight, steps) == (.7, 4)
+            correction = -stage.innovation_edit / scale
+            noise = stage.noise / scale
+            prior = stage.trajectory[1] / scale
+            expected_resid = iq / scale - action.apply(prior)
+            if scope == "total":
+                correction = correction - noise
+                target_signal = reference / scale - iq / scale
+            else:
+                target_signal = reference / scale - iq / scale + noise
+                expected_resid = expected_resid - noise
+            torch.testing.assert_close(actual, correction)
+            torch.testing.assert_close(target, target_signal)
+            torch.testing.assert_close(resid, expected_resid)
+    torch.testing.assert_close(model(iq), out.restored, rtol=0, atol=0)
+    out.gain_residual_error.backward()
+    assert iq.grad is None and reference.grad is None
+    learned = {name for name, value in model.named_parameters() if value.grad is not None}
+    assert all(name.startswith("stage.") and not name.startswith("stage.prior.") for name in learned)
+    assert any(name.startswith("stage.innovation_gain.") for name in learned)
+    assert any(name.startswith("stage.direction.") for name in learned) == (scope == "total")
+    assert any(name.startswith("stage.gain.") for name in learned) == (scope == "total")

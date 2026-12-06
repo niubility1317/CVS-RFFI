@@ -330,6 +330,19 @@ def normal_equation_noise_error(estimate, reference, action, precision, *, minim
     return (power(error) / power(expected).clamp_min(minimum_power)).mean()
 
 
+def delivered_disturbance_error(estimate, reference, residual, action, precision, weight, steps):
+    """Match the finite-CG update attributed to the source disturbance at fixed A and W."""
+    frozen, precision = frozen_noise_projection(action, precision)
+    origin = torch.zeros_like(residual)
+    with torch.no_grad():
+        baseline = proximal(origin, origin, frozen, weight, steps, precision, observation_residual=residual)
+        expected = proximal(origin, origin, frozen, weight, steps, precision,
+                            observation_residual=residual + reference)
+        reference_power = power(expected - baseline)
+    predicted = proximal(origin, origin, frozen, weight, steps, precision, observation_residual=residual + estimate)
+    return (power(predicted - expected) / reference_power.clamp_min(.01)).mean()
+
+
 def first_step_strength_error(weight, residual, target_update, action, precision):
     """Match the strength's first CG step to the best feasible step toward known source IQ."""
     lower, upper = SOLVE_STRENGTH_BOUNDS
@@ -485,12 +498,15 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Noise supervision requires the learned observation and solver path")
         if gain_residual_target is not None and (
             not self.innovation_at_solve or gain_residual_target.shape != iq.shape
-            or gain_residual_space not in ("observation", "adjoint")
+            or gain_residual_space not in ("observation", "adjoint", "solve_gain", "solve_total")
             or known_noise is not None or known_action is not None or physics_off
             or gain_mode != "learned" or solve_gain_mode != "learned"
         ):
             raise ValueError("Gain supervision requires a matched native signal and the learned solve gain")
         adaptive = self.solve_strength_head is not None
+        loss_in_solve = gain_residual_target is not None and gain_residual_space in ("solve_gain", "solve_total")
+        if loss_in_solve and (adaptive or self.variance is not None or cfg.get("bound_noise_by_innovation")):
+            raise ValueError("Delivered disturbance supervision requires the fixed unbounded observation path")
         gain_head = self.stage.innovation_gain
         quadrature_head = isinstance(gain_head, TimeFrequencyInnovationGain) and gain_head.quadrature
         if solve_gain_mode == "inphase_equal" and not quadrature_head:
@@ -612,14 +628,35 @@ class ObservationGainRestorer(nn.Module):
                     else:
                         correction = gain_head(measurement, residual)
                     if gain_residual_target is not None:
-                        # Teach the gain to correct remaining observation error at fixed model inputs.
-                        target = (gain_residual_target / scale - measurement).detach()
-                        isolated = gain_head(measurement.detach(), residual.detach())
-                        if gain_residual_space == "adjoint":
-                            error = normal_equation_noise_error(
-                                isolated, target, solve_action, stage_precision, minimum_power=.01)
+                        target_signal = (gain_residual_target / scale).detach()
+                        if gain_residual_space == "solve_total":
+                            # Replay from fixed inputs so the auxiliary objective calibrates only the disturbance path.
+                            fixed_observed = observed.detach()
+                            fixed_projection = projected.detach()
+                            fixed_innovation = innovation.detach()
+                            detached = self.stage.features(fixed_observed, fixed_projection, fixed_innovation,
+                                                           repeat.detach())
+                            _, aux_noise, _ = self.stage.estimate_noise(
+                                detached, fixed_observed, fixed_innovation, gain_mode, repeat.detach(),
+                                use_innovation=False)
+                            baseline_residual = fixed_observed - prior_observation.detach()
+                            aux_gain = gain_head(fixed_observed - aux_noise, baseline_residual - aux_noise)
+                            error = delivered_disturbance_error(
+                                aux_gain - aux_noise, target_signal - fixed_observed, baseline_residual,
+                                solve_action, stage_precision, weight, cfg["cg_steps"])
                         else:
-                            error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
+                            # At fixed model inputs calibrate only the added observation gain.
+                            target = target_signal - measurement.detach()
+                            isolated = gain_head(measurement.detach(), residual.detach())
+                            if gain_residual_space == "solve_gain":
+                                error = delivered_disturbance_error(
+                                    isolated, target, residual.detach(), solve_action, stage_precision,
+                                    weight, cfg["cg_steps"])
+                            elif gain_residual_space == "adjoint":
+                                error = normal_equation_noise_error(
+                                    isolated, target, solve_action, stage_precision, minimum_power=.01)
+                            else:
+                                error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
                         gain_residual_errors.append(error)
                     if solve_gain_mode == "fixed_rms":
                         sign = torch.where(real_fraction(correction, residual) < 0., -1., 1.)

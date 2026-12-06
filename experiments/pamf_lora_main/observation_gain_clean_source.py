@@ -68,7 +68,9 @@ GAIN_RESIDUAL_RUN = "20261206-phase1-shared-gain-residual-lora-wisig-s2026120541
 SOLVE_GRAM_RUN = "20261206-phase1-shared-solver-gram-lora-wisig-s2026120541-r120"
 ADAPTIVE_SOLVE_RUN = "20261206-phase1-shared-adaptive-solve-lora-wisig-s2026120541-r122"
 TF_GAIN_RUN = "20261206-phase1-shared-tf-direction-lora-wisig-s2026120541-r123"
-SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN)
+DELIVERED_GAIN_RUN = "20261206-phase1-shared-solve-disturbance-lora-wisig-s2026120541-r125"
+SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
+                     DELIVERED_GAIN_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -388,6 +390,10 @@ TRIALS[ADAPTIVE_SOLVE_RUN] = {
 TRIALS[TF_GAIN_RUN] = {
     f"tf_{mode}": {**TRIALS[SOLVE_GRAM_RUN]["gram_base"], "innovation_context": f"time_frequency_{mode}"}
     for mode in ("real", "complex")
+}
+TRIALS[DELIVERED_GAIN_RUN] = {
+    f"delivered_{scope}": {**TRIALS[TF_GAIN_RUN]["tf_real"], "gain_residual_space": f"solve_{scope}"}
+    for scope in ("gain", "total")
 }
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
@@ -826,14 +832,14 @@ def verify_weights(root, side, rt, cfg):
             expected["innovation_gain_window"] = trial["innovation_gain_window"]
         if rt["run_id"] in SOLVE_GAIN_FAMILY:
             expected["innovation_at_solve"] = True
-        if rt["run_id"] in (GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN):
+        if rt["run_id"] in (GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN):
             expected.update(gain_residual_weight=trial["gain_residual"],
                             gain_residual_space=trial["gain_residual_space"])
-        if rt["run_id"] in (SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN):
+        if rt["run_id"] in (SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN, DELIVERED_GAIN_RUN):
             expected["operator_normal_gram_weight"] = trial["operator_normal_gram"]
         if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
             expected.update(adaptive_solve_strength=True, solve_direction_weight=trial["solve_direction"])
-        if rt["run_id"] == TF_GAIN_RUN:
+        if rt["run_id"] in (TF_GAIN_RUN, DELIVERED_GAIN_RUN):
             expected["innovation_context"] = trial["innovation_context"]
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
             expected["projected_noise_direction_weight"] = trial["projected_noise_direction"]
@@ -1238,7 +1244,8 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "stronger_probe": "fixed_probe", "joint_prior": "detached_prior",
                         "remaining_band": "injected_band", "framed_innovation": "global_innovation",
                         "rhs_adjoint": "rhs_observation", "gram_stronger": "gram_base",
-                        "guided_strength": "learned_strength", "tf_complex": "tf_real"}
+                        "guided_strength": "learned_strength", "tf_complex": "tf_real",
+                        "delivered_total": "delivered_gain"}
         if arm in matched_arms:
             reference_arm = matched_arms[arm]
             reference = decisions[:, list(arms).index(reference_arm), READOUTS.index("final")] == truth
@@ -1269,7 +1276,8 @@ def score(runtime):
                      GAIN_RESIDUAL_RUN: (PROXIMAL_GAIN_RUN, "framed_innovation", "matched_r117_framed"),
                      SOLVE_GRAM_RUN: (GAIN_RESIDUAL_RUN, "rhs_adjoint", "matched_r118_adjoint"),
                      ADAPTIVE_SOLVE_RUN: (SOLVE_GRAM_RUN, "gram_base", "matched_r120_base"),
-                     TF_GAIN_RUN: (SOLVE_GRAM_RUN, "gram_base", "matched_r120_base")}
+                     TF_GAIN_RUN: (SOLVE_GRAM_RUN, "gram_base", "matched_r120_base"),
+                     DELIVERED_GAIN_RUN: (TF_GAIN_RUN, "tf_real", "matched_r123_real")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
