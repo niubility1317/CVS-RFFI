@@ -1,0 +1,170 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "Timing-aligned separate source-U and source-V distribution comparison",
+  "description": "Reproduce the exact r63 source-U and source-V sample panels; add circular cross-correlation peak within +/-24 samples and U known causal strata; compare absolute RMS with normalization documented. CPU only, no TX truth, no target access.",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "receive-action",
+    "frequency-ramp",
+    "oracle"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+    "20261206-diagnostic-source-distribution-lora-wisig-s2026120541-r63"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前研究目标明确要求用合法源仿真定位已知扰动进入求解后收益不足的原因。",
+  "code": {
+    "commit": "c54723e2e756ccc4bba675a3aa972ff178cbc824",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_timing_distribution_probe.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-schedule-lora-wisig-s2026120541-r61/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "not read",
+      "V": "600 frozen physical packets per dataset and three scenes, no labels"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "Exact r28 source-V IDs, RX/day and received IQ; 600 packets per side, three views.",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source U and source V paired IQ only, no TX truth, no target access and no training.",
+    "external_method_exception": null,
+    "claim_scope": "Descriptive source-only distribution comparison; not a test of recognition improvement or causal attribution."
+  },
+  "checkpoint": {
+    "initialization": "No model or checkpoint loaded; source IQ only.",
+    "sources": [],
+    "contract_check_ref": "R60 independent source-U expanded pools and R61 frozen same-side source-V panel on VALIDATED_ONCE data.",
+    "provenance_verdict": "No model reused or trained.",
+    "selection_rule": "Fixed seeded receiver-balanced source-U sample and entire registered source-V panel."
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前双侧恢复方法源诊断",
+    "gpu_policy": "CPU only; one separate process per dataset, 2 CPU threads each; no GPU worker.",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_distribution_probe dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64-release/runtime.json",
+    "stop_rule": "Stop on source contract, packet ordering, numerical or output failure; preserve outputs; no truth or target access."
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/lora/timing-distribution.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/wisig/timing-distribution.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "RMS, zero-shift and +/-24 circular-peak coherence, peak lag and spectral power cosine 10/50/90 percentiles; source-U causal vs undelayed strata."
+    ],
+    "dimensions": [
+      "dataset",
+      "source role",
+      "scene",
+      "metric"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/SIDE/timing-distribution.json",
+    "scorer_ref": "No truth-side score; descriptive IQ statistics only."
+  },
+  "rows": [
+    {
+      "row_id": "lora-source-timing-distribution",
+      "method": "source_iq_timing_distribution",
+      "purpose": "Timing search and causal-stratified comparison of source IQ distributions within each dataset.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_timing_distribution_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/lora/timing-distribution.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "physical_packets": "600 U plus 600 V per scene",
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_distribution_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/lora/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/lora/timing-distribution.json"
+      ]
+    },
+    {
+      "row_id": "wisig-source-timing-distribution",
+      "method": "source_iq_timing_distribution",
+      "purpose": "Timing search and causal-stratified comparison of source IQ distributions within each dataset.",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_timing_distribution_probe.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/wisig/timing-distribution.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "physical_packets": "600 U plus 600 V per scene",
+        "truth_reads": 0,
+        "training": false
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "只读既有固定 源物理包，无新训练、支持集、模拟或抽样评估。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_timing_distribution_probe diagnose /home/szu2070436088/2510044040/CV-SincNet/releases/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/wisig/diagnose.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-diagnostic-source-timing-distribution-lora-wisig-s2026120541-r64/wisig/timing-distribution.json"
+      ]
+    }
+  ],
+  "notes": [
+    "Reuse r63 separate same-side source U samples, frozen source V IDs and own datasets; no mixing, label, training or target reads.",
+    "Positive selected lag means observed delay within bounded circular correlation; it is a descriptive peak, not a ground-truth source-V timing label or the deployed reflected-boundary operator.",
+    "Source-U clean is normalized by simulator; report that fact alongside absolute RMS."
+  ],
+  "registered_at": "2026-12-06T00:02:05+00:00"
+}
