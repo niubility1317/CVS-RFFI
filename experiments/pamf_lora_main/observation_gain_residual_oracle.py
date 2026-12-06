@@ -26,6 +26,7 @@ FACTORIAL_RUN = "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s202
 TOTAL_AXES_RUN = "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126"
 DELIVERED_AXIS_RUN = "20261207-diagnostic-source-v-delivered-direction-lora-wisig-s2026120541-r131"
 RECEIVER_DOSE_RUN = "20261207-diagnostic-source-v-receiver-dose-lora-wisig-s2026120541-r133"
+PRECISION_DIRECTION_RUN = "20261207-diagnostic-source-v-precision-directions-lora-wisig-s2026120541-r135"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -84,6 +85,19 @@ RECEIVER_DOSE_CONTRASTS = (
 )
 
 
+PRECISION_DIRECTIONS = {
+    "estimated_low": (False, .2), "exact_low": (True, .2),
+    "estimated_high": (False, .7), "exact_high": (True, .7),
+}
+PRECISION_DIRECTION_MODES = ("raw", "learned", "off", *PRECISION_DIRECTIONS)
+PRECISION_DIRECTION_CONTRASTS = (
+    ("learned", "off"), ("estimated_low", "learned"), ("estimated_high", "learned"),
+    ("estimated_low", "off"), ("exact_low", "estimated_low"), ("exact_high", "estimated_high"),
+    ("estimated_high", "estimated_low"), ("exact_high", "exact_low"),
+    ("exact_low", "off"), ("exact_high", "off"), ("exact_low", "strongest"), ("exact_high", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -103,6 +117,9 @@ def diagnostic(run_id):
     if run_id == RECEIVER_DOSE_RUN:
         return Diagnostic(protocol.RECEIVER_CONTEXT_RUN, "receiver_coherent", RECEIVER_DOSE_MODES,
                           RECEIVER_DOSE_CONTRASTS)
+    if run_id == PRECISION_DIRECTION_RUN:
+        return Diagnostic(protocol.PRECISION_GAIN_RUN, "directional", PRECISION_DIRECTION_MODES,
+                          PRECISION_DIRECTION_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -383,6 +400,73 @@ def receiver_dose_readouts(model, raw, noiseless, _oracle):
     return [raw, *(outputs[mode].restored for mode in RECEIVER_DOSE_MODES[1:])], metrics
 
 
+def fixed_precision_direction(model, raw, true_noise, *, known, fraction):
+    """Replace the nuisance template only, preserving a fixed attenuation in its span."""
+    level = rms(raw)
+    observed_context_residual = (raw / level - model.signal_context(raw.detach()) / level.detach()
+                                 if known else None)
+    make_template = restoration.remaining_precision
+    visits = 0
+
+    def controlled_template(signal, innovation, context_remainder, precision):
+        nonlocal visits
+        visits += 1
+        if known:
+            estimated_noise = observed_context_residual - context_remainder
+            context_remainder = true_noise / level - estimated_noise
+        result = make_template(signal, innovation, context_remainder, precision)
+        valid = result.energy > 1e-6
+        inverse_norm = torch.where(valid, result.energy.clamp_min(1e-6).rsqrt(), 0.)
+        return result._replace(weighted_template=result.weighted_template * inverse_norm,
+                               energy=valid.to(result.energy.dtype),
+                               innovation_projection=result.innovation_projection * inverse_norm,
+                               signal_projection=result.signal_projection * inverse_norm)
+
+    gamma = fraction / (1. - fraction)
+
+    def fixed_gain(features):
+        return torch.full_like(features[:, :1], gamma)
+
+    with patch.object(restoration, "remaining_precision", side_effect=controlled_template), patch.object(
+        model.precision_gain, "forward", side_effect=fixed_gain
+    ):
+        result = model._restore(raw, capture=True)
+    if visits != 2:
+        raise RuntimeError("Precision direction must be re-estimated for both actual solves")
+    return result
+
+
+def precision_direction_readouts(model, raw, noiseless, _oracle):
+    cfg = model.config
+    if cfg.get("precision_gain") != "directional" or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4):
+        raise ValueError("Expected the frozen R134 directional precision and fixed 0.7/CG4")
+    true_noise = raw - noiseless
+    outputs = {
+        "learned": model._restore(raw, capture=True),
+        "off": model._restore(raw, solve_gain_mode="off", capture=True),
+    }
+    for mode, (known, fraction) in PRECISION_DIRECTIONS.items():
+        outputs[mode] = fixed_precision_direction(model, raw, true_noise, known=known, fraction=fraction)
+    metrics = {}
+    level = rms(raw)
+    for mode, row in outputs.items():
+        for j, stage in enumerate(row.stages, 1):
+            _, prior, solved = stage.trajectory
+            readout = stage.precision_gain
+            metrics[f"{mode}_stage{j}_update_rms"] = (rms(solved - prior) / level).flatten().tolist()
+            if readout is None:
+                continue
+            left = (true_noise - stage.noise) / level
+            overlap = restoration.packet_inner(readout.weighted_template, left).real.abs()
+            metrics[f"{mode}_stage{j}_true_projection"] = overlap.flatten().tolist()
+            metrics[f"{mode}_stage{j}_applied_fraction"] = readout.fraction.flatten().tolist()
+            if mode in PRECISION_DIRECTIONS:
+                expected = PRECISION_DIRECTIONS[mode][1]
+                matched = torch.isclose(readout.fraction, torch.full_like(readout.fraction, expected))
+                metrics[f"{mode}_stage{j}_dose_match"] = matched.flatten().tolist()
+    return [raw, *(outputs[mode].restored for mode in PRECISION_DIRECTION_MODES[1:])], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -402,7 +486,8 @@ def predict(runtime, side):
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
     plan = diagnostic(rt["run_id"])
     readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts,
-                DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts}.get(
+                DELIVERED_AXIS_RUN: delivered_axis_readouts, RECEIVER_DOSE_RUN: receiver_dose_readouts,
+                 PRECISION_DIRECTION_RUN: precision_direction_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
@@ -442,7 +527,7 @@ def predict(runtime, side):
     indices = replay.tensor(rows, "cpu")
     contract = shared.overlap.v_contract(rt, side, all_ids)
     cache = project / "runs" / shared.overlap.RUN / side / "source-v-branches"
-    batches, diagnostics = [], {}
+    batches, diagnostics, dose_masks = [], {}, []
     batch_size = shared.prior.stage.BATCH[side]
     for j, scene in enumerate(exact.VIEWS):
         frame = shared.overlap.load_scene(cache / f"{scene}.pt", contract, scene, "cpu")
@@ -472,10 +557,17 @@ def predict(runtime, side):
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
                               else np.quantile(values, [.1, .5, .9]).tolist() for key, values in stats.items()}
         batches.append(decided)
+        if rt["run_id"] == PRECISION_DIRECTION_RUN:
+            dose_masks.append(np.stack([
+                np.asarray(stats[f"{mode}_stage1_dose_match"], dtype=bool)
+                & np.asarray(stats[f"{mode}_stage2_dose_match"], dtype=bool)
+                for mode in PRECISION_DIRECTIONS
+            ]))
         print("SOURCE_RESIDUAL_ORACLE_PREDICTED", side, scene, len(ids), flush=True)
     folder = root / side
     with (folder / "predictions.npz").open("xb") as stream:
-        np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(batches))
+        additional = {"known_dose_mask": np.stack(dose_masks)} if dose_masks else {}
+        np.savez(stream, ids=ids, rx=rx, day=day, decisions=np.stack(batches), **additional)
     write(folder / "prediction.json", dict(**expected(rt), diagnostics=diagnostics))
 
 
@@ -484,12 +576,15 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN):
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
     if rt["run_id"] == RECEIVER_DOSE_RUN:
         evidence["gain_solve_doses"] = {key: list(factors) for key, factors in RECEIVER_DOSE_ARMS.items()}
+    if rt["run_id"] == PRECISION_DIRECTION_RUN:
+        evidence["precision_fractions"] = {mode: value for mode, (_, value) in PRECISION_DIRECTIONS.items()}
+        evidence["fixed_dose_coverage"] = "prediction_mask_requiring_both_stages"
     return evidence
 
 
@@ -500,9 +595,26 @@ def frozen(rt, root, side):
         raise ValueError("Incomplete frozen source residual-oracle metadata")
     with np.load(folder / "predictions.npz", allow_pickle=False) as saved:
         ids, rx, day, decisions = (saved[k] for k in ("ids", "rx", "day", "decisions"))
+        if rt["run_id"] == PRECISION_DIRECTION_RUN:
+            mask = saved["known_dose_mask"]
+            if mask.shape != (len(exact.VIEWS), len(PRECISION_DIRECTIONS), exact.COUNT) or mask.dtype != np.bool_:
+                raise ValueError("Incomplete both-stage dose mask")
     if decisions.shape != (len(exact.VIEWS), len(proof["modes"]), exact.COUNT):
         raise ValueError("Incomplete frozen residual-oracle decisions")
     return ids, rx, day, decisions
+
+
+def matched_precision_dose(a, b, mask_a, mask_b, rx, cells, rng, draw_count):
+    valid = mask_a & mask_b
+    valid_cells = [cell[valid[cell]] for cell in cells]
+    result = dict(n=int(valid.sum()), rx_n={str(rx[cell[0]]): len(x)
+                                           for cell, x in zip(cells, valid_cells, strict=True)})
+    if result["n"]:
+        draws = np.concatenate([rng.choice(cell, (draw_count, len(cell))) for cell in valid_cells if len(cell)], axis=1)
+        paired = a.astype(np.int8) - b.astype(np.int8)
+        result.update(shared.count_delta(a[valid], b[valid]),
+                      ci95_pp=np.quantile(paired[draws].mean(-1) * 100., [.025, .975]).tolist())
+    return result
 
 
 def score(runtime):
@@ -514,6 +626,10 @@ def score(runtime):
         raise ValueError("Source truth requires both frozen prediction panels")
     matrices = {side: frozen(rt, root, side) for side in shared.WIDTH}
     for side, (ids, rx, day, decisions) in matrices.items():
+        dose_masks = None
+        if rt["run_id"] == PRECISION_DIRECTION_RUN:
+            with np.load(root / side / "predictions.npz", allow_pickle=False) as saved:
+                dose_masks = saved["known_dose_mask"]
         prior = protocol.frozen(parent_rt, project, parent, cfg, side)
         subset = exact.panel(prior[1])
         if any(not np.array_equal(a, b[subset]) for a, b in zip((ids, rx, day), prior[:3], strict=True)):
@@ -539,6 +655,15 @@ def score(runtime):
             results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
                 contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
                                         for cell in cells})
+            if dose_masks is not None:
+                dose_by_mode = dict(zip(PRECISION_DIRECTIONS, dose_masks[j], strict=True))
+                matched = {}
+                for level in ("low", "high"):
+                    first, second = f"exact_{level}", f"estimated_{level}"
+                    matched[f"{first}_vs_{second}"] = matched_precision_dose(
+                        hits[first], hits[second], dose_by_mode[first], dose_by_mode[second],
+                        rx, cells, rng, screen["draws"])
+                results[scene]["matched_dose_contrasts"] = matched
             if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN):
                 values = (factorial_interaction(hits) if rt["run_id"] == FACTORIAL_RUN else
                           hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"])
