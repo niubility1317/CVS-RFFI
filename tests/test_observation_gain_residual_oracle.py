@@ -95,3 +95,42 @@ def test_factorial_interaction_handles_positive_negative_and_additive_cases():
     np.testing.assert_array_equal(probe.factorial_interaction(hits), [1, -1, 0, 2])
     with pytest.raises(ValueError, match="registered"):
         probe.diagnostic("unknown")
+
+
+
+def test_partial_direction_preserves_dose_and_handles_unavailable_directions():
+    signal = torch.ones(3, 256, dtype=torch.complex64)
+    h = signal * torch.tensor([[2.], [2.], [0.]])
+    n = signal * torch.tensor([[4j], [0.], [3.]])
+    same, joint = probe.partial_noise_edits(h, n)
+    torch.testing.assert_close(probe.packet_norm(same), probe.packet_norm(h))
+    torch.testing.assert_close(same[0], 2 * signal[0] * (.75 + .25j) / abs(.75 + .25j))
+    torch.testing.assert_close(joint[0], 1.5 * same[0])
+    torch.testing.assert_close(joint[1], h[1] * .5)
+    torch.testing.assert_close(joint[2], h[2])
+
+
+@torch.no_grad()
+def test_total_axes_include_both_disturbance_heads_at_the_original_solve():
+    torch.manual_seed(126)
+    plan = probe.diagnostic(probe.TOTAL_AXES_RUN)
+    cfg = probe.protocol.recipe_for(RECIPE, probe.protocol.TRIALS[plan.parent][plan.arm])
+    model = ObservationGainRestorer(cfg["model"])
+    model.stage.direction.bias.fill_(.15)
+    model.stage.innovation_gain.net[-1].bias.fill_(-.4)
+    raw = torch.randn(2, 256, dtype=torch.complex64)
+    known = .25 * torch.randn_like(raw)
+    waves, m = probe.total_axis_readouts(model, raw, raw - known, None)
+    rows = dict(zip(plan.modes, waves, strict=True))
+    torch.testing.assert_close(rows["learned"], model(raw), rtol=0, atol=0)
+    torch.testing.assert_close(rows["exact_noise"], model._restore(raw, known_noise=known).restored)
+    assert not torch.allclose(rows["partial_direction"], rows["partial_joint"])
+    learned = model._restore(raw, capture=True)
+    for j, stage in enumerate(learned.stages, 1):
+        total = stage.noise + stage.innovation_edit
+        expected = probe.packet_norm(total) / probe.packet_norm(raw)
+        torch.testing.assert_close(torch.tensor(m[f"learned_stage{j}_rms_ratio"]), expected.flatten())
+        torch.testing.assert_close(torch.tensor(m[f"exact_direction_stage{j}_rms_ratio"]), expected.flatten())
+        torch.testing.assert_close(torch.tensor(m[f"partial_direction_stage{j}_rms_ratio"]), expected.flatten())
+        torch.testing.assert_close(torch.tensor(m[f"exact_dose_stage{j}_rms_ratio"]),
+                                   (probe.packet_norm(known) / probe.packet_norm(raw)).flatten())

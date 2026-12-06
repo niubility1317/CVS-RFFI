@@ -14,7 +14,7 @@ import torch
 from . import observation_gain_exact_source_v_action as exact
 from .observation_gain import load_observation_restorer, rms
 from .observation_gain_action_components import oracle_batch
-from .observation_gain_noise_axes import nonzero, packet_norm
+from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
 
 replay = exact.replay
 protocol = replay.protocol
@@ -22,6 +22,7 @@ read, write, atomic, shared = replay.read, replay.write, replay.atomic, replay.s
 
 RUN = "20261206-diagnostic-source-v-residual-oracle-lora-wisig-s2026120541-r119"
 FACTORIAL_RUN = "20261206-diagnostic-source-v-disturbance-action-lora-wisig-s2026120541-r124"
+TOTAL_AXES_RUN = "20261207-diagnostic-source-v-total-noise-axes-lora-wisig-s2026120541-r126"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -46,6 +47,16 @@ FACTORIAL_CONTRASTS = (
 )
 
 
+TOTAL_MODES = ("raw", "learned", "off", "partial_direction", "exact_direction", "exact_dose",
+               "partial_joint", "exact_noise")
+TOTAL_CONTRASTS = (
+    ("learned", "raw"), ("learned", "off"), ("learned", "strongest"),
+    ("partial_direction", "learned"), ("exact_direction", "learned"), ("exact_dose", "learned"),
+    ("partial_joint", "learned"), ("partial_joint", "partial_direction"), ("exact_noise", "learned"),
+    ("exact_noise", "exact_direction"), ("exact_noise", "exact_dose"), ("exact_noise", "strongest"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -58,6 +69,8 @@ def diagnostic(run_id):
         return Diagnostic(PARENT, ARM, MODES, CONTRASTS)
     if run_id == FACTORIAL_RUN:
         return Diagnostic(protocol.TF_GAIN_RUN, "tf_real", FACTORIAL_MODES, FACTORIAL_CONTRASTS)
+    if run_id == TOTAL_AXES_RUN:
+        return Diagnostic(protocol.DELIVERED_GAIN_RUN, "delivered_total", TOTAL_MODES, TOTAL_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -180,6 +193,57 @@ def factorial_readouts(model, raw, noiseless, oracle):
     return [raw, *(row.restored for row in rows)], metrics
 
 
+def partial_noise_edits(estimate, exact):
+    """Move the baseline unit direction one quarter toward truth, with optional half dose repair."""
+    magnitude, desired = packet_norm(estimate), packet_norm(exact)
+    directions = .75 * estimate / nonzero(magnitude) + .25 * exact / nonzero(desired)
+    unit = directions / nonzero(packet_norm(directions))
+    direction_available = magnitude > 0.
+    same = torch.where(direction_available, unit * magnitude, estimate)
+    # A zero exact disturbance has no direction. Dose can still shrink toward zero.
+    joint = torch.where(direction_available, unit * ((magnitude + desired) / 2.), estimate)
+    return same, joint
+
+
+def total_axis_readouts(model, raw, noiseless, _oracle):
+    cfg = model.config
+    if (not model.innovation_at_solve or cfg.get("innovation_context") != "time_frequency_real"
+            or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)):
+        raise ValueError("Expected the frozen real contextual gain and 0.7/CG4")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off", capture=True)
+    exact = raw - noiseless
+    estimates = tuple(stage.noise + stage.innovation_edit for stage in learned.stages)
+    partial_dir, partial_joint = zip(*(partial_noise_edits(estimate, exact) for estimate in estimates), strict=True)
+    direction, dose = zip(*(noise_interventions(estimate, exact) for estimate in estimates), strict=True)
+    injections = (partial_dir, direction, dose, partial_joint, (exact,) * len(estimates))
+    replayed = model._restore(raw, known_noise=estimates, capture=True)
+    for original, replay in zip(learned.stages, replayed.stages, strict=True):
+        # Reconstituting the original RHS changes addition order at FP32 roundoff.
+        mismatch = packet_norm(original.trajectory[-1] - replay.trajectory[-1])
+        if bool((mismatch > 5e-5 * nonzero(packet_norm(raw))).any()):
+            raise ValueError("Replaying the total disturbance changed the original solve")
+    rows = [model._restore(raw, known_noise=values, capture=True) for values in injections]
+    raw_norm = nonzero(packet_norm(raw))
+    exact_norm = packet_norm(exact)
+    metrics = {"true_rms_ratio": (exact_norm / raw_norm).flatten().tolist()}
+    for mode, row in zip(TOTAL_MODES[1:], (learned, off, *rows), strict=True):
+        for j, stage in enumerate(row.stages, 1):
+            correction = stage.noise if stage.innovation_edit is None else stage.noise + stage.innovation_edit
+            magnitude = packet_norm(correction)
+            numerator = (correction.conj() * exact).real.sum(dim=-1, keepdim=True)
+            _, prior, solved = stage.trajectory
+            values = {
+                "rms_ratio": magnitude / raw_norm,
+                "remaining_rms_ratio": packet_norm(exact - correction) / raw_norm,
+                "direction_cosine": (numerator / nonzero(exact_norm * magnitude)).clamp(-1., 1.),
+                "update_rms_ratio": packet_norm(solved - prior) / raw_norm,
+            }
+            for name, value in values.items():
+                metrics[f"{mode}_stage{j}_{name}"] = value.flatten().tolist()
+    return [raw, learned.restored, off.restored, *(row.restored for row in rows)], metrics
+
+
 def factorial_interaction(hits):
     """Per-packet change in the benefit of exact noise under exact receive action."""
     return (hits["exact_action_noise"].astype(np.int8) - hits["exact_action"]
@@ -198,7 +262,8 @@ def traced_batch(clean, raw, scene, render, device):
 def predict(runtime, side):
     rt, project, root, parent_rt, parent, cfg = spec(runtime)
     plan = diagnostic(rt["run_id"])
-    readouts = factorial_readouts if rt["run_id"] == FACTORIAL_RUN else solver_readouts
+    readouts = {FACTORIAL_RUN: factorial_readouts, TOTAL_AXES_RUN: total_axis_readouts}.get(
+        rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -277,7 +342,7 @@ def expected(rt):
     evidence = dict(status="PREDICTIONS_FROZEN", count=exact.COUNT, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
-    if rt["run_id"] == FACTORIAL_RUN:
+    if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
     return evidence
 
