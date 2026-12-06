@@ -61,9 +61,12 @@ def panel(rx):
                                    for key in groups]))
 
 
-def action_from_trace(clean, aperture, history, metadata, trace):
+def action_from_trace(clean, aperture, history, metadata, trace, *, stationary_propagation=False):
     rows = np.arange(aperture.start, aperture.stop)
     kernels = full_kernels(metadata, trace)[aperture]
+    if stationary_propagation:
+        # Keep the trace's delays and boundary convention while removing samplewise tap variation.
+        kernels = np.broadcast_to(kernels.mean(axis=0), kernels.shape)
     if history:
         padded = np.pad(np.arange(len(clean)), (history, 0), mode="reflect")
         positions = rows[:, None] - np.arange(kernels.shape[-1])[None, :] + history
@@ -78,7 +81,7 @@ def action_from_trace(clean, aperture, history, metadata, trace):
     action = ReplayAction(matrix, gain * trace["operator_main"][aperture], gain * trace["operator_image"][aperture])
     signal = gain * trace["pre_agc_signal"][aperture]
     error = np.linalg.norm(action(clean) - signal) / max(np.linalg.norm(signal), 1e-12)
-    if not np.isfinite(error) or error > 2e-9:
+    if not np.isfinite(error) or (not stationary_propagation and error > 2e-9):
         raise ValueError(f"Traced action does not reproduce the noiseless observation: {error:.5g}")
     return action, float(error)
 
