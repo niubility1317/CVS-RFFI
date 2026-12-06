@@ -251,15 +251,17 @@ class ShortReceiveAction(NamedTuple):
 
 
 class ShortActionEstimator(nn.Module):
-    """Estimate a seven-tap stationary channel from the current packet."""
+    """Estimate a centered stationary channel from the current packet."""
 
-    def __init__(self, width, regularization, tap_limit=.18):
+    def __init__(self, width, regularization, tap_limit=.18, half_width=3):
         super().__init__()
         if not 0. < regularization <= 1.:
             raise ValueError("The inverse requires a positive bounded ridge")
         self.regularization = regularization
         self.tap_limit = tap_limit
-        self.net = nn.Sequential(nn.Linear(16, width), nn.SiLU(), small_head(nn.Linear(width, 14)))
+        self.half_width = half_width
+        self.net = nn.Sequential(nn.Linear(16, width), nn.SiLU(),
+                                 small_head(nn.Linear(width, 2 * (2 * half_width + 1))))
 
     def forward(self, received, coarse):
         lags = torch.stack([(received[:, k:] * received[:, :-k].conj()).sum(-1) / received.shape[-1]
@@ -268,10 +270,14 @@ class ShortActionEstimator(nn.Module):
         bands = F.adaptive_avg_pool1d(spectrum.abs().square().unsqueeze(1), 8)[:, 0].log1p()
         features = torch.cat((lags.real, lags.imag, bands, power(received - coarse), power(coarse)), dim=1)
         real, imag = self.net(features).tanh().chunk(2, dim=1)
+        center = torch.arange(-self.half_width, self.half_width + 1, device=received.device)
         impulse = torch.complex(real, imag) * self.tap_limit
-        center = torch.arange(-3, 4, device=received.device)
+        if self.half_width > 3:
+            # Expanding the delay support should not multiply the allowed tail energy.
+            tail_scale = (7. / (2 * self.half_width - 6)) ** .5
+            impulse = impulse * torch.where(center.abs() <= 3, 1., tail_scale)
         impulse = impulse + (center == 0)
-        padding = 12
+        padding = max(12, self.half_width)
         nfft = 1 << (received.shape[-1] + 2 * padding - 1).bit_length()
         taps = impulse.new_zeros((len(impulse), nfft)).scatter(-1, center.remainder(nfft).expand_as(impulse), impulse)
         return ShortReceiveAction(torch.fft.fft(taps), padding, self.regularization)

@@ -201,7 +201,8 @@ def objective(model, batch, weights, *, reader=None):
         result = model._restore(observed, reference=reference, noise_supervision=noise)
     else:
         result = model._restore(observed, reference=reference)
-    identity = model._restore(clean, capture=bool(weights.get("clean_trajectory")))
+    clean_reference = clean if weights.get("clean_action") else None
+    identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")))
     reconstructed = result.restored.reshape_as(batch["observed"])
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
     timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
@@ -241,6 +242,10 @@ def objective(model, batch, weights, *, reader=None):
         costs["global_phase_supervision"] = (1. - torch.cos(result.global_phase[:, 0] - target_phase)).mean()
     if result.signal_prediction is not None:
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
+    if clean_reference is not None:
+        if identity.signal_prediction is None:
+            raise ValueError("The clean action loss requires a receive action")
+        costs["clean_action"] = relative_error(identity.signal_prediction, clean, power(clean).clamp_min(1e-5))
     if result.variance is not None:
         ratio = (power(noise) / power(observed).clamp_min(1e-5)).clamp(0., 1.)
         costs["variance"] = (result.variance.sqrt() - ratio.sqrt()).square().mean() + identity.variance.mean()

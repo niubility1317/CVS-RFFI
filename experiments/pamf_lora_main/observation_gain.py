@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from math import log
 from typing import NamedTuple
 
 import torch
@@ -148,7 +149,8 @@ class ObservationGainRestorer(nn.Module):
         self.stage = Stage(width, config["spectral_width"], arm in GAIN_ARMS,
                            context_dilation=config.get("stage_context_dilation", 16))
         if arm != "residual":
-            self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18))
+            self.fir = ShortActionEstimator(width, regularization=.2, tap_limit=config.get("tap_limit", .18),
+                                            half_width=config.get("action_half_width", 3))
             zero_head(self.fir.net[-1])
             phase_features = 14 if config.get("phase_context") == "long" else 8
             phase_outputs = 3 if config.get("global_phase", False) else 2
@@ -169,6 +171,8 @@ class ObservationGainRestorer(nn.Module):
         if config.get("stage_stft_windows") is not None:
             self.stage.spectral_direction = LocalSpectralPrior(config["spectral_width"], config["stage_stft_windows"])
             zero_head(self.stage.spectral_direction.net[-1])
+        self.receive_gain = (zero_head(nn.Linear(phase_features, 1))
+                             if arm != "residual" and config.get("action_gain_limit") else None)
 
     def receive_action(self, anchor, coarse, timing, repeat):
         lags = (1, 4, 16)
@@ -177,7 +181,8 @@ class ObservationGainRestorer(nn.Module):
         local = [(anchor[:, lag:] * anchor[:, :-lag].conj()).sum(-1) / anchor.shape[-1]
                  for lag in lags]
         moments = torch.stack(local, -1)
-        parameters = self.phase(torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1))
+        features = torch.cat((moments.real, moments.imag, power(repeat), power(coarse - anchor)), -1)
+        parameters = self.phase(features)
         position = torch.linspace(-1, 1, anchor.shape[-1], device=anchor.device)
         components = parameters.tanh().split(1, -1)
         ramp, curve = components[:2]
@@ -187,6 +192,9 @@ class ObservationGainRestorer(nn.Module):
             global_phase = torch.pi * components[2]
             angle = angle + global_phase
         rotation = torch.polar(torch.ones_like(angle), angle)
+        if self.receive_gain is not None:
+            amplitude = (log(self.config["action_gain_limit"]) * self.receive_gain(features).tanh()).exp()
+            rotation = amplitude * rotation
         return TimedReceiveAction(ReceiveAction(self.fir(anchor, coarse), rotation, global_phase), timing)
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
@@ -232,6 +240,10 @@ class ObservationGainRestorer(nn.Module):
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
                     direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
+                    if cfg.get("bound_noise_by_innovation", False):
+                        # Bound the correction by the observed residual in the same coordinates.
+                        budget = (rms(innovation) - 1e-6).clamp_min(0.)
+                        noise = noise * (budget / rms(noise)).clamp(max=1.)
                 else:
                     noise = known_noise / scale
                 if self.arm == "prior":
