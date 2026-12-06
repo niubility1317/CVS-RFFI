@@ -110,3 +110,5 @@ R103 各侧分别从零训练共享 33 抽头接收算子版本和带观测扰�
 R104 对当包复合接收响应做 RMS 归一化，仅训练损失区分两版。只归一化使 LoRa Clean 幅度中位数从 1.139 到 0.991、正确数从 567 到 580／600，但低城区从 293 到 264／600。加入同侧仿真无附加噪声幅度监督未挽回困难两景；WiSig 两版对 R103 困难两景仅净增 2/1 包。双侧未晋级。下一轮用已知源作用对独立复数 IQ 探针的响应来约束估计形状。见 [R104 源域评分与共同前向](../../automation_reports/CV-SincNet/20261206-phase1-shared-gain-normalization-lora-wisig-s2026120541-r104/report.md)。
 
 R105 各侧本地仿真 12,800 个原源 U 对逐点重放后加入独立复数探针。总损失权重相同时，正向＋伴随较仅正向的困难两景净增加 LoRa/WiSig 16/7 包，两个配对区间下界均大于零。LoRa 低城区相对 R104 净增 22 包，WiSig 同景正确数相同，两侧仍未晋级。LoRa 的预测扰动剂量偏小，WiSig 的噪声方向一致性低于 R92；后续在冻结权重和相同观测上隔离方向与剂量。见 [R105 探针与扰动方向结果](../../automation_reports/CV-SincNet/20261206-phase1-shared-operator-probes-lora-wisig-s2026120541-r105/report.md)。
+
+R106 两侧均完整重放冻结 R105 的原始 600 包。低城区原求解条件下，真实方向在等 RMS 时使 LoRa/WiSig 从 286/365 到 320/382；仅真剂量为 287/364，联合为 371/408。压力求解中联合为 506/422，WiSig 仍低于强对照 511。匹配反事实支持优先监督求解实际看到的扰动方向。见 [R106 逐景方向与剂量反事实](../../automation_reports/CV-SincNet/20261206-diagnostic-source-v-noise-axes-lora-wisig-s2026120541-r106/report.md)。
