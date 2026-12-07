@@ -470,32 +470,39 @@ def objective(model, batch, weights, *, reader=None):
             costs["clean_trajectory"] = (relative_error(first, clean) + relative_error(identity.restored, first)) / 2
         else:
             costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
+    action_reads = (result,) if result.refined_action is None else (result, result.refined_action)
     if weights.get("phase_frequency"):
         target_cycles = source_phase_cycles(reference, signal, causal, model.config["phase_cycles"])
-        predicted_cycles = phase_cycles_from_rotation(result.phase_rotation)
-        costs["phase_frequency"] = F.smooth_l1_loss(predicted_cycles / model.config["phase_cycles"],
-                                                     target_cycles / model.config["phase_cycles"])
+        phase_scale = model.config["phase_cycles"]
+        errors = [F.smooth_l1_loss(phase_cycles_from_rotation(item.phase_rotation) / phase_scale,
+                                  target_cycles / phase_scale) for item in action_reads]
+        costs["phase_frequency"] = sum(errors) / len(errors)
     if weights.get("global_phase_supervision"):
         if result.global_phase is None or not model.config.get("raw_coordinate", False):
             raise ValueError("Global phase supervision requires the raw source coordinate and a global phase head")
         target_phase = torch.angle((clean.conj() * batch["reference"]).mean(-1)).repeat_interleave(2)
         costs["global_phase_supervision"] = (1. - torch.cos(result.global_phase[:, 0] - target_phase)).mean()
     if result.signal_prediction is not None:
-        costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
-    for name, prediction in (("forward", result.probe_forward), ("adjoint", result.probe_adjoint)):
-        if prediction is not None:
+        power_input = power(observed).clamp_min(1e-5)
+        errors = [relative_error(item.signal_prediction, signal, power_input) for item in action_reads]
+        costs["action_fidelity"] = sum(errors) / len(errors)
+    for name, field in (("forward", "probe_forward"), ("adjoint", "probe_adjoint")):
+        if getattr(result, field) is not None:
             target = batch[f"probe_{name}_target"]
             if name == "adjoint" and probe_rotation is not None:
                 target = probe_rotation * target
             target = target.repeat_interleave(2, dim=0)
-            costs[f"operator_probe_{name}"] = relative_error(prediction, target, power(target).clamp_min(1e-5))
+            probe_power = power(target).clamp_min(1e-5)
+            errors = [relative_error(getattr(item, field), target, probe_power) for item in action_reads]
+            costs[f"operator_probe_{name}"] = sum(errors) / len(errors)
     if weights.get("operator_normal_gram"):
-        estimated = torch.stack((result.signal_prediction, result.probe_forward), dim=1)
         target = torch.stack((signal, batch["probe_forward_target"].repeat_interleave(2, dim=0)), dim=1)
         basis_rms = torch.stack((rms(reference), rms(probe_options["action_probe"])), dim=1)
         normalized = observed / rms(observed)
         precision = observation_precision(normalized, **model.config["precision"])
-        costs["operator_normal_gram"] = normal_gram_error(estimated, target, basis_rms, precision)
+        errors = [normal_gram_error(torch.stack((item.signal_prediction, item.probe_forward), dim=1),
+                                    target, basis_rms, precision) for item in action_reads]
+        costs["operator_normal_gram"] = sum(errors) / len(errors)
     if weights.get("operator_probe_solve"):
         probe = probe_options["action_probe"]
         costs["operator_probe_solve"] = relative_error(result.probe_solution, probe, power(probe).clamp_min(1e-5))
@@ -534,7 +541,10 @@ def objective(model, batch, weights, *, reader=None):
     if clean_reference is not None:
         if identity.signal_prediction is None:
             raise ValueError("The clean action loss requires a receive action")
-        costs["clean_action"] = relative_error(identity.signal_prediction, clean, power(clean).clamp_min(1e-5))
+        identity_reads = (identity,) if identity.refined_action is None else (identity, identity.refined_action)
+        clean_power = power(clean).clamp_min(1e-5)
+        errors = [relative_error(item.signal_prediction, clean, clean_power) for item in identity_reads]
+        costs["clean_action"] = sum(errors) / len(errors)
     if weights.get("receive_amplitude"):
         costs["receive_amplitude"] = receive_amplitude_loss(result, identity, signal, model.config.get("action_gain_limit"))
     if result.variance is not None:

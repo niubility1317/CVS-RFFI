@@ -569,6 +569,13 @@ class JointEquation(NamedTuple):
                                                     diagonal=self.diagonal)
 
 
+class RefinedActionRead(NamedTuple):
+    signal_prediction: torch.Tensor | None
+    probe_forward: torch.Tensor | None
+    probe_adjoint: torch.Tensor | None
+    phase_rotation: torch.Tensor
+
+
 class Restoration(NamedTuple):
     restored: torch.Tensor
     coarse: torch.Tensor
@@ -595,6 +602,8 @@ class Restoration(NamedTuple):
     precision_gain_error: torch.Tensor | None = None
     joint_stability_error: torch.Tensor | None = None
     joint_dose_error: torch.Tensor | None = None
+    refined_action: RefinedActionRead | None = None
+    receive_refinement_ratio: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -842,6 +851,9 @@ class ObservationGainRestorer(nn.Module):
             or adaptive or relax
         ):
             raise ValueError("Physical inversion requires native output and an unweighted fixed joint-dose solve")
+        self.refine_receive_action = config.get("refine_receive_action", False)
+        if self.refine_receive_action and self.physical_inverse_ridge is None:
+            raise ValueError("Receive action refinement requires the joint physical inverse")
         guard = config.get("observation_signal_guard")
         if guard is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Observation signal protection requires the joint time-frequency real-gain solve")
@@ -899,7 +911,8 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
-                 fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None):
+                 fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None,
+                 refine_action_off=False):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
@@ -1022,15 +1035,20 @@ class ObservationGainRestorer(nn.Module):
         if self.arm != "residual":
             receiver_options = {"context_off": True} if receiver_context_off else {}
             action = self.receive_action(anchor, coarse, timing, repeat, **receiver_options)
-        signal_prediction = action.apply(reference / scale) * scale if reference is not None and action else None
-        probe_forward = probe_reverse = None
-        if action_probe is not None:
-            if action is None or action_probe.shape != iq.shape:
-                raise ValueError("Action probes require the same native coordinates as the input and receive action")
-            probe_forward = action.apply(action_probe)
-            if probe_adjoint:
-                receiver_probe = action_probe if adjoint_action_probe is None else adjoint_action_probe
-                probe_reverse = action.adjoint(receiver_probe)
+        def action_readout(receiver):
+            signal = receiver.apply(reference / scale) * scale if reference is not None and receiver else None
+            forward = adjoint = None
+            if action_probe is not None:
+                if receiver is None or action_probe.shape != iq.shape:
+                    raise ValueError("Action probes require the same native coordinates as the input and receive action")
+                forward = receiver.apply(action_probe)
+                if probe_adjoint:
+                    receiver_probe = action_probe if adjoint_action_probe is None else adjoint_action_probe
+                    adjoint = receiver.adjoint(receiver_probe)
+            return signal, forward, adjoint
+
+        initial_action = action
+        signal_prediction, probe_forward, probe_reverse = action_readout(action)
         if known_action is not None:
             # Replace only the solve operator. Later stages consume the updated state.
             solve_action = known_action
@@ -1055,7 +1073,18 @@ class ObservationGainRestorer(nn.Module):
         joint_dose_errors = []
         variance = None
         carried_observation = observed
+        refined_action = refinement_ratio = None
         for index in range(2):
+            if index == 1 and self.refine_receive_action and not refine_action_off:
+                # The first solution is a better reference for the same original packet.
+                # Stop this auxiliary route to the first solve while keeping the state update differentiable.
+                action = self.receive_action(anchor, state.detach(), timing, repeat, **receiver_options)
+                if known_action is None:
+                    solve_action = action
+                if capture or reference is not None or action_probe is not None:
+                    refined_action = RefinedActionRead(*action_readout(action), action.channel.rotation)
+                if capture:
+                    refinement_ratio = power(action.apply(state) - initial_action.apply(state)).sqrt()
             observation_offset = None
             if index == 1 and self.second_stage_measurement == "carried":
                 observation_offset = (observed - carried_observation) * scale
@@ -1356,10 +1385,10 @@ class ObservationGainRestorer(nn.Module):
             source_prior = prior.detach() if detach_signal_prior else prior
             source_signal_solution = proximal(source_prior, source_signal / scale, action,
                                               PROBE_SOLVE_STRENGTH, PROBE_SOLVE_STEPS, stage_precision) * scale
-        rotation = None if action is None else action.channel.rotation
-        global_phase = None if action is None else getattr(action.channel, "global_phase", None)
-        amplitude = None if action is None else getattr(action.channel, "receive_amplitude", None)
-        normalizer = None if action is None else getattr(action.channel, "response_normalizer", None)
+        rotation = None if initial_action is None else initial_action.channel.rotation
+        global_phase = None if initial_action is None else getattr(initial_action.channel, "global_phase", None)
+        amplitude = None if initial_action is None else getattr(initial_action.channel, "receive_amplitude", None)
+        normalizer = None if initial_action is None else getattr(initial_action.channel, "response_normalizer", None)
         restored = timing.apply(state) if cfg.get("observation_frame", False) else state
         noise_error = sum(noise_errors) / len(noise_errors) if noise_errors else None
         direction_error = sum(direction_errors) / len(direction_errors) if direction_errors else None
@@ -1374,7 +1403,7 @@ class ObservationGainRestorer(nn.Module):
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
                            context_signal, timing if capture else None, relaxation_error, precision_error, stability_error,
-                           joint_dose_error)
+                           joint_dose_error, refined_action, refinement_ratio)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
