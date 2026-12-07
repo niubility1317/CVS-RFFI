@@ -19,7 +19,7 @@ from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
 from . import observation_gain_stage_measurement_terms as measurement_terms
 from . import simulator_disturbance_counterfactual as simulator_disturbance
-from . import clean_operator_components, physical_inverse_inputs
+from . import clean_operator_components, physical_inverse_inputs, post_correction_oracle
 from . import simulator_joint_terms, simulator_measurement_carry, simulator_physical_noise_factorial
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
@@ -72,9 +72,10 @@ SIMULATOR_FROZEN_RUNS = tuple(SIMULATOR_FROZEN_DIAGNOSTICS)
 STAGE_MEASUREMENT_TERMS_RUN = "20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169"
 PHYSICAL_INVERSE_INPUTS_RUN = "20261207-diagnostic-source-v-physical-inverse-inputs-lora-wisig-s2026120541-r176"
 CLEAN_OPERATOR_COMPONENTS_RUN = "20261207-diagnostic-source-v-clean-operator-components-lora-wisig-s2026120541-r177"
+POST_CORRECTION_ORACLE_RUN = "20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179"
 FROZEN_FIT_ONLY_RUNS = (PHYSICAL_INVERSE_INPUTS_RUN, CLEAN_OPERATOR_COMPONENTS_RUN)
 FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-               *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS)
+               POST_CORRECTION_ORACLE_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
                     CLEAN_OPERATOR_COMPONENTS_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
@@ -343,6 +344,9 @@ def diagnostic(run_id):
     if run_id == STAGE_MEASUREMENT_TERMS_RUN:
         return Diagnostic(protocol.STAGE_MEASUREMENT_RUN, "second_carried", measurement_terms.MODES,
                           measurement_terms.CONTRASTS)
+    if run_id == POST_CORRECTION_ORACLE_RUN:
+        return Diagnostic(protocol.POST_CORRECTION_PRECISION_RUN, "remaining_noise",
+                          post_correction_oracle.MODES, post_correction_oracle.CONTRASTS)
     if run_id in FROZEN_FIT_ONLY_RUNS:
         module = physical_inverse_inputs if run_id == PHYSICAL_INVERSE_INPUTS_RUN else clean_operator_components
         return Diagnostic(protocol.R168_STUDENT_RUN, "ridge005", module.MODES, module.CONTRASTS)
@@ -1548,6 +1552,7 @@ def predict(runtime, side):
                  STAGE_MEASUREMENT_TERMS_RUN: measurement_terms.readouts,
                  PHYSICAL_INVERSE_INPUTS_RUN: physical_inverse_inputs.readouts,
                  CLEAN_OPERATOR_COMPONENTS_RUN: clean_operator_components.readouts,
+                 POST_CORRECTION_ORACLE_RUN: post_correction_oracle.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
@@ -1688,6 +1693,11 @@ def predict(runtime, side):
         for column, reference in zip(decided[:len(references)], references, strict=True):
             if not np.array_equal(column, reference):
                 raise ValueError("Diagnostic decisions differ from the available frozen source reference")
+        if rt["run_id"] == POST_CORRECTION_ORACLE_RUN:
+            column = plan.modes.index("fixed_ridge015")
+            fixed = protocol.readouts(plan.parent).index("fixed_ridge015")
+            if not np.array_equal(decided[column], old[j, arm, fixed, subset]):
+                raise ValueError("The fixed ridge must replay the frozen R175 decision")
         if stage_audit and not np.array_equal(decided[plan.modes.index("first_prior_latent")],
                 old[j, arm, protocol.readouts(plan.parent).index("stage1_prior"), subset]):
             raise ValueError("Latent first-prior witness differs from the frozen parent")
@@ -1738,6 +1748,9 @@ def expected(rt):
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
     if rt["run_id"] in (FACTORIAL_RUN, TOTAL_AXES_RUN, DELIVERED_AXIS_RUN, RECEIVER_DOSE_RUN, PRECISION_DIRECTION_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN, BAND_DIRECTION_RUN, COMPLEX_PRIOR_RUN):
         evidence.update(solve_strength=.7, cg_steps=4)
+    if rt["run_id"] == POST_CORRECTION_ORACLE_RUN:
+        evidence.update(cg_steps=12, precision_source="same_packet_stage_corrected_minus_noiseless",
+                        replacement_stages={"exact_first": [1], "exact_second": [2], "exact_both": [1, 2]})
     if rt["run_id"] == DELIVERED_AXIS_RUN:
         evidence.update(stage=2, output_frame="observed", reference="same_packet_clean_in_frozen_timing_aligned_to_stage2_prior")
     if rt["run_id"] == RECEIVER_DOSE_RUN:
@@ -1910,7 +1923,7 @@ def score(runtime):
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
+                                POST_CORRECTION_ORACLE_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1948,7 +1961,7 @@ def score(runtime):
                         ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
                 results[scene]["term_interactions"] = interactions
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
+                                POST_CORRECTION_ORACLE_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
