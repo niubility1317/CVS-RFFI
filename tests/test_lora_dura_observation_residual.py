@@ -85,6 +85,29 @@ def test_peer_wiener_retains_coherent_tone_and_reduces_independent_noise():
     assert torch.isfinite(gradient).all() and gradient.norm() > 0
 
 
+def test_wiener_component_audit_changes_only_the_named_aperture_coordinates():
+    import numpy as np
+
+    from experiments.pamf_lora_main.w24_observation_aperture_audit import CENTER, wiener_component_interventions
+
+    learned = np.ones((1, 8, CENTER + 48), dtype=np.complex64)
+    ideal = learned * (2j)
+    raw = learned * (-3j)
+    center, edges, magnitude, phase, slow, fast, raw_phase = tuple(
+        wiener_component_interventions(raw, ideal, learned)
+    )
+
+    np.testing.assert_array_equal(center[..., :CENTER], ideal[..., :CENTER])
+    np.testing.assert_array_equal(edges[..., :CENTER], learned[..., :CENTER])
+    np.testing.assert_array_equal(edges[..., CENTER:], ideal[..., CENTER:])
+    np.testing.assert_allclose(magnitude[..., :CENTER], 2, atol=1e-6)
+    np.testing.assert_allclose(phase[..., :CENTER], 1j, atol=1e-6)
+    np.testing.assert_allclose(slow[..., :CENTER] * fast[..., :CENTER], phase[..., :CENTER], atol=1e-6)
+    np.testing.assert_allclose(raw_phase[..., :CENTER], -1j, atol=1e-6)
+    for result in (center, magnitude, phase, slow, fast, raw_phase):
+        np.testing.assert_array_equal(result[..., CENTER:], learned[..., CENTER:])
+
+
 def test_anchor_blocks_complex_chirp_gain_and_caps_transverse_edits():
     torch.manual_seed(17)
     measured = torch.randn(2, 8192, dtype=torch.complex64)
