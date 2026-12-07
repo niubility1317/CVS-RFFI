@@ -553,6 +553,7 @@ class StageRead(NamedTuple):
     observation_offset: torch.Tensor | None = None
     post_correction: PostCorrectionRead | None = None
     repeat_evidence: torch.Tensor | None = None
+    spectral_evidence: torch.Tensor | None = None
 
 
 class JointEquation(NamedTuple):
@@ -727,6 +728,23 @@ def cartesian_prior_activation(logits):
 PRIOR_ACTIVATIONS = {"complex": torch.tanh, "radial": radial_prior_activation, "cartesian": cartesian_prior_activation}
 
 
+@torch.no_grad()
+def spectral_floor_evidence(observed, window):
+    """Return a negative disturbance direction estimated from the packet's local spectrum."""
+    n_fft = len(window)
+    hop = n_fft // 2
+    spectrum = torch.stft(observed, n_fft, hop, window=window, pad_mode="constant",
+                          normalized=True, return_complex=True)
+    energy = spectrum.abs().square()
+    # The 20th percentile of exponential noise power is -log(0.8) times its mean.
+    floor = energy.flatten(1).quantile(.2, dim=-1)[:, None, None] / -log(.8)
+    local_energy = F.avg_pool2d(energy[:, None], 3, stride=1, padding=1,
+                                count_include_pad=False)[:, 0]
+    fraction = (floor / local_energy.clamp_min(1e-12)).clamp(max=1.)
+    return torch.istft(-fraction * spectrum, n_fft, hop, window=window, normalized=True,
+                       return_complex=True, length=observed.shape[-1])
+
+
 class ObservationGainRestorer(nn.Module):
     """Use the same parameters at every length and accept native complex or I/Q input."""
 
@@ -853,6 +871,10 @@ class ObservationGainRestorer(nn.Module):
         ):
             raise ValueError("Physical inversion requires native output and an unweighted fixed joint-dose solve")
         self.repeat_peaks = config.get("repeat_peaks", 1)
+        spectral_size = config.get("spectral_noise_window")
+        self.register_buffer("spectral_noise_window",
+                             None if spectral_size is None else torch.hann_window(spectral_size),
+                             persistent=False)
         self.refine_receive_action = config.get("refine_receive_action", False)
         self.refine_on_carried_observation = config.get("refine_on_carried_observation", False)
         if self.refine_on_carried_observation and (
@@ -919,7 +941,8 @@ class ObservationGainRestorer(nn.Module):
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
                  fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None,
-                 refine_action_off=False, single_repeat=False, reestimate_from_raw=False):
+                 refine_action_off=False, single_repeat=False, reestimate_from_raw=False,
+                 periodic_noise_evidence=False):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
@@ -1043,6 +1066,7 @@ class ObservationGainRestorer(nn.Module):
             timing = timing._replace(gate=timing.gate + (hard_gate - timing.gate).detach())
         anchor = timing.advance(observed)
         repeat_peaks = 1 if single_repeat else self.repeat_peaks
+        noise_window = None if periodic_noise_evidence else self.spectral_noise_window
         repeat = periodic_innovation(observed, peaks=repeat_peaks)
         coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
         action = None
@@ -1112,7 +1136,9 @@ class ObservationGainRestorer(nn.Module):
                         refinement_ratio = power(action.apply(state) - initial_action.apply(state)).sqrt()
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
-            features = self.stage.features(observed, projected, innovation, repeat)
+            spectral_evidence = None if noise_window is None else spectral_floor_evidence(observed, noise_window)
+            noise_evidence = repeat if spectral_evidence is None else spectral_evidence
+            features = self.stage.features(observed, projected, innovation, noise_evidence)
             if self.variance is not None and variance is None:
                 variance = self.variance(features.mean(dim=-1)).sigmoid()
             weight = base_weight if variance is None else base_weight / (1. + 4. * variance)
@@ -1131,10 +1157,10 @@ class ObservationGainRestorer(nn.Module):
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
                     if self.stage.innovation_gain is None and precision_gain is None:
-                        direction, noise = self.stage.noise(features, observed, innovation, gain_mode, repeat)
+                        direction, noise = self.stage.noise(features, observed, innovation, gain_mode, noise_evidence)
                     else:
                         direction, noise, innovation_edit = self.stage.estimate_noise(
-                            features, observed, innovation, gain_mode, repeat,
+                            features, observed, innovation, gain_mode, noise_evidence,
                             use_innovation=not self.innovation_at_solve, context_residual=context_residual)
                     if signal_guard is not None:
                         noise = signal_guard(noise, projected)
@@ -1395,7 +1421,8 @@ class ObservationGainRestorer(nn.Module):
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
                                     stability_fraction, equation, dose, observation_offset, post_correction,
-                                    repeat * scale if capture and repeat_peaks > 1 else None))
+                                    repeat * scale if capture and repeat_peaks > 1 else None,
+                                    spectral_evidence * scale if capture and spectral_evidence is not None else None))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
