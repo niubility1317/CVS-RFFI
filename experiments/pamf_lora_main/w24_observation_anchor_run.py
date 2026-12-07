@@ -60,6 +60,7 @@ PHASE_PAIR_RUN = '20261207-phase1-lora-dura-observation-phase-pair-s2026120773-r
 SPECTRAL_RESIDUAL_RUN = '20261207-phase1-lora-dura-observation-spectral-residual-s2026120773-r01'
 PEER_WIENER_RUN = '20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01'
 WIENER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01'
+WIENER_REESTIMATE_RUN = '20261208-phase1-lora-dura-observation-wiener-reestimate-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -432,13 +433,14 @@ def frozen(rt):
     return head, parent, load_classifier(rt, contract, DEVICE), threshold, contract
 
 
-def reestimated_restore(dura, corrected, estimate):
+def reestimated_restore(dura, corrected, estimate, *, projection=anchor_projection):
     condition = pair(corrected)
     coarse, action, variance = dura.estimate(condition)
-    return anchored_unroll(dura, condition, coarse, action, variance, corrected, estimate)
+    return anchored_unroll(dura, condition, coarse, action, variance, corrected, estimate, projection=projection)
 
 
-def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False):
+def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False,
+             reestimate_phase=False):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
     active = offband_power(y) > threshold
     estimate = head(y, predicted)
@@ -448,7 +450,8 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_
     protected = keep_low_noise(raw, anchored * scale, active)
     extra = ()
     if reestimate:
-        restored = reestimated_restore(dura, corrected, estimate)
+        projection = phase_preserving_projection if reestimate_phase else anchor_projection
+        restored = reestimated_restore(dura, corrected, estimate, projection=projection)
         extra = (keep_low_noise(raw, restored * scale, active),)
     if phase_anchor:
         restored = anchored_unroll(dura, input_iq, coarse, action, variance, corrected, estimate,
@@ -477,11 +480,13 @@ def predict_source(rt):
     root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
     head, parent, reader, threshold, contract = frozen(rt)
     reestimate = rt.get('reestimate', False)
+    reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
     if root != Path(rt['fit_root']):
         u = native(source, 'U_s', contract['counts']['U_s'])[0]
         packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
-        probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate, phase_anchor=phase_anchor)
+        probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate,
+                            phase_anchor=phase_anchor, reestimate_phase=reestimate_phase)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
@@ -503,7 +508,7 @@ def predict_source(rt):
                 observed, exact = (as_iq(np.stack(x)) for x in
                                    zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
                 outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate,
-                                                   phase_anchor=phase_anchor)
+                                                   phase_anchor=phase_anchor, reestimate_phase=reestimate_phase)
                 chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
@@ -530,6 +535,7 @@ def predict_target(rt):
     root, target = (Path(rt[key]) for key in ('run_root', 'target_root'))
     head, parent, reader, threshold, _ = frozen(rt)
     reestimate = rt.get('reestimate', False)
+    reestimate_phase = rt.get('reestimate_phase', False)
     phase_anchor = rt.get('phase_anchor', False)
     count = target_contract(target)['per_receiver']
     predictions, indices, activity = [], [], []
@@ -543,7 +549,8 @@ def predict_target(rt):
             guesses, active_count = [], 0
             for start in range(0, PER_RX, BATCH):
                 outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold,
-                                           reestimate=reestimate, phase_anchor=phase_anchor)
+                                           reestimate=reestimate, phase_anchor=phase_anchor,
+                                           reestimate_phase=reestimate_phase)
                 guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 active_count += int(active.sum())
             by_view.append(np.concatenate(guesses, axis=1))
@@ -587,6 +594,7 @@ def main():
     candidate.add_argument('--spectral-residual', action='store_true')
     candidate.add_argument('--peer-wiener', action='store_true')
     candidate.add_argument('--wiener-phase', action='store_true')
+    candidate.add_argument('--wiener-reestimate', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -596,10 +604,13 @@ def main():
         data = releases / f'{DATA_RUN}-release' / 'data'
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
+        wiener_phase = args.wiener_phase or args.wiener_reestimate
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
-                        or args.spectral_residual or args.peer_wiener or args.wiener_phase)
+                        or args.spectral_residual or args.peer_wiener or wiener_phase)
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
-        train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor or args.split_amplitude))
+        train = args.paired_identity or (peer_reference and not (
+            args.reestimate or args.phase_anchor or args.split_amplitude or args.wiener_reestimate
+        ))
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
                    (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
@@ -609,9 +620,11 @@ def main():
                    (args.phase_increment, PHASE_INCREMENT_RUN), (args.local_peer, LOCAL_PEER_RUN),
                    (args.phase_pair, PHASE_PAIR_RUN), (args.spectral_residual, SPECTRAL_RESIDUAL_RUN),
                    (args.peer_wiener, PEER_WIENER_RUN), (args.wiener_phase, WIENER_PHASE_RUN),
+                   (args.wiener_reestimate, WIENER_REESTIMATE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
-                       (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
+                       (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
+                       (args.wiener_reestimate, WIENER_PHASE_RUN), (True, FIT_RUN)) if active)
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -619,15 +632,16 @@ def main():
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
-                  paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  expanded_peer=args.expanded_peer or args.peer_wiener or args.wiener_phase,
+                  paired_identity=paired_identity, peer_reference=peer_reference, train=train,
+                  reestimate=args.reestimate or args.wiener_reestimate, reestimate_phase=args.wiener_reestimate,
+                  expanded_peer=args.expanded_peer or args.peer_wiener or wiener_phase,
                   noise_redraw=args.noise_redraw or args.phase_pair,
                   center_phase=center_phase,
                   phase_anchor=args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener or args.wiener_phase,
                   local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
-                  spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener, wiener_phase=args.wiener_phase,
+                  spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener, wiener_phase=wiener_phase,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
@@ -636,7 +650,7 @@ def main():
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])
-        if args.wiener_phase:
+        if wiener_phase:
             rt['wiener_fit_root'] = str(runs / PEER_WIENER_RUN)
             rt['external_releases'].append(rt['wiener_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)

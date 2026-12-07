@@ -265,7 +265,8 @@ def test_context_audit_holds_measurement_fixed_across_single_replacements(monkey
                      (True, False, 'noisy', 1), (True, True, 'all_clean', 3)]
 
 
-def test_reestimated_restore_uses_only_corrected_iq_for_its_new_context(monkeypatch):
+@pytest.mark.parametrize('phase_only', [False, True])
+def test_reestimated_restore_uses_only_corrected_iq_for_its_new_context(monkeypatch, phase_only):
     from experiments.pamf_lora_main import w24_observation_anchor_run as experiment
 
     corrected = torch.randn(2, 8192, dtype=torch.complex64)
@@ -279,14 +280,20 @@ def test_reestimated_restore_uses_only_corrected_iq_for_its_new_context(monkeypa
             assert torch.equal(received, pair(corrected))
             return coarse, action, variance
 
-    def solve(_, seen, base, receive_action, measured_variance, measurement, edit):
+    expected_projection = experiment.phase_preserving_projection if phase_only else experiment.anchor_projection
+
+    def solve(_, seen, base, receive_action, measured_variance, measurement, edit, *, projection):
         assert torch.equal(seen, pair(corrected))
         assert (base, receive_action, measured_variance) == (coarse, action, variance)
         assert measurement is corrected and edit is estimate
+        assert projection is expected_projection
         return corrected
 
     monkeypatch.setattr(experiment, 'anchored_unroll', solve)
-    assert experiment.reestimated_restore(Dura(), corrected, estimate) is corrected
+    if phase_only:
+        assert experiment.reestimated_restore(Dura(), corrected, estimate, projection=expected_projection) is corrected
+    else:
+        assert experiment.reestimated_restore(Dura(), corrected, estimate) is corrected
 
 
 def test_expanded_training_is_nested_balanced_and_without_cross_view_duplicates():
