@@ -30,8 +30,10 @@ from .w24_observation_residual import ObservationResidual, observation_context, 
 from .w24_wide_transfer import received_aperture
 
 
-RUN = '20261207-phase1-lora-dura-observation-residual-s2026120773-r01'
+TRAIN_NAMESPACE = '20261207-phase1-lora-dura-observation-residual-s2026120773-r01'
+RUN = TRAIN_NAMESPACE.removesuffix('r01') + 'r02'
 SEED, STEPS, BATCH, PER_VIEW = 2026120773, 640, 8, 120
+FIRST_NOISY_UPDATE = VIEWS.index('practical_high') + 1
 DEVICE = 'cuda:0'
 MODES = ('direct', 'raw_r17', 'noise_only', 'residual_r17', 'exact_noise', 'exact_noise_r17')
 CONTRASTS = tuple(
@@ -68,7 +70,7 @@ def fit(rt):
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
     smoke_row = (ids[0], rx[0], data[0])
-    observed, _ = components(RUN, VIEWS[-1], smoke_row)
+    observed, _ = components(TRAIN_NAMESPACE, VIEWS[-1], smoke_row)
     raw = as_iq(observed[None])
     torch.manual_seed(SEED)
     head = ObservationResidual().to(DEVICE)
@@ -86,7 +88,7 @@ def fit(rt):
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene, rows in zip(VIEWS, panels, strict=True):
             jobs = ((ids[i], rx[i], data[i]) for i in rows)
-            values, references = zip(*pool.map(partial(components, RUN, scene), jobs), strict=True)
+            values, references = zip(*pool.map(partial(components, TRAIN_NAMESPACE, scene), jobs), strict=True)
             observed.extend(values)
             noiseless.extend(references)
             print('OBSERVATION_RESIDUAL_PAIRS', scene, len(rows), flush=True)
@@ -115,10 +117,11 @@ def fit(rt):
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         grad = torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0, error_if_nonfinite=True)
-        if step == 1 and not grad > 0:
+        # The zero-initialized head exactly fits the first clean batch.
+        if step == FIRST_NOISY_UPDATE and not grad > 0:
             raise ValueError('Additive observation loss produced no gradient')
         optimizer.step()
-        if step == 1 or step % 80 == 0:
+        if step <= FIRST_NOISY_UPDATE or step % 80 == 0:
             print('OBSERVATION_RESIDUAL_UPDATE', step, float(loss.detach()), flush=True)
     with (root / 'observation-residual.pt').open('xb') as stream:
         torch.save(head.state_dict(), stream)
