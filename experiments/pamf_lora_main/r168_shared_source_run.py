@@ -88,7 +88,7 @@ def warp(n, offset, drift, reflect):
     return csr_matrix((value[valid], (rows[valid], cols[valid])), shape=(n, n))
 
 
-def training_case(side, packet, ident, rx, index):
+def training_case(side, packet, ident, rx, index, *, with_action=False):
     from leo_practical.channel import ChannelStream, Config, normalize_input, receiver_for_session, stable_seed
 
     scene = VIEWS[index % len(VIEWS)]
@@ -121,6 +121,8 @@ def training_case(side, packet, ident, rx, index):
         action = ReplayAction(true.propagation @ mapping, true.main * rotation, true.image * rotation)
         y, z = rotation * np.stack((observed[aperture], alternate[aperture])), rotation * z[aperture]
         np.testing.assert_allclose(action(x), z, atol=3e-6, rtol=3e-5)
+    if with_action:
+        return tuple(np.asarray(a, dtype=np.complex64) for a in (x, y, z)), action
     bank = probes(x, rng)
     response = np.stack([action(p) for p in bank])
     return tuple(np.asarray(a, dtype=np.complex64) for a in (x, y, z, bank, response))
