@@ -139,24 +139,40 @@ for label, (method, order) in routes.items():
                          scene=view, dimension='overall', readout=route)
             assert result['seed_n'] == '3' and result['n_packets_per_scene'] == '126000'
             approx(shown, result['accuracy_mean_pct'], (label, view, route))
-sup = one(permission, method='PAMF-Sup', temporal_order='Permuted', test='cross_rx',
-          scene='six_practical_mean', dimension='overall', readout='DURA-LU')
-full = one(permission, method='PAMF', temporal_order='Permuted', test='cross_rx',
-           scene='six_practical_mean', dimension='overall', readout='DURA-LU')
-control_text = passage(r'Table~\ref{tab:training_dura} compares the training controls')
-control_values = re.findall(r'(\d+\.\d+)\\%', control_text)
-control_claims = [('PAMF-Sup', 'Permuted', 'raw'), ('PAMF-Sup', 'Permuted', 'DURA-LU'),
-                  ('PAMF', 'Permuted', 'raw'), ('PAMF', 'Permuted', 'DURA-LU'),
-                  ('PAMF-PL', 'Natural', 'raw'), ('PAMF-PL', 'Natural', 'DURA-LU')]
-assert len(control_values) == len(control_claims), control_values
-for shown, (method, order, route) in zip(control_values, control_claims):
-    result = one(permission, method=method, temporal_order=order, test='cross_rx',
-                 scene='six_practical_mean', dimension='overall', readout=route)
-    approx(shown, result['accuracy_mean_pct'], (method, route, 'narrative'))
-control_diff = re.search(r'only a (\d+\.\d+)-pp higher restored mean', control_text)
-assert control_diff, 'restored matched-control difference'
-approx(control_diff.group(1), float(full['accuracy_mean_pct']) - float(sup['accuracy_mean_pct']),
-       'restored PAMF versus supervised')
+def control_value(method, order, scene, route):
+    return float(one(permission, method=method, temporal_order=order, test='cross_rx',
+                     scene=scene, dimension='overall', readout=route)['accuracy_mean_pct'])
+
+clean_text = passage(r'Table~\ref{tab:training_dura} compares the training controls')
+clean_values = re.findall(r'(\d+\.\d+)\\%', clean_text)
+clean_claims = [('PAMF-Sup', 'Permuted', 'raw'), ('PAMF', 'Permuted', 'raw'),
+                ('PAMF-Sup', 'Permuted', 'DURA-LU'), ('PAMF', 'Permuted', 'DURA-LU')]
+assert len(clean_values) == len(clean_claims), clean_values
+for shown, (method, order, route) in zip(clean_values, clean_claims):
+    approx(shown, control_value(method, order, 'clean', route), (method, route, 'clean narrative'))
+clean_diff = re.search(r'a (\d+\.\d+)-pp increase', clean_text)
+assert clean_diff, 'matched clean difference'
+approx(clean_diff.group(1), control_value('PAMF', 'Permuted', 'clean', 'raw') -
+       control_value('PAMF-Sup', 'Permuted', 'clean', 'raw'), 'clean PAMF versus supervised')
+
+six_text = passage('Across the six simulated conditions, the supervised and complete PAMF identifiers')
+six_values = re.findall(r'(\d+\.\d+)\\%', six_text)
+six_claims = [('PAMF-Sup', 'Permuted', 'raw'), ('PAMF', 'Permuted', 'raw'),
+              ('PAMF-Sup', 'Permuted', 'DURA-LU'), ('PAMF', 'Permuted', 'DURA-LU'),
+              ('PAMF-PL', 'Natural', 'raw'), ('PAMF-PL', 'Natural', 'DURA-LU')]
+assert len(six_values) == len(six_claims), six_values
+for shown, (method, order, route) in zip(six_values, six_claims):
+    approx(shown, control_value(method, order, 'six_practical_mean', route), (method, route, 'six narrative'))
+six_diff = re.search(r'is (\d+\.\d+) pp lower', six_text)
+gains = re.search(r'means by (\d+\.\d+) pp and (\d+\.\d+) pp', six_text)
+assert six_diff and gains, 'six-condition matched differences'
+sup_raw = control_value('PAMF-Sup', 'Permuted', 'six_practical_mean', 'raw')
+full_raw = control_value('PAMF', 'Permuted', 'six_practical_mean', 'raw')
+sup_dura = control_value('PAMF-Sup', 'Permuted', 'six_practical_mean', 'DURA-LU')
+full_dura = control_value('PAMF', 'Permuted', 'six_practical_mean', 'DURA-LU')
+approx(six_diff.group(1), sup_raw - full_raw, 'direct supervised versus PAMF')
+approx(gains.group(1), sup_dura - sup_raw, 'supervised DURA gain')
+approx(gains.group(2), full_dura - full_raw, 'PAMF DURA gain')
 
 # Four stochastic channel/receiver simulations use one fixed model and cohort.
 channel_files = [load_json('supplement_channel_02_03.json'), load_json('supplement_channel_04_05.json')]
