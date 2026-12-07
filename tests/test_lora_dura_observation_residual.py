@@ -1070,3 +1070,24 @@ def test_joint_shape_trains_both_outputs_toward_the_same_reconstruction():
         assert torch.isfinite(branch).all() and branch.abs().sum() > 0
     torch.testing.assert_close(coupled_response_risk(Aperture(), *((p[1], *p[1:]) for p in pairs)),
                                torch.zeros(()), atol=2e-6, rtol=0)
+
+
+def test_joint_dose_interventions_preserve_total_edit_and_isolate_branch_allocation():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import joint_dose_edits
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        chirp_shape, private_chirp_edit, private_chirp_geometry,
+    )
+
+    torch.manual_seed(18)
+    base = torch.randn(2, 8192, dtype=torch.complex64)
+    geometry = private_chirp_geometry(base)
+    learned = chirp_shape(torch.randn_like(base), base)
+    exact = .5 * chirp_shape(torch.randn_like(base), base)
+    direction, allocation, both, original_private, exact_private = joint_dose_edits(learned, exact, geometry)
+    norm = lambda x: torch.linalg.vector_norm(x, dim=-1)
+    for x in (direction, allocation, both):
+        torch.testing.assert_close(norm(x), norm(learned))
+    fraction = lambda x: norm(private_chirp_edit(x, *geometry)) / norm(x)
+    torch.testing.assert_close(fraction(direction), norm(original_private) / norm(learned), rtol=2e-5, atol=2e-6)
+    torch.testing.assert_close(fraction(allocation), norm(exact_private) / norm(exact), rtol=2e-5, atol=2e-6)
+    torch.testing.assert_close(both / norm(both)[:, None], exact / norm(exact)[:, None])

@@ -24,7 +24,8 @@ from .w24_native_full import DATA_RUN, W24_RUN
 from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
     PEER_WIENER_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
-    WIENER_FACTORIZED_RUN, WIENER_PHASE_RUN, WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, direction_backbone, frozen,
+    WIENER_FACTORIZED_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_PHASE_RUN, WIENER_PRIVATE_RESPONSE_RUN,
+    WIENER_SHAPE_RUN, direction_backbone, frozen,
 )
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_residual import (
@@ -37,6 +38,7 @@ from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, c
 RUN = '20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01'
 FACTORIZED_AUDIT_RUN = '20261208-diagnostic-lora-dura-factorized-attribution-s2026112559-r01'
 PRIVATE_AUDIT_RUN = '20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01'
+JOINT_AUDIT_RUN = '20261208-diagnostic-lora-dura-joint-shape-dose-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -49,6 +51,10 @@ PRIVATE_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'matched_exact_priva
                  'exact_private', 'exact_excluded_shape', 'exact_shape')
 PRIVATE_METRICS = ('learned_private_power', 'matched_private_power', 'oracle_private_power', 'oracle_excluded_power',
                    'oracle_shape_power', 'oracle_private_residual_power')
+JOINT_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'matched_directions', 'matched_allocation',
+               'matched_joint', 'half_exact_shape', 'exact_shape')
+JOINT_METRICS = ('learned_power', 'matched_directions_power', 'matched_allocation_power', 'matched_joint_power',
+                 'oracle_power', 'learned_private_power', 'oracle_private_power')
 
 
 def split_direction(edit, exact_edit):
@@ -111,7 +117,7 @@ def factorized_readouts(head, backbone, dura, threshold, raw, exact):
     return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
 
 
-def private_readouts(head, dura, threshold, raw, exact):
+def response_terms(head, dura, raw, exact):
     scale, observed, *_, predicted = observation_context(dura, raw)
     removed, variance = head.parent_terms(observed, predicted)
     reference = exact / scale
@@ -119,9 +125,14 @@ def private_readouts(head, dura, threshold, raw, exact):
     error = baseline - reference
     geometry = private_chirp_geometry(baseline)
     shape = chirp_shape(error, baseline)
+    learned = head.removed_delta(observed, predicted, removed, variance, geometry=geometry)
+    return scale, observed, removed, learned, shape, geometry, error
+
+
+def private_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, shape, geometry, error = response_terms(head, dura, raw, exact)
     private = private_chirp_edit(error, *geometry)
     complement = shape - private
-    learned = head.removed_delta(observed, predicted, removed, variance, geometry=geometry)
     matched = match_edit_norm(private, learned)
     edits = (torch.zeros_like(learned), learned, matched, .5 * private, private, complement, shape)
     active = offband_power(observed) > threshold
@@ -130,7 +141,35 @@ def private_readouts(head, dura, threshold, raw, exact):
     return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
 
 
+def joint_dose_edits(learned, shape, geometry):
+    original_private = private_chirp_edit(learned, *geometry)
+    exact_private = private_chirp_edit(shape, *geometry)
+    original_complement = learned - original_private
+    exact_complement = shape - exact_private
+    directions = match_edit_norm(exact_private, original_private) + match_edit_norm(exact_complement, original_complement)
+    private_norm = torch.linalg.vector_norm(exact_private, dim=-1, keepdim=True)
+    complement_norm = torch.linalg.vector_norm(exact_complement, dim=-1, keepdim=True)
+    original_private_norm = torch.linalg.vector_norm(original_private, dim=-1, keepdim=True)
+    original_complement_norm = torch.linalg.vector_norm(original_complement, dim=-1, keepdim=True)
+    allocation = (original_private * (private_norm / original_private_norm.clamp_min(1e-12))
+                  + original_complement * (complement_norm / original_complement_norm.clamp_min(1e-12)))
+    return (match_edit_norm(directions, learned), match_edit_norm(allocation, learned),
+            match_edit_norm(shape, learned), original_private, exact_private)
+
+
+def joint_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, shape, geometry, _ = response_terms(head, dura, raw, exact)
+    directions, allocation, joint, learned_private, exact_private = joint_dose_edits(learned, shape, geometry)
+    edits = (torch.zeros_like(learned), learned, directions, allocation, joint, .5 * shape, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    energy = (learned, directions, allocation, joint, shape, learned_private, exact_private)
+    return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
+
+
 def audit_modes(rt):
+    if rt.get('joint_shape_geometry', False):
+        return JOINT_MODES, JOINT_METRICS
     if rt.get('private_response', False):
         return PRIVATE_MODES, PRIVATE_METRICS
     if rt.get('factorized_shape', False):
@@ -148,6 +187,8 @@ def predict(rt):
     if factorized:
         backbone, _ = direction_backbone(rt, contract)
         render = partial(factorized_readouts, head, backbone)
+    elif rt.get('joint_shape_geometry', False):
+        render = partial(joint_readouts, head)
     else:
         render = partial(private_readouts if rt.get('private_response', False) else readouts, head)
 
@@ -215,6 +256,7 @@ def main():
     audit = parser.add_mutually_exclusive_group()
     audit.add_argument('--factorized-interventions', action='store_true')
     audit.add_argument('--private-ceiling', action='store_true')
+    audit.add_argument('--joint-dose', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -223,8 +265,11 @@ def main():
         runs, releases = project / 'runs', project / 'releases'
         factorized = args.factorized_interventions
         private = args.private_ceiling
-        run = PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN
-        fit_run = WIENER_PRIVATE_RESPONSE_RUN if private else WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN
+        joint = args.joint_dose
+        run = JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN
+        fit_run = (WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
+                   else WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN)
+        paired_response = private or joint
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
@@ -233,16 +278,16 @@ def main():
                   fit_root=str(runs / fit_run), wiener_shape_fit_root=str(runs / WIENER_SHAPE_RUN),
                   wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN), wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                   wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                  wiener_exact_shape=True, exact_peer=not private, paired_identity=True, peer_reference=True,
+                  wiener_exact_shape=True, exact_peer=not paired_response, paired_identity=True, peer_reference=True,
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
-                  noise_redraw=private, allowed_gpus=[7, 3, 0, 2, 6])
+                  joint_shape_geometry=joint, noise_redraw=paired_response, allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
             'wiener_debias_fit_root', 'wiener_complex_fit_root', 'wiener_phase_fit_root', 'wiener_fit_root')]
         if factorized:
             rt['wiener_exact_peer_fit_root'] = str(runs / WIENER_EXACT_PEER_RUN)
             rt['external_releases'].append(rt['wiener_exact_peer_fit_root'])
-        if private or factorized:
+        if paired_response or factorized:
             rt['external_releases'].append(str(runs / fit_run / 'source-predictions.json'))
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
