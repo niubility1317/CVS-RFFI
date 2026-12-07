@@ -79,10 +79,12 @@ BOUNDED_ACTIVATION_RUN = "20261207-phase1-shared-bounded-activation-lora-wisig-s
 JOINT_UPDATE_RUN = "20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145"
 NATIVE_COORDINATE_RUN = "20261207-phase1-shared-native-coordinate-lora-wisig-s2026120541-r151"
 PAIRED_INNOVATION_RUN = "20261207-phase1-shared-paired-innovation-lora-wisig-s2026120541-r153"
+DELIVERED_TRAJECTORY_RUN = "20261207-phase1-shared-delivered-trajectory-lora-wisig-s2026120541-r155"
+REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
                      DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN,
                      PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN,
-                     NATIVE_COORDINATE_RUN, PAIRED_INNOVATION_RUN)
+                     NATIVE_COORDINATE_RUN, *REAL_GAIN_JOINT_RUNS)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -452,6 +454,11 @@ TRIALS[PAIRED_INNOVATION_RUN] = {
            "gain_residual_space": "paired_observation", "gain_residual_peer": paired}
     for name, paired in (("clean_calibration", False), ("peer_calibration", True))
 }
+TRIALS[DELIVERED_TRAJECTORY_RUN] = {
+    name: {**TRIALS[PAIRED_INNOVATION_RUN]["peer_calibration"], "clean_trajectory_on_solved": True,
+           "early_reconstruction": early_weight}
+    for name, early_weight in (("clean_solved", 0.), ("clean_solved_early", 1.))
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -469,6 +476,8 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
+    if run == DELIVERED_TRAJECTORY_RUN:
+        return READOUTS + SOLVE_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS
     if run in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
         channels = READOUTS + PRECISION_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS + ("fixed_joint_stability",)
         return channels + ("alternate_output_timing",) if run == NATIVE_COORDINATE_RUN else channels
@@ -757,6 +766,8 @@ def train(runtime, side, arm):
           teacher_confidence=TEACHER_CONFIDENCE if training_reader else None,
           source_v_reads=0, source_truth_reads=0, target_reads=0,
           initialization="fresh", seed=seed, clean_trajectory=trial["clean_trajectory"],
+          clean_trajectory_on_solved=cfg["loss"].get("clean_trajectory_on_solved", False),
+          early_reconstruction_weight=cfg["loss"].get("early_reconstruction", 0.),
           clean_noise=cfg["loss"]["clean_noise"], solve_strength=cfg["model"]["solve_strength"],
           phase_cycles=cfg["model"].get("phase_cycles", 2.), phase_frequency=cfg["loss"].get("phase_frequency", 0.),
           phase_context=cfg["model"].get("phase_context", "short"),
@@ -925,9 +936,11 @@ def verify_weights(root, side, rt, cfg):
         if "gain_residual_space" in trial:
             expected.update(gain_residual_weight=trial["gain_residual"],
                             gain_residual_space=trial["gain_residual_space"])
-        if rt["run_id"] == PAIRED_INNOVATION_RUN:
+        if rt["run_id"] in REAL_GAIN_JOINT_RUNS:
             expected.update(gain_residual_peer=trial["gain_residual_peer"], joint_update=trial["joint_update"],
                             prior_activation=trial["prior_activation"], canonical_prior_weight=trial["canonical_prior"])
+        if rt["run_id"] == DELIVERED_TRAJECTORY_RUN:
+            expected.update(clean_trajectory_on_solved=True, early_reconstruction_weight=trial["early_reconstruction"])
         if "operator_normal_gram" in trial:
             expected["operator_normal_gram_weight"] = trial["operator_normal_gram"]
         if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
@@ -1185,18 +1198,19 @@ def predict(runtime, side):
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
                 if rt["run_id"] in (PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN,
-                                   JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN, PAIRED_INNOVATION_RUN):
+                                   JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN, *REAL_GAIN_JOINT_RUNS):
                     off = model._restore(raw, solve_gain_mode="off", capture=True)
                     for i, (learned, disabled) in enumerate(zip(run.stages, off.stages, strict=True), 1):
                         for position, label in ((0, "innovation"), (2, "output")):
                             difference = learned.trajectory[position] - disabled.trajectory[position]
                             value = (difference.abs().square().mean(-1).sqrt() / rms(raw).flatten())
                             action_batch[arm].setdefault(f"stage_{i}_off_{label}_rms_ratio", []).extend(value.tolist())
-                    extra_modes = ("fixed_rms",) if rt["run_id"] == PAIRED_INNOVATION_RUN else PRECISION_GAIN_READOUTS[1:]
+                    extra_modes = ("fixed_rms",) if rt["run_id"] in REAL_GAIN_JOINT_RUNS else PRECISION_GAIN_READOUTS[1:]
                     wave_set += (off.restored, *(model._restore(raw, solve_gain_mode=mode).restored
                                                  for mode in extra_modes))
                     observed_output = model.config.get("observation_frame", False)
-                    if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
+                    if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN,
+                                       DELIVERED_TRAJECTORY_RUN):
                         states = (run.coarse, run.stages[0].trajectory[2], run.stages[1].trajectory[1])
                         wave_set += tuple(run.timing.apply(state) for state in states) if observed_output else states
                     if rt["run_id"] in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
@@ -1435,7 +1449,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "delivered_total": "delivered_gain", "context_blind": "context_center",
                         "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude", "directional": "scalar",
                         "canonical_prior": "bounded_control", "radial": "cartesian", "native_output": "native_phase",
-                        "peer_calibration": "clean_calibration"}
+                        "peer_calibration": "clean_calibration", "clean_solved_early": "clean_solved"}
         references = {"fixed": ("undamped",), "calibrated": ("undamped", "fixed")}.get(arm, ())
         if arm in matched_arms:
             references = (matched_arms[arm],)
@@ -1445,10 +1459,10 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], reference[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], reference[1:]),
             }
-        if arm in TRIALS[PAIRED_INNOVATION_RUN]:
+        if any(arm in TRIALS[run] for run in REAL_GAIN_JOINT_RUNS):
             comparisons = {"vs_gain_off": hits["solve_gain_off"], "vs_gain_fixed_rms": hits["solve_gain_fixed_rms"]}
-            if arm == "peer_calibration":
-                comparisons["vs_clean_calibration"] = reference
+            if arm in matched_arms:
+                comparisons[f"vs_{matched_arms[arm]}"] = reference
             harmed = int((~final[1:] & controls["raw"][1:]).sum())
             for name, baseline in comparisons.items():
                 reference_harmed = int((~baseline[1:] & controls["raw"][1:]).sum())
@@ -1490,7 +1504,8 @@ def score(runtime):
                      BOUNDED_ACTIVATION_RUN: (CANONICAL_PRIOR_RUN, "canonical_prior", "matched_r138_canonical"),
                      JOINT_UPDATE_RUN: (BOUNDED_ACTIVATION_RUN, "radial", "matched_r142_radial"),
                      NATIVE_COORDINATE_RUN: (JOINT_UPDATE_RUN, "calibrated", "matched_r145_calibrated"),
-                     PAIRED_INNOVATION_RUN: (JOINT_UPDATE_RUN, "fixed", "matched_r145_fixed")}
+                     PAIRED_INNOVATION_RUN: (JOINT_UPDATE_RUN, "fixed", "matched_r145_fixed"),
+                     DELIVERED_TRAJECTORY_RUN: (PAIRED_INNOVATION_RUN, "peer_calibration", "matched_r153_peer")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]

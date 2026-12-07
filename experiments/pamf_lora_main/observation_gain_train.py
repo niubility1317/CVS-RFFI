@@ -288,7 +288,9 @@ def objective(model, batch, weights, *, reader=None):
     if calibrate_stability:
         probe_options["joint_stability_target"] = reference
     before_solve = bool(weights.get("canonical_prior"))
-    result = model._restore(observed, reference=reference, capture=before_solve,
+    early_reconstruction = bool(weights.get("early_reconstruction"))
+    observed_frame = model.config.get("observation_frame", False)
+    result = model._restore(observed, reference=reference, capture=before_solve or early_reconstruction,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
@@ -300,28 +302,31 @@ def objective(model, batch, weights, *, reader=None):
                               joint_stability_target=clean if calibrate_stability else None,
                               **identity_gain_options)
     reconstructed = result.restored.reshape_as(batch["observed"])
+    target = restoration_target(reference, causal, observed_frame)
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
     timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
     costs = dict(
-        reconstruction=relative_error(result.restored, restoration_target(reference, causal,
-                                                                         model.config.get("observation_frame", False))),
+        reconstruction=relative_error(result.restored, target),
         stage_pair=relative_error(reconstructed[:, 0], reconstructed[:, 1]),
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
     if before_solve:
         costs["canonical_prior"] = canonical_prior_error(result, reference)
+    if early_reconstruction:
+        coarse, first = result.coarse, result.stages[0].trajectory[2]
+        if observed_frame:
+            coarse, first = result.timing.apply(coarse), result.timing.apply(first)
+        costs["early_reconstruction"] = .25 * relative_error(coarse, target) + .75 * relative_error(first, target)
     if weights.get("context_signal"):
         costs["context_signal"] = .5 * (
             relative_error(result.context_signal, signal, power(observed).clamp_min(1e-5))
             + relative_error(identity.context_signal, clean)
         )
     if weights.get("temporal_bilinear"):
-        target = restoration_target(reference, causal, model.config.get("observation_frame", False))
         costs["temporal_bilinear"] = (temporal_bilinear_error(result.restored, target) +
                                       temporal_bilinear_error(identity.restored, clean))
     if weights.get("local_waveform"):
-        target = restoration_target(reference, causal, model.config.get("observation_frame", False))
         costs["local_waveform"] = (local_waveform_error(result.restored, target) +
                                    local_waveform_error(identity.restored, clean))
     if weights.get("normal_equation_noise"):
@@ -335,8 +340,14 @@ def objective(model, batch, weights, *, reader=None):
             raise ValueError("Teacher supervision requires the registered frozen source reader")
         costs["clean_teacher"] = clean_teacher_loss(reader, result.restored, batch["clean_teacher_probabilities"])
     if weights.get("clean_trajectory"):
-        # Supervise both pre-solve priors in the original Clean coordinate; keep inference unchanged.
-        costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
+        if weights.get("clean_trajectory_on_solved"):
+            first = identity.stages[0].trajectory[2]
+            if observed_frame:
+                first = identity.timing.apply(first)
+            # Preserve the first delivered Clean state and discourage a new edit on the second solve.
+            costs["clean_trajectory"] = (relative_error(first, clean) + relative_error(identity.restored, first)) / 2
+        else:
+            costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
     if weights.get("phase_frequency"):
         target_cycles = source_phase_cycles(reference, signal, causal, model.config["phase_cycles"])
         predicted_cycles = phase_cycles_from_rotation(result.phase_rotation)
