@@ -310,6 +310,9 @@ class WienerComplexRefinement(nn.Module):
     def context_features(self, baseline, frame):
         return ()
 
+    def edit_parameters(self, features):
+        return self.refinement(features)
+
     def removed_delta(self, observed, predicted_received, removed, log_variance):
         sense, noise, error = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
                                for x in (observed, removed, observed - predicted_received))
@@ -322,7 +325,7 @@ class WienerComplexRefinement(nn.Module):
         iq = [pair((field * frame.conj()).flatten(0, 1)) for field in fields]
         level = log_variance[:, None, None, None].expand(-1, 8, 1, CHIRP_POINTS).flatten(0, 1) / 8
         context = self.context_features(baseline, frame)
-        radial, tangent, return_noise = self.refinement(torch.cat((*iq, level, *context), dim=1)).tanh().unbind(1)
+        radial, tangent, return_noise = self.edit_parameters(torch.cat((*iq, level, *context), dim=1)).tanh().unbind(1)
         radial, tangent, return_noise = (x.reshape_as(baseline.real) for x in (radial, tangent, return_noise))
         local_edit = .5 * sigma * frame * self.smooth(torch.complex(radial, tangent), 9)
         edit = local_edit + .5 * return_noise * noise
@@ -365,6 +368,39 @@ class WienerPeerShapeRefinement(WienerShapeRefinement):
             aligned.append(pair(difference.flatten(0, 1)))
             aligned.append(confidence.flatten(0, 1)[:, None])
         return tuple(aligned)
+
+
+class WienerDirectionCalibratedRefinement(WienerPeerShapeRefinement):
+    """Estimate a feasible direction and calibrate its positive gain per chirp."""
+    def __init__(self, backbone):
+        super().__init__(backbone.parent)
+        self.refinement.load_state_dict(backbone.refinement.state_dict())
+        gain = nn.Sequential(nn.Linear(8, 16), nn.SiLU(), nn.Linear(16, 1))
+        nn.init.zeros_(gain[-1].weight)
+        nn.init.zeros_(gain[-1].bias)
+        self.refinement = nn.ModuleDict({'direction': self.refinement, 'gain': gain})
+
+    def edit_parameters(self, features):
+        return self.refinement['direction'](features)
+
+    def direction_and_gain(self, observed, predicted_received, removed, log_variance):
+        delta = super().removed_delta(observed, predicted_received, removed, log_variance)
+        with torch.no_grad():
+            signals = (observed, observed - removed, removed, observed - predicted_received, delta)
+            observed_chirps, parent, noise, error, direction = (
+                x.unflatten(-1, (8, CHIRP_POINTS)) for x in signals
+            )
+            chirps = (observed_chirps, parent, noise, error, direction)
+            power = [x.abs().square().mean(-1).clamp_min(1e-12) for x in chirps]
+            agreement = [(signal.conj() * direction).real.mean(-1) / (power[i] * power[-1]).sqrt()
+                         for signal, i in ((noise, 2), (error, 3))]
+            features = torch.stack([*(.5 * x.log() for x in power),
+                                    log_variance[:, None].expand_as(power[0]), *agreement], dim=-1)
+        return delta, 2 * self.refinement['gain'](features).sigmoid()
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance):
+        direction, gain = self.direction_and_gain(observed, predicted_received, removed, log_variance)
+        return (direction.unflatten(-1, (8, CHIRP_POINTS)) * gain).flatten(-2)
 
 
 class SplitObservationResidual(nn.Module):

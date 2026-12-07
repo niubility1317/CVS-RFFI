@@ -610,7 +610,8 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
     assert center_magnitude_risk(Aperture(), shifted, clean) > .1
 
 
-@pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer'])
+@pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
+                                    'direction-calibrated'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -627,10 +628,12 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     runner.main()
 
     runs = project / 'runs'
-    run_constant = method.replace('-', '_').upper()
+    calibrated = method == 'direction-calibrated'
+    exact = method.startswith('exact') or calibrated
+    run_constant = 'DIRECTION' if calibrated else method.replace('-', '_').upper()
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
-    key = 'wiener_exact_shape' if method.startswith('exact') else f'wiener_{method.split("-")[0]}'
+    key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
@@ -638,12 +641,16 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
     if method != 'complex':
         assert str(runs / runner.WIENER_COMPLEX_RUN) in runtime['external_releases']
-    if method.startswith(('shape', 'exact')):
+    if method.startswith('shape') or exact:
         assert runtime['wiener_debias_fit_root'] == str(runs / runner.WIENER_DEBIAS_RUN)
         assert runtime['wiener_debias_fit_root'] in runtime['external_releases']
-    if method.startswith('exact'):
+    if exact:
         assert runtime['wiener_shape_fit_root'] == str(runs / runner.WIENER_SHAPE_RUN)
-        assert runtime['exact_peer'] == (method == 'exact-peer')
+        assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated)
+    if calibrated:
+        assert runtime['direction_calibrated']
+        assert runtime['wiener_exact_peer_fit_root'] == str(runs / runner.WIENER_EXACT_PEER_RUN)
+        assert runtime['wiener_exact_peer_fit_root'] in runtime['external_releases']
 
 
 def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
@@ -837,8 +844,54 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
     p2, h2, _ = fit.independent_panels(rx)
     p3, h3, _ = fit.independent_panels(rx, shape=True)
     assert len(heldout) == 100 and size == 600 and table.shape == first.shape
-    combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout))
+    direction, direction_holdout, _ = fit.exact_panels(rx, calibrated=True)
+    assert direction.shape == table.shape and direction_holdout.shape == heldout.shape
+    combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout,
+                               direction.ravel(), direction_holdout))
     assert np.unique(combined).size == len(combined)
+
+
+def test_calibration_starts_at_r35_and_retains_complex_gain_after_scaling():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerDirectionCalibratedRefinement, WienerPeerShapeRefinement,
+    )
+
+    class Parent(torch.nn.Module):
+        def residual_and_baseline(self, observed, expected):
+            return .25 * observed, expected, observed.real.new_zeros(observed.shape[0])
+
+    backbone = WienerPeerShapeRefinement(Parent())
+    with torch.no_grad():
+        backbone.refinement[-1].bias.copy_(torch.tensor([.25, .1, -.4]))
+    head = WienerDirectionCalibratedRefinement(backbone)
+    observed = torch.randn(1, 8192, dtype=torch.complex64)
+    removed = .25 * observed
+    inputs = observed, observed, removed, torch.zeros(1)
+    torch.testing.assert_close(head.removed_delta(*inputs), backbone.removed_delta(*inputs), atol=0, rtol=0)
+    with torch.no_grad():
+        head.refinement['gain'][-1].bias.fill_(-.5)
+    delta, gain = head.direction_and_gain(*inputs)
+    assert (gain > 0).all() and (gain < 1).all()
+    gain.sum().backward()
+    assert all(p.grad is None for p in head.refinement['direction'].parameters())
+    scaled = head.removed_delta(*inputs).unflatten(-1, (8, 1024))
+    assert scaled.abs().sum() < delta.abs().sum()
+    inner = (scaled * (observed - removed).unflatten(-1, (8, 1024)).conj()).sum(-1)
+    torch.testing.assert_close(inner, torch.zeros_like(inner), atol=2e-5, rtol=0)
+
+
+def test_signed_shape_and_gain_losses_distinguish_reversed_edits():
+    from experiments.pamf_lora_main.w24_observation_exact_fit import gain_risk, signed_direction_risk
+
+    target = torch.tensor([1 + .5j, 0 - 1j], dtype=torch.complex64).expand(1, 8, -1)
+    torch.testing.assert_close(signed_direction_risk(.5 * target, target), torch.tensor(0.), atol=1e-6, rtol=0)
+    torch.testing.assert_close(signed_direction_risk(1j * target, target), torch.tensor(1.))
+    torch.testing.assert_close(signed_direction_risk(-target, target), torch.tensor(2.))
+    assert signed_direction_risk(target, torch.zeros_like(target)) == 0
+    gain = torch.full((1, 8, 1), .5)
+    torch.testing.assert_close(gain_risk(2 * target, target, gain), torch.tensor(0.))
+    torch.testing.assert_close(gain_risk(-target, target, torch.zeros_like(gain)), torch.tensor(0.))
+    assert gain_risk(-target, target, gain) > 0
 
 
 def test_direction_audit_separates_signed_oracle_progress_from_wrong_shape():

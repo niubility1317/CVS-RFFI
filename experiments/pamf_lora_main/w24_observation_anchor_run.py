@@ -30,7 +30,8 @@ from .w24_observation_residual import (
     ChirpObservationResidual, LocalPeerSlowPhaseObservationResidual, LocalPhaseObservationResidual,
     PeerChirpObservationResidual, PeerSlowPhaseObservationResidual, PeerWienerObservationResidual,
     SlowPhaseObservationResidual, SpectralObservationResidual,
-    SplitObservationResidual, WienerComplexRefinement, WienerPeerShapeRefinement, WienerShapeRefinement, WienerSlowPhaseRefinement,
+    SplitObservationResidual, WienerComplexRefinement, WienerDirectionCalibratedRefinement, WienerPeerShapeRefinement,
+    WienerShapeRefinement, WienerSlowPhaseRefinement,
     anchor_projection, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
@@ -68,6 +69,7 @@ WIENER_SHAPE_RUN = '20261208-phase1-lora-dura-observation-wiener-local-shape-s20
 WIENER_SHAPE_STABLE_RUN = '20261208-phase1-lora-dura-observation-wiener-shape-consistency-s2026120773-r01'
 WIENER_EXACT_SHAPE_RUN = '20261208-phase1-lora-dura-observation-wiener-exact-shape-s2026120773-r01'
 WIENER_EXACT_PEER_RUN = '20261208-phase1-lora-dura-observation-wiener-exact-peer-s2026120773-r01'
+WIENER_DIRECTION_RUN = '20261208-phase1-lora-dura-observation-wiener-direction-calibrated-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -231,7 +233,19 @@ def exact_shape_parent(rt, contract):
     return frozen_head(parent_rt, contract)
 
 
+def direction_backbone(rt, contract):
+    keys = ('run_root', 'wiener_shape_fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
+            'wiener_phase_fit_root', 'wiener_fit_root')
+    parent_rt = {key: rt[key] for key in keys}
+    parent_rt.update(fit_root=rt['wiener_exact_peer_fit_root'], wiener_exact_shape=True, exact_peer=True,
+                     paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True)
+    return frozen_head(parent_rt, contract)
+
+
 def build_head(rt, contract=None):
+    if rt.get('direction_calibrated', False):
+        backbone, _ = direction_backbone(rt, contract)
+        return WienerDirectionCalibratedRefinement(backbone).to(DEVICE)
     if rt.get('wiener_exact_shape', False):
         parent, _ = exact_shape_parent(rt, contract)
         constructor = WienerPeerShapeRefinement if rt.get('exact_peer', False) else WienerShapeRefinement
@@ -453,7 +467,9 @@ def frozen_head(rt, contract):
     shape_stable = rt.get('shape_stable', False)
     exact_shape = rt.get('wiener_exact_shape', False)
     exact_peer = rt.get('exact_peer', False)
-    expected = next(name for active, name in ((exact_peer, WIENER_EXACT_PEER_RUN), (exact_shape, WIENER_EXACT_SHAPE_RUN),
+    direction = rt.get('direction_calibrated', False)
+    expected = next(name for active, name in ((direction, WIENER_DIRECTION_RUN),
+                    (exact_peer, WIENER_EXACT_PEER_RUN), (exact_shape, WIENER_EXACT_SHAPE_RUN),
                     (shape_stable, WIENER_SHAPE_STABLE_RUN), (wiener_shape, WIENER_SHAPE_RUN),
                     (wiener_debias, WIENER_DEBIAS_RUN), (wiener_complex, WIENER_COMPLEX_RUN),
                     (wiener_phase, WIENER_PHASE_RUN), (peer_wiener, PEER_WIENER_RUN),
@@ -497,6 +513,8 @@ def frozen_head(rt, contract):
             or fit_record.get('wiener_exact_shape', False) != exact_shape
             or fit_record.get('exact_shape_parent') != (WIENER_SHAPE_RUN if exact_shape else None)
             or fit_record.get('exact_peer', False) != exact_peer
+            or fit_record.get('direction_calibrated', False) != direction
+            or fit_record.get('direction_parent') != (WIENER_EXACT_PEER_RUN if direction else None)
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -690,6 +708,7 @@ def main():
     candidate.add_argument('--wiener-shape-stable', action='store_true')
     candidate.add_argument('--wiener-exact-shape', action='store_true')
     candidate.add_argument('--wiener-exact-peer', action='store_true')
+    candidate.add_argument('--wiener-direction-calibrated', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -701,7 +720,8 @@ def main():
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         wiener_shape = args.wiener_shape or args.wiener_shape_stable
-        exact_shape = args.wiener_exact_shape or args.wiener_exact_peer
+        exact_peer = args.wiener_exact_peer or args.wiener_direction_calibrated
+        exact_shape = args.wiener_exact_shape or exact_peer
         distillation = args.wiener_debias or wiener_shape
         wiener_family = args.wiener_complex or distillation or wiener_phase or exact_shape
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
@@ -726,6 +746,7 @@ def main():
                    (args.wiener_shape_stable, WIENER_SHAPE_STABLE_RUN),
                    (args.wiener_exact_shape, WIENER_EXACT_SHAPE_RUN),
                    (args.wiener_exact_peer, WIENER_EXACT_PEER_RUN),
+                   (args.wiener_direction_calibrated, WIENER_DIRECTION_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -749,8 +770,9 @@ def main():
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
                   spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener, wiener_phase=wiener_phase,
                   wiener_complex=args.wiener_complex, wiener_debias=args.wiener_debias, wiener_shape=wiener_shape,
-                  shape_stable=args.wiener_shape_stable, wiener_exact_shape=exact_shape, exact_peer=args.wiener_exact_peer,
-                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or args.wiener_exact_peer
+                  shape_stable=args.wiener_shape_stable, wiener_exact_shape=exact_shape, exact_peer=exact_peer,
+                  direction_calibrated=args.wiener_direction_calibrated,
+                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
@@ -774,6 +796,9 @@ def main():
         if exact_shape:
             rt['wiener_shape_fit_root'] = str(runs / WIENER_SHAPE_RUN)
             rt['external_releases'].append(rt['wiener_shape_fit_root'])
+        if args.wiener_direction_calibrated:
+            rt['wiener_exact_peer_fit_root'] = str(runs / WIENER_EXACT_PEER_RUN)
+            rt['external_releases'].append(rt['wiener_exact_peer_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')
