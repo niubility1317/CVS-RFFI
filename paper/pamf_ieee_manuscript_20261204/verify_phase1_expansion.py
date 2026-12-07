@@ -139,17 +139,32 @@ checks += 1
 assert checks == 154, checks
 
 data_settings = pd.read_csv(root / 'data/data_settings.csv')
-aliases = {'Receiver split 1 or 2': 'Receiver split 1', '1 source receiver': '1 source receivers',
+aliases = {'1 source receiver': '1 source receivers',
            '5 source, common targets': 'Main split',
            '10 classes': '10-class / 16-source-receiver split'}
 import ast
+key_line = text.split('Receiver keys (WiSig IDs): ', 1)[1].split(r'\\', 1)[0]
+receiver_keys = dict(re.findall(r'\b([st][1-7])=(\d+-\d+)', key_line))
+assert set(receiver_keys) == {*(f's{i}' for i in range(1, 7)), *(f't{i}' for i in range(1, 8))}
+for key in ('S10', 'T10'):
+    line = text.split(key + '=', 1)[1].splitlines()[0].split(r'\\', 1)[0].rstrip('.')
+    receiver_keys[key] = [value.strip() for value in line.split(',')]
+    assert len(receiver_keys[key]) == 16
+
+def receiver_ids(cell):
+    if cell in ('S10', 'T10'):
+        return receiver_keys[cell]
+    return [receiver_keys[key.strip()] for key in cell.split(',')]
+
+data_seen = set()
 for fields in rows('tab:data'):
     if len(fields) != 6 or fields[0] == 'Setting':
         continue
     if fields[0] == '1--6 sources, fixed budget':
         # User-supplied PAMF domain-generalization report, Table 22 and its note.
-        assert fields[1:] == ['6', '1--6', '6', '1,080 / 10,800', '1,080'], fields
+        assert fields[1:] == ['multiple combinations', 'six receivers', '6', '1,080 / 10,800', '1,080'], fields
         checks += 6
+        data_seen.add(fields[0])
         continue
     name = aliases.get(fields[0].replace(r'\%', '%'), fields[0].replace(r'\%', '%'))
     match = data_settings[data_settings.name == name]
@@ -159,12 +174,14 @@ for fields in rows('tab:data'):
                 len(ast.literal_eval(row.target_receivers)), int(row.L), int(row.U), int(row.V)]
     if fields[0] == '5 source, common targets':
         expected[2] = 6
-    shown = [int(fields[1]), int(fields[2]), int(fields[3])]
+    shown = [int(fields[3]), len(receiver_ids(fields[1])), len(receiver_ids(fields[2]))]
     shown += [int(v.replace(',', '').strip()) for v in fields[4].split('/')]
     shown += [int(fields[5].replace(',', ''))]
     assert shown == expected, (name, shown, expected)
     checks += 6
-assert checks == 226, checks
+    data_seen.add(fields[0])
+assert len(data_seen) == 13, data_seen
+assert checks == 232, checks
 
 summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
 for fields in rows('tab:main'):
@@ -186,7 +203,7 @@ for fields in rows('tab:main'):
     for x, y in zip(shown, actual):
         assert abs(x - y) < 0.0051, (name, x, y)
         checks += 1
-assert checks == 274, checks
+assert checks == 280, checks
 
 branches = pd.read_csv(root / 'data/branch_summary.csv')
 branch_aliases = {'full three-view': 'Full three-view', 'without PA': 'w/o PA branch',
@@ -205,12 +222,14 @@ for fields in rows('tab:ablation'):
         assert abs(mean - match.iloc[0].accuracy_mean_pct) < 0.0051
         assert abs(sd - match.iloc[0].accuracy_sd_pp) < 0.0051
         checks += 2
-assert checks == 314, checks
+assert checks == 320, checks
 
 # Verify displayed hardware receiver identifiers against both dataset mappings.
 mapping = pd.read_csv(root / 'data/receiver_id_mapping.csv')
 receiver_specs = {
-    r'Main / 1\% / 5\% labeled': ('Main split', 'ManySig', None),
+    'Main split': ('Main split', 'ManySig', None),
+    r'1\% labeled': ('1% labeled', 'ManySig', None),
+    r'5\% labeled': ('5% labeled', 'ManySig', None),
     'Receiver split 1': ('Receiver split 1', 'ManySig', None),
     'Receiver split 2': ('Receiver split 2', 'ManySig', None),
     '1 source receiver': ('1 source receivers', 'ManySig', None),
@@ -219,32 +238,27 @@ receiver_specs = {
     '4 source receivers': ('4 source receivers', 'ManySig', None),
     '5 source, common targets': ('Main split', 'ManySig', 'common'),
     '6 source receivers': ('6 source receivers', 'ManySig', None),
-    '10 classes (a)': ('10-class / 16-source-receiver split', 'ManyRx', 'first'),
-    '10 classes (b)': ('10-class / 16-source-receiver split', 'ManyRx', 'second'),
+    '10 classes': ('10-class / 16-source-receiver split', 'ManyRx', None),
 }
 seen = set()
-for fields in rows('tab:rx_splits'):
-    if fields[0] == 'Setting':
+for fields in rows('tab:data'):
+    if fields[0] in ('Setting', '1--6 sources, fixed budget'):
         continue
-    assert len(fields) == 4 and fields[0] in receiver_specs, fields
+    assert len(fields) == 6 and fields[0] in receiver_specs, fields
     setting, dataset, part = receiver_specs[fields[0]]
     row = data_settings.set_index('name').loc[setting]
     source = ast.literal_eval(row.source_receivers)
     target = ast.literal_eval(row.target_receivers)
     if part == 'common':
         target = target[:6]
-    elif part == 'first':
-        source, target = source[:8], target[:8]
-    elif part == 'second':
-        source, target = source[8:], target[8:]
     labels = mapping[mapping.dataset == dataset].set_index('index').receiver_id
-    assert [x.strip() for x in fields[1].split(',')] == labels.loc[source].tolist(), fields[0]
-    assert [x.strip() for x in fields[2].split(',')] == labels.loc[target].tolist(), fields[0]
+    assert receiver_ids(fields[1]) == labels.loc[source].tolist(), fields[0]
+    assert receiver_ids(fields[2]) == labels.loc[target].tolist(), fields[0]
     assert int(fields[3]) == int(row.classes), fields[0]
     checks += 3
     seen.add(fields[0])
 assert seen == set(receiver_specs)
-assert checks == 347, checks
+assert checks == 356, checks
 
 # The report figure contains the three-view PAMF and twelve generic networks.
 plot = pd.read_csv(root / 'data/report_architecture_crossrx.csv')
@@ -259,7 +273,7 @@ for row in plot.itertuples(index=False):
     assert abs(values.value.mean() - row.estimate) < 1e-9, (row.panel, row.category)
     assert abs(values.value.std(ddof=1) - row.sd) < 1e-9, (row.panel, row.category)
     checks += 2
-assert checks == 399, checks
+assert checks == 408, checks
 
 # The fixed-budget comparison is a single model seed per source combination.
 # Group counts and the common six-target evaluation size are checked per count.
@@ -281,5 +295,5 @@ for method in ('PAMF', 'STAR-RFFI B'):
         group = fixed[(fixed.method == method) & fixed.setting.str.startswith(f'receivers{n}-')]
         assert abs(group.accuracy_mean.mean() - displayed) < 0.0051, (method, n)
         checks += 1
-assert checks == 415, checks
+assert checks == 424, checks
 print(f'PASS: {checks} expanded checks, {len(star_seen)} STAR settings, and {clean_checks} clean values matched formal summaries')

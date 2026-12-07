@@ -37,7 +37,7 @@
 | Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对415项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置及84项新增干净数据结果；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对424项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置及84项干净数据结果；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
