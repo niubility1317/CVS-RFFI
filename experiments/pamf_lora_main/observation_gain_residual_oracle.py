@@ -19,7 +19,7 @@ from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
 from . import observation_gain_stage_measurement_terms as measurement_terms
 from . import simulator_disturbance_counterfactual as simulator_disturbance
-from . import simulator_joint_terms, simulator_measurement_carry
+from . import simulator_joint_terms, simulator_measurement_carry, simulator_physical_noise_factorial
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
@@ -59,10 +59,13 @@ SIMULATOR_DISTURBANCE_RUN = "20261207-diagnostic-source-v-simulator-disturbance-
 SIMULATOR_CARRY_RUN = "20261207-diagnostic-source-v-simulator-measurement-carry-lora-wisig-s2026120541-r167"
 SIMULATOR_CARRY_RECOVERY_RUN = "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168"
 SIMULATOR_CARRY_RUNS = (SIMULATOR_CARRY_RUN, SIMULATOR_CARRY_RECOVERY_RUN)
+SIMULATOR_PHYSICAL_NOISE_RUN = "20261207-diagnostic-source-v-physical-noise-precision-lora-wisig-s2026120541-r171"
+SIMULATOR_NOISE_REPLAY_RUNS = (SIMULATOR_DISTURBANCE_RUN, *SIMULATOR_CARRY_RUNS, SIMULATOR_PHYSICAL_NOISE_RUN)
 SIMULATOR_FROZEN_DIAGNOSTICS = {
     SIMULATOR_TERMS_RUN: simulator_joint_terms,
     SIMULATOR_DISTURBANCE_RUN: simulator_disturbance,
     **dict.fromkeys(SIMULATOR_CARRY_RUNS, simulator_measurement_carry),
+    SIMULATOR_PHYSICAL_NOISE_RUN: simulator_physical_noise_factorial,
 }
 SIMULATOR_FROZEN_RUNS = tuple(SIMULATOR_FROZEN_DIAGNOSTICS)
 STAGE_MEASUREMENT_TERMS_RUN = "20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169"
@@ -1572,7 +1575,7 @@ def predict(runtime, side):
     def diagnostic_batch(clean, received, scene, render):
         if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, *SIMULATOR_FROZEN_RUNS):
             return simulator_metadata_batch(clean, received, scene, render, "cuda",
-                                            include_disturbance=rt["run_id"] in (SIMULATOR_DISTURBANCE_RUN, *SIMULATOR_CARRY_RUNS))
+                                            include_disturbance=rt["run_id"] in SIMULATOR_NOISE_REPLAY_RUNS)
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
 
@@ -1600,14 +1603,22 @@ def predict(runtime, side):
         joint_panel = frozen(joint_runtime, joint_root, side)
         if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), joint_panel[:3], strict=True)):
             raise ValueError("The frozen R158 anchor must match all source packet and group IDs")
+    witness_run, witness_names = None, ()
     if rt["run_id"] in SIMULATOR_CARRY_RUNS:
-        disturbance_root = project / "runs" / SIMULATOR_DISTURBANCE_RUN
-        disturbance_runtime = read(project / "releases" / f"{SIMULATOR_DISTURBANCE_RUN}-release" / "runtime.json")
-        if read(disturbance_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
-            raise ValueError("Expected completed R165 source disturbance predictions")
-        disturbance_panel = frozen(disturbance_runtime, disturbance_root, side)
-        if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), disturbance_panel[:3], strict=True)):
-            raise ValueError("R165 must use the same registered source packet and group IDs")
+        witness_run = SIMULATOR_DISTURBANCE_RUN
+        witness_names = simulator_measurement_carry.DISTURBANCE_ANCHORS
+    elif rt["run_id"] == SIMULATOR_PHYSICAL_NOISE_RUN:
+        witness_run = SIMULATOR_CARRY_RECOVERY_RUN
+        witness_names = ("exact_physical",)
+    if witness_run is not None:
+        witness_root = project / "runs" / witness_run
+        witness_runtime = read(project / "releases" / f"{witness_run}-release" / "runtime.json")
+        if read(witness_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
+            raise ValueError("Expected completed source disturbance reference predictions")
+        witness_panel = frozen(witness_runtime, witness_root, side)
+        if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), witness_panel[:3], strict=True)):
+            raise ValueError("The disturbance reference must use the same registered source packet and group IDs")
+        witness_modes = diagnostic(witness_run).modes
     if not native_only:
         clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
@@ -1664,11 +1675,10 @@ def predict(runtime, side):
             for column, anchor in diagnostic_module.PAIRED_ANCHORS.items():
                 if not np.array_equal(decided[plan.modes.index(column)], joint_panel[-1][j, SIMULATOR_JOINT_MODES.index(anchor)]):
                     raise ValueError("A simulator joint term replay disagrees with the frozen R158 decision")
-        if rt["run_id"] in SIMULATOR_CARRY_RUNS:
-            for anchor in simulator_measurement_carry.DISTURBANCE_ANCHORS:
-                reference_decisions = disturbance_panel[-1][j, simulator_disturbance.MODES.index(anchor)]
-                if not np.array_equal(decided[plan.modes.index(anchor)], reference_decisions):
-                    raise ValueError("The exact initial or legacy final solve differs from frozen R165")
+        for anchor in witness_names:
+            reference_decisions = witness_panel[-1][j, witness_modes.index(anchor)]
+            if not np.array_equal(decided[plan.modes.index(anchor)], reference_decisions):
+                raise ValueError("The physical disturbance intervention differs from its frozen reference")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
@@ -1791,6 +1801,12 @@ def expected(rt):
         evidence.update(stage=2, same_first_stage=True, same_stage_two_prior=True, same_normal_operator=True,
                         second_stage_edit_doses={name: list(doses) for name, doses in measurement_terms.DOSES.items()},
                         first_stage_anchor=plan.parent, simulator_reads=0, clean_reference_inputs=0)
+    if rt["run_id"] == SIMULATOR_PHYSICAL_NOISE_RUN:
+        evidence.update(term_anchor=SIMULATOR_JOINT_RUN, exact_physical_anchor=SIMULATOR_CARRY_RECOVERY_RUN,
+                        fixed_applied_action=True, no_learned_terms_in_factorial=True,
+                        observation_and_noise_power={
+                            mode: list(condition) for mode, condition in simulator_physical_noise_factorial.CONDITIONS.items()
+                        }, oracle_input="same_packet_received_minus_noiseless_source_simulation")
     return evidence
 
 
@@ -1917,13 +1933,16 @@ def score(runtime):
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
             if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN,
-                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, STAGE_MEASUREMENT_TERMS_RUN, *SIMULATOR_CARRY_RUNS):
+                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, STAGE_MEASUREMENT_TERMS_RUN,
+                                SIMULATOR_PHYSICAL_NOISE_RUN, *SIMULATOR_CARRY_RUNS):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
                 elif rt["run_id"] == STAGE_MEASUREMENT_TERMS_RUN:
                     values = measurement_terms.interaction(hits)
                 elif rt["run_id"] in SIMULATOR_CARRY_RUNS:
                     values = simulator_measurement_carry.interaction(hits)
+                elif rt["run_id"] == SIMULATOR_PHYSICAL_NOISE_RUN:
+                    values = simulator_physical_noise_factorial.interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
                     values = hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"]
                 elif rt["run_id"] == PRIOR_ACTION_RUN:
