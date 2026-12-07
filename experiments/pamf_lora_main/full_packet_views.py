@@ -13,7 +13,6 @@ from .data import ROLES, SOURCE, TARGET, VIEWS
 from .full_packet_data import COUNTS, LIMIT, PROTOCOL
 from .packet_data import CHIRPS, PACKET_LEN
 from .packet_physics import NATIVE_RATE, aligned_view, chirp_windows, save_views
-from .runner import activate
 
 WORKERS=16
 
@@ -143,6 +142,8 @@ if __name__=='__main__':
     if a.kind=='dispatch':
         dispatch(rt)
     else:
+        from .runner import activate
+
         activate(rt)
         if a.kind=='smoke':
             smoke(Path(rt['source_root']),root)
