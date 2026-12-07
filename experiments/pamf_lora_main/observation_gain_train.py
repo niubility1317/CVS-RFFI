@@ -287,6 +287,9 @@ def objective(model, batch, weights, *, reader=None):
     calibrate_stability = bool(weights.get("joint_stability"))
     if calibrate_stability:
         probe_options["joint_stability_target"] = reference
+    calibrate_dose = bool(weights.get("joint_dose_calibration"))
+    if calibrate_dose:
+        probe_options["joint_dose_reference"] = reference
     before_solve = bool(weights.get("canonical_prior"))
     early_reconstruction = bool(weights.get("early_reconstruction"))
     observed_frame = model.config.get("observation_frame", False)
@@ -300,6 +303,7 @@ def objective(model, batch, weights, *, reader=None):
                               solve_direction_target=clean if supervise_solve else None,
                               solve_relaxation_target=clean if guide_relaxation else None,
                               joint_stability_target=clean if calibrate_stability else None,
+                              joint_dose_reference=clean if calibrate_dose else None,
                               **identity_gain_options)
     reconstructed = result.restored.reshape_as(batch["observed"])
     target = restoration_target(reference, causal, observed_frame)
@@ -395,6 +399,8 @@ def objective(model, batch, weights, *, reader=None):
         costs["solve_relaxation_target"] = (result.solve_relaxation_error + identity.solve_relaxation_error) / 2
     if calibrate_stability:
         costs["joint_stability"] = (result.joint_stability_error + identity.joint_stability_error) / 2
+    if calibrate_dose:
+        costs["joint_dose_calibration"] = (result.joint_dose_error + identity.joint_dose_error) / 2
     if weights.get("band_precision"):
         mode = weights["band_precision_target"]
         if mode not in ("injected", "remaining"):

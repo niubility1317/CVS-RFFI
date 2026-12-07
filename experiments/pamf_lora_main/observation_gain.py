@@ -31,6 +31,7 @@ JOINT_UPDATE_MODES = ("undamped", "fixed", "calibrated")
 JOINT_STABILITY_MIN = .25
 JOINT_STABILITY_FIXED = (1. + JOINT_STABILITY_MIN) / 2.
 JOINT_STABILITY_WINDOWS = 16
+JOINT_DOSE_LIMIT = 1.25
 
 
 def rms(value):
@@ -475,6 +476,33 @@ def joint_stability_error(fraction, update, target):
     return (F.smooth_l1_loss(fraction, ideal, reduction="none", beta=.1) * usable).mean()
 
 
+class JointDose(nn.Module):
+    """Choose the strength of the learned RHS from the current observation and equation."""
+
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(6, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
+
+    def forward(self, features):
+        return JOINT_DOSE_LIMIT * self.net(features).sigmoid()
+
+    def features(self, innovation, direct_noise, residual, measurement_rhs, learned_rhs):
+        overlap = (measurement_rhs.conj() * learned_rhs).real.mean(-1, keepdim=True)
+        alignment = overlap / (power(measurement_rhs) * power(learned_rhs) + 1e-10).sqrt()
+        levels = [power(x).log1p() for x in (innovation, direct_noise, residual, measurement_rhs, learned_rhs)]
+        return torch.cat((*levels, alignment.clamp(-1., 1.)), dim=-1)
+
+
+def joint_dose_target(equation, measurement_rhs, learned_rhs, intended_update):
+    """Project the legal source update onto the learned term in the joint H metric."""
+    direction = solve_receive_increment(learned_rhs, equation.action, equation.weight, equation.steps,
+                                        equation.precision, diagonal=equation.diagonal)
+    energy = (learned_rhs.conj() * direction).real.mean(-1, keepdim=True).clamp_min(0.)
+    alignment = (learned_rhs.conj() * intended_update - direction.conj() * measurement_rhs).real.mean(-1, keepdim=True)
+    ideal = (alignment / energy.clamp_min(1e-8)).clamp(0., JOINT_DOSE_LIMIT)
+    return ideal, energy / (energy + 1e-6)
+
+
 class StageRead(NamedTuple):
     direction: torch.Tensor | None
     noise: torch.Tensor | None
@@ -490,6 +518,7 @@ class StageRead(NamedTuple):
     precision_gain: PrecisionRead | None = None
     joint_stability: torch.Tensor | None = None
     equation: JointEquation | None = None
+    joint_dose: torch.Tensor | None = None
 
 
 class JointEquation(NamedTuple):
@@ -532,6 +561,7 @@ class Restoration(NamedTuple):
     solve_relaxation_error: torch.Tensor | None = None
     precision_gain_error: torch.Tensor | None = None
     joint_stability_error: torch.Tensor | None = None
+    joint_dose_error: torch.Tensor | None = None
 
 
 def spectral_band_power(wave, bands):
@@ -761,6 +791,9 @@ class ObservationGainRestorer(nn.Module):
                                  if receiver_context is not None and arm in OBSERVATION_ARMS else None)
         if receiver_context is not None and self.receiver_context is None:
             raise ValueError("Receive context requires the observation restoration path")
+        self.joint_dose = JointDose() if config.get("joint_dose_head") else None
+        if self.joint_dose is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
+            raise ValueError("Joint dose requires fixed damping and time-frequency real gain")
 
     def prior_delta(self, features, timing):
         logits = unpack(self.stage.prior(features))
@@ -808,11 +841,24 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
-                 capture_joint=False, joint_learned_transform=None):
+                 capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
+                 fixed_joint_dose=None):
         cfg = self.config
         precision_gain = self.precision_gain
         if capture_joint and (not capture or self.joint_update is None or physics_off):
             raise ValueError("A joint equation readout requires captured active joint solves")
+        if self.joint_dose is not None and (transport or joint_learned_transform is not None):
+            raise ValueError("The joint dose path requires its own learned RHS readout")
+        if fixed_joint_dose is not None and (
+            self.joint_dose is None or physics_off or not 0. <= fixed_joint_dose <= JOINT_DOSE_LIMIT
+        ):
+            raise ValueError("Fixed joint dose requires an active bounded joint dose head")
+        if joint_dose_reference is not None and (
+            self.joint_dose is None or joint_dose_reference.shape != iq.shape or physics_off
+            or fixed_joint_dose is not None or known_noise is not None or known_action is not None
+            or gain_mode != "learned" or solve_gain_mode != "learned"
+        ):
+            raise ValueError("Joint dose supervision requires the native learned source equation")
         if joint_learned_transform is not None and (
             self.joint_update != "fixed" or cfg.get("innovation_context") != "time_frequency_real"
             or gain_mode != "learned" or solve_gain_mode != "learned" or physics_off or transport or capture_joint
@@ -931,6 +977,7 @@ class ObservationGainRestorer(nn.Module):
         noise_errors, direction_errors, dose_errors = [], [], []
         gain_residual_errors, solve_direction_errors, relaxation_errors = [], [], []
         precision_errors, stability_errors = [], []
+        joint_dose_errors = []
         variance = None
         for index in range(2):
             projected = timing.apply(state) if action is None else action.apply(state)
@@ -949,7 +996,7 @@ class ObservationGainRestorer(nn.Module):
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
             solve_relaxation = precision_read = stability_fraction = None
-            equation = None
+            equation = dose = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -1106,7 +1153,29 @@ class ObservationGainRestorer(nn.Module):
                                 undamped = solve_receive_increment(rhs, solve_action, weight, steps, stage_precision)
                                 intended = joint_stability_target / scale - state
                             stability_errors.append(joint_stability_error(local, undamped, intended))
-                    if capture_joint:
+                    if self.joint_dose is not None:
+                        measured_residual = measurement - prior_observation
+                        measured_rhs = weight * solve_action.adjoint(apply_precision(measured_residual, stage_precision))
+                        gain_rhs = physical - measured_rhs
+                        learned_rhs = prior_edit + gain_rhs
+                        features = self.joint_dose.features(innovation, observed - measurement, measured_residual,
+                                                           measured_rhs, learned_rhs)
+                        dose = (self.joint_dose(features) if fixed_joint_dose is None
+                                else torch.full_like(scale, fixed_joint_dose))
+                        if joint_dose_reference is not None:
+                            with torch.no_grad():
+                                equation = JointEquation(state, prior_edit, physical, solve_action, weight,
+                                                         steps, stage_precision, diagonal)
+                                target, usable = joint_dose_target(equation, measured_rhs, learned_rhs,
+                                                                  joint_dose_reference / scale - state)
+                            calibrated = self.joint_dose(features.detach())
+                            loss = F.smooth_l1_loss(calibrated, target, beta=.1, reduction="none")
+                            joint_dose_errors.append((usable * loss).mean())
+                        rhs = measured_rhs + dose * learned_rhs
+                        if capture_joint:
+                            equation = JointEquation(state, dose * prior_edit, measured_rhs + dose * gain_rhs,
+                                                     solve_action, weight, steps, stage_precision, diagonal)
+                    elif capture_joint:
                         equation = JointEquation(state, prior_edit, physical, solve_action, weight,
                                                  steps, stage_precision, diagonal)
                     if joint_learned_transform is not None:
@@ -1144,7 +1213,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
-                                    stability_fraction, equation))
+                                    stability_fraction, equation, dose))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
@@ -1167,10 +1236,12 @@ class ObservationGainRestorer(nn.Module):
         relaxation_error = sum(relaxation_errors) / len(relaxation_errors) if relaxation_errors else None
         precision_error = sum(precision_errors) / len(precision_errors) if precision_errors else None
         stability_error = sum(stability_errors) / len(stability_errors) if stability_errors else None
+        joint_dose_error = sum(joint_dose_errors) / len(joint_dose_errors) if joint_dose_errors else None
         return Restoration(restored * scale, coarse * scale, tuple(traces), signal_prediction, timing.logit, variance,
                            rotation, global_phase, noise_error, amplitude, normalizer, probe_forward, probe_reverse,
                            direction_error, dose_error, probe_solution, source_signal_solution, gain_error, solve_error,
-                           context_signal, timing if capture else None, relaxation_error, precision_error, stability_error)
+                           context_signal, timing if capture else None, relaxation_error, precision_error, stability_error,
+                           joint_dose_error)
 
     def forward(self, iq):
         complex_input = iq.is_complex()
