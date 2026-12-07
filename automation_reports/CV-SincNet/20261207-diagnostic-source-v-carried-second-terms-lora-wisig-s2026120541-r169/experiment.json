@@ -1,0 +1,192 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169",
+  "group_id": "shared-lora-wisig-carried-measurement-terms",
+  "display_name": "纯 IQ 第二阶段扰动与实增益的同方程写回",
+  "description": "冻结各侧 R166 继承版权重，实际首解、先验、观测和求解器完全匹配，单独改动第二阶段写回项。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "native-IQ",
+    "frozen-weights",
+    "second-stage",
+    "same-equation"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166",
+    "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "172974154b84d68e5fbf64a1672c9fb95622f8dc",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "experiments/pamf_lora_main/observation_gain_stage_measurement_terms.py",
+      "experiments/pamf_lora_main/observation_gain.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "复用 R166 每侧固定 600 个源 V 包和完全相同的受扰观测。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧各自复用冻结的 R166 继承权重，本次不训练。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166/SIDE/second_carried/model.pt",
+        "role": "各自同侧合法源 U 从零训练的冻结纯 IQ 模型。"
+      }
+    ],
+    "contract_check_ref": "R166 已完成源域独立评分。直通、完整、原关增益和首解逐包复验。全部使用同侧冻结默认头。",
+    "provenance_verdict": "VERIFIED。复用各侧独立、可追溯的源训练结果。诊断推理读取原生当包 IQ，未读 Clean、模拟器扰动或目标。",
+    "selection_rule": "固定两个写回项的读出和两档共同缩放。诊断用于定位同包误改，无源域晋级。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU0（余 10948 MiB），WiSig GPU1（余 8016 MiB）。其他 owner 保持原状态。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169-release/runtime.json",
+    "stop_rule": "合法源重放、无查询 smoke、同包原判决、R166 的四个逐包预测对照、原生长度或有限值未通过时技术停止。全预测冻结后独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "相对实际首解、完整恢复、两条冻结强对照的逐景改对和误改、接收机分层 95% 区间、逐组退化和两强共同错包修复。",
+      "记录继承偏移、观测创新、两种观测项反投影的 RHS 大小，以及五臂实际步长和同包交互。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "disturbance",
+      "real_gain",
+      "dose",
+      "rx",
+      "tx",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-second-observation-terms",
+      "method": "carried_measurement_terms",
+      "purpose": "固定同一首解后，析分直接扰动、实增益及其共同减量。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stage_measurement_terms.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 0,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "冻结模型 2026120541。固定源 V 2026120319，配对抽样 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-second-observation-terms",
+      "method": "carried_measurement_terms",
+      "purpose": "固定同一首解后，析分直接扰动、实增益及其共同减量。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stage_measurement_terms.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 1,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "冻结模型 2026120541。固定源 V 2026120319，配对抽样 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "所有新读出只用当包 IQ。不会打开模拟器元数据、Clean 或目标。"
+  ],
+  "registered_at": "2026-12-07T06:45:16+00:00"
+}
