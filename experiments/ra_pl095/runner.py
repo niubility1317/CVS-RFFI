@@ -7,7 +7,7 @@ import subprocess
 import time
 
 from experiments.cric_dura_comparison.io import read, write
-from experiments.pamf_comparison_matrix.plan import ADVISOR, CONTEXT
+from experiments.pamf_comparison_matrix.plan import ADVISOR, CONTEXT, SHEN
 from experiments.practical_full_2x2.cache import atomic
 from experiments.practical_full_2x2.plan import TASKS, VIEWS
 from .plan import COMMAND, GPUS, MAX_GPU_WORKERS, MODULE, PROJECT, PYTHON, RELEASE, ROOT, RUN, row_name, settings
@@ -74,6 +74,7 @@ def worker(stage, config):
     if stage == 'smoke':
         import torch
         from experiments.cric_dura_comparison.f_data import SourceDataset
+        from experiments.pamf_comparison_matrix.runner import shen_reader
         from experiments.shen_wisig.runner import create_model, pseudo_loss, smoke, source_contract
         Path(config['output_root']).parent.mkdir(parents=True, exist_ok=False)
         smoke(config, 'cuda:0')
@@ -87,6 +88,14 @@ def worker(stage, config):
         actual_loss.backward()
         if not torch.isfinite(actual_loss) or not torch.isfinite(actual_logits).all():
             raise ValueError('Real U_s forward and pseudo-label loss failed')
+        seed = config['model_seed']
+        old_source = PROJECT / 'runs' / SHEN / f's{seed}' / 'source'
+        reference = shen_reader(old_source, source_contract(config), seed,
+                                dict(run_id=SHEN, row_id=f'shen-wisig-main-s{seed}'), 'cuda:0')
+        with torch.inference_mode():
+            reference_logits = reference.classify_features(reference.features(u.x[:2].to('cuda:0')))
+        if not torch.isfinite(reference_logits).all():
+            raise ValueError('Existing exact-contract checkpoint reader failed')
         logits = torch.tensor([[10., 0.], [0., 0.]], device='cuda:0', requires_grad=True)
         loss, accepted = pseudo_loss(logits, 0.95)
         loss.backward()

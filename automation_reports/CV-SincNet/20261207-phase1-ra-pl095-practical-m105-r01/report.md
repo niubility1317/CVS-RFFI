@@ -23,6 +23,8 @@
 
 主论文设置沿用 clean 和六种 practical 视图、cross-date/cross-RX/cross-both 及既有冻结 DURA-LU 对照；补充设置沿用原始对应视图和目标划分，仅用 raw 读出。目标预测冻结后由独立评分程序关联真值。
 
+2026-12-07 用户提供的项目规则还要求训练后的每行分别完成 `leo_clear_weak`、`leo_low_elev_weak`、`leo_rain_weak` 评测。当前代码仅排入 clean 和六种 practical，三种 weak 场景的数据及评测链接入尚未完成；应补齐并保存逐场景指标后再将实验标记为完成。
+
 ## 执行与存储
 
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
@@ -31,6 +33,8 @@
 实现工作树：`E:/codex/home/worktrees/ra-pl095-wisig/CVS-RFFI-repo`。本地登记字段校验通过，针对性测试覆盖 105 行、阈值和梯度掩码、目标真值不进入预测配置，以及 GPU 准入。2026-12-07 10:39 香港时间的只读检查显示 N607 各 GPU 均有其他计算进程；调度按显存至少 11000 MiB 且计算进程少于 2 条准入，对进程用途未知时按训练处理，每卡最多 1 条本 run worker，最多同时 2 条 GPU worker。
 
 发布前仍需一次独立 P0/P1 审查；侧边对话禁止调用子代理，当前未完成独立审查。代码和登记的提交、推送状态以 Git 为准。随后按项目流程执行 source-only smoke、发布并读回 PID/GPU/日志；不得将当前登记当作已启动。
+
+源域 smoke 已补充读取 Main split 同契约历史真实 checkpoint 并对合法 U_s IQ 前向；该 checkpoint 仅用于 smoke，不作为本次模型初始化。实际远端 smoke 尚未执行。
 
 ## 结果与覆盖
 
