@@ -2,11 +2,13 @@
 """Fit and score matched source-only native IQ restoration variants."""
 
 import argparse
+import json
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import time
 
 import numpy as np
 import torch
@@ -83,7 +85,9 @@ DELIVERED_TRAJECTORY_RUN = "20261207-phase1-shared-delivered-trajectory-lora-wis
 JOINT_DOSE_RUN = "20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157"
 FIRST_LOCAL_RUN = "20261207-phase1-shared-first-local-spectrum-lora-wisig-s2026120541-r161"
 SIGNAL_GUARD_RUN = "20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163"
-JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, SIGNAL_GUARD_RUN)
+SIGNAL_GUARD_RECOVERY_RUN = "20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164"
+SIGNAL_GUARD_RUNS = (SIGNAL_GUARD_RUN, SIGNAL_GUARD_RECOVERY_RUN)
+JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
                      DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN,
@@ -476,6 +480,7 @@ TRIALS[SIGNAL_GUARD_RUN] = {
     f"signal_{mode}": {**TRIALS[JOINT_DOSE_RUN]["dose_source_calibrated"], "observation_signal_guard": mode}
     for mode in ("matched_rms", "projected")
 }
+TRIALS[SIGNAL_GUARD_RECOVERY_RUN] = TRIALS[SIGNAL_GUARD_RUN]
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -868,11 +873,25 @@ def train(runtime, side, arm):
     print("WEIGHTS_FROZEN", side, arm, flush=True)
 
 
+def signal_guard_parent(project):
+    parent_rt, _, parent, parent_cfg = spec(project / "releases" / f"{SIGNAL_GUARD_RUN}-release" / "runtime.json")
+    if parent_rt["run_id"] != SIGNAL_GUARD_RUN:
+        raise ValueError("Expected the original signal guard experiment")
+    return parent_rt, parent, parent_cfg
+
+
+def fitted_arm(root, side, arm, rt):
+    if rt["run_id"] == SIGNAL_GUARD_RECOVERY_RUN and side == "wisig" and arm == "signal_matched_rms":
+        parent_rt, parent, _ = signal_guard_parent(Path(rt["project"]))
+        return parent / side / arm, parent_rt["code_commit"]
+    return root / side / arm, rt["code_commit"]
+
+
 def verify_weights(root, side, rt, cfg):
     for arm, trial in TRIALS[rt["run_id"]].items():
-        folder = root / side / arm
+        folder, fit_commit = fitted_arm(root, side, arm, rt)
         proof = read(folder / "fit.json")
-        expected = dict(status="WEIGHTS_FROZEN", code_commit=rt["code_commit"], variant=arm, source_role="U_s",
+        expected = dict(status="WEIGHTS_FROZEN", code_commit=fit_commit, variant=arm, source_role="U_s",
                         recognizer_reads=0, source_v_reads=0, source_truth_reads=0, target_reads=0,
                         seed=cfg["source_screen"]["model_seed"], initialization="fresh",
                         clean_trajectory=trial["clean_trajectory"], steps=trial.get("steps", cfg["optimizer"]["steps"]))
@@ -969,7 +988,7 @@ def verify_weights(root, side, rt, cfg):
             expected.update(clean_trajectory_on_solved=True, early_reconstruction_weight=trial["early_reconstruction"])
         if rt["run_id"] in JOINT_DOSE_RUNS:
             expected.update(joint_dose_head=True, joint_dose_calibration_weight=trial["joint_dose_calibration"])
-        if rt["run_id"] == SIGNAL_GUARD_RUN:
+        if rt["run_id"] in SIGNAL_GUARD_RUNS:
             expected["observation_signal_guard"] = trial["observation_signal_guard"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
@@ -1155,7 +1174,8 @@ def predict(runtime, side):
     shared.source_access(rt, project, side)
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     arms = TRIALS[rt["run_id"]]
-    models = {arm: load_observation_restorer(root / side / arm / "model.pt", "cuda") for arm in arms}
+    models = {arm: load_observation_restorer(fitted_arm(root, side, arm, rt)[0] / "model.pt", "cuda")
+              for arm in arms}
     fitted = project / "runs" / FIT_REF / side
     reference = {arm: load_observation_restorer(fitted / arm / "model.pt", "cuda") for arm in ("observation", "prior")}
     if rt["run_id"] in (NOISE_RUN, DIRECTION_RUN, SOLVE_RUN, PHASE_RUN, CONTEXT_RUN, COORDINATE_RUN, FIR_RUN, TIMING_RUN, BOUNDARY_RUN, CONTINUOUS_RUN, SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
@@ -1230,7 +1250,7 @@ def predict(runtime, side):
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] == SIGNAL_GUARD_RUN:
+                if rt["run_id"] in SIGNAL_GUARD_RUNS:
                     for i, stage in enumerate(run.stages, 1):
                         predicted = raw - stage.trajectory[0]
                         for edit_name, edit in (("disturbance", stage.noise), ("gain", stage.innovation_edit)):
@@ -1544,7 +1564,12 @@ def score(runtime):
     rt, project, root, cfg = spec(runtime)
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Score only after independent, complete frozen source predictions")
-    matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
+    if rt["run_id"] == SIGNAL_GUARD_RECOVERY_RUN:
+        parent_rt, parent, parent_cfg = signal_guard_parent(project)
+        matrices = {"lora": frozen(parent_rt, project, parent, parent_cfg, "lora"),
+                    "wisig": frozen(rt, project, root, cfg, "wisig")}
+    else:
+        matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
     matched_action, matched_first = {}, {}
     matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
                      OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain"),
@@ -1573,7 +1598,8 @@ def score(runtime):
                      DELIVERED_TRAJECTORY_RUN: (PAIRED_INNOVATION_RUN, "peer_calibration", "matched_r153_peer"),
                      JOINT_DOSE_RUN: (DELIVERED_TRAJECTORY_RUN, "clean_solved", "matched_r155_clean_solved"),
                      FIRST_LOCAL_RUN: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated"),
-                     SIGNAL_GUARD_RUN: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated")}
+                     **{run: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated")
+                        for run in SIGNAL_GUARD_RUNS}}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
@@ -1588,7 +1614,7 @@ def score(runtime):
             parent_arms = list(TRIALS[matched_run])
             matched_action[side] = {arm: parent[3][:, parent_arms.index(matched_arm or arm), READOUTS.index("final")]
                                     for arm in TRIALS[rt["run_id"]]}
-            if rt["run_id"] in (FIRST_LOCAL_RUN, SIGNAL_GUARD_RUN):
+            if rt["run_id"] in (FIRST_LOCAL_RUN, *SIGNAL_GUARD_RUNS):
                 stage_mode = readouts(matched_run).index("stage1_solved_observed")
                 matched_first[side] = parent[3][:, parent_arms.index(matched_arm), stage_mode]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
@@ -1624,8 +1650,57 @@ def child(root, runtime, stage, side=None, arm=None, gpu=None):
             raise RuntimeError(f"Failed {stage} {side} {arm}. See {log.name}")
 
 
+def wait_for_signal_guard_artifact(parent, proof, status):
+    deadline = time.monotonic() + 7200
+    while time.monotonic() < deadline:
+        try:
+            if read(proof).get("status") == status:
+                return
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+        phase = read(parent / "state.json")["status"]
+        if phase in ("TECHNICAL_FAILURE", "SOURCE_SCORED"):
+            raise RuntimeError(f"Original signal guard run reached {phase} without {proof.name}")
+        time.sleep(15.)
+    raise TimeoutError(f"Original signal guard run has not yet produced {proof}")
+
+
+def dispatch_signal_guard_recovery(runtime, rt, project, root, cfg):
+    gpus = rt["gpus"]
+    if set(gpus) != {"wisig"} or len(gpus["wisig"]) != 1:
+        raise ValueError("This recovery owns only the missing WiSig projected training row")
+    parent_rt, parent, parent_cfg = signal_guard_parent(project)
+    if (parent / "wisig" / "signal_projected" / "train.log").exists():
+        raise ValueError("The original WiSig projected row already started")
+    gpu, = gpus["wisig"]
+    root.mkdir()
+    (root / "wisig" / "signal_projected").mkdir(parents=True)
+    (root / "lora").mkdir()
+    atomic(root / "state.json", dict(status="RUNNING", target_reads=0, reused_parent=SIGNAL_GUARD_RUN))
+    try:
+        child(root, runtime, "prepare", "wisig", gpu=gpu)
+        child(root, runtime, "train", "wisig", "signal_projected", gpu)
+        wait_for_signal_guard_artifact(parent, parent / "wisig" / "signal_matched_rms" / "fit.json", "WEIGHTS_FROZEN")
+        child(root, runtime, "predict", "wisig", gpu=gpu)
+        wait_for_signal_guard_artifact(parent, parent / "lora" / "prediction.json", "PREDICTIONS_FROZEN")
+        frozen(parent_rt, project, parent, parent_cfg, "lora")
+        frozen(rt, project, root, cfg, "wisig")
+        atomic(root / "state.json", dict(status="PREDICTIONS_FROZEN", target_reads=0, reused_parent=SIGNAL_GUARD_RUN))
+        child(root, runtime, "score")
+    except (OSError, ValueError, RuntimeError) as exc:
+        atomic(root / "state.json", dict(status="TECHNICAL_FAILURE", reason=str(exc), target_reads=0))
+        raise
+    results = {side: read(root / side / "source-scores.json")["results"] for side in shared.WIDTH}
+    advance = [arm for arm in TRIALS[rt["run_id"]] if all(rows[arm]["passed"] for rows in results.values())]
+    atomic(root / "state.json", dict(status="SOURCE_SCORED", advance=advance, truth_last=True, target_reads=0,
+                                     reused_parent=SIGNAL_GUARD_RUN))
+
+
 def dispatch(runtime):
     rt, project, root, cfg = spec(runtime)
+    if rt["run_id"] == SIGNAL_GUARD_RECOVERY_RUN:
+        dispatch_signal_guard_recovery(runtime, rt, project, root, cfg)
+        return
     gpus = rt["gpus"]
     arms = TRIALS[rt["run_id"]]
     if set(gpus) != set(shared.WIDTH) or any(len(cards) != len(arms) for cards in gpus.values()) or len({
