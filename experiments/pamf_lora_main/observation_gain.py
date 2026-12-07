@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from math import log
+from math import isfinite, log
 from typing import NamedTuple
 
 import torch
@@ -24,6 +24,7 @@ PROBE_SOLVE_STRENGTH = 3.
 PROBE_SOLVE_STEPS = 2
 BAND_LOG_VARIANCE_LIMIT = 1.25
 SOLVE_STRENGTH_BOUNDS = (.15, 3.)
+PHYSICAL_INVERSE_ANCHOR_RIDGE = .05
 SOLVE_RELAXATION_BOUNDS = (.05, 1.5)
 PRECISION_GAIN_MODES = ("directional", "scalar")
 PRECISION_GAIN_LIMIT = 3.
@@ -802,6 +803,15 @@ class ObservationGainRestorer(nn.Module):
             or self.joint_dose is None or arm not in OBSERVATION_ARMS
         ):
             raise ValueError("Second-stage measurement requires a fixed joint-dose observation solve")
+        self.physical_inverse_ridge = config.get("physical_inverse_ridge")
+        if self.physical_inverse_ridge is not None and (
+            not isfinite(self.physical_inverse_ridge)
+            or self.physical_inverse_ridge < PHYSICAL_INVERSE_ANCHOR_RIDGE
+            or self.joint_dose is None or arm != "observation"
+            or config.get("observation_frame") or self.band_reliability is not None
+            or adaptive or relax
+        ):
+            raise ValueError("Physical inversion requires native output and an unweighted fixed joint-dose solve")
         guard = config.get("observation_signal_guard")
         if guard is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Observation signal protection requires the joint time-frequency real-gain solve")
@@ -978,8 +988,10 @@ class ObservationGainRestorer(nn.Module):
             solve_action = known_action
         else:
             solve_action = action
-        base_weight = cfg["solve_strength"]
-        precision = observation_precision(observed, **cfg["precision"]) if action is not None else None
+        physical_inverse = self.physical_inverse_ridge is not None
+        base_weight = 1. / self.physical_inverse_ridge if physical_inverse else cfg["solve_strength"]
+        precision = (observation_precision(observed, **cfg["precision"])
+                     if action is not None and not physical_inverse else None)
         probe_solution = None
         if probe_observation is not None:
             if action_probe is None or probe_observation.shape != iq.shape or known_action is not None or physics_off:
@@ -1174,7 +1186,7 @@ class ObservationGainRestorer(nn.Module):
                     rhs = prior_edit + physical
                     steps = cfg["cg_steps"]
                     diagonal = None
-                    if fixed_joint_stability or self.joint_update == "fixed":
+                    if not physical_inverse and (fixed_joint_stability or self.joint_update == "fixed"):
                         stability_fraction = torch.full_like(scale, JOINT_STABILITY_FIXED)
                         diagonal = stability_fraction.reciprocal() - 1.
                     elif self.joint_stability is not None:
@@ -1191,6 +1203,13 @@ class ObservationGainRestorer(nn.Module):
                         measured_residual = measurement - prior_observation
                         measured_rhs = weight * solve_action.adjoint(apply_precision(measured_residual, stage_precision))
                         gain_rhs = physical - measured_rhs
+                        if physical_inverse:
+                            # Solve (I + beta A* A)x around the current CG starting point.
+                            # The observation anchor follows the same corrected IQ as the adjoint.
+                            anchor_weight = PHYSICAL_INVERSE_ANCHOR_RIDGE * weight
+                            measured_rhs = measured_rhs + anchor_weight * timing.advance(measurement) - state
+                            if apply_gain:
+                                gain_rhs = gain_rhs + anchor_weight * timing.advance(correction)
                         learned_rhs = prior_edit + gain_rhs
                         features = self.joint_dose.features(innovation, observed - measurement, measured_residual,
                                                            measured_rhs, learned_rhs)

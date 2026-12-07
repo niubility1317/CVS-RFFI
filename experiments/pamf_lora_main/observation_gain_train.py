@@ -374,9 +374,15 @@ def objective(model, batch, weights, *, reader=None):
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
     if measurement_loss:
-        peer = batch["observed"].flip((1,)).flatten(0, 1)
+        measurement_target = weights.get("first_measurement_target", "peer")
+        if measurement_target == "noiseless":
+            target_observation = signal
+        elif measurement_target == "peer":
+            target_observation = batch["observed"].flip((1,)).flatten(0, 1)
+        else:
+            raise ValueError("Unknown first-measurement training target")
         costs["first_measurement"] = (
-            first_measurement_error(result.stages[0], observed, peer, measurement_geometry)
+            first_measurement_error(result.stages[0], observed, target_observation, measurement_geometry)
             + first_measurement_error(identity.stages[0], clean, clean, measurement_geometry)
         )
     if before_solve:
