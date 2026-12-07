@@ -1,0 +1,278 @@
+"""Fit the chirp-frame LoRa residual and evaluate bounded DURA updates."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+import os
+from pathlib import Path, PurePosixPath
+
+import numpy as np
+import torch
+
+if not __package__:
+    from experiments import pamf_lora_main
+
+    pamf_lora_main.__path__.append(str(Path(__file__).resolve().parent))
+    __package__ = 'experiments.pamf_lora_main'
+
+from experiments.cric_dura_comparison.io import read, tensor, write
+from experiments.pamf_restoration.models import complex_iq
+
+from .data import TARGET
+from .full_packet_views import native, source_contract, source_role, target_contract
+from .runner import activate
+from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source
+from .w24_native_full import DATA_RUN, SOURCE, VIEWS, W24_RUN, channel_job
+from .w24_native_training import DURA_RUN, dura_model
+from .w24_observation_residual import (
+    ChirpObservationResidual, anchored_unroll, keep_low_noise, observation_context, offband_power,
+)
+from .w24_observation_residual_source import (
+    BATCH, DEVICE, FIRST_NOISY_UPDATE, MODES as OLD_MODES, PER_VIEW, RUN as OLD_RUN, SEED, STEPS,
+    TRAIN_NAMESPACE, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch, select_training_panel,
+)
+from .w24_packet_reconstruction import source_tools
+from .w24_wide_transfer import TRAIN_RUN
+
+
+RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
+TARGET_SEED, PER_RX = 2026120761, 32
+CAL_PER_RX, CLEAN_QUANTILE = 120, .995
+MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
+TARGET_MODES = ('direct', 'chirp_noise_only', 'chirp_anchored')
+CONTRASTS = (
+    ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
+    ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
+    ('chirp_noise_only', 'noise_only'), ('exact_noise_anchored', 'exact_noise_r17'),
+)
+
+
+def aperture_risk(frontend, estimate, target):
+    error = estimate - target
+    full = error.abs().square().mean(-1) / target.abs().square().mean(-1).clamp_min(.05)
+    visible_error, visible_target = (frontend.aperture(x).flatten(1).abs().square().mean(-1)
+                                     for x in (error, target))
+    return (full + 2. * visible_error / visible_target.clamp_min(.01)).mean()
+
+
+def calibrate(data, rx, fit_panel):
+    available = np.ones(len(rx), dtype=bool)
+    available[fit_panel.ravel()] = False
+    rng = np.random.default_rng(SEED + 2)
+    rows = np.concatenate([rng.choice(np.flatnonzero((rx == name) & available), CAL_PER_RX, replace=False)
+                           for name in SOURCE])
+    scores = []
+    for indices in np.array_split(rows, len(rows) // BATCH + 1):
+        raw = as_iq(data[indices])
+        scores.append(offband_power(raw / raw.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()))
+    threshold = torch.quantile(torch.cat(scores), CLEAN_QUANTILE)
+    return float(threshold), len(rows)
+
+
+def fit(rt):
+    root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
+    contract = source_contract(source)
+    parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
+    data, rx, ids, _ = source_role(source, contract, 'U_s')
+    torch.manual_seed(SEED)
+    head = ChirpObservationResidual().to(DEVICE)
+    frontend, _ = source_tools(rt, DEVICE)
+    frontend.requires_grad_(False)
+    with torch.no_grad():
+        received, noiseless = components(TRAIN_NAMESPACE, VIEWS[-1], (ids[0], rx[0], data[0]))
+        raw, clean = as_iq(received[None]), as_iq(noiseless[None])
+        scale, y, channels, coarse, action, variance, predicted = observation_context(parent, raw)
+        estimate = head(y, predicted)
+        result = anchored_unroll(parent, channels, coarse, action, variance, y, estimate)
+        risk = aperture_risk(frontend, estimate, (raw - clean) / scale)
+        if not torch.equal(result, y) or not risk.isfinite() or not float(risk) > 0:
+            raise ValueError('Real no-query smoke did not preserve the zero-radius anchor/aperture contract')
+    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', zero_radius_parity=True, target_reads=0))
+    print('OBSERVATION_ANCHOR_SMOKE PASS', flush=True)
+
+    panels = select_training_panel(rx)
+    features = []
+    with ThreadPoolExecutor(max_workers=6) as pool, torch.no_grad():
+        for scene, rows in zip(VIEWS, panels, strict=True):
+            jobs = ((ids[i], rx[i], data[i]) for i in rows)
+            pairs = list(pool.map(partial(components, TRAIN_NAMESPACE, scene), jobs))
+            for start in range(0, len(pairs), BATCH):
+                received, noiseless = (as_iq(np.stack(x)) for x in zip(*pairs[start:start + BATCH], strict=True))
+                scale, y, *_, predicted = observation_context(parent, received)
+                features.append((y, predicted, (received - noiseless) / scale))
+            print('OBSERVATION_ANCHOR_PAIRS', scene, len(rows), flush=True)
+
+    y, predicted, target = (torch.cat(x) for x in zip(*features, strict=True))
+    sampler = np.random.default_rng(SEED + 1)
+    optimizer = torch.optim.AdamW(head.parameters(), lr=3e-4, weight_decay=1e-4)
+    for step in range(1, STEPS + 1):
+        view = (step - 1) % len(VIEWS)
+        indices = sampler.choice(PER_VIEW, BATCH, replace=False) + view * PER_VIEW
+        batch = tensor(indices.astype(np.int64, copy=False), DEVICE)
+        loss = aperture_risk(frontend, head(y[batch], predicted[batch]), target[batch])
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        grad = torch.nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
+        if step == FIRST_NOISY_UPDATE and not grad > 0:
+            raise ValueError('First noisy aperture supervisions must yield a positive gradient norm')
+        optimizer.step()
+        if step <= FIRST_NOISY_UPDATE or step % 80 == 0:
+            print('OBSERVATION_ANCHOR_UPDATE', step, float(loss.detach()), flush=True)
+    threshold, cal_count = calibrate(data, rx, panels)
+    if not 0 < threshold < 1:
+        raise ValueError('Nonfinite or unusable source threshold')
+    with (root / 'observation-anchor.pt').open('xb') as stream:
+        torch.save(head.state_dict(), stream)
+    write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=STEPS, threshold=threshold,
+          source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
+          parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
+          source_contract=contract['protocol'], parent=DURA_RUN))
+
+
+def frozen(rt):
+    root = Path(rt['run_root'])
+    fit_record = read(root / 'fit.json')
+    if (fit_record['status'], fit_record['steps'], fit_record['parent']) != ('SOURCE_FROZEN', STEPS, DURA_RUN):
+        raise ValueError('Expected preregistered frozen source head')
+    source = Path(rt['source_root'])
+    contract = source_contract(source)
+    if fit_record['source_contract'] != contract['protocol'] or any(
+        fit_record[key] for key in ('target_reads', 'F_reads', 'TX_reads', 'V_reads')
+    ):
+        raise ValueError('Unexpected source fitting identity or permissions')
+    head = ChirpObservationResidual().to(DEVICE).eval()
+    head.load_state_dict(torch.load(root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
+    parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
+    return head, parent, load_classifier(rt, contract, DEVICE), fit_record['threshold'], contract
+
+
+def variants(raw, head, dura, threshold, exact=None):
+    scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
+    active = offband_power(y) > threshold
+    estimate = head(y, predicted)
+    corrected = y - estimate
+    anchored = anchored_unroll(dura, input_iq, coarse, action, variance, corrected, estimate)
+    noise_only = keep_low_noise(raw, corrected * scale, active)
+    protected = keep_low_noise(raw, anchored * scale, active)
+    if exact is None:
+        return (raw, noise_only, protected), active
+    unbounded = complex_iq(dura.unroll(input_iq, coarse, action, variance, measurement=corrected))
+    reference = exact / scale
+    true_noise = y - reference
+    oracle = anchored_unroll(dura, input_iq, coarse, action, variance, reference, true_noise)
+    unguided = keep_low_noise(raw, unbounded * scale, active)
+    effective = torch.where(active[:, None], corrected, y)
+    energy = torch.stack((true_noise.abs().square().mean(-1),
+                          (effective - reference).abs().square().mean(-1),
+                          ((protected - noise_only) / scale).abs().square().mean(-1)), dim=1)
+    return (noise_only, unguided, protected, oracle * scale), active, energy
+
+
+@torch.inference_mode()
+def predict_source(rt):
+    root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
+    head, parent, reader, threshold, contract = frozen(rt)
+    rows, rx, ids = panel(source, contract)
+    data = native(source, 'V', contract['counts']['V'])
+    jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
+    previous = read(old / 'source-predictions.json')
+    if (previous['status'], previous['modes'], previous['views'], previous['physical_ids'],
+            previous['source_truth_reads'], previous['target_reads']) != (
+            'PREDICTIONS_FROZEN', list(OLD_MODES), list(VIEWS), ids, 0, 0):
+        raise ValueError('Expected same blind source panel and v1 frozen controls')
+    decisions, stats = {}, {}
+    with np.load(old / 'predictions.npz', allow_pickle=False) as archive, ThreadPoolExecutor(max_workers=6) as pool:
+        for scene in VIEWS:
+            pairs = pool.map(partial(components, WAVEFORM_NAMESPACE, scene), jobs)
+            chunks, direct, energies, count = [], [], [], 0
+            for start in range(0, len(jobs), BATCH):
+                observed, exact = (as_iq(np.stack(x)) for x in
+                                   zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
+                outputs, active, energy = variants(observed, head, parent, threshold, exact)
+                chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
+                direct.append(class_ids(reader, observed))
+                energies.extend(energy.tolist())
+                count += int(active.sum())
+            if not np.array_equal(np.concatenate(direct), archive[scene][0]):
+                raise ValueError(f'Observation replay did not match the frozen direct source decisions at {scene}')
+            decisions[scene] = np.concatenate((archive[scene], np.concatenate(chunks, axis=1)), axis=0)
+            stats[scene] = dict(active=count, power_median=np.median(energies, axis=0).tolist())
+            print('OBSERVATION_ANCHOR_SOURCE_PREDICTED', scene, len(jobs), flush=True)
+    np.savez(root / 'predictions.npz', **decisions)
+    write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
+          modes=list(MODES), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
+
+
+def positions(ordinal, count):
+    return np.sort(np.random.default_rng([TARGET_SEED, ordinal]).choice(count, PER_RX, replace=False))
+
+
+@torch.inference_mode()
+def predict_target(rt):
+    root, target = (Path(rt[key]) for key in ('run_root', 'target_root'))
+    head, parent, reader, threshold, _ = frozen(rt)
+    count = target_contract(target)['per_receiver']
+    predictions, indices, activity = [], [], []
+    for ordinal, rx in enumerate(TARGET):
+        selected = positions(ordinal, count)
+        indices.append(selected)
+        clean = native(target, rx, count)
+        by_view, counts = [], []
+        for scene in VIEWS:
+            packets = np.stack([channel_job(scene, rx, (int(i), clean[i])) for i in selected])
+            guesses, active_count = [], 0
+            for start in range(0, PER_RX, BATCH):
+                outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold)
+                guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
+                active_count += int(active.sum())
+            by_view.append(np.concatenate(guesses, axis=1))
+            counts.append(active_count)
+        predictions.append(by_view)
+        activity.append(counts)
+        print('OBSERVATION_ANCHOR_TARGET_PREDICTED', rx, PER_RX, flush=True)
+    out = root / 'target-predictions.npz'
+    np.savez(out, decisions=np.asarray(predictions, dtype=np.int16), positions=np.stack(indices))
+    write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=RUN,
+          receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
+          population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
+
+
+def main():
+    from .publish import release, release_commit
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('phase', choices=('publish', 'dispatch', 'fit', 'predict-source', 'score-source', 'predict-target'))
+    parser.add_argument('runtime', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--ssh-config', type=Path)
+    args = parser.parse_args()
+    rt = read(args.runtime)
+    if args.phase == 'publish':
+        rt = {key: rt[key] for key in ('project', 'python', 'frozen_sources')}
+        runs = PurePosixPath(rt['project']) / 'runs'
+        releases = runs.parent / 'releases'
+        data = releases / f'{DATA_RUN}-release' / 'data'
+        rt.update(run_id=RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                  run_root=str(runs / RUN), release_root=str(releases / f'{RUN}-release'),
+                  source_root=str(data / 'source'), target_root=str(data / 'target'),
+                  classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
+                  w24_release_root=str(releases / f'{W24_RUN}-release'),
+                  training_release_root=str(releases / f'{TRAIN_RUN}-release'),
+                  old_run=str(runs / OLD_RUN), allowed_gpus=[7, 0, 2, 6])
+        rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
+                                   'dura_parent', 'w24_release_root', 'training_release_root', 'old_run')]
+        release(Path.cwd(), args.output, rt, args.ssh_config)
+    elif args.phase == 'dispatch':
+        dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__,
+                 phases=('fit', 'predict-source', 'score-source', 'predict-target'))
+    elif args.phase == 'score-source':
+        if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
+            raise ValueError('Independent source truth scorer must run without GPUs')
+        score_source(args.runtime, modes=MODES, contrasts=CONTRASTS)
+    else:
+        activate(rt)
+        {'fit': fit, 'predict-source': predict_source, 'predict-target': predict_target}[args.phase](rt)
+
+
+if __name__ == '__main__':
+    main()

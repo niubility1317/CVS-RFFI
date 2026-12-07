@@ -196,7 +196,9 @@ def predict(rt):
           modes=list(MODES), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
 
-def dispatch(runtime, rt):
+def dispatch(runtime, rt, *, worker_module=None, worker_file=__file__,
+             phases=('fit', 'predict', 'score')):
+    worker_module = __spec__.name if worker_module is None else worker_module
     root = Path(rt['run_root'])
     root.mkdir()
     state = root / 'state.json'
@@ -205,15 +207,15 @@ def dispatch(runtime, rt):
         if not cards:
             raise RuntimeError('No approved GPU with 12 GiB free')
         card = next(gpu for gpu in rt['allowed_gpus'] if gpu in cards)
-        for phase in ('fit', 'predict', 'score'):
-            visible = '' if phase == 'score' else str(card)
+        for phase in phases:
+            visible = '' if phase.startswith('score') else str(card)
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=visible, OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1')
             cwd = Path(rt['release_root'])
-            entry = ['-m', __spec__.name]
-            if phase == 'predict':
+            entry = ['-m', worker_module]
+            if phase.startswith('predict'):
                 cwd = Path(rt['w24_release_root'])
                 env['PYTHONPATH'] = str(cwd)
-                entry = [str(Path(__file__).resolve())]
+                entry = [str(Path(worker_file).resolve())]
             cmd = [sys.executable, '-u', *entry, phase, str(runtime)]
             with (root / f'{phase}.log').open('x') as log:
                 worker = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log,
@@ -221,7 +223,11 @@ def dispatch(runtime, rt):
                 write(state, dict(status='RUNNING', phase=phase, pid=worker.pid, gpu=visible), exclusive=False)
                 if worker.wait():
                     raise RuntimeError(f'{phase} failed, see {phase}.log')
-        write(state, dict(status='SOURCE_SCORED', target_reads=0), exclusive=False)
+        if 'predict-target' in phases:
+            done = dict(status='TARGET_PREDICTIONS_FROZEN', target_truth_reads=0)
+        else:
+            done = dict(status='SOURCE_SCORED', target_reads=0)
+        write(state, done, exclusive=False)
     except Exception as error:
         write(state, dict(status='FAILED', error=str(error)), exclusive=False)
         raise

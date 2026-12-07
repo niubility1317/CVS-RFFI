@@ -65,21 +65,22 @@ class NativeDura(nn.Module):
         action, variance = self.estimator(received, coarse)
         return coarse, action, variance
 
-    def unroll(self, received, coarse, action, variance, *, measurement=None):
+    def unroll(self, received, coarse, action, variance, *, measurement=None, project=None):
         observed = complex_iq(received)
         if measurement is not None:
             if measurement.shape != observed.shape or measurement.dtype != observed.dtype:
                 raise ValueError('Expected a matching complex measurement for every packet')
             observed = measurement
-        current = coarse
+        current = coarse if project is None else pair(observed)
         logvar = (variance.log().clamp(-16, 4) / 8)[:, None, None].expand(-1, 1, NATIVE_LENGTH)
         variance = variance[:, None].expand_as(observed.real)
         for core in self.priors:
             innovation = pair(action.adjoint(observed - action(complex_iq(current))))
             innovation = innovation / (innovation.square().mean((1, 2), keepdim=True) + 1e-6).sqrt()
             proposal = coarse + SCALE * core(torch.cat((received, coarse, current, innovation, logvar), 1))
-            current = pair(weighted_map(action, observed, complex_iq(proposal), variance,
-                                        steps=2, initial=complex_iq(current)))
+            solved = weighted_map(action, observed, complex_iq(proposal), variance,
+                                  steps=2, initial=complex_iq(current))
+            current = pair(solved if project is None else project(solved))
         return current
 
     def forward(self, raw, stage='raw_r17'):

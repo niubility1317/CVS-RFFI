@@ -2,7 +2,9 @@ import pytest
 import torch
 
 from experiments.pamf_lora_main.w24_native_dura import NativeDura
-from experiments.pamf_lora_main.w24_observation_residual import ObservationResidual
+from experiments.pamf_lora_main.w24_observation_residual import (
+    ChirpObservationResidual, ObservationResidual, anchor_projection, keep_low_noise,
+)
 from experiments.pamf_restoration.models import pair
 
 
@@ -56,3 +58,53 @@ def test_corrected_observation_reaches_each_solver_but_prior_keeps_raw_iq(monkey
     torch.testing.assert_close(prior_inputs[-3][:, 6:8], first_innovation)
     with pytest.raises(ValueError, match='measurement'):
         model.unroll(received, coarse, Identity(), variance, measurement=corrected[:, :-1])
+
+
+def test_chirp_model_preserves_zero_output_and_can_learn_in_native_coordinates():
+    model = ChirpObservationResidual()
+    observed = torch.randn(2, 8192, dtype=torch.complex64)
+    estimated = model(observed, observed * .8j)
+    assert torch.equal(estimated, torch.zeros_like(observed))
+    (estimated - observed).abs().square().mean().backward()
+    assert model.network[-1].weight.grad.norm() > 0
+
+
+def test_anchor_blocks_complex_chirp_gain_and_caps_transverse_edits():
+    torch.manual_seed(17)
+    measured = torch.randn(2, 8192, dtype=torch.complex64)
+    noise = torch.randn_like(measured) * .4
+    gain = torch.randn(2, 8, 1, dtype=torch.complex64).expand(-1, -1, 1024).reshape_as(measured)
+    proposed = measured + measured * gain
+    torch.testing.assert_close(anchor_projection(measured, noise, proposed), measured)
+    update = (anchor_projection(measured, noise, 20 * torch.randn_like(measured)) - measured)
+    update, base = (v.unflatten(-1, (8, 1024)) for v in (update, measured))
+    torch.testing.assert_close((update * base.conj()).mean(-1), torch.zeros_like(base[..., 0]), atol=2e-7, rtol=0)
+    assert (update.norm(dim=-1) <= .25 * noise.unflatten(-1, (8, 1024)).norm(dim=-1) + 1e-5).all()
+    assert torch.equal(anchor_projection(measured, noise * 0, proposed), measured)
+
+
+def test_low_noise_bypass_returns_original_iq_exactly():
+    raw = torch.randn(2, 8192, dtype=torch.complex64)
+    candidate = raw + torch.randn_like(raw)
+    actual = keep_low_noise(raw, candidate, torch.tensor([False, True]))
+    assert torch.equal(actual[0], raw[0])
+    assert torch.equal(actual[1], candidate[1])
+
+
+def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path):
+    import numpy as np
+    from experiments.cric_dura_comparison.io import write
+    from experiments.pamf_lora_main.w24_observation_anchor_score import (
+        LIMIT, PER_RX, RUN, TARGET, TARGET_MODES, TARGET_SEED, VIEWS, positions, score,
+    )
+
+    rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
+    decisions = np.zeros((len(TARGET), len(VIEWS), len(TARGET_MODES), PER_RX), dtype=np.int16)
+    write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=RUN,
+          receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
+          population_per_receiver=LIMIT, sample_seed=TARGET_SEED, truth_reads=0,
+          activity=np.zeros((len(TARGET), len(VIEWS)), dtype=int).tolist()))
+    rows[0, 0] = rows[0, 1]
+    np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
+    with pytest.raises(ValueError, match='physical IDs'):
+        score(tmp_path, tmp_path / 'truth-must-not-open.zip')
