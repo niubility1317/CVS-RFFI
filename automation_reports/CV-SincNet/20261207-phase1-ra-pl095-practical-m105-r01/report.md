@@ -3,7 +3,7 @@
 - run_id：`20261207-phase1-ra-pl095-practical-m105-r01`
 - group_id：`phase1-receiver-agnostic-pl095-practical`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED；训练、预测和评分均未启动。
+- 当前登记状态：RUNNING；训练进行中，预测和评分等待各行训练完成。
 
 ## 目的与对照
 
@@ -34,7 +34,14 @@
 
 2026-12-07 用户在获知独立 P0/P1 审查尚未完成后明确同意本次直接启动；该独立审查未执行。代码和登记的提交、推送状态以 Git 为准。发布后核实 source-only smoke、PID/GPU/日志；不得将登记当作已启动。
 
-源域 smoke 已补充读取 Main split 同契约历史真实 checkpoint 并对合法 U_s IQ 前向；该 checkpoint 仅用于 smoke，不作为本次模型初始化。实际远端 smoke 尚未执行。
+源域 smoke 已读取 Main split 同契约历史真实 checkpoint 并对合法 U_s IQ 前向，2026-12-07 启动时通过；该 checkpoint 仅用于 smoke，不作为本次模型初始化。
+
+## 启动核验（2026-12-07）
+
+- 发布提交 `73a189722525e38956e0d5e51b637fac9e94412d`；N607 独立读回 controller PID 1265780，运行目录和命令符合本 run。
+- Main split 种子 2026092701 和 2026092702 分别由 PID 1265925 / GPU 7、PID 1265926 / GPU 2 训练。两个进程及实际 GPU 占用已核实；日志分别增长到第 26 轮和第 24 轮。
+- 种子 2026092701 的第 26 轮读取 U_s 6300 条，0.95 阈值接受 1263 条。属于训练期曝光记录，最终测试指标尚未产生。
+- 调度状态和逐行输出根：`/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-ra-pl095-practical-m105-r01`。剩余行依配置依次启动，冻结预测后独立评分。
 
 ## 结果与覆盖
 
