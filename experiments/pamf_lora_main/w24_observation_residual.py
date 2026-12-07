@@ -527,11 +527,12 @@ def _gain_free_masked_band(spectrum, reference, mask, chirp):
     return (torch.fft.ifft(spectrum, norm='ortho') * chirp).flatten(-2)
 
 
-def protected_outer_edit(edit, baseline, chirp):
-    """Keep the middle coefficients and per-chirp complex gain of the baseline."""
+def protected_outer_edit(edit, baseline, chirp, *, near_only=False):
+    """Keep excluded coefficients and the per-chirp complex gain of the baseline."""
     spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
                            for x in (edit, baseline))
-    return _gain_free_masked_band(spectrum, reference, ~carrier_band_masks(reference)[1], chirp)
+    near, middle, _ = carrier_band_masks(reference)
+    return _gain_free_masked_band(spectrum, reference, near if near_only else ~middle, chirp)
 
 
 def protected_outer_split(edit, baseline, chirp):
@@ -543,9 +544,9 @@ def protected_outer_split(edit, baseline, chirp):
     return low, high, edit - (low + high)
 
 
-def protected_outer_phase(edit, baseline, chirp):
+def protected_outer_phase(edit, baseline, chirp, *, near_only=False):
     _, phase = split_local_quadrature(edit, baseline)
-    return protected_outer_edit(phase, baseline, chirp)
+    return protected_outer_edit(phase, baseline, chirp, near_only=near_only)
 
 
 class CarrierSpectralPrior(nn.Module):
@@ -760,6 +761,13 @@ class WienerOuterPhaseRefinement(WienerPhaseDirectionRefinement):
 
     def project_phase(self, edit, baseline):
         return protected_outer_phase(edit, baseline, self.chirp)
+
+
+class WienerNearPhaseRefinement(WienerOuterPhaseRefinement):
+    """Correct only carrier-relative phase within 8 kHz of each chirp peak."""
+
+    def project_phase(self, edit, baseline):
+        return protected_outer_phase(edit, baseline, self.chirp, near_only=True)
 
 
 class WienerSplitOuterPhaseRefinement(WienerOuterPhaseRefinement):

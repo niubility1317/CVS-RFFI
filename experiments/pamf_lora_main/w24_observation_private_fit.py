@@ -1,6 +1,7 @@
 """Train private waveform response from independently re-noised source views."""
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +22,8 @@ from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
     NATIVE_FS, WienerBalancedDirectionRefinement, WienerCarrierPriorRefinement,
-    WienerJointShapeRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
+    WienerJointShapeRefinement, WienerNearPhaseRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement,
+    WienerPrivateResponseRefinement,
     WienerSplitOuterPhaseRefinement,
     WienerSpectralDirectionRefinement, carrier_band_coordinates, carrier_band_masks, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
@@ -44,12 +46,18 @@ OUTER_PHASE_METRICS = ('outer_phase_cosine', 'learned_outer_phase_power', 'exact
 SPLIT_OUTER_PHASE_METRICS = ('near_phase_cosine', 'far_phase_cosine',
                             'learned_near_phase_power', 'learned_far_phase_power',
                             'exact_near_phase_power', 'exact_far_phase_power')
+NEAR_LADDER_METRICS = ('parent_near_response_error', 'corrected_near_response_error', 'near_response_cosine',
+                      'outside_near_leakage_power')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
 def independent_views(scene, packet):
     primary, reference, redraw = fit_observations(TRAIN_NAMESPACE, scene, packet, redraw=True)
     return primary, redraw, reference
+
+
+def half_noise_view(primary, reference):
+    return reference + .5 * (primary - reference)
 
 
 @torch.no_grad()
@@ -238,10 +246,13 @@ def phase_direction_view(head, inputs, geometry, target, scale):
     return direction, gain, level, target, scale
 
 
-def phase_direction_pair_risk(frontend, first, second):
+def phase_direction_pair_risk(frontend, first, second, *, calibrate_aperture=False):
     losses, edits = [], []
     for direction, gain, level, target, _ in (first, second):
-        optimal = ((direction.detach().conj() * target).real.mean(-1, keepdim=True) / level).clamp(0, 2)
+        if calibrate_aperture:
+            optimal = aperture_calibrated_gain(frontend, direction * level, target)
+        else:
+            optimal = ((direction.detach().conj() * target).real.mean(-1, keepdim=True) / level).clamp(0, 2)
         direction_loss = branch_direction_risk(frontend, direction, target)
         gain_loss = F.smooth_l1_loss(gain, optimal, beta=.10)
         edit = direction * gain.clamp(0, 2) * level
@@ -309,19 +320,43 @@ def carrier_prior_estimate(head, features, indices, *, supervise_prior):
 
 
 def phase_direction_estimate(head, features, indices, view):
+    return view(head, *phase_inputs(features, indices))
+
+
+def phase_inputs(features, indices):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
-    return view(head, (observed, predicted, removed, variance), (unit, axis, inverse), target, scale)
+    return (observed, predicted, removed, variance), (unit, axis, inverse), target, scale
+
+
+def near_noise_response(head, primary_frame, primary, weaker, scale_ratio):
+    """Compare predicted edit and measured change in the same primary phase frame."""
+    differences = (full - weak * scale_ratio for full, weak in zip(primary, weaker, strict=True))
+    return tuple(head.project_phase(chirp_shape(change, primary_frame), primary_frame) for change in differences)
+
+
+def ladder_response(head, threshold, primary, weaker, primary_probe, weaker_probe):
+    def gated(terms, probe):
+        inputs, _, _, _ = terms
+        observed, _, removed, _ = inputs
+        direction, gain, level, _, _ = probe
+        active = (offband_power(observed) > threshold)[:, None]
+        edit = direction * gain.clamp(0, 2) * level
+        return torch.where(active, edit, 0), observed - torch.where(active, removed, 0)
+
+    full, weak = gated(primary, primary_probe), gated(weaker, weaker_probe)
+    return near_noise_response(head, full[1], full, weak, weaker[-1] / primary[-1])
 
 
 @torch.no_grad()
 def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
                     packet_geometry=False, measure_bands=False, phase_direction=False, outer_phase=False,
-                    split_outer_phase=False):
+                    split_outer_phase=False, near_noise_ladder=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
         for view, raw in enumerate((primary, redraw)):
-            inputs, geometry, target, scale = private_terms(head, dura, raw, reference, joint=joint)
+            terms = private_terms(head, dura, raw, reference, joint=joint)
+            inputs, geometry, target, scale = terms
             active = (offband_power(inputs[0]) > threshold)[:, None]
             edit = head.removed_delta(*inputs, geometry=geometry)
             correction = torch.where(active, edit, 0)
@@ -351,7 +386,7 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                 cosine = cosine / (learned_phase.sqrt() * exact_phase.sqrt()).clamp_min(1e-12)
                 phase_metrics = (cosine.clamp(-1, 1), learned_phase, exact_phase)
                 if outer_phase:
-                    spectrum, (_, middle, _) = carrier_band_coordinates(correction, baseline, head.chirp)
+                    spectrum, (near, middle, _) = carrier_band_coordinates(correction, baseline, head.chirp)
                     middle_leakage = (spectrum * middle).abs().square().mean((-2, -1))
                     inner = (correction * baseline.conj()).unflatten(-1, spectrum.shape[-2:]).mean(-1)
                     phase_metrics += (middle_leakage, inner.abs().square().mean(-1))
@@ -362,6 +397,16 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                     signed = [(a.conj() * b).real.mean(-1) / (p.sqrt() * q.sqrt()).clamp_min(1e-12)
                               for a, b, p, q in zip(actual, ideal, observed_power, ideal_power, strict=True)]
                     phase_metrics += (*[x.clamp(-1, 1) for x in signed], *observed_power, *ideal_power)
+                if near_noise_ladder:
+                    weaker = private_terms(head, dura, half_noise_view(raw, reference), reference, joint=joint)
+                    probes = (phase_direction_view(head, *t) for t in (terms, weaker))
+                    response, truth = ladder_response(head, threshold, terms, weaker, *probes)
+                    windows = (frontend.aperture(x)[..., :-2 * EDGE] for x in (truth, truth - response))
+                    angle = (response.conj() * truth).real.mean(-1)
+                    dot_norm = (response.abs().square().mean(-1) * truth.abs().square().mean(-1)).sqrt()
+                    outside_near = (spectrum * ~near).abs().square().mean((-2, -1))
+                    phase_metrics += (*(w.abs().square().mean((-2, -1)) for w in windows),
+                                      (angle / dot_norm.clamp_min(1e-12)).clamp(-1, 1), outside_near)
         before, after = values
         ratio = after[-1] / before[-1]
         pair = tuple(x - y * ratio for x, y in zip(before[:2], after[:2], strict=True))
@@ -398,6 +443,7 @@ def fit_private_response(rt):
     full_phase = rt.get('full_phase', False)
     outer_phase = rt.get('outer_phase', False)
     split_outer_phase = rt.get('split_outer_phase', False)
+    near_noise_ladder = rt.get('near_noise_ladder', False)
     phase_direction = middle_phase or full_phase or outer_phase
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
@@ -420,12 +466,15 @@ def fit_private_response(rt):
                    WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
                    else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
-    head = (WienerSplitOuterPhaseRefinement(backbone) if split_outer_phase
+    head = (WienerNearPhaseRefinement(backbone) if near_noise_ladder
+            else WienerSplitOuterPhaseRefinement(backbone) if split_outer_phase
             else WienerOuterPhaseRefinement(backbone) if outer_phase
             else WienerPhaseDirectionRefinement(backbone, full_band=full_phase) if phase_direction
             else constructor(backbone)).to(DEVICE)
     phase_view = split_phase_direction_view if split_outer_phase else phase_direction_view
     phase_risk = split_phase_direction_pair_risk if split_outer_phase else phase_direction_pair_risk
+    if near_noise_ladder:
+        phase_risk = partial(phase_risk, calibrate_aperture=True)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
@@ -448,6 +497,13 @@ def fit_private_response(rt):
         if phase_direction:
             probes = [phase_view(head, *terms) for terms in (first, second)]
             risk = phase_risk(frontend, *probes)
+            if near_noise_ladder:
+                half = half_noise_view(raw, quiet)
+                weaker = private_terms(head, dura, half, quiet, joint=full_shape)
+                response, target = ladder_response(head, threshold, first, weaker, probes[0], phase_view(head, *weaker))
+                if (torch.equal(half, raw) or torch.equal(half, quiet) or not target.abs().amax() > 0
+                        or not torch.isfinite(target).all() or torch.count_nonzero(response)):
+                    raise ValueError('Real near phase ladder must have a finite, nonzero target and zero initial edit')
         elif balanced:
             probes = tuple((head.directions_and_dose(*t[0], geometry=t[1]), t[2], t[1], t[3], t[0][0] - t[0][2])
                            for t in (first, second))
@@ -477,24 +533,32 @@ def fit_private_response(rt):
                                     packet_geometry=packet_geometry, spectral_directions=spectral,
                                     band_supervision=band_supervision, middle_phase=middle_phase, full_phase=full_phase,
                                     outer_phase=outer_phase, split_outer_phase=split_outer_phase,
+                                    near_noise_ladder=near_noise_ladder,
                                     carrier_prior=carrier_prior,
                                     fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
     if fixed_carrier_prior:
         head.refinement.use_fixed_blend()
 
-    primary_cache, redraw_cache = [], []
+    primary_cache, redraw_cache, weaker_cache = [], [], []
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene, rows in zip(VIEWS, panels, strict=True):
             for raw, other, reference in batch_views(data, ids, rx, rows, scene, pool, view_builder=independent_views):
                 for view, cache in ((raw, primary_cache), (other, redraw_cache)):
                     inputs, geometry, target, scale = private_terms(head, dura, view, reference, joint=full_shape)
                     cache.append((*inputs, *geometry, target, scale))
+                if near_noise_ladder:
+                    inputs, geometry, target, scale = private_terms(
+                        head, dura, half_noise_view(raw, reference), reference, joint=full_shape,
+                    )
+                    weaker_cache.append((*inputs, *geometry, target, scale))
             print('OBSERVATION_PRIVATE_RESPONSE_CACHE', scene, len(rows), flush=True)
     primary_values = tuple(torch.cat(x) for x in zip(*primary_cache, strict=True))
     del primary_cache
     redraw_values = tuple(torch.cat(x) for x in zip(*redraw_cache, strict=True))
     del redraw_cache
+    weaker_values = tuple(torch.cat(x) for x in zip(*weaker_cache, strict=True))
+    del weaker_cache
     steps, width = update_budget(rt), panels.shape[1]
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 1)
     learning_rate = 8e-5 if band_supervision or phase_direction else 1e-4 if balanced else 2e-4
@@ -502,7 +566,14 @@ def fit_private_response(rt):
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
-        if phase_direction:
+        if near_noise_ladder:
+            primary, redraw, weaker = (phase_inputs(cache, indices)
+                                        for cache in (primary_values, redraw_values, weaker_values))
+            first, second, half = (phase_view(head, *terms) for terms in (primary, redraw, weaker))
+            response, target = ladder_response(head, threshold, primary, weaker, first, half)
+            loss = .5 * (phase_risk(frontend, first, second) + phase_risk(frontend, first, half))
+            loss = loss + .60 * bias_risk(frontend, response, target)
+        elif phase_direction:
             views = [phase_direction_estimate(head, cache, indices, phase_view) for cache in (primary_values, redraw_values)]
             loss = phase_risk(frontend, *views)
         elif carrier_prior:
@@ -534,7 +605,7 @@ def fit_private_response(rt):
         if step <= FIRST_NOISY_UPDATE or step % 320 == 0:
             print('OBSERVATION_PRIVATE_RESPONSE_UPDATE', step, float(loss.detach()), flush=True)
 
-    del primary_values, redraw_values
+    del primary_values, redraw_values, weaker_values
     with (root / 'observation-anchor.pt').open('xb') as stream:
         torch.save(head.refinement.state_dict(), stream)
     measure_bands = band_supervision or carrier_prior
@@ -543,7 +614,7 @@ def fit_private_response(rt):
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
         ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
                       measure_bands=measure_bands, phase_direction=phase_direction, outer_phase=outer_phase,
-                      split_outer_phase=split_outer_phase)
+                      split_outer_phase=split_outer_phase, near_noise_ladder=near_noise_ladder)
                   for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
@@ -555,10 +626,13 @@ def fit_private_response(rt):
         metrics = (*metrics, *phase_names)
     if split_outer_phase:
         metrics = (*metrics, *SPLIT_OUTER_PHASE_METRICS)
+    if near_noise_ladder:
+        metrics = (*metrics, *NEAR_LADDER_METRICS)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
-          heldout_packets=len(holdout), student_views=2, independent_student_noise=True,
+          heldout_packets=len(holdout), student_views=3 if near_noise_ladder else 2, independent_student_noise=True,
+          near_noise_ladder=near_noise_ladder, matched_noise_amplitude=.5 if near_noise_ladder else None,
           parameters=sum(p.numel() for p in head.parameters()),
           trainable_parameters=sum(p.numel() for p in head.refinement.parameters() if p.requires_grad),
           target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,

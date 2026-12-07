@@ -173,7 +173,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
-                                       'outer-phase', 'split-outer-phase'])
+                                       'outer-phase', 'split-outer-phase', 'near-ladder'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -183,13 +183,13 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     )
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
-        WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN,
+        WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
            'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
-           'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN}[candidate]
+           'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -623,7 +623,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
                                     'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision',
                                     'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
-                                    'split-outer-phase'])
+                                    'split-outer-phase', 'near-noise-ladder'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -650,11 +650,13 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     middle_phase = method == 'middle-phase'
     full_phase = method == 'full-phase'
     split_outer_phase = method == 'split-outer-phase'
-    outer_phase = method == 'outer-phase' or split_outer_phase
+    near_noise_ladder = method == 'near-noise-ladder'
+    outer_phase = method == 'outer-phase' or split_outer_phase or near_noise_ladder
     spectral = method == 'spectral-direction' or band_supervision or middle_phase or full_phase or outer_phase
     balanced = method in ('balanced-direction', 'packet-geometry') or spectral
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
-    constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
+    constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED',
+                 'near-noise-ladder': 'NEAR_LADDER'}
     run_constant = constants.get(method, method.replace('-', '_').upper())
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
@@ -664,7 +666,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
                                                  'spectral-direction', 'band-supervision', 'carrier-prior',
                                                  'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
-                                                 'split-outer-phase'))
+                                                 'split-outer-phase', 'near-noise-ladder'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -686,6 +688,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime.get('full_phase', False) == full_phase
     assert runtime.get('outer_phase', False) == outer_phase
     assert runtime.get('split_outer_phase', False) == split_outer_phase
+    assert runtime.get('near_noise_ladder', False) == near_noise_ladder
     assert runtime.get('carrier_prior', False) == carrier_prior
     assert runtime.get('fixed_carrier_prior', False) == (method == 'fixed-carrier-prior')
     if balanced:
@@ -1677,3 +1680,37 @@ def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias(monke
     assert torch.equal(sounds['innovation_both_matched'], sounds['learned'])
     assert torch.equal(sounds['full_innovation'], sounds['r55'])
     assert torch.count_nonzero(diag[:, 4:6]) == 0
+
+
+def test_near_noise_ladder_reuses_the_noise_direction_and_protects_other_bands():
+    from experiments.pamf_lora_main.w24_observation_private_fit import half_noise_view, near_noise_response
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerNearPhaseRefinement, carrier_band_coordinates, nominal_chirp,
+    )
+
+    chirp = nominal_chirp()
+    phase = torch.arange(len(chirp), dtype=torch.float64) * (2 * torch.pi / len(chirp))
+    near, middle, far = ((1j * chirp * (phase * tone).cos().float()).repeat(8)[None] for tone in (4, 21, 47))
+    signal = chirp.repeat(8)[None]
+    received = signal + near + middle + far
+    partial = half_noise_view(received, signal)
+    torch.testing.assert_close(partial - signal, (received - signal) * .5)
+    stage = object.__new__(WienerNearPhaseRefinement)
+    torch.nn.Module.__init__(stage)
+    stage.register_buffer('chirp', chirp)
+    projection = stage.project_phase(near + middle + far, signal)
+    torch.testing.assert_close(projection, near, atol=1e-6, rtol=0)
+    spectrum, (mask, _, _) = carrier_band_coordinates(projection, signal, chirp)
+    assert spectrum.masked_select(~mask).abs().max() < 1e-6
+    assert (projection * signal.conj()).reshape(1, 8, -1).mean(-1).abs().max() < 1e-6
+
+    # The weaker view uses a different IQ scale. Remapped into the full view,
+    # equal relative corrections must cancel along with the fixed signal.
+    ratio = torch.tensor([[.8]])
+    change, target = near_noise_response(stage, signal, (near, received),
+                                        (near / ratio, received / ratio), ratio)
+    torch.testing.assert_close(change, torch.zeros_like(change), atol=1e-6, rtol=0)
+    torch.testing.assert_close(target, torch.zeros_like(target), atol=1e-6, rtol=0)
+    _, target = near_noise_response(stage, signal, (near, received),
+                                    (near / ratio, partial / ratio), ratio)
+    torch.testing.assert_close(target, near * .5, atol=1e-6, rtol=0)
