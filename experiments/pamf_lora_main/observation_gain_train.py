@@ -14,8 +14,10 @@ from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor
 
-from .observation_gain import ObservationGainRestorer, noise_dose_error, relative_band_log_variance, rms
-from .shared_iq_restorer import delay_wave, observation_precision, power
+from .observation_gain import (
+    ObservationGainRestorer, frozen_noise_projection, noise_dose_error, relative_band_log_variance, rms,
+)
+from .shared_iq_restorer import apply_precision, delay_wave, observation_precision, power
 from .shared_iq_restorer_train import schedule_batch
 
 
@@ -267,6 +269,26 @@ def native_probe_rotation(clean, phase_aligned):
     return torch.where(magnitude > 1e-8, cross.conj() / magnitude.clamp_min(1e-8), torch.ones_like(cross))
 
 
+def first_measurement_error(stage, observed, peer, geometry):
+    """Train the observation correction actually used by the first joint solve."""
+    scale = rms(observed.detach())
+    # StageRead stores both edits in the same noise-subtraction convention.
+    correction = stage.noise + stage.joint_dose * stage.innovation_edit
+    error = ((observed - peer).detach() - correction) / scale
+    sample_error = power(error).mean()
+    if geometry == "sample":
+        return sample_error
+    if geometry != "adjoint":
+        raise ValueError("Unknown first-measurement geometry")
+    equation = stage.equation
+    action, precision = frozen_noise_projection(equation.action, equation.precision)
+    projected_error = action.adjoint(apply_precision(error, precision))
+    projected_input = action.adjoint(apply_precision(observed.detach() / scale, precision))
+    # The normalization has no dependency on the independent source view.
+    receive_error = (power(projected_error) / power(projected_input).clamp_min(.01)).mean()
+    return .5 * (sample_error + receive_error)
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -321,14 +343,21 @@ def objective(model, batch, weights, *, reader=None):
     early_reconstruction = bool(weights.get("early_reconstruction"))
     early_local = bool(weights.get("first_local_waveform"))
     early_spectral = bool(weights.get("first_local_spectrum"))
+    measurement_loss = bool(weights.get("first_measurement"))
+    measurement_geometry = weights.get("first_measurement_geometry")
+    capture_measurement = measurement_loss and measurement_geometry == "adjoint"
     observed_frame = model.config.get("observation_frame", False)
-    result = model._restore(observed, reference=reference, capture=before_solve or early_reconstruction or early_local or early_spectral,
+    result = model._restore(observed, reference=reference,
+                            capture=before_solve or early_reconstruction or early_local or early_spectral or capture_measurement,
+                            capture_joint=capture_measurement,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
                             **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
-    identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")),
+    identity = model._restore(clean, reference=clean_reference,
+                              capture=bool(weights.get("clean_trajectory")) or capture_measurement,
+                              capture_joint=capture_measurement,
                               solve_direction_target=clean if supervise_solve else None,
                               solve_relaxation_target=clean if guide_relaxation else None,
                               joint_stability_target=clean if calibrate_stability else None,
@@ -344,6 +373,12 @@ def objective(model, batch, weights, *, reader=None):
         clean_identity=relative_error(identity.restored, clean) + relative_error(identity.coarse, clean),
         timing=timing + F.binary_cross_entropy_with_logits(identity.timing_logit[:, 0], torch.zeros_like(clean.real[:, 0])),
     )
+    if measurement_loss:
+        peer = batch["observed"].flip((1,)).flatten(0, 1)
+        costs["first_measurement"] = (
+            first_measurement_error(result.stages[0], observed, peer, measurement_geometry)
+            + first_measurement_error(identity.stages[0], clean, clean, measurement_geometry)
+        )
     if before_solve:
         costs["canonical_prior"] = canonical_prior_error(result, reference)
     if early_reconstruction or early_local or early_spectral:

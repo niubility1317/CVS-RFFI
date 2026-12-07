@@ -88,7 +88,9 @@ SIGNAL_GUARD_RUN = "20261207-phase1-shared-observation-signal-guard-lora-wisig-s
 SIGNAL_GUARD_RECOVERY_RUN = "20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164"
 SIGNAL_GUARD_RUNS = (SIGNAL_GUARD_RUN, SIGNAL_GUARD_RECOVERY_RUN)
 STAGE_MEASUREMENT_RUN = "20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166"
-JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS)
+FIRST_MEASUREMENT_RUN = "20261207-phase1-shared-first-measurement-supervision-lora-wisig-s2026120541-r170"
+STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN)
+JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
                      DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN,
@@ -486,6 +488,11 @@ TRIALS[STAGE_MEASUREMENT_RUN] = {
     f"second_{mode}": {**TRIALS[JOINT_DOSE_RUN]["dose_source_calibrated"], "second_stage_measurement": mode}
     for mode in ("original", "carried")
 }
+TRIALS[FIRST_MEASUREMENT_RUN] = {
+    f"first_measured_{geometry}": {**TRIALS[STAGE_MEASUREMENT_RUN]["second_carried"], "gain_residual": 0.,
+                                  "first_measurement": .375, "first_measurement_geometry": geometry}
+    for geometry in ("sample", "adjoint")
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -858,6 +865,8 @@ def train(runtime, side, arm):
           joint_dose_calibration_weight=cfg["loss"].get("joint_dose_calibration", 0.),
           first_local_waveform_weight=cfg["loss"].get("first_local_waveform", 0.),
           first_local_spectrum_weight=cfg["loss"].get("first_local_spectrum", 0.),
+          first_measurement_weight=cfg["loss"].get("first_measurement", 0.),
+          first_measurement_geometry=cfg["loss"].get("first_measurement_geometry"),
           observation_signal_guard=cfg["model"].get("observation_signal_guard"),
           second_stage_measurement=cfg["model"].get("second_stage_measurement"),
           probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
@@ -997,8 +1006,11 @@ def verify_weights(root, side, rt, cfg):
             expected.update(joint_dose_head=True, joint_dose_calibration_weight=trial["joint_dose_calibration"])
         if rt["run_id"] in SIGNAL_GUARD_RUNS:
             expected["observation_signal_guard"] = trial["observation_signal_guard"]
-        if rt["run_id"] == STAGE_MEASUREMENT_RUN:
+        if rt["run_id"] in STAGE_MEASUREMENT_RUNS:
             expected["second_stage_measurement"] = trial["second_stage_measurement"]
+        if rt["run_id"] == FIRST_MEASUREMENT_RUN:
+            expected.update(first_measurement_weight=trial["first_measurement"],
+                            first_measurement_geometry=trial["first_measurement_geometry"])
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
                             first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
@@ -1262,12 +1274,12 @@ def predict(runtime, side):
                 if action_batch is not None:
                     diagnostics = action_evidence(
                         run, raw, noise_truth, solve_gain=model.innovation_at_solve,
-                        actual_joint_measurement=rt["run_id"] == STAGE_MEASUREMENT_RUN)
+                        actual_joint_measurement=rt["run_id"] in STAGE_MEASUREMENT_RUNS)
                     for key, values in diagnostics.items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] == STAGE_MEASUREMENT_RUN:
+                if rt["run_id"] in STAGE_MEASUREMENT_RUNS:
                     scale = rms(raw).flatten()
                     for i, stage in enumerate(run.stages, 1):
                         offset = stage.observation_offset
@@ -1440,7 +1452,7 @@ def frozen(rt, project, root, cfg, side):
 
 
 def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None, matched_key=None,
-             modes=READOUTS, matched_first=None):
+             modes=READOUTS, matched_first=None, first_reference_key="first_stage_vs_r157_first_stage"):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -1524,17 +1536,19 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
         if matched_first is not None:
             first = hits["stage1_solved_observed"]
             parent_first = matched_first == truth
-            report[arm]["first_stage_vs_r157_first_stage"] = {
+            report[arm][first_reference_key] = {
                 "scenes": {scene: delta(first[j], parent_first[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(first[1:], parent_first[1:]),
             }
             stage_control = {"first_local_spectrum": "first_local_waveform",
-                             "signal_projected": "signal_matched_rms", "second_carried": "second_original"}.get(arm)
+                             "signal_projected": "signal_matched_rms", "second_carried": "second_original",
+                             "first_measured_adjoint": "first_measured_sample"}.get(arm)
             if stage_control is not None:
                 control = decisions[:, list(arms).index(stage_control), modes.index("stage1_solved_observed")] == truth
                 name = {"first_local_waveform": "first_stage_vs_local_waveform_first_stage",
                         "signal_matched_rms": "first_stage_vs_matched_rms_first_stage",
-                        "second_original": "first_stage_vs_original_measurement_first_stage"}[stage_control]
+                        "second_original": "first_stage_vs_original_measurement_first_stage",
+                        "first_measured_sample": "first_stage_vs_sample_measurement_first_stage"}[stage_control]
                 report[arm][name] = {
                     "scenes": {scene: delta(first[j], control[j]) for j, scene in enumerate(original.VIEWS)},
                     "hard": delta(first[1:], control[1:]),
@@ -1561,7 +1575,8 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "canonical_prior": "bounded_control", "radial": "cartesian", "native_output": "native_phase",
                         "peer_calibration": "clean_calibration", "clean_solved_early": "clean_solved",
                         "dose_source_calibrated": "dose_end_to_end", "first_local_spectrum": "first_local_waveform",
-                        "signal_projected": "signal_matched_rms", "second_carried": "second_original"}
+                        "signal_projected": "signal_matched_rms", "second_carried": "second_original",
+                        "first_measured_adjoint": "first_measured_sample"}
         references = {"fixed": ("undamped",), "calibrated": ("undamped", "fixed")}.get(arm, ())
         if arm in matched_arms:
             references = (matched_arms[arm],)
@@ -1625,6 +1640,7 @@ def score(runtime):
                      DELIVERED_TRAJECTORY_RUN: (PAIRED_INNOVATION_RUN, "peer_calibration", "matched_r153_peer"),
                      JOINT_DOSE_RUN: (DELIVERED_TRAJECTORY_RUN, "clean_solved", "matched_r155_clean_solved"),
                      FIRST_LOCAL_RUN: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated"),
+                     FIRST_MEASUREMENT_RUN: (STAGE_MEASUREMENT_RUN, "second_carried", "matched_r166_second_carried"),
                      **{run: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated")
                         for run in (STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS)}}
     matched_key = None
@@ -1641,7 +1657,7 @@ def score(runtime):
             parent_arms = list(TRIALS[matched_run])
             matched_action[side] = {arm: parent[3][:, parent_arms.index(matched_arm or arm), READOUTS.index("final")]
                                     for arm in TRIALS[rt["run_id"]]}
-            if rt["run_id"] in (FIRST_LOCAL_RUN, STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS):
+            if rt["run_id"] in (FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS):
                 stage_mode = readouts(matched_run).index("stage1_solved_observed")
                 matched_first[side] = parent[3][:, parent_arms.index(matched_arm), stage_mode]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
@@ -1651,7 +1667,11 @@ def score(runtime):
                                                                        TRIALS[rt["run_id"]],
                                                                        matched_action=matched_action.get(side),
                                                                        matched_key=matched_key, modes=readouts(rt["run_id"]),
-                                                                       matched_first=matched_first.get(side))))
+                                                                       matched_first=matched_first.get(side),
+                                                                        first_reference_key=(
+                                                                            "first_stage_vs_r166_first_stage"
+                                                                            if rt["run_id"] == FIRST_MEASUREMENT_RUN
+                                                                            else "first_stage_vs_r157_first_stage"))))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):
