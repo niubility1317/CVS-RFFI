@@ -27,9 +27,9 @@ from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
     ChirpObservationResidual, LocalPeerSlowPhaseObservationResidual, LocalPhaseObservationResidual,
-    PeerChirpObservationResidual,
-    PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, SpectralObservationResidual,
-    SplitObservationResidual, anchored_unroll, keep_low_noise,
+    PeerChirpObservationResidual, PeerSlowPhaseObservationResidual, PeerWienerObservationResidual,
+    SlowPhaseObservationResidual, SpectralObservationResidual,
+    SplitObservationResidual, anchor_projection, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
@@ -57,6 +57,7 @@ PHASE_INCREMENT_RUN = '20261207-phase1-lora-dura-observation-phase-increment-s20
 LOCAL_PEER_RUN = '20261207-phase1-lora-dura-observation-local-peer-s2026120773-r01'
 PHASE_PAIR_RUN = '20261207-phase1-lora-dura-observation-phase-pair-s2026120773-r01'
 SPECTRAL_RESIDUAL_RUN = '20261207-phase1-lora-dura-observation-spectral-residual-s2026120773-r01'
+PEER_WIENER_RUN = '20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -173,6 +174,8 @@ def calibrate(data, rx, fit_panel):
 
 
 def build_head(rt):
+    if rt.get('peer_wiener', False):
+        return PeerWienerObservationResidual().to(DEVICE)
     if rt.get('spectral_residual', False):
         return SpectralObservationResidual().to(DEVICE)
     if rt.get('local_peer', False):
@@ -229,10 +232,18 @@ def fit(rt):
         raw, clean = as_iq(received[None]), as_iq(noiseless[None])
         scale, y, channels, coarse, action, variance, predicted = observation_context(parent, raw)
         estimate = head(y, predicted)
-        result = anchored_unroll(parent, channels, coarse, action, variance, y, estimate)
+        peer_wiener = rt.get('peer_wiener', False)
+        radius = torch.zeros_like(estimate) if peer_wiener else estimate
+        result = anchored_unroll(parent, channels, coarse, action, variance, y, radius)
         risk = aperture_risk(frontend, estimate, (raw - clean) / scale)
         if not torch.equal(result, y) or not risk.isfinite() or not float(risk) > 0:
             raise ValueError('Real no-query smoke did not preserve the zero-radius anchor/aperture contract')
+        if peer_wiener:
+            for projection in (anchor_projection, phase_preserving_projection):
+                output = anchored_unroll(parent, channels, coarse, action, variance, y - estimate, estimate,
+                                         projection=projection)
+                if output.shape != y.shape or not output.isfinite().all():
+                    raise ValueError('The Wiener observation did not produce finite native DURA output')
         if center_phase:
             phase_risk = center_phase_risk(frontend, y - estimate, clean / scale, use_increments=phase_increment)
             if not phase_risk.isfinite() or not phase_risk > 0:
@@ -312,7 +323,7 @@ def fit(rt):
           center_phase=center_phase, local_phase=rt.get('local_phase', False), slow_phase=rt.get('slow_phase', False),
           coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment,
           local_peer=rt.get('local_peer', False), phase_pair=phase_pair,
-          spectral_residual=rt.get('spectral_residual', False)))
+          spectral_residual=rt.get('spectral_residual', False), peer_wiener=rt.get('peer_wiener', False)))
 
 
 def frozen_head(rt, contract):
@@ -329,7 +340,9 @@ def frozen_head(rt, contract):
     local_peer = rt.get('local_peer', False)
     phase_pair = rt.get('phase_pair', False)
     spectral_residual = rt.get('spectral_residual', False)
-    expected = next(name for active, name in ((spectral_residual, SPECTRAL_RESIDUAL_RUN), (phase_pair, PHASE_PAIR_RUN),
+    peer_wiener = rt.get('peer_wiener', False)
+    expected = next(name for active, name in ((peer_wiener, PEER_WIENER_RUN),
+                    (spectral_residual, SPECTRAL_RESIDUAL_RUN), (phase_pair, PHASE_PAIR_RUN),
                     (local_peer, LOCAL_PEER_RUN),
                     (phase_increment, PHASE_INCREMENT_RUN),
                     (coherent_phase, COHERENT_PHASE_RUN), (slow_phase, SLOW_PHASE_RUN),
@@ -356,6 +369,7 @@ def frozen_head(rt, contract):
             or fit_record.get('local_peer', False) != local_peer
             or fit_record.get('phase_pair', False) != phase_pair
             or fit_record.get('spectral_residual', False) != spectral_residual
+            or fit_record.get('peer_wiener', False) != peer_wiener
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -533,6 +547,7 @@ def main():
     candidate.add_argument('--local-peer', action='store_true')
     candidate.add_argument('--phase-pair', action='store_true')
     candidate.add_argument('--spectral-residual', action='store_true')
+    candidate.add_argument('--peer-wiener', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -542,7 +557,8 @@ def main():
         data = releases / f'{DATA_RUN}-release' / 'data'
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
-        center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase or args.spectral_residual
+        center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
+                        or args.spectral_residual or args.peer_wiener)
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor or args.split_amplitude))
         paired_identity = args.paired_identity or peer_reference
@@ -553,6 +569,7 @@ def main():
                    (args.coherent_phase, COHERENT_PHASE_RUN), (args.split_amplitude, SPLIT_AMPLITUDE_RUN),
                    (args.phase_increment, PHASE_INCREMENT_RUN), (args.local_peer, LOCAL_PEER_RUN),
                    (args.phase_pair, PHASE_PAIR_RUN), (args.spectral_residual, SPECTRAL_RESIDUAL_RUN),
+                   (args.peer_wiener, PEER_WIENER_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
@@ -564,13 +581,13 @@ def main():
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw or args.phase_pair,
+                  expanded_peer=args.expanded_peer or args.peer_wiener, noise_redraw=args.noise_redraw or args.phase_pair,
                   center_phase=center_phase,
-                  phase_anchor=args.phase_anchor or slow_phase or args.spectral_residual,
+                  phase_anchor=args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener,
                   local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
-                  spectral_residual=args.spectral_residual,
+                  spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',

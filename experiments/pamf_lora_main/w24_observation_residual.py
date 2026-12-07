@@ -1,9 +1,11 @@
 """Estimate additive complex interference in DURA's observation coordinates."""
 
+import math
+from functools import partial
+
 import torch
 from torch import nn
 from torch.nn import functional as F
-from functools import partial
 
 from experiments.pamf_restoration.models import complex_iq, pair
 
@@ -117,6 +119,54 @@ def local_peer_reference(chirps):
         reference.append((weight * gain * unknown[:, None]).sum(dim=2) / support.clamp_min(1e-8))
         reliability.append(support / (count - 1))
     return tuple(torch.stack(halves, dim=-1).flatten(-2) for halves in (reference, reliability))
+
+
+class PeerWienerObservationResidual(nn.Module):
+    """Estimate the current chirp from a noisy peer spectrum and its own IQ."""
+    def __init__(self):
+        super().__init__()
+        self.register_buffer('chirp', nominal_chirp(), persistent=False)
+        far = torch.fft.fftfreq(CHIRP_POINTS).abs() >= 1 / 3
+        self.register_buffer('far', far, persistent=False)
+        self.calibration = nn.Sequential(
+            nn.Conv1d(6, 24, 9, padding=4, padding_mode='circular'), nn.SiLU(),
+            nn.Conv1d(24, 24, 9, padding=16, dilation=4, padding_mode='circular'), nn.SiLU(),
+            nn.Conv1d(24, 2, 1),
+        )
+        nn.init.zeros_(self.calibration[-1].weight)
+        nn.init.zeros_(self.calibration[-1].bias)
+
+    @staticmethod
+    def smooth_power(power):
+        padded = F.pad(power.flatten(0, 1)[:, None], (4, 4), mode='circular')
+        return F.avg_pool1d(padded, 9, stride=1).reshape_as(power)
+
+    def noise_power(self, spectrum):
+        return (spectrum[..., self.far].abs().square().median(-1, keepdim=True).values /
+                math.log(2)).clamp_min(1e-6)
+
+    def forward(self, observed, predicted_received):
+        waveform, model = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+                           for x in (observed, predicted_received))
+        reference, _ = peer_reference(waveform)
+        current, peer, prior = (torch.fft.fft(x, norm='ortho') for x in (waveform, reference, model))
+        noise = self.noise_power(current)
+        peer_noise = self.noise_power(peer)
+        common = (self.smooth_power(peer.abs().square()) - peer_noise).clamp_min(0)
+        private = (self.smooth_power((current - peer).abs().square()) - noise - peer_noise).clamp_min(0)
+        bins = current.abs().square()
+        agreement = (current * peer.conj()).real / (current.abs() * peer.abs()).clamp_min(1e-6)
+        evidence = (common, private, bins, prior.abs().square(), peer_noise.expand_as(bins))
+        features = torch.cat((torch.stack(evidence, dim=-2).div(noise.unsqueeze(-2)).log1p(),
+                              agreement.unsqueeze(-2)), dim=-2)
+        adjust = self.calibration(features.flatten(0, 1)).tanh().mul(2).exp()
+        common_scale, private_scale = adjust.unflatten(0, current.shape[:2]).unbind(dim=-2)
+        common = common * common_scale
+        peer_gain = common / (common + peer_noise)
+        uncertainty = private * private_scale + peer_gain * peer_noise
+        innovation = current - peer_gain * peer
+        residual = noise / (noise + uncertainty) * innovation
+        return (torch.fft.ifft(residual, norm='ortho') * self.chirp).reshape_as(observed)
 
 
 class PeerChirpObservationResidual(ChirpObservationResidual):

@@ -3,7 +3,7 @@ import torch
 
 from experiments.pamf_lora_main.w24_native_dura import NativeDura
 from experiments.pamf_lora_main.w24_observation_residual import (
-    ChirpObservationResidual, ObservationResidual, anchor_projection, keep_low_noise,
+    ChirpObservationResidual, ObservationResidual, PeerWienerObservationResidual, anchor_projection, keep_low_noise,
 )
 from experiments.pamf_restoration.models import pair
 
@@ -67,6 +67,22 @@ def test_chirp_model_preserves_zero_output_and_can_learn_in_native_coordinates()
     assert torch.equal(estimated, torch.zeros_like(observed))
     (estimated - observed).abs().square().mean().backward()
     assert model.network[-1].weight.grad.norm() > 0
+
+
+def test_peer_wiener_retains_coherent_tone_and_reduces_independent_noise():
+    model = PeerWienerObservationResidual()
+    sample = torch.arange(1024)
+    tone = torch.exp(2j * torch.pi * 19 * sample / sample.numel())
+    clean = (tone * model.chirp).repeat(8).unsqueeze(0)
+    noise = torch.randn(clean.shape, generator=torch.Generator().manual_seed(17), dtype=clean.dtype) * .4
+    observed = clean + noise
+    corrected = observed - model(observed, torch.zeros_like(observed))
+
+    assert (corrected - clean).abs().square().mean() < .5 * noise.abs().square().mean()
+    assert (clean.conj() * corrected).mean().abs() > .9
+    (corrected - clean).abs().square().mean().backward()
+    gradient = model.calibration[-1].weight.grad
+    assert torch.isfinite(gradient).all() and gradient.norm() > 0
 
 
 def test_anchor_blocks_complex_chirp_gain_and_caps_transverse_edits():
