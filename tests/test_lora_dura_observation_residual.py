@@ -440,3 +440,22 @@ def test_independent_observation_averages_use_matching_prefixes():
     assert len(observed) == 4
     for estimate, count in zip(observed, (2, 4, 8, 16), strict=True):
         np.testing.assert_array_equal(estimate, views[:count].mean(axis=0))
+
+
+def test_paired_center_phase_loss_aligns_independent_views_at_different_scales():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import paired_center_phase_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 432))
+
+    clean = torch.ones(2, 8 * 432, dtype=torch.complex64)
+    clean[:, 2] = .001
+    shifted_first = (2j * clean).requires_grad_()
+    shifted_second = (3 * clean).requires_grad_()
+    assert paired_center_phase_risk(Aperture(), 2 * clean, .25 * clean, 2 * clean, torch.full((2, 1), 8.)) == 0
+    loss = paired_center_phase_risk(Aperture(), shifted_first, shifted_second, clean, torch.full((2, 1), 1 / 3))
+    loss.backward()
+    assert loss > 0
+    assert torch.isfinite(shifted_first.grad).all() and torch.count_nonzero(shifted_first.grad) > 0
+    assert torch.isfinite(shifted_second.grad).all() and torch.count_nonzero(shifted_second.grad) > 0
