@@ -26,7 +26,8 @@ from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source, tra
 from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
-    ChirpObservationResidual, LocalPhaseObservationResidual, PeerChirpObservationResidual,
+    ChirpObservationResidual, LocalPeerSlowPhaseObservationResidual, LocalPhaseObservationResidual,
+    PeerChirpObservationResidual,
     PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, SplitObservationResidual, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
@@ -52,6 +53,7 @@ SLOW_PHASE_RUN = '20261207-phase1-lora-dura-observation-slow-phase-s2026120773-r
 COHERENT_PHASE_RUN = '20261207-phase1-lora-dura-observation-coherent-phase-s2026120773-r01'
 SPLIT_AMPLITUDE_RUN = '20261207-phase1-lora-dura-observation-split-amplitude-s2026120773-r01'
 PHASE_INCREMENT_RUN = '20261207-phase1-lora-dura-observation-phase-increment-s2026120773-r01'
+LOCAL_PEER_RUN = '20261207-phase1-lora-dura-observation-local-peer-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -156,6 +158,8 @@ def calibrate(data, rx, fit_panel):
 
 
 def build_head(rt):
+    if rt.get('local_peer', False):
+        return LocalPeerSlowPhaseObservationResidual().to(DEVICE)
     if rt.get('coherent_phase', False):
         return PeerSlowPhaseObservationResidual().to(DEVICE)
     if rt.get('slow_phase', False):
@@ -282,7 +286,8 @@ def fit(rt):
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
           peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw,
           center_phase=center_phase, local_phase=rt.get('local_phase', False), slow_phase=rt.get('slow_phase', False),
-          coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment))
+          coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment,
+          local_peer=rt.get('local_peer', False)))
 
 
 def frozen_head(rt, contract):
@@ -296,7 +301,8 @@ def frozen_head(rt, contract):
     slow_phase = rt.get('slow_phase', False)
     coherent_phase = rt.get('coherent_phase', False)
     phase_increment = rt.get('phase_increment', False)
-    expected = next(name for active, name in ((phase_increment, PHASE_INCREMENT_RUN),
+    local_peer = rt.get('local_peer', False)
+    expected = next(name for active, name in ((local_peer, LOCAL_PEER_RUN), (phase_increment, PHASE_INCREMENT_RUN),
                     (coherent_phase, COHERENT_PHASE_RUN), (slow_phase, SLOW_PHASE_RUN),
                     (local_phase, LOCAL_PHASE_RUN),
                     (center_phase, CENTER_PHASE_RUN),
@@ -318,6 +324,7 @@ def frozen_head(rt, contract):
             or fit_record.get('slow_phase', False) != slow_phase
             or fit_record.get('coherent_phase', False) != coherent_phase
             or fit_record.get('phase_increment', False) != phase_increment
+            or fit_record.get('local_peer', False) != local_peer
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -492,6 +499,7 @@ def main():
     candidate.add_argument('--coherent-phase', action='store_true')
     candidate.add_argument('--split-amplitude', action='store_true')
     candidate.add_argument('--phase-increment', action='store_true')
+    candidate.add_argument('--local-peer', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -499,7 +507,7 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        coherent_phase = args.coherent_phase or args.split_amplitude
+        coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
@@ -510,7 +518,7 @@ def main():
                    (args.center_phase, CENTER_PHASE_RUN), (args.phase_anchor, PHASE_ANCHOR_RUN),
                    (args.local_phase, LOCAL_PHASE_RUN), (args.slow_phase, SLOW_PHASE_RUN),
                    (args.coherent_phase, COHERENT_PHASE_RUN), (args.split_amplitude, SPLIT_AMPLITUDE_RUN),
-                   (args.phase_increment, PHASE_INCREMENT_RUN),
+                   (args.phase_increment, PHASE_INCREMENT_RUN), (args.local_peer, LOCAL_PEER_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
@@ -525,7 +533,7 @@ def main():
                   expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=center_phase,
                   phase_anchor=args.phase_anchor or slow_phase, local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
-                  phase_increment=args.phase_increment,
+                  phase_increment=args.phase_increment, local_peer=args.local_peer,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',

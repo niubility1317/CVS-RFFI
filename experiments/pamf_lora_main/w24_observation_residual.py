@@ -76,8 +76,35 @@ def peer_reference(chirps):
     return tuple(torch.stack(halves, dim=-1).flatten(-2) for halves in (reference, reliability))
 
 
+def local_peer_reference(chirps):
+    """Align other chirps from opposite-parity samples in a local receive window."""
+    count = chirps.shape[1]
+    distinct = (~torch.eye(count, dtype=torch.bool, device=chirps.device))[None, :, :, None]
+    reference, reliability = [], []
+    for parity in (0, 1):
+        witness = chirps[..., 1 - parity::2]
+        length = witness.shape[-1]
+        product = witness[:, :, None] * witness[:, None, :].conj()
+        cross_channels = F.avg_pool1d(pair(product.reshape(-1, length)), 33, stride=1, padding=16,
+                                      count_include_pad=False)
+        cross = complex_iq(cross_channels).reshape_as(product)
+        power = witness.abs().square().flatten(0, 1)[:, None]
+        energy = F.avg_pool1d(power, 33, stride=1, padding=16, count_include_pad=False).reshape_as(witness.real)
+        coherence = cross.abs().square() / (energy[:, :, None] * energy[:, None, :]).clamp_min(1e-12)
+        weight = coherence.clamp_max(1.).square() * distinct
+        gain = cross / energy[:, None, :].clamp_min(1e-12)
+        gain = gain * (2. / gain.abs().clamp_min(1e-12)).clamp_max(1.)
+        support = weight.sum(dim=2)
+        unknown = chirps[..., parity::2]
+        reference.append((weight * gain * unknown[:, None]).sum(dim=2) / support.clamp_min(1e-8))
+        reliability.append(support / (count - 1))
+    return tuple(torch.stack(halves, dim=-1).flatten(-2) for halves in (reference, reliability))
+
+
 class PeerChirpObservationResidual(ChirpObservationResidual):
     """Use the repeat estimate as evidence for complex noise, retaining the current chirp."""
+    reference = staticmethod(peer_reference)
+
 
     def __init__(self):
         super().__init__()
@@ -94,7 +121,7 @@ class PeerChirpObservationResidual(ChirpObservationResidual):
     def forward(self, observed, predicted_received):
         waveform = observed.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
         innovation = (observed - predicted_received).unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
-        reference, confidence = peer_reference(waveform)
+        reference, confidence = self.reference(waveform)
         estimate = self.estimate_chirps(waveform, innovation, reference, confidence)
         return (estimate * self.chirp).reshape_as(observed)
 
@@ -141,6 +168,10 @@ class PeerSlowPhaseObservationResidual(SlowPhaseObservationResidual):
                        for x in (waveform, reference))
         discrepancy = torch.angle(peer * local.conj()).clamp(-.5 * torch.pi, .5 * torch.pi)
         return amount * discrepancy
+
+
+class LocalPeerSlowPhaseObservationResidual(PeerSlowPhaseObservationResidual):
+    reference = staticmethod(local_peer_reference)
 
 
 class SplitObservationResidual(nn.Module):

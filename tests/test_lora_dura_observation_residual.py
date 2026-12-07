@@ -415,3 +415,17 @@ def test_phase_increment_risk_responds_to_slope_and_ignores_constant_rotation():
     assert risk > .01
     risk.backward()
     assert torch.isfinite(tilted.grad).all()
+
+
+def test_local_peer_reference_tracks_different_receive_phase_in_each_segment():
+    from experiments.pamf_lora_main.w24_observation_residual import local_peer_reference, peer_reference
+
+    angle = .2 * torch.arange(8, dtype=torch.float32)[None, :, None]
+    chirps = torch.cat((torch.exp(1j * angle).expand(-1, -1, 512),
+                        torch.exp(-1j * angle).expand(-1, -1, 512)), dim=-1)
+    local, confidence = local_peer_reference(chirps)
+    global_reference, _ = peer_reference(chirps)
+    inner = torch.cat((torch.arange(128, 384), torch.arange(640, 896)))
+    torch.testing.assert_close(local[..., inner], chirps[..., inner], atol=3e-6, rtol=3e-6)
+    assert torch.mean((global_reference[..., inner] - chirps[..., inner]).abs()) > .1
+    torch.testing.assert_close(confidence[..., inner], torch.ones_like(confidence[..., inner]), atol=3e-6, rtol=3e-6)
