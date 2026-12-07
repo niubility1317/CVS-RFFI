@@ -519,6 +519,23 @@ def middle_phase_edit(edit, baseline, chirp):
     return split_local_quadrature(gain_free_band(spectrum * middle, baseline, chirp), baseline)[1]
 
 
+def protected_outer_edit(edit, baseline, chirp):
+    """Keep the middle coefficients and per-chirp complex gain of the baseline."""
+    spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
+                           for x in (edit, baseline))
+    outside = ~carrier_band_masks(reference)[1]
+    spectrum, reference = spectrum * outside, reference * outside
+    gain = (spectrum * reference.conj()).sum(-1, keepdim=True)
+    gain = gain / reference.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
+    spectrum = spectrum - gain * reference
+    return (torch.fft.ifft(spectrum, norm='ortho') * chirp).flatten(-2)
+
+
+def protected_outer_phase(edit, baseline, chirp):
+    _, phase = split_local_quadrature(edit, baseline)
+    return protected_outer_edit(phase, baseline, chirp)
+
+
 class CarrierSpectralPrior(nn.Module):
     """Predict each aligned signal coefficient from other chirps and adjacent bins."""
 

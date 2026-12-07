@@ -1512,3 +1512,20 @@ def test_full_phase_branch_preserves_low_and_high_phase_around_the_same_baseline
     edit = (chirp * (phase + amplitude)).repeat(8)[None]
     head = WienerPhaseDirectionRefinement(parent, full_band=True)
     torch.testing.assert_close(head.project_phase(edit, baseline), (chirp * phase).repeat(8)[None])
+
+
+def test_protected_outer_edit_keeps_middle_coefficients_and_complex_gain():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        carrier_band_coordinates, nominal_chirp, protected_outer_edit,
+    )
+
+    chirp = nominal_chirp()
+    angle = torch.arange(len(chirp), dtype=torch.float32) * (2 * torch.pi / len(chirp))
+    reference = (chirp * (1 + .2 * torch.exp(1j * 43 * angle))).repeat(8)[None]
+    candidate = (chirp * (.2 * torch.exp(1j * 16 * angle) + .3 * torch.exp(1j * 41 * angle))).repeat(8)[None]
+    edit = protected_outer_edit(candidate, reference, chirp)
+    spectrum, (_, middle, _) = carrier_band_coordinates(edit, reference, chirp)
+    assert edit.abs().mean() > .2
+    torch.testing.assert_close(spectrum * middle, torch.zeros_like(spectrum), atol=2e-6, rtol=0)
+    overlap = (edit * reference.conj()).unflatten(-1, (8, len(chirp))).mean(-1)
+    torch.testing.assert_close(overlap, torch.zeros_like(overlap), atol=1e-7, rtol=0)

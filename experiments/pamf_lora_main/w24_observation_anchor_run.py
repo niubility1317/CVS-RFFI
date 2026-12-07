@@ -289,6 +289,18 @@ def spectral_backbone(rt, contract, *, band_trained=False):
     return frozen_head(parent_rt, contract)
 
 
+def phase_backbone(rt, contract, *, full_band=False):
+    keys = ('run_root', 'wiener_band_fit_root', 'wiener_spectral_fit_root', 'wiener_balanced_fit_root',
+            'wiener_joint_shape_fit_root', 'wiener_shape_fit_root', 'wiener_debias_fit_root',
+            'wiener_complex_fit_root', 'wiener_phase_fit_root', 'wiener_fit_root')
+    parent_rt = {key: rt[key] for key in keys}
+    phase_root = 'wiener_full_phase_fit_root' if full_band else 'wiener_middle_phase_fit_root'
+    parent_rt.update(fit_root=rt[phase_root], paired_identity=True, peer_reference=True,
+                     expanded_peer=True, center_phase=True, noise_redraw=True, wiener_exact_shape=True,
+                     balanced_directions=True, spectral_directions=True, middle_phase=not full_band, full_phase=full_band)
+    return frozen_head(parent_rt, contract)
+
+
 def build_head(rt, contract=None):
     if rt.get('balanced_directions', False):
         spectral = rt.get('spectral_directions', False)
