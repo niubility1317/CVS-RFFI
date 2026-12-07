@@ -1207,3 +1207,24 @@ def test_packet_geometry_warm_start_preserves_ratio_but_resets_actual_dose():
     assert last.weight[0].count_nonzero() == 0 and last.bias[0] == 0
     torch.testing.assert_close(last.weight[1], earlier.refinement['calibration'][-1].weight[1])
     torch.testing.assert_close(last.bias[1], earlier.refinement['calibration'][-1].bias[1])
+
+
+def test_signature_gradient_span_splits_exact_shape_without_chirp_gain_changes():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import signature_span
+    from experiments.pamf_lora_main.w24_observation_residual import chirp_shape
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 1024))[..., :432]
+
+    torch.manual_seed(13)
+    base = torch.randn(2, 8192, dtype=torch.complex64)
+    shape = chirp_shape(.1 * torch.randn_like(base), base)
+    amplitude, curvature = signature_span(Aperture(), base, shape)
+    remaining = shape - amplitude - curvature
+    for edit in (amplitude, curvature, remaining):
+        gain = (edit * base.conj()).unflatten(-1, (8, 1024)).mean(-1)
+        torch.testing.assert_close(gain, torch.zeros_like(gain), rtol=0, atol=1e-6)
+    assert (amplitude + curvature).abs().square().mean() > 0
+    partitioned_power = sum(x.abs().square().mean() for x in (amplitude, curvature, remaining))
+    torch.testing.assert_close(partitioned_power, shape.abs().square().mean(), rtol=1e-5, atol=1e-7)
