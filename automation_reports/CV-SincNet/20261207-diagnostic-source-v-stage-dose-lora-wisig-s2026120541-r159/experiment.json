@@ -1,0 +1,192 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "纯 IQ 两阶段学习写回的同包剂量归因",
+  "description": "冻结 R157 源校准剂量版，分离只减少第一阶段与只减少第二阶段的后果，复验父版双固定列并独立评分。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "native-iq",
+    "frozen-weights",
+    "stage-dose",
+    "paired-factorial"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157",
+    "20261207-diagnostic-source-v-receive-support-lora-wisig-s2026120541-r156"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "60b6753178dace3d9dbf625c155976b95729121b",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "experiments/pamf_lora_main/observation_gain_stage_dose.py",
+      "experiments/pamf_lora_main/observation_gain.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "R157 同侧源 V 固定每 RX 120 包，5 RX 共 600 包，Clean、低郊区与低城区。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "使用两侧分开训练后冻结的 R157 dose_source_calibrated 权重；本次无训练。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157/SIDE/dose_source_calibrated/model.pt",
+        "role": "同侧合法源 U 从零训练并完成独立评估的冻结读取。"
+      }
+    ],
+    "contract_check_ref": "R157 两侧源域已独立评分、正式目标读取为零；按父版模式复核五列预测。",
+    "provenance_verdict": "VERIFIED。R157 各自从零训练，不读取识别器、源真值或正式目标来拟合。固定原判别默认头。",
+    "selection_rule": "两侧固定同一矩阵和同一权重选择规则。本次无更新，不按结果改权重或进入正式目标。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU2（余 10866 MiB），WiSig GPU4（余 3332 MiB），各侧一条预测进程。保留 R158 和其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159-release/runtime.json",
+    "stop_rule": "真实权重无目标 smoke、父版五列逐包复验、同剂量第一阶段状态、原生格式或有限值有一项不符则技术停止。两侧都冻结后才独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "逐景正确数、改对误改、RX 分层配对 95% 区间、逐 RX/TX/day 的包数及退化。",
+      "固定二因子同包交互、学习剂量的单阶段减量效应、逐阶段实际剂量和求解后波形变化。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "stage_1_dose",
+      "stage_2_dose",
+      "rx",
+      "tx",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-stage-dose",
+      "method": "source_stage_dose",
+      "purpose": "用同一冻结权重定位 Clean 误改和困难景纠错分别来自哪阶段的学习写回。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stage_dose.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定模型 2026120541、源 V 2026120319、源接收机分层 bootstrap 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-stage-dose",
+      "method": "source_stage_dose",
+      "purpose": "用同一冻结权重定位 Clean 误改和困难景纠错分别来自哪阶段的学习写回。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_stage_dose.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定模型 2026120541、源 V 2026120319、源接收机分层 bootstrap 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "本试验沿用纯 IQ 输入，LoRa 8,192 点与 WiSig 256 点。元数据、Clean 参考、训练更新和正式目标读取均为零。",
+    "每阶段只调整学习右端项 αu。测量项 b 与正常矩阵 H 维持原计算。第二阶段从该对照自己第一阶段结果重新计算。"
+  ],
+  "registered_at": "2026-12-07T04:14:01+00:00"
+}
