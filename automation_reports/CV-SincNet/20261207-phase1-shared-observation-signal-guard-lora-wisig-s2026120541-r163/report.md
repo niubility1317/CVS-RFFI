@@ -41,3 +41,7 @@
 VERIFIED。发布传输和远端编译通过。控制器 PID 1449421，LoRa 等幅和投影 PID 1449647、1449648，WiSig 等幅 PID 1449640，三行均有实际源训练日志。WiSig 投影没有子进程、日志或权重，观察到 GPU4 可用 2,910 MiB，低于 3,072 MiB 的启动门槛。三条健康行继续运行。单独安排技术恢复补齐缺失训练，不复写原 run。
 
 WiSig 投影启动由 [R164 技术恢复](../20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/report.md) 独立补齐。原物理包、两条训练臂、模型种子及联合评分矩阵不变。
+
+## 原运行闭合
+
+原运行的 GPU4 低于 3,072 MiB，WiSig 复投影行在启动前终止。两条 LoRa 行均完成，并冻结三个场景的预测。WiSig 等幅完成训练。三条原权重已由 [20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164](../20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/report.md) 复用完成双侧独立评分。正式目标读取为零。
