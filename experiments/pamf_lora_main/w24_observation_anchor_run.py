@@ -35,7 +35,8 @@ from .w24_packet_reconstruction import source_tools
 from .w24_wide_transfer import TRAIN_RUN
 
 
-RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
+FIT_RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
+RUN = FIT_RUN.removesuffix('r01') + 'r02'
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
@@ -130,9 +131,13 @@ def fit(rt):
 
 
 def frozen(rt):
-    root = Path(rt['run_root'])
-    fit_record = read(root / 'fit.json')
-    if (fit_record['status'], fit_record['steps'], fit_record['parent']) != ('SOURCE_FROZEN', STEPS, DURA_RUN):
+    fit_root = Path(rt['fit_root'])
+    if fit_root != Path(rt['run_root']).parent / FIT_RUN or read(fit_root / 'smoke.json')['status'] != 'PASS':
+        raise ValueError('Expected the verified frozen fit from the original run')
+    fit_record = read(fit_root / 'fit.json')
+    if (fit_record['status'], fit_record['steps'], fit_record['parent'], fit_record['seed']) != (
+        'SOURCE_FROZEN', STEPS, DURA_RUN, SEED
+    ):
         raise ValueError('Expected preregistered frozen source head')
     source = Path(rt['source_root'])
     contract = source_contract(source)
@@ -141,7 +146,7 @@ def frozen(rt):
     ):
         raise ValueError('Unexpected source fitting identity or permissions')
     head = ChirpObservationResidual().to(DEVICE).eval()
-    head.load_state_dict(torch.load(root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
+    head.load_state_dict(torch.load(fit_root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     return head, parent, load_classifier(rt, contract, DEVICE), fit_record['threshold'], contract
 
@@ -168,10 +173,17 @@ def variants(raw, head, dura, threshold, exact=None):
     return (noise_only, unguided, protected, oracle * scale), active, energy
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def predict_source(rt):
     root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
     head, parent, reader, threshold, contract = frozen(rt)
+    u = native(source, 'U_s', contract['counts']['U_s'])[0]
+    packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
+    probe, _ = variants(as_iq(packet[None]), head, parent, threshold)
+    if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
+        raise ValueError('Archived W24 reader did not score a real source packet')
+    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
+    print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
@@ -207,7 +219,7 @@ def positions(ordinal, count):
     return np.sort(np.random.default_rng([TARGET_SEED, ordinal]).choice(count, PER_RX, replace=False))
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def predict_target(rt):
     root, target = (Path(rt[key]) for key in ('run_root', 'target_root'))
     head, parent, reader, threshold, _ = frozen(rt)
@@ -258,13 +270,13 @@ def main():
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
-                  old_run=str(runs / OLD_RUN), allowed_gpus=[7, 0, 2, 6])
+                  old_run=str(runs / OLD_RUN), fit_root=str(runs / FIT_RUN), allowed_gpus=[7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
-                                   'dura_parent', 'w24_release_root', 'training_release_root', 'old_run')]
+                                   'dura_parent', 'w24_release_root', 'old_run', 'fit_root')]
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__,
-                 phases=('fit', 'predict-source', 'score-source', 'predict-target'))
+                 phases=('predict-source', 'score-source', 'predict-target'))
     elif args.phase == 'score-source':
         if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
             raise ValueError('Independent source truth scorer must run without GPUs')
