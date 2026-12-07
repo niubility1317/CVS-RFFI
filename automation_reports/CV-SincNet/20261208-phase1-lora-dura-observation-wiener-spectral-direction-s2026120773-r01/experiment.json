@@ -1,0 +1,212 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 整 chirp 复频谱方向修正",
+  "description": "冻结 R31，在 R44 有界方向头上加入整条去扫频 chirp 的复频谱方向。频谱分支同时读取当前波形、估计噪声、物理创新及包内公共和逐 chirp 分量，补充原时域方向后在相同可行空间合成。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "chirp",
+    "bounded-update",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-wiener-balanced-direction-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-packet-signature-span-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "8a50abf5102e638fee722da2c71a30ba7152e019",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original source V panel and LoRa target archive slots. 32 each of 15 receivers with fixed 2026120761 positional RNG; existing R168 same physical slots.",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3460,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "冻结 R44→R42→R31 的合法源训练权重，固定复用匹配源 U 训练、独立重抽和互斥留出。优化零 F、TX、V、目标读取。已曝光目标开发面板先冻结预测，再独立评分。"
+  },
+  "checkpoint": {
+    "initialization": "复制 R44 方向及配比权重，总剂量最后一行归零；新的频域分支零输出。真实源初始逐点复现 R31。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-joint-shape-s2026120773-r01",
+        "role": "以同一合法源 U 拟合的两方向卷积初始化",
+        "commit": "8daf38fb6db5e62b5d4b115179797e518d107151"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-balanced-direction-s2026120773-r01",
+        "role": "合规 R44 方向和配比初始化",
+        "commit": "087542f789e515c0e34543866ae26aee41b98177"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "固定复用 R44 的 3360 物理包、两份独立加噪和 100 包留出，2560 步最终权重及原方向目标。冻结 E104、480 目标包和七景。主要比较保相位 DURA，接近线仍为 Clean≥457、六景≥2575、低城区≥392。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3、0、2、6、7。至少 12 GiB 剩余，单 run 1 个 GPU 进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/release --wiener-spectral-direction",
+    "stop_rule": "真实祖先、零新增校正、独立源重抽、有限频谱、完全冻结覆盖或后置评分顺序不符时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/observation-anchor.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/target-predictions.npz",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/state.json",
+    "local_artifacts/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/readback/target-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/source-u-holdout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "七景正确数、准确率、Macro-F1、同包净差及 95% 配对区间",
+      "同源留出的形状误差、独立加噪响应、W24 局部幅相和修正分量能量占比"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "wiener-spectral-direction-s2026120773",
+      "method": "整 chirp 复频谱与观测相干轴的联合方向",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_anchor_run (RUN, MODES, TARGET_MODES)",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "沿用 R44 源面板 2026120852、采样 2026120853、独立重抽和学习率。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, weight decay 1e-4",
+      "lr": 0.0001,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "同源 3360 个 U 包、每包双独立观测；2560 步和 100 包源 U 留出。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01/release --wiener-spectral-direction",
+      "expected_artifacts": [
+        "smoke.json",
+        "fit.json",
+        "observation-anchor.pt",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "state.json",
+        "source-u-holdout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "复频谱包含完整 chirp 的采样信息。频点以观察估计公共波形为复相位锚，零幅值使用有限值回退。",
+    "谱输出经反变换写回原 IQ，与时域分支一起满足逐 chirp 复增益约束。方向、配比和非负增益的训练目标沿用 R44。",
+    "固定 R31、R44 和精准扣噪为核心对照。源精确成分只在训练与源诊断中使用。"
+  ],
+  "registered_at": "2026-12-07T20:43:48+00:00"
+}
