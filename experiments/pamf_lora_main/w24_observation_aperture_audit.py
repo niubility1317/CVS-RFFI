@@ -24,9 +24,9 @@ from .w24_aperture_noise_audit import CENTER, center_rms, model_iq, native_apert
 from .w24_factor_audit import AUG_RUN, panel
 from .w24_native_full import DATA_RUN, W24_RUN, classify_aperture
 from .w24_native_training import DURA_RUN
-from .w24_observation_anchor_run import EXPANDED_RUN, frozen
+from .w24_observation_anchor_run import COHERENT_PHASE_RUN, EXPANDED_RUN, frozen
 from .w24_observation_context_audit import SCENES, score
-from .w24_observation_residual import keep_low_noise, observation_context, offband_power
+from .w24_observation_residual import CHIRP_POINTS, keep_low_noise, observation_context, offband_power, peer_reference
 from .w24_observation_residual_source import (
     BATCH, DEVICE, WAVEFORM_NAMESPACE, as_iq, components, dispatch,
 )
@@ -34,10 +34,12 @@ from .w24_observation_residual_source import (
 
 RUN = '20261207-diagnostic-lora-dura-w24-aperture-gap-s2026112559-r01'
 PHASE_DETAIL_RUN = '20261207-diagnostic-lora-dura-w24-phase-detail-s2026112559-r01'
+COHERENCE_DOSE_RUN = '20261207-diagnostic-lora-dura-w24-coherence-dose-s2026112559-r01'
 BASE = ('direct', 'exact_noise', 'chirp_noise_only')
 MODES = (*BASE, 'exact_center_learned_edges', 'learned_center_exact_edges',
          'learned_center_raw_edges', 'raw_center_learned_edges', 'exact_magnitude', 'exact_phase')
 PHASE_DETAIL_MODES = (*BASE, 'exact_center_phase', 'slow_center_phase', 'fast_center_phase')
+COHERENCE_DOSE_MODES = (*BASE, 'raw_exact_center_phase', 'peer_fixed_dose', 'peer_oracle_dose', 'learned_oracle_dose')
 
 
 def interventions(raw, ideal, learned):
@@ -58,18 +60,52 @@ def phase_detail_interventions(ideal, learned):
                  for shift in (full, slow, full * slow.conj()))
 
 
+def oracle_phase_dose(observed, direction, ideal):
+    """Choose a nonnegative phase dose per chirp, retaining raw magnitude and edges."""
+    center, edges = observed[..., :CENTER], observed[..., CENTER:]
+    phase = np.angle(direction[..., :CENTER] * center.conj())
+    reference = ideal[..., :CENTER] * center.conj()
+    doses = np.asarray([0, .25, .5, 1., 1.5, 2.], dtype=center.real.dtype)
+    rotation = np.exp(1j * phase[..., None] * doses)
+    score = (reference[..., None].conj() * rotation).real.sum(-2)
+    selected = doses[score.argmax(-1)]
+    return tuple(np.concatenate((center * np.exp(1j * phase * dose), edges), axis=-1)
+                 for dose in (1., selected[..., None]))
+
+
+def aperture_modes(rt):
+    if rt.get('coherence_dose', False):
+        return COHERENCE_DOSE_MODES
+    return PHASE_DETAIL_MODES if rt.get('phase_detail', False) else MODES
+
+
 def readout(reader, aperture):
     return classify_aperture(reader, tensor(model_iq(aperture, center_rms(aperture)), DEVICE))
 
 
-def studied_waveforms(reader, head, dura, threshold, raw, ideal, *, phase_detail=False):
+def native_numpy(waveform):
+    values = waveform.contiguous().view(torch.float32).cpu().tolist()
+    return np.asarray(values, dtype=np.float32).view(np.complex64)
+
+
+def studied_waveforms(reader, head, dura, threshold, raw, ideal, *, phase_detail=False, coherence_dose=False):
     signal = as_iq(raw)
     scale, y, *_, predicted = observation_context(dura, signal)
     edit = head(y, predicted)
     adjusted = keep_low_noise(signal, (y - edit) * scale, offband_power(y) > threshold)
-    adjusted = np.array(adjusted.contiguous().view(torch.float32).cpu().tolist(), dtype=np.float32).view(np.complex64)
-    apertures = tuple(native_aperture(x) for x in (raw, ideal, adjusted))
-    variants = phase_detail_interventions(*apertures[1:]) if phase_detail else interventions(*apertures)
+    apertures = tuple(native_aperture(x) for x in (raw, ideal, native_numpy(adjusted)))
+    if coherence_dose:
+        chirps = y.unflatten(-1, (8, CHIRP_POINTS)) * head.chirp.conj()
+        peer, _ = peer_reference(chirps)
+        angle = head.correction_angle(chirps, peer, torch.ones_like(chirps.real)).flatten(-2)
+        peer_aperture = native_aperture(native_numpy(signal * torch.polar(torch.ones_like(angle), angle)))
+        observed, exact, learned = apertures
+        fixed, oracle = oracle_phase_dose(observed, peer_aperture, exact)
+        _, learned_oracle = oracle_phase_dose(observed, learned, exact)
+        exact_center, *_ = phase_detail_interventions(exact, observed)
+        variants = (exact_center, fixed, oracle, learned_oracle)
+    else:
+        variants = phase_detail_interventions(*apertures[1:]) if phase_detail else interventions(*apertures)
     return np.stack([readout(reader, ap) for ap in (*apertures, *variants)])
 
 
@@ -77,9 +113,9 @@ def studied_waveforms(reader, head, dura, threshold, raw, ideal, *, phase_detail
 def predict(rt):
     root, source, baseline = (Path(rt[k]) for k in ('run_root', 'source_root', 'fit_root'))
     head, dura, reader, threshold, contract = frozen(rt)
-    phase_detail = rt.get('phase_detail', False)
-    modes = PHASE_DETAIL_MODES if phase_detail else MODES
-    evaluate = partial(studied_waveforms, reader, head, dura, threshold, phase_detail=phase_detail)
+    modes = aperture_modes(rt)
+    evaluate = partial(studied_waveforms, reader, head, dura, threshold,
+                       phase_detail=rt.get('phase_detail', False), coherence_dose=rt.get('coherence_dose', False))
     u = native(source, 'U_s', contract['counts']['U_s'])[0]
     y, s = components(WAVEFORM_NAMESPACE, SCENES[-1], (0, SOURCE[0], u))
     case = evaluate(y[None].astype(np.complex64), s[None])
@@ -124,21 +160,27 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
-    parser.add_argument('--phase-detail', action='store_true')
+    diagnostic = parser.add_mutually_exclusive_group()
+    diagnostic.add_argument('--phase-detail', action='store_true')
+    diagnostic.add_argument('--coherence-dose', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
         rt = {k: rt[k] for k in ('project', 'python', 'frozen_sources')}
         project = PurePosixPath(rt['project'])
         runs, releases = project / 'runs', project / 'releases'
-        run = PHASE_DETAIL_RUN if args.phase_detail else RUN
+        run = COHERENCE_DOSE_RUN if args.coherence_dose else PHASE_DETAIL_RUN if args.phase_detail else RUN
+        baseline = COHERENT_PHASE_RUN if args.coherence_dose else EXPANDED_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
-                  fit_root=str(runs / EXPANDED_RUN), peer_reference=True, expanded_peer=True, paired_identity=True,
+                  fit_root=str(runs / baseline), peer_reference=True, expanded_peer=not args.coherence_dose,
+                  paired_identity=True, center_phase=args.coherence_dose, local_phase=args.coherence_dose,
+                  slow_phase=args.coherence_dose, coherent_phase=args.coherence_dose,
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
-                  phase_detail=args.phase_detail, allowed_gpus=[0, 2, 6, 7])
+                  phase_detail=args.phase_detail, coherence_dose=args.coherence_dose,
+                  allowed_gpus=[7, 0, 2, 6] if args.coherence_dose else [0, 2, 6, 7])
         rt['external_releases'] = [rt[k] for k in ('source_root', 'classifier_root', 'dura_parent',
                                    'fit_root', 'w24_release_root')]
         release(Path.cwd(), args.output, rt, args.ssh_config)
@@ -149,8 +191,7 @@ def main():
         activate(rt)
         predict(rt)
     else:
-        modes = PHASE_DETAIL_MODES if rt.get('phase_detail', False) else MODES
-        score(rt, modes=modes, reference='chirp_noise_only')
+        score(rt, modes=aperture_modes(rt), reference='chirp_noise_only')
 
 
 if __name__ == '__main__':

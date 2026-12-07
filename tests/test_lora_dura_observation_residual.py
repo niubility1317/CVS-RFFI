@@ -367,3 +367,18 @@ def test_peer_phase_residual_uses_the_current_peers_angle():
         corrected = waveform - head.estimate_chirps(waveform, waveform, reference, confidence)
         torch.testing.assert_close(corrected, waveform * torch.exp(.5j * phase))
         assert torch.count_nonzero(head.estimate_chirps(waveform, waveform, waveform, confidence)) == 0
+
+
+def test_oracle_phase_dose_uses_same_direction_and_retains_w24_edges():
+    import numpy as np
+    from experiments.pamf_lora_main.w24_observation_aperture_audit import CENTER, oracle_phase_dose
+
+    observed = np.full((1, 8, 432), 2 + 1j, dtype=np.complex64)
+    direction = observed * np.exp(.2j)
+    ideal = observed * (2 * np.exp(.4j))
+    ideal[:, 1] = observed[:, 1] * np.exp(-.4j)
+    fixed, oracle = oracle_phase_dose(observed, direction, ideal)
+    np.testing.assert_array_equal(oracle[..., CENTER:], observed[..., CENTER:])
+    np.testing.assert_allclose(fixed[..., :CENTER], direction[..., :CENTER], atol=1e-6)
+    np.testing.assert_allclose(oracle[:, 0, :CENTER], ideal[:, 0, :CENTER] / 2, atol=1e-6)
+    np.testing.assert_array_equal(oracle[:, 1, :CENTER], observed[:, 1, :CENTER])
