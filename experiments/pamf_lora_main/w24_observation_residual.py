@@ -488,6 +488,13 @@ def mixed_shape_direction(private, complement, fraction):
     return mixed / waveform_rms(mixed)
 
 
+def carrier_band_masks(reference_spectrum):
+    center = reference_spectrum.abs().argmax(-1, keepdim=True)
+    distance = (torch.arange(CHIRP_POINTS, device=center.device) - center).abs()
+    hz = torch.minimum(distance, CHIRP_POINTS - distance) * (NATIVE_FS / CHIRP_POINTS)
+    return hz <= 8_000, (hz > 8_000) & (hz <= 32_000), hz > 32_000
+
+
 class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
     """Learn the two directions separately and couple their observed packet doses."""
     def __init__(self, backbone):
@@ -500,7 +507,8 @@ class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
         nn.init.zeros_(calibration[-1].bias)
         self.refinement = nn.ModuleDict({'shape': self.refinement, 'calibration': calibration})
         if calibrated:
-            self.refinement.load_state_dict(backbone.refinement.state_dict())
+            for key, module in self.refinement.items():
+                module.load_state_dict(backbone.refinement[key].state_dict())
             with torch.no_grad():
                 calibration[-1].weight[0].zero_()
                 calibration[-1].bias[0].zero_()
@@ -550,6 +558,8 @@ class WienerSpectralDirectionRefinement(WienerBalancedDirectionRefinement):
         )
         nn.init.zeros_(spectral[-1].weight)
         nn.init.zeros_(spectral[-1].bias)
+        if isinstance(backbone, WienerSpectralDirectionRefinement):
+            spectral.load_state_dict(backbone.refinement['spectral'].state_dict())
         self.refinement['spectral'] = spectral
 
     def raw_shape_edits(self, observed, predicted_received, removed, log_variance, geometry):

@@ -77,6 +77,7 @@ WIENER_JOINT_SHAPE_RUN = '20261208-phase1-lora-dura-observation-wiener-joint-sha
 WIENER_BALANCED_RUN = '20261208-phase1-lora-dura-observation-wiener-balanced-direction-s2026120773-r01'
 WIENER_PACKET_GEOMETRY_RUN = '20261208-phase1-lora-dura-observation-wiener-packet-geometry-s2026120773-r01'
 WIENER_SPECTRAL_DIRECTION_RUN = '20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01'
+WIENER_BAND_SUPERVISION_RUN = '20261208-phase1-lora-dura-observation-wiener-band-supervision-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -269,10 +270,23 @@ def balanced_backbone(rt, contract):
     return frozen_head(parent_rt, contract)
 
 
+def spectral_backbone(rt, contract):
+    keys = ('run_root', 'wiener_balanced_fit_root', 'wiener_joint_shape_fit_root', 'wiener_shape_fit_root',
+            'wiener_debias_fit_root', 'wiener_complex_fit_root', 'wiener_phase_fit_root', 'wiener_fit_root')
+    parent_rt = {key: rt[key] for key in keys}
+    parent_rt.update(fit_root=rt['wiener_spectral_fit_root'], paired_identity=True, peer_reference=True,
+                     expanded_peer=True, center_phase=True, noise_redraw=True, wiener_exact_shape=True,
+                     balanced_directions=True, spectral_directions=True)
+    return frozen_head(parent_rt, contract)
+
+
 def build_head(rt, contract=None):
     if rt.get('balanced_directions', False):
         spectral = rt.get('spectral_directions', False)
-        load = balanced_backbone if rt.get('packet_geometry', False) or spectral else joint_shape_backbone
+        if rt.get('band_supervision', False):
+            load = spectral_backbone
+        else:
+            load = balanced_backbone if rt.get('packet_geometry', False) or spectral else joint_shape_backbone
         backbone, _ = load(rt, contract)
         constructor = WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement
         return constructor(backbone).to(DEVICE)
@@ -519,7 +533,9 @@ def frozen_head(rt, contract):
     balanced = rt.get('balanced_directions', False)
     packet_geometry = rt.get('packet_geometry', False)
     spectral = rt.get('spectral_directions', False)
-    expected = next(name for active, name in ((spectral, WIENER_SPECTRAL_DIRECTION_RUN),
+    band_supervision = rt.get('band_supervision', False)
+    expected = next(name for active, name in ((band_supervision, WIENER_BAND_SUPERVISION_RUN),
+                    (spectral, WIENER_SPECTRAL_DIRECTION_RUN),
                     (packet_geometry, WIENER_PACKET_GEOMETRY_RUN),
                     (balanced, WIENER_BALANCED_RUN), (joint, WIENER_JOINT_SHAPE_RUN),
                     (private, WIENER_PRIVATE_RESPONSE_RUN),
@@ -577,7 +593,9 @@ def frozen_head(rt, contract):
             or fit_record.get('balanced_directions', False) != balanced
             or fit_record.get('packet_geometry', False) != packet_geometry
             or fit_record.get('spectral_directions', False) != spectral
-            or fit_record.get('balanced_parent') != (WIENER_BALANCED_RUN if packet_geometry or spectral
+            or fit_record.get('band_supervision', False) != band_supervision
+            or fit_record.get('balanced_parent') != (WIENER_SPECTRAL_DIRECTION_RUN if band_supervision
+                                                     else WIENER_BALANCED_RUN if packet_geometry or spectral
                                                      else WIENER_JOINT_SHAPE_RUN if balanced else None)
             or ((private or joint or balanced) and fit_record.get('independent_student_noise') is not True)
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
@@ -780,6 +798,7 @@ def main():
     candidate.add_argument('--wiener-balanced-direction', action='store_true')
     candidate.add_argument('--wiener-packet-geometry', action='store_true')
     candidate.add_argument('--wiener-spectral-direction', action='store_true')
+    candidate.add_argument('--wiener-band-supervision', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -792,7 +811,8 @@ def main():
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         wiener_shape = args.wiener_shape or args.wiener_shape_stable
         exact_peer = args.wiener_exact_peer or args.wiener_direction_calibrated or args.wiener_factorized_shape
-        balanced = args.wiener_balanced_direction or args.wiener_packet_geometry or args.wiener_spectral_direction
+        spectral = args.wiener_spectral_direction or args.wiener_band_supervision
+        balanced = args.wiener_balanced_direction or args.wiener_packet_geometry or spectral
         paired_response = args.wiener_private_response or args.wiener_joint_shape or balanced
         exact_shape = args.wiener_exact_shape or exact_peer or paired_response
         distillation = args.wiener_debias or wiener_shape
@@ -826,6 +846,7 @@ def main():
                    (args.wiener_balanced_direction, WIENER_BALANCED_RUN),
                    (args.wiener_packet_geometry, WIENER_PACKET_GEOMETRY_RUN),
                    (args.wiener_spectral_direction, WIENER_SPECTRAL_DIRECTION_RUN),
+                   (args.wiener_band_supervision, WIENER_BAND_SUPERVISION_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -855,7 +876,7 @@ def main():
                   private_response=args.wiener_private_response,
                   joint_shape_geometry=args.wiener_joint_shape,
                   balanced_directions=balanced, packet_geometry=args.wiener_packet_geometry,
-                  spectral_directions=args.wiener_spectral_direction,
+                  spectral_directions=spectral, band_supervision=args.wiener_band_supervision,
                   allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
@@ -886,9 +907,12 @@ def main():
         if balanced:
             rt['wiener_joint_shape_fit_root'] = str(runs / WIENER_JOINT_SHAPE_RUN)
             rt['external_releases'].append(rt['wiener_joint_shape_fit_root'])
-        if args.wiener_packet_geometry or args.wiener_spectral_direction:
+        if args.wiener_packet_geometry or spectral:
             rt['wiener_balanced_fit_root'] = str(runs / WIENER_BALANCED_RUN)
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
+        if args.wiener_band_supervision:
+            rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
+            rt['external_releases'].append(rt['wiener_spectral_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')

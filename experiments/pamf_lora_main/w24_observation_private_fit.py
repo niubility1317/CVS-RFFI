@@ -12,14 +12,15 @@ from experiments.cric_dura_comparison.io import tensor, write
 from .full_packet_views import source_role
 from .w24_observation_anchor_run import (
     BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_BALANCED_RUN,
-    WIENER_JOINT_SHAPE_RUN, WIENER_SHAPE_RUN, as_iq, balanced_backbone, bind_redraw_simulator, components, dura_model,
-    exact_shape_parent, fit_observations, joint_shape_backbone, source_contract, source_tools, update_budget, variants,
+    WIENER_JOINT_SHAPE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN, as_iq, balanced_backbone,
+    bind_redraw_simulator, components, dura_model, exact_shape_parent, fit_observations, joint_shape_backbone,
+    source_contract, source_tools, spectral_backbone, update_budget, variants,
 )
 from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
     WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerPrivateResponseRefinement,
-    WienerSpectralDirectionRefinement, chirp_shape,
+    WienerSpectralDirectionRefinement, carrier_band_masks, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
 )
 
@@ -31,6 +32,7 @@ JOINT_METRICS = ('parent_shape_error_power', 'corrected_shape_error_power', 'par
                  'parent_joint_geometry_error', 'corrected_joint_geometry_error')
 BALANCED_METRICS = ('learned_private_power', 'learned_shape_power', 'exact_private_power', 'exact_shape_power')
 PACKET_METRICS = ('parent_packet_signature_error', 'corrected_packet_signature_error')
+BAND_METRICS = ('near_cosine', 'middle_cosine', 'far_cosine', 'learned_middle_power_fraction', 'exact_middle_power_fraction')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -166,6 +168,36 @@ def packet_geometry_risk(frontend, first, second):
     return .60 * balanced_pair_risk(frontend, first, second) + .70 * packet_relation_risk(*descriptors, *targets)
 
 
+def band_agreement(estimate, target, baseline, chirp):
+    estimate, target, reference = (torch.fft.fft(x.unflatten(-1, (8, len(chirp))) * chirp.conj(), norm='ortho')
+                                   for x in (estimate, target, baseline))
+    masks = torch.stack(carrier_band_masks(reference), dim=1)
+    products = (estimate.abs().square(), target.abs().square(), (estimate.conj() * target).real)
+    learned, exact, inner = ((field[:, None] * masks).mean((-2, -1)) for field in products)
+    norm = learned.clamp_min(1e-12).sqrt() * exact.clamp_min(1e-12).sqrt()
+    return (inner / norm).clamp(-1, 1), learned, exact
+
+
+def band_fractions(power):
+    return power / power.sum(-1, keepdim=True).clamp_min(1e-12)
+
+
+def band_direction_risk(chirp, details, target, baseline):
+    private, complement, fraction, _, _ = details
+    direction = mixed_shape_direction(private, complement, fraction)
+    cosine, learned, exact = band_agreement(direction, target, baseline, chirp)
+    evidence = exact / (exact + 1e-5)
+    weights = evidence * exact.new_tensor([.25, .50, .25])
+    angle = ((1 - cosine) * weights).sum() / weights.sum().clamp_min(1e-8)
+    shares = F.smooth_l1_loss(band_fractions(learned), band_fractions(exact), beta=.10, reduction='none')
+    return angle + .35 * (shares * weights).sum() / weights.sum().clamp_min(1e-8)
+
+
+def band_supervision_risk(frontend, chirp, first, second):
+    view_losses = [band_direction_risk(chirp, details, target, base) for details, target, _, _, base in (first, second)]
+    return .60 * balanced_pair_risk(frontend, first, second) + .60 * torch.stack(view_losses).mean()
+
+
 def balanced_estimate(head, features, indices):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
     geometry = unit, axis, inverse
@@ -180,7 +212,8 @@ def paired_estimate(head, features, indices):
 
 
 @torch.no_grad()
-def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False, packet_geometry=False):
+def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
+                    packet_geometry=False, band_supervision=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -204,6 +237,10 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                 target_signature = packet_signature(frontend, baseline - feasible_edit)
                 signature_errors = [(packet_signature(frontend, x) - target_signature).square().mean(-1)
                                     for x in (baseline, baseline - correction)]
+            if band_supervision and view == 0:
+                direction, learned_power, exact_power = band_agreement(correction, feasible_edit, baseline, head.chirp)
+                band_metrics = (*direction.unbind(-1), band_fractions(learned_power)[:, 1],
+                                band_fractions(exact_power)[:, 1])
         before, after = values
         ratio = after[-1] / before[-1]
         pair = tuple(x - y * ratio for x, y in zip(before[:2], after[:2], strict=True))
@@ -215,6 +252,8 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
             power.extend(balanced_power)
         if packet_geometry:
             power.extend(signature_errors)
+        if band_supervision:
+            power.extend(band_metrics)
         moments.extend(torch.stack(power, dim=-1).tolist())
     values = np.asarray(moments)
     if not np.isfinite(values).all():
@@ -231,9 +270,12 @@ def fit_private_response(rt):
     joint = rt.get('joint_shape_geometry', False)
     packet_geometry = rt.get('packet_geometry', False)
     spectral = rt.get('spectral_directions', False)
+    band_supervision = rt.get('band_supervision', False)
     full_shape = joint or balanced
     warm_direction = packet_geometry or spectral
-    load = balanced_backbone if warm_direction else joint_shape_backbone if balanced else exact_shape_parent
+    load = spectral_backbone if band_supervision else balanced_backbone if warm_direction else (
+        joint_shape_backbone if balanced else exact_shape_parent
+    )
     backbone, threshold = load(rt, contract)
     parent = backbone.parent if balanced else backbone
     if not 0 < threshold < 1:
@@ -266,6 +308,8 @@ def fit_private_response(rt):
             probes = tuple((head.directions_and_dose(*t[0], geometry=t[1]), t[2], t[1], t[3], t[0][0] - t[0][2])
                            for t in (first, second))
             risk = balanced_pair_risk(frontend, *probes)
+            if band_supervision:
+                risk = band_supervision_risk(frontend, head.chirp, *probes)
             if packet_geometry:
                 signature = packet_signature(frontend, raw)
                 if signature.shape != (1, 288) or not signature.isfinite().all():
@@ -281,7 +325,8 @@ def fit_private_response(rt):
             raise ValueError('Real private-response smoke must reproduce R31 and have a finite nonzero teacher')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
-                                    packet_geometry=packet_geometry, spectral_directions=spectral))
+                                    packet_geometry=packet_geometry, spectral_directions=spectral,
+                                    band_supervision=band_supervision))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
 
     primary_cache, redraw_cache = [], []
@@ -298,14 +343,17 @@ def fit_private_response(rt):
     del redraw_cache
     steps, width = update_budget(rt), panels.shape[1]
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 1)
-    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4 if balanced else 2e-4, weight_decay=1e-4)
+    learning_rate = 8e-5 if band_supervision else 1e-4 if balanced else 2e-4
+    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=learning_rate, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
         estimate = balanced_estimate if balanced else paired_estimate
         first = estimate(head, primary_values, indices)
         second = estimate(head, redraw_values, indices)
-        if packet_geometry:
+        if band_supervision:
+            loss = band_supervision_risk(frontend, head.chirp, first, second)
+        elif packet_geometry:
             loss = packet_geometry_risk(frontend, first, second)
         elif balanced:
             loss = balanced_pair_risk(frontend, first, second)
@@ -328,10 +376,13 @@ def fit_private_response(rt):
     with ThreadPoolExecutor(max_workers=6) as pool:
         scores = {scene: private_holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
-        ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
+        ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
+                     band_supervision=band_supervision) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
         metrics = (*metrics, *PACKET_METRICS)
+    if band_supervision:
+        metrics = (*metrics, *BAND_METRICS)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
@@ -342,5 +393,6 @@ def fit_private_response(rt):
           paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
-          spectral_directions=spectral,
-          balanced_parent=WIENER_BALANCED_RUN if warm_direction else WIENER_JOINT_SHAPE_RUN if balanced else None))
+          spectral_directions=spectral, band_supervision=band_supervision,
+          balanced_parent=WIENER_SPECTRAL_DIRECTION_RUN if band_supervision else WIENER_BALANCED_RUN if warm_direction
+          else WIENER_JOINT_SHAPE_RUN if balanced else None))

@@ -31,7 +31,7 @@ from .w24_observation_anchor_run import (
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
-    CHIRP_POINTS, NATIVE_FS, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
+    CHIRP_POINTS, carrier_band_masks, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
     mixed_shape_direction, private_chirp_edit, private_chirp_geometry,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
@@ -243,12 +243,7 @@ def packet_signature_readouts(head, frontend, dura, threshold, raw, exact):
 def dechirped_shape_bands(shape, baseline, chirp):
     dechirped = tuple(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj() for x in (shape, baseline))
     spectrum, reference = (torch.fft.fft(x, norm='ortho') for x in dechirped)
-    center = reference.abs().argmax(-1, keepdim=True)
-    distance = (torch.arange(CHIRP_POINTS, device=center.device) - center).abs()
-    hz = torch.minimum(distance, CHIRP_POINTS - distance) * (NATIVE_FS / CHIRP_POINTS)
-    near = hz <= 8_000
-    middle = (hz > 8_000) & (hz <= 32_000)
-    bands = tuple(spectrum * mask for mask in (near, middle, hz > 32_000))
+    bands = tuple(spectrum * mask for mask in carrier_band_masks(reference))
     parts = tuple(chirp_shape((torch.fft.ifft(x, norm='ortho') * chirp).flatten(-2), baseline) for x in bands)
     power = [x.abs().square().mean((-2, -1)) for x in bands]
     return parts, torch.stack((*power, spectrum.abs().square().mean((-2, -1))), dim=-1)

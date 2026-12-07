@@ -612,7 +612,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
-                                    'balanced-direction', 'packet-geometry', 'spectral-direction'])
+                                    'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -634,8 +634,9 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     private = method == 'private-response'
     joint = method == 'joint-shape'
     packet_geometry = method == 'packet-geometry'
-    spectral = method == 'spectral-direction'
-    balanced = method in ('balanced-direction', 'packet-geometry', 'spectral-direction')
+    band_supervision = method == 'band-supervision'
+    spectral = method == 'spectral-direction' or band_supervision
+    balanced = method in ('balanced-direction', 'packet-geometry') or spectral
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
     constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
     run_constant = constants.get(method, method.replace('-', '_').upper())
@@ -645,7 +646,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
-                                                 'spectral-direction'))
+                                                 'spectral-direction', 'band-supervision'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -662,12 +663,16 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['balanced_directions'] == balanced
     assert runtime['packet_geometry'] == packet_geometry
     assert runtime['spectral_directions'] == spectral
+    assert runtime['band_supervision'] == band_supervision
     if balanced:
         assert runtime['wiener_joint_shape_fit_root'] == str(runs / runner.WIENER_JOINT_SHAPE_RUN)
         assert runtime['wiener_joint_shape_fit_root'] in runtime['external_releases']
     if packet_geometry or spectral:
         assert runtime['wiener_balanced_fit_root'] == str(runs / runner.WIENER_BALANCED_RUN)
         assert runtime['wiener_balanced_fit_root'] in runtime['external_releases']
+    if band_supervision:
+        assert runtime['wiener_spectral_fit_root'] == str(runs / runner.WIENER_SPECTRAL_DIRECTION_RUN)
+        assert runtime['wiener_spectral_fit_root'] in runtime['external_releases']
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -1286,3 +1291,42 @@ def test_dechirped_oracle_bands_follow_the_observed_carrier_across_fft_wrap():
         torch.testing.assert_close(recovered, wanted, rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(sum(edits), shape, rtol=1e-5, atol=1e-6)
     torch.testing.assert_close(power, torch.tensor([[.01, .04, .09, .14]]))
+
+
+def test_band_supervision_prioritizes_the_middle_direction_at_matched_power():
+    from experiments.pamf_lora_main.w24_observation_private_fit import band_agreement, band_direction_risk
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    time = torch.arange(1024, dtype=torch.float64) / 1024
+    ref = chirp.repeat(8)[None]
+    parts = [.2 * ref * torch.exp(2j * torch.pi * frequency * time).repeat(8)[None].to(chirp.dtype)
+             for frequency in (4, 21, -46)]
+    wanted = sum(parts)
+    near_flip = wanted - 2 * parts[0]
+    mid_flip = wanted - 2 * parts[1]
+    cosine, estimate, target = band_agreement(mid_flip, wanted, ref, chirp)
+    torch.testing.assert_close(cosine, torch.tensor([[1., -1., 1.]]))
+    torch.testing.assert_close(estimate, target)
+
+    def risk(x):
+        return band_direction_risk(chirp, (x, x, torch.full((1, 1), .5), None, None), wanted, ref)
+
+    torch.testing.assert_close(risk(wanted), torch.zeros(()), atol=1e-6, rtol=0)
+    torch.testing.assert_close(risk(mid_flip), 2 * risk(near_flip))
+
+
+def test_spectral_band_warm_start_keeps_the_existing_frequency_weights():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerSpectralDirectionRefinement,
+    )
+
+    earlier = WienerSpectralDirectionRefinement(WienerBalancedDirectionRefinement(
+        WienerJointShapeRefinement(torch.nn.Identity()),
+    ))
+    with torch.no_grad():
+        earlier.refinement['spectral'][-1].weight.fill_(.15)
+        earlier.refinement['calibration'][-1].bias.copy_(torch.tensor([.3, -.7]))
+    warm = WienerSpectralDirectionRefinement(earlier)
+    torch.testing.assert_close(warm.refinement['spectral'][-1].weight, earlier.refinement['spectral'][-1].weight)
+    torch.testing.assert_close(warm.refinement['calibration'][-1].bias, torch.tensor([0., -.7]))
