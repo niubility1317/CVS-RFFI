@@ -75,7 +75,14 @@ def archive(project):
         raise ValueError("Expected the original independently scored ten-family panel")
     package = importlib.import_module("experiments.pamf_unrolled_restore")
     package.__path__.insert(0, str(release / "experiments" / "pamf_unrolled_restore"))
-    sys.path.insert(0, str(release / "code"))
+    code_root = release / "code"
+    sys.path.insert(0, str(code_root))
+    # Classifier bootstrap prepends its legacy release to sys.path. Bind the
+    # simulator before loading that classifier so replay keeps the panel version.
+    for name in ("leo_practical", "sat_channel", "training_controls"):
+        module = importlib.import_module(name)
+        if not Path(module.__file__).is_relative_to(code_root):
+            raise ValueError(f"Unexpected archived simulator module: {module.__file__}")
     motion = importlib.import_module("experiments.pamf_unrolled_restore.wisig_path_motion_audit")
     if not Path(motion.__file__).is_relative_to(release):
         raise ValueError("Expected the archived channel generator")
