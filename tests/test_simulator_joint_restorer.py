@@ -1,0 +1,78 @@
+import numpy as np
+import pytest
+from scipy.sparse import csr_matrix, eye
+import torch
+
+from experiments.pamf_lora_main.physical_inverse import ReplayAction
+from experiments.pamf_lora_main.simulator_joint_restorer import (
+    SimulatorAction, SimulatorJointRestorer, SimulatorObservation,
+)
+
+
+def test_simulator_action_matches_replay_and_its_real_adjoint():
+    rng = np.random.default_rng(24)
+    matrices = [
+        csr_matrix([[1., .2j, 0.], [0., .9, .1], [0., -.3j, .8]]),
+        csr_matrix([[.8, .1, .1j], [.2j, .9, 0.], [.1, 0., 1.]]),
+    ]
+    draws = rng.normal(size=(4, 2, 3)) + 1j * rng.normal(size=(4, 2, 3))
+    source, target, main, image = draws.astype(np.complex64)
+    actions = [ReplayAction(matrix, m, .1 * i) for matrix, m, i in zip(matrices, main, image, strict=True)]
+    action = SimulatorAction.pack(actions, "cpu")
+    x = torch.as_tensor(source).requires_grad_()
+    y = torch.as_tensor(target).requires_grad_()
+    projected = action.apply(x)
+    transposed = action.adjoint(y)
+    expect_projection = np.stack([a(w) for a, w in zip(actions, source, strict=True)])
+    expect_transpose = np.stack([a.adjoint_iq(w) for a, w in zip(actions, target, strict=True)])
+    torch.testing.assert_close(projected, torch.as_tensor(expect_projection, dtype=x.dtype))
+    torch.testing.assert_close(transposed, torch.as_tensor(expect_transpose, dtype=x.dtype))
+    forward_gradient, = torch.autograd.grad((projected.conj() * y).real.sum(), x)
+    adjoint_gradient, = torch.autograd.grad((transposed.conj() * x).real.sum(), y)
+    torch.testing.assert_close(forward_gradient, transposed.detach())
+    torch.testing.assert_close(adjoint_gradient, projected.detach())
+
+
+@pytest.mark.parametrize("length", [256, 8192])
+def test_native_lengths_and_exact_clean_identity_with_trained_heads(length):
+    torch.manual_seed(17)
+    x = torch.randn(1, length, dtype=torch.complex64)
+    action = SimulatorAction.pack([ReplayAction(eye(length, format="csr"), np.ones(length), np.zeros(length))], x.device)
+    model = SimulatorJointRestorer()
+    with torch.no_grad():
+        for head in (model.disturbance.net[-1], model.prior.net[-1], model.real_gain.net[-1]):
+            head.weight.uniform_(-.1, .1)
+            head.bias.fill_(.2)
+        result = model.estimate(x, SimulatorObservation(action, torch.zeros(1, 1)))
+    torch.testing.assert_close(result.initial, x, atol=1e-7, rtol=2e-7)
+    torch.testing.assert_close(result.waveform, x, atol=1e-7, rtol=2e-7)
+    assert all(torch.count_nonzero(stage.disturbance) == 0 for stage in result.stages)
+
+
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="CUDA device unavailable"))])
+def test_real_gain_changes_the_later_innovation_and_receives_gradient(device):
+    length = 256
+    torch.manual_seed(3)
+    source = torch.randn(2, length, device=device, dtype=torch.complex64)
+    physical = ReplayAction(eye(length, format="csr"), np.full(length, .7 + .1j), np.full(length, .04j))
+    action = SimulatorAction.pack([physical, physical], device)
+    model = SimulatorJointRestorer().to(device)
+    observation = action.apply(source) + .2 * torch.randn_like(source)
+    metadata = SimulatorObservation(action, torch.full((2, 1), .04, device=device))
+    with torch.no_grad():
+        model.disturbance.net[-1].bias[:] = torch.tensor([.3, -.2], device=device)
+        model.real_gain.net[-1].bias.fill_(.5)
+    learned = model.estimate(observation, metadata)
+    disabled = model.estimate(observation, metadata, gain=False)
+    torch.testing.assert_close(learned.stages[0].innovation, disabled.stages[0].innovation)
+    assert (learned.stages[0].gain_edit.abs().mean() > 1e-3).item()
+    assert (disabled.stages[0].gain_edit.abs().sum() == 0).item()
+    for state in (learned, disabled):
+        torch.testing.assert_close(state.stages[1].innovation, observation - action.apply(state.stages[0].waveform))
+    assert (learned.stages[1].innovation - disabled.stages[1].innovation).abs().mean() > 1e-3
+    assert (learned.waveform - disabled.waveform).abs().mean() > 1e-3
+    (learned.waveform - source).abs().square().mean().backward()
+    for head in (model.disturbance.net[-1], model.prior.net[-1], model.real_gain.net[-1]):
+        assert head.bias.grad.isfinite().all()
+        assert head.bias.grad.abs().sum() > 1e-7

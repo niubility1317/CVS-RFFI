@@ -45,7 +45,9 @@ REFERENCE_COORDINATE_RUN = "20261207-diagnostic-source-v-reference-coordinate-lo
 SIMULATOR_PRECISION_RUN = "20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152"
 STAGE_FATES_RUN = "20261207-diagnostic-source-v-joint-stage-fates-lora-wisig-s2026120541-r154"
 RECEIVE_SUPPORT_RUN = "20261207-diagnostic-source-v-receive-support-lora-wisig-s2026120541-r156"
-FULL_PANELS = (INVERSE_GAIN_RUN, STAGE_FATES_RUN)
+SIMULATOR_JOINT_RUN = "20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158"
+SIMULATOR_FIT_RUNS = (INVERSE_GAIN_RUN, SIMULATOR_JOINT_RUN)
+FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
@@ -240,6 +242,16 @@ SIMULATOR_PRECISION_CONTRASTS = (
 )
 
 
+SIMULATOR_JOINT_MODES = ("raw", "learned", "off", "physical", "gain_off_fit", "gain_on",
+                         "gain_on_readout_off", "first_stage")
+SIMULATOR_JOINT_CONTRASTS = (
+    ("physical", "raw"), ("gain_off_fit", "physical"), ("gain_on", "physical"),
+    ("gain_on", "gain_off_fit"), ("gain_on", "gain_on_readout_off"),
+    ("gain_on", "first_stage"), ("gain_on", "learned"), ("gain_on", "strongest"),
+    ("gain_on", "primary_control"), ("gain_on", "other_control"),
+)
+
+
 class Diagnostic(NamedTuple):
     parent: str
     arm: str
@@ -283,6 +295,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_ASSISTED_MODES, SIMULATOR_ASSISTED_CONTRASTS)
     if run_id == INVERSE_GAIN_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", INVERSE_GAIN_MODES, INVERSE_GAIN_CONTRASTS)
+    if run_id == SIMULATOR_JOINT_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_JOINT_MODES, SIMULATOR_JOINT_CONTRASTS)
     if run_id == EARLY_REFERENCE_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", EARLY_REFERENCE_MODES, EARLY_REFERENCE_CONTRASTS)
     if run_id == REFERENCE_COORDINATE_RUN:
@@ -1357,6 +1371,31 @@ def inverse_gain_readouts(model, raw, _unused, metadata, *, gains):
     return output, metrics
 
 
+def simulator_joint_readouts(model, raw, _unused, metadata, *, models):
+    from .simulator_joint_restorer import SimulatorAction, SimulatorObservation
+
+    side_info = SimulatorObservation(SimulatorAction.pack(metadata.action.actions, raw.device),
+                                     metadata.expected_noise_power)
+    fitted = models["gain"].estimate(raw, side_info)
+    switched_off = models["gain"].estimate(raw, side_info, gain=False)
+    no_gain_fit = models["gain_off"].estimate(raw, side_info, gain=False)
+    scale = rms(raw).flatten()
+
+    def relative_rms(wave):
+        return (wave.abs().square().mean(-1).sqrt() / scale).tolist()
+
+    statistics = {}
+    for i, (with_gain, without_gain) in enumerate(zip(fitted.stages, switched_off.stages, strict=True), 1):
+        statistics.update({
+            f"stage_{i}_gain_edit_relative": relative_rms(with_gain.gain_edit),
+            f"stage_{i}_disturbance_relative": relative_rms(with_gain.disturbance),
+            f"stage_{i}_innovation_change_relative": relative_rms(with_gain.innovation - without_gain.innovation),
+            f"stage_{i}_waveform_change_relative": relative_rms(with_gain.waveform - without_gain.waveform),
+        })
+    return [raw, model(raw), model._restore(raw, solve_gain_mode="off").restored, fitted.initial,
+            no_gain_fit.waveform, fitted.waveform, switched_off.waveform, fitted.stages[0].waveform], statistics
+
+
 def diagnostic_subset(rt, rx):
     if rt["run_id"] in FULL_PANELS:
         if len(rx) != 600 or len(np.unique(rx)) != 5 or not np.all(np.unique(rx, return_counts=True)[1] == 120):
@@ -1462,6 +1501,11 @@ def predict(runtime, side):
         from .simulator_inversion_source import load_models
 
         readouts = partial(inverse_gain_readouts, gains=load_models(root / side, rt["code_commit"], "cuda"))
+    elif rt["run_id"] == SIMULATOR_JOINT_RUN:
+        from functools import partial
+        from .simulator_joint_source import load_frozen
+
+        readouts = partial(simulator_joint_readouts, models=load_frozen(root / side, rt["code_commit"], side, "cuda"))
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
 
@@ -1477,7 +1521,7 @@ def predict(runtime, side):
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
-        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, INVERSE_GAIN_RUN, SIMULATOR_PRECISION_RUN):
+        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN):
             return simulator_metadata_batch(clean, received, scene, render, "cuda")
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
@@ -1598,6 +1642,13 @@ def expected(rt):
         evidence.update(metadata_inputs=["applied_receive_action", "nominal_noise_power"],
                         inverse="exact_real_banded_ridge", native_timing_for_simulator_action=True,
                         exact_noise_inputs=0, clean_reference_inputs=0)
+    if rt["run_id"] == SIMULATOR_JOINT_RUN:
+        from .simulator_joint_restorer import INITIAL_STEPS, STAGE_STEPS
+        from .simulator_joint_source import ARMS
+
+        evidence.update(metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        initial_cg_steps=INITIAL_STEPS, stage_cg_steps=STAGE_STEPS, training_arms=list(ARMS),
+                        exact_noise_inputs=0, clean_reference_inputs=0)
     if rt["run_id"] == EARLY_REFERENCE_RUN:
         evidence.update(solve_strength=.7, cg_steps=4, reference="native_source_aligned_to_coarse_shape",
                         common_dose="identical_coarse_direction_vector_capped_at_both_origins",
@@ -1681,7 +1732,7 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
-            if rt["run_id"] == INVERSE_GAIN_RUN:
+            if rt["run_id"] in SIMULATOR_FIT_RUNS:
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1707,7 +1758,7 @@ def score(runtime):
                     results[scene]["term_interactions"][prefix] = dict(
                         net=int(interaction.sum()),
                         ci95_pp=np.quantile(interaction[draws].mean(axis=-1) * 100, [.025, .975]).tolist())
-            if rt["run_id"] == INVERSE_GAIN_RUN:
+            if rt["run_id"] in SIMULATOR_FIT_RUNS:
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
@@ -1758,6 +1809,27 @@ def fit_inverse(runtime, side):
     from .simulator_inversion import InverseGain, band_masks
 
     rt, project, root, _, parent, cfg = spec(runtime)
+    if rt["run_id"] == SIMULATOR_JOINT_RUN:
+        from .simulator_joint_source import train_registered
+
+        release_code = (Path(rt["release_root"]) / "code").resolve()
+        sys.path.insert(0, str(release_code))
+        from leo_practical import channel
+
+        if Path(channel.__file__).resolve().parents[1] != release_code:
+            raise ValueError("Source fitting requires the committed simulator")
+        shared.prior.base.numerical_policy()
+        with torch.no_grad():
+            source, ids, _ = shared.source_access(rt, project, side)
+            packet = shared.source_iq_tensor(protocol.original.packets(source, ids[:2], side), "cuda")
+            model = load_observation_restorer(parent / side / "calibrated" / "model.pt", "cuda").eval()
+            reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+            if not bool(reader(model(packet)).isfinite().all()):
+                raise FloatingPointError("Invalid frozen no-query smoke")
+        print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
+        del model, reader
+        train_registered(rt, project, root, side, cfg)
+        return
     if rt["run_id"] != INVERSE_GAIN_RUN:
         raise ValueError("Inverse-gain training is limited to the registered simulator input experiment")
     shared.prior.base.numerical_policy()
@@ -1788,7 +1860,7 @@ def dispatch(runtime):
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0))
 
     def prepare_predict(side, gpu):
-        if rt["run_id"] == INVERSE_GAIN_RUN:
+        if rt["run_id"] in SIMULATOR_FIT_RUNS:
             replay.child(runtime, root, "fit_inverse", side, gpu, module=MODULE)
         replay.child(runtime, root, "predict", side, gpu, module=MODULE)
 

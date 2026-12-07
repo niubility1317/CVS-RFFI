@@ -1,0 +1,174 @@
+"""Joint restore using the simulator's native receive action and nominal noise power."""
+
+from typing import NamedTuple
+
+import numpy as np
+from scipy.sparse import block_diag
+import torch
+from torch import nn
+
+from experiments.cric_dura_comparison.io import tensor
+
+from .observation_gain import TimeFrequencyInnovationGain, rms, zero_head
+from .shared_iq_restorer import TemporalResidual, periodic_innovation, solve_receive_increment
+
+
+RIDGE_FLOOR = .05
+INITIAL_STEPS = 12
+STAGE_STEPS = 4
+
+
+def complex_tensor(array, device):
+    return tensor(np.ascontiguousarray(array, dtype=np.complex64).view(np.float32), device).view(torch.complex64)
+
+
+class _FixedPropagation(torch.autograd.Function):
+    """Differentiate the waveform using the prepacked Hermitian transpose."""
+
+    @staticmethod
+    def forward(ctx, value, matrix, adjoint):
+        ctx.input_shape = value.shape
+        ctx.save_for_backward(adjoint)
+        return torch.sparse.mm(matrix, value.reshape(-1, 1).contiguous()).reshape_as(value)
+
+    @staticmethod
+    def backward(ctx, gradient):
+        (adjoint,) = ctx.saved_tensors
+        gradient = torch.sparse.mm(adjoint, gradient.resolve_conj().reshape(-1, 1).contiguous())
+        return gradient.reshape(ctx.input_shape), None, None
+
+class SimulatorAction(NamedTuple):
+    """Fixed real-linear action on a batch of native complex waveforms."""
+
+    propagation: torch.Tensor
+    transposed: torch.Tensor
+    main: torch.Tensor
+    image: torch.Tensor
+
+    @classmethod
+    def pack(cls, actions, device):
+        if not actions:
+            raise ValueError("Expected at least one simulator action")
+        length = len(actions[0].main)
+        if any(action.propagation.shape != (length, length) or
+               action.main.shape != (length,) or action.image.shape != (length,) for action in actions):
+            raise ValueError("Simulator actions must share the native packet length")
+
+        def to_tensor(matrix):
+            return torch.sparse_csr_tensor(
+                tensor(matrix.indptr.astype(np.int64, copy=False), device),
+                tensor(matrix.indices.astype(np.int64, copy=False), device),
+                complex_tensor(matrix.data, device),
+                size=matrix.shape,
+            )
+
+        propagation = block_diag([action.propagation for action in actions], format="csr")
+        transposed = block_diag([action.adjoint for action in actions], format="csr")
+        main, image = (complex_tensor(np.stack([getattr(action, term) for action in actions]), device) for term in ("main", "image"))
+        return cls(to_tensor(propagation), to_tensor(transposed), main, image)
+
+    def apply(self, waveform):
+        propagated = _FixedPropagation.apply(waveform, self.propagation, self.transposed)
+        return self.main * propagated + self.image * propagated.conj()
+
+    def adjoint(self, waveform):
+        mixed = self.main.conj() * waveform + self.image * waveform.conj()
+        return _FixedPropagation.apply(mixed, self.transposed, self.propagation)
+
+
+class SimulatorObservation(NamedTuple):
+    action: SimulatorAction
+    expected_noise_power: torch.Tensor
+
+
+class StageEstimate(NamedTuple):
+    innovation: torch.Tensor
+    disturbance: torch.Tensor
+    gain_edit: torch.Tensor
+    prior: torch.Tensor
+    waveform: torch.Tensor
+
+
+class SimulatorRestoration(NamedTuple):
+    initial: torch.Tensor
+    stages: tuple[StageEstimate, StageEstimate]
+
+    @property
+    def waveform(self):
+        return self.stages[-1].waveform
+
+
+class SimulatorJointRestorer(nn.Module):
+    """Use one exact action for projection, adjoint and both shared CG updates."""
+
+    def __init__(self):
+        super().__init__()
+        width = 24
+        self.disturbance = TemporalResidual(8, width, context_dilation=16)
+        zero_head(self.disturbance.net[-1])
+        self.prior = TemporalResidual(4, width, context_dilation=8)
+        zero_head(self.prior.net[-1])
+        self.real_gain = TimeFrequencyInnovationGain(128, quadrature=False)
+
+    def estimate(self, received, metadata, *, gain=True):
+        action, expected_noise_power = metadata
+        if (received.dtype != torch.complex64 or received.ndim != 2 or received.shape != action.main.shape or
+                expected_noise_power.shape != (len(received), 1)):
+            raise ValueError("Expected native complex64 IQ, matching simulator actions and one noise power per packet")
+        if not bool((torch.isfinite(expected_noise_power) & (expected_noise_power >= 0.)).all()):
+            raise ValueError("Expected finite nonnegative nominal noise power")
+        scale = rms(received)
+        observed = received / scale
+        nominal = expected_noise_power / scale.square()
+        ridge = RIDGE_FLOOR + nominal
+        precision = ridge.reciprocal()
+        anchor = RIDGE_FLOOR / ridge * observed
+        anchor_rhs = precision * action.adjoint(observed - action.apply(anchor))
+        state = anchor + solve_receive_increment(anchor_rhs, action, precision, INITIAL_STEPS)
+        initial = state
+        noise_budget = (2. * nominal.clamp_min(1e-12).sqrt() *
+                        (expected_noise_power > 0.).to(nominal.dtype))
+        repeat = periodic_innovation(observed)
+        stages = []
+        for _ in range(2):
+            projected = action.apply(state)
+            innovation = observed - projected
+            base_noise = noise_budget * self.disturbance(observed, projected, innovation, repeat)
+            gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
+            noise = base_noise + gain_edit
+            budget_scale = (noise_budget / rms(noise)).clamp(max=1.)
+            noise = budget_scale * noise
+            gain_edit = budget_scale * gain_edit
+            corrected_innovation = innovation - noise
+            backprojection = action.adjoint(corrected_innovation)
+            evidence = (rms(backprojection) - 1e-6).clamp(0., .20)
+            prior = evidence * self.prior(state, backprojection)
+            rhs = anchor - state + prior + precision * backprojection
+            state = state + solve_receive_increment(rhs, action, precision, STAGE_STEPS)
+            stages.append(StageEstimate(*(value * scale for value in (innovation, noise, gain_edit, prior, state))))
+        return SimulatorRestoration(initial * scale, tuple(stages))
+
+    def forward(self, received, metadata):
+        return self.estimate(received, metadata).waveform
+
+def source_pair_loss(model, received, clean, noiseless, metadata, *, gain=True):
+    """Fit two same-action source views with independent noise in native coordinates."""
+    if received.shape != (len(clean), 2, clean.shape[-1]) or noiseless.shape != clean.shape:
+        raise ValueError("Expected two received source views and one common clean/noiseless pair")
+    clean_power = rms(clean).square()
+    estimates = tuple(model.estimate(view, metadata, gain=gain) for view in received.unbind(1))
+
+    def relative_error(error, power):
+        return (error.abs().square().mean(-1, keepdim=True) / power).mean()
+
+    reconstruction = sum(
+        relative_error(fit.waveform - clean, clean_power)
+        + .25 * relative_error(fit.stages[0].waveform - clean, clean_power)
+        for fit in estimates
+    ) / 2.
+    pair = relative_error(estimates[0].waveform - estimates[1].waveform, clean_power)
+    observation = sum(
+        relative_error(received[:, i] - stage.disturbance - noiseless, rms(received[:, i]).square())
+        for i, fit in enumerate(estimates) for stage in fit.stages
+    ) / 4.
+    return reconstruction + .35 * pair + .5 * observation
