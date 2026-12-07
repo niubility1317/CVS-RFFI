@@ -492,11 +492,18 @@ class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
     """Learn the two directions separately and couple their observed packet doses."""
     def __init__(self, backbone):
         super().__init__(backbone.parent)
-        self.refinement.load_state_dict(backbone.refinement.state_dict())
+        calibrated = isinstance(backbone, WienerBalancedDirectionRefinement)
+        if not calibrated:
+            self.refinement.load_state_dict(backbone.refinement.state_dict())
         calibration = nn.Sequential(nn.Linear(8, 24), nn.SiLU(), nn.Linear(24, 2))
         nn.init.zeros_(calibration[-1].weight)
         nn.init.zeros_(calibration[-1].bias)
         self.refinement = nn.ModuleDict({'shape': self.refinement, 'calibration': calibration})
+        if calibrated:
+            self.refinement.load_state_dict(backbone.refinement.state_dict())
+            with torch.no_grad():
+                calibration[-1].weight[0].zero_()
+                calibration[-1].bias[0].zero_()
 
     def directions_and_dose(self, observed, predicted_received, removed, log_variance, *, geometry=None):
         fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)

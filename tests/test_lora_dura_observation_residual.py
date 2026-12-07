@@ -612,7 +612,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
-                                    'balanced-direction'])
+                                    'balanced-direction', 'packet-geometry'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -633,7 +633,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     factorized = method == 'factorized-shape'
     private = method == 'private-response'
     joint = method == 'joint-shape'
-    balanced = method == 'balanced-direction'
+    packet_geometry = method == 'packet-geometry'
+    balanced = method in ('balanced-direction', 'packet-geometry')
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
     constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
     run_constant = constants.get(method, method.replace('-', '_').upper())
@@ -642,7 +643,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
-                                                 'joint-shape', 'balanced-direction'))
+                                                 'joint-shape', 'balanced-direction', 'packet-geometry'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -657,9 +658,13 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['private_response'] == private
     assert runtime['joint_shape_geometry'] == joint
     assert runtime['balanced_directions'] == balanced
+    assert runtime['packet_geometry'] == packet_geometry
     if balanced:
         assert runtime['wiener_joint_shape_fit_root'] == str(runs / runner.WIENER_JOINT_SHAPE_RUN)
         assert runtime['wiener_joint_shape_fit_root'] in runtime['external_releases']
+    if packet_geometry:
+        assert runtime['wiener_balanced_fit_root'] == str(runs / runner.WIENER_BALANCED_RUN)
+        assert runtime['wiener_balanced_fit_root'] in runtime['external_releases']
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -1165,3 +1170,40 @@ def test_balanced_dose_audit_can_compare_a_direction_with_zero_learned_dose(monk
     torch.testing.assert_close(modes['learned_at_r42_dose'], raw - .2j * raw)
     torch.testing.assert_close(energies[:, 1], energies[:, 2])
     torch.testing.assert_close(energies[:, 1], energies[:, 4])
+
+
+def test_packet_geometry_ignores_constant_and_affine_carrier_but_retains_local_change():
+    from experiments.pamf_lora_main.w24_observation_private_fit import packet_relation_risk, packet_signature
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 432))
+
+    torch.manual_seed(19)
+    waveform = torch.randn(3, 8, 432, dtype=torch.complex64)
+    carrier = torch.exp(1j * torch.linspace(0, 6., 432))[None, None]
+    perturbed = waveform.clone()
+    perturbed[..., 20:100:2] *= .7j
+    clean, aligned, changed = (packet_signature(Aperture(), x.flatten(-2))
+                               for x in (waveform, waveform * carrier * 1.7j, perturbed))
+    torch.testing.assert_close(clean, aligned, atol=1e-6, rtol=1e-6)
+    assert clean.shape == (3, 288)
+    assert packet_relation_risk(clean, clean, clean, clean) == 0
+    assert packet_relation_risk(clean, changed, clean, clean) > 0
+    assert packet_relation_risk(clean, clean.roll(1, 0), clean, clean) > 0
+
+
+def test_packet_geometry_warm_start_preserves_ratio_but_resets_actual_dose():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerBalancedDirectionRefinement, WienerJointShapeRefinement,
+    )
+
+    earlier = WienerBalancedDirectionRefinement(WienerJointShapeRefinement(torch.nn.Identity()))
+    with torch.no_grad():
+        earlier.refinement['calibration'][-1].weight.fill_(.1)
+        earlier.refinement['calibration'][-1].bias.copy_(torch.tensor([.4, -.8]))
+    model = WienerBalancedDirectionRefinement(earlier)
+    last = model.refinement['calibration'][-1]
+    assert last.weight[0].count_nonzero() == 0 and last.bias[0] == 0
+    torch.testing.assert_close(last.weight[1], earlier.refinement['calibration'][-1].weight[1])
+    torch.testing.assert_close(last.bias[1], earlier.refinement['calibration'][-1].bias[1])
