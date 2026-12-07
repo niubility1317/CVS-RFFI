@@ -53,8 +53,11 @@ def repeat_edit(y, side):
     angle = phase.angle() * (t // period)
     rotation = torch.polar(torch.ones_like(angle), angle)
     aligned = y * rotation.conj()
-    total = torch.zeros_like(y).scatter_add(1, bins, aligned)
-    counts = torch.zeros_like(y.real).scatter_add(1, bins, torch.ones_like(y.real))
+    # CUDA scatter_add for complex inputs is unavailable in the N607 Torch version.
+    empty = torch.zeros_like(y.real)
+    total = torch.complex(empty.scatter_add(1, bins, aligned.real),
+                          empty.scatter_add(1, bins, aligned.imag))
+    counts = empty.scatter_add(1, bins, torch.ones_like(y.real))
     template = (total.gather(1, bins) - aligned) / (counts.gather(1, bins) - 1)
     return y - template * rotation, confidence
 
