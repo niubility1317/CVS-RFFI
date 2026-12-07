@@ -1765,10 +1765,11 @@ def dispatch(runtime):
         return
     gpus = rt["gpus"]
     arms = TRIALS[rt["run_id"]]
-    if set(gpus) != set(shared.WIDTH) or any(len(cards) != len(arms) for cards in gpus.values()) or len({
-        card for cards in gpus.values() for card in cards
-    }) != len(gpus) * len(arms):
-        raise ValueError("Expected one exclusive registered GPU slot per side and candidate")
+    allowed_slots = (1, len(arms)) if rt["run_id"] == R168_STUDENT_RUN else (len(arms),)
+    assigned = [card for cards in gpus.values() for card in cards]
+    if (set(gpus) != set(shared.WIDTH) or any(len(cards) not in allowed_slots for cards in gpus.values())
+            or len(set(assigned)) != len(assigned)):
+        raise ValueError("Expected distinct registered GPU slots for the source runs")
     root.mkdir()
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0, gpu_assignments=gpus))
     for side in gpus:
@@ -1777,10 +1778,14 @@ def dispatch(runtime):
 
     def side_queue(side, cards):
         child(root, runtime, "prepare", side, gpu=cards[0])
-        with ThreadPoolExecutor(max_workers=len(cards)) as pool:
-            jobs = [pool.submit(child, root, runtime, "train", side, arm, gpu) for arm, gpu in zip(arms, cards, strict=True)]
-            for job in jobs:
-                job.result()
+        if len(cards) == 1:
+            for arm in arms:
+                child(root, runtime, "train", side, arm, cards[0])
+        else:
+            with ThreadPoolExecutor(max_workers=len(cards)) as pool:
+                jobs = [pool.submit(child, root, runtime, "train", side, arm, gpu) for arm, gpu in zip(arms, cards, strict=True)]
+                for job in jobs:
+                    job.result()
         child(root, runtime, "predict", side, gpu=cards[0])
 
     try:
