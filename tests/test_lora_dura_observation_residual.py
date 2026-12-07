@@ -459,3 +459,24 @@ def test_paired_center_phase_loss_aligns_independent_views_at_different_scales()
     assert loss > 0
     assert torch.isfinite(shifted_first.grad).all() and torch.count_nonzero(shifted_first.grad) > 0
     assert torch.isfinite(shifted_second.grad).all() and torch.count_nonzero(shifted_second.grad) > 0
+
+
+def test_spectral_observation_residual_edits_only_along_the_innovation():
+    from experiments.pamf_lora_main.w24_observation_residual import CHIRP_POINTS, SpectralObservationResidual
+
+    head = SpectralObservationResidual().eval()
+    y = torch.randn(2, 8192, dtype=torch.complex64)
+    expected = torch.randn_like(y)
+    with torch.no_grad():
+        assert torch.count_nonzero(head(y, expected)) == 0
+        head.spectral.gain[-1].bias.fill_(.4)
+
+        def spectrum(x):
+            return torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * head.chirp.conj(), norm='ortho')
+
+        edit = spectrum(head(y, expected))
+        innovation = spectrum(y - expected)
+        cross = edit[..., 1:] * innovation[..., 1:].conj()
+        assert torch.count_nonzero(edit) > 0
+        assert torch.allclose(cross.imag, torch.zeros_like(cross.imag), atol=6e-6)
+        assert torch.allclose(edit[..., 0], torch.zeros_like(edit[..., 0]), atol=2e-6)

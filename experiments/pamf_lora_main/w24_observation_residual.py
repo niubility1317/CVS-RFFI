@@ -9,6 +9,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 
 from .data import BANDWIDTH_HZ
 from .w24_native_dura import capture_scale
+from .w24_native_spectral_innovation import SpectralInnovation
 
 
 class ObservationResidual(nn.Module):
@@ -38,21 +39,38 @@ NATIVE_FS = 1_000_000
 OFFBAND_START = 180_000
 
 
+def nominal_chirp():
+    time = torch.arange(CHIRP_POINTS, dtype=torch.float64) / NATIVE_FS
+    duration = CHIRP_POINTS / NATIVE_FS
+    phase = 2 * torch.pi * BANDWIDTH_HZ * (time.square() / (2 * duration) - time / 2)
+    return torch.exp(1j * phase).to(torch.complex64)
+
+
 class ChirpObservationResidual(ObservationResidual):
     """Apply the same complex residual network in each chirp's unwound frame."""
 
     def __init__(self):
         super().__init__()
-        time = torch.arange(CHIRP_POINTS, dtype=torch.float64) / NATIVE_FS
-        duration = CHIRP_POINTS / NATIVE_FS
-        phase = 2 * torch.pi * BANDWIDTH_HZ * (time.square() / (2 * duration) - time / 2)
-        self.register_buffer('chirp', torch.exp(1j * phase).to(torch.complex64), persistent=False)
+        self.register_buffer('chirp', nominal_chirp(), persistent=False)
 
     def forward(self, observed, predicted_received):
         observed, predicted = (x.reshape(-1, CHIRP_POINTS) * self.chirp.conj()
                                for x in (observed, predicted_received))
         estimate = super().forward(observed, predicted)
         return (estimate * self.chirp).reshape(-1, 8 * CHIRP_POINTS)
+
+
+class SpectralObservationResidual(nn.Module):
+    """Use real spectral gains on the receive innovation before DURA's solve."""
+    def __init__(self):
+        super().__init__()
+        self.register_buffer('chirp', nominal_chirp(), persistent=False)
+        self.spectral = SpectralInnovation(phase_aware=True)
+
+    def forward(self, observed, predicted_received):
+        signal, prediction = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+                              for x in (observed, predicted_received))
+        return (self.spectral(signal, prediction) * self.chirp).reshape_as(observed)
 
 
 def peer_reference(chirps):

@@ -28,7 +28,8 @@ from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
     ChirpObservationResidual, LocalPeerSlowPhaseObservationResidual, LocalPhaseObservationResidual,
     PeerChirpObservationResidual,
-    PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, SplitObservationResidual, anchored_unroll, keep_low_noise,
+    PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, SpectralObservationResidual,
+    SplitObservationResidual, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
@@ -55,6 +56,7 @@ SPLIT_AMPLITUDE_RUN = '20261207-phase1-lora-dura-observation-split-amplitude-s20
 PHASE_INCREMENT_RUN = '20261207-phase1-lora-dura-observation-phase-increment-s2026120773-r01'
 LOCAL_PEER_RUN = '20261207-phase1-lora-dura-observation-local-peer-s2026120773-r01'
 PHASE_PAIR_RUN = '20261207-phase1-lora-dura-observation-phase-pair-s2026120773-r01'
+SPECTRAL_RESIDUAL_RUN = '20261207-phase1-lora-dura-observation-spectral-residual-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -171,6 +173,8 @@ def calibrate(data, rx, fit_panel):
 
 
 def build_head(rt):
+    if rt.get('spectral_residual', False):
+        return SpectralObservationResidual().to(DEVICE)
     if rt.get('local_peer', False):
         return LocalPeerSlowPhaseObservationResidual().to(DEVICE)
     if rt.get('coherent_phase', False):
@@ -307,7 +311,8 @@ def fit(rt):
           peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw,
           center_phase=center_phase, local_phase=rt.get('local_phase', False), slow_phase=rt.get('slow_phase', False),
           coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment,
-          local_peer=rt.get('local_peer', False), phase_pair=phase_pair))
+          local_peer=rt.get('local_peer', False), phase_pair=phase_pair,
+          spectral_residual=rt.get('spectral_residual', False)))
 
 
 def frozen_head(rt, contract):
@@ -323,7 +328,9 @@ def frozen_head(rt, contract):
     phase_increment = rt.get('phase_increment', False)
     local_peer = rt.get('local_peer', False)
     phase_pair = rt.get('phase_pair', False)
-    expected = next(name for active, name in ((phase_pair, PHASE_PAIR_RUN), (local_peer, LOCAL_PEER_RUN),
+    spectral_residual = rt.get('spectral_residual', False)
+    expected = next(name for active, name in ((spectral_residual, SPECTRAL_RESIDUAL_RUN), (phase_pair, PHASE_PAIR_RUN),
+                    (local_peer, LOCAL_PEER_RUN),
                     (phase_increment, PHASE_INCREMENT_RUN),
                     (coherent_phase, COHERENT_PHASE_RUN), (slow_phase, SLOW_PHASE_RUN),
                     (local_phase, LOCAL_PHASE_RUN),
@@ -348,6 +355,7 @@ def frozen_head(rt, contract):
             or fit_record.get('phase_increment', False) != phase_increment
             or fit_record.get('local_peer', False) != local_peer
             or fit_record.get('phase_pair', False) != phase_pair
+            or fit_record.get('spectral_residual', False) != spectral_residual
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -524,6 +532,7 @@ def main():
     candidate.add_argument('--phase-increment', action='store_true')
     candidate.add_argument('--local-peer', action='store_true')
     candidate.add_argument('--phase-pair', action='store_true')
+    candidate.add_argument('--spectral-residual', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -533,7 +542,7 @@ def main():
         data = releases / f'{DATA_RUN}-release' / 'data'
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
-        center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase
+        center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase or args.spectral_residual
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor or args.split_amplitude))
         paired_identity = args.paired_identity or peer_reference
@@ -543,7 +552,7 @@ def main():
                    (args.local_phase, LOCAL_PHASE_RUN), (args.slow_phase, SLOW_PHASE_RUN),
                    (args.coherent_phase, COHERENT_PHASE_RUN), (args.split_amplitude, SPLIT_AMPLITUDE_RUN),
                    (args.phase_increment, PHASE_INCREMENT_RUN), (args.local_peer, LOCAL_PEER_RUN),
-                   (args.phase_pair, PHASE_PAIR_RUN),
+                   (args.phase_pair, PHASE_PAIR_RUN), (args.spectral_residual, SPECTRAL_RESIDUAL_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
@@ -557,9 +566,11 @@ def main():
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
                   expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw or args.phase_pair,
                   center_phase=center_phase,
-                  phase_anchor=args.phase_anchor or slow_phase, local_phase=args.local_phase or slow_phase,
+                  phase_anchor=args.phase_anchor or slow_phase or args.spectral_residual,
+                  local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
+                  spectral_residual=args.spectral_residual,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
