@@ -10,6 +10,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .observation_gain_signal_guard import ObservationSignalGuard
 from .shared_iq_restorer import (
     LocalSpectralPrior, ShortActionEstimator, TemporalResidual, TimedReceiveAction, TimingEstimator,
     apply_precision, channels, observation_precision, periodic_innovation, power, proximal, solve_receive_increment, unpack,
@@ -794,6 +795,10 @@ class ObservationGainRestorer(nn.Module):
         self.joint_dose = JointDose() if config.get("joint_dose_head") else None
         if self.joint_dose is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Joint dose requires fixed damping and time-frequency real gain")
+        guard = config.get("observation_signal_guard")
+        if guard is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
+            raise ValueError("Observation signal protection requires the joint time-frequency real-gain solve")
+        self.observation_signal_guard = ObservationSignalGuard(guard) if guard is not None else None
 
     def prior_delta(self, features, timing):
         logits = unpack(self.stage.prior(features))
@@ -845,6 +850,7 @@ class ObservationGainRestorer(nn.Module):
                  fixed_joint_dose=None):
         cfg = self.config
         precision_gain = self.precision_gain
+        signal_guard = self.observation_signal_guard
         if capture_joint and (not capture or self.joint_update is None or physics_off):
             raise ValueError("A joint equation readout requires captured active joint solves")
         if self.joint_dose is not None and (transport or joint_learned_transform is not None):
@@ -1008,6 +1014,8 @@ class ObservationGainRestorer(nn.Module):
                         direction, noise, innovation_edit = self.stage.estimate_noise(
                             features, observed, innovation, gain_mode, repeat,
                             use_innovation=not self.innovation_at_solve, context_residual=context_residual)
+                    if signal_guard is not None:
+                        noise = signal_guard(noise, projected)
                     if cfg.get("bound_noise_by_innovation", False):
                         # Bound the correction by the observed residual in the same coordinates.
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
@@ -1084,6 +1092,8 @@ class ObservationGainRestorer(nn.Module):
                             quadrature_edit = -component
                     else:
                         correction = gain_head(measurement, residual)
+                    if signal_guard is not None:
+                        correction = signal_guard(correction, prior_observation)
                     if gain_residual_target is not None:
                         target_signal = (gain_residual_target / scale).detach()
                         if gain_residual_space == "solve_total":
@@ -1098,7 +1108,11 @@ class ObservationGainRestorer(nn.Module):
                                 use_innovation=False,
                                 context_residual=None if normalized_context is None else fixed_observed - normalized_context)
                             baseline_residual = fixed_observed - prior_observation.detach()
+                            if signal_guard is not None:
+                                aux_noise = signal_guard(aux_noise, fixed_projection)
                             aux_gain = gain_head(fixed_observed - aux_noise, baseline_residual - aux_noise)
+                            if signal_guard is not None:
+                                aux_gain = signal_guard(aux_gain, prior_observation)
                             error = delivered_disturbance_error(
                                 aux_gain - aux_noise, target_signal - fixed_observed, baseline_residual,
                                 solve_action, stage_precision, weight, cfg["cg_steps"])
@@ -1106,6 +1120,8 @@ class ObservationGainRestorer(nn.Module):
                             # At fixed model inputs calibrate only the added observation gain.
                             target = target_signal - measurement.detach()
                             isolated = gain_head(measurement.detach(), residual.detach())
+                            if signal_guard is not None:
+                                isolated = signal_guard(isolated, prior_observation)
                             if gain_residual_space == "solve_gain":
                                 error = delivered_disturbance_error(
                                     isolated, target, residual.detach(), solve_action, stage_precision,
