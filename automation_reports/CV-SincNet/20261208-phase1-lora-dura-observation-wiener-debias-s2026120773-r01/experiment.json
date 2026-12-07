@@ -1,0 +1,193 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 同信道系统偏差蒸馏",
+  "description": "重抽诊断表明，从联合幅相单次减扰中扣掉估计的系统偏差可让低城区多判对 49/300 包。本轮冻结该减扰器。在合法源 U 上通过同信道、同 AGC 的两组正负噪声配对估计四份教师输出的均值偏差。教师的底噪抽样独立于学生唯一输入的主观测。用原生和 W24 中心复数误差监督学生预测该偏差。冻结后把估计偏差从父输出中减去，仅凭当前包 IQ 执行。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "chirp",
+    "bounded-update",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-complex-bias-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "b4b55bc5f2177df7c7bcee94fe10a4b063b67f39",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original source V panel and LoRa target archive slots. 32 each of 15 receivers with fixed 2026120761 positional RNG; existing R168 same physical slots.",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3460,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "新增拟合只读取源 U 的当前实收与同包模拟器配对。复用父版 clean 门限。留出 100 个互斥源 U 评估波形，只有最终步冻结。F、TX、源 V、目标均与拟合隔离。冻结 E104 仅用于后续七景预测，独立评分后置。与同一已曝光目标面板比较，不作为新盲测。"
+  },
+  "checkpoint": {
+    "initialization": "冻结 R02/R07/R17 和三级既有减扰权重。新增偏差头输出零初始化。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "DURA、Wiener、慢相位及联合幅相父权重均匹配 LoRa split 与原生 8192 点 IQ。校验源冻结记录、角色及权限。新拟合与留出均排除既有减扰头的 3360 个拟合包和 600 个门限校准包。",
+    "selection_rule": "新源 U 面板随机种子为模型种子加 18，五 RX 共 3360 拟合包和 100 个互斥波形留出包。源域固定 2560 步，不根据波形留出、源 V 或目标结果选模。目标同包 480 的 clean＋六景全部完成后独立评分。主读出为保相位 DURA，报告仅减扰及原有界读出。接近精准扣噪的阶段线为 Clean≥457、六景≥2575、低城区≥392。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 7、0、2、6，至少 12 GiB 剩余，单 run 1 个 GPU 进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/release --wiener-debias",
+    "stop_rule": "源契约、同作用重放、真实父权重、非有限风险、完全冻结覆盖或真值读取顺序失败时终止后续派发。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/observation-anchor.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/target-predictions.npz",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/state.json",
+    "local_artifacts/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/readback/target-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/source-u-holdout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "各景正确数与准确率、Macro-F1、净纠错和配对区间",
+      "源域误差功率、逐场景旁路覆盖"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "wiener-debias-s2026120773",
+      "method": "同信道正负重抽监督的单观测 DURA 系统偏差校正",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_anchor_run (RUN, MODES, TARGET_MODES)",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120773,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "模型 2026120773。新源 U 面板 2026120791，固定信道重抽 2026120774，源 V 面板 2026112559。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, weight decay 1e-4",
+      "lr": 0.0003,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3360 源 U 包、2560 步。源 U 留出 100 包，冻结阈值沿用既有 600 个校准包。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01/release --wiener-debias",
+      "expected_artifacts": [
+        "smoke.json",
+        "fit.json",
+        "observation-anchor.pt",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "state.json",
+        "source-u-holdout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "每个教师组内正负噪声相关，两组的正向噪声独立，均独立于学生主观测。",
+    "教师先在物理尺度平均，后按学生输入尺度计算复数偏差。推理不进行重抽。",
+    "当源 clean 在噪声门下直通时，源域匹配原物理 IQ。源和目标的真值评分都在整矩阵冻结后进行。"
+  ],
+  "registered_at": "2026-12-07T17:33:19+00:00"
+}
