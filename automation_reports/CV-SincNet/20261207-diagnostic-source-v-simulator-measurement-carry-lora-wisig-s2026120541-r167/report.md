@@ -39,3 +39,7 @@
 ## 启动核实
 
 VERIFIED。提交 c88cdae8a1d2256270ae51fdf04f37d16371db7a，远端归档核对和编译通过。控制器 PID 1504344。LoRa 预测 PID 1504483（GPU0），WiSig PID 1504482（GPU1）。两侧无查询真实权重 smoke 均通过，WiSig Clean 已完成 600 包预测。独立评分等待全部冻结。
+
+## 冻结写出失败
+
+FAILED。两侧各三景的判决数组已写入，但 R165 锚点对照中的局部变量遮蔽了冻结证明生成函数，导致两侧 prediction.json 均未生成。控制器未启动评分。原目录及数组保留，正式目标读取为零。[R168 独立恢复](../20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168/report.md) 重新冻结同一矩阵。
