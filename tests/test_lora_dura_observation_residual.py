@@ -1474,3 +1474,22 @@ def test_middle_phase_projection_keeps_only_the_tangent_part_of_the_mid_band():
     result = middle_phase_edit((chirp * (medium + contaminant)).repeat(8)[None], baseline, chirp)
     torch.testing.assert_close(result, (chirp * medium).repeat(8)[None])
     torch.testing.assert_close((result * baseline.conj()).real, torch.zeros_like(result.real), atol=1e-7, rtol=0)
+
+
+def test_phase_span_keeps_standalone_and_complementary_edits_recombinable():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import phase_span_edits
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    angle = torch.arange(len(chirp), dtype=torch.float64) * (2 * torch.pi / len(chirp))
+    middle = (1j * torch.sin(17 * angle)).to(chirp.dtype)
+    outer = (1j * torch.cos(3 * angle)).to(chirp.dtype)
+    amplitude = torch.cos(13 * angle).to(chirp.dtype)
+    baseline = chirp.repeat(8)[None]
+    target = (chirp * (.7 * middle + .4 * outer + .2 * amplitude)).repeat(8)[None]
+    learned = (chirp * (-.2 * middle)).repeat(8)[None]
+    values, _ = phase_span_edits(learned, target, baseline, chirp)
+    torch.testing.assert_close(values[1], -learned)
+    torch.testing.assert_close(values[2] + values[4], values[5])
+    torch.testing.assert_close(values[5] + values[6], target)
+    torch.testing.assert_close(values[3], values[2] + values[6])

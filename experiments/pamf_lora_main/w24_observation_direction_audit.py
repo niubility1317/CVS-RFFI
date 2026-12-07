@@ -32,7 +32,7 @@ from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
     CHIRP_POINTS, carrier_band_coordinates, chirp_shape, coherent_chirp_edit, gain_free_band,
-    keep_low_noise, mixed_shape_direction, observation_context, offband_power,
+    keep_low_noise, middle_phase_edit, mixed_shape_direction, observation_context, offband_power,
     private_chirp_edit, private_chirp_geometry, split_local_quadrature,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
@@ -49,6 +49,7 @@ PACKET_AUDIT_RUN = '20261208-diagnostic-lora-dura-packet-signature-span-s2026112
 SPECTRAL_AUDIT_RUN = '20261208-diagnostic-lora-dura-spectral-band-complements-s2026112559-r01'
 BAND_SWAP_RUN = '20261208-diagnostic-lora-dura-middle-band-swap-s2026112559-r01'
 MIDDLE_QUADRATURE_RUN = '20261208-diagnostic-lora-dura-middle-quadrature-s2026112559-r01'
+PHASE_SPAN_RUN = '20261208-diagnostic-lora-dura-r31-phase-span-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -88,6 +89,13 @@ QUADRATURE_CONTROLS = ('direct', 'exact_noise', 'r31', 'learned', 'new_exact_mid
 QUADRATURE_METRICS = ('learned_radial_power', 'learned_tangent_power', 'exact_radial_power', 'exact_tangent_power',
                       'matched_radial_power', 'matched_tangent_power', 'learned_middle_power', 'exact_middle_power',
                       'radial_cosine', 'tangent_cosine')
+PHASE_SPAN_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'learned_middle_phase', 'matched_middle_phase',
+                    'exact_middle_phase', 'exact_middle', 'exact_phase_complement', 'exact_full_phase',
+                    'exact_full_amplitude', 'exact_shape')
+PHASE_SPAN_CONTROLS = ('direct', 'exact_noise', 'r31', 'learned', 'exact_shape')
+PHASE_SPAN_METRICS = ('learned_middle_phase_power', 'matched_middle_phase_power', 'exact_middle_phase_power',
+                      'exact_middle_power', 'exact_phase_complement_power', 'exact_full_phase_power',
+                      'exact_full_amplitude_power', 'exact_shape_power')
 
 
 def split_direction(edit, exact_edit):
@@ -331,7 +339,31 @@ def middle_quadrature_readouts(head, dura, threshold, raw, exact):
     return results, metrics
 
 
+def phase_span_edits(learned, shape, baseline, chirp):
+    learned_phase = middle_phase_edit(learned, baseline, chirp)
+    spectrum, (_, middle, _) = carrier_band_coordinates(shape, baseline, chirp)
+    exact_middle = gain_free_band(spectrum * middle, baseline, chirp)
+    _, medium_phase = split_local_quadrature(exact_middle, baseline)
+    full_amplitude, full_phase = split_local_quadrature(shape, baseline)
+    matched_phase = match_edit_norm(medium_phase, learned_phase)
+    edits = (learned_phase, matched_phase, medium_phase, exact_middle,
+             full_phase - medium_phase, full_phase, full_amplitude)
+    powers = torch.stack([x.abs().square().mean(-1) for x in (*edits, shape)], dim=-1)
+    return edits, powers
+
+
+def phase_span_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, shape, _, _ = response_terms(head, dura, raw, exact)
+    alternatives, metrics = phase_span_edits(learned, shape, observed - removed, head.chirp)
+    edits = (torch.zeros_like(learned), learned, *alternatives, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    return results, metrics
+
+
 def audit_modes(rt):
+    if rt.get('phase_span', False):
+        return PHASE_SPAN_MODES, PHASE_SPAN_METRICS
     if rt.get('middle_quadrature', False):
         return QUADRATURE_MODES, QUADRATURE_METRICS
     if rt.get('band_supervision', False):
@@ -361,9 +393,12 @@ def predict(rt):
     spectral = rt.get('spectral_directions', False)
     band_swap = rt.get('band_supervision', False)
     quadrature = rt.get('middle_quadrature', False)
+    phase_span = rt.get('phase_span', False)
     balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if quadrature:
+    if phase_span:
+        render = partial(phase_span_readouts, head)
+    elif quadrature:
         render = partial(middle_quadrature_readouts, head)
     elif band_swap:
         backbone, _ = spectral_backbone(rt, contract)
@@ -405,7 +440,7 @@ def predict(rt):
     archives = [(Path(parent_root), ('chirp_noise_only',)), (Path(rt['fit_root']), ('direct', 'exact_noise', 'chirp_noise_only'))]
     if balanced:
         archives.append((Path(rt['wiener_joint_shape_fit_root']), ('chirp_noise_only',)))
-    if band_swap and not quadrature:
+    if band_swap and not (quadrature or phase_span):
         archives.append((Path(rt['wiener_spectral_fit_root']), ('chirp_noise_only',)))
     expected_rows = []
     for path, expected_modes in archives:
@@ -418,16 +453,17 @@ def predict(rt):
         with np.load(path / 'predictions.npz', allow_pickle=False) as archive:
             expected_rows.append({scene: archive[scene][indices] for scene in SCENES})
     parent, new, *extra = expected_rows
-    if quadrature:
-        prior = Path(rt['band_swap_audit_root'])
+    if quadrature or phase_span:
+        prior = Path(rt['quadrature_audit_root' if phase_span else 'band_swap_audit_root'])
+        controls = PHASE_SPAN_CONTROLS if phase_span else QUADRATURE_CONTROLS
         stamp = read(prior / 'source-predictions.json')
         if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['source_truth_reads'], stamp['target_reads']) != (
                 'PREDICTIONS_FROZEN', ids, list(SCENES), 0, 0):
             raise ValueError('Expected same-row source middle-band swap controls')
-        indices = [stamp['modes'].index(name) for name in QUADRATURE_CONTROLS]
+        indices = [stamp['modes'].index(name) for name in controls]
         with np.load(prior / 'predictions.npz', allow_pickle=False) as archive:
-            quadrature_controls = {scene: archive[scene][indices] for scene in SCENES}
-        quadrature_indices = [modes.index(name) for name in QUADRATURE_CONTROLS]
+            historical_controls = {scene: archive[scene][indices] for scene in SCENES}
+        historical_indices = [modes.index(name) for name in controls]
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
     predictions, waveform = {}, {}
@@ -444,8 +480,9 @@ def predict(rt):
             controls = np.concatenate((new[scene][:2], parent[scene], new[scene][2:], *(x[scene] for x in extra)))
             if not np.array_equal(values[:len(controls)], controls):
                 raise ValueError(f'Shape direction diagnostics failed to reproduce the registered source baseline at {scene}')
-            if quadrature and not np.array_equal(values[quadrature_indices], quadrature_controls[scene]):
-                raise ValueError(f'Middle quadrature diagnostics failed to reproduce earlier middle-band controls at {scene}')
+            if ((quadrature or phase_span)
+                    and not np.array_equal(values[historical_indices], historical_controls[scene])):
+                raise ValueError(f'Phase diagnostics failed to reproduce earlier frozen controls at {scene}')
             predictions[scene] = values
             waveform[scene] = np.asarray(powers).mean(0).tolist()
             print('OBSERVATION_SHAPE_DIRECTION_PREDICTED', scene, len(jobs), flush=True)
@@ -472,6 +509,7 @@ def main():
     audit.add_argument('--spectral-bands', action='store_true')
     audit.add_argument('--middle-band-swap', action='store_true')
     audit.add_argument('--middle-quadrature', action='store_true')
+    audit.add_argument('--phase-span', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -483,10 +521,12 @@ def main():
         joint = args.joint_dose
         packet = args.packet_span
         quadrature = args.middle_quadrature
-        band_swap = args.middle_band_swap or quadrature
+        phase_span = args.phase_span
+        band_swap = args.middle_band_swap or quadrature or phase_span
         spectral = args.spectral_bands or band_swap
         balanced = args.balanced_dose or packet or spectral
-        run = (MIDDLE_QUADRATURE_RUN if quadrature else BAND_SWAP_RUN if band_swap else SPECTRAL_AUDIT_RUN if spectral
+        run = (PHASE_SPAN_RUN if phase_span else MIDDLE_QUADRATURE_RUN if quadrature else BAND_SWAP_RUN if band_swap
+               else SPECTRAL_AUDIT_RUN if spectral
                else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
                else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN)
         fit_run = (WIENER_BAND_SUPERVISION_RUN if band_swap else WIENER_SPECTRAL_DIRECTION_RUN if spectral
@@ -506,6 +546,7 @@ def main():
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
                   joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet, noise_redraw=paired_response,
                   spectral_directions=spectral, band_supervision=band_swap, middle_quadrature=quadrature,
+                  phase_span=phase_span,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -523,11 +564,14 @@ def main():
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
         if band_swap:
             rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
-            rt['external_releases'].append(rt['wiener_spectral_fit_root'] if quadrature else
+            rt['external_releases'].append(rt['wiener_spectral_fit_root'] if quadrature or phase_span else
                                            str(runs / WIENER_SPECTRAL_DIRECTION_RUN / 'source-predictions.json'))
         if quadrature:
             rt['band_swap_audit_root'] = str(runs / BAND_SWAP_RUN)
             rt['external_releases'].append(str(runs / BAND_SWAP_RUN / 'source-predictions.json'))
+        if phase_span:
+            rt['quadrature_audit_root'] = str(runs / MIDDLE_QUADRATURE_RUN)
+            rt['external_releases'].append(str(runs / MIDDLE_QUADRATURE_RUN / 'source-predictions.json'))
         if packet:
             rt['training_release_root'] = str(releases / f'{TRAIN_RUN}-release')
             rt['external_releases'].append(rt['training_release_root'])
@@ -540,7 +584,7 @@ def main():
     elif args.phase == 'predict-audit':
         predict(rt)
     else:
-        score(rt, modes=audit_modes(rt)[0], reference='learned')
+        score(rt, modes=audit_modes(rt)[0], reference='r31' if rt.get('phase_span', False) else 'learned')
 
 
 if __name__ == '__main__':
