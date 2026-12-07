@@ -1,0 +1,207 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01",
+  "group_id": "phase1-lora-dura-w24-aperture-gap",
+  "display_name": "LoRa DURA 分带训练的方向与剂量互换",
+  "description": "冻结同一 R55 前级与 R59/R61 后级。以 R59 为基准，在同一物理包分别替换 R61 的近／远方向和各自剂量，保留跨带复增益抵消余量。用历史同量精确方向限定可达增益。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "source-diagnostic",
+    "oracle",
+    "context"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-outer-phase-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-wiener-split-outer-phase-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-protected-outer-band-split-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "8dc286864d99e5646e693512c341dd7736433438",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "同一 300 包源 V 面板，另用一个源 U 包进行真实冒烟。",
+    "label_map_ref": "LoRa source V CPU scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "原生 Full。Clean、高郊区、低城区。同一物理包固定作用独立重抽；源 V 面板固定，预测冻结后连接真值。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "零目标和训练。真实源 U 检查、固定 300 个源 V 包。精确量用于源反事实，CPU 最后独立读源标签。"
+  },
+  "checkpoint": {
+    "initialization": "直接载入冻结 R59、R61 和共同 R55；源诊断无训练。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结父局部形状输出"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结 R31 波形及其共同源数据契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-joint-shape-s2026120773-r01",
+        "role": "冻结联合形状恢复器"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-balanced-direction-s2026120773-r01",
+        "role": "冻结方向与能量校准恢复器"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-packet-geometry-s2026120773-r01",
+        "role": "冻结包级几何恢复器，用于实际修正量和已存源对照"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+        "role": "冻结 R48 源对照"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "R31 载波峰及可行形状供体"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-band-supervision-s2026120773-r01",
+        "role": "冻结分带监督模型和源预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+        "role": "冻结 R55 中频相位头和预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-full-phase-s2026120773-r01",
+        "role": "冻结 R57 全频相位头和预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-outer-phase-s2026120773-r01",
+        "role": "冻结 R59 源预测与带外相位恢复"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-split-outer-phase-s2026120773-r01",
+        "role": "冻结 R61 源预测与独立分带恢复"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父权重同 LoRa split、U/L 物理数据角色和 8192 点表示，三段逐级源域冻结。没有目标或 TX 标签传入新增模块拟合。",
+    "selection_rule": "三景各 300 个源 V 同物理包，十二条读出，参考为 R59。"
+  },
+  "execution": {
+    "host": "N607 predictor and independently spawned CPU scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 7、3、0、2、6。至少 12 GiB 剩余，单 run 一个进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/release --split-exchange",
+    "stop_rule": "真实源检查、五条冻结基线、R60 历史对照、十二路预测覆盖或评分顺序不满足时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/source-scores.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/waveform.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "三景识别与同包配对差区间",
+      "两带实际功率与针对精确方向的带符号余弦"
+    ],
+    "dimensions": [
+      "physical packet",
+      "scene",
+      "source RX",
+      "context factor"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:score-audit"
+  },
+  "rows": [
+    {
+      "row_id": "w24-split-outer-direction-exchange-s2026112559",
+      "method": "同剂量方向、独立能量与联合替换",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:SPLIT_EXCHANGE_MODES,SCENES",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "模拟器主观测 2026112207，配对重抽 2026120774，E104 训练种子 2026092702。零拟合。",
+      "k": null,
+      "scenario": "源域 Clean、高郊区、低城区",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 源物理包 × 三景 × 十二路，无优化。",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01/release --split-exchange",
+      "expected_artifacts": [
+        "smoke.json",
+        "state.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "source-scores.json",
+        "waveform.json"
+      ]
+    }
+  ],
+  "notes": [
+    "使用 R59 的跨带余量。等剂量换方向和按旧方向调整剂量在每个独立子带计算。旧方向为零时保留旧分量，并记录无法只换剂量的包。",
+    "预测逐包复现 R55、R59、R61、原始 IQ 与精准扣噪，另核对 R60 已冻结的等量精确近带和两带 oracle。",
+    "精确量仅用于源反事实，评分独立后置，零目标访问。"
+  ],
+  "registered_at": "2026-12-07T23:03:53+00:00"
+}
