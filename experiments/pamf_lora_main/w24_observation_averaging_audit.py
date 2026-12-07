@@ -27,13 +27,14 @@ from .w24_observation_anchor_run import (
     bind_redraw_simulator, frozen,
 )
 from .w24_observation_context_audit import SCENES, score
-from .w24_observation_residual import CHIRP_POINTS, keep_low_noise, observation_context, offband_power
+from .w24_observation_residual import CHIRP_POINTS, chirp_shape, keep_low_noise, observation_context, offband_power
 from .w24_observation_residual_source import BATCH, DEVICE, WAVEFORM_NAMESPACE, as_iq, class_ids, dispatch
 
 
 RUN = '20261207-diagnostic-lora-dura-fixed-observation-averaging-s2026112559-r01'
 BIAS_RUN = '20261208-diagnostic-lora-dura-complex-bias-s2026112559-r01'
 BIAS_GEOMETRY_RUN = '20261208-diagnostic-lora-dura-debias-geometry-s2026112559-r01'
+SHAPE_ANCHOR_ORACLE_RUN = '20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01'
 COUNTS = (2, 4, 8, 16)
 MODES = ('direct', 'exact_noise', *(f'average_{n}' for n in COUNTS))
 BIAS_DRAWS = 12
@@ -41,8 +42,12 @@ BIAS_MODES = ('direct', 'exact_noise', 'chirp_noise_only', 'denoise_exact_input'
               'mean_restored', 'remove_mean_bias', 'average_redrawn_raw')
 BIAS_GEOMETRY_MODES = (*BIAS_MODES, 'remove_packet_gain', 'remove_chirp_relative_gain',
                        'remove_waveform_shape', 'remove_all_chirp_gain')
+SHAPE_ANCHOR_ORACLE_MODES = (*BIAS_MODES, 'remove_waveform_shape', 'remove_anchored_shape_bias',
+                            'remove_anchored_exact_shape')
 BIAS_METRICS = ('squared_bias_cross_estimate', 'output_noise_variance', 'primary_relative_squared_error')
 BIAS_GEOMETRY_METRICS = ('packet_gain_bias_power', 'chirp_relative_gain_bias_power', 'waveform_shape_bias_power')
+SHAPE_ANCHOR_ORACLE_METRICS = ('reference_shape_bias_power', 'retained_shape_bias_power',
+                              'remaining_exact_shape_error_power')
 
 
 def averaged_views(views):
@@ -92,13 +97,23 @@ def bias_geometry(bias, reference):
     return common, per_chirp - common, bias - per_chirp, per_chirp
 
 
+def anchored_shape_oracles(learned, exact, bias):
+    shape = chirp_shape(bias, exact)
+    feasible = chirp_shape(shape, learned)
+    exact_edit = chirp_shape(learned - exact, learned)
+    outputs = (learned - shape, learned - feasible, learned - exact_edit)
+    return outputs, (shape, feasible, outputs[-1] - exact)
+
+
 @torch.no_grad()
 def predict(rt):
     activate(rt)
     root, source, baseline = (Path(rt[k]) for k in ('run_root', 'source_root', 'source_baseline'))
     audit_bias = rt.get('audit_bias', False)
     study_geometry = rt.get('bias_geometry', False)
-    modes = BIAS_GEOMETRY_MODES if study_geometry else BIAS_MODES if audit_bias else MODES
+    study_anchor = rt.get('shape_anchor_oracle', False)
+    modes = (SHAPE_ANCHOR_ORACLE_MODES if study_anchor else BIAS_GEOMETRY_MODES if study_geometry
+             else BIAS_MODES if audit_bias else MODES)
     if audit_bias:
         head, dura, reader, threshold, contract = frozen(rt)
         source_views = bias_observations
@@ -125,6 +140,12 @@ def predict(rt):
                 first, second = (bias_geometry(group.mean(0) - exact, exact) for group in estimates.chunk(2))
                 component_power = [(x * y.conj()).real.mean(-1) for x, y in zip(first[:3], second[:3], strict=True)]
                 relative = torch.stack(component_power, dim=-1) / exact.abs().square().mean(-1, keepdim=True).clamp_min(1e-12)
+                power = torch.cat((power, relative), dim=-1)
+            if study_anchor:
+                outputs, edits = anchored_shape_oracles(learned, exact, mean - exact)
+                waves += outputs
+                relative = torch.stack([x.abs().square().mean(-1) for x in edits], dim=-1)
+                relative = relative / exact.abs().square().mean(-1, keepdim=True).clamp_min(1e-12)
                 power = torch.cat((power, relative), dim=-1)
         else:
             power = None
@@ -178,7 +199,8 @@ def predict(rt):
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(SCENES), source_truth_reads=0, target_reads=0))
     if audit_bias:
-        metrics = (*BIAS_METRICS, *BIAS_GEOMETRY_METRICS) if study_geometry else BIAS_METRICS
+        extra = BIAS_GEOMETRY_METRICS if study_geometry else SHAPE_ANCHOR_ORACLE_METRICS if study_anchor else ()
+        metrics = (*BIAS_METRICS, *extra)
         write(root / 'waveform.json', dict(draws=BIAS_DRAWS, target_reads=0, metrics=list(metrics), by_scene=waveform))
 
 
@@ -193,30 +215,33 @@ def main():
     diagnostic = parser.add_mutually_exclusive_group()
     diagnostic.add_argument('--estimator-bias', action='store_true')
     diagnostic.add_argument('--bias-geometry', action='store_true')
+    diagnostic.add_argument('--shape-anchor-oracle', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
         rt = {key: rt[key] for key in ('project', 'python', 'frozen_sources')}
         project = PurePosixPath(rt['project'])
         runs, releases = project / 'runs', project / 'releases'
-        audit_bias = args.estimator_bias or args.bias_geometry
-        run = BIAS_GEOMETRY_RUN if args.bias_geometry else BIAS_RUN if audit_bias else RUN
-        source_run = WIENER_DEBIAS_RUN if args.bias_geometry else WIENER_COMPLEX_RUN if audit_bias else COHERENT_PHASE_RUN
+        use_debias = args.bias_geometry or args.shape_anchor_oracle
+        audit_bias = args.estimator_bias or use_debias
+        run = (SHAPE_ANCHOR_ORACLE_RUN if args.shape_anchor_oracle else BIAS_GEOMETRY_RUN if args.bias_geometry
+               else BIAS_RUN if audit_bias else RUN)
+        source_run = WIENER_DEBIAS_RUN if use_debias else WIENER_COMPLEX_RUN if audit_bias else COHERENT_PHASE_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
                   classifier_root=str(runs / AUG_RUN), source_baseline=str(runs / source_run),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   allowed_gpus=[3, 0, 2, 6, 7] if audit_bias else [7, 0, 2, 6],
-                  audit_bias=audit_bias, bias_geometry=args.bias_geometry)
+                  audit_bias=audit_bias, bias_geometry=args.bias_geometry, shape_anchor_oracle=args.shape_anchor_oracle)
         rt['external_releases'] = [rt[k] for k in ('source_root', 'classifier_root', 'source_baseline', 'w24_release_root')]
         if audit_bias:
             rt.update(fit_root=rt['source_baseline'], dura_parent=str(runs / DURA_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                      wiener_complex=not args.bias_geometry, paired_identity=True, peer_reference=True,
+                      wiener_complex=not use_debias, paired_identity=True, peer_reference=True,
                       expanded_peer=True, center_phase=True)
             rt['external_releases'].extend(rt[k] for k in ('dura_parent', 'wiener_phase_fit_root', 'wiener_fit_root'))
-        if args.bias_geometry:
+        if use_debias:
             rt.update(wiener_debias=True, wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN), noise_redraw=True)
             rt['external_releases'].append(rt['wiener_complex_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
@@ -226,7 +251,9 @@ def main():
     elif args.phase == 'predict-audit':
         predict(rt)
     else:
-        if rt.get('bias_geometry', False):
+        if rt.get('shape_anchor_oracle', False):
+            score(rt, modes=SHAPE_ANCHOR_ORACLE_MODES, reference='chirp_noise_only')
+        elif rt.get('bias_geometry', False):
             score(rt, modes=BIAS_GEOMETRY_MODES, reference='chirp_noise_only')
         elif rt.get('audit_bias', False):
             score(rt, modes=BIAS_MODES, reference='chirp_noise_only')

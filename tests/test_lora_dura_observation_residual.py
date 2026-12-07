@@ -745,3 +745,21 @@ def test_shape_risk_separates_average_bias_from_signed_noise_response():
     flipped = shape_risk(Aperture(), bias - response, (bias + response) / ratio, ratio, bias, response)
     torch.testing.assert_close(good, torch.zeros_like(good), atol=1e-12, rtol=0)
     assert flipped > 1.
+
+
+def test_shape_anchor_oracles_make_feasible_edits_against_parent_gain():
+    from experiments.pamf_lora_main.w24_observation_averaging_audit import anchored_shape_oracles
+
+    clean = torch.ones((1, 8192), dtype=torch.complex64)
+    local = .25 * torch.tensor([1j, -1j]).repeat(4096)
+    learned = .8 * clean + local
+    bias = .3j * clean + .4 * local
+    outputs, edits = anchored_shape_oracles(learned, clean, bias)
+    torch.testing.assert_close(outputs[0], learned - .4 * local)
+    for value in outputs[1:]:
+        inner = (learned.conj() * (value - learned)).unflatten(-1, (8, 1024)).sum(-1)
+        torch.testing.assert_close(inner, torch.zeros_like(inner), atol=2e-5, rtol=0)
+    oracle_error = (outputs[2] - clean) / learned
+    torch.testing.assert_close(oracle_error, oracle_error[:, :1].expand_as(oracle_error))
+    assert edits[1].abs().square().sum() < edits[0].abs().square().sum()
+    assert edits[2].abs().square().sum() < (learned - clean).abs().square().sum()
