@@ -924,7 +924,13 @@ class ObservationGainRestorer(nn.Module):
             )
         ):
             raise ValueError("Fixed post-correction ridge requires an active physical inverse and a bounded ridge")
-        if known_solve_action is not None and (
+        if isinstance(known_solve_action, tuple) and not hasattr(known_solve_action, "apply"):
+            if len(known_solve_action) != 2:
+                raise ValueError("A staged solve-only action must specify two stages")
+            solve_only_actions = known_solve_action
+        else:
+            solve_only_actions = (known_solve_action, known_solve_action)
+        if any(item is not None for item in solve_only_actions) and (
             self.physical_inverse_ridge is None or post_correction_precision is not None
             or known_action is not None or physics_off or joint_dose_reference is not None
         ):
@@ -1074,7 +1080,7 @@ class ObservationGainRestorer(nn.Module):
         variance = None
         carried_observation = observed
         refined_action = refinement_ratio = None
-        for index in range(2):
+        for index, solve_only_action in enumerate(solve_only_actions):
             if index == 1 and self.refine_receive_action and not refine_action_off:
                 # The first solution is a better reference for the same original packet.
                 # Stop this auxiliary route to the first solve while keeping the state update differentiable.
@@ -1304,7 +1310,7 @@ class ObservationGainRestorer(nn.Module):
                             loss = F.smooth_l1_loss(calibrated, target, beta=.1, reduction="none")
                             joint_dose_errors.append((usable * loss).mean())
                         carry_measurement = index == 0 and self.second_stage_measurement == "carried"
-                        if carry_measurement or post_correction_precision is not None or known_solve_action is not None:
+                        if carry_measurement or post_correction_precision is not None or solve_only_action is not None:
                             corrected = measurement + dose * correction if apply_gain else measurement
                         if post_correction_precision is not None:
                             noise_ratio = post_correction_precision(observed, corrected, prior_observation)
@@ -1321,10 +1327,10 @@ class ObservationGainRestorer(nn.Module):
                             if capture:
                                 post_correction = PostCorrectionRead(corrected.detach() * scale.detach(), noise_ratio)
                         rhs = measured_rhs + dose * learned_rhs
-                        if known_solve_action is not None:
+                        if solve_only_action is not None:
                             # Keep the estimated action for the learned correction and its dose.
                             # Replace only the action in the equation solved for this corrected observation.
-                            iteration_action = known_solve_action
+                            iteration_action = solve_only_action
                             innovation_at_solve = corrected - iteration_action.apply(state)
                             observation_rhs = (weight * iteration_action.adjoint(innovation_at_solve)
                                                + anchor_weight * timing.advance(corrected) - state)

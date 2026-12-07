@@ -272,7 +272,9 @@ def native_probe_rotation(clean, phase_aligned):
 
 def applied_measurement_correction(stage):
     """Return the full disturbance removed from the original packet in this solve."""
-    correction = stage.noise + stage.joint_dose * stage.innovation_edit
+    correction = stage.noise
+    if stage.innovation_edit is not None:
+        correction = correction + stage.joint_dose * stage.innovation_edit
     offset = getattr(stage, "observation_offset", None)
     return correction if offset is None else offset + correction
 
