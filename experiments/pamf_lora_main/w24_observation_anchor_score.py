@@ -12,15 +12,15 @@ from experiments.cric_dura_comparison.io import read, write
 from .data import CLASSES, TARGET, VIEWS, label_ids, packet_indices, recording
 from .full_packet_data import LIMIT
 from .w24_formal_score import paired
-from .w24_observation_anchor_run import PER_RX, RUN, TARGET_MODES, TARGET_SEED, positions
+from .w24_observation_anchor_run import PAIRED_RUN, PER_RX, RUN, TARGET_MODES, TARGET_SEED, positions
 
 
 def load_prediction(root):
     state = read(root / 'target-predictions.json')
-    expected = dict(status='PREDICTIONS_FROZEN', run_id=RUN, receivers=list(TARGET), views=list(VIEWS),
+    expected = dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET), views=list(VIEWS),
                     modes=list(TARGET_MODES), per_receiver=PER_RX, population_per_receiver=LIMIT,
                     sample_seed=TARGET_SEED, truth_reads=0)
-    if any(state.get(k) != v for k, v in expected.items()):
+    if state.get('run_id') not in (RUN, PAIRED_RUN) or any(state.get(k) != v for k, v in expected.items()):
         raise ValueError('Complete registered target prediction metadata is required before truth access')
     activity = np.asarray(state['activity'])
     with np.load(root / 'target-predictions.npz', allow_pickle=False) as archive:
@@ -33,11 +33,11 @@ def load_prediction(root):
             or np.any((activity < 0) | (activity > PER_RX))
             or np.any((decisions[:, :, 1:] != decisions[:, :, :1]).sum(-1) > activity[:, :, None])):
         raise ValueError('Incomplete target predictions, physical IDs, or pass-through coverage')
-    return decisions, selected, activity
+    return decisions, selected, activity, state['run_id']
 
 
 def score(root, truth_archive):
-    decisions, selected, activity = load_prediction(root)
+    decisions, selected, activity, run = load_prediction(root)
     truth = []
     with zipfile.ZipFile(truth_archive) as handle:
         for i, rx in enumerate(TARGET):
@@ -63,7 +63,7 @@ def score(root, truth_archive):
     for i, j in ((1, 0), (2, 0), (2, 1)):
         delta = hits[:, :, i, :].astype(np.int16) - hits[:, :, j, :]
         comparisons[f'{TARGET_MODES[i]}_vs_{TARGET_MODES[j]}'] = paired(delta[:, :, None, :], (seed,))[str(seed)]
-    write(root / 'target-scores.json', dict(status='ANALYZED', run_id=RUN, truth_last=True,
+    write(root / 'target-scores.json', dict(status='ANALYZED', run_id=run, truth_last=True,
           per_receiver=PER_RX, n_physical=int(truth.size), model_seed=seed, scores=modes,
           contrasts=comparisons, active_by_scene=dict(zip(VIEWS, activity.sum(0).tolist(), strict=True))))
 

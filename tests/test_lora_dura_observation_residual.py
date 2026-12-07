@@ -108,3 +108,21 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path):
     np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
     with pytest.raises(ValueError, match='physical IDs'):
         score(tmp_path, tmp_path / 'truth-must-not-open.zip')
+
+
+def test_matched_noiseless_reference_penalizes_visible_fingerprint_edits():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import matched_identity_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values[:, ::2]
+
+    quiet = torch.zeros(1, 8, dtype=torch.complex64)
+    assert matched_identity_risk(Aperture(), quiet) == 0
+    edit = quiet.clone()
+    edit[:, 0] = 1j
+    edit.requires_grad_()
+    risk = matched_identity_risk(Aperture(), edit)
+    risk.backward()
+    assert edit.grad[0, 0].imag > 0
+    assert torch.equal(edit.grad[0, 1:], torch.zeros_like(edit.grad[0, 1:]))

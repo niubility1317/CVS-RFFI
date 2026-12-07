@@ -37,6 +37,7 @@ from .w24_wide_transfer import TRAIN_RUN
 
 FIT_RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
 RUN = FIT_RUN.removesuffix('r01') + 'r02'
+PAIRED_RUN = '20261207-phase1-lora-dura-observation-paired-identity-s2026120773-r01'
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
@@ -56,6 +57,11 @@ def aperture_risk(frontend, estimate, target):
     return (full + 2. * visible_error / visible_target.clamp_min(.01)).mean()
 
 
+def matched_identity_risk(frontend, quiet_edit):
+    """Quiet means the same receive operator with zero simulated additive noise."""
+    return aperture_risk(frontend, quiet_edit, torch.zeros_like(quiet_edit))
+
+
 def calibrate(data, rx, fit_panel):
     available = np.ones(len(rx), dtype=bool)
     available[fit_panel.ravel()] = False
@@ -72,6 +78,7 @@ def calibrate(data, rx, fit_panel):
 
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
+    paired_identity = rt.get('paired_identity', False)
     contract = source_contract(source)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
@@ -100,10 +107,14 @@ def fit(rt):
             for start in range(0, len(pairs), BATCH):
                 received, noiseless = (as_iq(np.stack(x)) for x in zip(*pairs[start:start + BATCH], strict=True))
                 scale, y, *_, predicted = observation_context(parent, received)
-                features.append((y, predicted, (received - noiseless) / scale))
+                batch = (y, predicted, (received - noiseless) / scale)
+                if paired_identity:
+                    _, quiet, *_, predicted_quiet = observation_context(parent, noiseless)
+                    batch += (quiet, predicted_quiet)
+                features.append(batch)
             print('OBSERVATION_ANCHOR_PAIRS', scene, len(rows), flush=True)
 
-    y, predicted, target = (torch.cat(x) for x in zip(*features, strict=True))
+    y, predicted, target, *quiet_features = (torch.cat(x) for x in zip(*features, strict=True))
     sampler = np.random.default_rng(SEED + 1)
     optimizer = torch.optim.AdamW(head.parameters(), lr=3e-4, weight_decay=1e-4)
     for step in range(1, STEPS + 1):
@@ -111,6 +122,9 @@ def fit(rt):
         indices = sampler.choice(PER_VIEW, BATCH, replace=False) + view * PER_VIEW
         batch = tensor(indices.astype(np.int64, copy=False), DEVICE)
         loss = aperture_risk(frontend, head(y[batch], predicted[batch]), target[batch])
+        if paired_identity and view != 0:
+            quiet_edit = head(*(x[batch] for x in quiet_features))
+            loss = loss + matched_identity_risk(frontend, quiet_edit)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         grad = torch.nn.utils.clip_grad_norm_(head.parameters(), 1., error_if_nonfinite=True)
@@ -127,12 +141,14 @@ def fit(rt):
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=STEPS, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
-          source_contract=contract['protocol'], parent=DURA_RUN))
+          source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity))
 
 
 def frozen(rt):
     fit_root = Path(rt['fit_root'])
-    if fit_root != Path(rt['run_root']).parent / FIT_RUN or read(fit_root / 'smoke.json')['status'] != 'PASS':
+    paired_identity = rt.get('paired_identity', False)
+    expected = PAIRED_RUN if paired_identity else FIT_RUN
+    if fit_root != Path(rt['run_root']).parent / expected or read(fit_root / 'smoke.json')['status'] != 'PASS':
         raise ValueError('Expected the verified frozen fit from the original run')
     fit_record = read(fit_root / 'fit.json')
     if (fit_record['status'], fit_record['steps'], fit_record['parent'], fit_record['seed']) != (
@@ -141,7 +157,9 @@ def frozen(rt):
         raise ValueError('Expected preregistered frozen source head')
     source = Path(rt['source_root'])
     contract = source_contract(source)
-    if fit_record['source_contract'] != contract['protocol'] or any(
+    if fit_record['source_contract'] != contract['protocol'] or fit_record.get('paired_identity', False) != paired_identity:
+        raise ValueError('Unexpected source fitting contract or objective')
+    if any(
         fit_record[key] for key in ('target_reads', 'F_reads', 'TX_reads', 'V_reads')
     ):
         raise ValueError('Unexpected source fitting identity or permissions')
@@ -177,13 +195,14 @@ def variants(raw, head, dura, threshold, exact=None):
 def predict_source(rt):
     root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
     head, parent, reader, threshold, contract = frozen(rt)
-    u = native(source, 'U_s', contract['counts']['U_s'])[0]
-    packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
-    probe, _ = variants(as_iq(packet[None]), head, parent, threshold)
-    if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
-        raise ValueError('Archived W24 reader did not score a real source packet')
-    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
-    print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
+    if root != Path(rt['fit_root']):
+        u = native(source, 'U_s', contract['counts']['U_s'])[0]
+        packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
+        probe, _ = variants(as_iq(packet[None]), head, parent, threshold)
+        if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
+            raise ValueError('Archived W24 reader did not score a real source packet')
+        write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
+        print('OBSERVATION_ANCHOR_FROZEN_SMOKE PASS', flush=True)
     rows, rx, ids = panel(source, contract)
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
@@ -244,7 +263,7 @@ def predict_target(rt):
         print('OBSERVATION_ANCHOR_TARGET_PREDICTED', rx, PER_RX, flush=True)
     out = root / 'target-predictions.npz'
     np.savez(out, decisions=np.asarray(predictions, dtype=np.int16), positions=np.stack(indices))
-    write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=RUN,
+    write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
 
@@ -257,6 +276,7 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
+    parser.add_argument('--paired-identity', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -264,19 +284,24 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        rt.update(run_id=RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
-                  run_root=str(runs / RUN), release_root=str(releases / f'{RUN}-release'),
+        run = PAIRED_RUN if args.paired_identity else RUN
+        rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                  run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
-                  old_run=str(runs / OLD_RUN), fit_root=str(runs / FIT_RUN), allowed_gpus=[7, 0, 2, 6])
+                  old_run=str(runs / OLD_RUN), fit_root=str(runs / (run if args.paired_identity else FIT_RUN)),
+                  paired_identity=args.paired_identity, allowed_gpus=[7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
-                                   'dura_parent', 'w24_release_root', 'old_run', 'fit_root')]
+                                   'dura_parent', 'w24_release_root', 'old_run')]
+        rt['external_releases'].append(rt['training_release_root' if args.paired_identity else 'fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
-        dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__,
-                 phases=('predict-source', 'score-source', 'predict-target'))
+        phases = ('predict-source', 'score-source', 'predict-target')
+        if rt.get('paired_identity', False):
+            phases = ('fit', *phases)
+        dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__, phases=phases)
     elif args.phase == 'score-source':
         if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
             raise ValueError('Independent source truth scorer must run without GPUs')
