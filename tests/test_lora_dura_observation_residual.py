@@ -839,3 +839,14 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
     assert len(heldout) == 100 and size == 600 and table.shape == first.shape
     combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout))
     assert np.unique(combined).size == len(combined)
+
+
+def test_direction_audit_separates_signed_oracle_progress_from_wrong_shape():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import split_direction
+
+    exact = torch.tensor([1 + .5j, -1 - .5j], dtype=torch.complex64).repeat(4096)[None, :]
+    gain = torch.tensor([.25, -.5], dtype=torch.float32).repeat_interleave(4096)
+    transverse = .2j * exact
+    aligned, spill = split_direction(exact * gain + transverse, exact)
+    torch.testing.assert_close(aligned, exact * gain)
+    torch.testing.assert_close(spill, transverse)
