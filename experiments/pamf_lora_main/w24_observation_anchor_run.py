@@ -62,6 +62,7 @@ PEER_WIENER_RUN = '20261208-phase1-lora-dura-observation-peer-wiener-s2026120773
 WIENER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01'
 WIENER_REESTIMATE_RUN = '20261208-phase1-lora-dura-observation-wiener-reestimate-s2026120773-r01'
 WIENER_COMPLEX_RUN = '20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01'
+WIENER_DEBIAS_RUN = '20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -185,12 +186,16 @@ def bind_redraw_simulator(release_root):
         raise ValueError('Noise redraw requires the committed operator-capable simulator')
 
 
-def calibrate(data, rx, fit_panel):
+def calibration_rows(rx, fit_panel):
     available = np.ones(len(rx), dtype=bool)
     available[fit_panel.ravel()] = False
     rng = np.random.default_rng(SEED + 2)
-    rows = np.concatenate([rng.choice(np.flatnonzero((rx == name) & available), CAL_PER_RX, replace=False)
+    return np.concatenate([rng.choice(np.flatnonzero((rx == name) & available), CAL_PER_RX, replace=False)
                            for name in SOURCE])
+
+
+def calibrate(data, rx, fit_panel):
+    rows = calibration_rows(rx, fit_panel)
     scores = []
     for indices in np.array_split(rows, len(rows) // BATCH + 1):
         raw = as_iq(data[indices])
@@ -199,7 +204,17 @@ def calibrate(data, rx, fit_panel):
     return float(threshold), len(rows)
 
 
+def debias_parent(rt, contract):
+    parent_rt = dict(run_root=rt['run_root'], fit_root=rt['wiener_complex_fit_root'],
+                     wiener_phase_fit_root=rt['wiener_phase_fit_root'], wiener_fit_root=rt['wiener_fit_root'],
+                     wiener_complex=True, paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True)
+    return frozen_head(parent_rt, contract)
+
+
 def build_head(rt, contract=None):
+    if rt.get('wiener_debias', False):
+        parent, _ = debias_parent(rt, contract)
+        return WienerComplexRefinement(parent).to(DEVICE)
     if rt.get('wiener_complex', False):
         parent_rt = dict(run_root=rt['run_root'], fit_root=rt['wiener_phase_fit_root'],
                          wiener_fit_root=rt['wiener_fit_root'], wiener_phase=True,
@@ -245,6 +260,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('wiener_debias', False):
+        from .w24_observation_debias_fit import fit_debias
+
+        return fit_debias(rt)
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     paired_identity = rt.get('paired_identity', False)
     redraw = rt.get('noise_redraw', False)
@@ -398,7 +417,8 @@ def frozen_head(rt, contract):
     peer_wiener = rt.get('peer_wiener', False)
     wiener_phase = rt.get('wiener_phase', False)
     wiener_complex = rt.get('wiener_complex', False)
-    expected = next(name for active, name in ((wiener_complex, WIENER_COMPLEX_RUN),
+    wiener_debias = rt.get('wiener_debias', False)
+    expected = next(name for active, name in ((wiener_debias, WIENER_DEBIAS_RUN), (wiener_complex, WIENER_COMPLEX_RUN),
                     (wiener_phase, WIENER_PHASE_RUN), (peer_wiener, PEER_WIENER_RUN),
                     (spectral_residual, SPECTRAL_RESIDUAL_RUN), (phase_pair, PHASE_PAIR_RUN),
                     (local_peer, LOCAL_PEER_RUN),
@@ -432,6 +452,8 @@ def frozen_head(rt, contract):
             or fit_record.get('wiener_parent') != (PEER_WIENER_RUN if wiener_phase else None)
             or fit_record.get('wiener_complex', False) != wiener_complex
             or fit_record.get('complex_parent') != (WIENER_PHASE_RUN if wiener_complex else None)
+            or fit_record.get('wiener_debias', False) != wiener_debias
+            or fit_record.get('debias_parent') != (WIENER_COMPLEX_RUN if wiener_debias else None)
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -439,7 +461,7 @@ def frozen_head(rt, contract):
     ):
         raise ValueError('Unexpected source fitting identity or permissions')
     head = build_head(rt, contract).eval()
-    saved = head.refinement if wiener_phase or wiener_complex else head
+    saved = head.refinement if wiener_phase or wiener_complex or wiener_debias else head
     saved.load_state_dict(torch.load(fit_root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
     return head, fit_record['threshold']
 
@@ -620,6 +642,7 @@ def main():
     candidate.add_argument('--wiener-phase', action='store_true')
     candidate.add_argument('--wiener-reestimate', action='store_true')
     candidate.add_argument('--wiener-complex', action='store_true')
+    candidate.add_argument('--wiener-debias', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -631,7 +654,8 @@ def main():
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
-                        or args.spectral_residual or args.peer_wiener or wiener_phase or args.wiener_complex)
+                        or args.spectral_residual or args.peer_wiener or wiener_phase
+                        or args.wiener_complex or args.wiener_debias)
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (
             args.reestimate or args.phase_anchor or args.split_amplitude or args.wiener_reestimate
@@ -647,6 +671,7 @@ def main():
                    (args.peer_wiener, PEER_WIENER_RUN), (args.wiener_phase, WIENER_PHASE_RUN),
                    (args.wiener_reestimate, WIENER_REESTIMATE_RUN),
                    (args.wiener_complex, WIENER_COMPLEX_RUN),
+                   (args.wiener_debias, WIENER_DEBIAS_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -660,16 +685,17 @@ def main():
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train,
                   reestimate=args.reestimate or args.wiener_reestimate, reestimate_phase=args.wiener_reestimate,
-                  expanded_peer=args.expanded_peer or args.peer_wiener or wiener_phase or args.wiener_complex,
-                  noise_redraw=args.noise_redraw or args.phase_pair,
+                  expanded_peer=(args.expanded_peer or args.peer_wiener or wiener_phase
+                                 or args.wiener_complex or args.wiener_debias),
+                  noise_redraw=args.noise_redraw or args.phase_pair or args.wiener_debias,
                   center_phase=center_phase,
                   phase_anchor=(args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener
-                                or args.wiener_phase or args.wiener_complex),
+                                or args.wiener_phase or args.wiener_complex or args.wiener_debias),
                   local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
                   spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener, wiener_phase=wiener_phase,
-                  wiener_complex=args.wiener_complex,
+                  wiener_complex=args.wiener_complex, wiener_debias=args.wiener_debias,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
@@ -678,12 +704,15 @@ def main():
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])
-        if wiener_phase or args.wiener_complex:
+        if wiener_phase or args.wiener_complex or args.wiener_debias:
             rt['wiener_fit_root'] = str(runs / PEER_WIENER_RUN)
             rt['external_releases'].append(rt['wiener_fit_root'])
-        if args.wiener_complex:
+        if args.wiener_complex or args.wiener_debias:
             rt['wiener_phase_fit_root'] = str(runs / WIENER_PHASE_RUN)
             rt['external_releases'].append(rt['wiener_phase_fit_root'])
+        if args.wiener_debias:
+            rt['wiener_complex_fit_root'] = str(runs / WIENER_COMPLEX_RUN)
+            rt['external_releases'].append(rt['wiener_complex_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')

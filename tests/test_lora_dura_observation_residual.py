@@ -610,14 +610,16 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
     assert center_magnitude_risk(Aperture(), shifted, clean) > .1
 
 
-def test_complex_refinement_publishes_new_run_with_both_frozen_parents(monkeypatch):
+@pytest.mark.parametrize('debias', [False, True])
+def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, debias):
     import sys
     from pathlib import PurePosixPath
 
     from experiments.pamf_lora_main import publish, w24_observation_anchor_run as runner
 
     project = PurePosixPath('/tmp/complex-refinement')
-    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', '--wiener-complex'])
+    flag = '--wiener-debias' if debias else '--wiener-complex'
+    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', flag])
     monkeypatch.setattr(runner, 'read', lambda _: dict(project=str(project), python='python', frozen_sources=[]))
     monkeypatch.setattr(publish, 'release_commit', lambda _: 'existing_commit')
     runtime = {}
@@ -625,11 +627,14 @@ def test_complex_refinement_publishes_new_run_with_both_frozen_parents(monkeypat
     runner.main()
 
     runs = project / 'runs'
-    fit_root = str(runs / runner.WIENER_COMPLEX_RUN)
+    fit_root = str(runs / (runner.WIENER_DEBIAS_RUN if debias else runner.WIENER_COMPLEX_RUN))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
-    assert runtime['train'] and runtime['wiener_complex'] and runtime['phase_anchor']
+    assert runtime['train'] and runtime['phase_anchor'] and runtime['wiener_debias'] == debias
+    assert runtime['wiener_complex'] != debias and runtime['noise_redraw'] == debias
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
+    if debias:
+        assert str(runs / runner.WIENER_COMPLEX_RUN) in runtime['external_releases']
 
 
 def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
@@ -644,3 +649,44 @@ def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
     torch.testing.assert_close(mean, signal + bias)
     torch.testing.assert_close(debiased, signal + .5)
     torch.testing.assert_close(power[0], torch.tensor([.0625, 10 / 3, .3125]))
+
+
+def test_bias_teacher_averages_independent_antithetic_outputs_in_physical_units(monkeypatch):
+    import numpy as np
+    from experiments.pamf_lora_main import w24_observation_debias_fit as fit
+
+    def context(dura, raw):
+        scale = raw.abs().mean(-1, keepdim=True)
+        return scale, raw / scale, raw / scale
+
+    class QuarterRemoval:
+        def parent_terms(self, observed, _predicted):
+            return .25 * observed, observed.real[:, 0] * 0
+
+        def parent(self, observed, expected):
+            return self.parent_terms(observed, expected)[0]
+
+    monkeypatch.setattr(fit, 'observation_context', context)
+    monkeypatch.setattr(fit, 'offband_power', lambda x: torch.ones(len(x)))
+    reference = np.full((1, 4), 2 + 1j, dtype=np.complex64)
+    positives = [reference + np.complex64(1 + 2j), reference + np.complex64(-.25j)]
+    redraws = tuple(torch.from_numpy(x) for x in fit.antithetic_views(reference, positives))
+    truth = torch.from_numpy(reference)
+    for raw in (truth + .75j, truth - 2j):
+        _, bias, _ = fit.terms(QuarterRemoval(), None, .1, raw, truth, *redraws)
+        scale, *_ = context(None, raw)
+        torch.testing.assert_close(bias * scale, -.25 * truth, atol=2e-7, rtol=1e-6)
+
+
+def test_bias_distillation_uses_source_packets_disjoint_from_parent_and_holdout():
+    import numpy as np
+    from experiments.pamf_lora_main import w24_observation_debias_fit as fit
+
+    rx = np.repeat(fit.SOURCE, 1600)
+    parent = fit.training_panel(rx, expanded=True)
+    old_cal = fit.calibration_rows(rx, parent)
+    training, heldout, calibration = fit.independent_panels(rx)
+    assert training.shape == parent.shape and calibration == len(old_cal) == 600
+    assert len(heldout) == 100
+    partitions = np.concatenate((training.ravel(), heldout, parent.ravel(), old_cal))
+    assert np.unique(partitions).size == len(partitions)

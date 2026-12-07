@@ -302,9 +302,12 @@ class WienerComplexRefinement(nn.Module):
                                  padding=size // 2, count_include_pad=False)
         return complex_iq(smooth_iq).reshape_as(waveform)
 
-    def forward(self, observed, predicted_received):
-        with torch.no_grad():
-            removed, _, log_variance = self.parent.residual_and_baseline(observed, predicted_received)
+    @torch.no_grad()
+    def parent_terms(self, observed, predicted_received):
+        removed, _, log_variance = self.parent.residual_and_baseline(observed, predicted_received)
+        return removed, log_variance
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance):
         sense, noise, error = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
                                for x in (observed, removed, observed - predicted_received))
         baseline = sense - noise
@@ -319,7 +322,16 @@ class WienerComplexRefinement(nn.Module):
         radial, tangent, return_noise = (x.reshape_as(baseline.real) for x in (radial, tangent, return_noise))
         local_edit = .5 * sigma * frame * self.smooth(torch.complex(radial, tangent), 9)
         edit = local_edit + .5 * return_noise * noise
-        return removed - (edit * self.chirp).flatten(-2)
+        return -(edit * self.chirp).flatten(-2)
+
+    def residual_and_baseline(self, observed, predicted_received):
+        removed, log_variance = self.parent_terms(observed, predicted_received)
+        return (removed + self.removed_delta(observed, predicted_received, removed, log_variance),
+                observed - removed, log_variance)
+
+    def forward(self, observed, predicted_received):
+        removed, _, _ = self.residual_and_baseline(observed, predicted_received)
+        return removed
 
 
 class SplitObservationResidual(nn.Module):
