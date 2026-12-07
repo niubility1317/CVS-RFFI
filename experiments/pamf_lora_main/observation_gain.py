@@ -854,6 +854,11 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Physical inversion requires native output and an unweighted fixed joint-dose solve")
         self.repeat_peaks = config.get("repeat_peaks", 1)
         self.refine_receive_action = config.get("refine_receive_action", False)
+        self.refine_on_carried_observation = config.get("refine_on_carried_observation", False)
+        if self.refine_on_carried_observation and (
+            not self.refine_receive_action or self.second_stage_measurement != "carried"
+        ):
+            raise ValueError("Carried receiver refinement requires a carried solve and an active refinement")
         if self.refine_receive_action and self.physical_inverse_ridge is None:
             raise ValueError("Receive action refinement requires the joint physical inverse")
         guard = config.get("observation_signal_guard")
@@ -914,7 +919,7 @@ class ObservationGainRestorer(nn.Module):
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
                  fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None,
-                 refine_action_off=False, single_repeat=False):
+                 refine_action_off=False, single_repeat=False, reestimate_from_raw=False):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
@@ -1084,22 +1089,27 @@ class ObservationGainRestorer(nn.Module):
         carried_observation = observed
         refined_action = refinement_ratio = None
         for index, solve_only_action in enumerate(solve_only_actions):
-            if index == 1 and self.refine_receive_action and not refine_action_off:
-                # The first solution is a better reference for the same original packet.
-                # Stop this auxiliary route to the first solve while keeping the state update differentiable.
-                action = self.receive_action(anchor, state.detach(), timing, repeat, **receiver_options)
-                if known_action is None:
-                    solve_action = action
-                if capture or reference is not None or action_probe is not None:
-                    refined_action = RefinedActionRead(*action_readout(action), action.channel.rotation)
-                if capture:
-                    refinement_ratio = power(action.apply(state) - initial_action.apply(state)).sqrt()
             observation_offset = None
-            if index == 1 and self.second_stage_measurement == "carried":
-                observation_offset = (observed - carried_observation) * scale
-                observed = carried_observation
-                repeat = periodic_innovation(observed, peaks=repeat_peaks)
-                context_residual = observed - normalized_context if normalized_context is not None else None
+            if index == 1:
+                original_repeat = repeat
+                if self.second_stage_measurement == "carried":
+                    observation_offset = (observed - carried_observation) * scale
+                    observed = carried_observation
+                    repeat = periodic_innovation(observed, peaks=repeat_peaks)
+                    context_residual = observed - normalized_context if normalized_context is not None else None
+                if self.refine_receive_action and not refine_action_off:
+                    refine_anchor, refine_repeat = anchor, original_repeat
+                    if self.refine_on_carried_observation and not reestimate_from_raw:
+                        # Keep the packet scale and timing. The correction enters the solve separately.
+                        refine_anchor = timing.advance(observed.detach())
+                        refine_repeat = repeat.detach()
+                    action = self.receive_action(refine_anchor, state.detach(), timing, refine_repeat, **receiver_options)
+                    if known_action is None:
+                        solve_action = action
+                    if capture or reference is not None or action_probe is not None:
+                        refined_action = RefinedActionRead(*action_readout(action), action.channel.rotation)
+                    if capture:
+                        refinement_ratio = power(action.apply(state) - initial_action.apply(state)).sqrt()
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
             features = self.stage.features(observed, projected, innovation, repeat)
