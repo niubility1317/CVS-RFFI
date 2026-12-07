@@ -899,7 +899,7 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
-                 fixed_joint_dose=None, fixed_post_correction_ridge=None):
+                 fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
@@ -911,6 +911,11 @@ class ObservationGainRestorer(nn.Module):
             )
         ):
             raise ValueError("Fixed post-correction ridge requires an active physical inverse and a bounded ridge")
+        if known_solve_action is not None and (
+            self.physical_inverse_ridge is None or post_correction_precision is not None
+            or known_action is not None or physics_off or joint_dose_reference is not None
+        ):
+            raise ValueError("A solve-only action requires the fixed physical inverse without an action or dose target")
         if capture_joint and (not capture or self.joint_update is None or physics_off):
             raise ValueError("A joint equation readout requires captured active joint solves")
         if self.joint_dose is not None and (transport or joint_learned_transform is not None):
@@ -1225,6 +1230,7 @@ class ObservationGainRestorer(nn.Module):
                     state = proximal(proposal, measurement, solve_action, weight, cfg["cg_steps"], stage_precision,
                                      **solve_options)
                 else:
+                    iteration_action = solve_action
                     physical = weight * solve_action.adjoint(apply_precision(residual, stage_precision))
                     rhs = prior_edit + physical
                     steps = cfg["cg_steps"]
@@ -1269,7 +1275,7 @@ class ObservationGainRestorer(nn.Module):
                             loss = F.smooth_l1_loss(calibrated, target, beta=.1, reduction="none")
                             joint_dose_errors.append((usable * loss).mean())
                         carry_measurement = index == 0 and self.second_stage_measurement == "carried"
-                        if carry_measurement or post_correction_precision is not None:
+                        if carry_measurement or post_correction_precision is not None or known_solve_action is not None:
                             corrected = measurement + dose * correction if apply_gain else measurement
                         if post_correction_precision is not None:
                             noise_ratio = post_correction_precision(observed, corrected, prior_observation)
@@ -1286,12 +1292,22 @@ class ObservationGainRestorer(nn.Module):
                             if capture:
                                 post_correction = PostCorrectionRead(corrected.detach() * scale.detach(), noise_ratio)
                         rhs = measured_rhs + dose * learned_rhs
+                        if known_solve_action is not None:
+                            # Keep the estimated action for the learned correction and its dose.
+                            # Replace only the action in the equation solved for this corrected observation.
+                            iteration_action = known_solve_action
+                            innovation_at_solve = corrected - iteration_action.apply(state)
+                            observation_rhs = (weight * iteration_action.adjoint(innovation_at_solve)
+                                               + anchor_weight * timing.advance(corrected) - state)
+                            rhs = observation_rhs + dose * prior_edit
+                        elif capture_joint:
+                            observation_rhs = measured_rhs + dose * gain_rhs
                         if carry_measurement:
                             # Preserve the observation term at the dose used by this solve.
                             carried_observation = corrected
                         if capture_joint:
-                            equation = JointEquation(state, dose * prior_edit, measured_rhs + dose * gain_rhs,
-                                                     solve_action, weight, steps, stage_precision, diagonal)
+                            equation = JointEquation(state, dose * prior_edit, observation_rhs,
+                                                     iteration_action, weight, steps, stage_precision, diagonal)
                     elif capture_joint:
                         equation = JointEquation(state, prior_edit, physical, solve_action, weight,
                                                  steps, stage_precision, diagonal)
@@ -1300,7 +1316,7 @@ class ObservationGainRestorer(nn.Module):
                                                  steps, stage_precision, diagonal)
                         gain_rhs = weight * solve_action.adjoint(apply_precision(correction, stage_precision))
                         rhs = (physical - gain_rhs) + joint_learned_transform(equation, gain_rhs)
-                    state = state + solve_receive_increment(rhs, solve_action, weight, steps, stage_precision,
+                    state = state + solve_receive_increment(rhs, iteration_action, weight, steps, stage_precision,
                                                            diagonal=diagonal)
                 if relax:
                     delta = state - proposal

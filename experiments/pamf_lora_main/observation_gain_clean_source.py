@@ -923,8 +923,10 @@ def fitted_arm(root, side, arm, rt):
     return root / side / arm, rt["code_commit"]
 
 
-def verify_weights(root, side, rt, cfg):
-    for arm, trial in TRIALS[rt["run_id"]].items():
+def verify_weights(root, side, rt, cfg, *, only=None):
+    trials = TRIALS[rt["run_id"]]
+    selected = trials.items() if only is None else ((only, trials[only]),)
+    for arm, trial in selected:
         folder, fit_commit = fitted_arm(root, side, arm, rt)
         proof = read(folder / "fit.json")
         expected = dict(status="WEIGHTS_FROZEN", code_commit=fit_commit, variant=arm, source_role="U_s",

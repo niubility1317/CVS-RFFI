@@ -19,7 +19,7 @@ from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
 from . import observation_gain_stage_measurement_terms as measurement_terms
 from . import simulator_disturbance_counterfactual as simulator_disturbance
-from . import simulator_joint_terms, simulator_measurement_carry, simulator_physical_noise_factorial
+from . import physical_inverse_inputs, simulator_joint_terms, simulator_measurement_carry, simulator_physical_noise_factorial
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
@@ -69,8 +69,9 @@ SIMULATOR_FROZEN_DIAGNOSTICS = {
 }
 SIMULATOR_FROZEN_RUNS = tuple(SIMULATOR_FROZEN_DIAGNOSTICS)
 STAGE_MEASUREMENT_TERMS_RUN = "20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169"
+PHYSICAL_INVERSE_INPUTS_RUN = "20261207-diagnostic-source-v-physical-inverse-inputs-lora-wisig-s2026120541-r176"
 FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-               *SIMULATOR_FROZEN_RUNS)
+               PHYSICAL_INVERSE_INPUTS_RUN, *SIMULATOR_FROZEN_RUNS)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
@@ -338,6 +339,9 @@ def diagnostic(run_id):
     if run_id == STAGE_MEASUREMENT_TERMS_RUN:
         return Diagnostic(protocol.STAGE_MEASUREMENT_RUN, "second_carried", measurement_terms.MODES,
                           measurement_terms.CONTRASTS)
+    if run_id == PHYSICAL_INVERSE_INPUTS_RUN:
+        return Diagnostic(protocol.R168_STUDENT_RUN, "ridge005",
+                          physical_inverse_inputs.MODES, physical_inverse_inputs.CONTRASTS)
     if run_id in SIMULATOR_FROZEN_DIAGNOSTICS:
         module = SIMULATOR_FROZEN_DIAGNOSTICS[run_id]
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", module.MODES, module.CONTRASTS)
@@ -354,9 +358,21 @@ def spec(runtime):
         raise ValueError("Expected the registered immutable source residual-oracle run")
     parent_rt, _, parent, cfg = protocol.spec(project / "releases" / f"{plan.parent}-release" / "runtime.json")
     state = read(parent / "state.json")
-    if (state["status"], state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
+    if rt["run_id"] == PHYSICAL_INVERSE_INPUTS_RUN:
+        if state.get("target_reads") != 0:
+            raise ValueError("The fixed-ridge diagnostic requires source-only parent training")
+    elif (state["status"], state.get("truth_last"), state.get("target_reads")) != ("SOURCE_SCORED", True, 0):
         raise ValueError("Expected frozen and independently scored parent source predictions")
     return rt, project, root, parent_rt, parent, cfg
+
+
+def source_panel(run_id, parent_rt, project, parent, cfg, side):
+    if run_id == PHYSICAL_INVERSE_INPUTS_RUN:
+        # The chosen fit row is fixed independently of the unfinished second ridge row.
+        ids, rx, day, frame, *_ = protocol.original_predictions(parent_rt, project, side, cfg)
+        return ids, rx, day, None, frame[:, :len(protocol.original.CONTROLS)]
+    ids, rx, day, decisions, _, controls = protocol.frozen(parent_rt, project, parent, cfg, side)
+    return ids, rx, day, decisions, controls
 
 
 def real_residual_projection(residual, target, window):
@@ -1522,6 +1538,7 @@ def predict(runtime, side):
                  STAGE_DOSE_RUN: stage_dose.readouts,
                  DELIVERED_STEP_RUN: delivered_step.readouts,
                  STAGE_MEASUREMENT_TERMS_RUN: measurement_terms.readouts,
+                 PHYSICAL_INVERSE_INPUTS_RUN: physical_inverse_inputs.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
@@ -1533,7 +1550,8 @@ def predict(runtime, side):
     if Path(channel.__file__).resolve().parents[1] != release_code:
         raise ValueError("Receiver replay requires the registered current simulator")
     shared.prior.base.numerical_policy()
-    protocol.verify_weights(parent, side, parent_rt, cfg)
+    protocol.verify_weights(parent, side, parent_rt, cfg,
+                            only=plan.arm if rt["run_id"] == PHYSICAL_INVERSE_INPUTS_RUN else None)
     source, source_ids, _ = shared.source_access(rt, project, side)
     model = load_observation_restorer(parent / side / plan.arm / "model.pt", "cuda")
     if rt["run_id"] == INVERSE_GAIN_RUN:
@@ -1585,7 +1603,7 @@ def predict(runtime, side):
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
 
-    ids, rx, day, old, _, controls = protocol.frozen(parent_rt, project, parent, cfg, side)
+    ids, rx, day, old, controls = source_panel(rt["run_id"], parent_rt, project, parent, cfg, side)
     subset = diagnostic_subset(rt, rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
     arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
@@ -1651,11 +1669,13 @@ def predict(runtime, side):
             for key, values in summary.items():
                 stats.setdefault(key, []).extend(values)
         decided = np.concatenate(outputs, axis=-1).astype(np.int16)
-        for column, reference in zip(decided[:3], (controls[j, protocol.original.CONTROLS.index("raw"), subset],
-                old[j, arm, protocol.readouts(plan.parent).index("final"), subset],
-                old[j, arm, protocol.readouts(plan.parent).index("solve_gain_off"), subset]), strict=True):
+        references = [controls[j, protocol.original.CONTROLS.index("raw"), subset]]
+        if old is not None:
+            references.extend(old[j, arm, protocol.readouts(plan.parent).index(mode), subset]
+                              for mode in ("final", "solve_gain_off"))
+        for column, reference in zip(decided[:len(references)], references, strict=True):
             if not np.array_equal(column, reference):
-                raise ValueError("Raw, learned, or gain-off decisions differ from the frozen parent")
+                raise ValueError("Diagnostic decisions differ from the available frozen source reference")
         if stage_audit and not np.array_equal(decided[plan.modes.index("first_prior_latent")],
                 old[j, arm, protocol.readouts(plan.parent).index("stage1_prior"), subset]):
             raise ValueError("Latent first-prior witness differs from the frozen parent")
@@ -1801,6 +1821,11 @@ def expected(rt):
         evidence.update(stage=2, same_first_stage=True, same_stage_two_prior=True, same_normal_operator=True,
                         second_stage_edit_doses={name: list(doses) for name, doses in measurement_terms.DOSES.items()},
                         first_stage_anchor=plan.parent, simulator_reads=0, clean_reference_inputs=0)
+    if rt["run_id"] == PHYSICAL_INVERSE_INPUTS_RUN:
+        evidence.update(physical_inverse_ridge=.05, cg_steps=12, exact_noise_stage=1,
+                        second_stage_measurement="carried",
+                        exact_action_scope="physical_solve_after_estimated_disturbance_and_dose",
+                        oracle_input="same_packet_source_simulation", fit_row="ridge005")
     if rt["run_id"] == SIMULATOR_PHYSICAL_NOISE_RUN:
         evidence.update(term_anchor=SIMULATOR_JOINT_RUN, exact_physical_anchor=SIMULATOR_CARRY_RECOVERY_RUN,
                         fixed_applied_action=True, no_learned_terms_in_factorial=True,
@@ -1852,7 +1877,7 @@ def score(runtime):
         if rt["run_id"] == PRECISION_DIRECTION_RUN:
             with np.load(root / side / "predictions.npz", allow_pickle=False) as saved:
                 dose_masks = saved["known_dose_mask"]
-        prior = protocol.frozen(parent_rt, project, parent, cfg, side)
+        prior = source_panel(rt["run_id"], parent_rt, project, parent, cfg, side)
         subset = diagnostic_subset(rt, prior[1])
         if any(not np.array_equal(a, b[subset]) for a, b in zip((ids, rx, day), prior[:3], strict=True)):
             raise ValueError("Frozen diagnostic physical IDs differ from the registered balanced panel")
@@ -1869,7 +1894,7 @@ def score(runtime):
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                *SIMULATOR_FROZEN_RUNS):
+                                PHYSICAL_INVERSE_INPUTS_RUN, *SIMULATOR_FROZEN_RUNS):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1907,7 +1932,7 @@ def score(runtime):
                         ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
                 results[scene]["term_interactions"] = interactions
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                *SIMULATOR_FROZEN_RUNS):
+                                PHYSICAL_INVERSE_INPUTS_RUN, *SIMULATOR_FROZEN_RUNS):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
@@ -1934,8 +1959,8 @@ def score(runtime):
                 results[scene]["matched_dose_contrasts"] = matched
             if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN,
                                 STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                SIMULATOR_PHYSICAL_NOISE_RUN, *SIMULATOR_CARRY_RUNS):
-                if rt["run_id"] == FACTORIAL_RUN:
+                                SIMULATOR_PHYSICAL_NOISE_RUN, PHYSICAL_INVERSE_INPUTS_RUN, *SIMULATOR_CARRY_RUNS):
+                if rt["run_id"] in (FACTORIAL_RUN, PHYSICAL_INVERSE_INPUTS_RUN):
                     values = factorial_interaction(hits)
                 elif rt["run_id"] == STAGE_MEASUREMENT_TERMS_RUN:
                     values = measurement_terms.interaction(hits)
