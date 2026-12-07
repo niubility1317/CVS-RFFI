@@ -1609,3 +1609,29 @@ def test_split_phase_dose_calibration_weights_the_visible_window():
     gain = aperture_calibrated_gain(Aperture(), estimate, target)
     assert .65 < gain.item() < 1
     assert not gain.requires_grad
+
+
+def test_split_outer_exchange_separates_dose_from_direction():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import split_outer_exchange_edits
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    angle = torch.arange(len(chirp), dtype=torch.float32) * (2 * torch.pi / len(chirp))
+    near = (chirp * torch.exp(1j * 4 * angle)).repeat(8)[None]
+    far = (chirp * torch.exp(1j * 47 * angle)).repeat(8)[None]
+    baseline = (chirp * (1 + .2 * torch.exp(1j * 53 * angle))).repeat(8)[None]
+    old = .2 * near + .3 * far
+    new = -.4 * near + .6j * far
+    exact = -.5 * near - .6 * far
+    values, moments = split_outer_exchange_edits(old, new, exact, baseline, chirp)
+    torch.testing.assert_close(values[0], -.2 * near + .3 * far)
+    torch.testing.assert_close(values[1], .2 * near + .3j * far)
+    torch.testing.assert_close(values[2], -.2 * near + .3j * far)
+    torch.testing.assert_close(values[3], .4 * near + .6 * far)
+    torch.testing.assert_close(values[4], new)
+    torch.testing.assert_close(moments[:, 0], moments[:, 4])
+    torch.testing.assert_close(moments[:, 2], moments[:, 5])
+    zero = torch.zeros_like(old)
+    empty_values, empty_moments = split_outer_exchange_edits(zero, new, exact, baseline, chirp)
+    assert torch.equal(empty_values[3], zero)
+    assert torch.equal(empty_moments[:, 10:], torch.ones_like(empty_moments[:, 10:]))
