@@ -610,7 +610,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
     assert center_magnitude_risk(Aperture(), shifted, clean) > .1
 
 
-@pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable'])
+@pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -630,16 +630,20 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     run_constant = method.replace('-', '_').upper()
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
-    assert runtime['train'] and runtime['phase_anchor'] and runtime[f'wiener_{method.split("-")[0]}']
-    assert runtime['noise_redraw'] == (method != 'complex')
+    key = 'wiener_exact_shape' if method.startswith('exact') else f'wiener_{method.split("-")[0]}'
+    assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
+    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
     if method != 'complex':
         assert str(runs / runner.WIENER_COMPLEX_RUN) in runtime['external_releases']
-    if method.startswith('shape'):
+    if method.startswith(('shape', 'exact')):
         assert runtime['wiener_debias_fit_root'] == str(runs / runner.WIENER_DEBIAS_RUN)
         assert runtime['wiener_debias_fit_root'] in runtime['external_releases']
+    if method.startswith('exact'):
+        assert runtime['wiener_shape_fit_root'] == str(runs / runner.WIENER_SHAPE_RUN)
+        assert runtime['exact_peer'] == (method == 'exact-peer')
 
 
 def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
@@ -770,3 +774,68 @@ def test_shape_anchor_oracles_make_feasible_edits_against_parent_gain():
     torch.testing.assert_close(oracle_error, oracle_error[:, :1].expand_as(oracle_error))
     assert edits[1].abs().square().sum() < edits[0].abs().square().sum()
     assert edits[2].abs().square().sum() < (learned - clean).abs().square().sum()
+
+
+def test_exact_shape_teacher_uses_each_observations_parent_gain(monkeypatch):
+    from experiments.pamf_lora_main import w24_observation_exact_fit as fit
+
+    def context(dura, raw):
+        scale = raw.abs().square().mean(-1, keepdim=True).sqrt()
+        return scale, raw / scale, raw / scale
+
+    class PassThrough:
+        def parent_terms(self, observed, _predicted):
+            return torch.zeros_like(observed), observed.real[:, 0] * 0
+
+    monkeypatch.setattr(fit, 'observation_context', context)
+    exact = torch.ones((1, 8192), dtype=torch.complex64)
+    phase = torch.tensor([-.25j, .25j], dtype=torch.complex64).repeat(4096)
+    views = (exact + phase, exact - phase)
+    for raw in views:
+        inputs, target, error = fit.exact_terms(PassThrough(), None, raw, exact)
+        q = inputs[0].unflatten(-1, (8, 1024))
+        delta = target.unflatten(-1, (8, 1024))
+        inner = (q.conj() * delta).sum(-1)
+        torch.testing.assert_close(inner, torch.zeros_like(inner), atol=2e-5, rtol=0)
+        after = error - target
+        torch.testing.assert_close(after / inputs[0], (after / inputs[0])[:, :1].expand_as(after))
+        assert target.abs().sum() > 0
+
+
+def test_peer_shape_head_uses_same_gain_constraint_at_nonzero_weights():
+    from experiments.pamf_lora_main.w24_observation_residual import WienerPeerShapeRefinement, WienerShapeRefinement
+
+    class Parent(torch.nn.Module):
+        def residual_and_baseline(self, observed, expected):
+            return .25 * observed, expected, observed.real.new_zeros(observed.shape[0])
+
+    torch.manual_seed(41)
+    local = WienerShapeRefinement(Parent())
+    torch.manual_seed(41)
+    head = WienerPeerShapeRefinement(Parent())
+    torch.testing.assert_close(head.refinement[0].weight[:, :13], local.refinement[0].weight)
+    assert torch.count_nonzero(head.refinement[0].weight[:, 13:]) == 0
+    torch.manual_seed(196)
+    observed = torch.randn(1, 8192, dtype=torch.complex64)
+    with torch.no_grad():
+        torch.testing.assert_close(head(observed, observed), .25 * observed, rtol=0, atol=0)
+        head.refinement[-1].weight.normal_(std=.05)
+        correction = (.25 * observed - head(observed, observed)).unflatten(-1, (8, 1024))
+    phi = (correction * observed.unflatten(-1, (8, 1024)).conj()).sum(-1)
+    torch.testing.assert_close(phi, torch.zeros_like(phi), atol=2e-5, rtol=0)
+    assert correction.abs().sum() > 0
+
+
+def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
+    import numpy as np
+    from experiments.pamf_lora_main import w24_observation_exact_fit as fit
+
+    rx = np.repeat(fit.SOURCE, 4500)
+    table, heldout, size = fit.exact_panels(rx)
+    first = fit.training_panel(rx, expanded=True)
+    ca = fit.calibration_rows(rx, first)
+    p2, h2, _ = fit.independent_panels(rx)
+    p3, h3, _ = fit.independent_panels(rx, shape=True)
+    assert len(heldout) == 100 and size == 600 and table.shape == first.shape
+    combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout))
+    assert np.unique(combined).size == len(combined)

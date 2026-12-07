@@ -307,6 +307,9 @@ class WienerComplexRefinement(nn.Module):
         removed, _, log_variance = self.parent.residual_and_baseline(observed, predicted_received)
         return removed, log_variance
 
+    def context_features(self, baseline, frame):
+        return ()
+
     def removed_delta(self, observed, predicted_received, removed, log_variance):
         sense, noise, error = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
                                for x in (observed, removed, observed - predicted_received))
@@ -318,7 +321,8 @@ class WienerComplexRefinement(nn.Module):
         fields = (sense, baseline, noise, error, self.smooth(noise, 9), self.smooth(noise, 65))
         iq = [pair((field * frame.conj()).flatten(0, 1)) for field in fields]
         level = log_variance[:, None, None, None].expand(-1, 8, 1, CHIRP_POINTS).flatten(0, 1) / 8
-        radial, tangent, return_noise = self.refinement(torch.cat((*iq, level), dim=1)).tanh().unbind(1)
+        context = self.context_features(baseline, frame)
+        radial, tangent, return_noise = self.refinement(torch.cat((*iq, level, *context), dim=1)).tanh().unbind(1)
         radial, tangent, return_noise = (x.reshape_as(baseline.real) for x in (radial, tangent, return_noise))
         local_edit = .5 * sigma * frame * self.smooth(torch.complex(radial, tangent), 9)
         edit = local_edit + .5 * return_noise * noise
@@ -339,6 +343,28 @@ class WienerShapeRefinement(WienerComplexRefinement):
     def removed_delta(self, observed, predicted_received, removed, log_variance):
         delta = super().removed_delta(observed, predicted_received, removed, log_variance)
         return chirp_shape(delta, observed - removed)
+
+
+class WienerPeerShapeRefinement(WienerShapeRefinement):
+    """Use aligned, cross-fitted peer chirps as evidence for the feasible edit."""
+    def __init__(self, parent):
+        super().__init__(parent)
+        local = self.refinement[0]
+        with_peers = nn.Conv1d(19, 32, 7, padding=3)
+        with torch.no_grad():
+            with_peers.weight.zero_()
+            with_peers.weight[:, :local.in_channels].copy_(local.weight)
+            with_peers.bias.copy_(local.bias)
+        self.refinement[0] = with_peers
+
+    def context_features(self, baseline, frame):
+        aligned = []
+        for reference in (peer_reference, local_peer_reference):
+            peer, confidence = reference(baseline)
+            difference = (peer - baseline) * frame.conj()
+            aligned.append(pair(difference.flatten(0, 1)))
+            aligned.append(confidence.flatten(0, 1)[:, None])
+        return tuple(aligned)
 
 
 class SplitObservationResidual(nn.Module):
