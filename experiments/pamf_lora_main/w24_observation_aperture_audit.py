@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path, PurePosixPath
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 import torch
 
 if not __package__:
@@ -32,9 +33,11 @@ from .w24_observation_residual_source import (
 
 
 RUN = '20261207-diagnostic-lora-dura-w24-aperture-gap-s2026112559-r01'
+PHASE_DETAIL_RUN = '20261207-diagnostic-lora-dura-w24-phase-detail-s2026112559-r01'
 BASE = ('direct', 'exact_noise', 'chirp_noise_only')
 MODES = (*BASE, 'exact_center_learned_edges', 'learned_center_exact_edges',
          'learned_center_raw_edges', 'raw_center_learned_edges', 'exact_magnitude', 'exact_phase')
+PHASE_DETAIL_MODES = (*BASE, 'exact_center_phase', 'slow_center_phase', 'fast_center_phase')
 
 
 def interventions(raw, ideal, learned):
@@ -45,18 +48,28 @@ def interventions(raw, ideal, learned):
     yield np.abs(learned) * np.exp(1j * np.angle(ideal))
 
 
+def phase_detail_interventions(ideal, learned):
+    center = learned[..., :CENTER]
+    correction = ideal[..., :CENTER] * center.conj()
+    average = uniform_filter1d(correction, size=9, axis=-1, mode='nearest')
+    full, slow = np.exp(1j * np.angle(correction)), np.exp(1j * np.angle(average))
+    boundary = learned[..., CENTER:]
+    return tuple(np.concatenate((center * shift, boundary), axis=-1)
+                 for shift in (full, slow, full * slow.conj()))
+
+
 def readout(reader, aperture):
     return classify_aperture(reader, tensor(model_iq(aperture, center_rms(aperture)), DEVICE))
 
 
-def studied_waveforms(reader, head, dura, threshold, raw, ideal):
+def studied_waveforms(reader, head, dura, threshold, raw, ideal, *, phase_detail=False):
     signal = as_iq(raw)
     scale, y, *_, predicted = observation_context(dura, signal)
     edit = head(y, predicted)
     adjusted = keep_low_noise(signal, (y - edit) * scale, offband_power(y) > threshold)
     adjusted = np.array(adjusted.contiguous().view(torch.float32).cpu().tolist(), dtype=np.float32).view(np.complex64)
     apertures = tuple(native_aperture(x) for x in (raw, ideal, adjusted))
-    variants = interventions(*apertures)
+    variants = phase_detail_interventions(*apertures[1:]) if phase_detail else interventions(*apertures)
     return np.stack([readout(reader, ap) for ap in (*apertures, *variants)])
 
 
@@ -64,10 +77,13 @@ def studied_waveforms(reader, head, dura, threshold, raw, ideal):
 def predict(rt):
     root, source, baseline = (Path(rt[k]) for k in ('run_root', 'source_root', 'fit_root'))
     head, dura, reader, threshold, contract = frozen(rt)
+    phase_detail = rt.get('phase_detail', False)
+    modes = PHASE_DETAIL_MODES if phase_detail else MODES
+    evaluate = partial(studied_waveforms, reader, head, dura, threshold, phase_detail=phase_detail)
     u = native(source, 'U_s', contract['counts']['U_s'])[0]
     y, s = components(WAVEFORM_NAMESPACE, SCENES[-1], (0, SOURCE[0], u))
-    case = studied_waveforms(reader, head, dura, threshold, y[None].astype(np.complex64), s[None])
-    if case.shape != (len(MODES), 1):
+    case = evaluate(y[None].astype(np.complex64), s[None])
+    if case.shape != (len(modes), 1):
         raise ValueError('True source checkpoint aperture smoke failed')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0))
     print('W24_APERTURE_GAP_SMOKE PASS', flush=True)
@@ -89,7 +105,7 @@ def predict(rt):
             for start in range(0, len(jobs), BATCH):
                 y, s = (np.asarray(x, dtype=np.complex64) for x in
                         zip(*(next(stream) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
-                outcomes.append(studied_waveforms(reader, head, dura, threshold, y, s))
+                outcomes.append(evaluate(y, s))
             case = np.concatenate(outcomes, axis=1)
             if not np.array_equal(case[:len(BASE)], old[scene][selected]):
                 raise ValueError(f'W24 aperture baseline changed at {scene}')
@@ -97,7 +113,7 @@ def predict(rt):
             print('W24_APERTURE_GAP_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **predictions)
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
-          modes=list(MODES), views=list(SCENES), source_truth_reads=0, target_reads=0))
+          modes=list(modes), views=list(SCENES), source_truth_reads=0, target_reads=0))
 
 
 def main():
@@ -108,18 +124,21 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
+    parser.add_argument('--phase-detail', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
         rt = {k: rt[k] for k in ('project', 'python', 'frozen_sources')}
         project = PurePosixPath(rt['project'])
         runs, releases = project / 'runs', project / 'releases'
-        rt.update(run_id=RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
-                  run_root=str(runs / RUN), release_root=str(releases / f'{RUN}-release'),
+        run = PHASE_DETAIL_RUN if args.phase_detail else RUN
+        rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                  run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   fit_root=str(runs / EXPANDED_RUN), peer_reference=True, expanded_peer=True, paired_identity=True,
-                  w24_release_root=str(releases / f'{W24_RUN}-release'), allowed_gpus=[0, 2, 6, 7])
+                  w24_release_root=str(releases / f'{W24_RUN}-release'),
+                  phase_detail=args.phase_detail, allowed_gpus=[0, 2, 6, 7])
         rt['external_releases'] = [rt[k] for k in ('source_root', 'classifier_root', 'dura_parent',
                                    'fit_root', 'w24_release_root')]
         release(Path.cwd(), args.output, rt, args.ssh_config)
@@ -130,7 +149,8 @@ def main():
         activate(rt)
         predict(rt)
     else:
-        score(rt, modes=MODES, reference='chirp_noise_only')
+        modes = PHASE_DETAIL_MODES if rt.get('phase_detail', False) else MODES
+        score(rt, modes=modes, reference='chirp_noise_only')
 
 
 if __name__ == '__main__':

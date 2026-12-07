@@ -320,3 +320,21 @@ def test_local_phase_residual_rotates_with_each_packet():
         torch.testing.assert_close(rotated, rotation * base, atol=2e-6, rtol=2e-5)
         assert torch.count_nonzero(base) > 0
         assert torch.count_nonzero(head(torch.zeros_like(observed), predicted)) == 0
+
+
+def test_phase_detail_oracle_splits_center_shift_and_leaves_edges_unchanged():
+    import numpy as np
+    from experiments.pamf_lora_main.w24_observation_aperture_audit import CENTER, phase_detail_interventions
+
+    learned = np.full((1, 8, 432), 1 + 2j, dtype=np.complex64)
+    points = np.arange(CENTER, dtype=np.float32)
+    correction = .4 + .17 * np.cos(points * np.pi)
+    ideal = 2 * learned
+    ideal[..., :CENTER] *= np.exp(1j * correction)
+    full, slow, fast = phase_detail_interventions(ideal, learned)
+    for result in (full, slow, fast):
+        np.testing.assert_array_equal(result[..., CENTER:], learned[..., CENTER:])
+        np.testing.assert_allclose(np.abs(result), np.abs(learned), atol=1e-6)
+    np.testing.assert_allclose(full[..., :CENTER], ideal[..., :CENTER] / 2, atol=1e-6)
+    np.testing.assert_allclose(slow * fast / learned, full, atol=1e-6)
+    assert np.mean(np.abs(slow[..., :CENTER] - full[..., :CENTER])) > .1
