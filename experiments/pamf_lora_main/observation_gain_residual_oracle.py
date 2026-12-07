@@ -16,6 +16,7 @@ from . import observation_gain_exact_source_v_action as exact
 from . import observation_gain_receive_support as receive_support
 from . import observation_gain_stage_fates as stage_fates
 from . import observation_gain_stage_dose as stage_dose
+from . import observation_gain_delivered_step as delivered_step
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
@@ -49,8 +50,9 @@ RECEIVE_SUPPORT_RUN = "20261207-diagnostic-source-v-receive-support-lora-wisig-s
 SIMULATOR_JOINT_RUN = "20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158"
 SIMULATOR_FIT_RUNS = (INVERSE_GAIN_RUN, SIMULATOR_JOINT_RUN)
 STAGE_DOSE_RUN = "20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159"
-FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN)
-NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN)
+DELIVERED_STEP_RUN = "20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160"
+FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
+NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -312,6 +314,8 @@ def diagnostic(run_id):
                           receive_support.CONTRASTS)
     if run_id == STAGE_DOSE_RUN:
         return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", stage_dose.MODES, stage_dose.CONTRASTS)
+    if run_id == DELIVERED_STEP_RUN:
+        return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", delivered_step.MODES, delivered_step.CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1487,6 +1491,7 @@ def predict(runtime, side):
                  STAGE_FATES_RUN: stage_fates.readouts,
                  RECEIVE_SUPPORT_RUN: receive_support.readouts,
                  STAGE_DOSE_RUN: stage_dose.readouts,
+                 DELIVERED_STEP_RUN: delivered_step.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
@@ -1541,6 +1546,16 @@ def predict(runtime, side):
     subset = diagnostic_subset(rt, rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
     arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
+    if rt["run_id"] == DELIVERED_STEP_RUN:
+        prior_root = project / "runs" / STAGE_DOSE_RUN
+        prior_runtime = read(project / "releases" / f"{STAGE_DOSE_RUN}-release" / "runtime.json")
+        prior_state = read(prior_root / "state.json")
+        if prior_state != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
+            raise ValueError("Expected the independently scored R159 source diagnostic")
+        stage_panel = frozen(prior_runtime, prior_root, side)
+        if any(not np.array_equal(actual, reference) for actual, reference in zip((ids, rx, day), stage_panel[:3], strict=True)):
+            raise ValueError("The R159 dose anchor must share the registered source panel")
+        stage_quarter = stage_panel[-1][:, stage_dose.MODES.index("learned_first_quarter_second"), :]
     if not native_only:
         clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
@@ -1586,6 +1601,12 @@ def predict(runtime, side):
             for column, anchor in stage_dose.PARENT_READOUTS.items():
                 if not np.array_equal(decided[plan.modes.index(column)], old[j, arm, parent_modes.index(anchor), subset]):
                     raise ValueError("A fixed stage-dose readout disagrees with the frozen parent scalar dose")
+        if rt["run_id"] == DELIVERED_STEP_RUN:
+            anchor = protocol.readouts(plan.parent).index("stage1_solved_observed")
+            if not np.array_equal(decided[plan.modes.index("stage_one")], old[j, arm, anchor, subset]):
+                raise ValueError("The first-stage output changed from the frozen parent")
+            if not np.array_equal(decided[plan.modes.index("quarter_second")], stage_quarter[j]):
+                raise ValueError("The quarter second-stage output changed from R159")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
@@ -1685,6 +1706,10 @@ def expected(rt):
         evidence.update(stages=[1, 2], stage_doses={key: list(value) for key, value in stage_dose.DOSES.items()},
                         matched_parent_dose_columns=stage_dose.PARENT_READOUTS, second_stage_recomputed=True,
                         measurement_rhs_preserved=True, simulator_reads=0, clean_reference_inputs=0)
+    if rt["run_id"] == DELIVERED_STEP_RUN:
+        evidence.update(stage=2, output_frame="frozen_observed", matched_first_stage=True,
+                        first_stage_anchor=plan.parent, quarter_stage_anchor=STAGE_DOSE_RUN,
+                        simulator_reads=0, clean_reference_inputs=0)
     return evidence
 
 
@@ -1746,7 +1771,7 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1776,7 +1801,7 @@ def score(runtime):
                 effect = stage_dose.interaction(hits)
                 results[scene]["fixed_stage_interaction"] = dict(
                     net=int(effect.sum()), ci95_pp=np.quantile(effect[draws].mean(axis=1) * 100, [.025, .975]).tolist())
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
