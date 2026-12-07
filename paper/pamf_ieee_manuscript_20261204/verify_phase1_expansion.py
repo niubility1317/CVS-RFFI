@@ -16,11 +16,11 @@ settings = pd.read_csv(root / 'data/phase1_cross_setting.csv')
 common = pd.read_csv(root / 'data/phase1_source_receiver_common6.csv')
 restored_settings = pd.read_csv(root / 'data/phase1_restoration_setting.csv')
 method_order = ['RIEI + PL', 'DRIFT + PL', 'IB-RFF + PL', 'SDG + PL', 'PAMF']
-star_summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
-star_summary = star_summary[(star_summary.method == 'STAR-RFFI B') &
-                            (star_summary.population == 'cross_rx') &
-                            (star_summary.route == 'raw') &
-                            (star_summary.view == 'six_practical_mean')]
+all_summary = pd.read_csv(root / 'data/star_b_all_summary.csv')
+star_summary = all_summary[(all_summary.method == 'STAR-RFFI B') &
+                           (all_summary.population == 'cross_rx') &
+                           (all_summary.route == 'raw') &
+                           (all_summary.view == 'six_practical_mean')]
 star_settings = {
     'Main split': ('F0', 126000),
     'Receiver split 1': ('F1_rx_repartition_r01', 126000),
@@ -37,13 +37,14 @@ star_settings = {
 }
 star_seen = set()
 checks = 0
+clean_checks = 0
 for fields in rows('tab:settings'):
-    if fields[0] == 'Setting':
+    if fields[0] == 'Setting' or fields[0].startswith('&'):
         continue
-    assert len(fields) == 8, fields
+    assert len(fields) == 15, fields
     setting = fields[0].replace(r'\%', '%').replace('10 classes', '10-class setting')
     d = common if setting == '5 source receivers' else settings
-    for method, value in zip(method_order, fields[1:5] + fields[6:7]):
+    for method, value in zip(method_order, [fields[i] for i in (2, 4, 6, 8, 12)]):
         match = d[(d.data_setting == setting) & (d.method == method)]
         assert len(match) == 1, (setting, method, len(match))
         assert abs(float(value) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, method, value)
@@ -51,15 +52,25 @@ for fields in rows('tab:settings'):
     star_setting, expected_count = star_settings[setting]
     star = star_summary[star_summary.setting == star_setting]
     assert len(star) == 1 and star.iloc[0]['n'] == 3 and star.iloc[0]['count'] == expected_count, setting
-    assert abs(float(fields[5]) - star.iloc[0].accuracy_mean) < 0.0051, (setting, fields[5])
+    assert abs(float(fields[10]) - star.iloc[0].accuracy_mean) < 0.0051, (setting, fields[10])
     assert setting not in star_seen, setting
     star_seen.add(setting)
     match = restored_settings[restored_settings.data_setting == setting]
     assert len(match) == 1, (setting, len(match))
-    assert abs(float(fields[7]) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, fields[7])
+    assert abs(float(fields[14]) - match.iloc[0].accuracy_mean_pct) < 0.0051, (setting, fields[14])
     checks += 1
+    methods = [('RIEI', 'raw'), ('DRIFT', 'raw'), ('IB-RFF', 'raw'), ('SDG', 'raw'),
+               ('STAR-RFFI B', 'raw'), ('PAMF', 'raw'), ('PAMF', 'DURA-LU')]
+    for index, (method, route) in zip(range(1, 15, 2), methods):
+        row = all_summary[(all_summary.setting == star_setting) & (all_summary.method == method) &
+                          (all_summary.population == 'cross_rx') & (all_summary.route == route) &
+                          (all_summary.view == 'clean')]
+        assert len(row) == 1 and row.iloc[0]['n'] == 3 and row.iloc[0]['count'] == expected_count, (setting, method, route)
+        assert abs(float(fields[index]) - row.iloc[0].accuracy_mean) < 0.0051, (setting, method, route, fields[index])
+        clean_checks += 1
 assert checks == 72, checks
 assert star_seen == set(star_settings), (star_seen, set(star_settings))
+assert clean_checks == 84, clean_checks
 
 factorial = pd.read_csv(root / 'data/phase1_factorial.csv')
 for fields in rows('tab:factorial'):
@@ -271,4 +282,4 @@ for method in ('PAMF', 'STAR-RFFI B'):
         assert abs(group.accuracy_mean.mean() - displayed) < 0.0051, (method, n)
         checks += 1
 assert checks == 415, checks
-print(f'PASS: {checks} expanded checks and {len(star_seen)} STAR settings matched formal summaries')
+print(f'PASS: {checks} expanded checks, {len(star_seen)} STAR settings, and {clean_checks} clean values matched formal summaries')

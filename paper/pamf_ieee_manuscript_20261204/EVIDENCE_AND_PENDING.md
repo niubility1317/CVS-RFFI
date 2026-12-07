@@ -37,7 +37,7 @@
 | Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对415项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对415项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置及84项新增干净数据结果；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
@@ -61,7 +61,7 @@
 
 ## 参考文献核验
 
-references.bib 有23条文献记录，其中20条带DOI。evidence/crossref_metadata.json 保存原19条DOI的Crossref元数据；新增功放非线性记忆工作对照[IEEE论文摘要](https://xplorestaging.ieee.org/document/10430094/)及[IEEE Communications Society期刊目录](https://www.comsoc.org/system/files/2024-05/Publications_Contents_Digest_2024_Apr.pdf)。跨接收机无源适应、少标签识别与类条件对齐文献对照出版方或作者原始页面。无DOI的FixMatch、MixStyle和3GPP条目分别对照其会议或标准组织原始页面。
+references.bib 有27条文献记录，其中22条带DOI。evidence/crossref_metadata.json 保存原19条DOI的Crossref元数据；新增功放非线性记忆工作对照[IEEE论文摘要](https://xplorestaging.ieee.org/document/10430094/)及[IEEE Communications Society期刊目录](https://www.comsoc.org/system/files/2024-05/Publications_Contents_Digest_2024_Apr.pdf)。跨接收机无源适应、少标签识别与类条件对齐文献对照出版方或作者原始页面。本轮补充的射频半监督研究对照[一致性正则化作者稿](https://arxiv.org/abs/2304.14795)和[度量对抗训练作者稿](https://arxiv.org/abs/2211.15379)，EMA背景对照[Mean Teacher会议论文](https://proceedings.neurips.cc/paper/2017/hash/68053af2923e00204c3ca7c6a3150cf7-Abstract.html)。
 
 主要原始页面包括 [WiSig 及其数据集引用要求](https://cores.ee.ucla.edu/wisig/license/)、[RIEI 的 IEEE 记录](https://ieeexplore.ieee.org/document/10742098/)、[SDG 的 IEEE 记录](https://ieeexplore.ieee.org/document/10847785/)、[STAR-RFFI 的作者机构记录](https://research.unsw.edu.au/people/professor-wei-zhang/publications?type=journalarticles)、[FixMatch 会议页面](https://proceedings.neurips.cc/paper_files/paper/2020/hash/06964dce9addb1c5cb5d6e3d9838f733-Abstract.html)、[MixStyle 会议论文](https://openreview.net/forum?id=6xHJ37MVxxp)、[签名方法正式书章](https://link.springer.com/chapter/10.1007/978-3-031-97239-3_1)和 [3GPP TR 38.811](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3234)。签名方法书章的正式书籍年份为 2026，首次在线日期为 2025；STAR-RFFI 当前按 2026 early access 著录，尚无已核实的卷、期及最终页码，未用 Crossref 的 1-1 占位页码。
 
@@ -74,6 +74,7 @@ references.bib 有23条文献记录，其中20条带DOI。evidence/crossref_meta
 3. **部署评估：** 星载实测波形、目标处理器延迟、峰值工作内存和能耗尚无本稿对应正式结果；对应正文为 Experimental Results、Discussion 和 Conclusion。当前保留研究方向，不填推测数字。
 4. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
 5. **独立恢复器重训：** 2026-12-05 09:11（香港时间）远端只读核查：两条恢复器谱系已完成源训练，第一条仅有两个识别器配对行完成评分；六个配对行的完整汇总尚未生成。第三条谱系等待资源。未完成的配对汇总未写入论文；后续以正式产物读回为准。
+6. **对比方法统一训练设置：** 当前正式汇总中的 STAR B 使用0.90伪标签阈值，Receiver-agnostic使用监督训练；RIEI、DRIFT、IB-RFF和SDG使用0.95伪标签阈值。均有信道增强，但具体配置并非完全相同。尚未找到覆盖论文相同WiSig设置并完成评分的统一0.95伪标签结果；后续须以匹配的正式结果替换，并同步全部图表和正文。
 
 ## 已吸收的导师修改标准
 

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent / 'figures'
 
 # Rectangles in the existing PDF coordinate system. No data elements are covered.
 overlays = {
-    'ground_to_space_overview': ((0, 0, 990, 30), (229/255, 239/255, 247/255)),
+    'ground_to_space_overview': ((0, 0, 990, 30), (1, 1, 1)),
     'pamf_network_selected': ((16, 15, 70, 40), (1, 1, 1)),
     'dura_network_selected': ((14, 12, 96, 37), (1, 1, 1)),
 }
