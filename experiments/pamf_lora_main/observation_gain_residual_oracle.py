@@ -40,6 +40,7 @@ SIMULATOR_ASSISTED_RUN = "20261207-diagnostic-source-v-simulator-assisted-lora-w
 INVERSE_GAIN_RUN = "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148"
 EARLY_REFERENCE_RUN = "20261207-diagnostic-source-v-early-late-reference-lora-wisig-s2026120541-r149"
 REFERENCE_COORDINATE_RUN = "20261207-diagnostic-source-v-reference-coordinate-lora-wisig-s2026120541-r150"
+SIMULATOR_PRECISION_RUN = "20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -223,6 +224,14 @@ REFERENCE_COORDINATE_CONTRASTS = (
     ("full_reference", "rms_timing"), ("full_reference", "native_clean"), ("learned_latent", "learned"),
     ("learned_latent", "strongest"), ("phase_rms", "strongest"),
 )
+SIMULATOR_PRECISION_MODES = ("raw", "learned", "off", "reference_inverse", "scalar_discrepancy",
+                            "full_precision", "full_discrepancy")
+SIMULATOR_PRECISION_CONTRASTS = (
+    ("reference_inverse", "raw"), ("scalar_discrepancy", "reference_inverse"),
+    ("full_precision", "reference_inverse"), ("full_discrepancy", "full_precision"),
+    ("full_discrepancy", "scalar_discrepancy"), ("full_discrepancy", "reference_inverse"),
+    ("full_discrepancy", "strongest"), ("reference_inverse", "strongest"),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -272,6 +281,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", EARLY_REFERENCE_MODES, EARLY_REFERENCE_CONTRASTS)
     if run_id == REFERENCE_COORDINATE_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", REFERENCE_COORDINATE_MODES, REFERENCE_COORDINATE_CONTRASTS)
+    if run_id == SIMULATOR_PRECISION_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_PRECISION_MODES, SIMULATOR_PRECISION_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1284,6 +1295,28 @@ def simulator_assisted_readouts(model, raw, _unused, metadata):
             joint_power.restored, inverse], metrics
 
 
+def simulator_noise_precision_readouts(model, raw, _unused, metadata):
+    from .simulator_precision import PRECISION_ARMS, simulator_precision_readouts
+
+    observed = np.asarray(raw.tolist(), dtype=np.complex64)
+    variance = metadata.expected_noise_power.flatten().tolist()
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results, anisotropy = zip(*executor.map(simulator_precision_readouts, metadata.action.actions, observed,
+                                                variance), strict=True)
+    metrics = {"iq_precision_eigenvalue_ratio": list(anisotropy)}
+    energy = np.maximum(np.mean(np.abs(observed.astype(np.complex128)) ** 2, axis=-1), 1e-12)
+    metrics["nominal_noise_fraction"] = (np.asarray(variance) / energy).tolist()
+    output = [raw, model(raw), model._restore(raw, solve_gain_mode="off").restored]
+    for name in PRECISION_ARMS:
+        rows = [result[name] for result in results]
+        waves = np.stack([result.wave for result in rows])
+        output.append(replay.tensor(waves.view(np.float32), raw.device).view(torch.complex64))
+        metrics[f"{name}_ridge"] = [row.ridge for row in rows]
+        metrics[f"{name}_residual_fraction"] = [row.residual / scale for row, scale in zip(rows, energy, strict=True)]
+        metrics[f"{name}_outside_dose_count"] = [row.outside for row in rows]
+    return output, metrics
+
+
 def inverse_gain_readouts(model, raw, _unused, metadata, *, gains):
     from time import perf_counter
 
@@ -1396,6 +1429,7 @@ def predict(runtime, side):
                  JOINT_OBSERVATION_RUN: joint_observation_readouts,
                  EARLY_REFERENCE_RUN: early_reference_readouts,
                  REFERENCE_COORDINATE_RUN: reference_coordinate_readouts,
+                 SIMULATOR_PRECISION_RUN: simulator_noise_precision_readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
@@ -1428,7 +1462,7 @@ def predict(runtime, side):
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
-        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, INVERSE_GAIN_RUN):
+        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, INVERSE_GAIN_RUN, SIMULATOR_PRECISION_RUN):
             return simulator_metadata_batch(clean, received, scene, render, "cuda")
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
@@ -1548,6 +1582,13 @@ def expected(rt):
     if rt["run_id"] == REFERENCE_COORDINATE_RUN:
         evidence.update(factors=["global_phase", "rms_rescaling", "frozen_output_timing"], full_factorial=True,
                         reference="same_packet_canonical_and_native_clean", includes_learned_latent=True)
+    if rt["run_id"] == SIMULATOR_PRECISION_RUN:
+        from .simulator_precision import DISCREPANCY_BRACKET, DISCREPANCY_STEPS
+
+        evidence.update(metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        precision="same_packet_normalized_real_iq_covariance", discrepancy="expected_weighted_noise_power",
+                        ridge_bracket=list(DISCREPANCY_BRACKET), discrepancy_bisections=DISCREPANCY_STEPS,
+                        exact_noise_inputs=0, clean_reference_inputs=0)
     return evidence
 
 

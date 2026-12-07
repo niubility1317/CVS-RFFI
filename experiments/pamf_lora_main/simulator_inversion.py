@@ -60,15 +60,19 @@ def band_masks(length):
     return indices == np.arange(BANDS)[:, None]
 
 
-def inverse_system(action):
-    """Build the receiver normal matrix once for repeated noisy views."""
-    operator = real_receive_matrix(action)
-    normal = (operator.T @ operator).tocoo()
+def symmetric_bands(matrix):
+    normal = matrix.tocoo()
     lower = normal.row >= normal.col
     offset = normal.row[lower] - normal.col[lower]
     banded = np.zeros((int(offset.max(initial=0)) + 1, normal.shape[0]))
     banded[offset, normal.col[lower]] = normal.data[lower]
-    return operator, banded
+    return banded
+
+
+def inverse_system(action):
+    """Build the receiver normal matrix once for repeated noisy views."""
+    operator = real_receive_matrix(action)
+    return operator, symmetric_bands(operator.T @ operator)
 
 
 def inverse_evidence(action, received, noise_power, *, system=None):
