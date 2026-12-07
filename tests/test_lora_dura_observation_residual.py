@@ -690,3 +690,17 @@ def test_bias_distillation_uses_source_packets_disjoint_from_parent_and_holdout(
     assert len(heldout) == 100
     partitions = np.concatenate((training.ravel(), heldout, parent.ravel(), old_cal))
     assert np.unique(partitions).size == len(partitions)
+
+
+def test_bias_geometry_separates_packet_and_chirp_gain_from_local_shape():
+    from experiments.pamf_lora_main.w24_observation_averaging_audit import bias_geometry
+
+    signal = torch.ones((1, 8192), dtype=torch.complex64)
+    common = signal * .125j
+    relative = signal * torch.tensor([-.25, .25]).repeat_interleave(4096)
+    shape = signal * torch.tensor([-.5, .5]).repeat(4096)
+    pieces = bias_geometry(common + relative + shape, signal)
+    for actual, expected in zip(pieces, (common, relative, shape, common + relative), strict=True):
+        torch.testing.assert_close(actual, expected)
+    for left, right in ((0, 1), (0, 2), (1, 2)):
+        assert (pieces[left] * pieces[right].conj()).sum() == 0

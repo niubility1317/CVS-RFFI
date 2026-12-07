@@ -23,20 +23,26 @@ from .w24_factor_audit import AUG_RUN, load_classifier, panel, trace_components
 from .w24_native_full import DATA_RUN, W24_RUN
 from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
-    COHERENT_PHASE_RUN, PEER_WIENER_RUN, WIENER_COMPLEX_RUN, WIENER_PHASE_RUN, bind_redraw_simulator, frozen,
+    COHERENT_PHASE_RUN, PEER_WIENER_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_PHASE_RUN,
+    bind_redraw_simulator, frozen,
 )
 from .w24_observation_context_audit import SCENES, score
-from .w24_observation_residual import keep_low_noise, observation_context, offband_power
+from .w24_observation_residual import CHIRP_POINTS, keep_low_noise, observation_context, offband_power
 from .w24_observation_residual_source import BATCH, DEVICE, WAVEFORM_NAMESPACE, as_iq, class_ids, dispatch
 
 
 RUN = '20261207-diagnostic-lora-dura-fixed-observation-averaging-s2026112559-r01'
 BIAS_RUN = '20261208-diagnostic-lora-dura-complex-bias-s2026112559-r01'
+BIAS_GEOMETRY_RUN = '20261208-diagnostic-lora-dura-debias-geometry-s2026112559-r01'
 COUNTS = (2, 4, 8, 16)
 MODES = ('direct', 'exact_noise', *(f'average_{n}' for n in COUNTS))
 BIAS_DRAWS = 12
 BIAS_MODES = ('direct', 'exact_noise', 'chirp_noise_only', 'denoise_exact_input',
               'mean_restored', 'remove_mean_bias', 'average_redrawn_raw')
+BIAS_GEOMETRY_MODES = (*BIAS_MODES, 'remove_packet_gain', 'remove_chirp_relative_gain',
+                       'remove_waveform_shape', 'remove_all_chirp_gain')
+BIAS_METRICS = ('squared_bias_cross_estimate', 'output_noise_variance', 'primary_relative_squared_error')
+BIAS_GEOMETRY_METRICS = ('packet_gain_bias_power', 'chirp_relative_gain_bias_power', 'waveform_shape_bias_power')
 
 
 def averaged_views(views):
@@ -75,12 +81,24 @@ def bias_contrasts(learned, reference, repeated):
     return mean, learned - (mean - reference), torch.stack(values, dim=-1) / power[:, None]
 
 
+def bias_geometry(bias, reference):
+    def along_reference(delta, wave):
+        gain = (delta * wave.conj()).sum(-1, keepdim=True)
+        return wave * gain / wave.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
+
+    common = along_reference(bias, reference)
+    per_chirp = along_reference(bias.unflatten(-1, (-1, CHIRP_POINTS)),
+                                reference.unflatten(-1, (-1, CHIRP_POINTS))).flatten(-2)
+    return common, per_chirp - common, bias - per_chirp, per_chirp
+
+
 @torch.no_grad()
 def predict(rt):
     activate(rt)
     root, source, baseline = (Path(rt[k]) for k in ('run_root', 'source_root', 'source_baseline'))
     audit_bias = rt.get('audit_bias', False)
-    modes = BIAS_MODES if audit_bias else MODES
+    study_geometry = rt.get('bias_geometry', False)
+    modes = BIAS_GEOMETRY_MODES if study_geometry else BIAS_MODES if audit_bias else MODES
     if audit_bias:
         head, dura, reader, threshold, contract = frozen(rt)
         source_views = bias_observations
@@ -97,8 +115,17 @@ def predict(rt):
         if audit_bias:
             raw, exact, *redrawn = waves
             learned, silent = restored(raw), restored(exact)
-            mean, debiased, power = bias_contrasts(learned, exact, torch.stack([restored(w) for w in redrawn]))
+            estimates = torch.stack([restored(w) for w in redrawn])
+            mean, debiased, power = bias_contrasts(learned, exact, estimates)
             waves = (raw, exact, learned, silent, mean, debiased, torch.stack(redrawn).mean(0))
+            if study_geometry:
+                components = bias_geometry(mean - exact, exact)
+                waves += tuple(learned - value for value in components)
+                # Split the two independent halves before estimating component power.
+                first, second = (bias_geometry(group.mean(0) - exact, exact) for group in estimates.chunk(2))
+                component_power = [(x * y.conj()).real.mean(-1) for x, y in zip(first[:3], second[:3], strict=True)]
+                relative = torch.stack(component_power, dim=-1) / exact.abs().square().mean(-1, keepdim=True).clamp_min(1e-12)
+                power = torch.cat((power, relative), dim=-1)
         else:
             power = None
         return np.stack([class_ids(reader, w) for w in waves]), power
@@ -151,9 +178,8 @@ def predict(rt):
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(SCENES), source_truth_reads=0, target_reads=0))
     if audit_bias:
-        write(root / 'waveform.json', dict(draws=BIAS_DRAWS, target_reads=0, metrics=[
-              'squared_bias_cross_estimate', 'output_noise_variance', 'primary_relative_squared_error'],
-              by_scene=waveform))
+        metrics = (*BIAS_METRICS, *BIAS_GEOMETRY_METRICS) if study_geometry else BIAS_METRICS
+        write(root / 'waveform.json', dict(draws=BIAS_DRAWS, target_reads=0, metrics=list(metrics), by_scene=waveform))
 
 
 def main():
@@ -164,28 +190,35 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
-    parser.add_argument('--estimator-bias', action='store_true')
+    diagnostic = parser.add_mutually_exclusive_group()
+    diagnostic.add_argument('--estimator-bias', action='store_true')
+    diagnostic.add_argument('--bias-geometry', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
         rt = {key: rt[key] for key in ('project', 'python', 'frozen_sources')}
         project = PurePosixPath(rt['project'])
         runs, releases = project / 'runs', project / 'releases'
-        run = BIAS_RUN if args.estimator_bias else RUN
-        source_run = WIENER_COMPLEX_RUN if args.estimator_bias else COHERENT_PHASE_RUN
+        audit_bias = args.estimator_bias or args.bias_geometry
+        run = BIAS_GEOMETRY_RUN if args.bias_geometry else BIAS_RUN if audit_bias else RUN
+        source_run = WIENER_DEBIAS_RUN if args.bias_geometry else WIENER_COMPLEX_RUN if audit_bias else COHERENT_PHASE_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
                   classifier_root=str(runs / AUG_RUN), source_baseline=str(runs / source_run),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
-                  allowed_gpus=[3, 0, 2, 6, 7] if args.estimator_bias else [7, 0, 2, 6],
-                  audit_bias=args.estimator_bias)
+                  allowed_gpus=[3, 0, 2, 6, 7] if audit_bias else [7, 0, 2, 6],
+                  audit_bias=audit_bias, bias_geometry=args.bias_geometry)
         rt['external_releases'] = [rt[k] for k in ('source_root', 'classifier_root', 'source_baseline', 'w24_release_root')]
-        if args.estimator_bias:
+        if audit_bias:
             rt.update(fit_root=rt['source_baseline'], dura_parent=str(runs / DURA_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                      wiener_complex=True, paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True)
+                      wiener_complex=not args.bias_geometry, paired_identity=True, peer_reference=True,
+                      expanded_peer=True, center_phase=True)
             rt['external_releases'].extend(rt[k] for k in ('dura_parent', 'wiener_phase_fit_root', 'wiener_fit_root'))
+        if args.bias_geometry:
+            rt.update(wiener_debias=True, wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN), noise_redraw=True)
+            rt['external_releases'].append(rt['wiener_complex_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__,
@@ -193,7 +226,9 @@ def main():
     elif args.phase == 'predict-audit':
         predict(rt)
     else:
-        if rt.get('audit_bias', False):
+        if rt.get('bias_geometry', False):
+            score(rt, modes=BIAS_GEOMETRY_MODES, reference='chirp_noise_only')
+        elif rt.get('audit_bias', False):
             score(rt, modes=BIAS_MODES, reference='chirp_noise_only')
         else:
             score(rt, modes=MODES, reference='direct')
