@@ -489,6 +489,22 @@ class StageRead(NamedTuple):
     solve_relaxation: torch.Tensor | None = None
     precision_gain: PrecisionRead | None = None
     joint_stability: torch.Tensor | None = None
+    equation: JointEquation | None = None
+
+
+class JointEquation(NamedTuple):
+    state: torch.Tensor
+    prior_rhs: torch.Tensor
+    observation_rhs: torch.Tensor
+    action: object
+    weight: object
+    steps: int
+    precision: object
+    diagonal: torch.Tensor | None
+
+    def solve(self, rhs):
+        return self.state + solve_receive_increment(rhs, self.action, self.weight, self.steps, self.precision,
+                                                    diagonal=self.diagonal)
 
 
 class Restoration(NamedTuple):
@@ -791,9 +807,12 @@ class ObservationGainRestorer(nn.Module):
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
-                 second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False):
+                 second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
+                 capture_joint=False):
         cfg = self.config
         precision_gain = self.precision_gain
+        if capture_joint and (not capture or self.joint_update is None or physics_off):
+            raise ValueError("A joint equation readout requires captured active joint solves")
         if adjoint_action_probe is not None and (not probe_adjoint or action_probe is None or adjoint_action_probe.shape != iq.shape):
             raise ValueError("A separate adjoint probe requires paired forward and receiver-space inputs")
         if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
@@ -924,6 +943,7 @@ class ObservationGainRestorer(nn.Module):
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
             solve_relaxation = precision_read = stability_fraction = None
+            equation = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -1080,6 +1100,9 @@ class ObservationGainRestorer(nn.Module):
                                 undamped = solve_receive_increment(rhs, solve_action, weight, steps, stage_precision)
                                 intended = joint_stability_target / scale - state
                             stability_errors.append(joint_stability_error(local, undamped, intended))
+                    if capture_joint:
+                        equation = JointEquation(state, prior_edit, physical, solve_action, weight,
+                                                 steps, stage_precision, diagonal)
                     state = state + solve_receive_increment(rhs, solve_action, weight, steps, stage_precision,
                                                            diagonal=diagonal)
                 if relax:
@@ -1110,7 +1133,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
-                                    stability_fraction))
+                                    stability_fraction, equation))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape

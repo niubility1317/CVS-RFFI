@@ -13,6 +13,7 @@ import torch
 
 from . import observation_gain as restoration
 from . import observation_gain_exact_source_v_action as exact
+from . import observation_gain_stage_fates as stage_fates
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
@@ -41,6 +42,8 @@ INVERSE_GAIN_RUN = "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026
 EARLY_REFERENCE_RUN = "20261207-diagnostic-source-v-early-late-reference-lora-wisig-s2026120541-r149"
 REFERENCE_COORDINATE_RUN = "20261207-diagnostic-source-v-reference-coordinate-lora-wisig-s2026120541-r150"
 SIMULATOR_PRECISION_RUN = "20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152"
+STAGE_FATES_RUN = "20261207-diagnostic-source-v-joint-stage-fates-lora-wisig-s2026120541-r154"
+FULL_PANELS = (INVERSE_GAIN_RUN, STAGE_FATES_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -283,6 +286,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", REFERENCE_COORDINATE_MODES, REFERENCE_COORDINATE_CONTRASTS)
     if run_id == SIMULATOR_PRECISION_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_PRECISION_MODES, SIMULATOR_PRECISION_CONTRASTS)
+    if run_id == STAGE_FATES_RUN:
+        return Diagnostic(protocol.PAIRED_INNOVATION_RUN, "peer_calibration", stage_fates.MODES, stage_fates.CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1347,9 +1352,9 @@ def inverse_gain_readouts(model, raw, _unused, metadata, *, gains):
 
 
 def diagnostic_subset(rt, rx):
-    if rt["run_id"] == INVERSE_GAIN_RUN:
+    if rt["run_id"] in FULL_PANELS:
         if len(rx) != 600 or len(np.unique(rx)) != 5 or not np.all(np.unique(rx, return_counts=True)[1] == 120):
-            raise ValueError("The simulator-assisted fit requires the full balanced source V panel")
+            raise ValueError("Expected the full balanced source V panel")
         return np.arange(len(rx))
     return exact.panel(rx)
 
@@ -1430,8 +1435,10 @@ def predict(runtime, side):
                  EARLY_REFERENCE_RUN: early_reference_readouts,
                  REFERENCE_COORDINATE_RUN: reference_coordinate_readouts,
                  SIMULATOR_PRECISION_RUN: simulator_noise_precision_readouts,
+                 STAGE_FATES_RUN: stage_fates.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
+    stage_audit = rt["run_id"] == STAGE_FATES_RUN
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -1467,7 +1474,8 @@ def predict(runtime, side):
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
 
-    noiseless, oracle, _ = diagnostic_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke))
+    noiseless, oracle = (None, None) if stage_audit else diagnostic_batch(
+        clean_smoke, clean_smoke, "clean", (None,) * len(smoke))[:2]
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
         classify(wave)
     print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, flush=True)
@@ -1476,7 +1484,8 @@ def predict(runtime, side):
     subset = diagnostic_subset(rt, rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
     arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
-    clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
+    if not stage_audit:
+        clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     rows = np.flatnonzero(np.isin(all_ids, ids))
     if not np.array_equal(all_ids[rows], ids):
@@ -1493,14 +1502,17 @@ def predict(runtime, side):
         for start in range(0, len(ids), batch_size):
             stop = min(start + batch_size, len(ids))
             raw = observed[start:stop]
-            trace = (lambda i=i: render(i, scene) for i in range(start, stop))
-            received = np.asarray(raw.tolist(), dtype=np.complex64)
-            noiseless, oracle, errors = diagnostic_batch(clean[start:stop], received, scene, trace)
+            noiseless, oracle, errors = None, None, None
+            if not stage_audit:
+                trace = (lambda i=i: render(i, scene) for i in range(start, stop))
+                received = np.asarray(raw.tolist(), dtype=np.complex64)
+                noiseless, oracle, errors = diagnostic_batch(clean[start:stop], received, scene, trace)
             reference = (shared.source_iq_tensor(np.asarray(clean[start:stop], dtype=np.complex64), "cuda")
                          if rt["run_id"] == DELIVERED_AXIS_RUN else noiseless)
             waves, summary = readouts(model, raw.cuda(), reference, oracle)
             outputs.append([classify(wave) for wave in waves])
-            summary["operator_relative_trace_error"] = errors
+            if errors is not None:
+                summary["operator_relative_trace_error"] = errors
             for key, values in summary.items():
                 stats.setdefault(key, []).extend(values)
         decided = np.concatenate(outputs, axis=-1).astype(np.int16)
@@ -1509,6 +1521,9 @@ def predict(runtime, side):
                 old[j, arm, protocol.readouts(plan.parent).index("solve_gain_off"), subset]), strict=True):
             if not np.array_equal(column, reference):
                 raise ValueError("Raw, learned, or gain-off decisions differ from the frozen parent")
+        if stage_audit and not np.array_equal(decided[plan.modes.index("first_prior_latent")],
+                old[j, arm, protocol.readouts(plan.parent).index("stage1_prior"), subset]):
+            raise ValueError("Latent first-prior witness differs from the frozen parent")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
@@ -1530,7 +1545,7 @@ def predict(runtime, side):
 
 def expected(rt):
     plan = diagnostic(rt["run_id"])
-    count = 600 if rt["run_id"] == INVERSE_GAIN_RUN else exact.COUNT
+    count = 600 if rt["run_id"] in FULL_PANELS else exact.COUNT
     evidence = dict(status="PREDICTIONS_FROZEN", count=count, code_commit=rt["code_commit"],
                     parent=plan.parent, arm=plan.arm, cases=list(exact.VIEWS), modes=list(plan.modes),
                     exact_observed_replay=True, source_truth_reads=0, target_reads=0)
@@ -1589,6 +1604,9 @@ def expected(rt):
                         precision="same_packet_normalized_real_iq_covariance", discrepancy="expected_weighted_noise_power",
                         ridge_bracket=list(DISCREPANCY_BRACKET), discrepancy_bisections=DISCREPANCY_STEPS,
                         exact_noise_inputs=0, clean_reference_inputs=0)
+    if rt["run_id"] == STAGE_FATES_RUN:
+        evidence.update(stages=[1, 2], output_frame="frozen_observed", stage_base="unchanged_deployed_state",
+                        same_joint_equation=True, simulator_reads=0, clean_reference_inputs=0)
     return evidence
 
 
@@ -1661,6 +1679,21 @@ def score(runtime):
             results[scene] = dict(strongest=strongest, counts={key: int(value.sum()) for key, value in hits.items()},
                 contrasts=contrasts, rx={str(rx[cell[0]]): {key: int(value[cell].sum()) for key, value in hits.items()}
                                         for cell in cells})
+            if rt["run_id"] == STAGE_FATES_RUN:
+                results[scene]["packet_fates"] = stage_fates.packet_fates(hits, hits["strongest"], np.ones(len(rx), bool))
+                results[scene]["fates_by_group"] = {
+                    kind: {str(label): stage_fates.packet_fates(hits, hits["strongest"], labels == label)
+                           for label in np.unique(labels)}
+                    for kind, labels in (("rx", rx), ("tx", truth), ("day", day))
+                }
+                results[scene]["term_interactions"] = {}
+                for prefix, joint, origin in (("first", "first_solved", "coarse"),
+                                               ("second", "learned", "first_solved")):
+                    interaction = (hits[joint].astype(np.int8) - hits[f"{prefix}_prior_only"]
+                                   - hits[f"{prefix}_observation_only"] + hits[origin])
+                    results[scene]["term_interactions"][prefix] = dict(
+                        net=int(interaction.sum()),
+                        ci95_pp=np.quantile(interaction[draws].mean(axis=-1) * 100, [.025, .975]).tolist())
             if rt["run_id"] == INVERSE_GAIN_RUN:
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
