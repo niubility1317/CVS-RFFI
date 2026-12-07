@@ -1,0 +1,175 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01",
+  "group_id": "phase1-lora-dura-w24-aperture-gap",
+  "display_name": "LoRa DURA 实际父输出复增益约束的形状反事实",
+  "description": "复用 300 个源 V 包、冻结去偏 DURA 和同信道独立重抽。比较源无新增噪声参考定义的形状偏差、把它投影到实际父恢复输出允许的形状方向、以及在同一约束下向无新增噪声参考做最小平方距离的完整形状修正。用同一冻结识别器评估保持父输出复增益时可供纠正的空间。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "source-diagnostic",
+    "oracle",
+    "context"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-debias-geometry-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "67620329221cd12dc090d67fc794c0a5f6ae5d5b",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "同一 300 包源 V 面板，另用一个源 U 包进行真实冒烟。",
+    "label_map_ref": "LoRa source V CPU scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "原生 Full。Clean、高郊区、低城区。同一物理包固定作用独立重抽；源 V 面板固定，预测冻结后连接真值。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "源域机制诊断。仿真精确无新增噪声和额外重抽仅用于源 V 反事实。无目标路径及训练更新。"
+  },
+  "checkpoint": {
+    "initialization": "零拟合。冻结 r29 去偏版、既有三级减扰祖先、原生 DURA 和 E104。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相减扰头和逐包预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 系统去偏权重及逐包预测"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父权重同 LoRa split、U/L 物理数据角色和 8192 点表示，三段逐级源域冻结。没有目标或 TX 标签传入新增模块拟合。",
+    "selection_rule": "沿用去偏版最后 2560 步源冻结权重、门限和仅减扰读出。"
+  },
+  "execution": {
+    "host": "N607 predictor and independently spawned CPU scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3、0、2、6、7；至少 12 GiB 余量，单 run 一个 GPU 进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_averaging_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/release --shape-anchor-oracle",
+    "stop_rule": "源数据/冻结配对错位，输入越界，真实 E104 检查失败或合法覆盖不完整时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/source-scores.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/waveform.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "逐景正确数及同包配对区间",
+      "实际父输出投影保留的形状偏差能量",
+      "完整形状修正后保留的误差能量"
+    ],
+    "dimensions": [
+      "physical packet",
+      "scene",
+      "source RX",
+      "context factor"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_averaging_audit:score-audit"
+  },
+  "rows": [
+    {
+      "row_id": "w24-shape-anchor-oracle-s2026112559",
+      "method": "三个保持源参考或父复增益的条件形状反事实",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_averaging_audit:SHAPE_ANCHOR_ORACLE_MODES,SCENES",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "模拟器主观测 2026112207，配对重抽 2026120774，E104 训练种子 2026092702。零拟合。",
+      "k": null,
+      "scenario": "源域 Clean、高郊区、低城区",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 源 V 物理包，三景十读出。每个有噪包保持主观测，另有 12 次独立重抽。",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_averaging_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01/release --shape-anchor-oracle",
+      "expected_artifacts": [
+        "smoke.json",
+        "state.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "source-scores.json",
+        "waveform.json"
+      ]
+    }
+  ],
+  "notes": [
+    "直通、精准扣噪及单次去偏均需逐包匹配冻结源预测。使用与上轮形状诊断相同的模拟器重抽与接收作用。",
+    "完整形状修正是给定父复增益之后的波形最小二乘反事实，仅用于源诊断。",
+    "十路预测先冻结，后由独立 CPU 评分。目标访问 0，拟合更新 0。"
+  ],
+  "registered_at": "2026-12-07T17:56:08+00:00"
+}
