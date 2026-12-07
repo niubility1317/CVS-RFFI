@@ -234,3 +234,23 @@ def test_paired_noise_constraint_respects_capture_scales():
     aperture = Aperture()
     assert paired_noise_risk(aperture, first, second, first, second, scale) == 0
     assert paired_noise_risk(aperture, first, first, first, second, scale) > 0
+
+
+def test_aperture_audit_replaces_only_the_named_component():
+    import numpy as np
+    from experiments.pamf_lora_main.w24_observation_aperture_audit import CENTER, interventions
+
+    raw = np.full((1, 8, 432), 4 + 1j, dtype=np.complex64)
+    ideal = np.full_like(raw, -1 + 2j)
+    learned = np.full_like(raw, 3 + 4j)
+    center, edges, retain_edges, retain_center, magnitude, phase = interventions(raw, ideal, learned)
+    np.testing.assert_array_equal(center[..., :CENTER], ideal[..., :CENTER])
+    np.testing.assert_array_equal(center[..., CENTER:], learned[..., CENTER:])
+    np.testing.assert_array_equal(edges[..., :CENTER], learned[..., :CENTER])
+    np.testing.assert_array_equal(edges[..., CENTER:], ideal[..., CENTER:])
+    np.testing.assert_array_equal(retain_edges[..., CENTER:], raw[..., CENTER:])
+    np.testing.assert_array_equal(retain_center[..., :CENTER], raw[..., :CENTER])
+    np.testing.assert_allclose(np.abs(magnitude), np.abs(ideal))
+    np.testing.assert_allclose(np.angle(magnitude), np.angle(learned))
+    np.testing.assert_allclose(np.abs(phase), np.abs(learned))
+    np.testing.assert_allclose(np.angle(phase), np.angle(ideal))

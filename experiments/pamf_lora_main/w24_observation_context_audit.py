@@ -97,7 +97,7 @@ def predict(rt):
           modes=list(MODES), views=list(SCENES), source_truth_reads=0, target_reads=0))
 
 
-def score(rt):
+def score(rt, *, scenes=SCENES, modes=MODES, reference='exact_noise_anchored'):
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         raise ValueError('Independent source scoring requires a CPU-only process')
     root, source = (Path(rt[k]) for k in ('run_root', 'source_root'))
@@ -105,14 +105,14 @@ def score(rt):
     stamp = read(root / 'source-predictions.json')
     if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['modes'],
             stamp['source_truth_reads'], stamp['target_reads']) != (
-        'PREDICTIONS_FROZEN', ids, list(SCENES), list(MODES), 0, 0
+        'PREDICTIONS_FROZEN', ids, list(scenes), list(modes), 0, 0
     ):
         raise ValueError('Incomplete blind source predictions')
     with np.load(root / 'predictions.npz', allow_pickle=False) as archive:
-        if set(archive.files) != set(SCENES):
+        if set(archive.files) != set(scenes):
             raise ValueError('Source diagnostic scene coverage differs')
-        predictions = np.stack([archive[v] for v in SCENES])
-    if (predictions.shape != (len(SCENES), len(MODES), len(ids)) or predictions.dtype.kind not in 'iu'
+        predictions = np.stack([archive[v] for v in scenes])
+    if (predictions.shape != (len(scenes), len(modes), len(ids)) or predictions.dtype.kind not in 'iu'
             or np.any((predictions < 0) | (predictions >= 10))):
         raise ValueError('Invalid class IDs or prediction shape')
     with np.load(source / 'V_metadata.npz', allow_pickle=False) as bundle:
@@ -122,16 +122,18 @@ def score(rt):
     strata = [np.flatnonzero(rx == i) for i in range(len(SOURCE))]
     samples = np.concatenate([rng.choice(part, (2000, len(part))) for part in strata], axis=1)
     result = {}
-    for scene, row in zip(SCENES, hit, strict=True):
+    reference_index = modes.index(reference)
+    change_key = 'net_vs_frozen_anchor' if reference == 'exact_noise_anchored' else 'net_vs_reference'
+    for scene, row in zip(scenes, hit, strict=True):
         result[scene] = {}
-        for mode, selected in zip(MODES, row, strict=True):
-            delta = selected.astype(np.int16) - row[2]
-            result[scene][mode] = dict(correct=int(selected.sum()), net_vs_frozen_anchor=int(delta.sum()),
-                improved=int((delta > 0).sum()), harmed=int((delta < 0).sum()),
+        for mode, selected in zip(modes, row, strict=True):
+            delta = selected.astype(np.int16) - row[reference_index]
+            result[scene][mode] = dict(correct=int(selected.sum()), improved=int((delta > 0).sum()), harmed=int((delta < 0).sum()),
                 interval=np.quantile(delta[samples].sum(1), [.025, .975]).tolist(),
                 net_by_receiver=dict(zip(SOURCE, [int(delta[s].sum()) for s in strata], strict=True)))
+            result[scene][mode][change_key] = int(delta.sum())
     write(root / 'source-scores.json', dict(status='ANALYZED', truth_last=True, target_reads=0,
-                                             physical_count=len(ids), scores=result))
+                                             physical_count=len(ids), reference=reference, scores=result))
 
 
 def main():
