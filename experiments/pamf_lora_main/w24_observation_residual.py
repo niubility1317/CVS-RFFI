@@ -495,6 +495,86 @@ def carrier_band_masks(reference_spectrum):
     return hz <= 8_000, (hz > 8_000) & (hz <= 32_000), hz > 32_000
 
 
+class CarrierSpectralPrior(nn.Module):
+    """Predict each aligned signal coefficient from other chirps and adjacent bins."""
+
+    offsets = (-8, -4, -2, -1, 1, 2, 4, 8)
+    variance_floor = .05
+
+    def __init__(self):
+        super().__init__()
+        self.context = nn.Sequential(
+            nn.Conv1d(2 * (len(self.offsets) + 1) + 1, 32, 1), nn.SiLU(),
+            nn.Conv1d(32, 32, 1), nn.SiLU(), nn.Conv1d(32, 3, 1),
+        )
+        nn.init.zeros_(self.context[-1].weight)
+        nn.init.zeros_(self.context[-1].bias)
+        self.blend = nn.Parameter(torch.zeros(()))
+
+    @torch.no_grad()
+    def project_blend(self):
+        self.blend.clamp_(0, 1)
+
+    def forward(self, observed):
+        peers = observed.shape[-2] - 1
+        mean = (observed.sum(-2, keepdim=True) - observed) / peers
+        power = observed.abs().square()
+        spread = ((power.sum(-2, keepdim=True) - power) / peers - mean.abs().square()).clamp_min(0)
+        evidence = torch.stack((mean, *(observed.roll(lag, dims=-1) for lag in self.offsets)), dim=-2)
+        context = torch.cat((evidence.real.asinh(), evidence.imag.asinh(),
+                             spread.log1p().unsqueeze(-2)), dim=-2)
+        real, imag, log_variance = self.context(context.flatten(0, 1)).unflatten(
+            0, observed.shape[:2],
+        ).unbind(-2)
+        adjustment = 2 * torch.complex(real.tanh(), imag.tanh())
+        variance = self.variance_floor + (4 * (log_variance / 4).tanh()).exp()
+        return mean + adjustment, variance
+
+
+class WienerCarrierPriorRefinement(nn.Module):
+    """Combine a carrier-aligned context prior with the current noisy coefficient."""
+
+    def __init__(self, parent):
+        super().__init__()
+        self.parent = parent.eval().requires_grad_(False)
+        self.register_buffer('chirp', nominal_chirp(), persistent=False)
+        self.refinement = CarrierSpectralPrior()
+
+    @torch.no_grad()
+    def parent_terms(self, observed, predicted_received):
+        removed, _, log_variance = self.parent.residual_and_baseline(observed, predicted_received)
+        return removed, log_variance
+
+    def spectrum(self, waveform):
+        return torch.fft.fft(waveform.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj(), norm='ortho')
+
+    def correction(self, observed, removed, log_variance):
+        baseline = observed - removed
+        reference = self.spectrum(baseline)
+        center = reference.abs().argmax(-1, keepdim=True)
+        peak = reference.gather(-1, center)
+        frame = torch.where(peak.abs() > 1e-8, peak / peak.abs().clamp_min(1e-8), 1.)
+        sigma = (.5 * log_variance).exp().clamp_min(1e-5)[:, None, None]
+        factor = frame * sigma
+        bins = torch.arange(CHIRP_POINTS, device=observed.device)
+        order = (bins + center) % CHIRP_POINTS
+        measured = self.spectrum(observed).gather(-1, order) / factor
+        prior, variance = self.refinement(measured)
+        posterior = measured + (prior - measured) / (1 + variance)
+        difference = (reference.gather(-1, order) - posterior * factor) * (bins != 0)
+        native = (torch.fft.ifft(difference.gather(-1, (bins - center) % CHIRP_POINTS), norm='ortho')
+                  * self.chirp).flatten(-2)
+        edit = chirp_shape(native, baseline) * self.refinement.blend.clamp(0, 1)
+        return edit, prior, variance, order, factor
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        return self.correction(observed, removed, log_variance)[0]
+
+    def forward(self, observed, predicted_received):
+        removed, variance = self.parent_terms(observed, predicted_received)
+        return removed + self.removed_delta(observed, predicted_received, removed, variance)
+
+
 class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
     """Learn the two directions separately and couple their observed packet doses."""
     def __init__(self, backbone):
