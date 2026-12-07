@@ -1,0 +1,223 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164",
+  "group_id": "shared-lora-wisig-observation-signal-protection",
+  "display_name": "R163 WiSig 投影臂的单行技术恢复",
+  "description": "补齐 R163 因显存就绪缺失的 WiSig 投影臂。保留原科学配方、种子和源契约，复用其他三行。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "F-free",
+    "technical-recovery",
+    "signal-protection",
+    "exact-artifact-reuse"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163",
+    "20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157"
+  ],
+  "replaces_run_id": "20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163",
+  "authorization": "用户持续授权开展 LoRa 和 WiSig 数据独立、结构同一的并行源域恢复网络研发。",
+  "code": {
+    "commit": "c8209230a9090d31d2086bcdef3414ea65d2bd7c",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_recipe.json",
+      "experiments/pamf_lora_main/observation_gain_clean_source.py",
+      "experiments/pamf_lora_main/observation_gain_signal_guard.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163/lora/predictions.npz; /home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": "不拟合",
+      "U_s": "每侧 R60 原 12,800 个物理源训练包和 R105 用这些包构建的已验证本侧算子探针，仿真配对真噪声只做监督，无训练 TX、F 或目标读取。",
+      "V": "两侧使用原 R105 的固定 600 包×三景。同包精确噪声只在两个困难景用于余弦诊断，不参与模型及识别器。双侧冻结后独立 CPU scorer。"
+    },
+    "train_ratio": "Own-side source U: 2560 packets per each of 5 source receivers, 12800 physical packets in training pool per dataset; separate dataset pools. 60 held-out source U packets are not used for training.",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "仅复用已核实的同侧 R60 源 U 仿真缓存及 R92 原源 V 观测和固定分类器输入，目标访问为 0。",
+    "support_query_ref": null,
+    "leo_config_ref": "两侧源 U 同一 Full/post-sync/no-EQ/30 dB/reflect 生成规则，按原生采样率和载频参数化。两份观测共享信号分量、AGC 与取窗，仅新噪声独立；训练 Clean 与源 V 原观测均直接使用已登记输入。直接复用上一轮同 seed 已完成的源 U 配对，准备阶段逐项核对源角色、ID、场景及起点。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "零目标访问。两侧完整预测冻结后独立 CPU scorer 才连接源 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "单种子源域筛查。按原项目双侧共同晋级触发正式实验；本次发布不读取正式目标。"
+  },
+  "checkpoint": {
+    "initialization": "WiSig 投影臂从随机初始化。LoRa 两臂及 WiSig 等幅臂沿用 R163 已按原契约从零训练的可核对产物。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163/lora/predictions.npz",
+        "role": "R163 已冻结的 LoRa 双臂源 V 面板，只读复用。"
+      },
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163/wisig/signal_matched_rms/model.pt",
+        "role": "R163 同侧等幅臂冻结权重，只用于本次联合预测。"
+      }
+    ],
+    "contract_check_ref": "使用 R163 同源 U、同模型与增强种子、相同 R157 同包源对照，沿用原数据权限、算子探针与各自默认头。",
+    "provenance_verdict": "VERIFIED。原三条训练继续；备用卡只启缺失的一行。已核对无同一投影臂在运行，原投影路径无启动日志或可复用权重。",
+    "selection_rule": "原 WiSig 投影配方、半精度开关和有效批量完全保持，1280 次更新末轮冻结。原 LoRa 预测复用，WiSig 两臂同下一轮预测，双侧冻结后 CPU truth-last。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 共享恢复研发",
+    "gpu_policy": "WiSig 投影备用 GPU5（检查余 6084 MiB）。同卡串联 prepare、train、predict；保留 R163 其它健康进程。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164-release/runtime.json",
+    "stop_rule": "缺失行已启动、老产物契约或新训练就绪失败、原 LoRa 未形成合规预测且原控制器终止、输入或预测非法时停止本恢复。保护其它运行和产物。",
+    "preflight_ref": "E:\\type10-7\\local_artifacts\\20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164\\preflight.txt"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/model.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/lora/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "真实首解和最终净纠错、逐 RX/TX/day、两强共同错样本的修复，以及 RX 分层同包 95% 区间。比较 R157 和等预算方向保护对照。",
+      "两个阶段分别记录基底扰动和实增益的保留量、与当前接收信号的复相关、关停实增益及其等 RMS 读出。"
+    ],
+    "dimensions": [
+      "dataset",
+      "arm",
+      "scene",
+      "RX",
+      "TX",
+      "day",
+      "stage"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163/lora/predictions.npz; /home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-signal_projected",
+      "method": "signal_projected",
+      "purpose": "在备用卡完成 R163 唯一未启动的 WiSig 投影臂。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_clean_source.py#recipe_for",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/fit.json",
+      "optimizer": "AdamW",
+      "lr": 0.0008,
+      "budget_ref": "experiments/pamf_lora_main/observation_gain_recipe.json#optimizer",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 5,
+        "training_teacher": false,
+        "clean_trajectory_weight": 48,
+        "microbatch": 20,
+        "views": [
+          "clean",
+          "practical_low_suburban",
+          "practical_low_urban"
+        ],
+        "clean_noise_weight": 64,
+        "phase_cycles": 8.0,
+        "phase_frequency_weight": 0.5,
+        "solve_strength": 0.7,
+        "phase_context": "short",
+        "raw_coordinate": false,
+        "tap_limit": 0.36,
+        "timing_positive_weight": 1.0,
+        "continuous_timing": false,
+        "spectral_timing": true,
+        "observation_frame": true,
+        "clean_identity_weight": 256.0,
+        "noise_direction_weight": 0.5,
+        "noise_relative_weight": 0.25,
+        "stage_stft_windows": [
+          32,
+          128
+        ],
+        "action_fidelity_weight": 0.9,
+        "source_pool_packets": 12800,
+        "actual_distinct_packets": "recorded by fit.json",
+        "updates": 1280,
+        "timing_loss_weight": 4,
+        "timing_gradient_rule": "project_conflict",
+        "timing_hard_threshold": 0.5,
+        "source_streaming": true,
+        "noise_overlap_weight": 1.0,
+        "local_waveform_weight": 0.25,
+        "clean_action_weight": 1.0,
+        "action_half_width": 16,
+        "action_gain_limit": 4.0,
+        "bound_noise_by_innovation": false,
+        "cg_steps": 4,
+        "normalize_receive_response": true,
+        "response_floor": 0.125,
+        "receive_amplitude_weight": 0.0,
+        "operator_probe_forward_weight": 0.375,
+        "operator_probe_adjoint_weight": 0.375,
+        "innovation_at_solve": true,
+        "gain_residual_weight": 0.375,
+        "gain_residual_space": "paired_observation",
+        "operator_normal_gram_weight": 0.375,
+        "observation_weight": 0.7,
+        "precision_bands": 16,
+        "context_signal_weight": 0.375,
+        "context_signal_mode": "blind",
+        "context_signal_scale": "causal_rms",
+        "receiver_context": "coherent",
+        "canonical_prior_weight": 0.75,
+        "prior_activation": "radial",
+        "joint_update": "fixed",
+        "gain_residual_peer": true,
+        "innovation_gain_window": 128,
+        "innovation_context": "time_frequency_real",
+        "clean_trajectory_on_solved": true,
+        "early_reconstruction_weight": 0.0,
+        "joint_dose_head": true,
+        "joint_dose_calibration_weight": 0.375,
+        "observation_signal_guard": "projected",
+        "window": 64
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": 2026120544,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "噪声重采样 2026120546、会话接收机 2026120545、批顺序 2026120543；已固定源 V 选择 2026120319。 独立复数探针种子 2026120713，仅由本侧物理行生成。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/train.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_clean_source train /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164-release/runtime.json wisig signal_projected",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/model.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164/wisig/signal_projected/fit.json"
+      ]
+    }
+  ],
+  "notes": "这是 R163 的恢复，不增加模型臂或改变科学方法。对三个原有效训练只读复用，不重跑原 LoRa 的预测。",
+  "registered_at": "2026-12-07T05:37:46+00:00"
+}
