@@ -157,3 +157,5 @@ R132 D7／D9。时频相干改变共用接收算子，WiSig 同权重接收条�
 
 R171 固定实际接收算子，独立交叉精确减扰和归零名义剩余方差。LoRa 低城区固定原方差的减扰净增 269 包，减扰后归零方差额外净增 2 包。WiSig 对应净增 82 和 73 包，配对交互 +91 包，95% 区间 +11.17 至 +19.33 个百分点。支持在下一版用同一规则估计实际写回之后的剩余误差，再决定反演权重。这组源域反事实的模拟器信息不进入正式推理。R172 继续以两档固定岭参数检验纯 IQ 前向。
 见 [R171 源域完整分析](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-physical-noise-precision-lora-wisig-s2026120541-r171/report.md)。
+
+R176 对已冻结 R172 0.05 在同包源 V 交叉替换实际扰动与物理求解算子。首阶段实际减扰先于算子替换，两侧剂量和减扰差异 p90 均为零。低城区四格正确数为 LoRa 130／112／100／552、WiSig 343／406／350／565；两侧同包交互均为正。LoRa Clean 学习算子的作用误差中位数为实收 RMS 的 51.74%。联合精确条件为合法源域反事实。 [R176 各阶段与逐景配对证据](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-physical-inverse-inputs-lora-wisig-s2026120541-r176/report.md)。
