@@ -122,12 +122,25 @@ class SlowPhaseObservationResidual(LocalPhaseObservationResidual):
         nn.init.zeros_(self.network[-1].weight)
         nn.init.zeros_(self.network[-1].bias)
 
+    def correction_angle(self, waveform, reference, amount):
+        return .5 * torch.pi * amount
+
     def estimate_chirps(self, waveform, innovation, reference, confidence):
         fields, _ = self.local_fields(waveform, innovation, reference, confidence)
         # 23 native samples cover roughly nine points in the resampled W24 center.
         smoothed = F.avg_pool1d(self.network(fields), 23, stride=1, padding=11, count_include_pad=False)
-        angle = (.5 * torch.pi * smoothed.tanh()).reshape(waveform.shape)
+        angle = self.correction_angle(waveform, reference, smoothed.tanh().reshape_as(waveform.real))
         return waveform * (1 - torch.polar(torch.ones_like(angle), angle))
+
+
+class PeerSlowPhaseObservationResidual(SlowPhaseObservationResidual):
+    """Estimate the fraction of the other chirps' slow phase evidence to use."""
+    def correction_angle(self, waveform, reference, amount):
+        local, peer = (complex_iq(F.avg_pool1d(pair(x.flatten(0, 1)), 23, stride=1, padding=11,
+                                              count_include_pad=False)).reshape_as(x)
+                       for x in (waveform, reference))
+        discrepancy = torch.angle(peer * local.conj()).clamp(-.5 * torch.pi, .5 * torch.pi)
+        return amount * discrepancy
 
 
 def offband_power(normalized):

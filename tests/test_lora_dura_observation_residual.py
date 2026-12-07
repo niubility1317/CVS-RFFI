@@ -352,3 +352,18 @@ def test_slow_phase_observation_residual_only_rotates_the_received_iq():
         corrected = observed - head(observed, predicted)
         torch.testing.assert_close(corrected.abs(), observed.abs(), atol=1e-6, rtol=1e-6)
         assert not torch.allclose(corrected, observed)
+
+
+def test_peer_phase_residual_uses_the_current_peers_angle():
+    from experiments.pamf_lora_main.w24_observation_residual import PeerSlowPhaseObservationResidual
+
+    head = PeerSlowPhaseObservationResidual().eval()
+    waveform = torch.full((1, 8, 1024), 1 + 1j, dtype=torch.complex64)
+    phase = torch.tensor(.3)
+    reference = waveform * torch.exp(1j * phase)
+    confidence = torch.ones_like(waveform.real)
+    with torch.no_grad():
+        head.network[-1].bias.fill_(torch.atanh(torch.tensor(.5)))
+        corrected = waveform - head.estimate_chirps(waveform, waveform, reference, confidence)
+        torch.testing.assert_close(corrected, waveform * torch.exp(.5j * phase))
+        assert torch.count_nonzero(head.estimate_chirps(waveform, waveform, waveform, confidence)) == 0
