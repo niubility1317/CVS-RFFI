@@ -56,10 +56,12 @@ DELIVERED_STEP_RUN = "20261207-diagnostic-source-v-delivered-step-lora-wisig-s20
 SIMULATOR_TERMS_RUN = "20261207-diagnostic-source-v-simulator-first-terms-lora-wisig-s2026120541-r162"
 SIMULATOR_DISTURBANCE_RUN = "20261207-diagnostic-source-v-simulator-disturbance-direction-lora-wisig-s2026120541-r165"
 SIMULATOR_CARRY_RUN = "20261207-diagnostic-source-v-simulator-measurement-carry-lora-wisig-s2026120541-r167"
+SIMULATOR_CARRY_RECOVERY_RUN = "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168"
+SIMULATOR_CARRY_RUNS = (SIMULATOR_CARRY_RUN, SIMULATOR_CARRY_RECOVERY_RUN)
 SIMULATOR_FROZEN_DIAGNOSTICS = {
     SIMULATOR_TERMS_RUN: simulator_joint_terms,
     SIMULATOR_DISTURBANCE_RUN: simulator_disturbance,
-    SIMULATOR_CARRY_RUN: simulator_measurement_carry,
+    **dict.fromkeys(SIMULATOR_CARRY_RUNS, simulator_measurement_carry),
 }
 SIMULATOR_FROZEN_RUNS = tuple(SIMULATOR_FROZEN_DIAGNOSTICS)
 FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS)
@@ -1563,7 +1565,7 @@ def predict(runtime, side):
     def diagnostic_batch(clean, received, scene, render):
         if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, *SIMULATOR_FROZEN_RUNS):
             return simulator_metadata_batch(clean, received, scene, render, "cuda",
-                                            include_disturbance=rt["run_id"] in (SIMULATOR_DISTURBANCE_RUN, SIMULATOR_CARRY_RUN))
+                                            include_disturbance=rt["run_id"] in (SIMULATOR_DISTURBANCE_RUN, *SIMULATOR_CARRY_RUNS))
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
 
@@ -1591,7 +1593,7 @@ def predict(runtime, side):
         joint_panel = frozen(joint_runtime, joint_root, side)
         if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), joint_panel[:3], strict=True)):
             raise ValueError("The frozen R158 anchor must match all source packet and group IDs")
-    if rt["run_id"] == SIMULATOR_CARRY_RUN:
+    if rt["run_id"] in SIMULATOR_CARRY_RUNS:
         disturbance_root = project / "runs" / SIMULATOR_DISTURBANCE_RUN
         disturbance_runtime = read(project / "releases" / f"{SIMULATOR_DISTURBANCE_RUN}-release" / "runtime.json")
         if read(disturbance_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
@@ -1654,10 +1656,10 @@ def predict(runtime, side):
             for column, anchor in diagnostic_module.PAIRED_ANCHORS.items():
                 if not np.array_equal(decided[plan.modes.index(column)], joint_panel[-1][j, SIMULATOR_JOINT_MODES.index(anchor)]):
                     raise ValueError("A simulator joint term replay disagrees with the frozen R158 decision")
-        if rt["run_id"] == SIMULATOR_CARRY_RUN:
+        if rt["run_id"] in SIMULATOR_CARRY_RUNS:
             for anchor in simulator_measurement_carry.DISTURBANCE_ANCHORS:
-                expected = disturbance_panel[-1][j, simulator_disturbance.MODES.index(anchor)]
-                if not np.array_equal(decided[plan.modes.index(anchor)], expected):
+                reference_decisions = disturbance_panel[-1][j, simulator_disturbance.MODES.index(anchor)]
+                if not np.array_equal(decided[plan.modes.index(anchor)], reference_decisions):
                     raise ValueError("The exact initial or legacy final solve differs from frozen R165")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
@@ -1772,7 +1774,7 @@ def expected(rt):
                         metadata_inputs=["applied_receive_action", "nominal_noise_power"],
                         oracle_input="same_packet_received_minus_noiseless_source_simulation",
                         oracle_stage=1, second_stage_recomputed=True, same_initial_waveform=True)
-    if rt["run_id"] == SIMULATOR_CARRY_RUN:
+    if rt["run_id"] in SIMULATOR_CARRY_RUNS:
         evidence.update(term_anchor=SIMULATOR_JOINT_RUN, disturbance_anchor=SIMULATOR_DISTURBANCE_RUN,
                         same_first_stage=True, shared_second_innovation_budget=True,
                         second_stage_factors=["carry_accepted_measurement", "learn_residual_disturbance"],
@@ -1901,10 +1903,10 @@ def score(runtime):
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
             if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN,
-                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, SIMULATOR_CARRY_RUN):
+                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, *SIMULATOR_CARRY_RUNS):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
-                elif rt["run_id"] == SIMULATOR_CARRY_RUN:
+                elif rt["run_id"] in SIMULATOR_CARRY_RUNS:
                     values = simulator_measurement_carry.interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
                     values = hits["half_both"].astype(np.int8) - hits["half_gain"] - hits["half_solve"] + hits["learned"]
