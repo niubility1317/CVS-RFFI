@@ -3,7 +3,8 @@ import torch
 
 from experiments.pamf_lora_main.w24_native_dura import NativeDura
 from experiments.pamf_lora_main.w24_observation_residual import (
-    ChirpObservationResidual, ObservationResidual, PeerWienerObservationResidual, anchor_projection, keep_low_noise,
+    ChirpObservationResidual, ObservationResidual, PeerWienerObservationResidual, WienerSlowPhaseRefinement,
+    anchor_projection, keep_low_noise,
 )
 from experiments.pamf_restoration.models import pair
 
@@ -106,6 +107,47 @@ def test_wiener_component_audit_changes_only_the_named_aperture_coordinates():
     np.testing.assert_allclose(raw_phase[..., :CENTER], -1j, atol=1e-6)
     for result in (center, magnitude, phase, slow, fast, raw_phase):
         np.testing.assert_array_equal(result[..., CENTER:], learned[..., CENTER:])
+
+
+def test_wiener_phase_refinement_preserves_native_magnitude_and_freezes_the_parent():
+    class MockWiener(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.scale = torch.nn.Parameter(torch.tensor(.25))
+
+        def forward(self, observed, predicted_received):
+            return self.scale * observed
+
+    wiener = MockWiener()
+    model = WienerSlowPhaseRefinement(wiener)
+    observed = torch.randn(1, 8192, generator=torch.Generator().manual_seed(5), dtype=torch.complex64)
+    estimate, baseline, log_variance = model.residual_and_baseline(observed, observed)
+    torch.testing.assert_close(observed - estimate, baseline, atol=0, rtol=0)
+    with torch.no_grad():
+        model.refinement['phase'].network[-1].bias.fill_(.3)
+    estimate, baseline, log_variance = model.residual_and_baseline(observed, observed)
+    corrected = observed - estimate
+    torch.testing.assert_close(corrected.abs(), baseline.abs(), atol=3e-7, rtol=1e-6)
+    assert not torch.allclose(corrected, baseline)
+    ((corrected - baseline).abs().square().mean() + log_variance.square().mean()).backward()
+    assert wiener.scale.grad is None
+    assert model.refinement['noise'][-1].bias.grad.abs().sum() > 0
+
+
+def test_slow_wiener_loss_uses_the_smoothed_relative_phase():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import slow_wiener_phase_risk
+
+    class IdentityAperture:
+        def aperture(self, value):
+            return value
+
+    baseline = torch.ones(1, 8, 432, dtype=torch.complex64)
+    expected = baseline * (0.8 + 0.6j)
+    sign = torch.where(torch.arange(432) % 2 == 0, 1., -1.)
+    reference = expected * torch.exp(.1j * sign)
+    exact = slow_wiener_phase_risk(IdentityAperture(), expected, baseline, reference)
+    unchanged = slow_wiener_phase_risk(IdentityAperture(), baseline, baseline, reference)
+    assert exact < .002 and unchanged > .3
 
 
 def test_anchor_blocks_complex_chirp_gain_and_caps_transverse_edits():

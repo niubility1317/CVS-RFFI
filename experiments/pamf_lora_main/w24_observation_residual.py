@@ -220,11 +220,14 @@ class SlowPhaseObservationResidual(LocalPhaseObservationResidual):
     def correction_angle(self, waveform, reference, amount):
         return .5 * torch.pi * amount
 
-    def estimate_chirps(self, waveform, innovation, reference, confidence):
+    def estimate_angle(self, waveform, innovation, reference, confidence):
         fields, _ = self.local_fields(waveform, innovation, reference, confidence)
         # 23 native samples cover roughly nine points in the resampled W24 center.
         smoothed = F.avg_pool1d(self.network(fields), 23, stride=1, padding=11, count_include_pad=False)
-        angle = self.correction_angle(waveform, reference, smoothed.tanh().reshape_as(waveform.real))
+        return self.correction_angle(waveform, reference, smoothed.tanh().reshape_as(waveform.real))
+
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        angle = self.estimate_angle(waveform, innovation, reference, confidence)
         return waveform * (1 - torch.polar(torch.ones_like(angle), angle))
 
 
@@ -240,6 +243,41 @@ class PeerSlowPhaseObservationResidual(SlowPhaseObservationResidual):
 
 class LocalPeerSlowPhaseObservationResidual(PeerSlowPhaseObservationResidual):
     reference = staticmethod(local_peer_reference)
+
+
+class WienerSlowPhaseRefinement(nn.Module):
+    """Refine phase while retaining the frozen Wiener's native magnitude."""
+    def __init__(self, wiener):
+        super().__init__()
+        self.wiener = wiener.eval().requires_grad_(False)
+        self.refinement = nn.ModuleDict({
+            'phase': SlowPhaseObservationResidual(),
+            'noise': nn.Sequential(nn.Linear(3, 16), nn.SiLU(), nn.Linear(16, 1)),
+        })
+        nn.init.zeros_(self.refinement['noise'][-1].weight)
+        nn.init.zeros_(self.refinement['noise'][-1].bias)
+
+    def residual_and_baseline(self, observed, predicted_received):
+        with torch.no_grad():
+            noise = self.wiener(observed, predicted_received)
+        baseline = observed - noise
+        evidence = torch.stack([offband_power(x) for x in (observed, baseline, noise)], dim=-1)
+        log_power = evidence.clamp_min(1e-6).log()
+        log_variance = (log_power[:, :1] - math.log(math.log(2))
+                        + 2 * self.refinement['noise'](log_power).tanh())
+        variance = log_variance.exp()
+        strength = variance / (variance + .006)
+        phase = self.refinement['phase']
+        waveform, innovation = (x.unflatten(-1, (8, CHIRP_POINTS)) * phase.chirp.conj()
+                                for x in (baseline, baseline - observed))
+        reference, confidence = phase.reference(waveform)
+        angle = phase.estimate_angle(waveform, innovation, reference, confidence).flatten(-2) * strength
+        rotation_residual = baseline * (1 - torch.polar(torch.ones_like(angle), angle))
+        return noise + rotation_residual, baseline, log_variance.squeeze(-1)
+
+    def forward(self, observed, predicted_received):
+        residual, _, _ = self.residual_and_baseline(observed, predicted_received)
+        return residual
 
 
 class SplitObservationResidual(nn.Module):
