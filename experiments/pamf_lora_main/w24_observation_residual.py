@@ -143,6 +143,19 @@ class PeerSlowPhaseObservationResidual(SlowPhaseObservationResidual):
         return amount * discrepancy
 
 
+class SplitObservationResidual(nn.Module):
+    """Use an amplitude estimate and a separate phase estimate for the same observation."""
+    def __init__(self, amplitude_head, phase_head):
+        super().__init__()
+        self.amplitude_head = amplitude_head
+        self.phase_head = phase_head
+
+    def forward(self, observed, predicted_received):
+        amplitude = (observed - self.amplitude_head(observed, predicted_received)).abs()
+        phase = observed - self.phase_head(observed, predicted_received)
+        return observed - amplitude * (phase / phase.abs().clamp_min(1e-12))
+
+
 def offband_power(normalized):
     """Robust packet noise cue from outside the nominal 125 kHz chirp band."""
     frequency = torch.fft.fftfreq(normalized.shape[-1], d=1 / NATIVE_FS, device=normalized.device)

@@ -27,7 +27,7 @@ from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
     ChirpObservationResidual, LocalPhaseObservationResidual, PeerChirpObservationResidual,
-    PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, anchored_unroll, keep_low_noise,
+    PeerSlowPhaseObservationResidual, SlowPhaseObservationResidual, SplitObservationResidual, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
@@ -50,6 +50,7 @@ PHASE_ANCHOR_RUN = '20261207-phase1-lora-dura-observation-phase-anchor-s20261207
 LOCAL_PHASE_RUN = '20261207-phase1-lora-dura-observation-local-phase-s2026120773-r01'
 SLOW_PHASE_RUN = '20261207-phase1-lora-dura-observation-slow-phase-s2026120773-r01'
 COHERENT_PHASE_RUN = '20261207-phase1-lora-dura-observation-coherent-phase-s2026120773-r01'
+SPLIT_AMPLITUDE_RUN = '20261207-phase1-lora-dura-observation-split-amplitude-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -267,7 +268,7 @@ def fit(rt):
           coherent_phase=rt.get('coherent_phase', False)))
 
 
-def frozen(rt):
+def frozen_head(rt, contract):
     fit_root = Path(rt['fit_root'])
     paired_identity = rt.get('paired_identity', False)
     peers = rt.get('peer_reference', False)
@@ -290,8 +291,6 @@ def frozen(rt):
         'SOURCE_FROZEN', update_budget(rt), DURA_RUN, SEED
     ):
         raise ValueError('Expected preregistered frozen source head')
-    source = Path(rt['source_root'])
-    contract = source_contract(source)
     if (fit_record['source_contract'] != contract['protocol']
             or fit_record.get('paired_identity', False) != paired_identity
             or fit_record.get('peer_reference', False) != peers
@@ -307,8 +306,20 @@ def frozen(rt):
         raise ValueError('Unexpected source fitting identity or permissions')
     head = build_head(rt).eval()
     head.load_state_dict(torch.load(fit_root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
+    return head, fit_record['threshold']
+
+
+def frozen(rt):
+    contract = source_contract(Path(rt['source_root']))
+    head, threshold = frozen_head(rt, contract)
+    if rt.get('split_amplitude', False):
+        amplitude_runtime = dict(run_root=rt['run_root'], fit_root=rt['amplitude_fit_root'], paired_identity=True,
+                                 peer_reference=True, expanded_peer=True)
+        amplitude, amplitude_threshold = frozen_head(amplitude_runtime, contract)
+        head = SplitObservationResidual(amplitude, head).eval()
+        threshold = max(threshold, amplitude_threshold)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
-    return head, parent, load_classifier(rt, contract, DEVICE), fit_record['threshold'], contract
+    return head, parent, load_classifier(rt, contract, DEVICE), threshold, contract
 
 
 def reestimated_restore(dura, corrected, estimate):
@@ -459,6 +470,7 @@ def main():
     candidate.add_argument('--local-phase', action='store_true')
     candidate.add_argument('--slow-phase', action='store_true')
     candidate.add_argument('--coherent-phase', action='store_true')
+    candidate.add_argument('--split-amplitude', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -466,18 +478,20 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        slow_phase = args.slow_phase or args.coherent_phase
+        coherent_phase = args.coherent_phase or args.split_amplitude
+        slow_phase = args.slow_phase or coherent_phase
         center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
-        train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor))
+        train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor or args.split_amplitude))
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
                    (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
                    (args.center_phase, CENTER_PHASE_RUN), (args.phase_anchor, PHASE_ANCHOR_RUN),
                    (args.local_phase, LOCAL_PHASE_RUN), (args.slow_phase, SLOW_PHASE_RUN),
-                   (args.coherent_phase, COHERENT_PHASE_RUN),
+                   (args.coherent_phase, COHERENT_PHASE_RUN), (args.split_amplitude, SPLIT_AMPLITUDE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
-        fit_run = run if train else CENTER_PHASE_RUN if args.phase_anchor else PEER_RUN if args.reestimate else FIT_RUN
+        fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
+                       (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -488,12 +502,15 @@ def main():
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
                   expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=center_phase,
                   phase_anchor=args.phase_anchor or slow_phase, local_phase=args.local_phase or slow_phase,
-                  slow_phase=slow_phase, coherent_phase=args.coherent_phase,
-                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or slow_phase
+                  slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
+                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
+        if args.split_amplitude:
+            rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
+            rt['external_releases'].append(rt['amplitude_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')

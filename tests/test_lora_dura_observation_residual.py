@@ -382,3 +382,20 @@ def test_oracle_phase_dose_uses_same_direction_and_retains_w24_edges():
     np.testing.assert_allclose(fixed[..., :CENTER], direction[..., :CENTER], atol=1e-6)
     np.testing.assert_allclose(oracle[:, 0, :CENTER], ideal[:, 0, :CENTER] / 2, atol=1e-6)
     np.testing.assert_array_equal(oracle[:, 1, :CENTER], observed[:, 1, :CENTER])
+
+
+def test_split_observation_uses_only_magnitude_from_the_amplitude_head():
+    from experiments.pamf_lora_main.w24_observation_residual import SplitObservationResidual
+
+    class Proposal(torch.nn.Module):
+        def __init__(self, scale, angle):
+            super().__init__()
+            self.gain = scale * torch.exp(1j * torch.tensor(angle))
+
+        def forward(self, observed, _predicted):
+            return observed - self.gain * observed
+
+    y = torch.tensor([[1 + 2j, -2 + .4j, 0]])
+    combined = SplitObservationResidual(Proposal(.6, -.8), Proposal(.3, .4))
+    corrected = y - combined(y, y)
+    torch.testing.assert_close(corrected, .6 * y * torch.exp(.4j * torch.ones_like(y.real)))
