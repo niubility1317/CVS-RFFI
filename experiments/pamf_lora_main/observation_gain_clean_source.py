@@ -93,8 +93,9 @@ R168_STUDENT_RUN = "20261207-phase1-r168-trainable-lora-wisig-s2026120541-r172"
 POST_CORRECTION_PRECISION_RUN = "20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175"
 CLEAN_ACTION_DISTURBANCE_RUN = "20261207-phase1-shared-clean-action-disturbance-lora-wisig-s2026120541-r178"
 CARRIED_NOISELESS_RUN = "20261207-phase1-r168-carried-noiseless-lora-wisig-s2026120541-r180"
+PHASE_ALIGNED_INVERSE_RUN = "20261207-phase1-r168-phase-aligned-lora-wisig-s2026120541-r181"
 PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN,
-                         CARRIED_NOISELESS_RUN)
+                         CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN)
 STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
@@ -514,6 +515,10 @@ TRIALS[CLEAN_ACTION_DISTURBANCE_RUN] = {
 }
 TRIALS[CARRIED_NOISELESS_RUN] = {
     "carried_noiseless": {**TRIALS[R168_STUDENT_RUN]["ridge015"], "second_measurement": .375}
+}
+TRIALS[PHASE_ALIGNED_INVERSE_RUN] = {
+    "phase_aligned": {**TRIALS[CARRIED_NOISELESS_RUN]["carried_noiseless"],
+                      "raw_coordinate": False, "probe_native_coordinate": False}
 }
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
@@ -1049,13 +1054,14 @@ def verify_weights(root, side, rt, cfg, *, only=None):
             expected.update(first_measurement_target=trial["first_measurement_target"],
                             physical_inverse_ridge=trial["physical_inverse_ridge"],
                             solve_strength=trial["solve_strength"],
-                            raw_coordinate=True, probe_native_coordinate=True)
+                            raw_coordinate=trial["raw_coordinate"],
+                            probe_native_coordinate=trial["probe_native_coordinate"])
         if rt["run_id"] == POST_CORRECTION_PRECISION_RUN:
             expected.update(post_correction_precision=True,
                             remaining_noise_calibration_weight=trial["remaining_noise_calibration"])
         if rt["run_id"] == CLEAN_ACTION_DISTURBANCE_RUN:
             expected["clean_joint_calibration_weight"] = trial["clean_joint_calibration"]
-        if rt["run_id"] == CARRIED_NOISELESS_RUN:
+        if rt["run_id"] in (CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN):
             expected["second_measurement_weight"] = trial["second_measurement"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
