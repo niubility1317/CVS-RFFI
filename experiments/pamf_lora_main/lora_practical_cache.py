@@ -41,8 +41,11 @@ def prepare(target, simulator, output, workers):
                 packets = native(target, receiver, LIMIT)
                 for view in VIEWS[1:]:
                     rendered = pool.map(partial(channel_job, view, receiver), enumerate(packets), chunksize=8)
-                    with (folder / (view + '.npy')).open('xb') as stream:
+                    destination = folder / (view + '.npy')
+                    pending = destination.with_suffix('.tmp')
+                    with pending.open('xb') as stream:
                         np.save(stream, np.stack(list(rendered)), allow_pickle=False)
+                    pending.replace(destination)
                     print('LORA_OBSERVATIONS_WRITTEN', receiver, view, flush=True)
         pending = output / '.complete.json.tmp'
         write(pending, identity(target, simulator))
