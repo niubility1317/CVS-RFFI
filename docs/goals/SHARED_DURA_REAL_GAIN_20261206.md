@@ -636,3 +636,7 @@ LoRa 低郊区直通 447、物理初始 460、匹配训练关停实增益 354、
 #### R166 观测继承与剩余扰动
 
 两个阶段共用逐包估计的接收作用。首阶段从减去直接扰动后的测量提取时频实增益，按联合方程实际采用的剂量写进观测右端。第二阶段一臂从原观测重估，另一臂继承首阶段进入求解的测量。两臂第二阶段的新增直接扰动共用当前观测创新 RMS 上限。训练按累计观测编辑监督噪声，端到端损失继续经过两阶段。N607 双侧四行均已通过真实分类器无查询 smoke 和首次数值更新，待冻结和独立配对评分。目标读取为零。[R166 预登记和启动记录](../../automation_reports/CV-SincNet/20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166/report.md)
+
+#### R167 固定首解的观测继承诊断
+
+在 R158 模拟器辅助路径中只计算一次实际扰动首解。后续四条读出各自在原始或首阶段修正后的观测上，开启或关停学习新增扰动。物理参考、逐包算子、时域先验和 CG4 相同。额外读出检验已知实际噪声时的独立物理反演。N607 双侧真实权重 smoke 与预测启动已核实，两侧各 600 个固定源 V 包，正式目标读取为零。R166 的 WiSig 两版已冻结三景，LoRa 仍训练；波形读出已显示新增扰动量在 Clean 与低城区的变化方向相反。[R167 独立诊断](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-simulator-measurement-carry-lora-wisig-s2026120541-r167/report.md) · [R166](../../automation_reports/CV-SincNet/20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166/report.md)

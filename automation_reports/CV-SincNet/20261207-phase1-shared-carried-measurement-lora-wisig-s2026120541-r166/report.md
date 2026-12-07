@@ -39,3 +39,7 @@
 ## 发布核实
 
 VERIFIED。发布提交 `319590825db3ef010664a55cad8e900e86721ef0`，发布归档 SHA 和远端编译通过。控制器 PID 1489690。lora second_carried PID 1489940（GPU7）、lora second_original PID 1489939（GPU3）、wisig second_carried PID 1489951（GPU5）、wisig second_original PID 1489950（GPU2）。已核实进程、工作目录、命令、显存和实际日志。两侧真实权重无目标数据 smoke 通过，四行已完成首个有限源更新。
+
+## WiSig 已冻结
+
+两版分别完成 1,280 次有效更新，使用本侧 11,095 个源 U 物理包。Clean、低郊区和低城区各 600 包已冻结。低城区第二阶段直接扰动估计中位 RMS 从实收的 24.06% 降至 4.20%，Clean 从 0.70% 升至 7.60%。这些是波形量，独立准确率评分等待 LoRa 三景。正式目标读取为零。
