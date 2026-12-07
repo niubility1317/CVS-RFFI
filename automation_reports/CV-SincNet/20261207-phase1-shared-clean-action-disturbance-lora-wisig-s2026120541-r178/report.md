@@ -41,3 +41,9 @@
 ## 发布核实
 
 VERIFIED。发布提交 `d5425ca486caa1d0c5aa5f26cc7b61a9d29223bc`。归档传输 SHA 和远端编译通过。控制器 PID 1673824，LoRa worker PID 1674085 占 GPU0、WiSig worker PID 1674091 占 GPU2。由 /proc 核对控制器与训练进程的实际工作目录和命令。两条训练行的本侧 source U 冒烟状态均为 READY，日志均已有首个有限参数更新与注册的联合损失。源 V、源真值和正式目标在拟合中的读取均为 0。
+
+## 原生 Clean 输入核查
+
+两侧各取 600 个已验证源 U Clean 波形，与源 V 的 600 个固定 Clean 波形比较。R60 预存的训练 Clean 已归一化为单位 RMS，验证侧原生 LoRa 中位 RMS 为 0.023157，原生 WiSig 为 1。两侧各从源 V 和源 U 取 20 个包，以 R172 0.05 固定权重核查输入尺度。LoRa 原幅度推理与“先归一化、推理、恢复原幅度”的相对 RMS 差中位数为 0.0048%。LoRa 源 U 与源 V 的 Clean 接收作用误差中位数分别为 56.22%、55.82%，WiSig 分别为 2.65%、2.64%。LoRa 0.05 版本的 Clean 误差在源训练分布上已出现。该核查只读两侧已有源波形和恢复器权重，未读取识别器或真值。
+
+原始统计存于 `local_artifacts/<run_id>/clean-input-check.json`。
