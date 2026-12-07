@@ -57,7 +57,7 @@ PHASE_SPAN_RUN = '20261208-diagnostic-lora-dura-r31-phase-span-s2026112559-r01'
 PHASE_EXCHANGE_RUN = '20261208-diagnostic-lora-dura-learned-phase-band-exchange-s2026112559-r01'
 OUTER_SPLIT_RUN = '20261208-diagnostic-lora-dura-protected-outer-band-split-s2026112559-r01'
 SPLIT_EXCHANGE_RUN = '20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01'
-OUTER_REDRAW_RUN = '20261208-diagnostic-lora-dura-outer-redraw-bias-s2026112559-r01'
+OUTER_REDRAW_RUN = '20261208-diagnostic-lora-dura-outer-redraw-bias-s2026112559-r02'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -494,13 +494,23 @@ def outer_redraw_edits(learned, primary_error, half_errors, baseline, chirp):
     bias_near, bias_far, _ = protected_outer_split(bias, baseline, chirp)
     innovation_near, innovation_far, _ = protected_outer_split(innovation, baseline, chirp)
 
-    def matched(near, far):
-        near, far = match_edit_norm(near, old_near), match_edit_norm(far, old_far)
+    def matched(near, far, *, retain_if_zero=False):
+        def replace(donor, original):
+            result = match_edit_norm(donor, original)
+            if retain_if_zero:
+                has_direction = torch.linalg.vector_norm(donor, dim=-1, keepdim=True) > 1e-12
+                result = torch.where(has_direction, result, original)
+            return result
+
+        near, far = replace(near, old_near), replace(far, old_far)
+        if retain_if_zero:
+            first = learned + (near - old_near)
+            return (first, first + (far - old_far)), (near, far)
         return (learned - old_near + near, (near + far) + remainder), (near, far)
 
     exact_edits, _ = matched(exact_near, exact_far)
-    bias_edits, bias_matched = matched(bias_near, bias_far)
-    innovation_edits, innovation_matched = matched(innovation_near, innovation_far)
+    bias_edits, bias_matched = matched(bias_near, bias_far, retain_if_zero=True)
+    innovation_edits, innovation_matched = matched(innovation_near, innovation_far, retain_if_zero=True)
     first_parts = protected_outer_split(first, baseline, chirp)[:2]
     second_parts = protected_outer_split(second, baseline, chirp)[:2]
     cross_power = [(x.conj() * y).real.mean(-1) for x, y in zip(first_parts, second_parts, strict=True)]
@@ -523,7 +533,11 @@ def outer_redraw_readouts(head, dura, threshold, raw, exact, *redrawn):
         return keep_low_noise(waveform, (draw - removal) * draw_scale, offband_power(draw) > threshold)
 
     estimates = torch.stack([r55_estimate(waveform) for waveform in redrawn])
-    half_errors = tuple((group.mean(0) - exact) / scale for group in estimates.chunk(2))
+    # A deterministic replay has no innovation. Use the identical primary
+    # error rather than subtracting in two different floating-point frames.
+    unchanged = (torch.stack(redrawn) == raw).all(dim=-1).all(dim=0)[:, None]
+    half_errors = tuple(torch.where(unchanged, primary_error, (group.mean(0) - exact) / scale)
+                        for group in estimates.chunk(2))
     alternatives, metrics = outer_redraw_edits(learned, primary_error, half_errors, baseline, head.chirp)
     edits = (torch.zeros_like(learned), learned, *alternatives)
     active = offband_power(observed) > threshold

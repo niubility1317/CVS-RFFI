@@ -1637,8 +1637,10 @@ def test_split_outer_exchange_separates_dose_from_direction():
     assert torch.equal(empty_moments[:, 10:], torch.ones_like(empty_moments[:, 10:]))
 
 
-def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias():
-    from experiments.pamf_lora_main.w24_observation_direction_audit import outer_redraw_edits
+def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias(monkeypatch):
+    from types import SimpleNamespace
+
+    from experiments.pamf_lora_main import w24_observation_direction_audit as audit
     from experiments.pamf_lora_main.w24_observation_residual import chirp_shape, nominal_chirp, protected_outer_phase
 
     chirp = nominal_chirp()
@@ -1650,7 +1652,7 @@ def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias():
     error = .4 * near + .6 * far
     half_a = .6 * near + .4 * far
     half_b = .6 * near - .1 * far
-    edits, moments = outer_redraw_edits(learned, error, (half_a, half_b), baseline, chirp)
+    edits, moments = audit.outer_redraw_edits(learned, error, (half_a, half_b), baseline, chirp)
     torch.testing.assert_close(edits[0], learned, atol=1e-6, rtol=0)
     torch.testing.assert_close(edits[1], learned, atol=1e-6, rtol=0)
     torch.testing.assert_close(edits[2], learned, atol=1e-6, rtol=0)
@@ -1661,3 +1663,17 @@ def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias():
     exact = protected_outer_phase(chirp_shape(error, baseline), baseline, chirp)
     torch.testing.assert_close(edits[6] + edits[7], exact, atol=1e-7, rtol=0)
     torch.testing.assert_close(moments[0, :4], torch.tensor([.08, .18, .18, -.02]), atol=1e-6, rtol=0)
+
+    scale = torch.full((1, 1), 1.25)
+    raw = baseline * scale
+    zeros = torch.zeros_like(baseline)
+    head = SimpleNamespace(chirp=chirp, parent_terms=lambda draw, predicted: (zeros, None))
+    monkeypatch.setattr(audit, 'response_terms', lambda *args: (scale, baseline, zeros, learned, None, None, error))
+    monkeypatch.setattr(audit, 'observation_context', lambda dura, wave: (scale, wave / scale, wave))
+    monkeypatch.setattr(audit, 'offband_power', lambda wave: torch.ones(wave.shape[0]))
+    repeated, diag = audit.outer_redraw_readouts(head, None, 0., raw, (baseline - error) * scale, raw, raw)
+    sounds = dict(zip(audit.OUTER_REDRAW_MODES, repeated, strict=True))
+    assert torch.equal(sounds['innovation_near_matched'], sounds['learned'])
+    assert torch.equal(sounds['innovation_both_matched'], sounds['learned'])
+    assert torch.equal(sounds['full_innovation'], sounds['r55'])
+    assert torch.count_nonzero(diag[:, 4:6]) == 0
