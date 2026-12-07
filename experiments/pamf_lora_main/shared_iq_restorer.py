@@ -22,7 +22,7 @@ def constrain_edit(received, proposal, max_rms):
     return received + factor.clamp(max=1.) * delta
 
 
-def periodic_innovation(received):
+def periodic_innovation(received, peaks=1):
     """Estimate a complex aligned repeat direction from the current packet alone."""
     size = received.shape[-1]
     lags = torch.arange(min(8, size // 2), size // 2 + 1, device=received.device)
@@ -31,6 +31,25 @@ def periodic_innovation(received):
     energy = torch.nn.functional.pad(received.abs().square().cumsum(-1), (1, 0))
     overlap_energy = energy[:, size - lags] * (energy[:, -1:] - energy[:, lags])
     coherence = (correlation.abs() / overlap_energy.clamp_min(1e-12).sqrt()).clamp(max=1.)
+    if peaks > 1:
+        # Combine distinct correlation peaks using the evidence from their valid overlaps.
+        local_peak = coherence == F.max_pool1d(coherence.unsqueeze(1), 5, stride=1, padding=2).squeeze(1)
+        score, selected = (coherence * local_peak).topk(min(peaks, len(lags)), dim=-1)
+        delay = lags[selected].unsqueeze(-1)
+        cross = correlation.gather(1, selected)
+        phase = (cross / cross.abs().clamp_min(1e-12)).unsqueeze(-1)
+        time = torch.arange(size, device=received.device)
+        left, right = time - delay, time + delay
+        valid_left, valid_right = left >= 0, right < size
+        samples = received[:, None, :].expand(-1, delay.shape[1], -1)
+        left_wave = samples.gather(-1, left.clamp(0, size - 1)) * phase * valid_left
+        right_wave = samples.gather(-1, right.clamp(0, size - 1)) * phase.conj() * valid_right
+        weight = score.square().unsqueeze(-1)
+        overlap = (weight * (valid_left.int() + valid_right.int())).sum(1)
+        consensus = (weight * (left_wave + right_wave)).sum(1) / overlap.clamp_min(1e-12)
+        innovation = torch.where(overlap > 1e-12, consensus - received, 0.)
+        return score[:, :1].square() * innovation
+
     peak = coherence.argmax(-1, keepdim=True)
     lag = lags[peak]
     phase = correlation.gather(1, peak)

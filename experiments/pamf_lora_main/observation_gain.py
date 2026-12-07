@@ -552,6 +552,7 @@ class StageRead(NamedTuple):
     joint_dose: torch.Tensor | None = None
     observation_offset: torch.Tensor | None = None
     post_correction: PostCorrectionRead | None = None
+    repeat_evidence: torch.Tensor | None = None
 
 
 class JointEquation(NamedTuple):
@@ -851,6 +852,7 @@ class ObservationGainRestorer(nn.Module):
             or adaptive or relax
         ):
             raise ValueError("Physical inversion requires native output and an unweighted fixed joint-dose solve")
+        self.repeat_peaks = config.get("repeat_peaks", 1)
         self.refine_receive_action = config.get("refine_receive_action", False)
         if self.refine_receive_action and self.physical_inverse_ridge is None:
             raise ValueError("Receive action refinement requires the joint physical inverse")
@@ -912,7 +914,7 @@ class ObservationGainRestorer(nn.Module):
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
                  fixed_joint_dose=None, fixed_post_correction_ridge=None, known_solve_action=None,
-                 refine_action_off=False):
+                 refine_action_off=False, single_repeat=False):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
@@ -1035,7 +1037,8 @@ class ObservationGainRestorer(nn.Module):
             # The forward operator uses a fixed discrete delay; training retains gate gradients.
             timing = timing._replace(gate=timing.gate + (hard_gate - timing.gate).detach())
         anchor = timing.advance(observed)
-        repeat = periodic_innovation(observed)
+        repeat_peaks = 1 if single_repeat else self.repeat_peaks
+        repeat = periodic_innovation(observed, peaks=repeat_peaks)
         coarse = anchor + cfg["coarse_limit"] * self.coarse(anchor)
         action = None
         if self.arm != "residual":
@@ -1095,7 +1098,7 @@ class ObservationGainRestorer(nn.Module):
             if index == 1 and self.second_stage_measurement == "carried":
                 observation_offset = (observed - carried_observation) * scale
                 observed = carried_observation
-                repeat = periodic_innovation(observed)
+                repeat = periodic_innovation(observed, peaks=repeat_peaks)
                 context_residual = observed - normalized_context if normalized_context is not None else None
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
@@ -1381,7 +1384,8 @@ class ObservationGainRestorer(nn.Module):
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
-                                    stability_fraction, equation, dose, observation_offset, post_correction))
+                                    stability_fraction, equation, dose, observation_offset, post_correction,
+                                    repeat * scale if capture and repeat_peaks > 1 else None))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
