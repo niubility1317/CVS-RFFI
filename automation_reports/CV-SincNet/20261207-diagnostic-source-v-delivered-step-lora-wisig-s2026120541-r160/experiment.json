@@ -1,0 +1,191 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "纯 IQ 第二阶段实际写回的步长与方向",
+  "description": "固定 R157 源校准权重与 R159 单阶段剂量读出。先对齐实际输出坐标，再固定同包幅度比较学习方向、实收方向及实收分量反射。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "native-iq",
+    "frozen-weights",
+    "delivered-step",
+    "paired-direction"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157",
+    "20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "6c4627c2921420868963a32c7214cfc3bedb32fd",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "experiments/pamf_lora_main/observation_gain_delivered_step.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "R157/R159 相同源 V 每侧 600 个固定物理包，Clean、低郊区、低城区。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧分别沿用本侧冻结 R157 源校准剂量权重，当前试验无更新。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157/SIDE/dose_source_calibrated/model.pt",
+        "role": "同侧合法源 U 从零拟合后冻结，仅作源域诊断。"
+      }
+    ],
+    "contract_check_ref": "R157/R159 双侧 source truth-last 状态与物理包/接收机/日期/逐景对照已核实。",
+    "provenance_verdict": "VERIFIED。当前仅用原生受扰 IQ 和固定识别头复验，不提供模拟器、Clean 或目标参考。",
+    "selection_rule": "使用固定模式。学习方向、R159 方向、实收方向的范数一一匹配，近零方向用同范数原步回退并记录。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU2（余 10802 MiB），WiSig GPU4（余 3242 MiB），各侧一条预测进程，其他运行保持。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160-release/runtime.json",
+    "stop_rule": "真实权重无目标 smoke、两轮父列、物理包序和第一阶段状态逐包复验、有限值或原生形状失败则技术停止。预测全部冻结后才独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "逐景正确数、配对改对/误改、RX 分层的 95% 区间与逐 RX/TX/day 对照。",
+      "等范数实际步/原始实收距离、R159 追加步在实收差向量上的有符号投影、无法匹配的包数。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "delivered_direction",
+      "delivered_step_norm",
+      "rx",
+      "tx",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-delivered-step",
+      "method": "source_delivered_step",
+      "purpose": "保留同一第一阶段和实际恢复坐标，区分第二阶段完整步长、实收分量和方向作用。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_delivered_step.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 2,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定模型 2026120541、源 V 2026120319、RX 分层 bootstrap 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-delivered-step",
+      "method": "source_delivered_step",
+      "purpose": "保留同一第一阶段和实际恢复坐标，区分第二阶段完整步长、实收分量和方向作用。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_delivered_step.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 4,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定模型 2026120541、源 V 2026120319、RX 分层 bootstrap 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "输出坐标由同一冻结 timing 定义。三列 R157 基准、R157 第一步实际输出和 R159 第二阶段 0.25 逐包复验。",
+    "沿实收方向时匹配 R159 步量，允许超过实际到实收波形的距离；该对照用于固定幅度的归因。反射仅翻转实收方向上的实投影。零或退化方向回退到同幅度已有实际步。无训练。"
+  ],
+  "registered_at": "2026-12-07T04:26:53+00:00"
+}
