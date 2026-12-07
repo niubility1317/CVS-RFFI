@@ -495,6 +495,30 @@ def carrier_band_masks(reference_spectrum):
     return hz <= 8_000, (hz > 8_000) & (hz <= 32_000), hz > 32_000
 
 
+def carrier_band_coordinates(edit, baseline, chirp):
+    spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
+                           for x in (edit, baseline))
+    return spectrum, carrier_band_masks(reference)
+
+
+def gain_free_band(spectrum, baseline, chirp):
+    native = (torch.fft.ifft(spectrum, norm='ortho') * chirp).flatten(-2)
+    return chirp_shape(native, baseline)
+
+
+def split_local_quadrature(edit, baseline):
+    """Split an edit along and across the local observed complex phase."""
+    level = baseline.abs()
+    axis = torch.where(level > 0, baseline / level.clamp_min(torch.finfo(level.dtype).tiny), 1.)
+    coordinates = edit * axis.conj()
+    return coordinates.real * axis, 1j * coordinates.imag * axis
+
+
+def middle_phase_edit(edit, baseline, chirp):
+    spectrum, (_, middle, _) = carrier_band_coordinates(edit, baseline, chirp)
+    return split_local_quadrature(gain_free_band(spectrum * middle, baseline, chirp), baseline)[1]
+
+
 class CarrierSpectralPrior(nn.Module):
     """Predict each aligned signal coefficient from other chirps and adjacent bins."""
 
@@ -668,6 +692,24 @@ class WienerSpectralDirectionRefinement(WienerBalancedDirectionRefinement):
         updates = (complex_iq(x).reshape_as(reference) * frame * sigma * .5 for x in update.chunk(2, dim=1))
         additions = ((torch.fft.ifft(x, norm='ortho') * self.chirp).flatten(-2) for x in updates)
         return tuple(old + new for old, new in zip(base, additions, strict=True))
+
+
+class WienerMiddlePhaseRefinement(WienerSpectralDirectionRefinement):
+    """Apply only the local phase component of the learned middle-band edit."""
+
+    def phase_terms(self, observed, predicted, removed, variance, *, geometry=None):
+        private, complement, fraction, gain, level = self.directions_and_dose(
+            observed, predicted, removed, variance, geometry=geometry,
+        )
+        joint = mixed_shape_direction(private, complement, fraction)
+        phase = middle_phase_edit(joint, observed - removed, self.chirp)
+        return phase / waveform_rms(phase), gain, level
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        direction, gain, level = self.phase_terms(
+            observed, predicted_received, removed, log_variance, geometry=geometry,
+        )
+        return direction * gain.clamp(0, 2) * level
 
 
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):

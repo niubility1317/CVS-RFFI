@@ -31,8 +31,9 @@ from .w24_observation_anchor_run import (
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
-    CHIRP_POINTS, carrier_band_masks, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
-    mixed_shape_direction, private_chirp_edit, private_chirp_geometry,
+    CHIRP_POINTS, carrier_band_coordinates, chirp_shape, coherent_chirp_edit, gain_free_band,
+    keep_low_noise, mixed_shape_direction, observation_context, offband_power,
+    private_chirp_edit, private_chirp_geometry, split_local_quadrature,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
 from .w24_packet_reconstruction import source_tools
@@ -255,10 +256,9 @@ def packet_signature_readouts(head, frontend, dura, threshold, raw, exact):
 
 
 def dechirped_shape_bands(shape, baseline, chirp):
-    dechirped = tuple(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj() for x in (shape, baseline))
-    spectrum, reference = (torch.fft.fft(x, norm='ortho') for x in dechirped)
-    bands = tuple(spectrum * mask for mask in carrier_band_masks(reference))
-    parts = tuple(chirp_shape((torch.fft.ifft(x, norm='ortho') * chirp).flatten(-2), baseline) for x in bands)
+    spectrum, masks = carrier_band_coordinates(shape, baseline, chirp)
+    bands = tuple(spectrum * mask for mask in masks)
+    parts = tuple(gain_free_band(x, baseline, chirp) for x in bands)
     power = [x.abs().square().mean((-2, -1)) for x in bands]
     return parts, torch.stack((*power, spectrum.abs().square().mean((-2, -1))), dim=-1)
 
@@ -302,14 +302,6 @@ def band_swap_readouts(head, backbone, dura, threshold, raw, exact):
     active = offband_power(observed) > threshold
     results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
     return results, metric
-
-
-def split_local_quadrature(edit, baseline):
-    """Use the received carrier phase to split amplitude and phase directions."""
-    level = baseline.abs()
-    axis = torch.where(level > 0, baseline / level.clamp_min(torch.finfo(level.dtype).tiny), 1.)
-    coordinates = edit * axis.conj()
-    return coordinates.real * axis, 1j * coordinates.imag * axis
 
 
 def middle_quadrature_edits(learned, shape, baseline, chirp):
