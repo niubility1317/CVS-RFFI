@@ -10,7 +10,7 @@ destination = Path(sys.argv[1]).resolve()
 files = [root / name for name in (
     "main.tex", "main_revised.pdf", "references.bib", "IEEEtran.cls", "IEEEtran.bst",
     "README.md", "EVIDENCE_AND_PENDING.md", "REVIEW_LOG.md", "build_figures.py", "build_report_figures.py",
-    "verify_results.py", "verify_phase1_expansion.py", "verify_supplement_results.py", "verify_references.py", "package_project.py", "revise_figure_labels.py"
+    "verify_results.py", "verify_phase1_expansion.py", "verify_supplement_results.py", "verify_complexity_table.py", "verify_references.py", "package_project.py", "revise_figure_labels.py"
 )]
 excluded_figures = {"pamf_training.pdf", "pamf_architecture.pdf", "dura_architecture.pdf",
                     "branch_scene_effects.pdf", "branch_scene_effects.png"}

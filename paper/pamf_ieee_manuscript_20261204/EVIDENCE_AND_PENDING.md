@@ -25,6 +25,7 @@
 | PAMF 与 Main split DURA-LU 配对图 | data/scene_summary.csv；筛选自同一正式结果包的 tables/12_seven_scenes.csv，cross-RX、每景 126,000 条、三个识别器种子、一个共享恢复器。 |
 | Main split 低仰角城区逐发射机召回 | data/low_urban_per_class.csv，由正式结果包 tables/18_per_class_metrics.csv.gz 中完整方法、cross-RX、三种子和两条读出筛选得到36行；每类每种子21000条，同一恢复器。原始逐类召回和支持数均保留，表中SD按种子计算。 |
 | E200 纯 CE 架构比较 | 用户提供的域泛化报告 Fig. 10 原图；本工程 data/report_architecture_crossrx.csv 和 data/report_architecture_crossrx_seeds.csv 记录 cross-RX、clean、每种子126,000条的均值、SD及逐种子值。图中为三视图 PAMF 和12个通用架构，训练预算及数据口径与 E50 结构消融分开。 |
+| 架构参数、权重存储与已计数运算 | 用户提供的域泛化报告 Table 28，完整数据提取于 evidence/architecture_efficiency_report_table28.csv；参数与上述架构逐种子汇总交叉核对，DURA 参数由 E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json 核对。RIEI、DRIFT、IB-RFF、SDG 的 F0_PL/full 冻结推理数据见 evidence/frozen_cost_summary_64.csv，对应 E:/type10-7/automation_reports/CV-SincNet/20261019-phase1-external-dg-concat-pl-cost-m96-r03/report.md。两个来源的计数器均只覆盖部分卷积和矩阵运算，功能式操作覆盖可能不同；FP32存储按参数数×4字节换算。STAR B 与 Receiver-agnostic 的匹配复杂度待补，不从其他模型替代。 |
 | 固定样本预算的源接收机对照 | 用户提供的域泛化报告 Table 22 及其设置说明；data/star_b_all_summary.csv 中 receivers1-group1 至 receivers6-group1 的 cross_rx、raw、six_practical_mean 结果。每组 L/U/V 分别为 1,080/10,800/1,080 条，1 至 5 个源接收机各有 3 个组合，6 个源接收机有 1 个组合；使用单个模型种子，在共同 6 个目标接收机上评价，按组合等权平均。 |
 | 接收机实际标识与划分 | data/data_settings.csv 中的零基索引，通过 data/receiver_id_mapping.csv 映射为 WiSig 接收机实际标识；两套映射分别来自 E:/type10-7/local_artifacts/phase1_pamf_dg_design_20261019/rx_day_metadata.json 和 E:/type10-7/local_artifacts/phase1_external_dg_20261019/manyrx_metadata.json。两套数据集的索引不得混用。 |
 | Practical 星地信道 | E:/type10-7/experiments/cvs_sixscene_eval/views.py、E:/type10-7/code/leo_practical/channel.py 和 residual.py。主评测为 post-sync、无新增均衡、25 MHz、2.45 GHz、600 km、30 dB 参考噪声；地面原接收 IQ 中的信道与噪声仍存在。 |
@@ -75,6 +76,7 @@ references.bib 有27条文献记录，其中22条带DOI。evidence/crossref_meta
 4. **统计结论：** 正文使用描述性均值和样本 SD。若未来需要配对检验、置信区间或多重比较校正，应以实际逐种子配对数据重算并同步表格、图注和正文；本稿不预填此类结果。
 5. **独立恢复器重训：** 2026-12-05 09:11（香港时间）远端只读核查：两条恢复器谱系已完成源训练，第一条仅有两个识别器配对行完成评分；六个配对行的完整汇总尚未生成。第三条谱系等待资源。未完成的配对汇总未写入论文；后续以正式产物读回为准。
 6. **对比方法统一训练设置：** 当前正式汇总中的 STAR B 使用0.90伪标签阈值，Receiver-agnostic使用监督训练；RIEI、DRIFT、IB-RFF和SDG使用0.95伪标签阈值。均有信道增强，但具体配置并非完全相同。尚未找到覆盖论文相同WiSig设置并完成评分的统一0.95伪标签结果；后续须以匹配的正式结果替换，并同步全部图表和正文。
+7. **对比方法复杂度：** STAR B 与 Receiver-agnostic 暂无确认与论文主表模型一致的参数量及运算量记录；匹配数据到位后补齐表格。
 
 ## 已吸收的导师修改标准
 
