@@ -630,3 +630,17 @@ def test_complex_refinement_publishes_new_run_with_both_frozen_parents(monkeypat
     assert runtime['train'] and runtime['wiener_complex'] and runtime['phase_anchor']
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
+
+
+def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
+    from experiments.pamf_lora_main.w24_observation_averaging_audit import bias_contrasts
+
+    signal = torch.ones((2, 4), dtype=torch.complex64)
+    bias = .25j
+    primary = signal + bias + .5
+    first_half = torch.stack((signal + bias + 1, signal + bias - 1))
+    second_half = torch.stack((signal + bias + 2, signal + bias - 2))
+    mean, debiased, power = bias_contrasts(primary, signal, torch.cat((first_half, second_half)))
+    torch.testing.assert_close(mean, signal + bias)
+    torch.testing.assert_close(debiased, signal + .5)
+    torch.testing.assert_close(power[0], torch.tensor([.0625, 10 / 3, .3125]))
