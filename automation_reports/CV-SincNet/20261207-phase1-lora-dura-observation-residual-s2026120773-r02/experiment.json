@@ -1,0 +1,160 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-phase1-lora-dura-observation-residual-s2026120773-r02",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 观测端复数减扰模块源域筛查",
+  "description": "冻结 8192 点原生 R02/R07/R17，仅用合法源 U 训练逐点复数噪声估计。用同一份扣噪观测替换展开创新和 CG 右端。独立源 V 比较直通、R17、仅减扰、减扰接 R17、精确扣噪和精确扣噪接 R17。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "DURA",
+    "LoRa",
+    "source-only",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+    "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01"
+  ],
+  "replaces_run_id": "20261207-phase1-lora-dura-observation-residual-s2026120773-r01",
+  "authorization": "当前用户要求回到 DURA，分析 LoRa 失效并增加针对性模块。仅开展小规模源域证伪，使用一张 N607 GPU。",
+  "code": {
+    "commit": "e5d63b7f91cdc8ae70d67ec208f4e3a80749b25c",
+    "checkout": ".",
+    "environment": "N607 CVS-RFFI (/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python), FP32, TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-lora-dura-observation-residual-s2026120773-r02-release；预测在冻结 W24 archive 内优先加载原读出依赖"
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json:role_ids",
+    "label_map_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01/F/complete.json",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 840,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "7 个原生 Full 视图；拟合源 U 采用独立 run namespace，V 沿用既有 300 包面板。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "仅源域。拟合读取 U_s IQ 与相同源包模拟接收分量。没有拟合期 F、V、TX 或目标输入。精确扣噪只用于源诊断对照。冻结模块及七景预测后，独立 CPU 连接源 V 标签。"
+  },
+  "checkpoint": {
+    "initialization": "仅新增观测模块随机初始化；末层置零以复现冻结 R17。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      }
+    ],
+    "contract_check_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父权重同 LoRa split、U/L 物理数据角色和 8192 点表示，三段逐级源域冻结。没有目标或 TX 标签传入新增模块拟合。",
+    "selection_rule": "固定第 640 步。源域探索要同时保持 297/300 Clean，六景及低城区超过直通并检查相对原 R17 的配对区间。原生强对照 1511/1800、198/300 作为同面板扩展参考。本次为独立源域归因诊断，无正式目标访问。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "候选物理 GPU 7、0、2、6，≥12 GiB 空余且少于 8 个计算上下文，同时间本任务 1 个 GPU 进程。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261207-phase1-lora-dura-observation-residual-s2026120773-r02",
+    "launch_command": "E:/type10-7/local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_residual_source publish E:/type10-7/local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config E:/type10-7/tools/n607_ssh_config --output E:/type10-7/local_artifacts/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/release",
+    "stop_rule": "非法角色、父权重不匹配、真实源包 smoke 不等值、梯度非有限、预测不完整或旧对照逐包不一致时停止相应流程。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/smoke.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/observation-residual.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/source-predictions.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean、六景、低城区正确数",
+      "同包净纠错 95% 区间",
+      "估计方向点积",
+      "观测残差和求解后的实际改动"
+    ],
+    "dimensions": [
+      "路由",
+      "场景",
+      "物理 ID",
+      "源 RX"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_residual_source:score"
+  },
+  "rows": [
+    {
+      "row_id": "observation-residual-s2026120773",
+      "method": "逐点复 IQ 减扰模块，匹配原 R17 和无展开读出",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_residual_source:SEED,STEPS,BATCH,PER_VIEW,MODES",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-lora-dura-observation-residual-s2026120773-r02-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120773,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "Phase1 源域筛查，无 support seed。拟合随机采样独立种子为 model+1。",
+      "k": null,
+      "scenario": "Clean + 六种 practical Full",
+      "optimizer": "AdamW，weight decay 1e-4",
+      "lr": 0.0003,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "840 个源 U 物理包。每景 120 个，不跨景重复物理包。640 步，批量 8。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-lora-dura-observation-residual-s2026120773-r02/fit.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.w24_observation_residual_source dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-lora-dura-observation-residual-s2026120773-r02-release/runtime.json",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "fit.json",
+        "observation-residual.pt",
+        "predictions.npz",
+        "source-predictions.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "源域 V 与原生 R17 完全同包。对照逐包一致后才冻结新预测。",
+    "首轮在零目标的 Clean 批上误触发正梯度断言。重试保持样本、种子、模拟命名空间与循环顺序，只将断言移到首个受扰批。"
+  ],
+  "registered_at": "2026-12-07T12:34:25+00:00"
+}
