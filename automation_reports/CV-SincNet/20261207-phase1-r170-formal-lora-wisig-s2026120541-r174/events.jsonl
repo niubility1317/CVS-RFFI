@@ -1,0 +1,3 @@
+{"at": "2026-12-07T07:35:39+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-07T07:47:52+00:00", "status": "RUNNING", "note": "VERIFIED。控制器 PID 1592031，五分片冒烟通过，LoRa 渲染和两侧正式预测日志均增长。Windows 独立召回评分等待全矩阵冻结。", "evidence": ["/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-r170-formal-lora-wisig-s2026120541-r174/state.json"], "row_id": null}
+{"at": "2026-12-07T08:10:53+00:00", "status": "ANALYZED", "note": "VERIFIED。两版各完成 LoRa 30000 包×七景、WiSig 168000 包×七景。全部预测固定后分别评分。两个数据集上两版均未达到非劣。", "evidence": ["E:\\type10-7\\local_artifacts\\20261207-phase1-r170-formal-lora-wisig-s2026120541-r174\\acceptance-summary.json"], "row_id": null}
