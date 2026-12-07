@@ -505,12 +505,15 @@ class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
                 calibration[-1].weight[0].zero_()
                 calibration[-1].bias[0].zero_()
 
-    def directions_and_dose(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+    def raw_shape_edits(self, observed, predicted_received, removed, log_variance, geometry):
         fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)
+        proposed = self.refinement['shape'](fields).chunk(2, dim=1)
+        return tuple(self.synthesize_edit(part, *context) for part in proposed)
+
+    def directions_and_dose(self, observed, predicted_received, removed, log_variance, *, geometry=None):
         reference = observed - removed
         geometry = private_chirp_geometry(reference) if geometry is None else geometry
-        proposed = self.refinement['shape'](fields).chunk(2, dim=1)
-        common_edit, private_edit = (self.synthesize_edit(part, *context) for part in proposed)
+        common_edit, private_edit = self.raw_shape_edits(observed, predicted_received, removed, log_variance, geometry)
         common_edit = chirp_shape(common_edit, reference)
         private_edit = private_chirp_edit(private_edit, *geometry)
         complement_edit = common_edit - private_chirp_edit(common_edit, *geometry)
@@ -533,6 +536,44 @@ class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
             observed, predicted_received, removed, log_variance, geometry=geometry,
         )
         return mixed_shape_direction(private, complement, fraction) * gain.clamp(0, 2) * level
+
+
+class WienerSpectralDirectionRefinement(WienerBalancedDirectionRefinement):
+    """Add a complex direction estimated over the full dechirped chirp spectrum."""
+    def __init__(self, backbone):
+        super().__init__(backbone)
+        spectral = nn.Sequential(
+            nn.Conv1d(14, 24, 7, padding=3, padding_mode='circular'), nn.SiLU(),
+            nn.Conv1d(24, 24, 7, dilation=4, padding=12, padding_mode='circular'), nn.SiLU(),
+            nn.Conv1d(24, 24, 7, dilation=16, padding=48, padding_mode='circular'), nn.SiLU(),
+            nn.Conv1d(24, 4, 1),
+        )
+        nn.init.zeros_(spectral[-1].weight)
+        nn.init.zeros_(spectral[-1].bias)
+        self.refinement['spectral'] = spectral
+
+    def raw_shape_edits(self, observed, predicted_received, removed, log_variance, geometry):
+        base = super().raw_shape_edits(observed, predicted_received, removed, log_variance, geometry)
+        waveforms = (observed, observed - removed, removed, observed - predicted_received)
+        sense, reference, noise, innovation = (
+            torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj(), norm='ortho') for x in waveforms
+        )
+        axis = geometry[1]
+        shared = axis * (axis.conj() * reference).sum(-2, keepdim=True)
+        private = reference - shared
+        anchor = shared + .25 * reference
+        frame = anchor / anchor.abs().clamp_min(1e-8)
+        frame = torch.where(anchor.abs() > 1e-8, frame, 1.)
+        sigma = (.5 * log_variance).exp().clamp_min(1e-6)[:, None, None]
+        signals = (sense, reference, noise, innovation, shared, private)
+        iq = [pair((x * frame.conj() / sigma).flatten(0, 1)).asinh() for x in signals]
+        reliability = (shared.abs() / (reference.abs() + sigma)).clamp_max(2.)
+        level = log_variance[:, None, None].expand_as(reference.real) / 8
+        context = torch.stack((reliability, level), dim=-2).flatten(0, 1)
+        update = self.refinement['spectral'](torch.cat((*iq, context), dim=1)).tanh()
+        updates = (complex_iq(x).reshape_as(reference) * frame * sigma * .5 for x in update.chunk(2, dim=1))
+        additions = ((torch.fft.ifft(x, norm='ortho') * self.chirp).flatten(-2) for x in updates)
+        return tuple(old + new for old, new in zip(base, additions, strict=True))
 
 
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):

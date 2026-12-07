@@ -612,7 +612,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
-                                    'balanced-direction', 'packet-geometry'])
+                                    'balanced-direction', 'packet-geometry', 'spectral-direction'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -634,7 +634,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     private = method == 'private-response'
     joint = method == 'joint-shape'
     packet_geometry = method == 'packet-geometry'
-    balanced = method in ('balanced-direction', 'packet-geometry')
+    spectral = method == 'spectral-direction'
+    balanced = method in ('balanced-direction', 'packet-geometry', 'spectral-direction')
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
     constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
     run_constant = constants.get(method, method.replace('-', '_').upper())
@@ -643,7 +644,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
-                                                 'joint-shape', 'balanced-direction', 'packet-geometry'))
+                                                 'joint-shape', 'balanced-direction', 'packet-geometry',
+                                                 'spectral-direction'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -659,10 +661,11 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['joint_shape_geometry'] == joint
     assert runtime['balanced_directions'] == balanced
     assert runtime['packet_geometry'] == packet_geometry
+    assert runtime['spectral_directions'] == spectral
     if balanced:
         assert runtime['wiener_joint_shape_fit_root'] == str(runs / runner.WIENER_JOINT_SHAPE_RUN)
         assert runtime['wiener_joint_shape_fit_root'] in runtime['external_releases']
-    if packet_geometry:
+    if packet_geometry or spectral:
         assert runtime['wiener_balanced_fit_root'] == str(runs / runner.WIENER_BALANCED_RUN)
         assert runtime['wiener_balanced_fit_root'] in runtime['external_releases']
     if calibrated or factorized:
@@ -1228,3 +1231,40 @@ def test_signature_gradient_span_splits_exact_shape_without_chirp_gain_changes()
     assert (amplitude + curvature).abs().square().mean() > 0
     partitioned_power = sum(x.abs().square().mean() for x in (amplitude, curvature, remaining))
     torch.testing.assert_close(partitioned_power, shape.abs().square().mean(), rtol=1e-5, atol=1e-7)
+
+
+def test_spectral_edits_start_from_the_same_directions_and_follow_complex_rotation():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerSpectralDirectionRefinement,
+        private_chirp_geometry,
+    )
+
+    torch.manual_seed(74)
+    parent = WienerBalancedDirectionRefinement(WienerJointShapeRefinement(torch.nn.Identity()))
+    with torch.no_grad():
+        parent.refinement['shape'][-1].bias.fill_(.1)
+    child = WienerSpectralDirectionRefinement(parent)
+    rx = torch.randn(2, 8192, dtype=torch.complex64)
+    baseline = .85 * rx
+    removed = rx - baseline
+    reference = .7 * rx
+    logvar = rx.real[:, 0].new_full((len(rx),), -2.)
+    raw = rx, reference, removed, logvar, private_chirp_geometry(baseline)
+    inherited = parent.raw_shape_edits(*raw)
+    actual = child.raw_shape_edits(*raw)
+    for old, new in zip(inherited, actual, strict=True):
+        torch.testing.assert_close(new, old, rtol=0, atol=0)
+    torch.testing.assert_close(child.removed_delta(*raw[:-1]), torch.zeros_like(rx), rtol=0, atol=0)
+
+    desired = .1 * torch.randn_like(rx)
+    loss = sum((x - desired).abs().square().mean() for x in actual)
+    loss.backward()
+    gradient = child.refinement['spectral'][-1].weight.grad
+    assert torch.isfinite(gradient).all() and gradient.abs().sum() > 0
+
+    with torch.no_grad():
+        child.refinement['spectral'][-1].bias.copy_(torch.tensor([.2, -.1, -.2, .4]))
+        spin = torch.tensor(1j)
+        rotated = rx * spin, reference * spin, removed * spin, logvar, private_chirp_geometry(baseline * spin)
+        for x, turned in zip(child.raw_shape_edits(*raw), child.raw_shape_edits(*rotated), strict=True):
+            torch.testing.assert_close(turned, x * spin, atol=1e-5, rtol=1e-5)

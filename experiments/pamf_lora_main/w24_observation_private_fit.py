@@ -18,7 +18,8 @@ from .w24_observation_anchor_run import (
 from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
-    WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerPrivateResponseRefinement, chirp_shape,
+    WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerPrivateResponseRefinement,
+    WienerSpectralDirectionRefinement, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
 )
 
@@ -229,14 +230,17 @@ def fit_private_response(rt):
     balanced = rt.get('balanced_directions', False)
     joint = rt.get('joint_shape_geometry', False)
     packet_geometry = rt.get('packet_geometry', False)
+    spectral = rt.get('spectral_directions', False)
     full_shape = joint or balanced
-    load = balanced_backbone if packet_geometry else joint_shape_backbone if balanced else exact_shape_parent
+    warm_direction = packet_geometry or spectral
+    load = balanced_backbone if warm_direction else joint_shape_backbone if balanced else exact_shape_parent
     backbone, threshold = load(rt, contract)
     parent = backbone.parent if balanced else backbone
     if not 0 < threshold < 1:
         raise ValueError('The frozen R31 source gate is invalid')
     torch.manual_seed(SEED)
-    constructor = (WienerBalancedDirectionRefinement if balanced else WienerJointShapeRefinement if joint
+    constructor = (WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
+                   else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
     head = constructor(backbone).to(DEVICE)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
@@ -277,7 +281,7 @@ def fit_private_response(rt):
             raise ValueError('Real private-response smoke must reproduce R31 and have a finite nonzero teacher')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
-                                    packet_geometry=packet_geometry))
+                                    packet_geometry=packet_geometry, spectral_directions=spectral))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
 
     primary_cache, redraw_cache = [], []
@@ -338,4 +342,5 @@ def fit_private_response(rt):
           paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
-          balanced_parent=WIENER_BALANCED_RUN if packet_geometry else WIENER_JOINT_SHAPE_RUN if balanced else None))
+          spectral_directions=spectral,
+          balanced_parent=WIENER_BALANCED_RUN if warm_direction else WIENER_JOINT_SHAPE_RUN if balanced else None))
