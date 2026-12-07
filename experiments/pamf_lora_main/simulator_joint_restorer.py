@@ -98,6 +98,9 @@ class StageEstimate(NamedTuple):
     prior: torch.Tensor
     waveform: torch.Tensor
 
+    def to_native(self, scale):
+        return StageEstimate(*(value * scale for value in self))
+
 
 class SimulatorRestoration(NamedTuple):
     initial: torch.Tensor
@@ -139,39 +142,46 @@ class SimulatorJointRestorer(nn.Module):
                         (expected_noise_power > 0.).to(nominal.dtype))
         return SimulatorStart(action, scale, observed, precision, anchor, initial, noise_budget)
 
+    def solve_stage(self, start, state, observed, repeat, *, gain=True, use_prior=True,
+                    use_disturbance=True, injected_disturbance=None, bound_to_innovation=False):
+        action = start.action
+        projected = action.apply(state)
+        innovation = observed - projected
+        if injected_disturbance is not None:
+            if injected_disturbance.shape != observed.shape:
+                raise ValueError("A source-only disturbance intervention requires one native waveform per packet")
+            noise = injected_disturbance / start.scale
+            gain_edit = torch.zeros_like(observed)
+        elif use_disturbance:
+            base_noise = start.noise_budget * self.disturbance(observed, projected, innovation, repeat)
+            gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
+            noise = base_noise + gain_edit
+            budget = start.noise_budget
+            if bound_to_innovation:
+                budget = torch.minimum(budget, (rms(innovation) - 1e-6).clamp_min(0.))
+            multiplier = (budget / rms(noise)).clamp(max=1.)
+            noise = multiplier * noise
+            gain_edit = multiplier * gain_edit
+        else:
+            noise = gain_edit = torch.zeros_like(observed)
+        backprojection = action.adjoint(innovation - noise)
+        if use_prior:
+            evidence = (rms(backprojection) - 1e-6).clamp(0., .20)
+            prior = evidence * self.prior(state, backprojection)
+        else:
+            prior = torch.zeros_like(state)
+        rhs = start.anchor - state + prior + start.precision * backprojection
+        state = state + solve_receive_increment(rhs, action, start.precision, STAGE_STEPS)
+        return StageEstimate(innovation, noise, gain_edit, prior, state)
+
     def restore_from_start(self, start, *, gain=True, use_prior=True, use_disturbance=True, first_stage_disturbance=None):
-        action, scale, observed, precision, anchor, initial, noise_budget = start
-        if first_stage_disturbance is not None and first_stage_disturbance.shape != observed.shape:
-            raise ValueError("A source-only disturbance intervention requires one native waveform per packet")
-        state = initial
-        repeat = periodic_innovation(observed) if use_disturbance else None
-        stages = []
-        for index in range(2):
-            projected = action.apply(state)
-            innovation = observed - projected
-            if index == 0 and first_stage_disturbance is not None:
-                noise = first_stage_disturbance / scale
-                gain_edit = torch.zeros_like(observed)
-            elif use_disturbance:
-                base_noise = noise_budget * self.disturbance(observed, projected, innovation, repeat)
-                gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
-                noise = base_noise + gain_edit
-                budget_scale = (noise_budget / rms(noise)).clamp(max=1.)
-                noise = budget_scale * noise
-                gain_edit = budget_scale * gain_edit
-            else:
-                noise = gain_edit = torch.zeros_like(observed)
-            corrected_innovation = innovation - noise
-            backprojection = action.adjoint(corrected_innovation)
-            if use_prior:
-                evidence = (rms(backprojection) - 1e-6).clamp(0., .20)
-                prior = evidence * self.prior(state, backprojection)
-            else:
-                prior = torch.zeros_like(state)
-            rhs = anchor - state + prior + precision * backprojection
-            state = state + solve_receive_increment(rhs, action, precision, STAGE_STEPS)
-            stages.append(StageEstimate(*(value * scale for value in (innovation, noise, gain_edit, prior, state))))
-        return SimulatorRestoration(initial * scale, tuple(stages))
+        repeat = periodic_innovation(start.observed) if use_disturbance else None
+        first = self.solve_stage(start, start.initial, start.observed, repeat, gain=gain, use_prior=use_prior,
+                                 use_disturbance=use_disturbance, injected_disturbance=first_stage_disturbance)
+        second = self.solve_stage(start, first.waveform, start.observed, repeat, gain=gain, use_prior=use_prior,
+                                  use_disturbance=use_disturbance)
+        return SimulatorRestoration(start.initial * start.scale,
+                                    (first.to_native(start.scale), second.to_native(start.scale)))
 
     def estimate(self, received, metadata, *, gain=True, use_prior=True, use_disturbance=True):
         start = self.physical_start(received, metadata)
