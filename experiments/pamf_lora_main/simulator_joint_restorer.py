@@ -110,7 +110,7 @@ class SimulatorJointRestorer(nn.Module):
         zero_head(self.prior.net[-1])
         self.real_gain = TimeFrequencyInnovationGain(128, quadrature=False)
 
-    def estimate(self, received, metadata, *, gain=True):
+    def estimate(self, received, metadata, *, gain=True, use_prior=True, use_disturbance=True):
         action, expected_noise_power = metadata
         if (received.dtype != torch.complex64 or received.ndim != 2 or received.shape != action.main.shape or
                 expected_noise_power.shape != (len(received), 1)):
@@ -128,21 +128,27 @@ class SimulatorJointRestorer(nn.Module):
         initial = state
         noise_budget = (2. * nominal.clamp_min(1e-12).sqrt() *
                         (expected_noise_power > 0.).to(nominal.dtype))
-        repeat = periodic_innovation(observed)
+        repeat = periodic_innovation(observed) if use_disturbance else None
         stages = []
         for _ in range(2):
             projected = action.apply(state)
             innovation = observed - projected
-            base_noise = noise_budget * self.disturbance(observed, projected, innovation, repeat)
-            gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
-            noise = base_noise + gain_edit
-            budget_scale = (noise_budget / rms(noise)).clamp(max=1.)
-            noise = budget_scale * noise
-            gain_edit = budget_scale * gain_edit
+            if use_disturbance:
+                base_noise = noise_budget * self.disturbance(observed, projected, innovation, repeat)
+                gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
+                noise = base_noise + gain_edit
+                budget_scale = (noise_budget / rms(noise)).clamp(max=1.)
+                noise = budget_scale * noise
+                gain_edit = budget_scale * gain_edit
+            else:
+                noise = gain_edit = torch.zeros_like(observed)
             corrected_innovation = innovation - noise
             backprojection = action.adjoint(corrected_innovation)
-            evidence = (rms(backprojection) - 1e-6).clamp(0., .20)
-            prior = evidence * self.prior(state, backprojection)
+            if use_prior:
+                evidence = (rms(backprojection) - 1e-6).clamp(0., .20)
+                prior = evidence * self.prior(state, backprojection)
+            else:
+                prior = torch.zeros_like(state)
             rhs = anchor - state + prior + precision * backprojection
             state = state + solve_receive_increment(rhs, action, precision, STAGE_STEPS)
             stages.append(StageEstimate(*(value * scale for value in (innovation, noise, gain_edit, prior, state))))

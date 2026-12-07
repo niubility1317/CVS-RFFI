@@ -76,3 +76,46 @@ def test_real_gain_changes_the_later_innovation_and_receives_gradient(device):
     for head in (model.disturbance.net[-1], model.prior.net[-1], model.real_gain.net[-1]):
         assert head.bias.grad.isfinite().all()
         assert head.bias.grad.abs().sum() > 1e-7
+
+
+@torch.no_grad()
+def test_first_stage_terms_ablation_preserves_physical_equation_and_recomputes_state():
+    from experiments.pamf_lora_main import simulator_joint_terms as terms
+
+    torch.manual_seed(162)
+    length = 256
+    source = torch.randn(2, length, dtype=torch.complex64)
+    physical = ReplayAction(eye(length, format="csr"), np.full(length, .75 + .3j), np.full(length, .09j))
+    action = SimulatorAction.pack([physical, physical], "cpu")
+    model = SimulatorJointRestorer()
+    observed = action.apply(source) + .16 * torch.randn_like(source)
+    metadata = SimulatorObservation(action, torch.full((2, 1), .04))
+    model.disturbance.net[-1].bias.fill_(.25)
+    model.prior.net[-1].bias.fill_(-.3)
+    model.real_gain.net[-1].bias.fill_(.4)
+    baseline = model.estimate(observed, metadata)
+    results = {
+        name: model.estimate(observed, metadata, use_prior=prior, use_disturbance=correction)
+        for name, (prior, correction) in terms.CONDITIONS.items()
+    }
+    torch.testing.assert_close(results["joint"].waveform, baseline.waveform, atol=0, rtol=0)
+    for result in results.values():
+        torch.testing.assert_close(result.initial, baseline.initial, atol=0, rtol=0)
+        torch.testing.assert_close(result.stages[1].innovation, observed - action.apply(result.stages[0].waveform))
+    torch.testing.assert_close(results["measurement_only"].waveform, baseline.initial, atol=1e-6, rtol=1e-6)
+    for name, (use_prior, use_disturbance) in terms.CONDITIONS.items():
+        for stage in results[name].stages:
+            assert bool(stage.prior.abs().sum() > 0.) == use_prior
+            assert bool(stage.disturbance.abs().sum() > 0.) == use_disturbance
+            assert bool(stage.gain_edit.abs().sum() > 0.) == use_disturbance
+    assert any(not torch.allclose(results[key].stages[0].waveform, baseline.stages[0].waveform)
+               for key in ("prior_only", "disturbance_only"))
+
+
+def test_simulator_term_interaction_is_a_signed_same_packet_difference():
+    from experiments.pamf_lora_main import simulator_joint_terms as terms
+
+    columns = [[1, 0, 1], [0, 1, 1], [0, 1, 1], [1, 0, 1]]
+    hits = {f"{name}_first": np.asarray(col, dtype=bool)
+            for name, col in zip(terms.CONDITIONS, columns, strict=True)}
+    np.testing.assert_array_equal(terms.interaction(hits, "first"), np.array([2, -2, 0]))

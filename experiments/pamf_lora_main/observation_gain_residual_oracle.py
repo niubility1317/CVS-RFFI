@@ -17,6 +17,7 @@ from . import observation_gain_receive_support as receive_support
 from . import observation_gain_stage_fates as stage_fates
 from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
+from . import simulator_joint_terms
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
 from .observation_gain_noise_axes import noise_interventions, nonzero, packet_norm
@@ -51,7 +52,8 @@ SIMULATOR_JOINT_RUN = "20261207-phase1-simulator-joint-real-gain-lora-wisig-s202
 SIMULATOR_FIT_RUNS = (INVERSE_GAIN_RUN, SIMULATOR_JOINT_RUN)
 STAGE_DOSE_RUN = "20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159"
 DELIVERED_STEP_RUN = "20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160"
-FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
+SIMULATOR_TERMS_RUN = "20261207-diagnostic-source-v-simulator-first-terms-lora-wisig-s2026120541-r162"
+FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
@@ -316,6 +318,9 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", stage_dose.MODES, stage_dose.CONTRASTS)
     if run_id == DELIVERED_STEP_RUN:
         return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", delivered_step.MODES, delivered_step.CONTRASTS)
+    if run_id == SIMULATOR_TERMS_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", simulator_joint_terms.MODES,
+                          simulator_joint_terms.CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1516,6 +1521,17 @@ def predict(runtime, side):
         from .simulator_joint_source import load_frozen
 
         readouts = partial(simulator_joint_readouts, models=load_frozen(root / side, rt["code_commit"], side, "cuda"))
+    elif rt["run_id"] == SIMULATOR_TERMS_RUN:
+        from functools import partial
+        from .simulator_joint_source import load_frozen
+
+        joint_root = project / "runs" / SIMULATOR_JOINT_RUN
+        joint_runtime = read(project / "releases" / f"{SIMULATOR_JOINT_RUN}-release" / "runtime.json")
+        if (joint_runtime["run_id"] != SIMULATOR_JOINT_RUN
+                or read(joint_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0)):
+            raise ValueError("Expected the completed frozen simulator-conditioned experiment")
+        models = load_frozen(joint_root / side, joint_runtime["code_commit"], side, "cuda")
+        readouts = partial(simulator_joint_terms.readouts, restored=models["gain"])
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
 
@@ -1531,7 +1547,7 @@ def predict(runtime, side):
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
-        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN):
+        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, SIMULATOR_TERMS_RUN):
             return simulator_metadata_batch(clean, received, scene, render, "cuda")
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
@@ -1556,6 +1572,10 @@ def predict(runtime, side):
         if any(not np.array_equal(actual, reference) for actual, reference in zip((ids, rx, day), stage_panel[:3], strict=True)):
             raise ValueError("The R159 dose anchor must share the registered source panel")
         stage_quarter = stage_panel[-1][:, stage_dose.MODES.index("learned_first_quarter_second"), :]
+    if rt["run_id"] == SIMULATOR_TERMS_RUN:
+        joint_panel = frozen(joint_runtime, joint_root, side)
+        if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), joint_panel[:3], strict=True)):
+            raise ValueError("The frozen R158 anchor must match all source packet and group IDs")
     if not native_only:
         clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
@@ -1607,6 +1627,10 @@ def predict(runtime, side):
                 raise ValueError("The first-stage output changed from the frozen parent")
             if not np.array_equal(decided[plan.modes.index("quarter_second")], stage_quarter[j]):
                 raise ValueError("The quarter second-stage output changed from R159")
+        if rt["run_id"] == SIMULATOR_TERMS_RUN:
+            for column, anchor in simulator_joint_terms.PAIRED_ANCHORS.items():
+                if not np.array_equal(decided[plan.modes.index(column)], joint_panel[-1][j, SIMULATOR_JOINT_MODES.index(anchor)]):
+                    raise ValueError("A simulator joint term replay disagrees with the frozen R158 decision")
         if not all(np.isfinite(value).all() for value in stats.values()):
             raise FloatingPointError("Nonfinite residual diagnostic")
         diagnostics[scene] = {key: int(np.sum(values)) if key.endswith(("_dose_match", "_dose_count"))
@@ -1710,6 +1734,11 @@ def expected(rt):
         evidence.update(stage=2, output_frame="frozen_observed", matched_first_stage=True,
                         first_stage_anchor=plan.parent, quarter_stage_anchor=STAGE_DOSE_RUN,
                         simulator_reads=0, clean_reference_inputs=0)
+    if rt["run_id"] == SIMULATOR_TERMS_RUN:
+        evidence.update(term_anchor=SIMULATOR_JOINT_RUN, anchor_modes=simulator_joint_terms.PAIRED_ANCHORS,
+                        metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        same_initial_waveform=True, terms=["native_prior", "receiver_disturbance"],
+                        exact_noise_inputs=0, clean_reference_inputs=0)
     return evidence
 
 
@@ -1771,7 +1800,7 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1801,7 +1830,14 @@ def score(runtime):
                 effect = stage_dose.interaction(hits)
                 results[scene]["fixed_stage_interaction"] = dict(
                     net=int(effect.sum()), ci95_pp=np.quantile(effect[draws].mean(axis=1) * 100, [.025, .975]).tolist())
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN):
+            if rt["run_id"] == SIMULATOR_TERMS_RUN:
+                interactions = {}
+                for stage in ("first", "final"):
+                    paired = simulator_joint_terms.interaction(hits, stage)
+                    interactions[stage] = dict(net=int(paired.sum()),
+                        ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
+                results[scene]["term_interactions"] = interactions
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
