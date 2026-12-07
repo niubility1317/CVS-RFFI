@@ -35,9 +35,12 @@ PAPER_PDP = {'paper_pdp_half': .5, 'paper_pdp_all': 1.}
 
 
 def source_contract(config):
-    keys = set(config) - {'recipe'}
+    keys = set(config) - {'recipe', 'pl_threshold', 'pl_start_epoch', 'pl_weight'}
     if keys != SOURCE_FIELDS or config.get('recipe', 'original') not in RECIPES:
         raise ValueError('Training requires only registered source paths and row identity')
+    if config.get('pl_threshold') is not None and (config['pl_threshold'] != 0.95 or
+            config.get('pl_start_epoch') != 26 or config.get('pl_weight') != 1.0):
+        raise ValueError('Expected preregistered PL 0.95 from epoch 26, weight 1')
     contract = read(config['source_contract'])
     if (not contract['source_days'] or not set(contract['source_days']) <= {0, 1, 2, 3} or not contract['source_rxs']
             or contract['num_classes'] != len(contract['classes'])
@@ -118,6 +121,13 @@ def train_loss(model, original, satellite, tx, rx, adversary=None, progress=0.):
         model.rx.requires_grad_(True)
     loss = F.cross_entropy(ordinary, tx) + F.cross_entropy(rx_logits, rx)
     return loss + 0.68 * F.cross_entropy(augmented, tx), ordinary
+
+
+def pseudo_loss(logits, threshold):
+    confidence, pseudo = logits.detach().softmax(dim=1).max(dim=1)
+    accepted = confidence >= threshold
+    loss = (F.cross_entropy(logits, pseudo, reduction='none') * accepted).mean()
+    return loss, int(accepted.sum())
 
 
 @torch.no_grad()
@@ -211,6 +221,10 @@ def train(config, device):
     channel_seed = torch.Generator(device=device).manual_seed(config['model_seed'] + 1237)
     labeled = SourceDataset(config['source_cache'], 'L_s', contract)
     val = SourceDataset(config['source_cache'], 'V', contract)
+    unlabeled = SourceDataset(config['source_cache'], 'U_s', contract) if config.get('pl_threshold') else None
+    u_seed = torch.Generator().manual_seed(config['model_seed'] + 2047)
+    u_order = torch.randperm(len(unlabeled), generator=u_seed) if unlabeled is not None else None
+    u_position = 0
     tx, rx = labels(labeled, device, contract)
     val_tx, val_rx = labels(val, device, contract)
     out = Path(config['output_root'])
@@ -232,11 +246,24 @@ def train(config, device):
         for epoch in range(1, EPOCHS + 1):
             model.train()
             correct = loss_sum = 0
+            u_seen = u_accepted = 0
             for index in torch.randperm(len(iq), device=device, generator=seed).split(64):
                 optimizer.zero_grad(set_to_none=True)
                 ordinary = spectrogram(source_view(iq[index], recipe, seed, channel_seed), front_end)
                 loss, logits = train_loss(model, ordinary, sat[index], tx[index], rx[index],
                                           adversary, (epoch - 1) / (EPOCHS - 1))
+                if unlabeled is not None and epoch >= config['pl_start_epoch']:
+                    if u_position + len(index) > len(u_order):
+                        u_order = torch.randperm(len(unlabeled), generator=u_seed)
+                        u_position = 0
+                    u_index = u_order[u_position:u_position + len(index)]
+                    u_position += len(u_index)
+                    u_view = unlabeled.x[u_index].to(device)
+                    u_logits = model.classify_features(model.features(u_view))
+                    p_loss, accepted = pseudo_loss(u_logits, config['pl_threshold'])
+                    loss = loss + config['pl_weight'] * p_loss
+                    u_seen += len(u_index)
+                    u_accepted += accepted
                 loss.backward()
                 optimizer.step()
                 correct += (logits.detach().argmax(1) == tx[index]).sum()
@@ -244,7 +271,7 @@ def train(config, device):
             val_loss, val_accuracy, val_rx_accuracy = validate(model, val_images, val_tx, val_rx)
             stats = dict(epoch=epoch, loss=float(loss_sum) / len(iq), accuracy=float(correct) / len(iq),
                          val_loss=val_loss, val_accuracy=val_accuracy, val_rx_accuracy=val_rx_accuracy,
-                         lr=optimizer.param_groups[0]['lr'])
+                         lr=optimizer.param_groups[0]['lr'], U_seen=u_seen, U_accepted=u_accepted)
             line = json.dumps(stats, allow_nan=False)
             log.write(line + '\n')
             log.flush()
