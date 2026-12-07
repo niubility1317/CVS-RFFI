@@ -6,7 +6,7 @@
 \begin{document}
 \bstctlcite{IEEEbibcontrol}
 \title{PAMF and DURA for Cross-Receiver RF Fingerprinting under Simulated Space--Ground Channels}
-\author{Author names and affiliations to be added}
+\author{}
 \markboth{}{}
 \maketitle
 
@@ -387,7 +387,7 @@ A separate stress experiment uses a frozen PAMF identifier, one DURA, and 3,072 
 
 \newpage
 \begin{table}[!t]
-\caption{Model size and counted inference operations for one six-class $2\times256$ IQ window. FP32 parameter storage uses four bytes per parameter. Operations are twice the counted convolution and matrix MACs; FFT, normalization, elementwise, path-signature, and other functional operations are only partly covered. The two profilers may cover different functional operations. A dash denotes an unavailable matched cost record.}
+\caption{Model size and counted inference operations for one six-class $2\times256$ IQ window. FP32 parameter storage uses four bytes per parameter. Operations are twice the counted convolution and matrix MACs; FFT, normalization, elementwise, path-signature, and other functional operations are only partly covered.}
 \label{tab:complexity}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -407,22 +407,16 @@ VGG-16-BN-1D & 36,406,022 & 138.88 & 352.57\\
 DenseNet-121-1D & 5,526,086 & 21.08 & 191.08\\
 ConvNeXt-Tiny-1D & 26,768,550 & 102.11 & 669.34\\
 BiLSTM (3 layers) & 14,743,558 & 56.24 & 1,883.25\\
-Transformer (6 layers) & 18,921,990 & 72.18 & 2,466.78\\ \midrule
-RIEI & 3,976,966 & 15.17 & 348.59\\
-DRIFT & 3,977,478 & 15.17 & 87.53\\
-IB-RFF & 146,605 & 0.56 & 4.70\\
-SDG & 129,894 & 0.50 & 20.82\\
-Receiver-agnostic RFFI & -- & -- & --\\
-STAR & -- & -- & --\\
+Transformer (6 layers) & 18,921,990 & 72.18 & 2,466.78\\
 \bottomrule\end{tabular}
 \end{table}
 
 \subsection{Network Architecture Comparison}
-Fig.~\ref{fig:architectures} compares the three-view PAMF architecture with twelve generic networks using CE training without channel augmentation. Each architecture is trained for 200 epochs with eight model seeds and evaluated on 126,000 clean observations from unseen receivers. PAMF-CE reaches $82.05\%\pm1.08\%$ accuracy, compared with $75.05\%\pm1.19\%$ for ResNet-50, the strongest generic comparator by mean accuracy. The accompanying macro-F1 results summarize performance across transmitter classes. Table~\ref{tab:complexity} compares the corresponding model sizes with those of DURA and the available RF baselines.
+Fig.~\ref{fig:architectures} compares the three-view PAMF architecture with twelve generic networks using CE training without channel augmentation. Each architecture is trained for 200 epochs with eight model seeds and evaluated on 126,000 clean observations from unseen receivers. PAMF-CE reaches $82.05\%\pm1.08\%$ accuracy, compared with $75.05\%\pm1.19\%$ for ResNet-50, the strongest generic comparator by mean accuracy. The accompanying macro-F1 results summarize performance across transmitter classes. Table~\ref{tab:complexity} reports model size and counted operations for the architectures and DURA.
 
 
 
-PAMF has 232,993 parameters and requires 0.89 MiB for FP32 parameters. The two-stage DURA adds 266,951 parameters, giving the combined system 499,944 parameters and 1.91 MiB of FP32 parameters. The combined parameter count is 87.0\% lower than that of ResNet-18-1D, while the RF-specific IB-RFF and SDG identifiers have fewer parameters than PAMF. These results support compact model storage, alongside the accuracy gains reported above. The operation counts cover only selected operators, and target-payload latency and peak memory remain to be measured.
+PAMF has 232,993 parameters and requires 0.89 MiB for FP32 parameters. The two-stage DURA adds 266,951 parameters, giving the combined system 499,944 parameters and 1.91 MiB of FP32 parameters. The combined parameter count is 87.0\% lower than that of ResNet-18-1D. These results support compact model storage, alongside the accuracy gains reported above. The operation counts cover only selected operators, and target-payload latency and peak memory remain to be measured. Table~\ref{tab:ablation} examines branch contributions under a shorter training budget.
 
 \begin{table}[!t]
 \caption{Structural ablations on unseen receivers. E50 CE and complete semi-supervised (SSL) layers use their respective full structures as references. Mean $\pm$ sample SD over three identifier seeds; percentages.}
