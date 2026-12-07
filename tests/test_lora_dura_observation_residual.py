@@ -177,3 +177,27 @@ def test_context_audit_holds_measurement_fixed_across_single_replacements(monkey
     audit.contexts(Dura(), raw, exact)
     assert calls == [(False, True, 'noisy', 1), (False, False, 'quiet_only', 2),
                      (True, False, 'noisy', 1), (True, True, 'all_clean', 3)]
+
+
+def test_reestimated_restore_uses_only_corrected_iq_for_its_new_context(monkeypatch):
+    from experiments.pamf_lora_main import w24_observation_anchor_run as experiment
+
+    corrected = torch.randn(2, 8192, dtype=torch.complex64)
+    estimate = torch.randn_like(corrected)
+    coarse = object()
+    action = object()
+    variance = object()
+
+    class Dura:
+        def estimate(self, received):
+            assert torch.equal(received, pair(corrected))
+            return coarse, action, variance
+
+    def solve(_, seen, base, receive_action, measured_variance, measurement, edit):
+        assert torch.equal(seen, pair(corrected))
+        assert (base, receive_action, measured_variance) == (coarse, action, variance)
+        assert measurement is corrected and edit is estimate
+        return corrected
+
+    monkeypatch.setattr(experiment, 'anchored_unroll', solve)
+    assert experiment.reestimated_restore(Dura(), corrected, estimate) is corrected

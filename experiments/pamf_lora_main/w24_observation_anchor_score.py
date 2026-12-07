@@ -12,20 +12,24 @@ from experiments.cric_dura_comparison.io import read, write
 from .data import CLASSES, TARGET, VIEWS, label_ids, packet_indices, recording
 from .full_packet_data import LIMIT
 from .w24_formal_score import paired
-from .w24_observation_anchor_run import PAIRED_RUN, PEER_RUN, PER_RX, RUN, TARGET_MODES, TARGET_SEED, positions
+from .w24_observation_anchor_run import (
+    PAIRED_RUN, PEER_RUN, PER_RX, REESTIMATE_RUN, REESTIMATED_MODE, RUN, TARGET_MODES, TARGET_SEED, positions,
+)
 
 
 def load_prediction(root):
     state = read(root / 'target-predictions.json')
+    run = state.get('run_id')
+    modes = (*TARGET_MODES, REESTIMATED_MODE) if run == REESTIMATE_RUN else TARGET_MODES
     expected = dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET), views=list(VIEWS),
-                    modes=list(TARGET_MODES), per_receiver=PER_RX, population_per_receiver=LIMIT,
+                    modes=list(modes), per_receiver=PER_RX, population_per_receiver=LIMIT,
                     sample_seed=TARGET_SEED, truth_reads=0)
-    if state.get('run_id') not in (RUN, PAIRED_RUN, PEER_RUN) or any(state.get(k) != v for k, v in expected.items()):
+    if run not in (RUN, PAIRED_RUN, PEER_RUN, REESTIMATE_RUN) or any(state.get(k) != v for k, v in expected.items()):
         raise ValueError('Complete registered target prediction metadata is required before truth access')
     activity = np.asarray(state['activity'])
     with np.load(root / 'target-predictions.npz', allow_pickle=False) as archive:
         decisions, selected = archive['decisions'].copy(), archive['positions'].copy()
-    if (decisions.shape != (len(TARGET), len(VIEWS), len(TARGET_MODES), PER_RX)
+    if (decisions.shape != (len(TARGET), len(VIEWS), len(modes), PER_RX)
             or decisions.dtype != np.int16 or np.any((decisions < 0) | (decisions >= len(CLASSES)))
             or selected.shape != (len(TARGET), PER_RX) or selected.dtype.kind not in 'iu'
             or not all(np.array_equal(row, positions(i, LIMIT)) for i, row in enumerate(selected))
@@ -33,11 +37,11 @@ def load_prediction(root):
             or np.any((activity < 0) | (activity > PER_RX))
             or np.any((decisions[:, :, 1:] != decisions[:, :, :1]).sum(-1) > activity[:, :, None])):
         raise ValueError('Incomplete target predictions, physical IDs, or pass-through coverage')
-    return decisions, selected, activity, state['run_id']
+    return decisions, selected, activity, run, modes
 
 
 def score(root, truth_archive):
-    decisions, selected, activity, run = load_prediction(root)
+    decisions, selected, activity, run, names = load_prediction(root)
     truth = []
     with zipfile.ZipFile(truth_archive) as handle:
         for i, rx in enumerate(TARGET):
@@ -47,7 +51,7 @@ def score(root, truth_archive):
     label = truth.ravel()
     hits = decisions == truth[:, None, None, :]
     modes = {}
-    for i, mode in enumerate(TARGET_MODES):
+    for i, mode in enumerate(names):
         scenes = {}
         for j, scene in enumerate(VIEWS):
             view = decisions[:, j, i, :].ravel()
@@ -60,9 +64,10 @@ def score(root, truth_archive):
         modes[mode] = dict(by_scene=scenes, six_correct=int(hits[:, 1:, i, :].sum()))
     seed = 2026092702
     comparisons = {}
-    for i, j in ((1, 0), (2, 0), (2, 1)):
-        delta = hits[:, :, i, :].astype(np.int16) - hits[:, :, j, :]
-        comparisons[f'{TARGET_MODES[i]}_vs_{TARGET_MODES[j]}'] = paired(delta[:, :, None, :], (seed,))[str(seed)]
+    for i in range(1, len(names)):
+        for j in range(i):
+            delta = hits[:, :, i, :].astype(np.int16) - hits[:, :, j, :]
+            comparisons[f'{names[i]}_vs_{names[j]}'] = paired(delta[:, :, None, :], (seed,))[str(seed)]
     write(root / 'target-scores.json', dict(status='ANALYZED', run_id=run, truth_last=True,
           per_receiver=PER_RX, n_physical=int(truth.size), model_seed=seed, scores=modes,
           contrasts=comparisons, active_by_scene=dict(zip(VIEWS, activity.sum(0).tolist(), strict=True))))

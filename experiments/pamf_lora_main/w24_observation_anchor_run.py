@@ -16,7 +16,7 @@ if not __package__:
     __package__ = 'experiments.pamf_lora_main'
 
 from experiments.cric_dura_comparison.io import read, tensor, write
-from experiments.pamf_restoration.models import complex_iq
+from experiments.pamf_restoration.models import complex_iq, pair
 
 from .data import TARGET
 from .full_packet_views import native, source_contract, source_role, target_contract
@@ -40,10 +40,12 @@ FIT_RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
 RUN = FIT_RUN.removesuffix('r01') + 'r02'
 PAIRED_RUN = '20261207-phase1-lora-dura-observation-paired-identity-s2026120773-r01'
 PEER_RUN = '20261207-phase1-lora-dura-observation-peer-reference-s2026120773-r01'
+REESTIMATE_RUN = '20261207-phase1-lora-dura-observation-reestimate-s2026120773-r01'
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
 TARGET_MODES = ('direct', 'chirp_noise_only', 'chirp_anchored')
+REESTIMATED_MODE = 'reestimated_anchor'
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -180,7 +182,13 @@ def frozen(rt):
     return head, parent, load_classifier(rt, contract, DEVICE), fit_record['threshold'], contract
 
 
-def variants(raw, head, dura, threshold, exact=None):
+def reestimated_restore(dura, corrected, estimate):
+    condition = pair(corrected)
+    coarse, action, variance = dura.estimate(condition)
+    return anchored_unroll(dura, condition, coarse, action, variance, corrected, estimate)
+
+
+def variants(raw, head, dura, threshold, exact=None, *, reestimate=False):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
     active = offband_power(y) > threshold
     estimate = head(y, predicted)
@@ -188,8 +196,12 @@ def variants(raw, head, dura, threshold, exact=None):
     anchored = anchored_unroll(dura, input_iq, coarse, action, variance, corrected, estimate)
     noise_only = keep_low_noise(raw, corrected * scale, active)
     protected = keep_low_noise(raw, anchored * scale, active)
+    extra = ()
+    if reestimate:
+        restored = reestimated_restore(dura, corrected, estimate)
+        extra = (keep_low_noise(raw, restored * scale, active),)
     if exact is None:
-        return (raw, noise_only, protected), active
+        return (raw, noise_only, protected, *extra), active
     unbounded = complex_iq(dura.unroll(input_iq, coarse, action, variance, measurement=corrected))
     reference = exact / scale
     true_noise = y - reference
@@ -199,17 +211,18 @@ def variants(raw, head, dura, threshold, exact=None):
     energy = torch.stack((true_noise.abs().square().mean(-1),
                           (effective - reference).abs().square().mean(-1),
                           ((protected - noise_only) / scale).abs().square().mean(-1)), dim=1)
-    return (noise_only, unguided, protected, oracle * scale), active, energy
+    return (noise_only, unguided, protected, oracle * scale, *extra), active, energy
 
 
 @torch.no_grad()
 def predict_source(rt):
     root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
     head, parent, reader, threshold, contract = frozen(rt)
+    reestimate = rt.get('reestimate', False)
     if root != Path(rt['fit_root']):
         u = native(source, 'U_s', contract['counts']['U_s'])[0]
         packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
-        probe, _ = variants(as_iq(packet[None]), head, parent, threshold)
+        probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
@@ -230,7 +243,7 @@ def predict_source(rt):
             for start in range(0, len(jobs), BATCH):
                 observed, exact = (as_iq(np.stack(x)) for x in
                                    zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
-                outputs, active, energy = variants(observed, head, parent, threshold, exact)
+                outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate)
                 chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
@@ -241,8 +254,9 @@ def predict_source(rt):
             stats[scene] = dict(active=count, power_median=np.median(energies, axis=0).tolist())
             print('OBSERVATION_ANCHOR_SOURCE_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **decisions)
+    modes = (*MODES, REESTIMATED_MODE) if reestimate else MODES
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
-          modes=list(MODES), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
+          modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
 
 def positions(ordinal, count):
@@ -253,6 +267,7 @@ def positions(ordinal, count):
 def predict_target(rt):
     root, target = (Path(rt[key]) for key in ('run_root', 'target_root'))
     head, parent, reader, threshold, _ = frozen(rt)
+    reestimate = rt.get('reestimate', False)
     count = target_contract(target)['per_receiver']
     predictions, indices, activity = [], [], []
     for ordinal, rx in enumerate(TARGET):
@@ -264,7 +279,8 @@ def predict_target(rt):
             packets = np.stack([channel_job(scene, rx, (int(i), clean[i])) for i in selected])
             guesses, active_count = [], 0
             for start in range(0, PER_RX, BATCH):
-                outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold)
+                outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold,
+                                           reestimate=reestimate)
                 guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 active_count += int(active.sum())
             by_view.append(np.concatenate(guesses, axis=1))
@@ -274,8 +290,9 @@ def predict_target(rt):
         print('OBSERVATION_ANCHOR_TARGET_PREDICTED', rx, PER_RX, flush=True)
     out = root / 'target-predictions.npz'
     np.savez(out, decisions=np.asarray(predictions, dtype=np.int16), positions=np.stack(indices))
+    modes = (*TARGET_MODES, REESTIMATED_MODE) if reestimate else TARGET_MODES
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
-          receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
+          receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
 
 
@@ -290,6 +307,7 @@ def main():
     candidate = parser.add_mutually_exclusive_group()
     candidate.add_argument('--paired-identity', action='store_true')
     candidate.add_argument('--peer-reference', action='store_true')
+    candidate.add_argument('--reestimate', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -297,30 +315,38 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        paired_identity = args.paired_identity or args.peer_reference
-        run = PEER_RUN if args.peer_reference else PAIRED_RUN if args.paired_identity else RUN
+        peer_reference = args.peer_reference or args.reestimate
+        train = args.paired_identity or args.peer_reference
+        paired_identity = args.paired_identity or peer_reference
+        run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
+                   (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
+        fit_run = run if train else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
-                  old_run=str(runs / OLD_RUN), fit_root=str(runs / (run if paired_identity else FIT_RUN)),
-                  paired_identity=paired_identity, peer_reference=args.peer_reference,
+                  old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
+                  paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
-        rt['external_releases'].append(rt['training_release_root' if paired_identity else 'fit_root'])
+        rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')
-        if rt.get('paired_identity', False):
+        if rt.get('train', rt.get('paired_identity', False)):
             phases = ('fit', *phases)
         dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__, phases=phases)
     elif args.phase == 'score-source':
         if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
             raise ValueError('Independent source truth scorer must run without GPUs')
-        score_source(args.runtime, modes=MODES, contrasts=CONTRASTS)
+        modes, contrasts = MODES, CONTRASTS
+        if rt.get('reestimate', False):
+            modes += (REESTIMATED_MODE,)
+            contrasts += tuple((REESTIMATED_MODE, ref) for ref in TARGET_MODES)
+        score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)
         {'fit': fit, 'predict-source': predict_source, 'predict-target': predict_target}[args.phase](rt)
