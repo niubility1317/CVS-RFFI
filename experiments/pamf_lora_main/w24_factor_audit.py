@@ -68,7 +68,7 @@ def fit_chirp_gains(signal, reference):
     return np.where((np.abs(gain) >= 1e-6) & (signal_energy > 1e-12), gain, 1.)
 
 
-def trace_components(packet, scene, receiver, physical_id, namespace):
+def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=False):
     """Keep the physical replay identical to the registered native Full view."""
     from leo_practical.channel import ChannelStream, normalize_input, stable_seed
 
@@ -77,9 +77,10 @@ def trace_components(packet, scene, receiver, physical_id, namespace):
     delay = cfg.fractional_delay_half_length
     seed = stable_seed(2026112207, namespace, scene, receiver, str(physical_id))
     stream = ChannelStream(cfg, seed, hardware(scene, f'{namespace}/{receiver}'))
+    operator_options = {'return_operator': True} if redraw else {}
     y, meta, traces = stream.process(np.pad(normalized, (0, delay)),
                                      preceding_context=np.zeros(CONTEXT, dtype=normalized.dtype),
-                                     return_traces=True)
+                                     return_traces=True, **operator_options)
     if (meta['boundary'] != 'provided_context' or meta['channel_equalization_applied']
             or meta['numerical_filter_latency_samples'] != delay):
         raise ValueError('Trace replay differs from registered Full native view')
@@ -90,6 +91,12 @@ def trace_components(packet, scene, receiver, physical_id, namespace):
     noise = traces['pre_agc_noise'][window] * scale
     if not np.allclose(received, signal + noise, rtol=2e-6, atol=1e-7):
         raise ValueError('Noiseless and additive components fail to close the received waveform')
+    if redraw:
+        from .fixed_action_noise import replace_noise
+
+        noise_seed = stable_seed(2026120774, namespace, scene, receiver, str(physical_id), 'independent-noise')
+        second, _ = replace_noise(y, meta, traces, np.random.default_rng(noise_seed))
+        return received, signal, noise, second[window]
     return received, signal, noise
 
 

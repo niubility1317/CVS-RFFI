@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 import os
 from pathlib import Path, PurePosixPath
+import sys
 
 import numpy as np
 import torch
@@ -21,7 +22,7 @@ from experiments.pamf_restoration.models import complex_iq, pair
 from .data import TARGET
 from .full_packet_views import native, source_contract, source_role, target_contract
 from .runner import activate
-from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source
+from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source, trace_components
 from .w24_native_full import DATA_RUN, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
@@ -42,6 +43,7 @@ PAIRED_RUN = '20261207-phase1-lora-dura-observation-paired-identity-s2026120773-
 PEER_RUN = '20261207-phase1-lora-dura-observation-peer-reference-s2026120773-r01'
 REESTIMATE_RUN = '20261207-phase1-lora-dura-observation-reestimate-s2026120773-r01'
 EXPANDED_RUN = '20261207-phase1-lora-dura-observation-peer-expanded-s2026120773-r01'
+REDRAW_RUN = '20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -66,6 +68,42 @@ def aperture_risk(frontend, estimate, target):
 def matched_identity_risk(frontend, quiet_edit):
     """Quiet means the same receive operator with zero simulated additive noise."""
     return aperture_risk(frontend, quiet_edit, torch.zeros_like(quiet_edit))
+
+
+def paired_noise_risk(frontend, first, second, target_first, target_second, scale_ratio):
+    """Match perturbations between observations sharing a signal and receiver."""
+    primary = aperture_risk(frontend, first, target_first)
+    secondary = aperture_risk(frontend, second, target_second)
+    difference = aperture_risk(frontend, first - scale_ratio * second,
+                               target_first - scale_ratio * target_second)
+    return .5 * (primary + secondary + difference)
+
+
+def fit_observations(namespace, scene, packet, *, redraw):
+    if not redraw:
+        return components(namespace, scene, packet)
+    identity, receiver, raw = packet
+    if scene == 'clean':
+        return raw, raw, raw
+    received, signal, _, other = trace_components(raw, scene, receiver, identity, namespace, redraw=True)
+    return received, signal.astype(np.complex64), other
+
+
+def bind_redraw_simulator(release_root):
+    from .packet_physics import channel, hardware
+
+    # This dedicated fit process first records a legacy replay, then enables operator traces.
+    code = Path(release_root).resolve() / 'code'
+    for name in tuple(sys.modules):
+        if name == 'leo_practical' or name.startswith('leo_practical.'):
+            del sys.modules[name]
+    channel.cache_clear()
+    hardware.cache_clear()
+    sys.path.insert(0, str(code))
+    from leo_practical import channel as simulator
+
+    if Path(simulator.__file__).resolve() != code / 'leo_practical' / 'channel.py':
+        raise ValueError('Noise redraw requires the committed operator-capable simulator')
 
 
 def calibrate(data, rx, fit_panel):
@@ -107,6 +145,7 @@ def update_budget(rt):
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     paired_identity = rt.get('paired_identity', False)
+    redraw = rt.get('noise_redraw', False)
     contract = source_contract(source)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
@@ -114,8 +153,14 @@ def fit(rt):
     head = build_head(rt)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
+    row = (ids[0], rx[0], data[0])
+    if redraw:
+        legacy, _ = fit_observations(TRAIN_NAMESPACE, VIEWS[-1], row, redraw=False)
+        bind_redraw_simulator(rt['release_root'])
     with torch.no_grad():
-        received, noiseless = components(TRAIN_NAMESPACE, VIEWS[-1], (ids[0], rx[0], data[0]))
+        received, noiseless, *redrawn = fit_observations(
+            TRAIN_NAMESPACE, VIEWS[-1], row, redraw=redraw,
+        )
         raw, clean = as_iq(received[None]), as_iq(noiseless[None])
         scale, y, channels, coarse, action, variance, predicted = observation_context(parent, raw)
         estimate = head(y, predicted)
@@ -123,6 +168,8 @@ def fit(rt):
         risk = aperture_risk(frontend, estimate, (raw - clean) / scale)
         if not torch.equal(result, y) or not risk.isfinite() or not float(risk) > 0:
             raise ValueError('Real no-query smoke did not preserve the zero-radius anchor/aperture contract')
+        if redraw and (not np.array_equal(received, legacy) or np.array_equal(received, redrawn[0])):
+            raise ValueError('Noise redraw must preserve the original replay and change the second observation')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', zero_radius_parity=True, target_reads=0))
     print('OBSERVATION_ANCHOR_SMOKE PASS', flush=True)
 
@@ -134,27 +181,37 @@ def fit(rt):
     with ThreadPoolExecutor(max_workers=6) as pool, torch.no_grad():
         for scene, rows in zip(VIEWS, panels, strict=True):
             jobs = ((ids[i], rx[i], data[i]) for i in rows)
-            pairs = list(pool.map(partial(components, TRAIN_NAMESPACE, scene), jobs))
+            pairs = list(pool.map(partial(fit_observations, TRAIN_NAMESPACE, scene, redraw=redraw), jobs))
             for start in range(0, len(pairs), BATCH):
-                received, noiseless = (as_iq(np.stack(x)) for x in zip(*pairs[start:start + BATCH], strict=True))
+                received, noiseless, *redrawn = (as_iq(np.stack(x)) for x in zip(*pairs[start:start + BATCH], strict=True))
                 scale, y, *_, predicted = observation_context(parent, received)
                 batch = (y, predicted, (received - noiseless) / scale)
                 if paired_identity:
                     _, quiet, *_, predicted_quiet = observation_context(parent, noiseless)
                     batch += (quiet, predicted_quiet)
+                if redraw:
+                    second = redrawn[0]
+                    second_scale, other_y, *_, other_predicted = observation_context(parent, second)
+                    batch += (other_y, other_predicted, (second - noiseless) / second_scale, second_scale / scale)
                 features.append(batch)
             print('OBSERVATION_ANCHOR_PAIRS', scene, len(rows), flush=True)
 
-    y, predicted, target, *quiet_features = (torch.cat(x) for x in zip(*features, strict=True))
+    y, predicted, target, *extra_features = (torch.cat(x) for x in zip(*features, strict=True))
     sampler = np.random.default_rng(SEED + 1)
     optimizer = torch.optim.AdamW(head.parameters(), lr=3e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         view = (step - 1) % len(VIEWS)
         indices = sampler.choice(per_view, BATCH, replace=False) + view * per_view
         batch = tensor(indices.astype(np.int64, copy=False), DEVICE)
-        loss = aperture_risk(frontend, head(y[batch], predicted[batch]), target[batch])
+        first = head(y[batch], predicted[batch])
+        if redraw and view != 0:
+            other_y, other_predicted, other_target, scale_ratio = (x[batch] for x in extra_features[2:])
+            second = head(other_y, other_predicted)
+            loss = paired_noise_risk(frontend, first, second, target[batch], other_target, scale_ratio)
+        else:
+            loss = aperture_risk(frontend, first, target[batch])
         if paired_identity and view != 0:
-            quiet_edit = head(*(x[batch] for x in quiet_features))
+            quiet_edit = head(*(x[batch] for x in extra_features[:2]))
             loss = loss + matched_identity_risk(frontend, quiet_edit)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -173,7 +230,7 @@ def fit(rt):
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
-          peer_reference=rt.get('peer_reference', False), expanded_peer=expanded))
+          peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw))
 
 
 def frozen(rt):
@@ -181,7 +238,8 @@ def frozen(rt):
     paired_identity = rt.get('paired_identity', False)
     peers = rt.get('peer_reference', False)
     expanded = rt.get('expanded_peer', False)
-    expected = next(name for active, name in ((expanded, EXPANDED_RUN), (peers, PEER_RUN),
+    redraw = rt.get('noise_redraw', False)
+    expected = next(name for active, name in ((redraw, REDRAW_RUN), (expanded, EXPANDED_RUN), (peers, PEER_RUN),
                     (paired_identity, PAIRED_RUN), (True, FIT_RUN)) if active)
     if fit_root != Path(rt['run_root']).parent / expected or read(fit_root / 'smoke.json')['status'] != 'PASS':
         raise ValueError('Expected the verified frozen fit from the original run')
@@ -195,7 +253,7 @@ def frozen(rt):
     if (fit_record['source_contract'] != contract['protocol']
             or fit_record.get('paired_identity', False) != paired_identity
             or fit_record.get('peer_reference', False) != peers
-            or fit_record.get('expanded_peer', False) != expanded):
+            or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
         fit_record[key] for key in ('target_reads', 'F_reads', 'TX_reads', 'V_reads')
@@ -334,6 +392,7 @@ def main():
     candidate.add_argument('--peer-reference', action='store_true')
     candidate.add_argument('--reestimate', action='store_true')
     candidate.add_argument('--expanded-peer', action='store_true')
+    candidate.add_argument('--noise-redraw', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -341,11 +400,12 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer
-        train = args.paired_identity or args.peer_reference or args.expanded_peer
+        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw
+        train = args.paired_identity or args.peer_reference or args.expanded_peer or args.noise_redraw
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
-                   (args.expanded_peer, EXPANDED_RUN), (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
+                   (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
+                   (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = run if train else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
@@ -355,7 +415,7 @@ def main():
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  expanded_peer=args.expanded_peer,
+                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]

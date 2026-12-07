@@ -219,3 +219,18 @@ def test_expanded_training_is_nested_balanced_and_without_cross_view_duplicates(
                for receiver in SOURCE)
     assert update_budget({}) == STEPS
     assert update_budget({'expanded_peer': True}) == STEPS * EXPANSION
+
+
+def test_paired_noise_constraint_respects_capture_scales():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import paired_noise_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values
+
+    first = torch.tensor([[.3 + .1j, .2j]])
+    second = torch.tensor([[.6 + .2j, -.6j]])
+    scale = torch.tensor([[.5]])
+    aperture = Aperture()
+    assert paired_noise_risk(aperture, first, second, first, second, scale) == 0
+    assert paired_noise_risk(aperture, first, first, first, second, scale) > 0
