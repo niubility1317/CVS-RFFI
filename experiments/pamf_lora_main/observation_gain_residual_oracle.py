@@ -39,6 +39,7 @@ JOINT_OBSERVATION_RUN = "20261207-diagnostic-source-v-joint-observation-evidence
 SIMULATOR_ASSISTED_RUN = "20261207-diagnostic-source-v-simulator-assisted-lora-wisig-s2026120541-r147"
 INVERSE_GAIN_RUN = "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148"
 EARLY_REFERENCE_RUN = "20261207-diagnostic-source-v-early-late-reference-lora-wisig-s2026120541-r149"
+REFERENCE_COORDINATE_RUN = "20261207-diagnostic-source-v-reference-coordinate-lora-wisig-s2026120541-r150"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -205,6 +206,23 @@ EARLY_REFERENCE_CONTRASTS = (
     ("early_half", "early_equal"), ("early_half_final", "early_half"), ("native_clean", "full_timed_reference"),
     *((arm, "strongest") for arm in ("early_equal_final", "late_equal", "early_half", "early_half_final", "full_timed_reference")),
 )
+REFERENCE_COORDINATE_FACTORS = {
+    "canonical": (),
+    "phase_only": ("phase",),
+    "rms_only": ("rms",),
+    "timing_only": ("timing",),
+    "phase_rms": ("phase", "rms"),
+    "phase_timing": ("phase", "timing"),
+    "rms_timing": ("rms", "timing"),
+    "full_reference": ("phase", "rms", "timing"),
+}
+REFERENCE_COORDINATE_MODES = ("raw", "learned", "off", "learned_latent", "native_clean", *REFERENCE_COORDINATE_FACTORS)
+REFERENCE_COORDINATE_CONTRASTS = (
+    ("canonical", "native_clean"), ("phase_only", "canonical"), ("rms_only", "canonical"),
+    ("timing_only", "canonical"), ("full_reference", "phase_rms"), ("full_reference", "phase_timing"),
+    ("full_reference", "rms_timing"), ("full_reference", "native_clean"), ("learned_latent", "learned"),
+    ("learned_latent", "strongest"), ("phase_rms", "strongest"),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -252,6 +270,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", INVERSE_GAIN_MODES, INVERSE_GAIN_CONTRASTS)
     if run_id == EARLY_REFERENCE_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", EARLY_REFERENCE_MODES, EARLY_REFERENCE_CONTRASTS)
+    if run_id == REFERENCE_COORDINATE_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", REFERENCE_COORDINATE_MODES, REFERENCE_COORDINATE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1153,6 +1173,43 @@ def early_reference_readouts(model, raw, _noiseless, reference):
             readout(half.stages[0].trajectory[2]), half.restored, readout(target * scale), reference.native_clean], metrics
 
 
+def reference_coordinate_readouts(model, raw, _unused, reference):
+    cfg = model.config
+    if cfg.get("joint_update") != "calibrated" or not cfg.get("observation_frame") or reference.native_clean is None:
+        raise ValueError("Expected R145 in observation coordinates with same-packet source reference")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    scale = rms(raw)
+    canonical = reference.canonical
+    normalized = canonical / scale
+    anchor = learned.coarse / scale
+    coherence = (normalized.conj() * anchor).sum(-1, keepdim=True)
+    phase = torch.where(coherence.abs() > 0., coherence / nonzero(coherence.abs()), torch.ones_like(coherence))
+    amplitude = packet_norm(anchor) / nonzero(packet_norm(normalized))
+    matched = align_shape(normalized, anchor) * scale
+    latent = learned.stages[-1].trajectory[2]
+    gate = learned.timing.gate.flatten()
+    waves = [raw, learned.restored, off.restored, latent, reference.native_clean]
+    for factors in REFERENCE_COORDINATE_FACTORS.values():
+        wave = canonical
+        if "phase" in factors and "rms" in factors:
+            wave = matched
+        elif "phase" in factors:
+            wave = canonical * phase
+        elif "rms" in factors:
+            wave = canonical * amplitude
+        if "timing" in factors:
+            wave = learned.timing.apply(wave)
+        waves.append(wave)
+    replay_error = precise_prior_norm(learned.restored - learned.timing.apply(latent)) / nonzero(precise_prior_norm(raw))
+    if not bool((replay_error < 5e-6).all()):
+        raise ValueError("Latent readout is not the native input to the frozen timing transform")
+    return waves, dict(phase_abs_radians=phase.angle().abs().flatten().tolist(),
+                       amplitude_multiplier=amplitude.flatten().tolist(),
+                       timing_gate=gate.tolist(), timing_active_dose_count=(gate > 0.).tolist(),
+                       learned_output_timing_error=replay_error.flatten().tolist())
+
+
 class SimulatorReceiveMetadata(NamedTuple):
     action: object
     expected_noise_power: torch.Tensor
@@ -1338,6 +1395,7 @@ def predict(runtime, side):
                  PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts,
                  JOINT_OBSERVATION_RUN: joint_observation_readouts,
                  EARLY_REFERENCE_RUN: early_reference_readouts,
+                 REFERENCE_COORDINATE_RUN: reference_coordinate_readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
@@ -1366,7 +1424,7 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    native_reference = rt["run_id"] == EARLY_REFERENCE_RUN
+    native_reference = rt["run_id"] in (EARLY_REFERENCE_RUN, REFERENCE_COORDINATE_RUN)
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
@@ -1487,6 +1545,9 @@ def expected(rt):
         evidence.update(solve_strength=.7, cg_steps=4, reference="native_source_aligned_to_coarse_shape",
                         common_dose="identical_coarse_direction_vector_capped_at_both_origins",
                         early_second_solve="fully_recomputed", includes_native_clean=True)
+    if rt["run_id"] == REFERENCE_COORDINATE_RUN:
+        evidence.update(factors=["global_phase", "rms_rescaling", "frozen_output_timing"], full_factorial=True,
+                        reference="same_packet_canonical_and_native_clean", includes_learned_latent=True)
     return evidence
 
 
