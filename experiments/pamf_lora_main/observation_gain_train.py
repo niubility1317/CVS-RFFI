@@ -459,30 +459,34 @@ def objective(model, batch, weights, *, reader=None):
         costs["variance"] = (result.variance.sqrt() - ratio.sqrt()).square().mean() + identity.variance.mean()
     if result.stages[0].noise is not None:
         denominator = power(observed).clamp_min(1e-5)
-        costs["noise"] = sum(relative_error(stage.noise, noise, denominator) for stage in result.stages) / 2
-        costs["direction"] = sum(relative_error(stage.direction, noise, denominator) for stage in result.stages) / 2
-        costs["clean_noise"] = sum(power(stage.noise).mean() for stage in identity.stages) / 2
+        # After a carried edit, compare the cumulative removal against the original noise.
+        # Detach the offset so this loss teaches the incremental heads what remains.
+        def cumulative(local, stage):
+            return local if stage.observation_offset is None else local + stage.observation_offset.detach()
+
+        noise_estimates = tuple(cumulative(stage.noise, stage) for stage in result.stages)
+        directions = tuple(cumulative(stage.direction, stage) for stage in result.stages)
+        costs["noise"] = sum(relative_error(estimate, noise, denominator) for estimate in noise_estimates) / 2
+        costs["direction"] = sum(relative_error(estimate, noise, denominator) for estimate in directions) / 2
+        costs["clean_noise"] = sum(power(cumulative(stage.noise, stage)).mean() for stage in identity.stages) / 2
         if weights.get("noise_dose"):
             scale = rms(observed)
-            costs["noise_dose"] = sum(noise_dose_error(stage.noise / scale, noise / scale)
-                                      for stage in result.stages) / 2
+            costs["noise_dose"] = sum(noise_dose_error(estimate / scale, noise / scale) for estimate in noise_estimates) / 2
         if weights.get("noise_overlap"):
-            costs["noise_overlap"] = sum(overlap_noise_error(stage.noise, noise, signal)
-                                         for stage in result.stages) / 2
+            costs["noise_overlap"] = sum(overlap_noise_error(estimate, noise, signal) for estimate in noise_estimates) / 2
         if weights.get("noise_outside"):
-            costs["noise_outside"] = sum(overlap_noise_error(stage.noise, noise, signal, complement=True)
-                                         for stage in result.stages) / 2
+            costs["noise_outside"] = sum(overlap_noise_error(estimate, noise, signal, complement=True)
+                                         for estimate in noise_estimates) / 2
         if weights.get("noise_relative"):
             noise_power = power(noise).clamp_min(1e-8)
-            costs["noise_relative"] = sum(relative_error(stage.noise, noise, noise_power)
-                                          for stage in result.stages) / 2
+            costs["noise_relative"] = sum(relative_error(estimate, noise, noise_power) for estimate in noise_estimates) / 2
         if weights.get("noise_direction"):
             # Compare complex direction separately from magnitude, with a smooth origin.
             target_rms = power(noise).clamp_min(1e-12).sqrt()
             scores = []
-            for stage in result.stages:
-                predicted_rms = (power(stage.noise) + 1e-4).sqrt()
-                alignment = (stage.noise.conj() * noise).real.mean(-1, keepdim=True)
+            for estimate in noise_estimates:
+                predicted_rms = (power(estimate) + 1e-4).sqrt()
+                alignment = (estimate.conj() * noise).real.mean(-1, keepdim=True)
                 scores.append((1. - alignment / (predicted_rms * target_rms)).mean())
             costs["noise_direction"] = sum(scores) / len(scores)
 

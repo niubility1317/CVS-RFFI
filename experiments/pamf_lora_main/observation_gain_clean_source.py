@@ -87,7 +87,8 @@ FIRST_LOCAL_RUN = "20261207-phase1-shared-first-local-spectrum-lora-wisig-s20261
 SIGNAL_GUARD_RUN = "20261207-phase1-shared-observation-signal-guard-lora-wisig-s2026120541-r163"
 SIGNAL_GUARD_RECOVERY_RUN = "20261207-phase1-shared-observation-signal-guard-recovery-lora-wisig-s2026120541-r164"
 SIGNAL_GUARD_RUNS = (SIGNAL_GUARD_RUN, SIGNAL_GUARD_RECOVERY_RUN)
-JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *SIGNAL_GUARD_RUNS)
+STAGE_MEASUREMENT_RUN = "20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166"
+JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
                      DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN,
@@ -481,6 +482,10 @@ TRIALS[SIGNAL_GUARD_RUN] = {
     for mode in ("matched_rms", "projected")
 }
 TRIALS[SIGNAL_GUARD_RECOVERY_RUN] = TRIALS[SIGNAL_GUARD_RUN]
+TRIALS[STAGE_MEASUREMENT_RUN] = {
+    f"second_{mode}": {**TRIALS[JOINT_DOSE_RUN]["dose_source_calibrated"], "second_stage_measurement": mode}
+    for mode in ("original", "carried")
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -538,7 +543,8 @@ def recipe_for(cfg, trial):
     action_options = ("action_half_width", "action_gain_limit", "bound_noise_by_innovation", "cg_steps", "adaptive_solve_strength",
                       "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve",
                       "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context",
-                      "precision_gain", "precision_gain_limit", "prior_activation", "joint_update", "joint_dose_head", "observation_signal_guard")
+                      "precision_gain", "precision_gain_limit", "prior_activation", "joint_update", "joint_dose_head", "observation_signal_guard",
+                      "second_stage_measurement")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -853,6 +859,7 @@ def train(runtime, side, arm):
           first_local_waveform_weight=cfg["loss"].get("first_local_waveform", 0.),
           first_local_spectrum_weight=cfg["loss"].get("first_local_spectrum", 0.),
           observation_signal_guard=cfg["model"].get("observation_signal_guard"),
+          second_stage_measurement=cfg["model"].get("second_stage_measurement"),
           probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
           precision_calibration=cfg["loss"].get("precision_calibration", 0.),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
@@ -990,6 +997,8 @@ def verify_weights(root, side, rt, cfg):
             expected.update(joint_dose_head=True, joint_dose_calibration_weight=trial["joint_dose_calibration"])
         if rt["run_id"] in SIGNAL_GUARD_RUNS:
             expected["observation_signal_guard"] = trial["observation_signal_guard"]
+        if rt["run_id"] == STAGE_MEASUREMENT_RUN:
+            expected["second_stage_measurement"] = trial["second_stage_measurement"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
                             first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
@@ -1085,15 +1094,12 @@ def original_predictions(rt, project, side, cfg):
     return watched
 
 
-def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False):
+def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False, actual_joint_measurement=False):
     scale = rms(observed)
     metrics = {f"stage_{i}_noise_rms_ratio": (rms(stage.noise) / scale).flatten()
                for i, stage in enumerate(result.stages, 1)}
     if simulated_noise is not None:
         reference_rms = rms(simulated_noise)
-        for i, stage in enumerate(result.stages, 1):
-            inner = (stage.noise.conj() * simulated_noise).real.mean(-1, keepdim=True)
-            metrics[f"stage_{i}_noise_cosine"] = (inner / (rms(stage.noise) * reference_rms)).flatten()
         metrics["simulated_noise_rms_ratio"] = (reference_rms / scale).flatten()
     context_signal = getattr(result, "context_signal", None)
     if context_signal is not None:
@@ -1104,6 +1110,12 @@ def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False)
             metrics["context_residual_noise_cosine"] = (inner / (rms(context_residual) * reference_rms)).flatten()
             metrics["context_remaining_noise_rms_ratio"] = (rms(simulated_noise - context_residual) / scale).flatten()
     for i, stage in enumerate(result.stages, 1):
+        stage_noise = simulated_noise
+        if stage_noise is not None:
+            if actual_joint_measurement and stage.observation_offset is not None:
+                stage_noise = stage_noise - stage.observation_offset
+            inner = (stage.noise.conj() * stage_noise).real.mean(-1, keepdim=True)
+            metrics[f"stage_{i}_noise_cosine"] = (inner / (rms(stage.noise) * rms(stage_noise))).flatten()
         weight = getattr(stage, "solve_weight", None)
         if weight is not None:
             metrics[f"stage_{i}_solve_weight"] = weight.flatten()
@@ -1131,12 +1143,14 @@ def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False)
             if stage.trajectory is not None:
                 prior, solved = stage.trajectory[1:]
                 metrics[f"stage_{i}_solve_update_rms_ratio"] = (rms(solved - prior) / scale).flatten()
-            if simulated_noise is not None:
-                inner = (innovation_edit.conj() * simulated_noise).real.mean(-1, keepdim=True)
-                metrics[f"stage_{i}_innovation_edit_noise_cosine"] = (inner / (edit_rms * reference_rms)).flatten()
+            if stage_noise is not None:
+                before = stage_noise - stage.noise
+                edit_reference = before if actual_joint_measurement else stage_noise
+                inner = (innovation_edit.conj() * edit_reference).real.mean(-1, keepdim=True)
+                metrics[f"stage_{i}_innovation_edit_noise_cosine"] = (inner / (edit_rms * rms(edit_reference))).flatten()
                 if solve_gain:
-                    before = simulated_noise - stage.noise
-                    after = before - innovation_edit
+                    applied_edit = stage.joint_dose * innovation_edit if actual_joint_measurement else innovation_edit
+                    after = before - applied_edit
                     metrics[f"stage_{i}_remaining_noise_before_ratio"] = (rms(before) / scale).flatten()
                     metrics[f"stage_{i}_remaining_noise_after_ratio"] = (rms(after) / scale).flatten()
         predicted = getattr(stage, "log_band_variance", None)
@@ -1246,10 +1260,22 @@ def predict(runtime, side):
             for arm, model in models.items():
                 run = model._restore(raw, capture=True, reference=clean_reference)
                 if action_batch is not None:
-                    for key, values in action_evidence(run, raw, noise_truth, solve_gain=model.innovation_at_solve).items():
+                    diagnostics = action_evidence(
+                        run, raw, noise_truth, solve_gain=model.innovation_at_solve,
+                        actual_joint_measurement=rt["run_id"] == STAGE_MEASUREMENT_RUN)
+                    for key, values in diagnostics.items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
+                if rt["run_id"] == STAGE_MEASUREMENT_RUN:
+                    scale = rms(raw).flatten()
+                    for i, stage in enumerate(run.stages, 1):
+                        offset = stage.observation_offset
+                        for label, field in (("observation_offset", offset), ("input_innovation", stage.trajectory[0]),
+                                             ("local_noise", stage.noise)):
+                            value = (field.abs().square().mean(-1).sqrt() / scale if field is not None
+                                     else torch.zeros_like(scale))
+                            action_batch[arm].setdefault(f"stage_{i}_{label}_rms_ratio", []).extend(value.tolist())
                 if rt["run_id"] in SIGNAL_GUARD_RUNS:
                     for i, stage in enumerate(run.stages, 1):
                         predicted = raw - stage.trajectory[0]
@@ -1503,11 +1529,12 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "hard": delta(first[1:], parent_first[1:]),
             }
             stage_control = {"first_local_spectrum": "first_local_waveform",
-                             "signal_projected": "signal_matched_rms"}.get(arm)
+                             "signal_projected": "signal_matched_rms", "second_carried": "second_original"}.get(arm)
             if stage_control is not None:
                 control = decisions[:, list(arms).index(stage_control), modes.index("stage1_solved_observed")] == truth
                 name = {"first_local_waveform": "first_stage_vs_local_waveform_first_stage",
-                        "signal_matched_rms": "first_stage_vs_matched_rms_first_stage"}[stage_control]
+                        "signal_matched_rms": "first_stage_vs_matched_rms_first_stage",
+                        "second_original": "first_stage_vs_original_measurement_first_stage"}[stage_control]
                 report[arm][name] = {
                     "scenes": {scene: delta(first[j], control[j]) for j, scene in enumerate(original.VIEWS)},
                     "hard": delta(first[1:], control[1:]),
@@ -1534,7 +1561,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "canonical_prior": "bounded_control", "radial": "cartesian", "native_output": "native_phase",
                         "peer_calibration": "clean_calibration", "clean_solved_early": "clean_solved",
                         "dose_source_calibrated": "dose_end_to_end", "first_local_spectrum": "first_local_waveform",
-                         "signal_projected": "signal_matched_rms"}
+                        "signal_projected": "signal_matched_rms", "second_carried": "second_original"}
         references = {"fixed": ("undamped",), "calibrated": ("undamped", "fixed")}.get(arm, ())
         if arm in matched_arms:
             references = (matched_arms[arm],)
@@ -1599,7 +1626,7 @@ def score(runtime):
                      JOINT_DOSE_RUN: (DELIVERED_TRAJECTORY_RUN, "clean_solved", "matched_r155_clean_solved"),
                      FIRST_LOCAL_RUN: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated"),
                      **{run: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated")
-                        for run in SIGNAL_GUARD_RUNS}}
+                        for run in (STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS)}}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
@@ -1614,7 +1641,7 @@ def score(runtime):
             parent_arms = list(TRIALS[matched_run])
             matched_action[side] = {arm: parent[3][:, parent_arms.index(matched_arm or arm), READOUTS.index("final")]
                                     for arm in TRIALS[rt["run_id"]]}
-            if rt["run_id"] in (FIRST_LOCAL_RUN, *SIGNAL_GUARD_RUNS):
+            if rt["run_id"] in (FIRST_LOCAL_RUN, STAGE_MEASUREMENT_RUN, *SIGNAL_GUARD_RUNS):
                 stage_mode = readouts(matched_run).index("stage1_solved_observed")
                 matched_first[side] = parent[3][:, parent_arms.index(matched_arm), stage_mode]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():

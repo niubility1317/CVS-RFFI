@@ -520,6 +520,7 @@ class StageRead(NamedTuple):
     joint_stability: torch.Tensor | None = None
     equation: JointEquation | None = None
     joint_dose: torch.Tensor | None = None
+    observation_offset: torch.Tensor | None = None
 
 
 class JointEquation(NamedTuple):
@@ -795,6 +796,12 @@ class ObservationGainRestorer(nn.Module):
         self.joint_dose = JointDose() if config.get("joint_dose_head") else None
         if self.joint_dose is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Joint dose requires fixed damping and time-frequency real gain")
+        self.second_stage_measurement = config.get("second_stage_measurement")
+        if self.second_stage_measurement is not None and (
+            self.second_stage_measurement not in ("original", "carried")
+            or self.joint_dose is None or arm not in OBSERVATION_ARMS
+        ):
+            raise ValueError("Second-stage measurement requires a fixed joint-dose observation solve")
         guard = config.get("observation_signal_guard")
         if guard is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Observation signal protection requires the joint time-frequency real-gain solve")
@@ -987,7 +994,14 @@ class ObservationGainRestorer(nn.Module):
         precision_errors, stability_errors = [], []
         joint_dose_errors = []
         variance = None
+        carried_observation = observed
         for index in range(2):
+            observation_offset = None
+            if index == 1 and self.second_stage_measurement == "carried":
+                observation_offset = (observed - carried_observation) * scale
+                observed = carried_observation
+                repeat = periodic_innovation(observed)
+                context_residual = observed - normalized_context if normalized_context is not None else None
             projected = timing.apply(state) if action is None else action.apply(state)
             innovation = observed - projected
             features = self.stage.features(observed, projected, innovation, repeat)
@@ -1016,7 +1030,9 @@ class ObservationGainRestorer(nn.Module):
                             use_innovation=not self.innovation_at_solve, context_residual=context_residual)
                     if signal_guard is not None:
                         noise = signal_guard(noise, projected)
-                    if cfg.get("bound_noise_by_innovation", False):
+                    if cfg.get("bound_noise_by_innovation", False) or (
+                        index == 1 and self.second_stage_measurement is not None
+                    ):
                         # Bound the correction by the observed residual in the same coordinates.
                         budget = (rms(innovation) - 1e-6).clamp_min(0.)
                         multiplier = (budget / rms(noise)).clamp(max=1.)
@@ -1191,6 +1207,9 @@ class ObservationGainRestorer(nn.Module):
                             loss = F.smooth_l1_loss(calibrated, target, beta=.1, reduction="none")
                             joint_dose_errors.append((usable * loss).mean())
                         rhs = measured_rhs + dose * learned_rhs
+                        if index == 0 and self.second_stage_measurement == "carried":
+                            # Preserve the observation term at the dose used by this solve.
+                            carried_observation = measurement + dose * correction if apply_gain else measurement
                         if capture_joint:
                             equation = JointEquation(state, dose * prior_edit, measured_rhs + dose * gain_rhs,
                                                      solve_action, weight, steps, stage_precision, diagonal)
@@ -1232,7 +1251,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
-                                    stability_fraction, equation, dose))
+                                    stability_fraction, equation, dose, observation_offset))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
