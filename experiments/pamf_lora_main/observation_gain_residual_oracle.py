@@ -17,6 +17,7 @@ from . import observation_gain_receive_support as receive_support
 from . import observation_gain_stage_fates as stage_fates
 from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
+from . import observation_gain_stage_measurement_terms as measurement_terms
 from . import simulator_disturbance_counterfactual as simulator_disturbance
 from . import simulator_joint_terms, simulator_measurement_carry
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
@@ -64,8 +65,10 @@ SIMULATOR_FROZEN_DIAGNOSTICS = {
     **dict.fromkeys(SIMULATOR_CARRY_RUNS, simulator_measurement_carry),
 }
 SIMULATOR_FROZEN_RUNS = tuple(SIMULATOR_FROZEN_DIAGNOSTICS)
-FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS)
-NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
+STAGE_MEASUREMENT_TERMS_RUN = "20261207-diagnostic-source-v-carried-second-terms-lora-wisig-s2026120541-r169"
+FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
+               *SIMULATOR_FROZEN_RUNS)
+NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -329,6 +332,9 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", stage_dose.MODES, stage_dose.CONTRASTS)
     if run_id == DELIVERED_STEP_RUN:
         return Diagnostic(protocol.JOINT_DOSE_RUN, "dose_source_calibrated", delivered_step.MODES, delivered_step.CONTRASTS)
+    if run_id == STAGE_MEASUREMENT_TERMS_RUN:
+        return Diagnostic(protocol.STAGE_MEASUREMENT_RUN, "second_carried", measurement_terms.MODES,
+                          measurement_terms.CONTRASTS)
     if run_id in SIMULATOR_FROZEN_DIAGNOSTICS:
         module = SIMULATOR_FROZEN_DIAGNOSTICS[run_id]
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", module.MODES, module.CONTRASTS)
@@ -1512,6 +1518,7 @@ def predict(runtime, side):
                  RECEIVE_SUPPORT_RUN: receive_support.readouts,
                  STAGE_DOSE_RUN: stage_dose.readouts,
                  DELIVERED_STEP_RUN: delivered_step.readouts,
+                 STAGE_MEASUREMENT_TERMS_RUN: measurement_terms.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
@@ -1646,10 +1653,11 @@ def predict(runtime, side):
             for column, anchor in stage_dose.PARENT_READOUTS.items():
                 if not np.array_equal(decided[plan.modes.index(column)], old[j, arm, parent_modes.index(anchor), subset]):
                     raise ValueError("A fixed stage-dose readout disagrees with the frozen parent scalar dose")
-        if rt["run_id"] == DELIVERED_STEP_RUN:
+        if rt["run_id"] in (DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN):
             anchor = protocol.readouts(plan.parent).index("stage1_solved_observed")
             if not np.array_equal(decided[plan.modes.index("stage_one")], old[j, arm, anchor, subset]):
                 raise ValueError("The first-stage output changed from the frozen parent")
+        if rt["run_id"] == DELIVERED_STEP_RUN:
             if not np.array_equal(decided[plan.modes.index("quarter_second")], stage_quarter[j]):
                 raise ValueError("The quarter second-stage output changed from R159")
         if rt["run_id"] in SIMULATOR_FROZEN_RUNS:
@@ -1779,6 +1787,10 @@ def expected(rt):
                         same_first_stage=True, shared_second_innovation_budget=True,
                         second_stage_factors=["carry_accepted_measurement", "learn_residual_disturbance"],
                         oracle_input="same_packet_received_minus_noiseless_source_simulation")
+    if rt["run_id"] == STAGE_MEASUREMENT_TERMS_RUN:
+        evidence.update(stage=2, same_first_stage=True, same_stage_two_prior=True, same_normal_operator=True,
+                        second_stage_edit_doses={name: list(doses) for name, doses in measurement_terms.DOSES.items()},
+                        first_stage_anchor=plan.parent, simulator_reads=0, clean_reference_inputs=0)
     return evidence
 
 
@@ -1840,7 +1852,8 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
+                                *SIMULATOR_FROZEN_RUNS):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1877,7 +1890,8 @@ def score(runtime):
                     interactions[stage] = dict(net=int(paired.sum()),
                         ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
                 results[scene]["term_interactions"] = interactions
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
+                                *SIMULATOR_FROZEN_RUNS):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
@@ -1903,9 +1917,11 @@ def score(runtime):
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
             if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN,
-                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, *SIMULATOR_CARRY_RUNS):
+                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN, STAGE_MEASUREMENT_TERMS_RUN, *SIMULATOR_CARRY_RUNS):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
+                elif rt["run_id"] == STAGE_MEASUREMENT_TERMS_RUN:
+                    values = measurement_terms.interaction(hits)
                 elif rt["run_id"] in SIMULATOR_CARRY_RUNS:
                     values = simulator_measurement_carry.interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
