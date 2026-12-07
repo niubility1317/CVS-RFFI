@@ -47,6 +47,7 @@ BALANCED_AUDIT_RUN = '20261208-diagnostic-lora-dura-balanced-direction-dose-s202
 PACKET_AUDIT_RUN = '20261208-diagnostic-lora-dura-packet-signature-span-s2026112559-r01'
 SPECTRAL_AUDIT_RUN = '20261208-diagnostic-lora-dura-spectral-band-complements-s2026112559-r01'
 BAND_SWAP_RUN = '20261208-diagnostic-lora-dura-middle-band-swap-s2026112559-r01'
+MIDDLE_QUADRATURE_RUN = '20261208-diagnostic-lora-dura-middle-quadrature-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -78,6 +79,14 @@ BAND_SWAP_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'r48', 'new_with_r
                    'new_exact_middle_matched', 'new_exact_middle_full', 'exact_shape')
 BAND_SWAP_METRICS = ('new_middle_power', 'r48_middle_power', 'exact_middle_power', 'r48_at_new_power',
                      'new_at_r48_power', 'exact_at_new_power', 'new_middle_cosine', 'r48_middle_cosine')
+QUADRATURE_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'matched_radial', 'matched_tangent',
+                    'matched_quadratures', 'new_exact_middle_matched', 'new_exact_middle_full',
+                    'full_radial', 'full_tangent', 'exact_shape')
+QUADRATURE_CONTROLS = ('direct', 'exact_noise', 'r31', 'learned', 'new_exact_middle_matched',
+                       'new_exact_middle_full', 'exact_shape')
+QUADRATURE_METRICS = ('learned_radial_power', 'learned_tangent_power', 'exact_radial_power', 'exact_tangent_power',
+                      'matched_radial_power', 'matched_tangent_power', 'learned_middle_power', 'exact_middle_power',
+                      'radial_cosine', 'tangent_cosine')
 
 
 def split_direction(edit, exact_edit):
@@ -295,7 +304,44 @@ def band_swap_readouts(head, backbone, dura, threshold, raw, exact):
     return results, metric
 
 
+def split_local_quadrature(edit, baseline):
+    """Use the received carrier phase to split amplitude and phase directions."""
+    level = baseline.abs()
+    axis = torch.where(level > 0, baseline / level.clamp_min(torch.finfo(level.dtype).tiny), 1.)
+    coordinates = edit * axis.conj()
+    return coordinates.real * axis, 1j * coordinates.imag * axis
+
+
+def middle_quadrature_edits(learned, shape, baseline, chirp):
+    middle, exact_middle = (dechirped_shape_bands(x, baseline, chirp)[0][1] for x in (learned, shape))
+    radial, tangent = split_local_quadrature(middle, baseline)
+    exact_radial, exact_tangent = split_local_quadrature(exact_middle, baseline)
+    matched_radial = match_edit_norm(exact_radial, radial)
+    matched_tangent = match_edit_norm(exact_tangent, tangent)
+    others = learned - middle
+    edits = (others + (matched_radial + tangent), others + (radial + matched_tangent),
+             others + (matched_radial + matched_tangent), others + match_edit_norm(exact_middle, middle),
+             others + exact_middle, others + (exact_radial + tangent), others + (radial + exact_tangent))
+    components = radial, tangent, exact_radial, exact_tangent, matched_radial, matched_tangent, middle, exact_middle
+    powers = [x.abs().square().mean(-1) for x in components]
+    cosines = [(guess.conj() * truth).real.mean(-1) / norm.clamp_min(1e-12)
+               for guess, truth, norm in ((radial, exact_radial, powers[0].sqrt() * powers[2].sqrt()),
+                                          (tangent, exact_tangent, powers[1].sqrt() * powers[3].sqrt()))]
+    return edits, torch.stack((*powers, *cosines), dim=-1)
+
+
+def middle_quadrature_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, shape, _, _ = response_terms(head, dura, raw, exact)
+    alternatives, metrics = middle_quadrature_edits(learned, shape, observed - removed, head.chirp)
+    edits = (torch.zeros_like(learned), learned, *alternatives, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    return results, metrics
+
+
 def audit_modes(rt):
+    if rt.get('middle_quadrature', False):
+        return QUADRATURE_MODES, QUADRATURE_METRICS
     if rt.get('band_supervision', False):
         return BAND_SWAP_MODES, BAND_SWAP_METRICS
     if rt.get('spectral_directions', False):
@@ -322,9 +368,12 @@ def predict(rt):
     packet = rt.get('packet_geometry', False)
     spectral = rt.get('spectral_directions', False)
     band_swap = rt.get('band_supervision', False)
+    quadrature = rt.get('middle_quadrature', False)
     balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if band_swap:
+    if quadrature:
+        render = partial(middle_quadrature_readouts, head)
+    elif band_swap:
         backbone, _ = spectral_backbone(rt, contract)
         render = partial(band_swap_readouts, head, backbone)
     elif spectral:
@@ -364,7 +413,7 @@ def predict(rt):
     archives = [(Path(parent_root), ('chirp_noise_only',)), (Path(rt['fit_root']), ('direct', 'exact_noise', 'chirp_noise_only'))]
     if balanced:
         archives.append((Path(rt['wiener_joint_shape_fit_root']), ('chirp_noise_only',)))
-    if band_swap:
+    if band_swap and not quadrature:
         archives.append((Path(rt['wiener_spectral_fit_root']), ('chirp_noise_only',)))
     expected_rows = []
     for path, expected_modes in archives:
@@ -377,6 +426,16 @@ def predict(rt):
         with np.load(path / 'predictions.npz', allow_pickle=False) as archive:
             expected_rows.append({scene: archive[scene][indices] for scene in SCENES})
     parent, new, *extra = expected_rows
+    if quadrature:
+        prior = Path(rt['band_swap_audit_root'])
+        stamp = read(prior / 'source-predictions.json')
+        if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['source_truth_reads'], stamp['target_reads']) != (
+                'PREDICTIONS_FROZEN', ids, list(SCENES), 0, 0):
+            raise ValueError('Expected same-row source middle-band swap controls')
+        indices = [stamp['modes'].index(name) for name in QUADRATURE_CONTROLS]
+        with np.load(prior / 'predictions.npz', allow_pickle=False) as archive:
+            quadrature_controls = {scene: archive[scene][indices] for scene in SCENES}
+        quadrature_indices = [modes.index(name) for name in QUADRATURE_CONTROLS]
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
     predictions, waveform = {}, {}
@@ -393,6 +452,8 @@ def predict(rt):
             controls = np.concatenate((new[scene][:2], parent[scene], new[scene][2:], *(x[scene] for x in extra)))
             if not np.array_equal(values[:len(controls)], controls):
                 raise ValueError(f'Shape direction diagnostics failed to reproduce the registered source baseline at {scene}')
+            if quadrature and not np.array_equal(values[quadrature_indices], quadrature_controls[scene]):
+                raise ValueError(f'Middle quadrature diagnostics failed to reproduce earlier middle-band controls at {scene}')
             predictions[scene] = values
             waveform[scene] = np.asarray(powers).mean(0).tolist()
             print('OBSERVATION_SHAPE_DIRECTION_PREDICTED', scene, len(jobs), flush=True)
@@ -418,6 +479,7 @@ def main():
     audit.add_argument('--packet-span', action='store_true')
     audit.add_argument('--spectral-bands', action='store_true')
     audit.add_argument('--middle-band-swap', action='store_true')
+    audit.add_argument('--middle-quadrature', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -428,10 +490,12 @@ def main():
         private = args.private_ceiling
         joint = args.joint_dose
         packet = args.packet_span
-        band_swap = args.middle_band_swap
+        quadrature = args.middle_quadrature
+        band_swap = args.middle_band_swap or quadrature
         spectral = args.spectral_bands or band_swap
         balanced = args.balanced_dose or packet or spectral
-        run = (BAND_SWAP_RUN if band_swap else SPECTRAL_AUDIT_RUN if spectral else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
+        run = (MIDDLE_QUADRATURE_RUN if quadrature else BAND_SWAP_RUN if band_swap else SPECTRAL_AUDIT_RUN if spectral
+               else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
                else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN)
         fit_run = (WIENER_BAND_SUPERVISION_RUN if band_swap else WIENER_SPECTRAL_DIRECTION_RUN if spectral
                    else WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
@@ -449,7 +513,7 @@ def main():
                   wiener_exact_shape=True, exact_peer=not paired_response, paired_identity=True, peer_reference=True,
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
                   joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet, noise_redraw=paired_response,
-                  spectral_directions=spectral, band_supervision=band_swap,
+                  spectral_directions=spectral, band_supervision=band_swap, middle_quadrature=quadrature,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -467,7 +531,11 @@ def main():
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
         if band_swap:
             rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
-            rt['external_releases'].append(str(runs / WIENER_SPECTRAL_DIRECTION_RUN / 'source-predictions.json'))
+            rt['external_releases'].append(rt['wiener_spectral_fit_root'] if quadrature else
+                                           str(runs / WIENER_SPECTRAL_DIRECTION_RUN / 'source-predictions.json'))
+        if quadrature:
+            rt['band_swap_audit_root'] = str(runs / BAND_SWAP_RUN)
+            rt['external_releases'].append(str(runs / BAND_SWAP_RUN / 'source-predictions.json'))
         if packet:
             rt['training_release_root'] = str(releases / f'{TRAIN_RUN}-release')
             rt['external_releases'].append(rt['training_release_root'])

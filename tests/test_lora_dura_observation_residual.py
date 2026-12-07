@@ -1429,3 +1429,30 @@ def test_fixed_carrier_blend_trains_prior_on_the_waveform_without_gradients_to_b
     (edit - target).abs().square().mean().backward()
     assert head.refinement.context[-1].weight.grad.abs().sum() > 0
     assert head.refinement.blend == .5 and head.refinement.blend.grad is None
+
+
+def test_middle_quadrature_interventions_keep_each_dose_and_reproduce_joint_direction():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import (
+        middle_band_swaps, middle_quadrature_edits, split_local_quadrature,
+    )
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    phase = torch.arange(len(chirp), dtype=torch.float64) * (2 * torch.pi / len(chirp))
+    radial = chirp * torch.cos(12 * phase).to(chirp.real.dtype)
+    tangent = 1j * chirp * torch.sin(19 * phase).to(chirp.real.dtype)
+    far = chirp * torch.cos(45 * phase).to(chirp.real.dtype)
+    baseline, radial, tangent, far = (x.repeat(8)[None] for x in (chirp, radial, tangent, far))
+    learned = .2 * radial + .4 * tangent + .2 * far
+    shape = -.3 * radial - .1 * tangent
+    r, t = split_local_quadrature(learned, baseline)
+    torch.testing.assert_close(r + t, learned)
+    torch.testing.assert_close((r.conj() * t).real, torch.zeros_like(learned.real), atol=1e-7, rtol=0)
+    edits, _ = middle_quadrature_edits(learned, shape, baseline, chirp)
+    expected = (-.2 * radial + .4 * tangent, .2 * radial - .4 * tangent, -.2 * radial - .4 * tangent)
+    for result, replacement in zip(edits[:3], expected, strict=True):
+        torch.testing.assert_close(result, replacement + .2 * far)
+        torch.testing.assert_close(result.abs().square().sum(-1), learned.abs().square().sum(-1))
+    existing, _ = middle_band_swaps(learned, learned, shape, baseline, chirp)
+    torch.testing.assert_close(edits[3], existing[2])
+    torch.testing.assert_close(edits[4], existing[3])
