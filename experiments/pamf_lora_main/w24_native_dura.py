@@ -65,8 +65,12 @@ class NativeDura(nn.Module):
         action, variance = self.estimator(received, coarse)
         return coarse, action, variance
 
-    def unroll(self, received, coarse, action, variance):
+    def unroll(self, received, coarse, action, variance, *, measurement=None):
         observed = complex_iq(received)
+        if measurement is not None:
+            if measurement.shape != observed.shape or measurement.dtype != observed.dtype:
+                raise ValueError('Expected a matching complex measurement for every packet')
+            observed = measurement
         current = coarse
         logvar = (variance.log().clamp(-16, 4) / 8)[:, None, None].expand(-1, 1, NATIVE_LENGTH)
         variance = variance[:, None].expand_as(observed.real)
