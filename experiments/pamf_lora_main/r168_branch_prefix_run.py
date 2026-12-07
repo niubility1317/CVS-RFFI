@@ -287,7 +287,7 @@ def score(rt):
     print("SOURCE_TRUTH_LAST_COMPLETE",len(SIDES),len(TESTS),len(MODES),flush=True)
 
 
-def dispatch(runtime,rt):
+def dispatch(runtime,rt,*,pre_prediction_stage="fit"):
     root=Path(rt["run_root"])
     root.mkdir()
     for side in SIDES:
@@ -306,12 +306,12 @@ def dispatch(runtime,rt):
             print("WORKER",stage,side,p.pid,gpu,flush=True)
             if p.wait():
                 raise RuntimeError(f"{stage}/{side} failed")
-    def fit_predict(side):
-        child("fit",side)
+    def run_side(side):
+        child(pre_prediction_stage,side)
         child("predict",side)
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            futures=[pool.submit(fit_predict,side) for side in SIDES]
+            futures=[pool.submit(run_side,side) for side in SIDES]
             for future in futures:
                 future.result()
         atomic(root/"state.json",dict(status="PREDICTIONS_FROZEN",target_reads=0))
