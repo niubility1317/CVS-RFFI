@@ -1,0 +1,166 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01",
+  "group_id": "r168-wisig-simulator-channel-transfer",
+  "display_name": "R168 固定物理反演在 WiSig 十类模拟信道上的配对诊断",
+  "description": "沿用历史 60 个 WiSig 源 V 包及 70 个条件的同一次生成结果，比较直通、逐点精确减扰、原版 R168 独立物理反演的识别准确率。不训练。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [
+    "R168 WiSig 十类信道"
+  ],
+  "tags": [
+    "WiSig",
+    "multi-family",
+    "source-only",
+    "simulator-oracle",
+    "truth-last"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261125-diagnostic-wisig-joint-sparse-full-s2026112511-r01",
+    "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168"
+  ],
+  "replaces_run_id": null,
+  "authorization": "2026-12-07 用户要求对引用聊天的全部干扰条件测试 R168。沿用该聊天的 WiSig 源域确认集。",
+  "code": {
+    "commit": "a31d274a43da271c33a4cdedf8ec992aef1b932c",
+    "checkout": "E:/codex/home/worktrees/r168-wisig-channels/CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/wisig_r168_channel_panel.py",
+      "/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-diagnostic-wisig-joint-sparse-full-s2026112511-r01-release/runtime.json"
+    ]
+  },
+  "data": {
+    "dataset": "WiSig ManySig Main 7/63/30",
+    "version": "源 split 392005，复用 60 包十类信道确认面板",
+    "representation": "complex64 [B,256] / 25 MS/s；Practical 为 post-sync、no-EQ、reflect，其他使用归档仿真定义",
+    "contract_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/complete.json",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261125-diagnostic-wisig-joint-sparse-full-s2026112511-r01/paired.npz 和历史固定的 source V 抽样入口；新 IDs 按归档 clean IQ 逐值对齐。",
+    "label_map_ref": "R168 同源 WiSig Tri-SIG-TIME SSL F0 的 6 类默认头顺序",
+    "source_receivers": [
+      1,
+      3,
+      4,
+      6,
+      8
+    ],
+    "target_receivers": [],
+    "source_days": [
+      1,
+      2,
+      3
+    ],
+    "target_days": [],
+    "tx_sets_ref": "原 F0 的同源六类闭集，class index 由原 source V 的独立真值匹配",
+    "roles": {
+      "L_s": null,
+      "U_s": "仅取两个同合同源 U 包用于冻结识别器 smoke，隐藏 TX",
+      "V": "每 RX/day 四包，共 60 个原物理包；复用原始 44 和双倍功率 26 条件，另加 clean"
+    },
+    "train_ratio": "No training",
+    "capsule_id": null,
+    "split_id": "WiSig ManySig Main 392005 source-only",
+    "validation_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261019-phase1-reception-restoration-selfsup-manysig-m6-r02/cache/validation/manifest.json",
+    "support_query_ref": null,
+    "leo_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-diagnostic-wisig-joint-sparse-full-s2026112511-r01-release/runtime.json，归档标签顺序，完整覆盖三种弱 LEO、旧卫星及十类矩阵"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "无目标或 query。预测阶段不读取 source V TX，独立 CPU scorer 只在全部 71 条件预测冻结后连接同合同源 V 标签。",
+    "external_method_exception": null,
+    "claim_scope": "使用实际附加扰动和匹配逐包模拟器接收算子的 WiSig 源域反事实诊断。"
+  },
+  "checkpoint": {
+    "initialization": "R168 独立物理解是固定的 0.05 ridge、12 步 CG，无恢复器权重。冻结 WiSig 默认头与 R168 一致。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261125-phase1-wisig-native-fir-source-m4-r01-release/runtime.json",
+        "role": "R168 使用的固定 Tri-SIG-TIME SSL F0 识别器加载入口"
+      }
+    ],
+    "contract_check_ref": "20261207-diagnostic-source-v-simulator-measurement-carry-recovery-lora-wisig-s2026120541-r168 / WiSig 识别器及 source truth provider",
+    "provenance_verdict": "R168 同合同 Main split、默认头与固定 source-only 识别器。",
+    "selection_rule": "预登记三臂与全部条件；无候选选择或反馈。"
+  },
+  "execution": {
+    "host": "N607 ordinary account",
+    "launch_owner": "当前 R168 十类信道 Codex 任务",
+    "gpu_policy": "单个预测进程，物理 GPU6，随后独立 CPU scorer。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01",
+    "local_artifact_root": "E:/type10-7/local_artifacts/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_r168_channel_panel dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01-release/runtime.json",
+    "stop_rule": "不能复现历史接收/无噪 IQ、前向或实线性伴随失配、无查询 smoke 或预测矩阵/真值配对失败时停止。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/predict.log",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/score.log"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "识别正确数及比例，改对、误改、净差，配对 RX/day 分层包重采样 95% 区间",
+      "恢复前后原始 IQ 波形 NMSE 中位数"
+    ],
+    "dimensions": [
+      "family",
+      "condition",
+      "power",
+      "readout",
+      "rx",
+      "day",
+      "tx"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_r168_channel_panel score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "wisig-r168-oracle-all-ten",
+      "method": "R168 exact-subtraction physical readout",
+      "purpose": "原始 44 条件与双倍功率 26 条件加 Clean，在同包上比较 raw、exact_subtract、r168_physical",
+      "config_ref": "experiments/pamf_lora_main/wisig_r168_channel_panel.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01-release/runtime.json",
+      "data_overrides": {
+        "source_packets": 60,
+        "original_conditions": 44,
+        "double_power_conditions": 26,
+        "clean_control": 1,
+        "truth_in_prediction": false
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": 2026112511,
+        "augmentation": 2026112511,
+        "support": null,
+        "evaluation": 2026120711
+      },
+      "seed_notes": "本诊断无新识别器 model seed，复用 R168 同侧固定 checkpoint；数据种子与归档 60 包一致。Practical 按历史 2026101901、2026101902 确定包与接收会话种子，其他信道按 2026112511 加原条件偏移。无 support 或优化。",
+      "k": null,
+      "scenario": "十类、70 干扰条件和 Clean",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "budget_ref": "固定物理反演 12 步 CG，ridge 0.05。",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/predict.log",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.wisig_r168_channel_panel predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01-release/runtime.json",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-r168-wisig-ten-channel-s2026112511-r01/scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "额外的 Strong Full Low Urban 双倍功率项已经属于原 26 条件。仿真中世界的 AGC、归一化及双倍功率构造系数在各自同包反演中固定。"
+  ],
+  "registered_at": "2026-12-07T07:15:29+00:00"
+}
