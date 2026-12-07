@@ -23,7 +23,7 @@
 
 主论文设置沿用 clean 和六种 practical 视图、cross-date/cross-RX/cross-both 及既有冻结 DURA-LU 对照；补充设置沿用原始对应视图和目标划分，仅用 raw 读出。目标预测冻结后由独立评分程序关联真值。
 
-2026-12-07 用户提供的项目规则还要求训练后的每行分别完成 `leo_clear_weak`、`leo_low_elev_weak`、`leo_rain_weak` 评测。当前代码仅排入 clean 和六种 practical，三种 weak 场景的数据及评测链接入尚未完成；应补齐并保存逐场景指标后再将实验标记为完成。
+2026-12-07 用户明确指定本次使用 clean 和六种 practical 环境测试，无需额外的 `leo_weak` 信道测试。逐环境报告 accuracy 和 macro-F1，并按既有预测冻结、独立评分和结果登记流程完成实验。
 
 ## 执行与存储
 
