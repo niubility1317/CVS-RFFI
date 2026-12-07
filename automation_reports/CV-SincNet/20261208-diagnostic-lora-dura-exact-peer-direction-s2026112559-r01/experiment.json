@@ -1,0 +1,183 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01",
+  "group_id": "phase1-lora-dura-w24-aperture-gap",
+  "display_name": "LoRa DURA 精确监督后的形状方向分解",
+  "description": "冻结跨 chirp 精确监督臂和局部形状父版。对每条 chirp 把学习修正投影到同包精确可行修正的实方向，另保留其正交分量。在源域固定主观测核对原修正、半量修正、仅真值同方向分量、仅正交分量以及半量和全量精确修正。用同一冻结 E104 区分修正量和修正方向对识别的贡献。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "source-diagnostic",
+    "oracle",
+    "context"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-exact-peer-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-shape-anchor-oracle-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "202d1c88125862e30ffc392b69fb5396f1de22e8",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "同一 300 包源 V 面板，另用一个源 U 包进行真实冒烟。",
+    "label_map_ref": "LoRa source V CPU scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "原生 Full。Clean、高郊区、低城区。同一物理包固定作用独立重抽；源 V 面板固定，预测冻结后连接真值。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "源域机制诊断。仿真精确无新增噪声和额外重抽仅用于源 V 反事实。无目标路径及训练更新。"
+  },
+  "checkpoint": {
+    "initialization": "零训练。冻结源 U 跨 chirp 精确监督臂、局部形状父版及其来源、原生 DURA 和 E104。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相减扰头和逐包预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 系统去偏权重及逐包预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-exact-peer-s2026120773-r01",
+        "role": "冻结跨 chirp 精确监督输出"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结父局部形状输出"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父权重同 LoRa split、U/L 物理数据角色和 8192 点表示，三段逐级源域冻结。没有目标或 TX 标签传入新增模块拟合。",
+    "selection_rule": "复用已冻结的最终精确监督臂和父版，仅源域 300 同包诊断。"
+  },
+  "execution": {
+    "host": "N607 predictor and independently spawned CPU scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 7、3、0、2、6。至少 12 GiB 剩余，单 run 一个进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/release",
+    "stop_rule": "源数据/冻结配对错位，输入越界，真实 E104 检查失败或合法覆盖不完整时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/source-scores.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/waveform.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "同包正确数及方向/幅度配对净差",
+      "同向修正和正交修正的原生相对能量"
+    ],
+    "dimensions": [
+      "physical packet",
+      "scene",
+      "source RX",
+      "context factor"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:score-audit"
+  },
+  "rows": [
+    {
+      "row_id": "w24-exact-peer-direction-s2026112559",
+      "method": "逐 chirp 实方向投影与半量修正反事实",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:MODES,SCENES",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "模拟器主观测 2026112207，配对重抽 2026120774，E104 训练种子 2026092702。零拟合。",
+      "k": null,
+      "scenario": "源域 Clean、高郊区、低城区",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "300 个源 V 包，Clean、高郊区、低城区，共 9 路冻结读出。",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01/release",
+      "expected_artifacts": [
+        "smoke.json",
+        "state.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "source-scores.json",
+        "waveform.json"
+      ]
+    }
+  ],
+  "notes": [
+    "无噪声参考仅进入源反事实，不改变权重。",
+    "直通、精准扣噪和两个冻结恢复器的仅减扰判决必须逐包复现。",
+    "两种精确方向投影只用于源 V 干预，真实 TX 标签独立 CPU 后置打开。目标访问为 0。"
+  ],
+  "registered_at": "2026-12-07T18:37:46+00:00"
+}
