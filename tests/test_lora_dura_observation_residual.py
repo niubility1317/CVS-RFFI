@@ -1004,3 +1004,25 @@ def test_private_pair_loss_uses_the_same_physical_scale_and_correct_direction():
     bad = private_response_risk(Aperture(), static, static / ratio, first, second, ratio)
     torch.testing.assert_close(good, torch.tensor(0.), atol=1e-6, rtol=0)
     assert bad > .2
+
+
+def test_private_ceiling_replacement_uses_only_the_candidate_edit_space(monkeypatch):
+    from experiments.pamf_lora_main import w24_observation_direction_audit as audit
+
+    class ZeroEdit:
+        def parent_terms(self, observed, predicted):
+            return torch.zeros_like(observed), observed.real[:, 0] * 0
+
+        def removed_delta(self, observed, predicted, removed, variance, *, geometry):
+            return torch.zeros_like(observed)
+
+    torch.manual_seed(42)
+    raw = torch.randn(1, 8192, dtype=torch.complex64)
+    exact = raw + .1 * torch.randn_like(raw)
+    monkeypatch.setattr(audit, 'observation_context', lambda _, x: (torch.ones(1, 1), x, x))
+    monkeypatch.setattr(audit, 'offband_power', lambda x: torch.ones(x.shape[0]))
+    outputs, energies = audit.private_readouts(ZeroEdit(), None, .5, raw, exact)
+    modes = dict(zip(audit.PRIVATE_MODES, outputs, strict=True))
+    torch.testing.assert_close(modes['matched_exact_private'], raw, atol=0, rtol=0)
+    torch.testing.assert_close(modes['exact_private'] + modes['exact_excluded_shape'] - raw, modes['exact_shape'])
+    torch.testing.assert_close(energies[:, 2] + energies[:, 3], energies[:, 4], atol=1e-7, rtol=0)
