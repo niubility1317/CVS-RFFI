@@ -1,0 +1,222 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 中频相位方向模块",
+  "description": "冻住 R31 基线与旁路，初始化为 R50 时频方向网络。新修正只来自 8 至 32 kHz 滤带、逐条 chirp 复增益投影之后的局部相位方向。训练用模拟器精确的可行相位分量与两次独立加噪。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "chirp",
+    "bounded-update",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-band-supervision-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-middle-quadrature-s2026112559-r01",
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "16f95e421e2d87e6cbe90e7d4331d02a14e20a33",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original source V panel and LoRa target archive slots. 32 each of 15 receivers with fixed 2026120761 positional RNG; existing R168 same physical slots.",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3460,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "父链同一源 U 契约。拟合仅使用源 U、同信道无新增噪声参考与独立重抽。训练零 F、TX、V、目标读取。冻结后源和目标评分独立，目标结果不回流。"
+  },
+  "checkpoint": {
+    "initialization": "从 R50 时域、频域和方向配比参数初始化，重置修正量为零。R31 的实际波形与旁路阈值保持冻结。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-joint-shape-s2026120773-r01",
+        "role": "以同一合法源 U 拟合的两方向卷积初始化",
+        "commit": "8daf38fb6db5e62b5d4b115179797e518d107151"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-balanced-direction-s2026120773-r01",
+        "role": "合规 R44 方向和配比初始化",
+        "commit": "087542f789e515c0e34543866ae26aee41b98177"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01",
+        "role": "R48 完整时域与频域初始化，来自合规源 U",
+        "commit": "8a50abf5102e638fee722da2c71a30ba7152e019"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-band-supervision-s2026120773-r01",
+        "role": "冻结 R50 方向初始化，同一源 U 契约",
+        "commit": "41a6f2add29f5ede147535910510207d273ffc3b"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "固定 3360 源 U 物理包和 100 互斥留出包，固定两份独立噪声与 2560 步。主读出保相位 DURA，480 同行开发包七景和冻结 E104。接近线 Clean≥457、六景≥2575、低城区≥392。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3、0、2、6、7。至少 12 GiB 剩余，单 run 1 个 GPU 进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/release --wiener-middle-phase",
+    "stop_rule": "祖先不匹配、真实 R31 初始逐点不一致、独立重抽失败、非有限更新、预测覆盖或真值后置失败时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/observation-anchor.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/target-predictions.npz",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/state.json",
+    "local_artifacts/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/readback/target-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/source-u-holdout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "七景正确数、准确率、Macro-F1、配对净差及区间",
+      "源 U 中频相位方向余弦、修正剂量、精确剂量及 W24 形状误差"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "wiener-middle-phase-s2026120773",
+      "method": "源模拟器监督的中频局部相位修正",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_anchor_run (RUN, MODES, TARGET_MODES)",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "复用 R50 训练与留出包、优化采样及两独立噪声观测。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, weight decay 1e-4",
+      "lr": 8e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "固定 3360 个源 U 包，两次独立噪声，2560 步，100 包互斥留出。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01/release --wiener-middle-phase",
+      "expected_artifacts": [
+        "smoke.json",
+        "fit.json",
+        "observation-anchor.pt",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "state.json",
+        "source-u-holdout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R54 源低城区以 R50 152 包为对照，等幅度相位方向为 186，净 +34，95% 区间 +19 至 +50；等幅度幅度方向为 148。",
+    "模型只向冻结 R31 增加 P_tan P_mid 形状。以当前 R31 基线相位定义相位轴。相位分量由中频投影派生，回时域后频谱可跨带。",
+    "训练目标同时包含带内相位的带符号方向、非负剂量监督、匹配波形和独立噪声响应。实际推理仅需当前一份实收 IQ。"
+  ],
+  "registered_at": "2026-12-07T22:01:45+00:00"
+}
