@@ -23,14 +23,14 @@ from .w24_factor_audit import AUG_RUN, panel
 from .w24_native_full import DATA_RUN, W24_RUN
 from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
-    PEER_WIENER_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
+    PEER_WIENER_RUN, WIENER_BALANCED_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
     WIENER_FACTORIZED_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_PHASE_RUN, WIENER_PRIVATE_RESPONSE_RUN,
-    WIENER_SHAPE_RUN, direction_backbone, frozen,
+    WIENER_SHAPE_RUN, direction_backbone, frozen, joint_shape_backbone,
 )
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_residual import (
     CHIRP_POINTS, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
-    private_chirp_edit, private_chirp_geometry,
+    mixed_shape_direction, private_chirp_edit, private_chirp_geometry,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
 
@@ -39,6 +39,7 @@ RUN = '20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01'
 FACTORIZED_AUDIT_RUN = '20261208-diagnostic-lora-dura-factorized-attribution-s2026112559-r01'
 PRIVATE_AUDIT_RUN = '20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01'
 JOINT_AUDIT_RUN = '20261208-diagnostic-lora-dura-joint-shape-dose-s2026112559-r01'
+BALANCED_AUDIT_RUN = '20261208-diagnostic-lora-dura-balanced-direction-dose-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -55,6 +56,10 @@ JOINT_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'matched_directions', 
                'matched_joint', 'half_exact_shape', 'exact_shape')
 JOINT_METRICS = ('learned_power', 'matched_directions_power', 'matched_allocation_power', 'matched_joint_power',
                  'oracle_power', 'learned_private_power', 'oracle_private_power')
+BALANCED_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'r42', 'learned_at_r42_dose',
+                  'exact_at_learned_dose', 'exact_at_r42_dose', 'exact_shape')
+BALANCED_METRICS = ('learned_power', 'r42_power', 'learned_at_r42_power', 'exact_at_learned_power',
+                    'exact_at_r42_power', 'exact_shape_power', 'r44_cosine', 'r42_cosine')
 
 
 def split_direction(edit, exact_edit):
@@ -167,7 +172,34 @@ def joint_readouts(head, dura, threshold, raw, exact):
     return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
 
 
+def balanced_readouts(head, backbone, dura, threshold, raw, exact):
+    scale, observed, *_, predicted = observation_context(dura, raw)
+    removed, variance = head.parent_terms(observed, predicted)
+    baseline = observed - removed
+    geometry = private_chirp_geometry(baseline)
+    args = observed, predicted, removed, variance
+    private, complement, fraction, gain, level = head.directions_and_dose(*args, geometry=geometry)
+    direction = mixed_shape_direction(private, complement, fraction)
+    learned = direction * gain.clamp(0, 2) * level
+    earlier = backbone.removed_delta(*args, geometry=geometry)
+    shape = chirp_shape(baseline - exact / scale, baseline)
+    learned_with_earlier = match_edit_norm(direction, earlier)
+    exact_with_learned = match_edit_norm(shape, learned)
+    exact_with_earlier = match_edit_norm(shape, earlier)
+    edits = (torch.zeros_like(learned), learned, earlier, learned_with_earlier, exact_with_learned,
+             exact_with_earlier, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    powers = [x.abs().square().mean(-1) for x in edits[1:]]
+    target_norm = torch.linalg.vector_norm(shape, dim=-1)
+    cosine = [(x.conj() * shape).real.sum(-1) / (torch.linalg.vector_norm(x, dim=-1) * target_norm).clamp_min(1e-12)
+              for x in (direction, earlier)]
+    return results, torch.stack((*powers, *cosine), dim=-1)
+
+
 def audit_modes(rt):
+    if rt.get('balanced_directions', False):
+        return BALANCED_MODES, BALANCED_METRICS
     if rt.get('joint_shape_geometry', False):
         return JOINT_MODES, JOINT_METRICS
     if rt.get('private_response', False):
@@ -183,10 +215,14 @@ def predict(rt):
     root, source = (Path(rt[k]) for k in ('run_root', 'source_root'))
     head, dura, reader, threshold, contract = frozen(rt)
     factorized = rt.get('factorized_shape', False)
+    balanced = rt.get('balanced_directions', False)
     modes, metric_names = audit_modes(rt)
     if factorized:
         backbone, _ = direction_backbone(rt, contract)
         render = partial(factorized_readouts, head, backbone)
+    elif balanced:
+        backbone, _ = joint_shape_backbone(rt, contract)
+        render = partial(balanced_readouts, head, backbone)
     elif rt.get('joint_shape_geometry', False):
         render = partial(joint_readouts, head)
     else:
@@ -209,9 +245,11 @@ def predict(rt):
 
     rows, rx, ids = panel(source, contract)
     parent_root = rt['wiener_exact_peer_fit_root'] if factorized else rt['wiener_shape_fit_root']
-    archives = (Path(parent_root), Path(rt['fit_root']))
+    archives = [(Path(parent_root), ('chirp_noise_only',)), (Path(rt['fit_root']), ('direct', 'exact_noise', 'chirp_noise_only'))]
+    if balanced:
+        archives.append((Path(rt['wiener_joint_shape_fit_root']), ('chirp_noise_only',)))
     expected_rows = []
-    for path, expected_modes in zip(archives, (('chirp_noise_only',), ('direct', 'exact_noise', 'chirp_noise_only')), strict=True):
+    for path, expected_modes in archives:
         stamp = read(path / 'source-predictions.json')
         if (stamp['status'], stamp['physical_ids'], stamp['views'], stamp['source_truth_reads'], stamp['target_reads']) != (
             'PREDICTIONS_FROZEN', ids, list(VIEWS), 0, 0
@@ -220,7 +258,7 @@ def predict(rt):
         indices = [stamp['modes'].index(mode) for mode in expected_modes]
         with np.load(path / 'predictions.npz', allow_pickle=False) as archive:
             expected_rows.append({scene: archive[scene][indices] for scene in SCENES})
-    parent, new = expected_rows
+    parent, new, *extra = expected_rows
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
     predictions, waveform = {}, {}
@@ -234,7 +272,8 @@ def predict(rt):
                 chunks.append(guesses)
                 powers.extend(energy)
             values = np.concatenate(chunks, axis=1)
-            if not np.array_equal(values[:4], np.concatenate((new[scene][:2], parent[scene], new[scene][2:]))):
+            controls = np.concatenate((new[scene][:2], parent[scene], new[scene][2:], *(x[scene] for x in extra)))
+            if not np.array_equal(values[:len(controls)], controls):
                 raise ValueError(f'Shape direction diagnostics failed to reproduce the registered source baseline at {scene}')
             predictions[scene] = values
             waveform[scene] = np.asarray(powers).mean(0).tolist()
@@ -257,6 +296,7 @@ def main():
     audit.add_argument('--factorized-interventions', action='store_true')
     audit.add_argument('--private-ceiling', action='store_true')
     audit.add_argument('--joint-dose', action='store_true')
+    audit.add_argument('--balanced-dose', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -266,10 +306,12 @@ def main():
         factorized = args.factorized_interventions
         private = args.private_ceiling
         joint = args.joint_dose
-        run = JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN
-        fit_run = (WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
+        balanced = args.balanced_dose
+        run = (BALANCED_AUDIT_RUN if balanced else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private
+               else FACTORIZED_AUDIT_RUN if factorized else RUN)
+        fit_run = (WIENER_BALANCED_RUN if balanced else WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
                    else WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN)
-        paired_response = private or joint
+        paired_response = private or joint or balanced
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
@@ -280,13 +322,17 @@ def main():
                   wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
                   wiener_exact_shape=True, exact_peer=not paired_response, paired_identity=True, peer_reference=True,
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
-                  joint_shape_geometry=joint, noise_redraw=paired_response, allowed_gpus=[7, 3, 0, 2, 6])
+                  joint_shape_geometry=joint, balanced_directions=balanced, noise_redraw=paired_response,
+                  allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
             'wiener_debias_fit_root', 'wiener_complex_fit_root', 'wiener_phase_fit_root', 'wiener_fit_root')]
         if factorized:
             rt['wiener_exact_peer_fit_root'] = str(runs / WIENER_EXACT_PEER_RUN)
             rt['external_releases'].append(rt['wiener_exact_peer_fit_root'])
+        if balanced:
+            rt['wiener_joint_shape_fit_root'] = str(runs / WIENER_JOINT_SHAPE_RUN)
+            rt['external_releases'].append(str(runs / WIENER_JOINT_SHAPE_RUN / 'source-predictions.json'))
         if paired_response or factorized:
             rt['external_releases'].append(str(runs / fit_run / 'source-predictions.json'))
         release(Path.cwd(), args.output, rt, args.ssh_config)

@@ -1138,3 +1138,30 @@ def test_balanced_direction_respects_energy_fraction_and_trains_after_zero_dose(
         private_power = private_chirp_edit(edit, *geometry).abs().square().mean(-1, keepdim=True)
         torch.testing.assert_close(private_power / power, fraction, rtol=1e-5, atol=3e-6)
         torch.testing.assert_close(power.sqrt(), level)
+
+
+def test_balanced_dose_audit_can_compare_a_direction_with_zero_learned_dose(monkeypatch):
+    from experiments.pamf_lora_main import w24_observation_direction_audit as audit
+
+    class Balanced:
+        def parent_terms(self, observed, predicted):
+            return torch.zeros_like(observed), torch.zeros(1)
+
+        def directions_and_dose(self, observed, predicted, removed, variance, *, geometry):
+            return 1j * observed, 1j * observed, torch.full((1, 1), .5), torch.zeros(1, 1), torch.ones(1, 1)
+
+    class Earlier:
+        def removed_delta(self, observed, predicted, removed, variance, *, geometry):
+            return .2 * observed
+
+    raw = torch.ones(1, 8192, dtype=torch.complex64)
+    exact = raw + .1 * torch.tensor([1j, -1j]).repeat(4096)[None]
+    monkeypatch.setattr(audit, 'observation_context', lambda _, x: (torch.ones(1, 1), x, x))
+    monkeypatch.setattr(audit, 'offband_power', lambda x: torch.ones(x.shape[0]))
+    outputs, energies = audit.balanced_readouts(Balanced(), Earlier(), None, .5, raw, exact)
+    modes = dict(zip(audit.BALANCED_MODES, outputs, strict=True))
+    torch.testing.assert_close(modes['learned'], raw, atol=0, rtol=0)
+    torch.testing.assert_close(modes['exact_at_learned_dose'], raw, atol=0, rtol=0)
+    torch.testing.assert_close(modes['learned_at_r42_dose'], raw - .2j * raw)
+    torch.testing.assert_close(energies[:, 1], energies[:, 2])
+    torch.testing.assert_close(energies[:, 1], energies[:, 4])
