@@ -610,15 +610,15 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
     assert center_magnitude_risk(Aperture(), shifted, clean) > .1
 
 
-@pytest.mark.parametrize('debias', [False, True])
-def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, debias):
+@pytest.mark.parametrize('method', ['complex', 'debias', 'shape'])
+def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
 
     from experiments.pamf_lora_main import publish, w24_observation_anchor_run as runner
 
     project = PurePosixPath('/tmp/complex-refinement')
-    flag = '--wiener-debias' if debias else '--wiener-complex'
+    flag = f'--wiener-{method}'
     monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', flag])
     monkeypatch.setattr(runner, 'read', lambda _: dict(project=str(project), python='python', frozen_sources=[]))
     monkeypatch.setattr(publish, 'release_commit', lambda _: 'existing_commit')
@@ -627,14 +627,17 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, d
     runner.main()
 
     runs = project / 'runs'
-    fit_root = str(runs / (runner.WIENER_DEBIAS_RUN if debias else runner.WIENER_COMPLEX_RUN))
+    fit_root = str(runs / getattr(runner, f'WIENER_{method.upper()}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
-    assert runtime['train'] and runtime['phase_anchor'] and runtime['wiener_debias'] == debias
-    assert runtime['wiener_complex'] != debias and runtime['noise_redraw'] == debias
+    assert runtime['train'] and runtime['phase_anchor'] and runtime[f'wiener_{method}']
+    assert runtime['noise_redraw'] == (method in ('shape', 'debias'))
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
-    if debias:
+    if method in ('shape', 'debias'):
         assert str(runs / runner.WIENER_COMPLEX_RUN) in runtime['external_releases']
+    if method == 'shape':
+        assert runtime['wiener_debias_fit_root'] == str(runs / runner.WIENER_DEBIAS_RUN)
+        assert runtime['wiener_debias_fit_root'] in runtime['external_releases']
 
 
 def test_bias_intervention_preserves_primary_noise_after_removing_mean_bias():
@@ -682,13 +685,15 @@ def test_bias_distillation_uses_source_packets_disjoint_from_parent_and_holdout(
     import numpy as np
     from experiments.pamf_lora_main import w24_observation_debias_fit as fit
 
-    rx = np.repeat(fit.SOURCE, 1600)
+    rx = np.repeat(fit.SOURCE, 2600)
     parent = fit.training_panel(rx, expanded=True)
     old_cal = fit.calibration_rows(rx, parent)
     training, heldout, calibration = fit.independent_panels(rx)
     assert training.shape == parent.shape and calibration == len(old_cal) == 600
     assert len(heldout) == 100
-    partitions = np.concatenate((training.ravel(), heldout, parent.ravel(), old_cal))
+    shape_fit, shape_holdout, shape_cal = fit.independent_panels(rx, shape=True)
+    assert shape_fit.shape == training.shape and shape_cal == calibration
+    partitions = np.concatenate((training.ravel(), heldout, parent.ravel(), old_cal, shape_fit.ravel(), shape_holdout))
     assert np.unique(partitions).size == len(partitions)
 
 
@@ -704,3 +709,39 @@ def test_bias_geometry_separates_packet_and_chirp_gain_from_local_shape():
         torch.testing.assert_close(actual, expected)
     for left, right in ((0, 1), (0, 2), (1, 2)):
         assert (pieces[left] * pieces[right].conj()).sum() == 0
+
+
+def test_shape_refinement_keeps_parent_chirp_gain_after_nonzero_edit():
+    from experiments.pamf_lora_main.w24_observation_residual import WienerShapeRefinement
+
+    class Parent(torch.nn.Module):
+        def residual_and_baseline(self, observed, expected):
+            return .25 * observed, expected, observed.real.new_zeros(observed.shape[0])
+
+    head = WienerShapeRefinement(Parent())
+    torch.manual_seed(43)
+    observed = torch.randn(2, 8192, dtype=torch.complex64)
+    baseline = .75 * observed
+    with torch.no_grad():
+        head.refinement[-1].bias.copy_(torch.tensor([.25, .1, -.4]))
+    corrected = observed - head(observed, observed)
+    change = (corrected - baseline).unflatten(-1, (8, 1024))
+    inner = (change * baseline.unflatten(-1, (8, 1024)).conj()).sum(-1)
+    torch.testing.assert_close(inner, torch.zeros_like(inner), atol=2e-5, rtol=0)
+    assert change.abs().sum() > 0
+
+
+def test_shape_risk_separates_average_bias_from_signed_noise_response():
+    from experiments.pamf_lora_main.w24_observation_debias_fit import shape_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 432))
+
+    angle = torch.arange(8 * 432) / 5.
+    bias, response = (x[None] for x in (.1 * torch.exp(1j * angle), .3 * torch.exp(-1j * angle)))
+    ratio = torch.full((1, 1), .25)
+    good = shape_risk(Aperture(), bias + response, (bias - response) / ratio, ratio, bias, response)
+    flipped = shape_risk(Aperture(), bias - response, (bias + response) / ratio, ratio, bias, response)
+    torch.testing.assert_close(good, torch.zeros_like(good), atol=1e-12, rtol=0)
+    assert flipped > 1.

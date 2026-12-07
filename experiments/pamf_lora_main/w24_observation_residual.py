@@ -334,6 +334,13 @@ class WienerComplexRefinement(nn.Module):
         return removed
 
 
+class WienerShapeRefinement(WienerComplexRefinement):
+    """Preserve each parent chirp's complex gain while correcting its shape."""
+    def removed_delta(self, observed, predicted_received, removed, log_variance):
+        delta = super().removed_delta(observed, predicted_received, removed, log_variance)
+        return chirp_shape(delta, observed - removed)
+
+
 class SplitObservationResidual(nn.Module):
     """Use an amplitude estimate and a separate phase estimate for the same observation."""
     def __init__(self, amplitude_head, phase_head):
@@ -358,14 +365,18 @@ def keep_low_noise(raw, candidate, active):
     return torch.where(active[:, None], candidate, raw)
 
 
+def chirp_shape(delta, reference):
+    reference = reference.unflatten(-1, (-1, CHIRP_POINTS))
+    delta = delta.reshape_as(reference)
+    gain = (reference.conj() * delta).sum(-1, keepdim=True)
+    gain = gain / reference.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
+    return (delta - reference * gain).flatten(-2)
+
+
 def anchor_projection(measured, removed_noise, proposal):
     """Keep each chirp's complex gain and bound the remaining DURA edit."""
-    anchor = measured.unflatten(-1, (-1, CHIRP_POINTS))
     removed = removed_noise.unflatten(-1, (-1, CHIRP_POINTS))
-    delta = (proposal - measured).reshape_as(anchor)
-    gain = (anchor.conj() * delta).sum(-1, keepdim=True)
-    gain = gain / anchor.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
-    transverse = delta - anchor * gain
+    transverse = chirp_shape(proposal - measured, measured).reshape_as(removed)
     radius = .25 * torch.linalg.vector_norm(removed, dim=-1, keepdim=True)
     norm = torch.linalg.vector_norm(transverse, dim=-1, keepdim=True)
     return measured + (transverse * (radius / norm.clamp_min(1e-12)).clamp_max(1.)).flatten(-2)
