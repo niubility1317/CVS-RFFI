@@ -304,3 +304,19 @@ def test_phase_preserving_projection_bounds_edits_and_cannot_flip_phase():
     assert torch.all(ratio.real >= .5 - 2e-7)
     assert torch.count_nonzero(edit) > 0
     assert torch.equal(phase_preserving_projection(measured, torch.zeros_like(removed), proposal), measured)
+
+
+def test_local_phase_residual_rotates_with_each_packet():
+    from experiments.pamf_lora_main.w24_observation_residual import LocalPhaseObservationResidual
+
+    head = LocalPhaseObservationResidual().eval()
+    with torch.no_grad():
+        head.network[-1].weight.fill_(.03)
+        observed = torch.randn(2, 8192, dtype=torch.complex64)
+        predicted = torch.randn_like(observed)
+        rotation = torch.exp(1j * torch.tensor([.8, -2.2]))[:, None]
+        base = head(observed, predicted)
+        rotated = head(rotation * observed, rotation * predicted)
+        torch.testing.assert_close(rotated, rotation * base, atol=2e-6, rtol=2e-5)
+        assert torch.count_nonzero(base) > 0
+        assert torch.count_nonzero(head(torch.zeros_like(observed), predicted)) == 0

@@ -2,6 +2,7 @@
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 from functools import partial
 
 from experiments.pamf_restoration.models import complex_iq, pair
@@ -82,14 +83,28 @@ class PeerChirpObservationResidual(ChirpObservationResidual):
         super().__init__()
         self.network[0] = nn.Conv1d(7, 24, 9, padding=4)
 
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        channels = [pair(x.flatten(0, 1)) for x in (waveform, innovation, reference)]
+        fields = torch.cat((*channels, confidence.flatten(0, 1)[:, None]), dim=1)
+        return complex_iq(self.network(fields)).reshape_as(waveform)
+
     def forward(self, observed, predicted_received):
         waveform = observed.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
         innovation = (observed - predicted_received).unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
         reference, confidence = peer_reference(waveform)
-        channels = [pair(x.flatten(0, 1)) for x in (waveform, innovation, reference)]
-        fields = torch.cat((*channels, confidence.flatten(0, 1)[:, None]), dim=1)
-        estimate = complex_iq(self.network(fields))
+        estimate = self.estimate_chirps(waveform, innovation, reference, confidence)
         return (estimate * self.chirp).reshape_as(observed)
+
+
+class LocalPhaseObservationResidual(PeerChirpObservationResidual):
+    """Estimate radial and tangential noise relative to a local receiver phase."""
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        smooth = F.avg_pool1d(pair(waveform.flatten(0, 1)), 17, stride=1, padding=8, count_include_pad=False)
+        carrier = complex_iq(smooth).reshape_as(waveform)
+        carrier = torch.where(carrier.abs() > 1e-8, carrier, waveform)
+        phase = carrier / carrier.abs().clamp_min(1e-8)
+        aligned = (x * phase.conj() for x in (waveform, innovation, reference))
+        return super().estimate_chirps(*aligned, confidence) * phase
 
 
 def offband_power(normalized):
