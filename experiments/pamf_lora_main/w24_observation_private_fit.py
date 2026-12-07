@@ -22,8 +22,10 @@ from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_pa
 from .w24_observation_residual import (
     NATIVE_FS, WienerBalancedDirectionRefinement, WienerCarrierPriorRefinement,
     WienerJointShapeRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
+    WienerSplitOuterPhaseRefinement,
     WienerSpectralDirectionRefinement, carrier_band_coordinates, carrier_band_masks, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
+    protected_outer_split,
 )
 
 
@@ -39,6 +41,9 @@ MIDDLE_PHASE_METRICS = ('middle_phase_cosine', 'learned_middle_phase_power', 'ex
 FULL_PHASE_METRICS = ('full_phase_cosine', 'learned_full_phase_power', 'exact_full_phase_power')
 OUTER_PHASE_METRICS = ('outer_phase_cosine', 'learned_outer_phase_power', 'exact_outer_phase_power',
                        'protected_middle_leakage_power', 'chirp_gain_leakage_power')
+SPLIT_OUTER_PHASE_METRICS = ('near_phase_cosine', 'far_phase_cosine',
+                            'learned_near_phase_power', 'learned_far_phase_power',
+                            'exact_near_phase_power', 'exact_far_phase_power')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -247,6 +252,43 @@ def phase_direction_pair_risk(frontend, first, second):
     return .5 * (losses[0] + losses[1]) + .15 * paired
 
 
+@torch.no_grad()
+def aperture_calibrated_gain(frontend, estimate, target):
+    visible = tuple(frontend.aperture(x)[..., :-2 * EDGE].flatten(1) for x in (estimate, target))
+    inner = lambda a, b: (a.conj() * b).real.mean(-1, keepdim=True)
+    cross = .35 * inner(estimate, target) + .65 * inner(*visible)
+    power = .35 * inner(estimate, estimate) + .65 * inner(visible[0], visible[0])
+    return (cross / power.clamp_min(1e-12)).clamp(0, 2)
+
+
+def split_phase_direction_view(head, inputs, geometry, target, scale):
+    observed, _, removed, _ = inputs
+    baseline = observed - removed
+    directions, gains, level = head.split_phase_terms(*inputs, geometry=geometry)
+    target = head.project_phase(target, baseline)
+    return directions, gains, level, protected_outer_split(target, baseline, head.chirp), scale
+
+
+def split_phase_direction_pair_risk(frontend, first, second):
+    losses, combined_edits, combined_targets = [], [], []
+    for directions, gains, level, targets, _ in (first, second):
+        losses_by_band, edits = [], []
+        for direction, gain, target, weight in zip(directions, gains.split(1, dim=-1), targets,
+                                                   (.55, .35, .10), strict=True):
+            optimal = aperture_calibrated_gain(frontend, direction * level, target)
+            direction_loss = branch_direction_risk(frontend, direction, target)
+            gain_loss = F.smooth_l1_loss(gain, optimal, beta=.10)
+            losses_by_band.append(weight * (.70 * direction_loss + .50 * gain_loss))
+            edits.append(direction * gain.clamp(0, 2) * level)
+        combined_edits.append(sum(edits))
+        combined_targets.append(sum(targets))
+        losses.append(sum(losses_by_band) + .25 * bias_risk(frontend, combined_edits[-1], combined_targets[-1]))
+    ratio = second[-1] / first[-1]
+    paired = bias_risk(frontend, combined_edits[0] - combined_edits[1] * ratio,
+                       combined_targets[0] - combined_targets[1] * ratio)
+    return .5 * (losses[0] + losses[1]) + .15 * paired
+
+
 def balanced_estimate(head, features, indices):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
     geometry = unit, axis, inverse
@@ -266,14 +308,15 @@ def carrier_prior_estimate(head, features, indices, *, supervise_prior):
                               supervise_prior=supervise_prior)
 
 
-def phase_direction_estimate(head, features, indices):
+def phase_direction_estimate(head, features, indices, view):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
-    return phase_direction_view(head, (observed, predicted, removed, variance), (unit, axis, inverse), target, scale)
+    return view(head, (observed, predicted, removed, variance), (unit, axis, inverse), target, scale)
 
 
 @torch.no_grad()
 def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
-                    packet_geometry=False, measure_bands=False, phase_direction=False, outer_phase=False):
+                    packet_geometry=False, measure_bands=False, phase_direction=False, outer_phase=False,
+                    split_outer_phase=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -312,6 +355,13 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                     middle_leakage = (spectrum * middle).abs().square().mean((-2, -1))
                     inner = (correction * baseline.conj()).unflatten(-1, spectrum.shape[-2:]).mean(-1)
                     phase_metrics += (middle_leakage, inner.abs().square().mean(-1))
+                if split_outer_phase:
+                    actual, ideal = (protected_outer_split(x, baseline, head.chirp)[:2] for x in
+                                     (correction, phase_target))
+                    observed_power, ideal_power = ([x.abs().square().mean(-1) for x in parts] for parts in (actual, ideal))
+                    signed = [(a.conj() * b).real.mean(-1) / (p.sqrt() * q.sqrt()).clamp_min(1e-12)
+                              for a, b, p, q in zip(actual, ideal, observed_power, ideal_power, strict=True)]
+                    phase_metrics += (*[x.clamp(-1, 1) for x in signed], *observed_power, *ideal_power)
         before, after = values
         ratio = after[-1] / before[-1]
         pair = tuple(x - y * ratio for x, y in zip(before[:2], after[:2], strict=True))
@@ -347,6 +397,7 @@ def fit_private_response(rt):
     middle_phase = rt.get('middle_phase', False)
     full_phase = rt.get('full_phase', False)
     outer_phase = rt.get('outer_phase', False)
+    split_outer_phase = rt.get('split_outer_phase', False)
     phase_direction = middle_phase or full_phase or outer_phase
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
@@ -369,9 +420,12 @@ def fit_private_response(rt):
                    WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
                    else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
-    head = (WienerOuterPhaseRefinement(backbone) if outer_phase
+    head = (WienerSplitOuterPhaseRefinement(backbone) if split_outer_phase
+            else WienerOuterPhaseRefinement(backbone) if outer_phase
             else WienerPhaseDirectionRefinement(backbone, full_band=full_phase) if phase_direction
             else constructor(backbone)).to(DEVICE)
+    phase_view = split_phase_direction_view if split_outer_phase else phase_direction_view
+    phase_risk = split_phase_direction_pair_risk if split_outer_phase else phase_direction_pair_risk
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
@@ -392,8 +446,8 @@ def fit_private_response(rt):
         outputs, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         expected, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
         if phase_direction:
-            probes = [phase_direction_view(head, *terms) for terms in (first, second)]
-            risk = phase_direction_pair_risk(frontend, *probes)
+            probes = [phase_view(head, *terms) for terms in (first, second)]
+            risk = phase_risk(frontend, *probes)
         elif balanced:
             probes = tuple((head.directions_and_dose(*t[0], geometry=t[1]), t[2], t[1], t[3], t[0][0] - t[0][2])
                            for t in (first, second))
@@ -422,7 +476,7 @@ def fit_private_response(rt):
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
                                     packet_geometry=packet_geometry, spectral_directions=spectral,
                                     band_supervision=band_supervision, middle_phase=middle_phase, full_phase=full_phase,
-                                    outer_phase=outer_phase,
+                                    outer_phase=outer_phase, split_outer_phase=split_outer_phase,
                                     carrier_prior=carrier_prior,
                                     fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
@@ -449,8 +503,8 @@ def fit_private_response(rt):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
         if phase_direction:
-            views = [phase_direction_estimate(head, cache, indices) for cache in (primary_values, redraw_values)]
-            loss = phase_direction_pair_risk(frontend, *views)
+            views = [phase_direction_estimate(head, cache, indices, phase_view) for cache in (primary_values, redraw_values)]
+            loss = phase_risk(frontend, *views)
         elif carrier_prior:
             views = [carrier_prior_estimate(head, cache, indices, supervise_prior=scene != 0)
                      for cache in (primary_values, redraw_values)]
@@ -488,7 +542,8 @@ def fit_private_response(rt):
         scores = {scene: private_holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
         ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
-                      measure_bands=measure_bands, phase_direction=phase_direction, outer_phase=outer_phase)
+                      measure_bands=measure_bands, phase_direction=phase_direction, outer_phase=outer_phase,
+                      split_outer_phase=split_outer_phase)
                   for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
@@ -498,6 +553,8 @@ def fit_private_response(rt):
     if phase_direction:
         phase_names = OUTER_PHASE_METRICS if outer_phase else FULL_PHASE_METRICS if full_phase else MIDDLE_PHASE_METRICS
         metrics = (*metrics, *phase_names)
+    if split_outer_phase:
+        metrics = (*metrics, *SPLIT_OUTER_PHASE_METRICS)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
@@ -509,7 +566,7 @@ def fit_private_response(rt):
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
           spectral_directions=spectral, band_supervision=band_supervision, carrier_prior=carrier_prior,
-          middle_phase=middle_phase, full_phase=full_phase, outer_phase=outer_phase,
+          middle_phase=middle_phase, full_phase=full_phase, outer_phase=outer_phase, split_outer_phase=split_outer_phase,
           fixed_carrier_prior=fixed_carrier_prior,
           carrier_blend=float(head.refinement.blend.detach().clamp(0, 1)) if carrier_prior else None,
           balanced_parent=WIENER_MIDDLE_PHASE_RUN if outer_phase else WIENER_BAND_SUPERVISION_RUN if phase_direction

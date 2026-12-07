@@ -673,7 +673,8 @@ class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
                          for branch in (private, complement)]
             features = torch.cat((waveform_rms(observed).log(), noise_scale.log(), innovation_scale.log(),
                                   log_variance[:, None], private_scale.log(), complement_scale.log(), *agreement), dim=-1)
-        gain, ratio = self.refinement['calibration'](features).split(1, dim=-1)
+        calibration = self.refinement['calibration'](features)
+        gain, ratio = calibration[..., :-1], calibration[..., -1:]
         return private, complement, .001 + .998 * ratio.sigmoid(), gain, noise_scale
 
     def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
@@ -759,6 +760,33 @@ class WienerOuterPhaseRefinement(WienerPhaseDirectionRefinement):
 
     def project_phase(self, edit, baseline):
         return protected_outer_phase(edit, baseline, self.chirp)
+
+
+class WienerSplitOuterPhaseRefinement(WienerOuterPhaseRefinement):
+    """Calibrate near, far and cross-band directions independently."""
+
+    def __init__(self, middle_stage):
+        super().__init__(middle_stage)
+        calibration = self.refinement['calibration']
+        inherited = calibration[-1]
+        separate = nn.Linear(inherited.in_features, 4)
+        with torch.no_grad():
+            separate.weight.zero_()
+            separate.bias.zero_()
+            separate.weight[-1].copy_(inherited.weight[-1])
+            separate.bias[-1].copy_(inherited.bias[-1])
+        calibration[-1] = separate
+
+    def split_phase_terms(self, observed, predicted, removed, variance, *, geometry=None):
+        direction, gains, level = self.phase_terms(observed, predicted, removed, variance, geometry=geometry)
+        parts = protected_outer_split(direction, observed - removed, self.chirp)
+        return tuple(part / waveform_rms(part) for part in parts), gains, level
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        directions, gains, level = self.split_phase_terms(
+            observed, predicted_received, removed, log_variance, geometry=geometry,
+        )
+        return torch.stack(directions, dim=-2).mul(gains.clamp(0, 2).unsqueeze(-1)).sum(-2) * level
 
 
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):

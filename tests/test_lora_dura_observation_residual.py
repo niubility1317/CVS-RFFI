@@ -172,7 +172,8 @@ def test_low_noise_bypass_returns_original_iq_exactly():
     assert torch.equal(actual[1], candidate[1])
 
 
-@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase', 'outer-phase'])
+@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
+                                       'outer-phase', 'split-outer-phase'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -182,12 +183,13 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     )
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
-        WIENER_OUTER_PHASE_RUN,
+        WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
-           'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN}[candidate]
+           'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
+           'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -620,7 +622,8 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
                                     'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision',
-                                    'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase'])
+                                    'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
+                                    'split-outer-phase'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -646,7 +649,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     band_supervision = method == 'band-supervision'
     middle_phase = method == 'middle-phase'
     full_phase = method == 'full-phase'
-    outer_phase = method == 'outer-phase'
+    split_outer_phase = method == 'split-outer-phase'
+    outer_phase = method == 'outer-phase' or split_outer_phase
     spectral = method == 'spectral-direction' or band_supervision or middle_phase or full_phase or outer_phase
     balanced = method in ('balanced-direction', 'packet-geometry') or spectral
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
@@ -659,7 +663,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
                                                  'spectral-direction', 'band-supervision', 'carrier-prior',
-                                                 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase'))
+                                                 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
+                                                 'split-outer-phase'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -680,6 +685,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime.get('middle_phase', False) == middle_phase
     assert runtime.get('full_phase', False) == full_phase
     assert runtime.get('outer_phase', False) == outer_phase
+    assert runtime.get('split_outer_phase', False) == split_outer_phase
     assert runtime.get('carrier_prior', False) == carrier_prior
     assert runtime.get('fixed_carrier_prior', False) == (method == 'fixed-carrier-prior')
     if balanced:
@@ -1537,10 +1543,11 @@ def test_protected_outer_edit_keeps_middle_coefficients_and_complex_gain():
     torch.testing.assert_close(overlap, torch.zeros_like(overlap), atol=1e-7, rtol=0)
 
 
-def test_outer_phase_head_starts_at_its_frozen_middle_parent():
+@pytest.mark.parametrize('split', [False, True])
+def test_outer_phase_head_starts_at_its_frozen_middle_parent(split):
     from experiments.pamf_lora_main.w24_observation_residual import (
         WienerJointShapeRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement,
-        WienerSpectralDirectionRefinement, nominal_chirp,
+        WienerSpectralDirectionRefinement, WienerSplitOuterPhaseRefinement, nominal_chirp,
     )
 
     class Root(torch.nn.Module):
@@ -1553,12 +1560,18 @@ def test_outer_phase_head_starts_at_its_frozen_middle_parent():
     with torch.no_grad():
         middle.refinement['calibration'][-1].bias[0] = .3
         middle.refinement['shape'][-1].weight.normal_(std=.02)
-    head = WienerOuterPhaseRefinement(middle)
+    constructor = WienerSplitOuterPhaseRefinement if split else WienerOuterPhaseRefinement
+    head = constructor(middle)
     predicted = nominal_chirp().repeat(8)[None]
     observed = predicted + .08 * torch.randn_like(predicted)
     torch.testing.assert_close(head(observed, predicted), middle(observed, predicted), atol=0, rtol=0)
     assert not any(t.requires_grad for t in head.parent.parameters())
     assert all(t.requires_grad for t in head.refinement.parameters())
+    if split:
+        removed, variance = head.parent_terms(observed, predicted)
+        directions, gains, _ = head.split_phase_terms(observed, predicted, removed, variance)
+        assert len(directions) == 3 and gains.shape == (1, 3)
+        torch.testing.assert_close(gains, torch.zeros_like(gains))
 
 
 def test_outer_subband_split_preserves_gain_and_tracks_cross_band_remainder():
@@ -1581,3 +1594,18 @@ def test_outer_subband_split_preserves_gain_and_tracks_cross_band_remainder():
     for component, band in ((near, 0), (far, 2)):
         spectrum, masks = carrier_band_coordinates(component, reference, chirp)
         torch.testing.assert_close(spectrum * ~masks[band], torch.zeros_like(spectrum), atol=3e-6, rtol=0)
+
+
+def test_split_phase_dose_calibration_weights_the_visible_window():
+    from experiments.pamf_lora_main.w24_observation_private_fit import EDGE, aperture_calibrated_gain
+
+    class Aperture:
+        def aperture(self, x):
+            return x.reshape(1, 1, -1)
+
+    estimate = torch.ones(1, 2 * EDGE + 16, dtype=torch.complex64, requires_grad=True)
+    target = torch.full_like(estimate, .2)
+    target[:, :16] = 1
+    gain = aperture_calibrated_gain(Aperture(), estimate, target)
+    assert .65 < gain.item() < 1
+    assert not gain.requires_grad
