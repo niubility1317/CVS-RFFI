@@ -15,13 +15,12 @@ from experiments.cric_dura_comparison.io import read, write
 from . import observation_gain_clean_source as source
 from . import shared_scratch_formal as prediction
 from .dura_real_gain_fit import DEVICE, as_complex
-from .full_packet_views import native, target_contract
 from .observation_gain import load_observation_restorer
 from .shared_practical_urban_run import source_teacher
 from .w24_native_full import TARGET
 
 MODULE = 'experiments.pamf_lora_main.observation_gain_r170_formal'
-RUN = '20261207-phase1-r170-formal-lora-wisig-s2026120541-r173'
+RUN = '20261207-phase1-r170-formal-lora-wisig-s2026120541-r174'
 SOURCE = source.FIRST_MEASUREMENT_RUN
 TRAIN_COMMIT = '0019005cda9611b682af29d77c58d492729c304f'
 ARMS = ('first_measured_sample', 'first_measured_adjoint')
@@ -53,6 +52,8 @@ def source_weights(project, dataset):
 
 def incoming(project, root, dataset, member):
     if dataset == 'lora':
+        from .full_packet_views import native, target_contract
+
         target = project / LORA_TARGET
         target_contract(target)
         for view in prediction.formal.VIEWS:
