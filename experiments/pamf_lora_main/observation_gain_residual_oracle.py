@@ -13,6 +13,7 @@ import torch
 
 from . import observation_gain as restoration
 from . import observation_gain_exact_source_v_action as exact
+from . import observation_gain_receive_support as receive_support
 from . import observation_gain_stage_fates as stage_fates
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
@@ -43,7 +44,9 @@ EARLY_REFERENCE_RUN = "20261207-diagnostic-source-v-early-late-reference-lora-wi
 REFERENCE_COORDINATE_RUN = "20261207-diagnostic-source-v-reference-coordinate-lora-wisig-s2026120541-r150"
 SIMULATOR_PRECISION_RUN = "20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152"
 STAGE_FATES_RUN = "20261207-diagnostic-source-v-joint-stage-fates-lora-wisig-s2026120541-r154"
+RECEIVE_SUPPORT_RUN = "20261207-diagnostic-source-v-receive-support-lora-wisig-s2026120541-r156"
 FULL_PANELS = (INVERSE_GAIN_RUN, STAGE_FATES_RUN)
+NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -288,6 +291,9 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_PRECISION_MODES, SIMULATOR_PRECISION_CONTRASTS)
     if run_id == STAGE_FATES_RUN:
         return Diagnostic(protocol.PAIRED_INNOVATION_RUN, "peer_calibration", stage_fates.MODES, stage_fates.CONTRASTS)
+    if run_id == RECEIVE_SUPPORT_RUN:
+        return Diagnostic(protocol.DELIVERED_TRAJECTORY_RUN, "clean_solved", receive_support.MODES,
+                          receive_support.CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1436,9 +1442,11 @@ def predict(runtime, side):
                  REFERENCE_COORDINATE_RUN: reference_coordinate_readouts,
                  SIMULATOR_PRECISION_RUN: simulator_noise_precision_readouts,
                  STAGE_FATES_RUN: stage_fates.readouts,
+                 RECEIVE_SUPPORT_RUN: receive_support.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
+    native_only = rt["run_id"] in NATIVE_ONLY_RUNS
     release_code = (Path(rt["release_root"]) / "code").resolve()
     sys.path.insert(0, str(release_code))
     from leo_practical import channel
@@ -1474,7 +1482,7 @@ def predict(runtime, side):
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
 
-    noiseless, oracle = (None, None) if stage_audit else diagnostic_batch(
+    noiseless, oracle = (None, None) if native_only else diagnostic_batch(
         clean_smoke, clean_smoke, "clean", (None,) * len(smoke))[:2]
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
         classify(wave)
@@ -1484,7 +1492,7 @@ def predict(runtime, side):
     subset = diagnostic_subset(rt, rx)
     ids, rx, day = ids[subset], rx[subset], day[subset]
     arm = list(protocol.TRIALS[plan.parent]).index(plan.arm)
-    if not stage_audit:
+    if not native_only:
         clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
     all_ids, *_ = shared.prior.previous.combined_controls(project, side)
     rows = np.flatnonzero(np.isin(all_ids, ids))
@@ -1503,7 +1511,7 @@ def predict(runtime, side):
             stop = min(start + batch_size, len(ids))
             raw = observed[start:stop]
             noiseless, oracle, errors = None, None, None
-            if not stage_audit:
+            if not native_only:
                 trace = (lambda i=i: render(i, scene) for i in range(start, stop))
                 received = np.asarray(raw.tolist(), dtype=np.complex64)
                 noiseless, oracle, errors = diagnostic_batch(clean[start:stop], received, scene, trace)
@@ -1607,6 +1615,11 @@ def expected(rt):
     if rt["run_id"] == STAGE_FATES_RUN:
         evidence.update(stages=[1, 2], output_frame="frozen_observed", stage_base="unchanged_deployed_state",
                         same_joint_equation=True, simulator_reads=0, clean_reference_inputs=0)
+    if rt["run_id"] == RECEIVE_SUPPORT_RUN:
+        evidence.update(stages=[1, 2], preserved_rhs="direct_measurement_after_learned_noise_subtraction",
+                        filtered_rhs="prior_plus_real_gain_adjoint", receive_support="weighted_normal_resolvent_cg4",
+                        norm_matching="reference_trajectory_learned_right_hand_side", simulator_reads=0,
+                        clean_reference_inputs=0)
     return evidence
 
 

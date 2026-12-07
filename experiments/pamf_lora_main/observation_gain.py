@@ -808,11 +808,17 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
-                 capture_joint=False):
+                 capture_joint=False, joint_learned_transform=None):
         cfg = self.config
         precision_gain = self.precision_gain
         if capture_joint and (not capture or self.joint_update is None or physics_off):
             raise ValueError("A joint equation readout requires captured active joint solves")
+        if joint_learned_transform is not None and (
+            self.joint_update != "fixed" or cfg.get("innovation_context") != "time_frequency_real"
+            or gain_mode != "learned" or solve_gain_mode != "learned" or physics_off or transport or capture_joint
+            or known_noise is not None or known_action is not None or gain_residual_target is not None
+        ):
+            raise ValueError("A learned RHS intervention requires the frozen fixed joint real-gain solve")
         if adjoint_action_probe is not None and (not probe_adjoint or action_probe is None or adjoint_action_probe.shape != iq.shape):
             raise ValueError("A separate adjoint probe requires paired forward and receiver-space inputs")
         if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
@@ -1103,6 +1109,11 @@ class ObservationGainRestorer(nn.Module):
                     if capture_joint:
                         equation = JointEquation(state, prior_edit, physical, solve_action, weight,
                                                  steps, stage_precision, diagonal)
+                    if joint_learned_transform is not None:
+                        equation = JointEquation(state, prior_edit, physical, solve_action, weight,
+                                                 steps, stage_precision, diagonal)
+                        gain_rhs = weight * solve_action.adjoint(apply_precision(correction, stage_precision))
+                        rhs = (physical - gain_rhs) + joint_learned_transform(equation, gain_rhs)
                     state = state + solve_receive_increment(rhs, solve_action, weight, steps, stage_precision,
                                                            diagonal=diagonal)
                 if relax:
