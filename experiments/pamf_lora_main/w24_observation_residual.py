@@ -54,6 +54,44 @@ class ChirpObservationResidual(ObservationResidual):
         return (estimate * self.chirp).reshape(-1, 8 * CHIRP_POINTS)
 
 
+def peer_reference(chirps):
+    """Align the other chirps on opposite-parity samples before making each estimate."""
+    count = chirps.shape[1]
+    distinct = ~torch.eye(count, dtype=torch.bool, device=chirps.device)
+    reference, reliability = [], []
+    for parity in (0, 1):
+        witness = chirps[..., 1 - parity::2]
+        cross = witness @ witness.conj().transpose(-1, -2) / witness.shape[-1]
+        energy = witness.abs().square().mean(-1)
+        coherence = cross.abs().square() / (energy[:, :, None] * energy[:, None, :]).clamp_min(1e-12)
+        weight = coherence.clamp_max(1.).square() * distinct
+        gain = cross / energy[:, None, :].clamp_min(1e-12)
+        gain = gain * (2. / gain.abs().clamp_min(1e-12)).clamp_max(1.)
+        support = weight.sum(-1, keepdim=True)
+        unknown = chirps[..., parity::2]
+        aligned = (weight * gain) @ unknown
+        reference.append(aligned / support.clamp_min(1e-8))
+        reliability.append((support / (count - 1)).expand_as(unknown.real))
+    return tuple(torch.stack(halves, dim=-1).flatten(-2) for halves in (reference, reliability))
+
+
+class PeerChirpObservationResidual(ChirpObservationResidual):
+    """Use the repeat estimate as evidence for complex noise, retaining the current chirp."""
+
+    def __init__(self):
+        super().__init__()
+        self.network[0] = nn.Conv1d(7, 24, 9, padding=4)
+
+    def forward(self, observed, predicted_received):
+        waveform = observed.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+        innovation = (observed - predicted_received).unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+        reference, confidence = peer_reference(waveform)
+        channels = [pair(x.flatten(0, 1)) for x in (waveform, innovation, reference)]
+        fields = torch.cat((*channels, confidence.flatten(0, 1)[:, None]), dim=1)
+        estimate = complex_iq(self.network(fields))
+        return (estimate * self.chirp).reshape_as(observed)
+
+
 def offband_power(normalized):
     """Robust packet noise cue from outside the nominal 125 kHz chirp band."""
     frequency = torch.fft.fftfreq(normalized.shape[-1], d=1 / NATIVE_FS, device=normalized.device)

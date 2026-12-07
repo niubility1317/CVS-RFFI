@@ -25,7 +25,8 @@ from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source
 from .w24_native_full import DATA_RUN, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
-    ChirpObservationResidual, anchored_unroll, keep_low_noise, observation_context, offband_power,
+    ChirpObservationResidual, PeerChirpObservationResidual, anchored_unroll, keep_low_noise,
+    observation_context, offband_power,
 )
 from .w24_observation_residual_source import (
     BATCH, DEVICE, FIRST_NOISY_UPDATE, MODES as OLD_MODES, PER_VIEW, RUN as OLD_RUN, SEED, STEPS,
@@ -38,6 +39,7 @@ from .w24_wide_transfer import TRAIN_RUN
 FIT_RUN = '20261207-phase1-lora-dura-observation-anchor-s2026120773-r01'
 RUN = FIT_RUN.removesuffix('r01') + 'r02'
 PAIRED_RUN = '20261207-phase1-lora-dura-observation-paired-identity-s2026120773-r01'
+PEER_RUN = '20261207-phase1-lora-dura-observation-peer-reference-s2026120773-r01'
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
@@ -76,6 +78,11 @@ def calibrate(data, rx, fit_panel):
     return float(threshold), len(rows)
 
 
+def build_head(rt):
+    estimator = PeerChirpObservationResidual if rt.get('peer_reference', False) else ChirpObservationResidual
+    return estimator().to(DEVICE)
+
+
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     paired_identity = rt.get('paired_identity', False)
@@ -83,7 +90,7 @@ def fit(rt):
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
     torch.manual_seed(SEED)
-    head = ChirpObservationResidual().to(DEVICE)
+    head = build_head(rt)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
     with torch.no_grad():
@@ -141,13 +148,15 @@ def fit(rt):
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=STEPS, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
-          source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity))
+          source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
+          peer_reference=rt.get('peer_reference', False)))
 
 
 def frozen(rt):
     fit_root = Path(rt['fit_root'])
     paired_identity = rt.get('paired_identity', False)
-    expected = PAIRED_RUN if paired_identity else FIT_RUN
+    peers = rt.get('peer_reference', False)
+    expected = PEER_RUN if peers else PAIRED_RUN if paired_identity else FIT_RUN
     if fit_root != Path(rt['run_root']).parent / expected or read(fit_root / 'smoke.json')['status'] != 'PASS':
         raise ValueError('Expected the verified frozen fit from the original run')
     fit_record = read(fit_root / 'fit.json')
@@ -157,13 +166,15 @@ def frozen(rt):
         raise ValueError('Expected preregistered frozen source head')
     source = Path(rt['source_root'])
     contract = source_contract(source)
-    if fit_record['source_contract'] != contract['protocol'] or fit_record.get('paired_identity', False) != paired_identity:
+    if (fit_record['source_contract'] != contract['protocol']
+            or fit_record.get('paired_identity', False) != paired_identity
+            or fit_record.get('peer_reference', False) != peers):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
         fit_record[key] for key in ('target_reads', 'F_reads', 'TX_reads', 'V_reads')
     ):
         raise ValueError('Unexpected source fitting identity or permissions')
-    head = ChirpObservationResidual().to(DEVICE).eval()
+    head = build_head(rt).eval()
     head.load_state_dict(torch.load(fit_root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     return head, parent, load_classifier(rt, contract, DEVICE), fit_record['threshold'], contract
@@ -276,7 +287,9 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
-    parser.add_argument('--paired-identity', action='store_true')
+    candidate = parser.add_mutually_exclusive_group()
+    candidate.add_argument('--paired-identity', action='store_true')
+    candidate.add_argument('--peer-reference', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -284,18 +297,20 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        run = PAIRED_RUN if args.paired_identity else RUN
+        paired_identity = args.paired_identity or args.peer_reference
+        run = PEER_RUN if args.peer_reference else PAIRED_RUN if args.paired_identity else RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
-                  old_run=str(runs / OLD_RUN), fit_root=str(runs / (run if args.paired_identity else FIT_RUN)),
-                  paired_identity=args.paired_identity, allowed_gpus=[7, 0, 2, 6])
+                  old_run=str(runs / OLD_RUN), fit_root=str(runs / (run if paired_identity else FIT_RUN)),
+                  paired_identity=paired_identity, peer_reference=args.peer_reference,
+                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
-        rt['external_releases'].append(rt['training_release_root' if args.paired_identity else 'fit_root'])
+        rt['external_releases'].append(rt['training_release_root' if paired_identity else 'fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')

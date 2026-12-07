@@ -126,3 +126,21 @@ def test_matched_noiseless_reference_penalizes_visible_fingerprint_edits():
     risk.backward()
     assert edit.grad[0, 0].imag > 0
     assert torch.equal(edit.grad[0, 1:], torch.zeros_like(edit.grad[0, 1:]))
+
+
+def test_peer_reference_is_cross_fitted_and_does_not_copy_its_own_sample():
+    from experiments.pamf_lora_main.w24_observation_residual import peer_reference
+
+    chirp = torch.randn(1, 1, 16, dtype=torch.complex64)
+    gains = torch.exp(1j * torch.arange(8))[None, :, None]
+    packet = chirp * gains
+    expected, strength = peer_reference(packet)
+    torch.testing.assert_close(expected, packet, atol=2e-6, rtol=2e-6)
+    torch.testing.assert_close(strength, torch.ones_like(strength), atol=2e-6, rtol=0)
+    changed = packet.clone()
+    changed[0, 3, 5] += 100 - 21j
+    result, changed_strength = peer_reference(changed)
+    assert torch.equal(result[0, 3, 5], expected[0, 3, 5])
+    assert torch.equal(changed_strength[0, 3, 5], strength[0, 3, 5])
+    zeros = torch.zeros_like(packet)
+    assert all(torch.count_nonzero(x) == 0 for x in peer_reference(zeros))
