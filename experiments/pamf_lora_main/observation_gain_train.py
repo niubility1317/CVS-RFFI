@@ -409,6 +409,11 @@ def objective(model, batch, weights, *, reader=None):
             first_measurement_error(result.stages[0], observed, target_observation, measurement_geometry)
             + first_measurement_error(identity.stages[0], clean, clean, measurement_geometry)
         )
+    if weights.get("second_measurement"):
+        costs["second_measurement"] = .5 * (
+            first_measurement_error(result.stages[1], observed, signal, "sample")
+            + first_measurement_error(identity.stages[1], clean, clean, "sample")
+        )
     if clean_joint_calibration:
         probe_power = power(clean_probe).clamp_min(1e-12)
         operator_error = .5 * (

@@ -92,7 +92,9 @@ FIRST_MEASUREMENT_RUN = "20261207-phase1-shared-first-measurement-supervision-lo
 R168_STUDENT_RUN = "20261207-phase1-r168-trainable-lora-wisig-s2026120541-r172"
 POST_CORRECTION_PRECISION_RUN = "20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175"
 CLEAN_ACTION_DISTURBANCE_RUN = "20261207-phase1-shared-clean-action-disturbance-lora-wisig-s2026120541-r178"
-PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN)
+CARRIED_NOISELESS_RUN = "20261207-phase1-r168-carried-noiseless-lora-wisig-s2026120541-r180"
+PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN,
+                         CARRIED_NOISELESS_RUN)
 STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
@@ -510,6 +512,9 @@ TRIALS[POST_CORRECTION_PRECISION_RUN] = {
 TRIALS[CLEAN_ACTION_DISTURBANCE_RUN] = {
     "clean_joint": {**TRIALS[R168_STUDENT_RUN]["ridge005"], "clean_joint_calibration": .75}
 }
+TRIALS[CARRIED_NOISELESS_RUN] = {
+    "carried_noiseless": {**TRIALS[R168_STUDENT_RUN]["ridge015"], "second_measurement": .375}
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -889,6 +894,7 @@ def train(runtime, side, arm):
           first_measurement_weight=cfg["loss"].get("first_measurement", 0.),
           first_measurement_geometry=cfg["loss"].get("first_measurement_geometry"),
           first_measurement_target=cfg["loss"].get("first_measurement_target"),
+          second_measurement_weight=cfg["loss"].get("second_measurement", 0.),
           physical_inverse_ridge=cfg["model"].get("physical_inverse_ridge"),
           post_correction_precision=cfg["model"].get("post_correction_precision", False),
           remaining_noise_calibration_weight=cfg["loss"].get("remaining_noise_calibration", 0.),
@@ -1049,6 +1055,8 @@ def verify_weights(root, side, rt, cfg, *, only=None):
                             remaining_noise_calibration_weight=trial["remaining_noise_calibration"])
         if rt["run_id"] == CLEAN_ACTION_DISTURBANCE_RUN:
             expected["clean_joint_calibration_weight"] = trial["clean_joint_calibration"]
+        if rt["run_id"] == CARRIED_NOISELESS_RUN:
+            expected["second_measurement_weight"] = trial["second_measurement"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
                             first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
