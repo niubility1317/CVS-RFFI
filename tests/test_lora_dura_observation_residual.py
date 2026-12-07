@@ -201,3 +201,21 @@ def test_reestimated_restore_uses_only_corrected_iq_for_its_new_context(monkeypa
 
     monkeypatch.setattr(experiment, 'anchored_unroll', solve)
     assert experiment.reestimated_restore(Dura(), corrected, estimate) is corrected
+
+
+def test_expanded_training_is_nested_balanced_and_without_cross_view_duplicates():
+    import numpy as np
+    from experiments.pamf_lora_main.w24_observation_anchor_run import (
+        EXPANSION, PER_VIEW, SOURCE, STEPS, VIEWS, training_panel, update_budget,
+    )
+
+    receivers = np.repeat(SOURCE, 1000)
+    original = training_panel(receivers)
+    expanded = training_panel(receivers, expanded=True)
+    assert expanded.shape == (len(VIEWS), PER_VIEW * EXPANSION)
+    assert np.array_equal(expanded[:, :PER_VIEW], original)
+    assert np.unique(expanded).size == expanded.size
+    assert all(np.all(np.sum(receivers[expanded] == receiver, axis=1) == expanded.shape[1] // len(SOURCE))
+               for receiver in SOURCE)
+    assert update_budget({}) == STEPS
+    assert update_budget({'expanded_peer': True}) == STEPS * EXPANSION

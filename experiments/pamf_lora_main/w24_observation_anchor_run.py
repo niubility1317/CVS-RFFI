@@ -41,6 +41,8 @@ RUN = FIT_RUN.removesuffix('r01') + 'r02'
 PAIRED_RUN = '20261207-phase1-lora-dura-observation-paired-identity-s2026120773-r01'
 PEER_RUN = '20261207-phase1-lora-dura-observation-peer-reference-s2026120773-r01'
 REESTIMATE_RUN = '20261207-phase1-lora-dura-observation-reestimate-s2026120773-r01'
+EXPANDED_RUN = '20261207-phase1-lora-dura-observation-peer-expanded-s2026120773-r01'
+EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
@@ -85,6 +87,23 @@ def build_head(rt):
     return estimator().to(DEVICE)
 
 
+def training_panel(rx, expanded=False):
+    previous = select_training_panel(rx)
+    if not expanded:
+        return previous
+    available = np.ones(len(rx), dtype=bool)
+    available[previous.ravel()] = False
+    rng = np.random.default_rng(SEED + 3)
+    extra_view = (EXPANSION - 1) * PER_VIEW // len(SOURCE)
+    added = np.stack([rng.choice(np.flatnonzero((rx == name) & available), len(VIEWS) * extra_view,
+                                 replace=False).reshape(len(VIEWS), extra_view) for name in SOURCE], axis=1)
+    return np.concatenate((previous, added.reshape(len(VIEWS), -1)), axis=1)
+
+
+def update_budget(rt):
+    return STEPS * EXPANSION if rt.get('expanded_peer', False) else STEPS
+
+
 def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     paired_identity = rt.get('paired_identity', False)
@@ -107,7 +126,10 @@ def fit(rt):
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', zero_radius_parity=True, target_reads=0))
     print('OBSERVATION_ANCHOR_SMOKE PASS', flush=True)
 
-    panels = select_training_panel(rx)
+    expanded = rt.get('expanded_peer', False)
+    panels = training_panel(rx, expanded)
+    per_view = panels.shape[1]
+    steps = update_budget(rt)
     features = []
     with ThreadPoolExecutor(max_workers=6) as pool, torch.no_grad():
         for scene, rows in zip(VIEWS, panels, strict=True):
@@ -126,9 +148,9 @@ def fit(rt):
     y, predicted, target, *quiet_features = (torch.cat(x) for x in zip(*features, strict=True))
     sampler = np.random.default_rng(SEED + 1)
     optimizer = torch.optim.AdamW(head.parameters(), lr=3e-4, weight_decay=1e-4)
-    for step in range(1, STEPS + 1):
+    for step in range(1, steps + 1):
         view = (step - 1) % len(VIEWS)
-        indices = sampler.choice(PER_VIEW, BATCH, replace=False) + view * PER_VIEW
+        indices = sampler.choice(per_view, BATCH, replace=False) + view * per_view
         batch = tensor(indices.astype(np.int64, copy=False), DEVICE)
         loss = aperture_risk(frontend, head(y[batch], predicted[batch]), target[batch])
         if paired_identity and view != 0:
@@ -140,37 +162,40 @@ def fit(rt):
         if step == FIRST_NOISY_UPDATE and not grad > 0:
             raise ValueError('First noisy aperture supervisions must yield a positive gradient norm')
         optimizer.step()
-        if step <= FIRST_NOISY_UPDATE or step % 80 == 0:
+        if step <= FIRST_NOISY_UPDATE or step % (320 if expanded else 80) == 0:
             print('OBSERVATION_ANCHOR_UPDATE', step, float(loss.detach()), flush=True)
     threshold, cal_count = calibrate(data, rx, panels)
     if not 0 < threshold < 1:
         raise ValueError('Nonfinite or unusable source threshold')
     with (root / 'observation-anchor.pt').open('xb') as stream:
         torch.save(head.state_dict(), stream)
-    write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=STEPS, threshold=threshold,
+    write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
-          peer_reference=rt.get('peer_reference', False)))
+          peer_reference=rt.get('peer_reference', False), expanded_peer=expanded))
 
 
 def frozen(rt):
     fit_root = Path(rt['fit_root'])
     paired_identity = rt.get('paired_identity', False)
     peers = rt.get('peer_reference', False)
-    expected = PEER_RUN if peers else PAIRED_RUN if paired_identity else FIT_RUN
+    expanded = rt.get('expanded_peer', False)
+    expected = next(name for active, name in ((expanded, EXPANDED_RUN), (peers, PEER_RUN),
+                    (paired_identity, PAIRED_RUN), (True, FIT_RUN)) if active)
     if fit_root != Path(rt['run_root']).parent / expected or read(fit_root / 'smoke.json')['status'] != 'PASS':
         raise ValueError('Expected the verified frozen fit from the original run')
     fit_record = read(fit_root / 'fit.json')
     if (fit_record['status'], fit_record['steps'], fit_record['parent'], fit_record['seed']) != (
-        'SOURCE_FROZEN', STEPS, DURA_RUN, SEED
+        'SOURCE_FROZEN', update_budget(rt), DURA_RUN, SEED
     ):
         raise ValueError('Expected preregistered frozen source head')
     source = Path(rt['source_root'])
     contract = source_contract(source)
     if (fit_record['source_contract'] != contract['protocol']
             or fit_record.get('paired_identity', False) != paired_identity
-            or fit_record.get('peer_reference', False) != peers):
+            or fit_record.get('peer_reference', False) != peers
+            or fit_record.get('expanded_peer', False) != expanded):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
         fit_record[key] for key in ('target_reads', 'F_reads', 'TX_reads', 'V_reads')
@@ -308,6 +333,7 @@ def main():
     candidate.add_argument('--paired-identity', action='store_true')
     candidate.add_argument('--peer-reference', action='store_true')
     candidate.add_argument('--reestimate', action='store_true')
+    candidate.add_argument('--expanded-peer', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -315,11 +341,11 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        peer_reference = args.peer_reference or args.reestimate
-        train = args.paired_identity or args.peer_reference
+        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer
+        train = args.paired_identity or args.peer_reference or args.expanded_peer
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
-                   (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
+                   (args.expanded_peer, EXPANDED_RUN), (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = run if train else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
@@ -329,7 +355,8 @@ def main():
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference else [7, 0, 2, 6])
+                  expanded_peer=args.expanded_peer,
+                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
