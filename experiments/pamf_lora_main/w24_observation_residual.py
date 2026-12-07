@@ -694,15 +694,24 @@ class WienerSpectralDirectionRefinement(WienerBalancedDirectionRefinement):
         return tuple(old + new for old, new in zip(base, additions, strict=True))
 
 
-class WienerMiddlePhaseRefinement(WienerSpectralDirectionRefinement):
-    """Apply only the local phase component of the learned middle-band edit."""
+class WienerPhaseDirectionRefinement(WienerSpectralDirectionRefinement):
+    """Apply only the local phase component of the learned edit."""
+
+    def __init__(self, backbone, *, full_band=False):
+        super().__init__(backbone)
+        self.full_band = full_band
+
+    def project_phase(self, edit, baseline):
+        if self.full_band:
+            return split_local_quadrature(edit, baseline)[1]
+        return middle_phase_edit(edit, baseline, self.chirp)
 
     def phase_terms(self, observed, predicted, removed, variance, *, geometry=None):
         private, complement, fraction, gain, level = self.directions_and_dose(
             observed, predicted, removed, variance, geometry=geometry,
         )
         joint = mixed_shape_direction(private, complement, fraction)
-        phase = middle_phase_edit(joint, observed - removed, self.chirp)
+        phase = self.project_phase(joint, observed - removed)
         return phase / waveform_rms(phase), gain, level
 
     def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):

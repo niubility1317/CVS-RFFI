@@ -21,8 +21,8 @@ from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
     NATIVE_FS, WienerBalancedDirectionRefinement, WienerCarrierPriorRefinement,
-    WienerJointShapeRefinement, WienerMiddlePhaseRefinement, WienerPrivateResponseRefinement,
-    WienerSpectralDirectionRefinement, carrier_band_masks, chirp_shape, middle_phase_edit,
+    WienerJointShapeRefinement, WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
+    WienerSpectralDirectionRefinement, carrier_band_masks, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
 )
 
@@ -36,6 +36,7 @@ BALANCED_METRICS = ('learned_private_power', 'learned_shape_power', 'exact_priva
 PACKET_METRICS = ('parent_packet_signature_error', 'corrected_packet_signature_error')
 BAND_METRICS = ('near_cosine', 'middle_cosine', 'far_cosine', 'learned_middle_power_fraction', 'exact_middle_power_fraction')
 MIDDLE_PHASE_METRICS = ('middle_phase_cosine', 'learned_middle_phase_power', 'exact_middle_phase_power')
+FULL_PHASE_METRICS = ('full_phase_cosine', 'learned_full_phase_power', 'exact_full_phase_power')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -223,14 +224,14 @@ def carrier_prior_pair_risk(frontend, first, second):
     return .92 * coupled_response_risk(frontend, first[0], second[0]) + .04 * (first[1] + second[1])
 
 
-def middle_phase_view(head, inputs, geometry, target, scale):
+def phase_direction_view(head, inputs, geometry, target, scale):
     observed, _, removed, _ = inputs
     direction, gain, level = head.phase_terms(*inputs, geometry=geometry)
-    target = middle_phase_edit(target, observed - removed, head.chirp)
+    target = head.project_phase(target, observed - removed)
     return direction, gain, level, target, scale
 
 
-def middle_phase_pair_risk(frontend, first, second):
+def phase_direction_pair_risk(frontend, first, second):
     losses, edits = [], []
     for direction, gain, level, target, _ in (first, second):
         optimal = ((direction.detach().conj() * target).real.mean(-1, keepdim=True) / level).clamp(0, 2)
@@ -263,14 +264,14 @@ def carrier_prior_estimate(head, features, indices, *, supervise_prior):
                               supervise_prior=supervise_prior)
 
 
-def middle_phase_estimate(head, features, indices):
+def phase_direction_estimate(head, features, indices):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
-    return middle_phase_view(head, (observed, predicted, removed, variance), (unit, axis, inverse), target, scale)
+    return phase_direction_view(head, (observed, predicted, removed, variance), (unit, axis, inverse), target, scale)
 
 
 @torch.no_grad()
 def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
-                    packet_geometry=False, measure_bands=False, middle_phase=False):
+                    packet_geometry=False, measure_bands=False, phase_direction=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -298,8 +299,8 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                 direction, learned_power, exact_power = band_agreement(correction, feasible_edit, baseline, head.chirp)
                 band_metrics = (*direction.unbind(-1), band_fractions(learned_power)[:, 1],
                                 band_fractions(exact_power)[:, 1])
-            if middle_phase and view == 0:
-                phase_target = middle_phase_edit(feasible_edit, baseline, head.chirp)
+            if phase_direction and view == 0:
+                phase_target = head.project_phase(feasible_edit, baseline)
                 learned_phase, exact_phase = (x.abs().square().mean(-1) for x in (correction, phase_target))
                 cosine = (correction.conj() * phase_target).real.mean(-1)
                 cosine = cosine / (learned_phase.sqrt() * exact_phase.sqrt()).clamp_min(1e-12)
@@ -317,7 +318,7 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
             power.extend(signature_errors)
         if measure_bands:
             power.extend(band_metrics)
-        if middle_phase:
+        if phase_direction:
             power.extend(phase_metrics)
         moments.extend(torch.stack(power, dim=-1).tolist())
     values = np.asarray(moments)
@@ -337,6 +338,8 @@ def fit_private_response(rt):
     spectral = rt.get('spectral_directions', False)
     band_supervision = rt.get('band_supervision', False)
     middle_phase = rt.get('middle_phase', False)
+    full_phase = rt.get('full_phase', False)
+    phase_direction = middle_phase or full_phase
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     full_shape = joint or balanced
@@ -344,7 +347,7 @@ def fit_private_response(rt):
     load = spectral_backbone if band_supervision else balanced_backbone if warm_direction else (
         joint_shape_backbone if balanced else exact_shape_parent
     )
-    if middle_phase:
+    if phase_direction:
         backbone, threshold = spectral_backbone(rt, contract, band_trained=True)
     else:
         backbone, threshold = load(rt, contract)
@@ -352,11 +355,12 @@ def fit_private_response(rt):
     if not 0 < threshold < 1:
         raise ValueError('The frozen R31 source gate is invalid')
     torch.manual_seed(SEED)
-    constructor = (WienerMiddlePhaseRefinement if middle_phase else WienerCarrierPriorRefinement if carrier_prior else
+    constructor = (WienerCarrierPriorRefinement if carrier_prior else
                    WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
                    else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
-    head = constructor(backbone).to(DEVICE)
+    head = (WienerPhaseDirectionRefinement(backbone, full_band=full_phase) if phase_direction
+            else constructor(backbone)).to(DEVICE)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
@@ -376,9 +380,9 @@ def fit_private_response(rt):
         initial = [head.removed_delta(*x[0], geometry=x[1]) for x in (first, second)]
         outputs, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         expected, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
-        if middle_phase:
-            probes = [middle_phase_view(head, *terms) for terms in (first, second)]
-            risk = middle_phase_pair_risk(frontend, *probes)
+        if phase_direction:
+            probes = [phase_direction_view(head, *terms) for terms in (first, second)]
+            risk = phase_direction_pair_risk(frontend, *probes)
         elif balanced:
             probes = tuple((head.directions_and_dose(*t[0], geometry=t[1]), t[2], t[1], t[3], t[0][0] - t[0][2])
                            for t in (first, second))
@@ -404,7 +408,8 @@ def fit_private_response(rt):
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
                                     packet_geometry=packet_geometry, spectral_directions=spectral,
-                                    band_supervision=band_supervision, middle_phase=middle_phase, carrier_prior=carrier_prior,
+                                    band_supervision=band_supervision, middle_phase=middle_phase, full_phase=full_phase,
+                                    carrier_prior=carrier_prior,
                                     fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
     if fixed_carrier_prior:
@@ -424,14 +429,14 @@ def fit_private_response(rt):
     del redraw_cache
     steps, width = update_budget(rt), panels.shape[1]
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 1)
-    learning_rate = 8e-5 if band_supervision or middle_phase else 1e-4 if balanced else 2e-4
+    learning_rate = 8e-5 if band_supervision or phase_direction else 1e-4 if balanced else 2e-4
     optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=learning_rate, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
-        if middle_phase:
-            views = [middle_phase_estimate(head, cache, indices) for cache in (primary_values, redraw_values)]
-            loss = middle_phase_pair_risk(frontend, *views)
+        if phase_direction:
+            views = [phase_direction_estimate(head, cache, indices) for cache in (primary_values, redraw_values)]
+            loss = phase_direction_pair_risk(frontend, *views)
         elif carrier_prior:
             views = [carrier_prior_estimate(head, cache, indices, supervise_prior=scene != 0)
                      for cache in (primary_values, redraw_values)]
@@ -469,15 +474,15 @@ def fit_private_response(rt):
         scores = {scene: private_holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
         ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
-                      measure_bands=measure_bands, middle_phase=middle_phase)
+                      measure_bands=measure_bands, phase_direction=phase_direction)
                   for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
         metrics = (*metrics, *PACKET_METRICS)
     if measure_bands:
         metrics = (*metrics, *BAND_METRICS)
-    if middle_phase:
-        metrics = (*metrics, *MIDDLE_PHASE_METRICS)
+    if phase_direction:
+        metrics = (*metrics, *(FULL_PHASE_METRICS if full_phase else MIDDLE_PHASE_METRICS))
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
@@ -489,9 +494,9 @@ def fit_private_response(rt):
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
           spectral_directions=spectral, band_supervision=band_supervision, carrier_prior=carrier_prior,
-          middle_phase=middle_phase,
+          middle_phase=middle_phase, full_phase=full_phase,
           fixed_carrier_prior=fixed_carrier_prior,
           carrier_blend=float(head.refinement.blend.detach().clamp(0, 1)) if carrier_prior else None,
-          balanced_parent=WIENER_BAND_SUPERVISION_RUN if middle_phase else WIENER_SPECTRAL_DIRECTION_RUN
+          balanced_parent=WIENER_BAND_SUPERVISION_RUN if phase_direction else WIENER_SPECTRAL_DIRECTION_RUN
           if band_supervision else WIENER_BALANCED_RUN if warm_direction
           else WIENER_JOINT_SHAPE_RUN if balanced else None))

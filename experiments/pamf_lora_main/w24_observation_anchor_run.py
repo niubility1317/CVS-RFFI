@@ -32,8 +32,8 @@ from .w24_observation_residual import (
     SlowPhaseObservationResidual, SpectralObservationResidual,
     SplitObservationResidual, WienerBalancedDirectionRefinement, WienerCarrierPriorRefinement,
     WienerComplexRefinement, WienerDirectionCalibratedRefinement,
-    WienerFactorizedShapeRefinement, WienerJointShapeRefinement, WienerMiddlePhaseRefinement,
-    WienerPeerShapeRefinement, WienerPrivateResponseRefinement,
+    WienerFactorizedShapeRefinement, WienerJointShapeRefinement, WienerPeerShapeRefinement,
+    WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
     WienerShapeRefinement, WienerSlowPhaseRefinement, WienerSpectralDirectionRefinement,
     anchor_projection, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
@@ -83,6 +83,7 @@ WIENER_BAND_SUPERVISION_RUN = '20261208-phase1-lora-dura-observation-wiener-band
 WIENER_CARRIER_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-carrier-prior-s2026120773-r01'
 WIENER_FIXED_CARRIER_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-fixed-carrier-prior-s2026120773-r01'
 WIENER_MIDDLE_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-middle-phase-s2026120773-r01'
+WIENER_FULL_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-full-phase-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -291,9 +292,10 @@ def spectral_backbone(rt, contract, *, band_trained=False):
 def build_head(rt, contract=None):
     if rt.get('balanced_directions', False):
         spectral = rt.get('spectral_directions', False)
-        if rt.get('middle_phase', False):
+        full_phase = rt.get('full_phase', False)
+        if rt.get('middle_phase', False) or full_phase:
             backbone, _ = spectral_backbone(rt, contract, band_trained=True)
-            return WienerMiddlePhaseRefinement(backbone).to(DEVICE)
+            return WienerPhaseDirectionRefinement(backbone, full_band=full_phase).to(DEVICE)
         if rt.get('band_supervision', False):
             load = spectral_backbone
         else:
@@ -548,10 +550,12 @@ def frozen_head(rt, contract):
     spectral = rt.get('spectral_directions', False)
     band_supervision = rt.get('band_supervision', False)
     middle_phase = rt.get('middle_phase', False)
+    full_phase = rt.get('full_phase', False)
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                     (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
+                    (full_phase, WIENER_FULL_PHASE_RUN),
                     (middle_phase, WIENER_MIDDLE_PHASE_RUN),
                     (band_supervision, WIENER_BAND_SUPERVISION_RUN),
                     (spectral, WIENER_SPECTRAL_DIRECTION_RUN),
@@ -614,10 +618,11 @@ def frozen_head(rt, contract):
             or fit_record.get('spectral_directions', False) != spectral
             or fit_record.get('band_supervision', False) != band_supervision
             or fit_record.get('middle_phase', False) != middle_phase
+            or fit_record.get('full_phase', False) != full_phase
             or fit_record.get('carrier_prior', False) != carrier_prior
             or fit_record.get('fixed_carrier_prior', False) != fixed_carrier_prior
             or (fixed_carrier_prior and fit_record.get('carrier_blend') != .5)
-            or fit_record.get('balanced_parent') != (WIENER_BAND_SUPERVISION_RUN if middle_phase
+            or fit_record.get('balanced_parent') != (WIENER_BAND_SUPERVISION_RUN if middle_phase or full_phase
                                                       else WIENER_SPECTRAL_DIRECTION_RUN if band_supervision
                                                      else WIENER_BALANCED_RUN if packet_geometry or spectral
                                                      else WIENER_JOINT_SHAPE_RUN if balanced else None)
@@ -826,6 +831,7 @@ def main():
     candidate.add_argument('--wiener-carrier-prior', action='store_true')
     candidate.add_argument('--wiener-fixed-carrier-prior', action='store_true')
     candidate.add_argument('--wiener-middle-phase', action='store_true')
+    candidate.add_argument('--wiener-full-phase', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -838,7 +844,8 @@ def main():
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         wiener_shape = args.wiener_shape or args.wiener_shape_stable
         exact_peer = args.wiener_exact_peer or args.wiener_direction_calibrated or args.wiener_factorized_shape
-        spectral = args.wiener_spectral_direction or args.wiener_band_supervision or args.wiener_middle_phase
+        phase_direction = args.wiener_middle_phase or args.wiener_full_phase
+        spectral = args.wiener_spectral_direction or args.wiener_band_supervision or phase_direction
         balanced = args.wiener_balanced_direction or args.wiener_packet_geometry or spectral
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior
@@ -879,6 +886,7 @@ def main():
                    (args.wiener_carrier_prior, WIENER_CARRIER_PRIOR_RUN),
                    (args.wiener_fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                    (args.wiener_middle_phase, WIENER_MIDDLE_PHASE_RUN),
+                   (args.wiener_full_phase, WIENER_FULL_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -910,7 +918,7 @@ def main():
                   fixed_carrier_prior=args.wiener_fixed_carrier_prior,
                   balanced_directions=balanced, packet_geometry=args.wiener_packet_geometry,
                   spectral_directions=spectral, band_supervision=args.wiener_band_supervision,
-                  middle_phase=args.wiener_middle_phase,
+                  middle_phase=args.wiener_middle_phase, full_phase=args.wiener_full_phase,
                   allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
@@ -944,10 +952,10 @@ def main():
         if args.wiener_packet_geometry or spectral:
             rt['wiener_balanced_fit_root'] = str(runs / WIENER_BALANCED_RUN)
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
-        if args.wiener_band_supervision or args.wiener_middle_phase:
+        if args.wiener_band_supervision or phase_direction:
             rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
             rt['external_releases'].append(rt['wiener_spectral_fit_root'])
-        if args.wiener_middle_phase:
+        if phase_direction:
             rt['wiener_band_fit_root'] = str(runs / WIENER_BAND_SUPERVISION_RUN)
             rt['external_releases'].append(rt['wiener_band_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
