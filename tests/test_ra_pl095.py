@@ -34,8 +34,9 @@ def test_matrix_has_35_paired_settings():
 def test_gpu_admission_observes_other_compute_and_own_busy():
     gpu = {7: {'free': 20000, 'compute_processes': 2}, 2: {'free': 12000, 'compute_processes': 1},
            6: {'free': 10999, 'compute_processes': 0}}
-    assert runner.available(gpu, set()) == 2
-    assert runner.available(gpu, {2}) is None
+    assert runner.available(gpu, set()) == 7
+    assert runner.available(gpu, {7}) == 2
+    assert runner.available(gpu, {7, 2}) is None
 
 
 def test_prediction_configs_hide_truth(monkeypatch, tmp_path):

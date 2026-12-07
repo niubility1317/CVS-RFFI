@@ -28,7 +28,7 @@ def specification(template, prior):
         contract_check_ref=str(CONTEXT), provenance_verdict='No identifier checkpoint inherited',
         selection_rule='fixed E50, no target feedback')
     template['execution'].update(host='N607', launch_owner='codex-ra-pl095-20261207',
-        gpu_policy='Up to two own GPU workers, one per physical card, >=11000 MiB free and fewer than two compute processes; unknown compute treated as training',
+        gpu_policy='Up to two own GPU workers, one per physical card, >=11000 MiB free; record existing compute processes and leave other owners untouched',
         remote_run_root=str(ROOT), remote_log_root=str(ROOT/'logs'),
         local_artifact_root=f'automation_reports/CV-SincNet/{RUN}', launch_command=' '.join(COMMAND),
         stop_rule='Reject illegal source input or collision; preserve artifacts; after two stage failures block that stage')

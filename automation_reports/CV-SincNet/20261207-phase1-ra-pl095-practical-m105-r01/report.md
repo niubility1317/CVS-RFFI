@@ -30,9 +30,9 @@
 命令、环境、CWD、commit、launch owner、输出和日志路径见experiment.json。
 实际PID/GPU、读取时间、remote readback、失败或替代关系在此追加，并用record命令记录证据指针。
 
-实现工作树：`E:/codex/home/worktrees/ra-pl095-wisig/CVS-RFFI-repo`。本地登记字段校验通过，针对性测试覆盖 105 行、阈值和梯度掩码、目标真值不进入预测配置，以及 GPU 准入。2026-12-07 10:39 香港时间的只读检查显示 N607 各 GPU 均有其他计算进程；调度按显存至少 11000 MiB 且计算进程少于 2 条准入，对进程用途未知时按训练处理，每卡最多 1 条本 run worker，最多同时 2 条 GPU worker。
+实现工作树：`E:/codex/home/worktrees/ra-pl095-wisig/CVS-RFFI-repo`。本地登记字段校验通过，针对性测试覆盖 105 行、阈值和梯度掩码、目标真值不进入预测配置，以及 GPU 准入。2026-12-07 用户明确要求在显存足够时直接启动；调度实时检查已有计算进程和剩余显存，至少剩余 11000 MiB 才准入，每卡最多 1 条本 run worker，最多同时 2 条 GPU worker，不干预其他 owner 进程。
 
-发布前仍需一次独立 P0/P1 审查；侧边对话禁止调用子代理，当前未完成独立审查。代码和登记的提交、推送状态以 Git 为准。随后按项目流程执行 source-only smoke、发布并读回 PID/GPU/日志；不得将当前登记当作已启动。
+2026-12-07 用户在获知独立 P0/P1 审查尚未完成后明确同意本次直接启动；该独立审查未执行。代码和登记的提交、推送状态以 Git 为准。发布后核实 source-only smoke、PID/GPU/日志；不得将登记当作已启动。
 
 源域 smoke 已补充读取 Main split 同契约历史真实 checkpoint 并对合法 U_s IQ 前向；该 checkpoint 仅用于 smoke，不作为本次模型初始化。实际远端 smoke 尚未执行。
 

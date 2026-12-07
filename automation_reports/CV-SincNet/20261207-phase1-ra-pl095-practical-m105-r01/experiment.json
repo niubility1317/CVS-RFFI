@@ -68,7 +68,7 @@
   "execution": {
     "host": "N607",
     "launch_owner": "codex-ra-pl095-20261207",
-    "gpu_policy": "Up to two own GPU workers, one per physical card, >=11000 MiB free and fewer than two compute processes; unknown compute treated as training",
+    "gpu_policy": "Up to two own GPU workers, one per physical card, >=11000 MiB free; record existing compute processes and leave other owners untouched",
     "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-ra-pl095-practical-m105-r01",
     "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-ra-pl095-practical-m105-r01/logs",
     "local_artifact_root": "automation_reports/CV-SincNet/20261207-phase1-ra-pl095-practical-m105-r01",
@@ -5601,7 +5601,8 @@
     "From E26, one U batch per labeled batch, clean IQ, hard PL threshold 0.95 and weight 1; log U exposures and accepted counts.",
     "Supervised comparator is the existing exact setting and seed where available; supplementary seeds 02/03 do not have historical paired comparator rows.",
     "Paper settings: clean and six practical views, three target splits, raw and frozen DURA-LU; supplement settings: raw only and their matched available target splits.",
-    "No identifier checkpoint, teacher, target sample or target selection inherited; preserve fixed source-only DURA cache for matched paper readout."
+    "No identifier checkpoint, teacher, target sample or target selection inherited; preserve fixed source-only DURA cache for matched paper readout.",
+    "2026-12-07 user requested direct launch on GPUs with sufficient free VRAM and waived the independent P0/P1 review for this run."
   ],
   "registered_at": "2026-12-07T02:47:07+00:00"
 }

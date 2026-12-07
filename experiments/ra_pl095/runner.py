@@ -129,7 +129,7 @@ def spawn(root, job, gpu):
 
 
 def resources():
-    """Treat unknown compute processes as training when enforcing the GPU cap."""
+    """Record available memory and existing compute processes for each GPU."""
     gpu_lines = subprocess.check_output(['nvidia-smi', '--query-gpu=index,uuid,memory.free',
                                          '--format=csv,noheader,nounits'], text=True).splitlines()
     gpu_info = {}
@@ -152,7 +152,7 @@ def resources():
 
 def available(gpu_info, busy):
     return next((g for g in GPUS if g not in busy and g in gpu_info and
-                 gpu_info[g]['free'] >= 11000 and gpu_info[g]['compute_processes'] < 2), None)
+                 gpu_info[g]['free'] >= 11000), None)
 
 
 def dispatch(runtime):
@@ -176,6 +176,7 @@ def dispatch(runtime):
         smoke_path = root / 'configs' / 'smoke.json'
         write(smoke_path, smoke_config)
         p, info = spawn(root, dict(key='smoke', stage='smoke', config=str(smoke_path)), gpu)
+        info['admission'] = free[gpu]
         atomic(status, dict(state, status='SMOKE_RUNNING', active={'smoke': info}))
         if p.wait() or read(root / 'smoke' / 'smoke.json')['status'] != 'PASS':
             raise ValueError('Source-only smoke failed')
@@ -212,6 +213,8 @@ def dispatch(runtime):
                         continue
                     busy.add(gpu)
                 active[key] = spawn(root, job, gpu)
+                if gpu is not None:
+                    active[key][1]['admission'] = free[gpu]
             atomic(status, dict(state, status='RUNNING', active={k: v for k, (_, v) in active.items()},
                                 finished=done, counts=dict(Counter(v['status'] for v in done.values())),
                                 total_jobs=len(jobs)))
