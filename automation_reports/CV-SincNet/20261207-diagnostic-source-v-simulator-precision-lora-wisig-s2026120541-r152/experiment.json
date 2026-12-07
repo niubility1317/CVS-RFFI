@@ -1,0 +1,189 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "模拟器观测协方差与残差标定的配对诊断",
+  "description": "只用受扰 IQ 和实际接收作用、名义噪声统计验证实 I/Q 协方差加权反演和按照测量残差确定正则。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen-weights",
+    "matched-dose",
+    "simulator-metadata",
+    "covariance"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101",
+    "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "b2f9186399f8dbf592ff3ada138a767dc9580847",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "沿用 R101 五个源 RX 各 24 包的平衡面板。与 R145 的直通、学习版和关停增益判决逐包核对。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧各自固定 R145 calibrated，无训练。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145/SIDE/calibrated/model.pt",
+        "role": "各自合法源 U 从零训练并独立评分完成的固定诊断权重。"
+      }
+    ],
+    "contract_check_ref": "R145 双侧源域独立评分完成，目标读取为零。双侧固定权重和判决实际可读。",
+    "provenance_verdict": "VERIFIED。R145 各自源 U 从零训练，识别器和目标读取为零。冻结同侧原默认头和同包源观测。",
+    "selection_rule": "以 R148 的标量正则反演为直接对照。固定原正则或令白化残差接近名义噪声能量，交叉比较标量与完整实 I/Q 观测精度。两侧相同规则，不用样本相关的实际噪声。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU0（余 15089 MiB），WiSig GPU6（余 10772 MiB），各侧一个预测 worker。保留其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152-release/runtime.json",
+    "stop_rule": "真实权重无目标 smoke、原生格式、同包原观测及原冻结判决、有限值或权限检查失败即技术停止。两侧证据完整后才独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "正确数、配对改对和误改、RX 分层的配对 95% 区间和逐 RX 样本数。",
+      "实 I/Q 精度特征值比、实际正则、白化残差和越界包数。与直通、R148 标量反演及本侧强对照同包比较。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "matched_dose",
+      "simulator_covariance",
+      "receiver"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-simulator-precision",
+      "method": "source_simulator_covariance",
+      "purpose": "在源 V 的完全匹配观测中隔离协方差和正则作用。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 0,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R145 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-simulator-precision",
+      "method": "source_simulator_covariance",
+      "purpose": "在源 V 的完全匹配观测中隔离协方差和正则作用。",
+      "config_ref": "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 6,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "R145 模型种子 2026120541，R101 面板种子 2026120701，每 RX 24 包。评价种子 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "模拟器元数据包含实际正向作用、实伴随、施加的 I/Q 线性及镜像系数、名义噪声功率。分离接口不传无噪观测、实噪声样本和原始 Clean。",
+    "直接正则即 R148 固定方程。动态正则的对数括区为原值的 1/16 到 16 倍，固定 4 次二分。精度归一以保持名义噪声为目标。每侧预测进程最多两个 CPU 求解线程。"
+  ],
+  "registered_at": "2026-12-07T01:04:50+00:00"
+}
