@@ -24,18 +24,25 @@ from .w24_native_full import DATA_RUN, W24_RUN
 from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
     PEER_WIENER_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
-    WIENER_PHASE_RUN, WIENER_SHAPE_RUN, frozen,
+    WIENER_FACTORIZED_RUN, WIENER_PHASE_RUN, WIENER_SHAPE_RUN, direction_backbone, frozen,
 )
 from .w24_observation_context_audit import SCENES, score
-from .w24_observation_residual import CHIRP_POINTS, chirp_shape, keep_low_noise, observation_context, offband_power
+from .w24_observation_residual import (
+    CHIRP_POINTS, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
+)
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
 
 
 RUN = '20261208-diagnostic-lora-dura-exact-peer-direction-s2026112559-r01'
+FACTORIZED_AUDIT_RUN = '20261208-diagnostic-lora-dura-factorized-attribution-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
            'oracle_edit_power', 'error_after_learned', 'error_after_aligned', 'error_after_half_learned')
+FACTORIZED_MODES = ('direct', 'exact_noise', 'r35', 'learned', 'learned_common_only', 'learned_private_only',
+                    'matched_exact_common', 'matched_exact_private', 'exact_shape')
+FACTORIZED_METRICS = ('learned_common_power', 'learned_private_power', 'oracle_common_power', 'oracle_private_power',
+                      'matched_common_power', 'matched_private_power')
 
 
 def split_direction(edit, exact_edit):
@@ -67,14 +74,54 @@ def readouts(head, dura, threshold, raw, exact):
     return inputs, normalized
 
 
+def match_edit_norm(oracle, learned):
+    norm = torch.linalg.vector_norm(oracle, dim=-1, keepdim=True)
+    amount = torch.linalg.vector_norm(learned, dim=-1, keepdim=True)
+    return torch.where(norm > 1e-12, oracle * (amount / norm.clamp_min(1e-12)), learned)
+
+
+def factorized_readouts(head, backbone, dura, threshold, raw, exact):
+    scale, y, *_, predicted = observation_context(dura, raw)
+    removed, variance = head.parent_terms(y, predicted)
+    inputs = y, predicted, removed, variance
+    common, private, parent, axis = head.proposals(*inputs)
+    split = partial(coherent_chirp_edit, reference=parent, axis=axis)
+    old = backbone.removed_delta(*inputs)
+    old_common = split(old)
+    old_private = old - old_common
+    main = private + split(common - private)
+    new_common = split(common)
+    new_private = private - split(private)
+    target = chirp_shape(parent - exact / scale, parent)
+    target_common = split(target)
+    target_private = target - target_common
+    matched_common = match_edit_norm(target_common, new_common)
+    matched_private = match_edit_norm(target_private, new_private)
+    edits = (old, main, new_common + old_private, old_common + new_private,
+             matched_common + new_private, new_common + matched_private, target)
+    active = offband_power(y) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (y - (removed + edit)) * scale, active) for edit in edits))
+    energy = (new_common, new_private, target_common, target_private, matched_common, matched_private)
+    return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
+
+
 @torch.no_grad()
 def predict(rt):
     activate(rt)
     root, source = (Path(rt[k]) for k in ('run_root', 'source_root'))
     head, dura, reader, threshold, contract = frozen(rt)
+    factorized = rt.get('factorized_shape', False)
+    modes = FACTORIZED_MODES if factorized else MODES
+    metric_names = FACTORIZED_METRICS if factorized else METRICS
+    if factorized:
+        backbone, _ = direction_backbone(rt, contract)
+        render = partial(factorized_readouts, head, backbone)
+    else:
+        render = partial(readouts, head)
+
     def evaluate(batch):
         raw, exact = (as_iq(np.stack(x)) for x in zip(*batch, strict=True))
-        outputs, metrics = readouts(head, dura, threshold, raw, exact)
+        outputs, metrics = render(dura, threshold, raw, exact)
         if not torch.isfinite(metrics).all():
             raise ValueError('Nonfinite source shape direction metrics')
         return np.stack([class_ids(reader, waveform) for waveform in outputs]), metrics.tolist()
@@ -82,13 +129,14 @@ def predict(rt):
     raw = native(source, 'U_s', contract['counts']['U_s'])[0]
     smoke = components(WAVEFORM_NAMESPACE, SCENES[-1], (0, SOURCE[0], raw))
     guesses, _ = evaluate([smoke])
-    if guesses.shape != (len(MODES), 1):
+    if guesses.shape != (len(modes), 1):
         raise ValueError('Real source-only shape direction smoke returned the wrong modes')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0))
     print('OBSERVATION_SHAPE_DIRECTION_SMOKE PASS', flush=True)
 
     rows, rx, ids = panel(source, contract)
-    archives = (Path(rt['wiener_shape_fit_root']), Path(rt['fit_root']))
+    parent_root = rt['wiener_exact_peer_fit_root'] if factorized else rt['wiener_shape_fit_root']
+    archives = (Path(parent_root), Path(rt['fit_root']))
     expected_rows = []
     for path, expected_modes in zip(archives, (('chirp_noise_only',), ('direct', 'exact_noise', 'chirp_noise_only')), strict=True):
         stamp = read(path / 'source-predictions.json')
@@ -119,9 +167,9 @@ def predict(rt):
             waveform[scene] = np.asarray(powers).mean(0).tolist()
             print('OBSERVATION_SHAPE_DIRECTION_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **predictions)
-    write(root / 'waveform.json', dict(metrics=list(METRICS), by_scene=waveform, target_reads=0))
+    write(root / 'waveform.json', dict(metrics=list(metric_names), by_scene=waveform, target_reads=0))
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
-          modes=list(MODES), views=list(SCENES), source_truth_reads=0, target_reads=0))
+          modes=list(modes), views=list(SCENES), source_truth_reads=0, target_reads=0))
 
 
 def main():
@@ -132,25 +180,32 @@ def main():
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--ssh-config', type=Path)
+    parser.add_argument('--factorized-interventions', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
         rt = {key: rt[key] for key in ('project', 'python', 'frozen_sources')}
         project = PurePosixPath(rt['project'])
         runs, releases = project / 'runs', project / 'releases'
-        rt.update(run_id=RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
-                  run_root=str(runs / RUN), release_root=str(releases / f'{RUN}-release'),
+        factorized = args.factorized_interventions
+        run = FACTORIZED_AUDIT_RUN if factorized else RUN
+        fit_run = WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN
+        rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                  run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(releases / f'{DATA_RUN}-release' / 'data' / 'source'),
                   classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                   w24_release_root=str(releases / f'{W24_RUN}-release'),
-                  fit_root=str(runs / WIENER_EXACT_PEER_RUN), wiener_shape_fit_root=str(runs / WIENER_SHAPE_RUN),
+                  fit_root=str(runs / fit_run), wiener_shape_fit_root=str(runs / WIENER_SHAPE_RUN),
                   wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN), wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                   wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
                   wiener_exact_shape=True, exact_peer=True, paired_identity=True, peer_reference=True,
-                  expanded_peer=True, center_phase=True, allowed_gpus=[7, 3, 0, 2, 6])
+                  expanded_peer=True, center_phase=True, factorized_shape=factorized, allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
             'wiener_debias_fit_root', 'wiener_complex_fit_root', 'wiener_phase_fit_root', 'wiener_fit_root')]
+        if factorized:
+            rt['wiener_exact_peer_fit_root'] = str(runs / WIENER_EXACT_PEER_RUN)
+            rt['external_releases'].extend((rt['wiener_exact_peer_fit_root'], str(runs / fit_run / 'source-predictions.json')))
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         dispatch(args.runtime, rt, worker_module=__spec__.name, worker_file=__file__,
@@ -158,7 +213,7 @@ def main():
     elif args.phase == 'predict-audit':
         predict(rt)
     else:
-        score(rt, modes=MODES, reference='learned')
+        score(rt, modes=FACTORIZED_MODES if rt.get('factorized_shape', False) else MODES, reference='learned')
 
 
 if __name__ == '__main__':

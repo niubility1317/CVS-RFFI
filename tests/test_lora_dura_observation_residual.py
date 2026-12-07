@@ -952,3 +952,13 @@ def test_direction_audit_separates_signed_oracle_progress_from_wrong_shape():
     aligned, spill = split_direction(exact * gain + transverse, exact)
     torch.testing.assert_close(aligned, exact * gain)
     torch.testing.assert_close(spill, transverse)
+
+
+def test_attribution_replaces_direction_at_the_same_branch_norm():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import match_edit_norm
+
+    oracle = torch.tensor([[1j, 0], [0, 0], [0, 1]], dtype=torch.complex64)
+    learned = torch.tensor([[0, 3], [4, 0], [0, 0]], dtype=torch.complex64)
+    matched = match_edit_norm(oracle, learned)
+    torch.testing.assert_close(matched, torch.tensor([[3j, 0], [4, 0], [0, 0]], dtype=torch.complex64))
+    torch.testing.assert_close(matched.abs().square().sum(-1), learned.abs().square().sum(-1))
