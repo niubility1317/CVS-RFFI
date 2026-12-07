@@ -10,6 +10,7 @@ import torch
 from torch import nn
 
 from .r168_branch_prefix_run import dispatch, pick
+from .r168_observation_denoiser import cap_edit
 from .r168_shared_factorial import source_checkpoint
 from .r168_shared_source_run import (
     BATCH, POOL_PER_RX, SIDES, VIEWS, bind_simulator, classify, evaluation_case,
@@ -25,6 +26,7 @@ OBS_STEPS = 600
 CG_STEPS = 84
 MODES = ("full_r168", "no_edit", "learned_gated", "learned_ungated")
 METRICS = ("observation_nmse", "r168_output_nmse", "original_iq_nmse", "edit_rms")
+SPECTRAL_RUN = "20261207-diagnostic-r168-single-subtraction-lora-wisig-s2026120777-r01"
 
 
 class SpectralSubtractor(nn.Module):
@@ -37,7 +39,7 @@ class SpectralSubtractor(nn.Module):
         nn.init.zeros_(self.net[-1].weight)
         nn.init.constant_(self.net[-1].bias, -3.5)
 
-    def forward(self, y):
+    def spectral_terms(self, y):
         spectrum = torch.fft.fftshift(torch.fft.fft(y, norm="ortho"), dim=-1)
         bands = spectrum.unflatten(-1, (BANDS, -1))
         power = energy(y).clamp_min(1e-8)
@@ -45,8 +47,51 @@ class SpectralSubtractor(nn.Module):
         corr = [(y[:, lag:] * y[:, :-lag].conj()).mean(-1, keepdim=True).abs() / power
                 for lag in (1, 2, 4, 8, 16, 64)]
         gain = .95 * self.net(torch.cat((profile, *corr), -1)).sigmoid()
-        edit_bins = (bands * gain[..., None]).flatten(-2)
+        return bands, gain[..., None]
+
+    def forward(self, y):
+        bands, gain = self.spectral_terms(y)
+        edit_bins = (bands * gain).flatten(-2)
         return torch.fft.ifft(torch.fft.ifftshift(edit_bins, dim=-1), norm="ortho")
+
+
+def local_innovation(y, lag):
+    inner = y[:, lag:-lag] - .5 * (y[:, :-2*lag] + y[:, 2*lag:])
+    edge = torch.zeros_like(y[:, :lag])
+    return torch.cat((edge, inner, edge), -1)
+
+
+class ComplexSubtractor(SpectralSubtractor):
+    """Add an IQ-equivariant local edit inside the spectrum kept by the base path."""
+
+    def __init__(self):
+        super().__init__()
+        self.local = nn.Sequential(nn.Conv1d(6, 16, 9, padding=4), nn.SiLU(),
+                                   nn.Conv1d(16, 16, 5, padding=4, dilation=2), nn.SiLU(),
+                                   nn.Conv1d(16, 4, 1))
+        nn.init.zeros_(self.local[-1].weight)
+        nn.init.zeros_(self.local[-1].bias)
+
+    def forward(self, y):
+        bands, gain = self.spectral_terms(y)
+        base = torch.fft.ifft(torch.fft.ifftshift((bands * gain).flatten(-2), dim=-1), norm="ortho")
+        kept = y - base
+        scale = energy(y).clamp_min(1e-12).sqrt()
+        short, medium = (local_innovation(kept / scale, lag) for lag in (1, 4))
+        agreement = (short.conj() * medium).real / (short.abs() * medium.abs()).clamp_min(.01)
+        features = torch.stack((y.abs() / scale, kept.abs() / scale, base.abs() / scale,
+                                short.abs(), medium.abs(), agreement), 1)
+        real, imag = (.20 * self.local(features).tanh()).chunk(2, dim=1)
+        coefficients = torch.complex(real, imag)
+        local = (coefficients[:, 0] * short + coefficients[:, 1] * medium) * scale
+        local_fft = torch.fft.fftshift(torch.fft.fft(local, norm="ortho"), dim=-1)
+        inside = local_fft.unflatten(-1, (BANDS, -1)) * (1. - gain).square()
+        correction = torch.fft.ifft(torch.fft.ifftshift(inside.flatten(-2), dim=-1), norm="ortho")
+        return base + cap_edit(correction, y, .16)
+
+
+def denoiser(rt):
+    return {"spectral": SpectralSubtractor, "complex": ComplexSubtractor}[rt.get("denoiser", "spectral")]()
 
 
 def edit_rms(y, edit):
@@ -132,7 +177,7 @@ def calibrate(model, held):
 def smoke(rt, side):
     packets, _, _ = source_u(rt, side, 1)
     y = iq(packets[:BATCH])
-    model = SpectralSubtractor().cuda().eval()
+    model = denoiser(rt).cuda().eval()
     unchanged, active = gated(y, model(y), None)
     if not torch.equal(unchanged, y) or active.any():
         raise ValueError("Disabled denoiser must preserve native IQ")
@@ -146,7 +191,7 @@ def fit(rt, side):
     root = Path(rt["run_root"]) / side
     rng = np.random.default_rng(SEED)
     torch.manual_seed(SEED)
-    model = SpectralSubtractor().cuda()
+    model = denoiser(rt).cuda()
 
     def update(loss, optimizer, phase, step):
         if not torch.isfinite(loss):
@@ -180,7 +225,7 @@ def fit(rt, side):
     write(root / "fit.json", dict(status="WEIGHTS_FROZEN", commit=rt["code_commit"], threshold=threshold,
           calibration=calibration, fit_u=len(fit_ids), calibration_u=len(held_ids), inverse_u=len(groups)*BATCH,
           observation_steps=OBS_STEPS, inverse_steps=CG_STEPS,
-          parameters=sum(p.numel() for p in model.parameters()),
+          parameters=sum(p.numel() for p in model.parameters()), denoiser=rt.get("denoiser", "spectral"),
           source_v_reads=0, source_truth_reads=0, target_reads=0))
     print("WEIGHTS_FROZEN", side, threshold, flush=True)
 
@@ -191,7 +236,9 @@ def predict(rt, side):
     info = read(root / "fit.json")
     if info["status"] != "WEIGHTS_FROZEN" or info["commit"] != rt["code_commit"]:
         raise ValueError("Unexpected denoiser checkpoint")
-    model = SpectralSubtractor().cuda().eval()
+    if info.get("denoiser", "spectral") != rt.get("denoiser", "spectral"):
+        raise ValueError("Frozen denoiser architecture differs from the runtime")
+    model = denoiser(rt).cuda().eval()
     model.load_state_dict(torch.load(root / "model.pt", weights_only=True))
     reader = scoring_reader(rt, side)
     ids, rx, day = panel(project, side)
@@ -230,6 +277,11 @@ def score(rt):
     root, project = Path(rt["run_root"]), Path(rt["project"])
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Require both prediction artifacts and an independent CPU scorer")
+    previous_root = None
+    if rt.get("denoiser") == "complex":
+        previous_root = project / "runs" / SPECTRAL_RUN
+        if read(previous_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0):
+            raise ValueError("Expected a completed, source-only spectral comparison")
     frozen = {}
     for side in SIDES:
         with np.load(root / side / "predictions.npz", allow_pickle=False) as data:
@@ -238,12 +290,23 @@ def score(rt):
         if (y.shape != expected or metrics.shape != (*expected, len(METRICS)) or not np.isfinite(metrics).all()
                 or not all(np.array_equal(a, b) for a, b in zip((ids, rx, day), panel(project, side), strict=True))):
             raise ValueError(f"Incomplete or mismatched predictions for {side}")
-        frozen[side] = ids, rx, y, metrics
+        previous = None
+        if previous_root is not None:
+            with np.load(previous_root / side / "predictions.npz", allow_pickle=False) as old:
+                prior = old["decisions"]
+                if (prior.shape != expected or not np.array_equal(prior[:, :2], y[:, :2])
+                        or not all(np.array_equal(a, old[key]) for a, key in
+                                   zip((ids, rx, day), ("ids", "rx", "day"), strict=True))):
+                    raise ValueError("Spectral predecessor predictions do not match the same-panel anchors")
+                previous = prior[:, MODES.index("learned_gated")]
+        frozen[side] = ids, rx, y, metrics, previous
 
     rng = np.random.default_rng(SEED)
     result = {}
-    for side, (ids, rx, y, metrics) in frozen.items():
-        hits = y == source_truth(project, side, ids, rx)
+    for side, (ids, rx, y, metrics, previous) in frozen.items():
+        truth = source_truth(project, side, ids, rx)
+        hits = y == truth
+        previous_hits = None if previous is None else previous == truth
         strata = [np.flatnonzero(rx == key) for key in np.unique(rx)]
         draws = np.concatenate([rng.choice(row, (2000, len(row))) for row in strata], axis=1)
 
@@ -260,7 +323,15 @@ def score(rt):
                                    changed_predictions=int((y[rows, j] != y[rows, 0]).sum()),
                                    edit_p90=float(np.quantile(vals[..., -1], .9)),
                                    median=dict(zip(METRICS, np.median(vals, axis=(0, 1)).tolist())))
-            return dict(n=int(h.shape[0] * h.shape[-1]), modes=modes)
+            result = dict(n=int(h.shape[0] * h.shape[-1]), modes=modes)
+            if previous_hits is not None:
+                old = previous_hits[rows]
+                delta = h[:, MODES.index("learned_gated")].astype(np.int8) - old
+                ci = np.quantile(100 * delta.mean(0)[draws].mean(-1), [.025, .975])
+                result["matched_spectral"] = dict(correct=int(old.sum()), net_delta=int(delta.sum()),
+                                                 fixed=int((delta > 0).sum()), harmed=int((delta < 0).sum()),
+                                                 ci95_pp=ci.tolist())
+            return result
 
         result[side] = dict(cases={view: summarize([i]) for i, view in enumerate(VIEWS)},
                             practical=summarize(slice(1, None)))
