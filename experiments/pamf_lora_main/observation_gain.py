@@ -849,10 +849,12 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("A joint equation readout requires captured active joint solves")
         if self.joint_dose is not None and (transport or joint_learned_transform is not None):
             raise ValueError("The joint dose path requires its own learned RHS readout")
+        fixed_doses = fixed_joint_dose if isinstance(fixed_joint_dose, tuple) else (fixed_joint_dose,) * 2
         if fixed_joint_dose is not None and (
-            self.joint_dose is None or physics_off or not 0. <= fixed_joint_dose <= JOINT_DOSE_LIMIT
+            self.joint_dose is None or physics_off or len(fixed_doses) != 2
+            or any(dose is not None and not 0. <= dose <= JOINT_DOSE_LIMIT for dose in fixed_doses)
         ):
-            raise ValueError("Fixed joint dose requires an active bounded joint dose head")
+            raise ValueError("Fixed joint dose requires two bounded stage doses and an active dose head")
         if joint_dose_reference is not None and (
             self.joint_dose is None or joint_dose_reference.shape != iq.shape or physics_off
             or fixed_joint_dose is not None or known_noise is not None or known_action is not None
@@ -1160,8 +1162,9 @@ class ObservationGainRestorer(nn.Module):
                         learned_rhs = prior_edit + gain_rhs
                         features = self.joint_dose.features(innovation, observed - measurement, measured_residual,
                                                            measured_rhs, learned_rhs)
-                        dose = (self.joint_dose(features) if fixed_joint_dose is None
-                                else torch.full_like(scale, fixed_joint_dose))
+                        fixed_dose = fixed_doses[index]
+                        dose = (self.joint_dose(features) if fixed_dose is None
+                                else torch.full_like(scale, fixed_dose))
                         if joint_dose_reference is not None:
                             with torch.no_grad():
                                 equation = JointEquation(state, prior_edit, physical, solve_action, weight,

@@ -77,3 +77,46 @@ def test_calibration_is_the_only_difference_between_the_training_arms():
     supervised, terms = objective(model, batch, calibrated["loss"])
     assert terms["joint_dose_calibration"].isfinite()
     torch.testing.assert_close(supervised - unsupervised, .375 * terms["joint_dose_calibration"], atol=1e-5, rtol=1e-4)
+
+
+def test_stage_dose_changes_only_the_registered_solve_and_recomputes_later_innovation():
+    from experiments.pamf_lora_main import observation_gain_stage_dose as diagnostic
+
+    torch.manual_seed(159)
+    cfg = config(source.JOINT_DOSE_RUN, "dose_source_calibrated")["model"]
+    model = gain.ObservationGainRestorer(cfg).eval()
+    raw = .031 * torch.randn(2, 256, dtype=torch.complex64)
+    with torch.no_grad():
+        model.stage.prior.bias.fill_(.3)
+        model.stage.innovation_gain.net[-1].bias.fill_(-.2)
+        model.joint_dose.net[-1].weight.fill_(2.)
+        waves, stats = diagnostic.readouts(model, raw, None, None)
+        outputs = dict(zip(diagnostic.MODES, waves, strict=True))
+        torch.testing.assert_close(outputs["quarter_both"], model._restore(raw, fixed_joint_dose=.25).restored, rtol=0, atol=0)
+        torch.testing.assert_close(outputs["full_both"], model._restore(raw, fixed_joint_dose=1.).restored, rtol=0, atol=0)
+        assert all(len(value) == len(raw) for value in stats.values())
+        assert stats["quarter_first_stage1_alpha"] == [.25] * len(raw)
+        assert stats["quarter_first_stage2_alpha"] == [1.] * len(raw)
+        assert stats["quarter_first_learned_second_stage2_alpha"] != stats["learned_stage2_alpha"]
+        assert stats["learned_first_quarter_second_stage1_alpha"] == stats["learned_stage1_alpha"]
+        assert stats["learned_first_quarter_second_stage2_innovation_rms"] == stats["learned_stage2_innovation_rms"]
+        assert stats["quarter_first_stage2_innovation_rms"] != stats["full_both_stage2_innovation_rms"]
+        assert not torch.allclose(outputs["quarter_first"], outputs["quarter_second"])
+
+    for invalid in ((.25,), (.25, None, 1.), (.25, float("nan")), (None, 1.3)):
+        with pytest.raises(ValueError, match="bounded stage doses"):
+            model._restore(raw, fixed_joint_dose=invalid)
+    with pytest.raises(ValueError, match="native learned source equation"):
+        model._restore(raw, fixed_joint_dose=(None, .25), joint_dose_reference=raw)
+
+
+def test_stage_dose_factorial_uses_paired_packets_with_the_registered_sign():
+    import numpy as np
+    from experiments.pamf_lora_main import observation_gain_stage_dose as diagnostic
+
+    full, first, second, both = (np.asarray(vals, dtype=bool) for vals in (
+        (1, 0, 0, 1), (0, 1, 0, 1), (0, 1, 0, 1), (1, 0, 1, 1),
+    ))
+    np.testing.assert_array_equal(diagnostic.interaction({
+        "full_both": full, "quarter_first": first, "quarter_second": second, "quarter_both": both,
+    }), np.array([2, -2, 1, 0]))
