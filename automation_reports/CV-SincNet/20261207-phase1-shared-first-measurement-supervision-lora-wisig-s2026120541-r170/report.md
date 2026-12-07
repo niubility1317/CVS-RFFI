@@ -3,7 +3,7 @@
 - run_id：`20261207-phase1-shared-first-measurement-supervision-lora-wisig-s2026120541-r170`
 - group_id：`shared-lora-wisig-first-measurement`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：ANALYZED（双侧源域评分完成）
 
 ## 目的与对照
 
@@ -21,7 +21,7 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+单种子三景完整，逐侧结果见下方。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接
@@ -39,3 +39,18 @@
 ## 发布核实
 
 VERIFIED。发布提交 `0019005cda9611b682af29d77c58d492729c304f`，发布归档 SHA 和远端编译通过。控制器 PID 1542801。lora first_measured_adjoint PID 1543010（GPU7）、lora first_measured_sample PID 1543011（GPU3）、wisig first_measured_adjoint PID 1543015（GPU0）、wisig first_measured_sample PID 1543014（GPU2）。已核实进程、工作目录、命令、显存和实际日志。两侧真实权重无目标数据 smoke 通过，四行已完成首个有限源更新。
+
+## 实际训练监督与源域评分
+
+四行均从本侧源 U 独立随机初始化，固定 1,280 次更新，每行覆盖 11,095 个不同物理训练包。四份 fit.json 均记录直接扰动监督权重 1.0、准确算子正向和伴随探针各 0.375。首阶段新加入的 0.375 联合测量项使用另一独立加噪视图。该项的目标来源与同时使用的模拟器准确扰动和算子探针不同。所有这些配对及准确监督只用于源域拟合。R174 正式七景预测的恢复器只读取当包接收 IQ。
+
+两侧各 600 个物理包与三景均冻结后独立源真值评分。表中为正确包数。
+
+| 数据集 | 模型 | Clean | 低郊区 | 低城区 |
+| --- | --- | ---: | ---: | ---: |
+| LoRa | 样本域 | 575 | 442 | 285 |
+| LoRa | 伴随域 | 572 | 441 | 285 |
+| WiSig | 样本域 | 592 | 538 | 361 |
+| WiSig | 伴随域 | 592 | 538 | 360 |
+
+两版均未通过原双侧源域晋级条件。双侧单种子七景另由 R174 独立复验，按七景固定矩阵与同包强对照比较。[R174 七景逐景结果](../20261207-phase1-r170-formal-lora-wisig-s2026120541-r174/report.md)
