@@ -27,12 +27,13 @@ from .w24_observation_residual import (
 PANEL_SEED = SEED + 46
 DIRECTION_PANEL_SEED = SEED + 57
 FACTORIZED_PANEL_SEED = SEED + 68
+PRIVATE_PANEL_SEED = SEED + 79
 PER_RX_VIEW = 96
 METRICS = ('parent_feasible_error_power', 'corrected_feasible_error_power',
            'parent_center_error_power', 'corrected_center_error_power', 'oracle_center_error_power')
 
 
-def exact_panels(rx, *, calibrated=False, factorized=False):
+def exact_panels(rx, *, calibrated=False, factorized=False, private=False):
     old_fit = training_panel(rx, expanded=True)
     calibration = calibration_rows(rx, old_fit)
     available = np.ones(len(rx), dtype=bool)
@@ -42,12 +43,17 @@ def exact_panels(rx, *, calibrated=False, factorized=False):
         fit, holdout, _ = independent_panels(rx, shape=shape)
         available[fit.ravel()] = False
         available[holdout] = False
-    if calibrated or factorized:
-        for old_calibration in ((False, True) if factorized else (False,)):
+    if calibrated or factorized or private:
+        for old_calibration in ((False, True) if factorized or private else (False,)):
             fit, holdout, _ = exact_panels(rx, calibrated=old_calibration)
             available[fit.ravel()] = False
             available[holdout] = False
-    seed = FACTORIZED_PANEL_SEED if factorized else DIRECTION_PANEL_SEED if calibrated else PANEL_SEED
+    if private:
+        fit, holdout, _ = exact_panels(rx, factorized=True)
+        available[fit.ravel()] = False
+        available[holdout] = False
+    seed = (PRIVATE_PANEL_SEED if private else FACTORIZED_PANEL_SEED if factorized
+            else DIRECTION_PANEL_SEED if calibrated else PANEL_SEED)
     rng = np.random.default_rng(seed)
     count = len(VIEWS) * PER_RX_VIEW
     rows = np.stack([rng.choice(np.flatnonzero((rx == name) & available), count + HOLDOUT_PER_RX,
@@ -62,9 +68,9 @@ def exact_views(scene, item):
     return observed, opposite, reference
 
 
-def batch_views(data, ids, rx, rows, scene, pool):
+def batch_views(data, ids, rx, rows, scene, pool, *, view_builder=exact_views):
     jobs = ((ids[i], rx[i], data[i]) for i in rows)
-    stream = pool.map(partial(exact_views, scene), jobs)
+    stream = pool.map(partial(view_builder, scene), jobs)
     for start in range(0, len(rows), BATCH):
         packets = [next(stream) for _ in range(min(BATCH, len(rows) - start))]
         yield tuple(as_iq(np.stack(chunk)) for chunk in zip(*packets, strict=True))

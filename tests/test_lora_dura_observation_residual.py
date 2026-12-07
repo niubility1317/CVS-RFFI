@@ -611,7 +611,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
-                                    'direction-calibrated', 'factorized-shape'])
+                                    'direction-calibrated', 'factorized-shape', 'private-response'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -630,13 +630,14 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     runs = project / 'runs'
     calibrated = method == 'direction-calibrated'
     factorized = method == 'factorized-shape'
-    exact = method.startswith('exact') or calibrated or factorized
+    private = method == 'private-response'
+    exact = method.startswith('exact') or calibrated or factorized or private
     run_constant = 'DIRECTION' if calibrated else 'FACTORIZED' if factorized else method.replace('-', '_').upper()
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
-    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable'))
+    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -648,6 +649,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     if exact:
         assert runtime['wiener_shape_fit_root'] == str(runs / runner.WIENER_SHAPE_RUN)
         assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated or factorized)
+    assert runtime['private_response'] == private
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -839,7 +841,7 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
     import numpy as np
     from experiments.pamf_lora_main import w24_observation_exact_fit as fit
 
-    rx = np.repeat(fit.SOURCE, 4500)
+    rx = np.repeat(fit.SOURCE, 5040)
     table, heldout, size = fit.exact_panels(rx)
     first = fit.training_panel(rx, expanded=True)
     ca = fit.calibration_rows(rx, first)
@@ -850,8 +852,11 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
     assert direction.shape == table.shape and direction_holdout.shape == heldout.shape
     factorized, factorized_holdout, _ = fit.exact_panels(rx, factorized=True)
     assert factorized.shape == table.shape and factorized_holdout.shape == heldout.shape
+    private, private_holdout, _ = fit.exact_panels(rx, private=True)
+    assert private.shape == table.shape and private_holdout.shape == heldout.shape
     combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout,
-                               direction.ravel(), direction_holdout, factorized.ravel(), factorized_holdout))
+                               direction.ravel(), direction_holdout, factorized.ravel(), factorized_holdout,
+                               private.ravel(), private_holdout))
     assert np.unique(combined).size == len(combined)
 
 
@@ -962,3 +967,40 @@ def test_attribution_replaces_direction_at_the_same_branch_norm():
     matched = match_edit_norm(oracle, learned)
     torch.testing.assert_close(matched, torch.tensor([[3j, 0], [4, 0], [0, 0]], dtype=torch.complex64))
     torch.testing.assert_close(matched.abs().square().sum(-1), learned.abs().square().sum(-1))
+
+
+def test_private_response_projector_excludes_common_and_chirp_gains_with_rank_deficiency():
+    from experiments.pamf_lora_main.w24_observation_residual import private_chirp_edit, private_chirp_geometry
+
+    torch.manual_seed(19)
+    phase = torch.exp(1j * torch.arange(8) / 2)[None, :, None]
+    common = torch.randn(1, 1, 1024, dtype=torch.complex64)
+    baseline = torch.cat((phase * common, phase * common + .3 * torch.randn(1, 8, 1024, dtype=torch.complex64)))
+    geometry = private_chirp_geometry(baseline.flatten(-2))
+    edits = torch.randn_like(baseline).flatten(-2)
+    private = private_chirp_edit(edits, *geometry)
+    torch.testing.assert_close(private_chirp_edit(private, *geometry), private, rtol=1e-5, atol=3e-6)
+    unit, axis, _ = geometry
+    chirps = private.reshape_as(baseline)
+    coherent = (axis.conj() * chirps).sum(-2)
+    gains = (unit.conj() * chirps).sum(-1)
+    torch.testing.assert_close(coherent, torch.zeros_like(coherent), rtol=0, atol=4e-6)
+    torch.testing.assert_close(gains, torch.zeros_like(gains), rtol=0, atol=4e-6)
+    assert torch.linalg.vector_norm(private) > .5 * torch.linalg.vector_norm(edits)
+
+
+def test_private_pair_loss_uses_the_same_physical_scale_and_correct_direction():
+    from experiments.pamf_lora_main.w24_observation_private_fit import private_response_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 1024))[..., :432]
+
+    first = .1 * torch.randn(1, 8192, dtype=torch.complex64)
+    second = .1 * torch.randn_like(first)
+    ratio = torch.tensor([[.65]])
+    good = private_response_risk(Aperture(), first, second, first, second, ratio)
+    static = .5 * (first + second * ratio)
+    bad = private_response_risk(Aperture(), static, static / ratio, first, second, ratio)
+    torch.testing.assert_close(good, torch.tensor(0.), atol=1e-6, rtol=0)
+    assert bad > .2

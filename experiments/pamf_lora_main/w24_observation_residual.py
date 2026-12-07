@@ -425,6 +425,43 @@ def coherent_chirp_edit(edit, reference, axis):
     return chirp_shape((axis * profile).flatten(-2), reference)
 
 
+@torch.no_grad()
+def private_chirp_geometry(reference):
+    """Build the small joint projector for common shape and complex chirp gains."""
+    axis = chirp_common_axis(reference)
+    chirps = reference.unflatten(-1, (8, CHIRP_POINTS))
+    unit = chirps / torch.linalg.vector_norm(chirps, dim=-1, keepdim=True).clamp_min(1e-12)
+    exclude_common = torch.eye(8, device=axis.device, dtype=axis.dtype) - axis @ axis.mH
+    gram = exclude_common * (unit.conj() @ unit.transpose(-1, -2))
+    inverse = torch.linalg.pinv(gram, hermitian=True, rtol=1e-5)
+    return unit, axis, inverse
+
+
+def private_chirp_edit(edit, unit, axis, inverse):
+    chirps = edit.unflatten(-1, (8, CHIRP_POINTS))
+    independent = chirps - axis * (axis.conj() * chirps).sum(-2, keepdim=True)
+    coefficient = inverse @ (unit.conj() * independent).sum(-1, keepdim=True)
+    gain_edit = unit * coefficient
+    projected = independent - gain_edit + axis * (axis.conj() * gain_edit).sum(-2, keepdim=True)
+    return projected.flatten(-2)
+
+
+class WienerPrivateResponseRefinement(WienerPeerShapeRefinement):
+    """Adjust only the private part of observed innovations around the frozen parent."""
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        fields, _, noise, sigma = self.refinement_context(observed, predicted_received, removed, log_variance)
+        gain = self.refinement(fields).tanh()
+        gain = F.avg_pool1d(gain, 9, stride=1, padding=4, count_include_pad=False).unflatten(0, (-1, 8))
+        reference = observed - removed
+        innovation = (observed - predicted_received).unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+        baseline = reference.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+        bases = (noise, innovation - self.smooth(innovation, 9), baseline - self.smooth(baseline, 23))
+        bounded = tuple(x * (2 * sigma / x.abs().clamp_min(1e-12)).clamp_max(1.) for x in bases)
+        delta = .5 * (gain * torch.stack(bounded, dim=2)).sum(2)
+        geometry = private_chirp_geometry(reference) if geometry is None else geometry
+        return private_chirp_edit((delta * self.chirp).flatten(-2), *geometry)
+
+
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):
     """Use separately supervised coherent and per-chirp correction branches."""
     def __init__(self, backbone):
