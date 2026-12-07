@@ -1,0 +1,208 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158",
+  "group_id": "phase1-unified-lora-wisig-restoration",
+  "display_name": "逐包模拟器算子联合求解与实增益",
+  "description": "在双方合法源 U 分别从零训练，实际接收算子贯穿初始反演和两次求解，标称噪声功率约束估计，匹配训练关停与同权重关停用于识别时频实增益贡献。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "simulator-metadata",
+    "joint-equation",
+    "native-iq",
+    "paired-ablation"
+  ],
+  "comparison_group_id": null,
+  "parent_run_ids": [
+    "20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145",
+    "20261206-phase1-expanded-source-lora-wisig-s2026120541-r60",
+    "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148",
+    "20261206-diagnostic-exact-source-v-operator-lora-wisig-s2026120541-r101"
+  ],
+  "replaces_run_id": null,
+  "authorization": "当前双侧共享恢复目标已授权同包源域反事实诊断。",
+  "code": {
+    "commit": "62c717c374b413de2fc6c7d65d351d717d6f5ce2",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "experiments/pamf_lora_main/simulator_joint_source.py",
+      "experiments/pamf_lora_main/simulator_joint_restorer.py",
+      "experiments/pamf_lora_main/observation_gain_recipe.json"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261206-phase1-expanded-source-lora-wisig-s2026120541-r60/SIDE/expanded_selection.npz; /home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145/SIDE/predictions.npz",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "two own-side legal source-U packets for pre-query smoke, no TX labels",
+      "V": "120 个同侧物理包× 3 景，仅源域反事实。双侧全部冻结后独立 CPU scorer 可连接源 V TX。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "从各自 R60 同侧 U 既有配对逐包精确验证，串接 R145 同侧冻结 600 个源 V 包和三景。",
+    "support_query_ref": null,
+    "leo_config_ref": "独立复用 R100 同包原始 LoRa 8192 点延时补偿和 WiSig 原生 256 点反射边界，无 EQ，保留相同 AGC。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "仅固定权重源验证反事实；无训练、无目标读取、无正式晋级。"
+  },
+  "checkpoint": {
+    "initialization": "两侧两训练臂均从随机初始化开始，固定模型种子 2026120541。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145/SIDE/calibrated/model.pt",
+        "role": "仅冻结评估对照，不初始化、不蒸馏。"
+      }
+    ],
+    "contract_check_ref": "R60 已评分且源 U 权限已核实；R145 两侧冻结原生源 V 预测及合法本侧默认头。",
+    "provenance_verdict": "VERIFIED。各侧训练数据只来自自身合法 U，F 只用于真值隔离下的冻结预测和 smoke。",
+    "selection_rule": "两训练臂固定 1280 更新后冻结，保持相同 batch20、源配对、种子和优化器。模拟器辅助三景只作源域验证。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU3（余 6427 MiB），WiSig GPU7（余 3522 MiB）。各侧一条本任务训练或预测进程。保留所有其他 owner。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json",
+    "stop_rule": "源池角色／物理包、原观测回放、冻结识别器 smoke、有限值、原冻结判断或输出完整性出错则本次技术停止。源 V 全部冻结后独立评分。"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/gain.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/gain_off.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/simulator-joint-fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/gain.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/gain_off.pt",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/simulator-joint-fit.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "逐景正确数、改对误改、RX 分层配对 95% 区间、逐 RX/TX/day 退化和样本数、两强同时错包的修复数。",
+      "同权重关停、同预算关停训练及物理反演对比，记录实增益实际剂量、第二阶段观测创新与波形变化。"
+    ],
+    "dimensions": [
+      "side",
+      "scene",
+      "training_arm",
+      "gain_readout",
+      "receiver",
+      "tx",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-simulator-joint",
+      "method": "simulator_joint_real_gain",
+      "purpose": "评估逐包已知接收作用下两阶段联合方程中的实际实增益贡献。",
+      "config_ref": "experiments/pamf_lora_main/simulator_joint_source.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/simulator-joint-fit.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定源池采样 2026120542、batch 2026120543、扰动 2026120544/45/46、模型 2026120541、V 2026120319、评分 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle fit_inverse /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json lora && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/fit_inverse.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/gain.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/gain_off.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/simulator-joint-fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-simulator-joint",
+      "method": "simulator_joint_real_gain",
+      "purpose": "评估逐包已知接收作用下两阶段联合方程中的实际实增益贡献。",
+      "config_ref": "experiments/pamf_lora_main/simulator_joint_source.py",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/simulator-joint-fit.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "physical_packets": 120,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "固定源池采样 2026120542、batch 2026120543、扰动 2026120544/45/46、模型 2026120541、V 2026120319、评分 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle fit_inverse /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json wisig && /home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/fit_inverse.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/gain.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/gain_off.pt",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/simulator-joint-fit.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-simulator-joint-real-gain-lora-wisig-s2026120541-r158/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "模型推理输入仅为本包原生受扰复 IQ、实际施加的接收算子和标称噪声功率。训练参考仅来自各侧自己源 U。",
+    "两个训练臂 AdamW、cosine 8e-4 至 8e-5、weight decay 1e-4、梯度裁剪 1.0。固定初始 CG12 与两阶段 CG4，真实 I/Q 镜像项纳入作用与伴随。",
+    "R101 实际噪声诊断只作机制上限。R148 已有结果为历史元数据反演参考。此 run 不读正式目标。"
+  ],
+  "registered_at": "2026-12-07T04:07:19+00:00"
+}
