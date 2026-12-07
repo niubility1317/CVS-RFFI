@@ -399,3 +399,19 @@ def test_split_observation_uses_only_magnitude_from_the_amplitude_head():
     combined = SplitObservationResidual(Proposal(.6, -.8), Proposal(.3, .4))
     corrected = y - combined(y, y)
     torch.testing.assert_close(corrected, .6 * y * torch.exp(.4j * torch.ones_like(y.real)))
+
+
+def test_phase_increment_risk_responds_to_slope_and_ignores_constant_rotation():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import phase_increment_risk
+
+    time = torch.arange(384, dtype=torch.float32)
+    reference = torch.exp(.2j * time)[None, None, :].expand(2, 8, -1)
+    weight = torch.ones_like(reference.real)
+    shifted = reference * torch.exp(torch.tensor(.8j))
+    assert phase_increment_risk(shifted, reference, weight) < 1e-12
+
+    tilted = (shifted * torch.exp(.01j * time)).requires_grad_()
+    risk = phase_increment_risk(tilted, reference, weight)
+    assert risk > .01
+    risk.backward()
+    assert torch.isfinite(tilted.grad).all()

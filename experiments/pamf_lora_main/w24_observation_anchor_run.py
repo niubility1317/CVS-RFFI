@@ -51,6 +51,7 @@ LOCAL_PHASE_RUN = '20261207-phase1-lora-dura-observation-local-phase-s2026120773
 SLOW_PHASE_RUN = '20261207-phase1-lora-dura-observation-slow-phase-s2026120773-r01'
 COHERENT_PHASE_RUN = '20261207-phase1-lora-dura-observation-coherent-phase-s2026120773-r01'
 SPLIT_AMPLITUDE_RUN = '20261207-phase1-lora-dura-observation-split-amplitude-s2026120773-r01'
+PHASE_INCREMENT_RUN = '20261207-phase1-lora-dura-observation-phase-increment-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -79,7 +80,18 @@ def matched_identity_risk(frontend, quiet_edit):
     return aperture_risk(frontend, quiet_edit, torch.zeros_like(quiet_edit))
 
 
-def center_phase_risk(frontend, corrected, reference):
+def phase_increment_risk(direction, reference_direction, weight):
+    """Compare W24 center phase changes at short, medium and longer lags."""
+    risks = []
+    for lag in (1, 9, 36):
+        observed = direction[..., lag:] * direction[..., :-lag].conj()
+        expected = reference_direction[..., lag:] * reference_direction[..., :-lag].conj()
+        pair_weight = weight[..., lag:] * weight[..., :-lag]
+        risks.append((pair_weight * (observed - expected).abs().square()).mean())
+    return torch.stack(risks).mean()
+
+
+def center_phase_risk(frontend, corrected, reference, *, use_increments=False):
     """Compare complex directions in W24's center points with a quiet-sample floor."""
     corrected, reference = (frontend.aperture(x)[..., :-2 * EDGE] for x in (corrected, reference))
     amplitude = reference.abs()
@@ -87,7 +99,10 @@ def center_phase_risk(frontend, corrected, reference):
     weight = (amplitude / floor).clamp_max(1.).square()
     direction = corrected / corrected.abs().clamp_min(floor)
     reference_direction = reference / amplitude.clamp_min(floor)
-    return (weight * (direction - reference_direction).abs().square()).mean()
+    absolute_risk = (weight * (direction - reference_direction).abs().square()).mean()
+    if use_increments:
+        return absolute_risk + phase_increment_risk(direction, reference_direction, weight)
+    return absolute_risk
 
 
 def paired_noise_risk(frontend, first, second, target_first, target_second, scale_ratio):
@@ -173,6 +188,7 @@ def fit(rt):
     paired_identity = rt.get('paired_identity', False)
     redraw = rt.get('noise_redraw', False)
     center_phase = rt.get('center_phase', False)
+    phase_increment = rt.get('phase_increment', False)
     contract = source_contract(source)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
@@ -196,7 +212,7 @@ def fit(rt):
         if not torch.equal(result, y) or not risk.isfinite() or not float(risk) > 0:
             raise ValueError('Real no-query smoke did not preserve the zero-radius anchor/aperture contract')
         if center_phase:
-            phase_risk = center_phase_risk(frontend, y - estimate, clean / scale)
+            phase_risk = center_phase_risk(frontend, y - estimate, clean / scale, use_increments=phase_increment)
             if not phase_risk.isfinite() or not phase_risk > 0:
                 raise ValueError('Real no-query smoke did not see the simulated W24 center phase error')
         if redraw and (not np.array_equal(received, legacy) or np.array_equal(received, redrawn[0])):
@@ -242,7 +258,8 @@ def fit(rt):
         else:
             loss = aperture_risk(frontend, first, target[batch])
         if center_phase and view != 0:
-            loss = loss + 2. * center_phase_risk(frontend, y[batch] - first, y[batch] - target[batch])
+            loss = loss + 2. * center_phase_risk(frontend, y[batch] - first, y[batch] - target[batch],
+                                                 use_increments=phase_increment)
         if paired_identity and view != 0:
             quiet_edit = head(*(x[batch] for x in extra_features[:2]))
             loss = loss + matched_identity_risk(frontend, quiet_edit)
@@ -265,7 +282,7 @@ def fit(rt):
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
           peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw,
           center_phase=center_phase, local_phase=rt.get('local_phase', False), slow_phase=rt.get('slow_phase', False),
-          coherent_phase=rt.get('coherent_phase', False)))
+          coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment))
 
 
 def frozen_head(rt, contract):
@@ -278,7 +295,9 @@ def frozen_head(rt, contract):
     local_phase = rt.get('local_phase', False)
     slow_phase = rt.get('slow_phase', False)
     coherent_phase = rt.get('coherent_phase', False)
-    expected = next(name for active, name in ((coherent_phase, COHERENT_PHASE_RUN), (slow_phase, SLOW_PHASE_RUN),
+    phase_increment = rt.get('phase_increment', False)
+    expected = next(name for active, name in ((phase_increment, PHASE_INCREMENT_RUN),
+                    (coherent_phase, COHERENT_PHASE_RUN), (slow_phase, SLOW_PHASE_RUN),
                     (local_phase, LOCAL_PHASE_RUN),
                     (center_phase, CENTER_PHASE_RUN),
                     (redraw, REDRAW_RUN),
@@ -298,6 +317,7 @@ def frozen_head(rt, contract):
             or fit_record.get('local_phase', False) != local_phase
             or fit_record.get('slow_phase', False) != slow_phase
             or fit_record.get('coherent_phase', False) != coherent_phase
+            or fit_record.get('phase_increment', False) != phase_increment
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -471,6 +491,7 @@ def main():
     candidate.add_argument('--slow-phase', action='store_true')
     candidate.add_argument('--coherent-phase', action='store_true')
     candidate.add_argument('--split-amplitude', action='store_true')
+    candidate.add_argument('--phase-increment', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -479,7 +500,7 @@ def main():
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
         coherent_phase = args.coherent_phase or args.split_amplitude
-        slow_phase = args.slow_phase or coherent_phase
+        slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         center_phase = args.center_phase or args.phase_anchor or args.local_phase or slow_phase
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor or args.split_amplitude))
@@ -489,6 +510,7 @@ def main():
                    (args.center_phase, CENTER_PHASE_RUN), (args.phase_anchor, PHASE_ANCHOR_RUN),
                    (args.local_phase, LOCAL_PHASE_RUN), (args.slow_phase, SLOW_PHASE_RUN),
                    (args.coherent_phase, COHERENT_PHASE_RUN), (args.split_amplitude, SPLIT_AMPLITUDE_RUN),
+                   (args.phase_increment, PHASE_INCREMENT_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN), (True, FIT_RUN)) if active)
@@ -503,6 +525,7 @@ def main():
                   expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=center_phase,
                   phase_anchor=args.phase_anchor or slow_phase, local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
+                  phase_increment=args.phase_increment,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
