@@ -126,14 +126,16 @@ def training_case(side, packet, ident, rx, index):
     return tuple(np.asarray(a, dtype=np.complex64) for a in (x, y, z, bank, response))
 
 
-def build_pool(rt, side):
+def prepare(rt, side):
+    bind_simulator(rt)
     packets, ids, rx = source_u(rt, side, POOL_PER_RX)
     with ThreadPoolExecutor(max_workers=6) as pool:
         jobs = (pool.submit(training_case, side, row, ident, receiver, i)
                 for i, (row, ident, receiver) in enumerate(zip(packets, ids, rx, strict=True)))
-        values = tuple(iq(np.stack(group)) for group in zip(*(job.result() for job in jobs), strict=True))
+        values = tuple(np.stack(group) for group in zip(*(job.result() for job in jobs), strict=True))
+    with (Path(rt["run_root"]) / f"{side}-source-u.npz").open("xb") as out:
+        np.savez(out, *values)
     print("SOURCE_U_POOL", side, len(ids), flush=True)
-    return values
 
 
 def relative(estimated, expected, scale=None):
@@ -143,7 +145,7 @@ def relative(estimated, expected, scale=None):
 
 
 def probe_loss(action, bank, known):
-    predicted = torch.stack([action(wave) for wave in bank.unbind(dim=1)], dim=1)
+    predicted = torch.stack([action.apply(wave) for wave in bank.unbind(dim=1)], dim=1)
     direct = .5 * (predicted[:, ::2] - 1j * predicted[:, 1::2])
     image = .5 * (predicted[:, ::2] + 1j * predicted[:, 1::2])
     target = .5 * (known[:, ::2] - 1j * known[:, 1::2])
@@ -208,7 +210,12 @@ def capacity_reference(model, pool):
 def fit(rt):
     bind_simulator(rt)
     root = Path(rt["run_root"])
-    pools = {side: build_pool(rt, side) for side in SIDES}
+    pools = {}
+    for side in SIDES:
+        with np.load(root / f"{side}-source-u.npz", allow_pickle=False) as data:
+            pools[side] = tuple(iq(data[key]) for key in data.files)
+        if len(pools[side][0]) != 5 * POOL_PER_RX:
+            raise ValueError("Source U preparation count does not match registration")
     torch.manual_seed(SEED)
     prototype = SharedRestorer().cuda()
     capacity = {side: capacity_reference(prototype, pool) for side, pool in pools.items()}
@@ -278,19 +285,18 @@ def classify(reader, wave, side):
 
 
 @torch.no_grad()
-def smoke(rt):
+def smoke(rt, side):
     bind_simulator(rt)
     torch.manual_seed(SEED)
     model = SharedRestorer().cuda().eval()
-    for side in SIDES:
-        packets, _, _ = source_u(rt, side, 1)
-        raw = iq(packets[:2])
-        reader = scoring_reader(rt, side)
-        wave = model(raw)
-        if wave.shape != raw.shape:
-            raise ValueError("Shared model changed native IQ length")
-        classify(reader, wave, side)
-        print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, raw.shape[-1], flush=True)
+    packets, _, _ = source_u(rt, side, 1)
+    raw = iq(packets[:2])
+    reader = scoring_reader(rt, side)
+    wave = model(raw)
+    if wave.shape != raw.shape:
+        raise ValueError("Shared model changed native IQ length")
+    classify(reader, wave, side)
+    print("REAL_CHECKPOINT_NO_QUERY_SMOKE_PASS", side, raw.shape[-1], flush=True)
 
 
 def panel(project, side):
@@ -320,54 +326,52 @@ def evaluation_case(raw, scene, trace, side):
 
 
 @torch.no_grad()
-def predict(rt):
+def predict(rt, side):
     bind_simulator(rt)
     root, project = Path(rt["run_root"]), Path(rt["project"])
     fit_info = read(root / "fit.json")
     if fit_info["status"] != "WEIGHTS_FROZEN" or fit_info["commit"] != rt["code_commit"]:
         raise ValueError("Expected frozen weights from the registered source-only fit")
-    for side in SIDES:
-        models = {}
-        for name in ("shared", side):
-            model = SharedRestorer().cuda().eval()
-            model.load_state_dict(torch.load(root / "models" / name / "model.pt", weights_only=True))
-            models[name] = model
-        reader = scoring_reader(rt, side)
-        ids, rx, day = panel(project, side)
-        clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
-        all_labels, errors = [], []
-        rng = np.random.default_rng(SEED + 3)
-        for scene in VIEWS:
-            labels, probes_nmse = [], []
-            for start in range(0, len(ids), BATCH):
-                part = range(start, min(start+BATCH, len(ids)))
-                cases = [evaluation_case(clean[i], scene, lambda i=i: render(i, scene), side) for i in part]
-                raw, signal = (iq(np.stack([case[k] for case in cases])) for k in (1, 2))
-                estimated = [model.estimate(raw) for model in models.values()]
-                full = [solve(result.observation, result.action, result.variance) for result in estimated]
-                # The two hybrid arms consume exactly the same denoised tensor and zero nominal noise.
-                zero = raw.real.new_zeros((len(raw), 1))
-                z = raw - (raw - signal)
-                known = SimulatorAction.pack([case[3] for case in cases], raw.device)
-                exact = solve(z, known, zero)
-                hybrid = [solve(z, result.action, zero) for result in estimated]
-                bank = iq(np.stack([probes(case[0], rng) for case in cases]))
-                baseline = torch.stack([known.apply(p) for p in bank.unbind(dim=1)], dim=1)
-                delta = []
-                for result in estimated:
-                    predicted = torch.stack([result.action.apply(p) for p in bank.unbind(dim=1)], dim=1)
-                    errs = energy(predicted - baseline) / energy(baseline).clamp_min(1e-9)
-                    delta.append(errs.mean(1).flatten().tolist())
-                probes_nmse.append(delta)
-                modes = (raw, z, exact, hybrid[0], full[0], hybrid[1], full[1])
-                labels.append(np.stack([classify(reader, wave, side) for wave in modes]))
-            all_labels.append(np.concatenate(labels, axis=1))
-            errors.append(np.concatenate(probes_nmse, axis=1))
-            print("SOURCE_CONDITION_FROZEN", side, scene, len(ids), flush=True)
-        with (root / f"{side}-predictions.npz").open("xb") as saved:
-            np.savez(saved, decisions=all_labels, probe_nmse=errors, ids=ids, rx=rx, day=day)
-    write(root / "predictions.json", dict(status="PREDICTIONS_FROZEN", modes=MODES, views=VIEWS,
-                                         commit=rt["code_commit"], source_truth_reads=0, target_reads=0))
+    shared.source_access(rt, project, side)
+    models = {}
+    for name in ("shared", side):
+        model = SharedRestorer().cuda().eval()
+        model.load_state_dict(torch.load(root / "models" / name / "model.pt", weights_only=True))
+        models[name] = model
+    reader = scoring_reader(rt, side)
+    ids, rx, day = panel(project, side)
+    clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
+    all_labels, errors = [], []
+    rng = np.random.default_rng(SEED + 3)
+    for scene in VIEWS:
+        labels, probes_nmse = [], []
+        for start in range(0, len(ids), BATCH):
+            part = range(start, min(start+BATCH, len(ids)))
+            cases = [evaluation_case(clean[i], scene, lambda i=i: render(i, scene), side) for i in part]
+            raw, signal = (iq(np.stack([case[k] for case in cases])) for k in (1, 2))
+            estimated = [model.estimate(raw) for model in models.values()]
+            full = [solve(result.observation, result.action, result.variance) for result in estimated]
+            # The two hybrid arms consume exactly the same denoised tensor and zero nominal noise.
+            zero = raw.real.new_zeros((len(raw), 1))
+            z = raw - (raw - signal)
+            known = SimulatorAction.pack([case[3] for case in cases], raw.device)
+            exact = solve(z, known, zero)
+            hybrid = [solve(z, result.action, zero) for result in estimated]
+            bank = iq(np.stack([probes(case[0], rng) for case in cases]))
+            baseline = torch.stack([known.apply(p) for p in bank.unbind(dim=1)], dim=1)
+            delta = []
+            for result in estimated:
+                predicted = torch.stack([result.action.apply(p) for p in bank.unbind(dim=1)], dim=1)
+                errs = energy(predicted - baseline) / energy(baseline).clamp_min(1e-9)
+                delta.append(errs.mean(1).flatten().tolist())
+            probes_nmse.append(delta)
+            modes = (raw, z, exact, hybrid[0], full[0], hybrid[1], full[1])
+            labels.append(np.stack([classify(reader, wave, side) for wave in modes]))
+        all_labels.append(np.concatenate(labels, axis=1))
+        errors.append(np.concatenate(probes_nmse, axis=1))
+        print("SOURCE_CONDITION_FROZEN", side, scene, len(ids), flush=True)
+    with (root / f"{side}-predictions.npz").open("xb") as saved:
+        np.savez(saved, decisions=all_labels, probe_nmse=errors, ids=ids, rx=rx, day=day)
 
 
 def score(rt):
@@ -423,17 +427,26 @@ def dispatch(runtime, rt):
     root.mkdir()
     atomic(root / "state.json", dict(status="RUNNING", target_reads=0))
     try:
-        for name in ("smoke", "fit", "predict", "score"):
-            env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if name == "score" else str(rt["gpu"]),
-                       OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="2")
-            with (root / f"{name}.log").open("x", encoding="utf-8") as log:
-                argv = [rt["python"], "-u", "-m", rt["runner"], name, str(runtime)]
-                child = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
-                print("WORKER", name, child.pid, env["CUDA_VISIBLE_DEVICES"], flush=True)
-                if child.wait():
-                    raise RuntimeError(f"{name} failed")
-            if name == "predict":
+        stages = [*(("smoke", side) for side in SIDES), *(("prepare", side) for side in SIDES),
+                  ("fit", None), *(("predict", side) for side in SIDES), ("score", None)]
+        for name, side in stages:
+            if name == "score":
+                if not all((root / f"{item}-predictions.npz").is_file() for item in SIDES):
+                    raise ValueError("Both source prediction files are required")
+                write(root / "predictions.json", dict(status="PREDICTIONS_FROZEN", modes=MODES, views=VIEWS,
+                                                     commit=rt["code_commit"], source_truth_reads=0, target_reads=0))
                 atomic(root / "state.json", dict(status="PREDICTIONS_FROZEN", target_reads=0))
+            env = dict(os.environ, CUDA_VISIBLE_DEVICES="" if name in ("prepare", "score") else str(rt["gpu"]),
+                       OMP_NUM_THREADS="2", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="2")
+            log_name = name if side is None else f"{name}-{side}"
+            with (root / f"{log_name}.log").open("x", encoding="utf-8") as log:
+                argv = [rt["python"], "-u", "-m", rt["runner"], name, str(runtime)]
+                if side is not None:
+                    argv.append(side)
+                child = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
+                print("WORKER", log_name, child.pid, env["CUDA_VISIBLE_DEVICES"], flush=True)
+                if child.wait():
+                    raise RuntimeError(f"{log_name} failed")
         atomic(root / "state.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0))
     except (OSError, RuntimeError, ValueError) as exc:
         atomic(root / "state.json", dict(status="TECHNICAL_FAILURE", reason=str(exc), target_reads=0))
@@ -442,15 +455,18 @@ def dispatch(runtime, rt):
 
 def main():
     parser = argparse.ArgumentParser()
-    stages = {"smoke": smoke, "fit": fit, "predict": predict, "score": score}
+    stages = {"smoke": smoke, "prepare": prepare, "fit": fit, "predict": predict, "score": score}
     parser.add_argument("action", choices=("dispatch", *stages))
     parser.add_argument("runtime", type=Path)
+    parser.add_argument("side", nargs="?", choices=SIDES)
     args = parser.parse_args()
+    if (args.action in ("smoke", "prepare", "predict")) != (args.side is not None):
+        parser.error("smoke, prepare and predict require exactly one dataset")
     rt = read(args.runtime)
     if args.action == "dispatch":
         dispatch(args.runtime, rt)
     else:
-        stages[args.action](rt)
+        stages[args.action](rt, args.side) if args.side else stages[args.action](rt)
 
 
 if __name__ == "__main__":
