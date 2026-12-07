@@ -99,10 +99,11 @@ MULTIPEAK_REPEAT_RUN = "20261207-phase1-r168-multipeak-repeat-lora-wisig-s202612
 LATE_INVERSE_SUPERVISION_RUN = "20261207-phase1-r168-late-inverse-lora-wisig-s2026120541-r185"
 CARRIED_RECEIVER_RUN = "20261207-phase1-r168-carried-receiver-lora-wisig-s2026120541-r186"
 SPECTRAL_FLOOR_RUN = "20261207-phase1-r168-spectral-floor-lora-wisig-s2026120541-r187"
+FACTORIZED_ACTION_RUN = "20261207-phase1-r168-factorized-action-lora-wisig-s2026120541-r189"
 PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN,
                          CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN, REFINED_RECEIVER_RUN,
                          MULTIPEAK_REPEAT_RUN, LATE_INVERSE_SUPERVISION_RUN, CARRIED_RECEIVER_RUN,
-                         SPECTRAL_FLOOR_RUN)
+                         SPECTRAL_FLOOR_RUN, FACTORIZED_ACTION_RUN)
 STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
@@ -542,9 +543,11 @@ TRIALS[CARRIED_RECEIVER_RUN] = {
 TRIALS[SPECTRAL_FLOOR_RUN] = {
     "spectral_floor": {**TRIALS[CARRIED_RECEIVER_RUN]["carried_receiver"], "spectral_noise_window": 128}
 }
-REFINED_ACTION_RUNS = (
-    REFINED_RECEIVER_RUN, LATE_INVERSE_SUPERVISION_RUN, CARRIED_RECEIVER_RUN, SPECTRAL_FLOOR_RUN
-)
+TRIALS[FACTORIZED_ACTION_RUN] = {
+    "factorized_action": {**TRIALS[CARRIED_RECEIVER_RUN]["carried_receiver"], "late_factorized_action": .375}
+}
+CARRIED_ACTION_RUNS = (CARRIED_RECEIVER_RUN, SPECTRAL_FLOOR_RUN, FACTORIZED_ACTION_RUN)
+REFINED_ACTION_RUNS = (REFINED_RECEIVER_RUN, LATE_INVERSE_SUPERVISION_RUN, *CARRIED_ACTION_RUNS)
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -572,7 +575,7 @@ def readouts(run):
                 + ("single_repeat",))
     if run in REFINED_ACTION_RUNS:
         refine_readouts = ("refine_action_off",)
-        if run in (CARRIED_RECEIVER_RUN, SPECTRAL_FLOOR_RUN):
+        if run in CARRIED_ACTION_RUNS:
             refine_readouts += ("reestimate_from_raw",)
         if run == SPECTRAL_FLOOR_RUN:
             refine_readouts += ("periodic_noise_evidence",)
@@ -939,6 +942,7 @@ def train(runtime, side, arm):
           first_measurement_target=cfg["loss"].get("first_measurement_target"),
           second_measurement_weight=cfg["loss"].get("second_measurement", 0.),
           late_inverse_weight=cfg["loss"].get("late_inverse", 0.),
+          late_factorized_action_weight=cfg["loss"].get("late_factorized_action", 0.),
           physical_inverse_ridge=cfg["model"].get("physical_inverse_ridge"),
           post_correction_precision=cfg["model"].get("post_correction_precision", False),
           refine_receive_action=cfg["model"].get("refine_receive_action", False),
@@ -1108,12 +1112,14 @@ def verify_weights(root, side, rt, cfg, *, only=None):
             expected["refine_receive_action"] = True
         if rt["run_id"] == MULTIPEAK_REPEAT_RUN:
             expected["repeat_peaks"] = 4
-        if rt["run_id"] in (CARRIED_RECEIVER_RUN, SPECTRAL_FLOOR_RUN):
+        if rt["run_id"] in CARRIED_ACTION_RUNS:
             expected["refine_on_carried_observation"] = True
         if rt["run_id"] == SPECTRAL_FLOOR_RUN:
             expected["spectral_noise_window"] = trial["spectral_noise_window"]
         if rt["run_id"] == LATE_INVERSE_SUPERVISION_RUN:
             expected["late_inverse_weight"] = trial["late_inverse"]
+        if rt["run_id"] == FACTORIZED_ACTION_RUN:
+            expected["late_factorized_action_weight"] = trial["late_factorized_action"]
         if rt["run_id"] in (CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN, MULTIPEAK_REPEAT_RUN,
                             *REFINED_ACTION_RUNS):
             expected["second_measurement_weight"] = trial["second_measurement"]
@@ -1509,7 +1515,7 @@ def predict(runtime, side):
                     wave_set += (model._restore(raw, single_repeat=True).restored,)
                 if rt["run_id"] in REFINED_ACTION_RUNS:
                     wave_set += (model._restore(raw, refine_action_off=True).restored,)
-                if rt["run_id"] in (CARRIED_RECEIVER_RUN, SPECTRAL_FLOOR_RUN):
+                if rt["run_id"] in CARRIED_ACTION_RUNS:
                     wave_set += (model._restore(raw, reestimate_from_raw=True).restored,)
                 if rt["run_id"] == SPECTRAL_FLOOR_RUN:
                     wave_set += (model._restore(raw, periodic_noise_evidence=True).restored,)

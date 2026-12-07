@@ -322,6 +322,33 @@ def late_inverse_error(result, observed, noiseless, reference):
     return relative_error(restored, target, power(target).clamp_min(1e-5))
 
 
+def source_probe_rotation(reference, signal, causal, cycles, delay):
+    """Align the source phase ramp and its intercept to the exact probe coordinate."""
+    length = reference.shape[-1]
+    index = torch.arange(length, device=reference.device, dtype=cycles.dtype)
+    radians = (index - (length - 1) / 2) * (2 * math.pi / length)
+    phase = cycles[:, None] * radians
+    unit = torch.polar(torch.ones_like(phase), phase)
+    projected = reference * unit
+    projected = torch.where(causal[:, None], delay_wave(projected, delay), projected)
+    cross = (projected.conj() * signal).masked_fill(causal[:, None] & (index[None, :] < delay), 0.)
+    offset = torch.angle(cross.mean(-1, keepdim=True))
+    return unit * torch.polar(torch.ones_like(offset), offset)
+
+
+def factorized_late_action_error(action, probe, forward_target, adjoint_target, causal, source_rotation):
+    """Supervise the late FIR and amplitude in the source simulator's timing and phase coordinates."""
+    channel = action.channel
+    if channel.receive_amplitude is None or channel.response_normalizer is None:
+        raise ValueError("Factorized supervision requires the normalized receive gain head")
+    amplitude = channel.receive_amplitude / channel.response_normalizer.detach()
+    timing = action.timing._replace(gate=causal[:, None].to(action.timing.gate))
+    supervised = action._replace(channel=channel._replace(rotation=amplitude * source_rotation), timing=timing)
+    forward = relative_error(supervised.apply(probe), forward_target, power(forward_target).clamp_min(1e-5))
+    adjoint = relative_error(supervised.adjoint(probe), adjoint_target, power(adjoint_target).clamp_min(1e-5))
+    return (forward + adjoint) / 2.
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -382,11 +409,13 @@ def objective(model, batch, weights, *, reader=None):
     measurement_geometry = weights.get("first_measurement_geometry")
     capture_measurement = measurement_loss and measurement_geometry == "adjoint"
     supervise_late_inverse = bool(weights.get("late_inverse"))
+    supervise_factorized_action = bool(weights.get("late_factorized_action"))
+    capture_joint = capture_measurement or supervise_late_inverse or supervise_factorized_action
     observed_frame = model.config.get("observation_frame", False)
     result = model._restore(observed, reference=reference,
                             capture=(before_solve or early_reconstruction or early_local or early_spectral
-                                     or capture_measurement or remaining_noise_calibration or supervise_late_inverse),
-                            capture_joint=capture_measurement or supervise_late_inverse,
+                                     or capture_joint or remaining_noise_calibration),
+                            capture_joint=capture_joint,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
@@ -491,8 +520,16 @@ def objective(model, batch, weights, *, reader=None):
         else:
             costs["clean_trajectory"] = sum(relative_error(stage.trajectory[1], clean) for stage in identity.stages) / 2
     action_reads = (result,) if result.refined_action is None else (result, result.refined_action)
-    if weights.get("phase_frequency"):
+    if weights.get("phase_frequency") or supervise_factorized_action:
         target_cycles = source_phase_cycles(reference, signal, causal, model.config["phase_cycles"])
+    if supervise_factorized_action:
+        late_action = result.stages[1].equation.action
+        rotation = source_probe_rotation(reference, signal, causal, target_cycles, late_action.timing.lag)
+        costs["late_factorized_action"] = factorized_late_action_error(
+            late_action, probe_options["action_probe"],
+            batch["probe_forward_target"].repeat_interleave(2, dim=0),
+            batch["probe_adjoint_target"].repeat_interleave(2, dim=0), causal, rotation)
+    if weights.get("phase_frequency"):
         phase_scale = model.config["phase_cycles"]
         errors = [F.smooth_l1_loss(phase_cycles_from_rotation(item.phase_rotation) / phase_scale,
                                   target_cycles / phase_scale) for item in action_reads]
