@@ -1,0 +1,171 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01",
+  "group_id": "phase1-lora-dura-w24-aperture-gap",
+  "display_name": "LoRa DURA 逐 chirp 联合约束的精确形状上限",
+  "description": "在冻结 R31 上比较 R40 学习修正、相同剂量的精确逐 chirp 方向，以及精确逐 chirp 全量、半量、空间外补量和全部可行形状。检验方向精度与可修正空间分别限制多少识别收益。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "source-diagnostic",
+    "oracle",
+    "context"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-private-response-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-factorized-attribution-s2026112559-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "97a17c5d23d0931ce384e4e85b1506571de52ce0",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "同一 300 包源 V 面板，另用一个源 U 包进行真实冒烟。",
+    "label_map_ref": "LoRa source V CPU scorer only",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 1,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "原生 Full。Clean、高郊区、低城区。同一物理包固定作用独立重抽；源 V 面板固定，预测冻结后连接真值。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "零训练、零目标访问。源 U 真权重检查。源 V 的精确参考只用于反事实预测，独立 CPU 后置读取 TX 标签。"
+  },
+  "checkpoint": {
+    "initialization": "冻结 R31、R40、原生 DURA 和 E104。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结父局部形状输出"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-private-response-s2026120773-r01",
+        "role": "冻结逐 chirp 学习读出和真实投影空间"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结 R31 波形及其共同源数据契约"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父权重同 LoRa split、U/L 物理数据角色和 8192 点表示，三段逐级源域冻结。没有目标或 TX 标签传入新增模块拟合。",
+    "selection_rule": "同一 300 个源物理包、三景、九路冻结读出。精确逐 chirp 半量系数固定 0.5；配对区间对照 R40 学习读出。无梯度或目标读取。"
+  },
+  "execution": {
+    "host": "N607 predictor and independently spawned CPU scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 7、3、0、2、6。至少 12 GiB 剩余，单 run 一个进程。",
+    "remote_run_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01",
+    "local_artifact_root": "local_artifacts/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/release --private-ceiling",
+    "stop_rule": "四路冻结同包对照、源预测覆盖、投影或独立评分顺序违反即停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/smoke.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/state.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/predictions.npz",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/source-scores.json",
+    "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/waveform.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "三景同包正确数、净纠错及 95% 配对区间",
+      "学习逐 chirp、等量精确逐 chirp、全量精确逐 chirp、其补量及全部可行修正功率"
+    ],
+    "dimensions": [
+      "physical packet",
+      "scene",
+      "source RX",
+      "context factor"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/source-predictions.json",
+    "scorer_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:score-audit"
+  },
+  "rows": [
+    {
+      "row_id": "w24-private-shape-ceiling-s2026112559",
+      "method": "联合约束形状的等量与全量精确反事实",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_direction_audit:PRIVATE_MODES,SCENES",
+      "resolved_config_ref": "<N607 project>/releases/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": null,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026112559
+      },
+      "seed_notes": "模拟器主观测 2026112207，配对重抽 2026120774，E104 训练种子 2026092702。零拟合。",
+      "k": null,
+      "scenario": "源域 Clean、高郊区、低城区",
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "固定 300 源 V 包 × 三景 × 九路，无优化。",
+      "output_root": "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01",
+      "log_path": "<N607 project>/runs/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/predict-audit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_direction_audit publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-diagnostic-lora-dura-private-shape-ceiling-s2026112559-r01/release --private-ceiling",
+      "expected_artifacts": [
+        "smoke.json",
+        "state.json",
+        "source-predictions.json",
+        "predictions.npz",
+        "source-scores.json",
+        "waveform.json"
+      ]
+    }
+  ],
+  "notes": [
+    "R40 约束同时保留公共波形和逐 chirp 复增益。全量精确逐 chirp 只用同一联合补空间。",
+    "空间外补量为总可行形状减去精确逐 chirp 量，仍保持逐 chirp 复增益。两部分相加得到全部可行形状。",
+    "原始 IQ、精准扣噪、R31 和 R40 的源对照逐包复现。精确反事实不用于目标推理。"
+  ],
+  "registered_at": "2026-12-07T19:31:47+00:00"
+}
