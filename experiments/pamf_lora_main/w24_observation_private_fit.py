@@ -301,6 +301,7 @@ def fit_private_response(rt):
     spectral = rt.get('spectral_directions', False)
     band_supervision = rt.get('band_supervision', False)
     carrier_prior = rt.get('carrier_prior', False)
+    fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     full_shape = joint or balanced
     warm_direction = packet_geometry or spectral
     load = spectral_backbone if band_supervision else balanced_backbone if warm_direction else (
@@ -360,8 +361,11 @@ def fit_private_response(rt):
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
                                     packet_geometry=packet_geometry, spectral_directions=spectral,
-                                    band_supervision=band_supervision, carrier_prior=carrier_prior))
+                                    band_supervision=band_supervision, carrier_prior=carrier_prior,
+                                    fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
+    if fixed_carrier_prior:
+        head.refinement.use_fixed_blend()
 
     primary_cache, redraw_cache = [], []
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -406,7 +410,7 @@ def fit_private_response(rt):
         if step == FIRST_NOISY_UPDATE and not grad > 0:
             raise ValueError('First noisy paired private target must produce nonzero gradients')
         optimizer.step()
-        if carrier_prior:
+        if carrier_prior and not fixed_carrier_prior:
             head.refinement.project_blend()
         if step <= FIRST_NOISY_UPDATE or step % 320 == 0:
             print('OBSERVATION_PRIVATE_RESPONSE_UPDATE', step, float(loss.detach()), flush=True)
@@ -430,12 +434,13 @@ def fit_private_response(rt):
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
           heldout_packets=len(holdout), student_views=2, independent_student_noise=True,
           parameters=sum(p.numel() for p in head.parameters()),
-          trainable_parameters=sum(p.numel() for p in head.refinement.parameters()),
+          trainable_parameters=sum(p.numel() for p in head.refinement.parameters() if p.requires_grad),
           target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,
           paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
           spectral_directions=spectral, band_supervision=band_supervision, carrier_prior=carrier_prior,
+          fixed_carrier_prior=fixed_carrier_prior,
           carrier_blend=float(head.refinement.blend.detach().clamp(0, 1)) if carrier_prior else None,
           balanced_parent=WIENER_SPECTRAL_DIRECTION_RUN if band_supervision else WIENER_BALANCED_RUN if warm_direction
           else WIENER_JOINT_SHAPE_RUN if balanced else None))

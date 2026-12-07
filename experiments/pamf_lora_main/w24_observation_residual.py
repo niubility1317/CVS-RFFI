@@ -515,6 +515,10 @@ class CarrierSpectralPrior(nn.Module):
     def project_blend(self):
         self.blend.clamp_(0, 1)
 
+    @torch.no_grad()
+    def use_fixed_blend(self):
+        self.blend.fill_(.5).requires_grad_(False)
+
     def forward(self, observed):
         peers = observed.shape[-2] - 1
         mean = (observed.sum(-2, keepdim=True) - observed) / peers

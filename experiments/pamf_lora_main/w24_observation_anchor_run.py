@@ -80,6 +80,7 @@ WIENER_PACKET_GEOMETRY_RUN = '20261208-phase1-lora-dura-observation-wiener-packe
 WIENER_SPECTRAL_DIRECTION_RUN = '20261208-phase1-lora-dura-observation-wiener-spectral-direction-s2026120773-r01'
 WIENER_BAND_SUPERVISION_RUN = '20261208-phase1-lora-dura-observation-wiener-band-supervision-s2026120773-r01'
 WIENER_CARRIER_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-carrier-prior-s2026120773-r01'
+WIENER_FIXED_CARRIER_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-fixed-carrier-prior-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -539,7 +540,9 @@ def frozen_head(rt, contract):
     spectral = rt.get('spectral_directions', False)
     band_supervision = rt.get('band_supervision', False)
     carrier_prior = rt.get('carrier_prior', False)
-    expected = next(name for active, name in ((carrier_prior, WIENER_CARRIER_PRIOR_RUN),
+    fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
+    expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
+                    (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
                     (band_supervision, WIENER_BAND_SUPERVISION_RUN),
                     (spectral, WIENER_SPECTRAL_DIRECTION_RUN),
                     (packet_geometry, WIENER_PACKET_GEOMETRY_RUN),
@@ -601,6 +604,8 @@ def frozen_head(rt, contract):
             or fit_record.get('spectral_directions', False) != spectral
             or fit_record.get('band_supervision', False) != band_supervision
             or fit_record.get('carrier_prior', False) != carrier_prior
+            or fit_record.get('fixed_carrier_prior', False) != fixed_carrier_prior
+            or (fixed_carrier_prior and fit_record.get('carrier_blend') != .5)
             or fit_record.get('balanced_parent') != (WIENER_SPECTRAL_DIRECTION_RUN if band_supervision
                                                      else WIENER_BALANCED_RUN if packet_geometry or spectral
                                                      else WIENER_JOINT_SHAPE_RUN if balanced else None)
@@ -807,6 +812,7 @@ def main():
     candidate.add_argument('--wiener-spectral-direction', action='store_true')
     candidate.add_argument('--wiener-band-supervision', action='store_true')
     candidate.add_argument('--wiener-carrier-prior', action='store_true')
+    candidate.add_argument('--wiener-fixed-carrier-prior', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -821,7 +827,8 @@ def main():
         exact_peer = args.wiener_exact_peer or args.wiener_direction_calibrated or args.wiener_factorized_shape
         spectral = args.wiener_spectral_direction or args.wiener_band_supervision
         balanced = args.wiener_balanced_direction or args.wiener_packet_geometry or spectral
-        joint = args.wiener_joint_shape or args.wiener_carrier_prior
+        carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
+        joint = args.wiener_joint_shape or carrier_prior
         paired_response = args.wiener_private_response or joint or balanced
         exact_shape = args.wiener_exact_shape or exact_peer or paired_response
         distillation = args.wiener_debias or wiener_shape
@@ -857,6 +864,7 @@ def main():
                    (args.wiener_spectral_direction, WIENER_SPECTRAL_DIRECTION_RUN),
                    (args.wiener_band_supervision, WIENER_BAND_SUPERVISION_RUN),
                    (args.wiener_carrier_prior, WIENER_CARRIER_PRIOR_RUN),
+                   (args.wiener_fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -884,7 +892,8 @@ def main():
                   direction_calibrated=args.wiener_direction_calibrated,
                   factorized_shape=args.wiener_factorized_shape,
                   private_response=args.wiener_private_response,
-                  joint_shape_geometry=joint, carrier_prior=args.wiener_carrier_prior,
+                  joint_shape_geometry=joint, carrier_prior=carrier_prior,
+                  fixed_carrier_prior=args.wiener_fixed_carrier_prior,
                   balanced_directions=balanced, packet_geometry=args.wiener_packet_geometry,
                   spectral_directions=spectral, band_supervision=args.wiener_band_supervision,
                   allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response

@@ -172,7 +172,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
     assert torch.equal(actual[1], candidate[1])
 
 
-@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier'])
+@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -180,9 +180,12 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
         CENTER_PHASE_RUN, LIMIT, PER_RX, PHASE_ANCHOR_MODE, PHASE_ANCHOR_RUN, TARGET, TARGET_MODES, TARGET_SEED, VIEWS,
         load_prediction, positions, score,
     )
-    from experiments.pamf_lora_main.w24_observation_anchor_run import WIENER_CARRIER_PRIOR_RUN
+    from experiments.pamf_lora_main.w24_observation_anchor_run import (
+        WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN,
+    )
 
-    run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN}[candidate]
+    run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
+           'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -615,7 +618,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
                                     'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision',
-                                    'carrier-prior'])
+                                    'carrier-prior', 'fixed-carrier-prior'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -635,7 +638,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     calibrated = method == 'direction-calibrated'
     factorized = method == 'factorized-shape'
     private = method == 'private-response'
-    carrier_prior = method == 'carrier-prior'
+    carrier_prior = method in ('carrier-prior', 'fixed-carrier-prior')
     joint = method == 'joint-shape' or carrier_prior
     packet_geometry = method == 'packet-geometry'
     band_supervision = method == 'band-supervision'
@@ -650,7 +653,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
-                                                 'spectral-direction', 'band-supervision', 'carrier-prior'))
+                                                 'spectral-direction', 'band-supervision', 'carrier-prior',
+                                                 'fixed-carrier-prior'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -669,6 +673,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['spectral_directions'] == spectral
     assert runtime['band_supervision'] == band_supervision
     assert runtime.get('carrier_prior', False) == carrier_prior
+    assert runtime.get('fixed_carrier_prior', False) == (method == 'fixed-carrier-prior')
     if balanced:
         assert runtime['wiener_joint_shape_fit_root'] == str(runs / runner.WIENER_JOINT_SHAPE_RUN)
         assert runtime['wiener_joint_shape_fit_root'] in runtime['external_releases']
@@ -1408,3 +1413,19 @@ def test_projected_carrier_blend_recovers_after_update_outside_its_bounds():
     optimizer.step()
     prior.project_blend()
     assert prior.blend == .5
+
+
+def test_fixed_carrier_blend_trains_prior_on_the_waveform_without_gradients_to_blend():
+    from experiments.pamf_lora_main.w24_observation_residual import WienerCarrierPriorRefinement, nominal_chirp
+
+    head = WienerCarrierPriorRefinement(torch.nn.Identity())
+    clean = nominal_chirp().repeat(8)[None]
+    observed = clean + .1 * torch.randn_like(clean)
+    removed = .3 * (observed - clean)
+    variance = torch.tensor([-4.])
+    head.refinement.use_fixed_blend()
+    edit = head.correction(observed, removed, variance)[0]
+    target = observed - clean - removed
+    (edit - target).abs().square().mean().backward()
+    assert head.refinement.context[-1].weight.grad.abs().sum() > 0
+    assert head.refinement.blend == .5 and head.refinement.blend.grad is None
