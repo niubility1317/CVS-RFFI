@@ -95,8 +95,9 @@ def trace_components(packet, scene, receiver, physical_id, namespace, *, redraw=
         from .fixed_action_noise import replace_noise
 
         noise_seed = stable_seed(2026120774, namespace, scene, receiver, str(physical_id), 'independent-noise')
-        second, _ = replace_noise(y, meta, traces, np.random.default_rng(noise_seed))
-        return received, signal, noise, second[window]
+        rng = np.random.default_rng(noise_seed)
+        replacements = tuple(replace_noise(y, meta, traces, rng)[0][window] for _ in range(redraw))
+        return received, signal, noise, *replacements
     return received, signal, noise
 
 

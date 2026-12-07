@@ -429,3 +429,14 @@ def test_local_peer_reference_tracks_different_receive_phase_in_each_segment():
     torch.testing.assert_close(local[..., inner], chirps[..., inner], atol=3e-6, rtol=3e-6)
     assert torch.mean((global_reference[..., inner] - chirps[..., inner]).abs()) > .1
     torch.testing.assert_close(confidence[..., inner], torch.ones_like(confidence[..., inner]), atol=3e-6, rtol=3e-6)
+
+
+def test_independent_observation_averages_use_matching_prefixes():
+    import numpy as np
+    from experiments.pamf_lora_main.w24_observation_averaging_audit import averaged_views
+
+    views = np.arange(16, dtype=np.float32)[:, None] * np.ones((1, 2), dtype=np.complex64)
+    observed = tuple(averaged_views(views))
+    assert len(observed) == 4
+    for estimate, count in zip(observed, (2, 4, 8, 16), strict=True):
+        np.testing.assert_array_equal(estimate, views[:count].mean(axis=0))
