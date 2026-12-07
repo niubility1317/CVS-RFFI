@@ -154,3 +154,6 @@ R128 D7／D9。同步局部 RMS 保持盲点样本隔离，Clean 幅度复核验
 R130 D7／D9。固定 0.7 的正规方程和四步 CG，学习完成更新的写回步长；LoRa Clean 回升 22／21 包，低城区系数中位数 0.075／0.092。跨域困难两景相对 R128 的区间均跨零，双侧未晋级。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-solver-relaxation-lora-wisig-s2026120541-r130/report.md)。
 
 R132 D7／D9。时频相干改变共用接收算子，WiSig 同权重接收条件净增 18 包，LoRa 同权重低城区净少 25 包。两侧方向收益分化，保留源域负结果。见 [R123 时频方向与等剂量正交消融](../../automation_reports/CV-SincNet/20261207-phase1-shared-receiver-context-lora-wisig-s2026120541-r132/report.md)。
+
+R171 固定实际接收算子，独立交叉精确减扰和归零名义剩余方差。LoRa 低城区固定原方差的减扰净增 269 包，减扰后归零方差额外净增 2 包。WiSig 对应净增 82 和 73 包，配对交互 +91 包，95% 区间 +11.17 至 +19.33 个百分点。支持在下一版用同一规则估计实际写回之后的剩余误差，再决定反演权重。这组源域反事实的模拟器信息不进入正式推理。R172 继续以两档固定岭参数检验纯 IQ 前向。
+见 [R171 源域完整分析](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-physical-noise-precision-lora-wisig-s2026120541-r171/report.md)。
