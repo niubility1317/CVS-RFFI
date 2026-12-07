@@ -1,0 +1,3 @@
+{"at": "2026-12-07T14:38:50+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-07T14:44:36+00:00", "status": "RUNNING", "note": "VERIFIED GPU7, true source replay parity and distinct redraw smoke; 640 updates frozen, source prediction ongoing.", "evidence": ["local_artifacts/20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01/release/submit.json"], "row_id": null}
+{"at": "2026-12-07T14:52:22+00:00", "status": "ANALYZED", "note": "VERIFIED frozen predictions, seven-scene direct parity and independent official scoring. Gap grew with noise differencing.", "evidence": ["local_artifacts/20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01/readback/target-scores.json"], "row_id": null}
