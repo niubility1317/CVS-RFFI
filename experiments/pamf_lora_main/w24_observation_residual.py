@@ -462,6 +462,23 @@ class WienerPrivateResponseRefinement(WienerPeerShapeRefinement):
         return private_chirp_edit((delta * self.chirp).flatten(-2), *geometry)
 
 
+class WienerJointShapeRefinement(WienerPeerShapeRefinement):
+    """Decode complementary edits from a shared view of the received packet."""
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.refinement[-1] = nn.Conv1d(self.refinement[-1].in_channels, 6, 1)
+        nn.init.zeros_(self.refinement[-1].weight)
+        nn.init.zeros_(self.refinement[-1].bias)
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)
+        reference = observed - removed
+        geometry = private_chirp_geometry(reference) if geometry is None else geometry
+        complement, private = (self.synthesize_edit(part, *context) for part in self.refinement(fields).chunk(2, dim=1))
+        feasible = chirp_shape(complement, reference)
+        return feasible + private_chirp_edit(private - feasible, *geometry)
+
+
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):
     """Use separately supervised coherent and per-chirp correction branches."""
     def __init__(self, backbone):

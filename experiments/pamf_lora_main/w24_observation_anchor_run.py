@@ -31,7 +31,7 @@ from .w24_observation_residual import (
     PeerChirpObservationResidual, PeerSlowPhaseObservationResidual, PeerWienerObservationResidual,
     SlowPhaseObservationResidual, SpectralObservationResidual,
     SplitObservationResidual, WienerComplexRefinement, WienerDirectionCalibratedRefinement,
-    WienerFactorizedShapeRefinement, WienerPeerShapeRefinement, WienerPrivateResponseRefinement,
+    WienerFactorizedShapeRefinement, WienerJointShapeRefinement, WienerPeerShapeRefinement, WienerPrivateResponseRefinement,
     WienerShapeRefinement, WienerSlowPhaseRefinement,
     anchor_projection, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
@@ -73,6 +73,7 @@ WIENER_EXACT_PEER_RUN = '20261208-phase1-lora-dura-observation-wiener-exact-peer
 WIENER_DIRECTION_RUN = '20261208-phase1-lora-dura-observation-wiener-direction-calibrated-s2026120773-r01'
 WIENER_FACTORIZED_RUN = '20261208-phase1-lora-dura-observation-wiener-factorized-shape-s2026120773-r01'
 WIENER_PRIVATE_RESPONSE_RUN = '20261208-phase1-lora-dura-observation-wiener-private-response-s2026120773-r01'
+WIENER_JOINT_SHAPE_RUN = '20261208-phase1-lora-dura-observation-wiener-joint-shape-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -246,9 +247,11 @@ def direction_backbone(rt, contract):
 
 
 def build_head(rt, contract=None):
-    if rt.get('private_response', False):
+    joint = rt.get('joint_shape_geometry', False)
+    if rt.get('private_response', False) or joint:
         parent, _ = exact_shape_parent(rt, contract)
-        return WienerPrivateResponseRefinement(parent).to(DEVICE)
+        constructor = WienerJointShapeRefinement if joint else WienerPrivateResponseRefinement
+        return constructor(parent).to(DEVICE)
     calibrated = rt.get('direction_calibrated', False)
     factorized = rt.get('factorized_shape', False)
     if calibrated or factorized:
@@ -310,7 +313,7 @@ def update_budget(rt):
 
 
 def fit(rt):
-    if rt.get('private_response', False):
+    if rt.get('private_response', False) or rt.get('joint_shape_geometry', False):
         from .w24_observation_private_fit import fit_private_response
 
         return fit_private_response(rt)
@@ -483,7 +486,8 @@ def frozen_head(rt, contract):
     direction = rt.get('direction_calibrated', False)
     factorized = rt.get('factorized_shape', False)
     private = rt.get('private_response', False)
-    expected = next(name for active, name in ((private, WIENER_PRIVATE_RESPONSE_RUN),
+    joint = rt.get('joint_shape_geometry', False)
+    expected = next(name for active, name in ((joint, WIENER_JOINT_SHAPE_RUN), (private, WIENER_PRIVATE_RESPONSE_RUN),
                     (factorized, WIENER_FACTORIZED_RUN), (direction, WIENER_DIRECTION_RUN),
                     (exact_peer, WIENER_EXACT_PEER_RUN), (exact_shape, WIENER_EXACT_SHAPE_RUN),
                     (shape_stable, WIENER_SHAPE_STABLE_RUN), (wiener_shape, WIENER_SHAPE_RUN),
@@ -534,7 +538,8 @@ def frozen_head(rt, contract):
             or fit_record.get('factorized_shape', False) != factorized
             or fit_record.get('factorized_parent') != (WIENER_EXACT_PEER_RUN if factorized else None)
             or fit_record.get('private_response', False) != private
-            or (private and fit_record.get('independent_student_noise') is not True)
+            or fit_record.get('joint_shape_geometry', False) != joint
+            or ((private or joint) and fit_record.get('independent_student_noise') is not True)
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -731,6 +736,7 @@ def main():
     candidate.add_argument('--wiener-direction-calibrated', action='store_true')
     candidate.add_argument('--wiener-factorized-shape', action='store_true')
     candidate.add_argument('--wiener-private-response', action='store_true')
+    candidate.add_argument('--wiener-joint-shape', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -743,7 +749,8 @@ def main():
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         wiener_shape = args.wiener_shape or args.wiener_shape_stable
         exact_peer = args.wiener_exact_peer or args.wiener_direction_calibrated or args.wiener_factorized_shape
-        exact_shape = args.wiener_exact_shape or exact_peer or args.wiener_private_response
+        paired_response = args.wiener_private_response or args.wiener_joint_shape
+        exact_shape = args.wiener_exact_shape or exact_peer or paired_response
         distillation = args.wiener_debias or wiener_shape
         wiener_family = args.wiener_complex or distillation or wiener_phase or exact_shape
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
@@ -771,6 +778,7 @@ def main():
                    (args.wiener_direction_calibrated, WIENER_DIRECTION_RUN),
                    (args.wiener_factorized_shape, WIENER_FACTORIZED_RUN),
                    (args.wiener_private_response, WIENER_PRIVATE_RESPONSE_RUN),
+                   (args.wiener_joint_shape, WIENER_JOINT_SHAPE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -785,7 +793,7 @@ def main():
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train,
                   reestimate=args.reestimate or args.wiener_reestimate, reestimate_phase=args.wiener_reestimate,
                   expanded_peer=args.expanded_peer or args.peer_wiener or wiener_family,
-                  noise_redraw=args.noise_redraw or args.phase_pair or distillation or args.wiener_private_response,
+                  noise_redraw=args.noise_redraw or args.phase_pair or distillation or paired_response,
                   center_phase=center_phase,
                   phase_anchor=(args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener
                                 or args.wiener_phase or args.wiener_complex or distillation or exact_shape),
@@ -798,7 +806,8 @@ def main():
                   direction_calibrated=args.wiener_direction_calibrated,
                   factorized_shape=args.wiener_factorized_shape,
                   private_response=args.wiener_private_response,
-                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or args.wiener_private_response
+                  joint_shape_geometry=args.wiener_joint_shape,
+                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',

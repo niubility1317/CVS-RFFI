@@ -611,7 +611,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
-                                    'direction-calibrated', 'factorized-shape', 'private-response'])
+                                    'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -631,13 +631,14 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     calibrated = method == 'direction-calibrated'
     factorized = method == 'factorized-shape'
     private = method == 'private-response'
-    exact = method.startswith('exact') or calibrated or factorized or private
+    joint = method == 'joint-shape'
+    exact = method.startswith('exact') or calibrated or factorized or private or joint
     run_constant = 'DIRECTION' if calibrated else 'FACTORIZED' if factorized else method.replace('-', '_').upper()
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
-    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response'))
+    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response', 'joint-shape'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -650,6 +651,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
         assert runtime['wiener_shape_fit_root'] == str(runs / runner.WIENER_SHAPE_RUN)
         assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated or factorized)
     assert runtime['private_response'] == private
+    assert runtime['joint_shape_geometry'] == joint
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -1026,3 +1028,45 @@ def test_private_ceiling_replacement_uses_only_the_candidate_edit_space(monkeypa
     torch.testing.assert_close(modes['matched_exact_private'], raw, atol=0, rtol=0)
     torch.testing.assert_close(modes['exact_private'] + modes['exact_excluded_shape'] - raw, modes['exact_shape'])
     torch.testing.assert_close(energies[:, 2] + energies[:, 3], energies[:, 4], atol=1e-7, rtol=0)
+
+
+def test_joint_w24_geometry_preserves_gain_and_exposes_local_phase_changes():
+    from experiments.pamf_lora_main.w24_observation_private_fit import aperture_geometry
+
+    torch.manual_seed(17)
+    center = torch.randn(1, 8, 384, dtype=torch.complex64)
+    gain = torch.exp(1j * torch.arange(8)) * torch.linspace(.5, 1.5, 8)
+    changed = center.clone()
+    changed[..., 30:160] *= 1j
+    original, scaled, perturbed = (aperture_geometry(x) for x in (center, center * gain[None, :, None], changed))
+    for fit, reference in zip(scaled, original, strict=True):
+        torch.testing.assert_close(fit, reference, atol=2e-6, rtol=2e-6)
+    torch.testing.assert_close(perturbed[0], original[0])
+    assert (perturbed[-1] - original[-1]).abs().square().mean() > .05
+
+
+def test_joint_shape_trains_both_outputs_toward_the_same_reconstruction():
+    from experiments.pamf_lora_main.w24_observation_private_fit import coupled_response_risk
+    from experiments.pamf_lora_main.w24_observation_residual import WienerJointShapeRefinement, chirp_shape
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 1024))[..., :432]
+
+    torch.manual_seed(43)
+    head = WienerJointShapeRefinement(torch.nn.Identity())
+    reference = torch.randn(1, 8192, dtype=torch.complex64)
+    pairs = []
+    for ratio in (1., .8):
+        observed = reference + .12 * torch.randn_like(reference)
+        removed = .02 * observed
+        base = observed - removed
+        estimate = head.removed_delta(observed, reference, removed, torch.zeros(1))
+        assert estimate.count_nonzero() == 0
+        pairs.append((estimate, chirp_shape(base - reference, base), torch.tensor([[ratio]]), base))
+    loss = coupled_response_risk(Aperture(), *pairs)
+    loss.backward()
+    for branch in head.refinement[-1].bias.grad.chunk(2):
+        assert torch.isfinite(branch).all() and branch.abs().sum() > 0
+    torch.testing.assert_close(coupled_response_risk(Aperture(), *((p[1], *p[1:]) for p in pairs)),
+                               torch.zeros(()), atol=2e-6, rtol=0)
