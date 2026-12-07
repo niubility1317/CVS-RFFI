@@ -25,12 +25,13 @@ from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
     PEER_WIENER_RUN, WIENER_BALANCED_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
     WIENER_FACTORIZED_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_PACKET_GEOMETRY_RUN, WIENER_PHASE_RUN,
-    WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, direction_backbone, frozen, joint_shape_backbone,
+    WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN,
+    direction_backbone, frozen, joint_shape_backbone,
 )
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
-    CHIRP_POINTS, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
+    CHIRP_POINTS, NATIVE_FS, chirp_shape, coherent_chirp_edit, keep_low_noise, observation_context, offband_power,
     mixed_shape_direction, private_chirp_edit, private_chirp_geometry,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
@@ -44,6 +45,7 @@ PRIVATE_AUDIT_RUN = '20261208-diagnostic-lora-dura-private-shape-ceiling-s202611
 JOINT_AUDIT_RUN = '20261208-diagnostic-lora-dura-joint-shape-dose-s2026112559-r01'
 BALANCED_AUDIT_RUN = '20261208-diagnostic-lora-dura-balanced-direction-dose-s2026112559-r01'
 PACKET_AUDIT_RUN = '20261208-diagnostic-lora-dura-packet-signature-span-s2026112559-r01'
+SPECTRAL_AUDIT_RUN = '20261208-diagnostic-lora-dura-spectral-band-complements-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -68,6 +70,9 @@ PACKET_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'signature_shape', 'r
                 'matched_signature_shape', 'matched_remaining_shape', 'exact_shape')
 PACKET_METRICS = ('learned_power', 'signature_power', 'remaining_power', 'exact_shape_power',
                   'matched_signature_power', 'matched_remaining_power', 'amplitude_power', 'curvature_power')
+SPECTRAL_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'exact_near', 'exact_middle', 'exact_far',
+                  'exact_without_near', 'exact_without_middle', 'exact_without_far', 'exact_shape')
+SPECTRAL_METRICS = ('near_power', 'middle_power', 'far_power', 'exact_shape_power', 'learned_power')
 
 
 def split_direction(edit, exact_edit):
@@ -235,7 +240,33 @@ def packet_signature_readouts(head, frontend, dura, threshold, raw, exact):
     return results, torch.stack([x.abs().square().mean(-1) for x in energy], dim=-1)
 
 
+def dechirped_shape_bands(shape, baseline, chirp):
+    dechirped = tuple(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj() for x in (shape, baseline))
+    spectrum, reference = (torch.fft.fft(x, norm='ortho') for x in dechirped)
+    center = reference.abs().argmax(-1, keepdim=True)
+    distance = (torch.arange(CHIRP_POINTS, device=center.device) - center).abs()
+    hz = torch.minimum(distance, CHIRP_POINTS - distance) * (NATIVE_FS / CHIRP_POINTS)
+    near = hz <= 8_000
+    middle = (hz > 8_000) & (hz <= 32_000)
+    bands = tuple(spectrum * mask for mask in (near, middle, hz > 32_000))
+    parts = tuple(chirp_shape((torch.fft.ifft(x, norm='ortho') * chirp).flatten(-2), baseline) for x in bands)
+    power = [x.abs().square().mean((-2, -1)) for x in bands]
+    return parts, torch.stack((*power, spectrum.abs().square().mean((-2, -1))), dim=-1)
+
+
+def spectral_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, shape, _, _ = response_terms(head, dura, raw, exact)
+    bands, power = dechirped_shape_bands(shape, observed - removed, head.chirp)
+    complements = tuple(shape - band for band in bands)
+    edits = (torch.zeros_like(learned), learned, *bands, *complements, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    return results, torch.cat((power, learned.abs().square().mean(-1, keepdim=True)), dim=-1)
+
+
 def audit_modes(rt):
+    if rt.get('spectral_directions', False):
+        return SPECTRAL_MODES, SPECTRAL_METRICS
     if rt.get('packet_geometry', False):
         return PACKET_MODES, PACKET_METRICS
     if rt.get('balanced_directions', False):
@@ -256,9 +287,12 @@ def predict(rt):
     head, dura, reader, threshold, contract = frozen(rt)
     factorized = rt.get('factorized_shape', False)
     packet = rt.get('packet_geometry', False)
-    balanced = rt.get('balanced_directions', False) and not packet
+    spectral = rt.get('spectral_directions', False)
+    balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if packet:
+    if spectral:
+        render = partial(spectral_readouts, head)
+    elif packet:
         frontend, _ = source_tools(rt, next(head.parameters()).device)
         frontend.requires_grad_(False)
         render = partial(packet_signature_readouts, head, frontend)
@@ -343,6 +377,7 @@ def main():
     audit.add_argument('--joint-dose', action='store_true')
     audit.add_argument('--balanced-dose', action='store_true')
     audit.add_argument('--packet-span', action='store_true')
+    audit.add_argument('--spectral-bands', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -353,10 +388,11 @@ def main():
         private = args.private_ceiling
         joint = args.joint_dose
         packet = args.packet_span
-        balanced = args.balanced_dose or packet
-        run = (PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private
-               else FACTORIZED_AUDIT_RUN if factorized else RUN)
-        fit_run = (WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
+        spectral = args.spectral_bands
+        balanced = args.balanced_dose or packet or spectral
+        run = (SPECTRAL_AUDIT_RUN if spectral else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
+               else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN)
+        fit_run = (WIENER_SPECTRAL_DIRECTION_RUN if spectral else WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
                    else WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
                    else WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN)
         paired_response = private or joint or balanced
@@ -371,6 +407,7 @@ def main():
                   wiener_exact_shape=True, exact_peer=not paired_response, paired_identity=True, peer_reference=True,
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
                   joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet, noise_redraw=paired_response,
+                  spectral_directions=spectral,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -381,12 +418,14 @@ def main():
         if balanced:
             rt['wiener_joint_shape_fit_root'] = str(runs / WIENER_JOINT_SHAPE_RUN)
             rt['external_releases'].append(rt['wiener_joint_shape_fit_root'])
-            if not packet:
+            if not packet and not spectral:
                 rt['external_releases'].append(str(runs / WIENER_JOINT_SHAPE_RUN / 'source-predictions.json'))
-        if packet:
+        if packet or spectral:
             rt['wiener_balanced_fit_root'] = str(runs / WIENER_BALANCED_RUN)
+            rt['external_releases'].append(rt['wiener_balanced_fit_root'])
+        if packet:
             rt['training_release_root'] = str(releases / f'{TRAIN_RUN}-release')
-            rt['external_releases'].extend((rt['wiener_balanced_fit_root'], rt['training_release_root']))
+            rt['external_releases'].append(rt['training_release_root'])
         if paired_response or factorized:
             rt['external_releases'].append(str(runs / fit_run / 'source-predictions.json'))
         release(Path.cwd(), args.output, rt, args.ssh_config)

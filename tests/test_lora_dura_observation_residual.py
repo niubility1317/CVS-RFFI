@@ -1268,3 +1268,21 @@ def test_spectral_edits_start_from_the_same_directions_and_follow_complex_rotati
         rotated = rx * spin, reference * spin, removed * spin, logvar, private_chirp_geometry(baseline * spin)
         for x, turned in zip(child.raw_shape_edits(*raw), child.raw_shape_edits(*rotated), strict=True):
             torch.testing.assert_close(turned, x * spin, atol=1e-5, rtol=1e-5)
+
+
+def test_dechirped_oracle_bands_follow_the_observed_carrier_across_fft_wrap():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import dechirped_shape_bands
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    time = torch.arange(1024, dtype=torch.float64) / 1024
+    carrier = torch.exp(-3j * 2 * torch.pi * time).to(chirp.dtype)
+    reference = (carrier * chirp).repeat(8)[None]
+    components = [gain * reference * torch.exp(1j * 2 * torch.pi * bandwidth * time).repeat(8)[None].to(chirp.dtype)
+                  for gain, bandwidth in ((.1, 4), (.2, 19), (.3, -42))]
+    shape = sum(components)
+    edits, power = dechirped_shape_bands(shape, reference, chirp)
+    for recovered, wanted in zip(edits, components, strict=True):
+        torch.testing.assert_close(recovered, wanted, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(sum(edits), shape, rtol=1e-5, atol=1e-6)
+    torch.testing.assert_close(power, torch.tensor([[.01, .04, .09, .14]]))
