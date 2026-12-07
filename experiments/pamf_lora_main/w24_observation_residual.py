@@ -479,6 +479,55 @@ class WienerJointShapeRefinement(WienerPeerShapeRefinement):
         return feasible + private_chirp_edit(private - feasible, *geometry)
 
 
+def waveform_rms(waveform):
+    return waveform.abs().square().mean(-1, keepdim=True).clamp_min(1e-12).sqrt()
+
+
+def mixed_shape_direction(private, complement, fraction):
+    mixed = private * fraction.sqrt() + complement * (1 - fraction).sqrt()
+    return mixed / waveform_rms(mixed)
+
+
+class WienerBalancedDirectionRefinement(WienerJointShapeRefinement):
+    """Learn the two directions separately and couple their observed packet doses."""
+    def __init__(self, backbone):
+        super().__init__(backbone.parent)
+        self.refinement.load_state_dict(backbone.refinement.state_dict())
+        calibration = nn.Sequential(nn.Linear(8, 24), nn.SiLU(), nn.Linear(24, 2))
+        nn.init.zeros_(calibration[-1].weight)
+        nn.init.zeros_(calibration[-1].bias)
+        self.refinement = nn.ModuleDict({'shape': self.refinement, 'calibration': calibration})
+
+    def directions_and_dose(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)
+        reference = observed - removed
+        geometry = private_chirp_geometry(reference) if geometry is None else geometry
+        proposed = self.refinement['shape'](fields).chunk(2, dim=1)
+        common_edit, private_edit = (self.synthesize_edit(part, *context) for part in proposed)
+        common_edit = chirp_shape(common_edit, reference)
+        private_edit = private_chirp_edit(private_edit, *geometry)
+        complement_edit = common_edit - private_chirp_edit(common_edit, *geometry)
+        private_scale = waveform_rms(private_edit)
+        complement_scale = waveform_rms(complement_edit)
+        private = private_edit / private_scale
+        complement = complement_edit / complement_scale
+        with torch.no_grad():
+            noise_scale = waveform_rms(removed)
+            innovation_scale = waveform_rms(observed - predicted_received)
+            agreement = [(branch.conj() * removed).real.mean(-1, keepdim=True) / noise_scale
+                         for branch in (private, complement)]
+            features = torch.cat((waveform_rms(observed).log(), noise_scale.log(), innovation_scale.log(),
+                                  log_variance[:, None], private_scale.log(), complement_scale.log(), *agreement), dim=-1)
+        gain, ratio = self.refinement['calibration'](features).split(1, dim=-1)
+        return private, complement, .001 + .998 * ratio.sigmoid(), gain, noise_scale
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance, *, geometry=None):
+        private, complement, fraction, gain, level = self.directions_and_dose(
+            observed, predicted_received, removed, log_variance, geometry=geometry,
+        )
+        return mixed_shape_direction(private, complement, fraction) * gain.clamp(0, 2) * level
+
+
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):
     """Use separately supervised coherent and per-chirp correction branches."""
     def __init__(self, backbone):

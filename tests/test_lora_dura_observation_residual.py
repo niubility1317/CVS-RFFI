@@ -611,7 +611,8 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
-                                    'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape'])
+                                    'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
+                                    'balanced-direction'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -632,13 +633,16 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     factorized = method == 'factorized-shape'
     private = method == 'private-response'
     joint = method == 'joint-shape'
-    exact = method.startswith('exact') or calibrated or factorized or private or joint
-    run_constant = 'DIRECTION' if calibrated else 'FACTORIZED' if factorized else method.replace('-', '_').upper()
+    balanced = method == 'balanced-direction'
+    exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
+    constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
+    run_constant = constants.get(method, method.replace('-', '_').upper())
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
     assert runtime['train'] and runtime['phase_anchor'] and runtime[key]
-    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response', 'joint-shape'))
+    assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
+                                                 'joint-shape', 'balanced-direction'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -652,6 +656,10 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
         assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated or factorized)
     assert runtime['private_response'] == private
     assert runtime['joint_shape_geometry'] == joint
+    assert runtime['balanced_directions'] == balanced
+    if balanced:
+        assert runtime['wiener_joint_shape_fit_root'] == str(runs / runner.WIENER_JOINT_SHAPE_RUN)
+        assert runtime['wiener_joint_shape_fit_root'] in runtime['external_releases']
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -1091,3 +1099,42 @@ def test_joint_dose_interventions_preserve_total_edit_and_isolate_branch_allocat
     torch.testing.assert_close(fraction(direction), norm(original_private) / norm(learned), rtol=2e-5, atol=2e-6)
     torch.testing.assert_close(fraction(allocation), norm(exact_private) / norm(exact), rtol=2e-5, atol=2e-6)
     torch.testing.assert_close(both / norm(both)[:, None], exact / norm(exact)[:, None])
+
+
+def test_balanced_direction_respects_energy_fraction_and_trains_after_zero_dose():
+    from experiments.pamf_lora_main.w24_observation_private_fit import balanced_view_risk
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerBalancedDirectionRefinement, WienerJointShapeRefinement, chirp_shape, private_chirp_edit,
+        private_chirp_geometry,
+    )
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 1024))[..., :432]
+
+    torch.manual_seed(23)
+    backbone = WienerJointShapeRefinement(torch.nn.Identity())
+    with torch.no_grad():
+        backbone.refinement[-1].bias.copy_(torch.tensor([.3, .2, .1, -.3, .4, .2]))
+    head = WienerBalancedDirectionRefinement(backbone)
+    raw = torch.randn(2, 8192, dtype=torch.complex64)
+    removed = .2 * raw
+    parent = raw - removed
+    geometry = private_chirp_geometry(parent)
+    inputs = raw, raw, removed, torch.zeros(2)
+    target = chirp_shape(.1 * torch.randn_like(raw), parent)
+    details = head.directions_and_dose(*inputs, geometry=geometry)
+    torch.testing.assert_close(head.removed_delta(*inputs), torch.zeros_like(raw), atol=0, rtol=0)
+    loss, _ = balanced_view_risk(Aperture(), details, target, geometry)
+    loss.backward()
+    for branch in head.refinement['shape'][-1].bias.grad.chunk(2):
+        assert torch.isfinite(branch).all() and branch.abs().sum() > 0
+    assert head.refinement['calibration'][-1].bias.grad.abs().sum() > 0
+    with torch.no_grad():
+        head.refinement['calibration'][-1].bias.copy_(torch.tensor([1., -.8]))
+        edit = head.removed_delta(*inputs, geometry=geometry)
+        _, _, fraction, _, level = head.directions_and_dose(*inputs, geometry=geometry)
+        power = edit.abs().square().mean(-1, keepdim=True)
+        private_power = private_chirp_edit(edit, *geometry).abs().square().mean(-1, keepdim=True)
+        torch.testing.assert_close(private_power / power, fraction, rtol=1e-5, atol=3e-6)
+        torch.testing.assert_close(power.sqrt(), level)

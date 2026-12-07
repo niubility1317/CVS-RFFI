@@ -5,20 +5,21 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch.nn import functional as F
 
 from experiments.cric_dura_comparison.io import tensor, write
 
 from .full_packet_views import source_role
 from .w24_observation_anchor_run import (
-    BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
-    as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, fit_observations, source_contract,
-    source_tools, update_budget, variants,
+    BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_JOINT_SHAPE_RUN,
+    WIENER_SHAPE_RUN, as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, fit_observations,
+    joint_shape_backbone, source_contract, source_tools, update_budget, variants,
 )
 from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
-    WienerJointShapeRefinement, WienerPrivateResponseRefinement, chirp_shape, observation_context,
-    offband_power, private_chirp_edit, private_chirp_geometry,
+    WienerBalancedDirectionRefinement, WienerJointShapeRefinement, WienerPrivateResponseRefinement, chirp_shape,
+    mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
 )
 
 
@@ -27,6 +28,7 @@ METRICS = ('parent_private_error_power', 'corrected_private_error_power', 'paren
 JOINT_METRICS = ('parent_shape_error_power', 'corrected_shape_error_power', 'parent_pair_error_power',
                  'corrected_pair_error_power', 'parent_center_error_power', 'corrected_center_error_power',
                  'parent_joint_geometry_error', 'corrected_joint_geometry_error')
+BALANCED_METRICS = ('learned_private_power', 'learned_shape_power', 'exact_private_power', 'exact_shape_power')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -80,6 +82,54 @@ def coupled_response_risk(frontend, first, second):
     return .5 * raw_risk + .5 * (after / (before + 2e-4)).mean()
 
 
+def shape_power(waveform):
+    return waveform.abs().square().mean(-1, keepdim=True)
+
+
+def branch_direction_risk(frontend, estimate, target):
+    center = (frontend.aperture(x)[..., :-2 * EDGE].flatten(-2) for x in (estimate, target))
+    return .4 * signed_direction_risk(estimate, target) + .6 * signed_direction_risk(*center)
+
+
+def balanced_view_risk(frontend, details, target, geometry):
+    private, complement, fraction, gain, level = details
+    exact_private = private_chirp_edit(target, *geometry)
+    exact_complement = target - exact_private
+    private_power, complement_power = (shape_power(x) for x in (exact_private, exact_complement))
+    total_power = private_power + complement_power
+    correct_fraction = (private_power / total_power.clamp_min(1e-12)).clamp(.001, .999)
+    joint = mixed_shape_direction(private, complement, correct_fraction)
+    direction = (.42 * branch_direction_risk(frontend, private, exact_private)
+                 + .42 * branch_direction_risk(frontend, complement, exact_complement)
+                 + .16 * branch_direction_risk(frontend, joint, target))
+
+    confidence = total_power / (total_power + 1e-5)
+    share_loss = F.smooth_l1_loss(fraction, correct_fraction, beta=.12, reduction='none')
+    share_loss = (share_loss * confidence).mean()
+    calibrated = mixed_shape_direction(private.detach(), complement.detach(), fraction)
+    ideal_gain = (calibrated.detach().conj() * target).real.mean(-1, keepdim=True) / level
+    gain_loss = F.smooth_l1_loss(gain, ideal_gain.clamp(0, 2), beta=.15)
+    edit = calibrated * gain.clamp(0, 2) * level
+    return direction + .75 * share_loss + .35 * gain_loss, edit
+
+
+def balanced_pair_risk(frontend, first, second):
+    first_details, first_target, first_geometry, first_scale = first
+    other_details, other_target, other_geometry, other_scale = second
+    first_loss, first_edit = balanced_view_risk(frontend, first_details, first_target, first_geometry)
+    other_loss, other_edit = balanced_view_risk(frontend, other_details, other_target, other_geometry)
+    ratio = other_scale / first_scale
+    paired = bias_risk(frontend, first_edit - other_edit * ratio, first_target - other_target * ratio)
+    return .5 * (first_loss + other_loss) + .12 * paired
+
+
+def balanced_estimate(head, features, indices):
+    observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
+    geometry = unit, axis, inverse
+    details = head.directions_and_dose(observed, predicted, removed, variance, geometry=geometry)
+    return details, target, geometry, scale
+
+
 def paired_estimate(head, features, indices):
     observed, predicted, removed, variance, unit, axis, inverse, target, scale = (x[indices] for x in features)
     edit = head.removed_delta(observed, predicted, removed, variance, geometry=(unit, axis, inverse))
@@ -87,7 +137,7 @@ def paired_estimate(head, features, indices):
 
 
 @torch.no_grad()
-def private_holdout(head, dura, threshold, frontend, observations, *, joint=False):
+def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -103,6 +153,10 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
             if joint and view == 0:
                 feasible = baseline - feasible_edit
                 shape_errors = [geometry_mismatch(frontend, x, feasible) for x in (baseline, baseline - correction)]
+            if balanced and view == 0:
+                edits = (private_chirp_edit(correction, *geometry), correction,
+                         private_chirp_edit(feasible_edit, *geometry), feasible_edit)
+                balanced_power = [shape_power(x).squeeze(-1) for x in edits]
         before, after = values
         ratio = after[-1] / before[-1]
         pair = tuple(x - y * ratio for x, y in zip(before[:2], after[:2], strict=True))
@@ -110,6 +164,8 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
         power = [frontend.aperture(x)[..., :-2 * EDGE].abs().square().mean((-2, -1)) for x in errors]
         if joint:
             power.extend(shape_errors)
+        if balanced:
+            power.extend(balanced_power)
         moments.extend(torch.stack(power, dim=-1).tolist())
     values = np.asarray(moments)
     if not np.isfinite(values).all():
@@ -122,13 +178,17 @@ def fit_private_response(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     contract = source_contract(source)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
-    parent, threshold = exact_shape_parent(rt, contract)
+    balanced = rt.get('balanced_directions', False)
+    joint = rt.get('joint_shape_geometry', False)
+    full_shape = joint or balanced
+    backbone, threshold = (joint_shape_backbone if balanced else exact_shape_parent)(rt, contract)
+    parent = backbone.parent if balanced else backbone
     if not 0 < threshold < 1:
         raise ValueError('The frozen R31 source gate is invalid')
-    joint = rt.get('joint_shape_geometry', False)
     torch.manual_seed(SEED)
-    constructor = WienerJointShapeRefinement if joint else WienerPrivateResponseRefinement
-    head = constructor(parent).to(DEVICE)
+    constructor = (WienerBalancedDirectionRefinement if balanced else WienerJointShapeRefinement if joint
+                   else WienerPrivateResponseRefinement)
+    head = constructor(backbone).to(DEVICE)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
@@ -144,11 +204,14 @@ def fit_private_response(rt):
         raise ValueError('Fresh noise must keep the real primary and clean reference without reusing its draw')
     raw, other, quiet = (as_iq(x[None]) for x in (primary, redraw, reference))
     with torch.no_grad():
-        first, second = (private_terms(head, dura, x, quiet, joint=joint) for x in (raw, other))
+        first, second = (private_terms(head, dura, x, quiet, joint=full_shape) for x in (raw, other))
         initial = [head.removed_delta(*x[0], geometry=x[1]) for x in (first, second)]
         outputs, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         expected, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
-        if joint:
+        if balanced:
+            probes = tuple((head.directions_and_dose(*t[0], geometry=t[1]), t[2], t[1], t[3]) for t in (first, second))
+            risk = balanced_pair_risk(frontend, *probes)
+        elif joint:
             probes = tuple((edit, terms[2], terms[3], terms[0][0] - terms[0][2])
                            for edit, terms in zip(initial, (first, second), strict=True))
             risk = coupled_response_risk(frontend, *probes)
@@ -158,7 +221,7 @@ def fit_private_response(rt):
                 or any(not x.isfinite().all() or not torch.equal(x, y) for x, y in zip(outputs, expected, strict=True))):
             raise ValueError('Real private-response smoke must reproduce R31 and have a finite nonzero teacher')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
-                                    independent_student_noise=True, joint_shape_geometry=joint))
+                                    independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
 
     primary_cache, redraw_cache = [], []
@@ -166,7 +229,7 @@ def fit_private_response(rt):
         for scene, rows in zip(VIEWS, panels, strict=True):
             for raw, other, reference in batch_views(data, ids, rx, rows, scene, pool, view_builder=independent_views):
                 for view, cache in ((raw, primary_cache), (other, redraw_cache)):
-                    inputs, geometry, target, scale = private_terms(head, dura, view, reference, joint=joint)
+                    inputs, geometry, target, scale = private_terms(head, dura, view, reference, joint=full_shape)
                     cache.append((*inputs, *geometry, target, scale))
             print('OBSERVATION_PRIVATE_RESPONSE_CACHE', scene, len(rows), flush=True)
     primary_values = tuple(torch.cat(x) for x in zip(*primary_cache, strict=True))
@@ -175,13 +238,16 @@ def fit_private_response(rt):
     del redraw_cache
     steps, width = update_budget(rt), panels.shape[1]
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 1)
-    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=2e-4, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4 if balanced else 2e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
-        first = paired_estimate(head, primary_values, indices)
-        second = paired_estimate(head, redraw_values, indices)
-        if joint:
+        estimate = balanced_estimate if balanced else paired_estimate
+        first = estimate(head, primary_values, indices)
+        second = estimate(head, redraw_values, indices)
+        if balanced:
+            loss = balanced_pair_risk(frontend, first, second)
+        elif joint:
             loss = coupled_response_risk(frontend, first, second)
         else:
             loss = private_response_risk(frontend, first[0], second[0], first[1], second[1], second[2] / first[2])
@@ -200,8 +266,8 @@ def fit_private_response(rt):
     with ThreadPoolExecutor(max_workers=6) as pool:
         scores = {scene: private_holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
-        ), joint=joint) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
-    metrics = JOINT_METRICS if joint else METRICS
+        ), joint=full_shape, balanced=balanced) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
+    metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
@@ -210,5 +276,6 @@ def fit_private_response(rt):
           trainable_parameters=sum(p.numel() for p in head.refinement.parameters()),
           target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,
           paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
-          wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not joint,
-          joint_shape_geometry=joint))
+          wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
+          joint_shape_geometry=joint, balanced_directions=balanced,
+          balanced_parent=WIENER_JOINT_SHAPE_RUN if balanced else None))
