@@ -1330,3 +1330,25 @@ def test_spectral_band_warm_start_keeps_the_existing_frequency_weights():
     warm = WienerSpectralDirectionRefinement(earlier)
     torch.testing.assert_close(warm.refinement['spectral'][-1].weight, earlier.refinement['spectral'][-1].weight)
     torch.testing.assert_close(warm.refinement['calibration'][-1].bias, torch.tensor([0., -.7]))
+
+
+def test_middle_band_swap_retains_recipient_norm_and_other_bands():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import middle_band_swaps
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    chirp = nominal_chirp()
+    time = torch.arange(1024, dtype=torch.float64) / 1024
+    baseline = chirp.repeat(8)[None]
+    near, middle, far = (baseline * torch.exp(2j * torch.pi * frequency * time).repeat(8)[None].to(chirp.dtype)
+                         for frequency in (3, 18, 40))
+    learned = .1 * near + .2 * middle + .3 * far
+    earlier = .4 * near - .5j * middle + .6 * far
+    oracle = .1 * near - .7 * middle + .3 * far
+    (new_from_old, old_from_new, matched, full), metrics = middle_band_swaps(learned, earlier, oracle, baseline, chirp)
+    torch.testing.assert_close(new_from_old, .1 * near - .2j * middle + .3 * far)
+    torch.testing.assert_close(old_from_new, .4 * near + .5 * middle + .6 * far)
+    torch.testing.assert_close(matched, .1 * near - .2 * middle + .3 * far)
+    torch.testing.assert_close(full, oracle)
+    torch.testing.assert_close(metrics[:, 0], metrics[:, 3])
+    torch.testing.assert_close(metrics[:, 1], metrics[:, 4])
+    torch.testing.assert_close(metrics[:, 0], metrics[:, 5])

@@ -23,10 +23,10 @@ from .w24_factor_audit import AUG_RUN, panel
 from .w24_native_full import DATA_RUN, W24_RUN
 from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
-    PEER_WIENER_RUN, WIENER_BALANCED_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
+    PEER_WIENER_RUN, WIENER_BALANCED_RUN, WIENER_BAND_SUPERVISION_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
     WIENER_FACTORIZED_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_PACKET_GEOMETRY_RUN, WIENER_PHASE_RUN,
     WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN,
-    direction_backbone, frozen, joint_shape_backbone,
+    direction_backbone, frozen, joint_shape_backbone, spectral_backbone,
 )
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
@@ -46,6 +46,7 @@ JOINT_AUDIT_RUN = '20261208-diagnostic-lora-dura-joint-shape-dose-s2026112559-r0
 BALANCED_AUDIT_RUN = '20261208-diagnostic-lora-dura-balanced-direction-dose-s2026112559-r01'
 PACKET_AUDIT_RUN = '20261208-diagnostic-lora-dura-packet-signature-span-s2026112559-r01'
 SPECTRAL_AUDIT_RUN = '20261208-diagnostic-lora-dura-spectral-band-complements-s2026112559-r01'
+BAND_SWAP_RUN = '20261208-diagnostic-lora-dura-middle-band-swap-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -73,6 +74,10 @@ PACKET_METRICS = ('learned_power', 'signature_power', 'remaining_power', 'exact_
 SPECTRAL_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'exact_near', 'exact_middle', 'exact_far',
                   'exact_without_near', 'exact_without_middle', 'exact_without_far', 'exact_shape')
 SPECTRAL_METRICS = ('near_power', 'middle_power', 'far_power', 'exact_shape_power', 'learned_power')
+BAND_SWAP_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'r48', 'new_with_r48_middle', 'r48_with_new_middle',
+                   'new_exact_middle_matched', 'new_exact_middle_full', 'exact_shape')
+BAND_SWAP_METRICS = ('new_middle_power', 'r48_middle_power', 'exact_middle_power', 'r48_at_new_power',
+                     'new_at_r48_power', 'exact_at_new_power', 'new_middle_cosine', 'r48_middle_cosine')
 
 
 def split_direction(edit, exact_edit):
@@ -259,7 +264,40 @@ def spectral_readouts(head, dura, threshold, raw, exact):
     return results, torch.cat((power, learned.abs().square().mean(-1, keepdim=True)), dim=-1)
 
 
+def middle_band_swaps(learned, earlier, shape, baseline, chirp):
+    middle, earlier_middle, exact_middle = (dechirped_shape_bands(x, baseline, chirp)[0][1]
+                                            for x in (learned, earlier, shape))
+    donor_earlier = match_edit_norm(earlier_middle, middle)
+    donor_new = match_edit_norm(middle, earlier_middle)
+    donor_exact = match_edit_norm(exact_middle, middle)
+    others = learned - middle
+    outputs = (others + donor_earlier, earlier - earlier_middle + donor_new,
+               others + donor_exact, others + exact_middle)
+    powers = [x.abs().square().mean(-1) for x in (middle, earlier_middle, exact_middle,
+                                                donor_earlier, donor_new, donor_exact)]
+    cosine = [(x.conj() * exact_middle).real.mean(-1) / (x.abs().square().mean(-1).sqrt() * powers[2].sqrt()).clamp_min(1e-12)
+              for x in (middle, earlier_middle)]
+    return outputs, torch.stack((*powers, *cosine), dim=-1)
+
+
+def band_swap_readouts(head, backbone, dura, threshold, raw, exact):
+    scale, observed, *_, predicted = observation_context(dura, raw)
+    removed, variance = head.parent_terms(observed, predicted)
+    baseline = observed - removed
+    geometry = private_chirp_geometry(baseline)
+    args = observed, predicted, removed, variance
+    learned, earlier = (x.removed_delta(*args, geometry=geometry) for x in (head, backbone))
+    shape = chirp_shape(baseline - exact / scale, baseline)
+    swapped, metric = middle_band_swaps(learned, earlier, shape, baseline, head.chirp)
+    edits = (torch.zeros_like(learned), learned, earlier, *swapped, shape)
+    active = offband_power(observed) > threshold
+    results = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    return results, metric
+
+
 def audit_modes(rt):
+    if rt.get('band_supervision', False):
+        return BAND_SWAP_MODES, BAND_SWAP_METRICS
     if rt.get('spectral_directions', False):
         return SPECTRAL_MODES, SPECTRAL_METRICS
     if rt.get('packet_geometry', False):
@@ -283,9 +321,13 @@ def predict(rt):
     factorized = rt.get('factorized_shape', False)
     packet = rt.get('packet_geometry', False)
     spectral = rt.get('spectral_directions', False)
+    band_swap = rt.get('band_supervision', False)
     balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if spectral:
+    if band_swap:
+        backbone, _ = spectral_backbone(rt, contract)
+        render = partial(band_swap_readouts, head, backbone)
+    elif spectral:
         render = partial(spectral_readouts, head)
     elif packet:
         frontend, _ = source_tools(rt, next(head.parameters()).device)
@@ -322,6 +364,8 @@ def predict(rt):
     archives = [(Path(parent_root), ('chirp_noise_only',)), (Path(rt['fit_root']), ('direct', 'exact_noise', 'chirp_noise_only'))]
     if balanced:
         archives.append((Path(rt['wiener_joint_shape_fit_root']), ('chirp_noise_only',)))
+    if band_swap:
+        archives.append((Path(rt['wiener_spectral_fit_root']), ('chirp_noise_only',)))
     expected_rows = []
     for path, expected_modes in archives:
         stamp = read(path / 'source-predictions.json')
@@ -373,6 +417,7 @@ def main():
     audit.add_argument('--balanced-dose', action='store_true')
     audit.add_argument('--packet-span', action='store_true')
     audit.add_argument('--spectral-bands', action='store_true')
+    audit.add_argument('--middle-band-swap', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -383,11 +428,13 @@ def main():
         private = args.private_ceiling
         joint = args.joint_dose
         packet = args.packet_span
-        spectral = args.spectral_bands
+        band_swap = args.middle_band_swap
+        spectral = args.spectral_bands or band_swap
         balanced = args.balanced_dose or packet or spectral
-        run = (SPECTRAL_AUDIT_RUN if spectral else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
+        run = (BAND_SWAP_RUN if band_swap else SPECTRAL_AUDIT_RUN if spectral else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
                else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN)
-        fit_run = (WIENER_SPECTRAL_DIRECTION_RUN if spectral else WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
+        fit_run = (WIENER_BAND_SUPERVISION_RUN if band_swap else WIENER_SPECTRAL_DIRECTION_RUN if spectral
+                   else WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
                    else WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
                    else WIENER_FACTORIZED_RUN if factorized else WIENER_EXACT_PEER_RUN)
         paired_response = private or joint or balanced
@@ -402,7 +449,7 @@ def main():
                   wiener_exact_shape=True, exact_peer=not paired_response, paired_identity=True, peer_reference=True,
                   expanded_peer=True, center_phase=True, factorized_shape=factorized, private_response=private,
                   joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet, noise_redraw=paired_response,
-                  spectral_directions=spectral,
+                  spectral_directions=spectral, band_supervision=band_swap,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -418,6 +465,9 @@ def main():
         if packet or spectral:
             rt['wiener_balanced_fit_root'] = str(runs / WIENER_BALANCED_RUN)
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
+        if band_swap:
+            rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
+            rt['external_releases'].append(str(runs / WIENER_SPECTRAL_DIRECTION_RUN / 'source-predictions.json'))
         if packet:
             rt['training_release_root'] = str(releases / f'{TRAIN_RUN}-release')
             rt['external_releases'].append(rt['training_release_root'])
