@@ -505,3 +505,38 @@ R148 双侧三景已独立评分。只用模拟器元数据的物理反演相对
 #### R152 模拟器 I/Q 精度与名义残差
 
 双侧各 120 包源 V 三景经独立 truth-last 评分。受扰两景的 I/Q 噪声精度中位特征值比为 1.009 至 1.010。固定正则只将 LoRa 低城区和 WiSig 低郊区各多改对 1 包，两项配对区间下界均为零。按照名义噪声匹配观测残差，提高了困难景正则，WiSig 低城区从 80 降至 78，LoRa 低城区保持 62。两项同时开启时，LoRa 低郊区、低城区和 WiSig 低郊区、低城区相对标量固定反演净变化为 −1、+1、+2、−2，配对区间均包含零。四条反演臂的 Clean 与直通逐包一致。继续以 R148 固定正则反演作为模拟器辅助基准，源诊断的目标读取为零。[R152 三景同包配对](../../automation_reports/CV-SincNet/20261207-diagnostic-source-v-simulator-precision-lora-wisig-s2026120541-r152/report.md)
+
+#### R153 同包噪声配对校准
+
+R153 走纯 IQ 主线。先按当包估计接收作用与粗恢复，再用相同参数展开两次。令 $x_k$ 为当前状态，$p_k$ 为时域先验提出的增量，$A$ 为估计接收作用，$W$ 为原基准观测精度。直接扰动头给出 $n_k$，得到测量 $m_k=y-n_k$ 及创新 $r_k=m_k-Ax_k$。增益头在 128 点短时傅里叶窗上读 $r_k$ 和 $Ax_k$，输出范围为 $[-0.35,0.35]$ 的实系数 $g_k$，合成观测修正 $c_k=\operatorname{iSTFT}(g_k\operatorname{STFT}(r_k))$。
+
+两次求解均从零增量开始执行四步共轭梯度。固定阻尼为 $0.6$，物理项权重为 $0.7$。
+
+$$
+\big((1+0.6)I+0.7 A^*WA\big)\Delta x_k
+=p_k+0.7 A^*W(r_k+c_k),\qquad x_{k+1}=x_k+\Delta x_k.
+$$
+
+```mermaid
+flowchart LR
+    IQ["当包 I/Q"] --> Norm["当包 RMS 归一化与定时估计"]
+    Norm --> Init["粗恢复 x₀"]
+    Norm --> Action["估计接收作用 A"]
+    Init --> State["当前恢复状态 xₖ"]
+    State --> Estimate["直接扰动估计与时域先验"]
+    Norm --> Estimate
+    Action --> Estimate
+    State --> Residual["观测创新 rₖ"]
+    Action --> Residual
+    Estimate -->|扣除直接扰动| Residual
+    Residual --> Gain["128 点窗的有界实增益"]
+    Gain --> Term["修正观测项 rₖ + cₖ"]
+    Residual --> Term
+    Term --> CG["伴随反投影与固定阻尼 CG4"]
+    Action --> CG
+    Estimate -->|先验增量| CG
+    CG -->|第一阶段| State
+    CG -->|第二阶段| Out["按估计定时输出并恢复尺度"]
+```
+
+两训练臂都用 Clean 自身保护恒等。配对臂额外让增益后的 $m_k+c_k$ 接近同一包的另一独立噪声观测。辅助误差以当前视图的创新能量归一，目标、当前测量和创新均停止梯度，辅助项只更新实增益头。整条恢复主损失仍通过两次联合求解更新全部参数。评测对照同权重关停、逐阶段等 RMS 全包实系数和独立同预算训练对照。
