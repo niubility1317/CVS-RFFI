@@ -17,6 +17,7 @@ from .observation_gain_exact_source_v_action import action_from_trace, replay, s
 from .observation_gain_train import SCENES
 from .physical_inverse import ReplayAction
 from .r168_shared_trainable import SharedRestorer, energy, solve
+from .simulator_inversion import expected_noise_power
 from .simulator_joint_restorer import SimulatorAction, complex_tensor
 
 
@@ -88,15 +89,18 @@ def warp(n, offset, drift, reflect):
     return csr_matrix((value[valid], (rows[valid], cols[valid])), shape=(n, n))
 
 
-def training_case(side, packet, ident, rx, index, *, with_action=False):
+def training_case(side, packet, ident, rx, index, *, with_action=False, with_power=False):
     from leo_practical.channel import ChannelStream, Config, normalize_input, receiver_for_session, stable_seed
 
     scene = VIEWS[index % len(VIEWS)]
     x, _ = normalize_input(packet)
     rng = np.random.default_rng(stable_seed(SEED, "paired-fit", side, str(ident)))
     n = len(x)
+    action, noise_power = None, 0.
     if scene == "clean":
-        y, z, action = np.stack((x, x)), x, identity_action(n)
+        y, z = np.stack((x, x)), x
+        if with_action or not with_power:
+            action = identity_action(n)
     else:
         lora = side == "lora"
         sf, fc = shared.NATIVE_RF_HZ[side]
@@ -116,11 +120,16 @@ def training_case(side, packet, ident, rx, index, *, with_action=False):
         observed, meta, trace = stream.process(base, preceding_context=before, return_traces=True,
                                                return_operator=True)
         alternate, z = replace_noise(observed, meta, trace, rng)
-        true, _ = action_from_trace(shaped, aperture, 0 if lora else stream.history_size, meta, trace)
         rotation = np.exp(1j * (rng.uniform(-1., 1.) * coords + rng.uniform(-1., 1.) * coords**2)) if perturb else 1.
-        action = ReplayAction(true.propagation @ mapping, true.main * rotation, true.image * rotation)
         y, z = rotation * np.stack((observed[aperture], alternate[aperture])), rotation * z[aperture]
-        np.testing.assert_allclose(action(x), z, atol=3e-6, rtol=3e-5)
+        if with_action or not with_power:
+            true, _ = action_from_trace(shaped, aperture, 0 if lora else stream.history_size, meta, trace)
+            action = ReplayAction(true.propagation @ mapping, true.main * rotation, true.image * rotation)
+            np.testing.assert_allclose(action(x), z, atol=3e-6, rtol=3e-5)
+        if with_power:
+            noise_power = expected_noise_power(meta, trace, aperture)
+    if with_power:
+        return tuple(np.asarray(a, dtype=np.complex64) for a in (x, y, z)), action, noise_power
     if with_action:
         return tuple(np.asarray(a, dtype=np.complex64) for a in (x, y, z)), action
     bank = probes(x, rng)

@@ -29,6 +29,19 @@ METRICS = ("observation_nmse", "r168_output_nmse", "original_iq_nmse", "edit_rms
 SPECTRAL_RUN = "20261207-diagnostic-r168-single-subtraction-lora-wisig-s2026120777-r01"
 
 
+def spectral_bands(y):
+    spectrum = torch.fft.fftshift(torch.fft.fft(y, norm="ortho"), dim=-1)
+    return spectrum.unflatten(-1, (BANDS, -1))
+
+
+def spectral_features(y, bands):
+    power = energy(y).clamp_min(1e-8)
+    profile = (bands.abs().square().mean(-1) / power).clamp_min(1e-8).log()
+    corr = [(y[:, lag:] * y[:, :-lag].conj()).mean(-1, keepdim=True).abs() / power
+            for lag in (1, 2, 4, 8, 16, 64)]
+    return torch.cat((profile, *corr), -1)
+
+
 class SpectralSubtractor(nn.Module):
     """Bounded magnitude shrinkage in signed bands of the original FFT."""
 
@@ -40,13 +53,8 @@ class SpectralSubtractor(nn.Module):
         nn.init.constant_(self.net[-1].bias, -3.5)
 
     def spectral_terms(self, y):
-        spectrum = torch.fft.fftshift(torch.fft.fft(y, norm="ortho"), dim=-1)
-        bands = spectrum.unflatten(-1, (BANDS, -1))
-        power = energy(y).clamp_min(1e-8)
-        profile = (bands.abs().square().mean(-1) / power).clamp_min(1e-8).log()
-        corr = [(y[:, lag:] * y[:, :-lag].conj()).mean(-1, keepdim=True).abs() / power
-                for lag in (1, 2, 4, 8, 16, 64)]
-        gain = .95 * self.net(torch.cat((profile, *corr), -1)).sigmoid()
+        bands = spectral_bands(y)
+        gain = .95 * self.net(spectral_features(y, bands)).sigmoid()
         return bands, gain[..., None]
 
     def forward(self, y):
@@ -117,7 +125,7 @@ def u_partitions(parent, side):
     return (x, pair, z), rows[:, :48].flatten(), rows[:, 48:].flatten()
 
 
-def inverse_groups(rt, side, pool, fit_ids, rng):
+def inverse_groups(rt, side, pool, fit_ids, rng, *, with_indices=False):
     """Reconstruct exact actions for a fixed, equally scene-stratified source U subset."""
     chosen = np.concatenate([rng.choice(fit_ids[fit_ids % len(VIEWS) == i], 8, replace=False)
                              for i in range(len(VIEWS))])
@@ -142,7 +150,7 @@ def inverse_groups(rt, side, pool, fit_ids, rng):
         with torch.no_grad():
             teacher = solve(z, action, zero)
         groups.append((x, y, z, teacher, action, zero))
-    return groups
+    return (groups, chosen) if with_indices else groups
 
 
 def supervised(model, x, y, z):
