@@ -338,3 +338,17 @@ def test_phase_detail_oracle_splits_center_shift_and_leaves_edges_unchanged():
     np.testing.assert_allclose(full[..., :CENTER], ideal[..., :CENTER] / 2, atol=1e-6)
     np.testing.assert_allclose(slow * fast / learned, full, atol=1e-6)
     assert np.mean(np.abs(slow[..., :CENTER] - full[..., :CENTER])) > .1
+
+
+def test_slow_phase_observation_residual_only_rotates_the_received_iq():
+    from experiments.pamf_lora_main.w24_observation_residual import SlowPhaseObservationResidual
+
+    head = SlowPhaseObservationResidual().eval()
+    observed = torch.randn(2, 8192, dtype=torch.complex64)
+    predicted = torch.randn_like(observed)
+    with torch.no_grad():
+        assert torch.count_nonzero(head(observed, predicted)) == 0
+        head.network[-1].bias.fill_(.2)
+        corrected = observed - head(observed, predicted)
+        torch.testing.assert_close(corrected.abs(), observed.abs(), atol=1e-6, rtol=1e-6)
+        assert not torch.allclose(corrected, observed)

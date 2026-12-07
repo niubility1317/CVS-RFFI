@@ -26,8 +26,8 @@ from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source, tra
 from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
-    ChirpObservationResidual, LocalPhaseObservationResidual, PeerChirpObservationResidual, anchored_unroll, keep_low_noise,
-    observation_context, offband_power, phase_preserving_projection,
+    ChirpObservationResidual, LocalPhaseObservationResidual, PeerChirpObservationResidual, SlowPhaseObservationResidual,
+    anchored_unroll, keep_low_noise, observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
     BATCH, DEVICE, FIRST_NOISY_UPDATE, MODES as OLD_MODES, PER_VIEW, RUN as OLD_RUN, SEED, STEPS,
@@ -47,6 +47,7 @@ REDRAW_RUN = '20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01
 CENTER_PHASE_RUN = '20261207-phase1-lora-dura-observation-center-phase-s2026120773-r01'
 PHASE_ANCHOR_RUN = '20261207-phase1-lora-dura-observation-phase-anchor-s2026120773-r01'
 LOCAL_PHASE_RUN = '20261207-phase1-lora-dura-observation-local-phase-s2026120773-r01'
+SLOW_PHASE_RUN = '20261207-phase1-lora-dura-observation-slow-phase-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -137,6 +138,8 @@ def calibrate(data, rx, fit_panel):
 
 
 def build_head(rt):
+    if rt.get('slow_phase', False):
+        return SlowPhaseObservationResidual().to(DEVICE)
     if rt.get('local_phase', False):
         return LocalPhaseObservationResidual().to(DEVICE)
     estimator = PeerChirpObservationResidual if rt.get('peer_reference', False) else ChirpObservationResidual
@@ -256,7 +259,7 @@ def fit(rt):
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
           peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw,
-          center_phase=center_phase, local_phase=rt.get('local_phase', False)))
+          center_phase=center_phase, local_phase=rt.get('local_phase', False), slow_phase=rt.get('slow_phase', False)))
 
 
 def frozen(rt):
@@ -267,7 +270,9 @@ def frozen(rt):
     redraw = rt.get('noise_redraw', False)
     center_phase = rt.get('center_phase', False)
     local_phase = rt.get('local_phase', False)
-    expected = next(name for active, name in ((local_phase, LOCAL_PHASE_RUN), (center_phase, CENTER_PHASE_RUN),
+    slow_phase = rt.get('slow_phase', False)
+    expected = next(name for active, name in ((slow_phase, SLOW_PHASE_RUN), (local_phase, LOCAL_PHASE_RUN),
+                    (center_phase, CENTER_PHASE_RUN),
                     (redraw, REDRAW_RUN),
                     (expanded, EXPANDED_RUN), (peers, PEER_RUN),
                     (paired_identity, PAIRED_RUN), (True, FIT_RUN)) if active)
@@ -285,6 +290,7 @@ def frozen(rt):
             or fit_record.get('peer_reference', False) != peers
             or fit_record.get('center_phase', False) != center_phase
             or fit_record.get('local_phase', False) != local_phase
+            or fit_record.get('slow_phase', False) != slow_phase
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -443,6 +449,7 @@ def main():
     candidate.add_argument('--center-phase', action='store_true')
     candidate.add_argument('--phase-anchor', action='store_true')
     candidate.add_argument('--local-phase', action='store_true')
+    candidate.add_argument('--slow-phase', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -450,14 +457,14 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        center_phase = args.center_phase or args.phase_anchor or args.local_phase
+        center_phase = args.center_phase or args.phase_anchor or args.local_phase or args.slow_phase
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor))
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
                    (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
                    (args.center_phase, CENTER_PHASE_RUN), (args.phase_anchor, PHASE_ANCHOR_RUN),
-                   (args.local_phase, LOCAL_PHASE_RUN),
+                   (args.local_phase, LOCAL_PHASE_RUN), (args.slow_phase, SLOW_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = run if train else CENTER_PHASE_RUN if args.phase_anchor else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
@@ -469,8 +476,9 @@ def main():
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
                   expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=center_phase,
-                  phase_anchor=args.phase_anchor, local_phase=args.local_phase,
-                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase
+                  phase_anchor=args.phase_anchor or args.slow_phase, local_phase=args.local_phase or args.slow_phase,
+                  slow_phase=args.slow_phase,
+                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or args.slow_phase
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]

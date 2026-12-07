@@ -83,9 +83,12 @@ class PeerChirpObservationResidual(ChirpObservationResidual):
         super().__init__()
         self.network[0] = nn.Conv1d(7, 24, 9, padding=4)
 
-    def estimate_chirps(self, waveform, innovation, reference, confidence):
+    def chirp_fields(self, waveform, innovation, reference, confidence):
         channels = [pair(x.flatten(0, 1)) for x in (waveform, innovation, reference)]
-        fields = torch.cat((*channels, confidence.flatten(0, 1)[:, None]), dim=1)
+        return torch.cat((*channels, confidence.flatten(0, 1)[:, None]), dim=1)
+
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        fields = self.chirp_fields(waveform, innovation, reference, confidence)
         return complex_iq(self.network(fields)).reshape_as(waveform)
 
     def forward(self, observed, predicted_received):
@@ -98,13 +101,33 @@ class PeerChirpObservationResidual(ChirpObservationResidual):
 
 class LocalPhaseObservationResidual(PeerChirpObservationResidual):
     """Estimate radial and tangential noise relative to a local receiver phase."""
-    def estimate_chirps(self, waveform, innovation, reference, confidence):
+    def local_fields(self, waveform, innovation, reference, confidence):
         smooth = F.avg_pool1d(pair(waveform.flatten(0, 1)), 17, stride=1, padding=8, count_include_pad=False)
         carrier = complex_iq(smooth).reshape_as(waveform)
         carrier = torch.where(carrier.abs() > 1e-8, carrier, waveform)
         phase = carrier / carrier.abs().clamp_min(1e-8)
         aligned = (x * phase.conj() for x in (waveform, innovation, reference))
-        return super().estimate_chirps(*aligned, confidence) * phase
+        return self.chirp_fields(*aligned, confidence), phase
+
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        fields, phase = self.local_fields(waveform, innovation, reference, confidence)
+        return complex_iq(self.network(fields)).reshape_as(waveform) * phase
+
+
+class SlowPhaseObservationResidual(LocalPhaseObservationResidual):
+    """Correct slow phase without replacing the observed native magnitude."""
+    def __init__(self):
+        super().__init__()
+        self.network[-1] = nn.Conv1d(24, 1, 1)
+        nn.init.zeros_(self.network[-1].weight)
+        nn.init.zeros_(self.network[-1].bias)
+
+    def estimate_chirps(self, waveform, innovation, reference, confidence):
+        fields, _ = self.local_fields(waveform, innovation, reference, confidence)
+        # 23 native samples cover roughly nine points in the resampled W24 center.
+        smoothed = F.avg_pool1d(self.network(fields), 23, stride=1, padding=11, count_include_pad=False)
+        angle = (.5 * torch.pi * smoothed.tanh()).reshape(waveform.shape)
+        return waveform * (1 - torch.polar(torch.ones_like(angle), angle))
 
 
 def offband_power(normalized):

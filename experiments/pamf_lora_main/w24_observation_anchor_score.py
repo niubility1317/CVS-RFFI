@@ -14,7 +14,7 @@ from .full_packet_data import LIMIT
 from .w24_formal_score import paired
 from .w24_observation_anchor_run import (
     CENTER_PHASE_RUN, EXPANDED_RUN, LOCAL_PHASE_RUN, PAIRED_RUN, PEER_RUN, PER_RX, PHASE_ANCHOR_MODE, PHASE_ANCHOR_RUN,
-    REDRAW_RUN, REESTIMATE_RUN, REESTIMATED_MODE, RUN, TARGET_MODES, TARGET_SEED, positions,
+    REDRAW_RUN, REESTIMATE_RUN, REESTIMATED_MODE, RUN, SLOW_PHASE_RUN, TARGET_MODES, TARGET_SEED, positions,
 )
 
 
@@ -22,13 +22,13 @@ def load_prediction(root):
     state = read(root / 'target-predictions.json')
     run = state.get('run_id')
     modes = (*TARGET_MODES, REESTIMATED_MODE) if run == REESTIMATE_RUN else TARGET_MODES
-    if run == PHASE_ANCHOR_RUN:
+    if run in (PHASE_ANCHOR_RUN, SLOW_PHASE_RUN):
         modes += (PHASE_ANCHOR_MODE,)
     expected = dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET), views=list(VIEWS),
                     modes=list(modes), per_receiver=PER_RX, population_per_receiver=LIMIT,
                     sample_seed=TARGET_SEED, truth_reads=0)
     if run not in (RUN, PAIRED_RUN, PEER_RUN, REESTIMATE_RUN, EXPANDED_RUN, REDRAW_RUN, CENTER_PHASE_RUN,
-                   PHASE_ANCHOR_RUN, LOCAL_PHASE_RUN) or any(
+                   PHASE_ANCHOR_RUN, LOCAL_PHASE_RUN, SLOW_PHASE_RUN) or any(
         state.get(k) != v for k, v in expected.items()
     ):
         raise ValueError('Complete registered target prediction metadata is required before truth access')
