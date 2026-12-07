@@ -610,7 +610,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
     assert center_magnitude_risk(Aperture(), shifted, clean) > .1
 
 
-@pytest.mark.parametrize('method', ['complex', 'debias', 'shape'])
+@pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -627,15 +627,17 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     runner.main()
 
     runs = project / 'runs'
-    fit_root = str(runs / getattr(runner, f'WIENER_{method.upper()}_RUN'))
+    run_constant = method.replace('-', '_').upper()
+    fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
-    assert runtime['train'] and runtime['phase_anchor'] and runtime[f'wiener_{method}']
-    assert runtime['noise_redraw'] == (method in ('shape', 'debias'))
+    assert runtime['train'] and runtime['phase_anchor'] and runtime[f'wiener_{method.split("-")[0]}']
+    assert runtime['noise_redraw'] == (method != 'complex')
+    assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
-    if method in ('shape', 'debias'):
+    if method != 'complex':
         assert str(runs / runner.WIENER_COMPLEX_RUN) in runtime['external_releases']
-    if method == 'shape':
+    if method.startswith('shape'):
         assert runtime['wiener_debias_fit_root'] == str(runs / runner.WIENER_DEBIAS_RUN)
         assert runtime['wiener_debias_fit_root'] in runtime['external_releases']
 
@@ -743,8 +745,13 @@ def test_shape_risk_separates_average_bias_from_signed_noise_response():
     ratio = torch.full((1, 1), .25)
     good = shape_risk(Aperture(), bias + response, (bias - response) / ratio, ratio, bias, response)
     flipped = shape_risk(Aperture(), bias - response, (bias + response) / ratio, ratio, bias, response)
+    stable = shape_risk(Aperture(), bias, bias / ratio, ratio, bias, response, stable=True)
+    unstable = shape_risk(Aperture(), bias + response, (bias - response) / ratio,
+                          ratio, bias, response, stable=True)
     torch.testing.assert_close(good, torch.zeros_like(good), atol=1e-12, rtol=0)
+    torch.testing.assert_close(stable, torch.zeros_like(stable), atol=1e-12, rtol=0)
     assert flipped > 1.
+    assert unstable > 1.
 
 
 def test_shape_anchor_oracles_make_feasible_edits_against_parent_gain():

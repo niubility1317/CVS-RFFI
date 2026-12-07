@@ -100,8 +100,10 @@ def shape_terms(head, dura, threshold, primary, reference, *views):
     return (*before, *after, ratio, chirp_shape(bias, signal), chirp_shape(half_response, signal))
 
 
-def shape_risk(frontend, first, second, ratio, shape_bias, shape_response):
+def shape_risk(frontend, first, second, ratio, shape_bias, shape_response, *, stable=False):
     aligned = second * ratio
+    if stable:
+        return .5 * (bias_risk(frontend, first, shape_bias) + bias_risk(frontend, aligned, shape_bias))
     correction_bias = .5 * (first + aligned)
     correction_response = .5 * (first - aligned)
     return (bias_risk(frontend, correction_bias, shape_bias)
@@ -154,6 +156,7 @@ def fit_debias(rt):
     contract = source_contract(source)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
     shape = rt.get('wiener_shape', False)
+    stable = rt.get('shape_stable', False)
     parent, threshold = (shape_parent if shape else debias_parent)(rt, contract)
     if not 0 < threshold < 1:
         raise ValueError('The frozen parent source gate is invalid')
@@ -182,7 +185,7 @@ def fit_debias(rt):
             terms_pair = shape_terms(head, dura, threshold, *views)
             initial = head.removed_delta(*terms_pair[:4])
             opposite = head.removed_delta(*terms_pair[4:8])
-            risks = shape_risk(frontend, initial, opposite, *terms_pair[8:])
+            risks = shape_risk(frontend, initial, opposite, *terms_pair[8:], stable=stable)
         else:
             inputs, bias, _ = terms(head, dura, threshold, *views)
             initial = head.removed_delta(*inputs)
@@ -218,7 +221,7 @@ def fit_debias(rt):
         if shape:
             first = head.removed_delta(*packet[:4])
             second = head.removed_delta(*packet[4:8])
-            loss = shape_risk(frontend, first, second, *packet[8:])
+            loss = shape_risk(frontend, first, second, *packet[8:], stable=stable)
         else:
             loss = bias_risk(frontend, head.removed_delta(*packet[:-1]), packet[-1])
         optimizer.zero_grad(set_to_none=True)
@@ -251,5 +254,5 @@ def fit_debias(rt):
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=True, peer_reference=True,
           expanded_peer=True, noise_redraw=True, center_phase=True, wiener_debias=not shape,
           debias_parent=None if shape else WIENER_COMPLEX_RUN, wiener_shape=shape,
-          shape_parent=WIENER_DEBIAS_RUN if shape else None,
-          noise_response_weight=NOISE_RESPONSE_WEIGHT if shape else 0.))
+          shape_parent=WIENER_DEBIAS_RUN if shape else None, shape_stable=stable,
+          noise_response_weight=NOISE_RESPONSE_WEIGHT if shape and not stable else 0.))
