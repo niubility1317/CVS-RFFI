@@ -172,7 +172,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
     assert torch.equal(actual[1], candidate[1])
 
 
-@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase'])
+@pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase', 'outer-phase'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -182,11 +182,12 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     )
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
+        WIENER_OUTER_PHASE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
-           'full-phase': WIENER_FULL_PHASE_RUN}[candidate]
+           'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -619,7 +620,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
                                     'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision',
-                                    'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase'])
+                                    'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -645,7 +646,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     band_supervision = method == 'band-supervision'
     middle_phase = method == 'middle-phase'
     full_phase = method == 'full-phase'
-    spectral = method == 'spectral-direction' or band_supervision or middle_phase or full_phase
+    outer_phase = method == 'outer-phase'
+    spectral = method == 'spectral-direction' or band_supervision or middle_phase or full_phase or outer_phase
     balanced = method in ('balanced-direction', 'packet-geometry') or spectral
     exact = method.startswith('exact') or calibrated or factorized or private or joint or balanced
     constants = {'direction-calibrated': 'DIRECTION', 'factorized-shape': 'FACTORIZED', 'balanced-direction': 'BALANCED'}
@@ -657,7 +659,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['noise_redraw'] == (method in ('debias', 'shape', 'shape-stable', 'private-response',
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
                                                  'spectral-direction', 'band-supervision', 'carrier-prior',
-                                                 'fixed-carrier-prior', 'middle-phase', 'full-phase'))
+                                                 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -677,6 +679,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime['band_supervision'] == band_supervision
     assert runtime.get('middle_phase', False) == middle_phase
     assert runtime.get('full_phase', False) == full_phase
+    assert runtime.get('outer_phase', False) == outer_phase
     assert runtime.get('carrier_prior', False) == carrier_prior
     assert runtime.get('fixed_carrier_prior', False) == (method == 'fixed-carrier-prior')
     if balanced:
@@ -685,12 +688,15 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     if packet_geometry or spectral:
         assert runtime['wiener_balanced_fit_root'] == str(runs / runner.WIENER_BALANCED_RUN)
         assert runtime['wiener_balanced_fit_root'] in runtime['external_releases']
-    if band_supervision or middle_phase or full_phase:
+    if band_supervision or middle_phase or full_phase or outer_phase:
         assert runtime['wiener_spectral_fit_root'] == str(runs / runner.WIENER_SPECTRAL_DIRECTION_RUN)
         assert runtime['wiener_spectral_fit_root'] in runtime['external_releases']
-    if middle_phase or full_phase:
+    if middle_phase or full_phase or outer_phase:
         assert runtime['wiener_band_fit_root'] == str(runs / runner.WIENER_BAND_SUPERVISION_RUN)
         assert runtime['wiener_band_fit_root'] in runtime['external_releases']
+    if outer_phase:
+        assert runtime['wiener_middle_phase_fit_root'] == str(runs / runner.WIENER_MIDDLE_PHASE_RUN)
+        assert runtime['wiener_middle_phase_fit_root'] in runtime['external_releases']
     if calibrated or factorized:
         assert runtime['direction_calibrated'] == calibrated
         assert runtime['factorized_shape'] == factorized
@@ -1529,3 +1535,27 @@ def test_protected_outer_edit_keeps_middle_coefficients_and_complex_gain():
     torch.testing.assert_close(spectrum * middle, torch.zeros_like(spectrum), atol=2e-6, rtol=0)
     overlap = (edit * reference.conj()).unflatten(-1, (8, len(chirp))).mean(-1)
     torch.testing.assert_close(overlap, torch.zeros_like(overlap), atol=1e-7, rtol=0)
+
+
+def test_outer_phase_head_starts_at_its_frozen_middle_parent():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerJointShapeRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement,
+        WienerSpectralDirectionRefinement, nominal_chirp,
+    )
+
+    class Root(torch.nn.Module):
+        def residual_and_baseline(self, observed, predicted):
+            removed = .25 * (observed - predicted)
+            return removed, observed - removed, observed.real.new_full((len(observed),), -5.)
+
+    spectral = WienerSpectralDirectionRefinement(WienerJointShapeRefinement(Root()))
+    middle = WienerPhaseDirectionRefinement(spectral)
+    with torch.no_grad():
+        middle.refinement['calibration'][-1].bias[0] = .3
+        middle.refinement['shape'][-1].weight.normal_(std=.02)
+    head = WienerOuterPhaseRefinement(middle)
+    predicted = nominal_chirp().repeat(8)[None]
+    observed = predicted + .08 * torch.randn_like(predicted)
+    torch.testing.assert_close(head(observed, predicted), middle(observed, predicted), atol=0, rtol=0)
+    assert not any(t.requires_grad for t in head.parent.parameters())
+    assert all(t.requires_grad for t in head.refinement.parameters())

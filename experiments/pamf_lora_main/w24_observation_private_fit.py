@@ -12,17 +12,17 @@ from experiments.cric_dura_comparison.io import tensor, write
 from .full_packet_views import source_role
 from .w24_observation_anchor_run import (
     BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_BALANCED_RUN,
-    WIENER_BAND_SUPERVISION_RUN,
+    WIENER_BAND_SUPERVISION_RUN, WIENER_MIDDLE_PHASE_RUN,
     WIENER_JOINT_SHAPE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN, as_iq, balanced_backbone,
     bind_redraw_simulator, components, dura_model, exact_shape_parent, fit_observations, joint_shape_backbone,
-    source_contract, source_tools, spectral_backbone, update_budget, variants,
+    phase_backbone, source_contract, source_tools, spectral_backbone, update_budget, variants,
 )
 from .w24_observation_debias_fit import bias_risk
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels, signed_direction_risk
 from .w24_observation_residual import (
     NATIVE_FS, WienerBalancedDirectionRefinement, WienerCarrierPriorRefinement,
-    WienerJointShapeRefinement, WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
-    WienerSpectralDirectionRefinement, carrier_band_masks, chirp_shape,
+    WienerJointShapeRefinement, WienerOuterPhaseRefinement, WienerPhaseDirectionRefinement, WienerPrivateResponseRefinement,
+    WienerSpectralDirectionRefinement, carrier_band_coordinates, carrier_band_masks, chirp_shape,
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
 )
 
@@ -37,6 +37,8 @@ PACKET_METRICS = ('parent_packet_signature_error', 'corrected_packet_signature_e
 BAND_METRICS = ('near_cosine', 'middle_cosine', 'far_cosine', 'learned_middle_power_fraction', 'exact_middle_power_fraction')
 MIDDLE_PHASE_METRICS = ('middle_phase_cosine', 'learned_middle_phase_power', 'exact_middle_phase_power')
 FULL_PHASE_METRICS = ('full_phase_cosine', 'learned_full_phase_power', 'exact_full_phase_power')
+OUTER_PHASE_METRICS = ('outer_phase_cosine', 'learned_outer_phase_power', 'exact_outer_phase_power',
+                       'protected_middle_leakage_power', 'chirp_gain_leakage_power')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -271,7 +273,7 @@ def phase_direction_estimate(head, features, indices):
 
 @torch.no_grad()
 def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
-                    packet_geometry=False, measure_bands=False, phase_direction=False):
+                    packet_geometry=False, measure_bands=False, phase_direction=False, outer_phase=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -305,6 +307,11 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                 cosine = (correction.conj() * phase_target).real.mean(-1)
                 cosine = cosine / (learned_phase.sqrt() * exact_phase.sqrt()).clamp_min(1e-12)
                 phase_metrics = (cosine.clamp(-1, 1), learned_phase, exact_phase)
+                if outer_phase:
+                    spectrum, (_, middle, _) = carrier_band_coordinates(correction, baseline, head.chirp)
+                    middle_leakage = (spectrum * middle).abs().square().mean((-2, -1))
+                    inner = (correction * baseline.conj()).unflatten(-1, spectrum.shape[-2:]).mean(-1)
+                    phase_metrics += (middle_leakage, inner.abs().square().mean(-1))
         before, after = values
         ratio = after[-1] / before[-1]
         pair = tuple(x - y * ratio for x, y in zip(before[:2], after[:2], strict=True))
@@ -339,7 +346,8 @@ def fit_private_response(rt):
     band_supervision = rt.get('band_supervision', False)
     middle_phase = rt.get('middle_phase', False)
     full_phase = rt.get('full_phase', False)
-    phase_direction = middle_phase or full_phase
+    outer_phase = rt.get('outer_phase', False)
+    phase_direction = middle_phase or full_phase or outer_phase
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     full_shape = joint or balanced
@@ -347,11 +355,13 @@ def fit_private_response(rt):
     load = spectral_backbone if band_supervision else balanced_backbone if warm_direction else (
         joint_shape_backbone if balanced else exact_shape_parent
     )
-    if phase_direction:
+    if outer_phase:
+        backbone, threshold = phase_backbone(rt, contract)
+    elif phase_direction:
         backbone, threshold = spectral_backbone(rt, contract, band_trained=True)
     else:
         backbone, threshold = load(rt, contract)
-    parent = backbone.parent if balanced else backbone
+    parent = backbone.parent if balanced and not outer_phase else backbone
     if not 0 < threshold < 1:
         raise ValueError('The frozen R31 source gate is invalid')
     torch.manual_seed(SEED)
@@ -359,7 +369,8 @@ def fit_private_response(rt):
                    WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
                    else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
-    head = (WienerPhaseDirectionRefinement(backbone, full_band=full_phase) if phase_direction
+    head = (WienerOuterPhaseRefinement(backbone) if outer_phase
+            else WienerPhaseDirectionRefinement(backbone, full_band=full_phase) if phase_direction
             else constructor(backbone)).to(DEVICE)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
@@ -404,11 +415,14 @@ def fit_private_response(rt):
             risk = private_response_risk(frontend, *initial, first[2], second[2], second[3] / first[3])
         if (not risk.isfinite() or not risk > 0 or any(torch.count_nonzero(x) for x in initial)
                 or any(not x.isfinite().all() or not torch.equal(x, y) for x, y in zip(outputs, expected, strict=True))):
-            raise ValueError('Real private-response smoke must reproduce R31 and have a finite nonzero teacher')
-    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, r31_initial_parity=True,
+            reference_name = 'R55' if outer_phase else 'R31'
+            raise ValueError(f'Real private-response smoke must reproduce {reference_name} and have a finite nonzero teacher')
+    write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0,
+                                    r31_initial_parity=not outer_phase, r55_initial_parity=outer_phase,
                                     independent_student_noise=True, joint_shape_geometry=joint, balanced_directions=balanced,
                                     packet_geometry=packet_geometry, spectral_directions=spectral,
                                     band_supervision=band_supervision, middle_phase=middle_phase, full_phase=full_phase,
+                                    outer_phase=outer_phase,
                                     carrier_prior=carrier_prior,
                                     fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
@@ -474,7 +488,7 @@ def fit_private_response(rt):
         scores = {scene: private_holdout(head, dura, threshold, frontend, batch_views(
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
         ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
-                      measure_bands=measure_bands, phase_direction=phase_direction)
+                      measure_bands=measure_bands, phase_direction=phase_direction, outer_phase=outer_phase)
                   for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
@@ -482,7 +496,8 @@ def fit_private_response(rt):
     if measure_bands:
         metrics = (*metrics, *BAND_METRICS)
     if phase_direction:
-        metrics = (*metrics, *(FULL_PHASE_METRICS if full_phase else MIDDLE_PHASE_METRICS))
+        phase_names = OUTER_PHASE_METRICS if outer_phase else FULL_PHASE_METRICS if full_phase else MIDDLE_PHASE_METRICS
+        metrics = (*metrics, *phase_names)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
@@ -494,9 +509,9 @@ def fit_private_response(rt):
           wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, private_response=not full_shape,
           joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet_geometry,
           spectral_directions=spectral, band_supervision=band_supervision, carrier_prior=carrier_prior,
-          middle_phase=middle_phase, full_phase=full_phase,
+          middle_phase=middle_phase, full_phase=full_phase, outer_phase=outer_phase,
           fixed_carrier_prior=fixed_carrier_prior,
           carrier_blend=float(head.refinement.blend.detach().clamp(0, 1)) if carrier_prior else None,
-          balanced_parent=WIENER_BAND_SUPERVISION_RUN if phase_direction else WIENER_SPECTRAL_DIRECTION_RUN
-          if band_supervision else WIENER_BALANCED_RUN if warm_direction
+          balanced_parent=WIENER_MIDDLE_PHASE_RUN if outer_phase else WIENER_BAND_SUPERVISION_RUN if phase_direction
+          else WIENER_SPECTRAL_DIRECTION_RUN if band_supervision else WIENER_BALANCED_RUN if warm_direction
           else WIENER_JOINT_SHAPE_RUN if balanced else None))

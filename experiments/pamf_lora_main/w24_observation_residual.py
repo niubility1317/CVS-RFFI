@@ -738,6 +738,17 @@ class WienerPhaseDirectionRefinement(WienerSpectralDirectionRefinement):
         return direction * gain.clamp(0, 2) * level
 
 
+class WienerOuterPhaseRefinement(WienerPhaseDirectionRefinement):
+    """Add a protected out-of-band correction after the frozen middle stage."""
+
+    def __init__(self, middle_stage):
+        super().__init__(middle_stage)
+        self.parent = middle_stage.eval().requires_grad_(False)
+
+    def project_phase(self, edit, baseline):
+        return protected_outer_phase(edit, baseline, self.chirp)
+
+
 class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):
     """Use separately supervised coherent and per-chirp correction branches."""
     def __init__(self, backbone):
