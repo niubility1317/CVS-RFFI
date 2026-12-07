@@ -27,8 +27,10 @@ from .w24_observation_anchor_run import (
     WIENER_FACTORIZED_RUN, WIENER_FULL_PHASE_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_MIDDLE_PHASE_RUN,
     WIENER_OUTER_PHASE_RUN, WIENER_PACKET_GEOMETRY_RUN, WIENER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN,
     WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN,
-    direction_backbone, frozen, joint_shape_backbone, outer_phase_backbone, phase_backbone, spectral_backbone,
+    bind_redraw_simulator, direction_backbone, frozen, joint_shape_backbone, outer_phase_backbone,
+    phase_backbone, spectral_backbone,
 )
+from .w24_observation_averaging_audit import BIAS_DRAWS, bias_observations
 from .w24_observation_context_audit import SCENES, score
 from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
@@ -55,6 +57,7 @@ PHASE_SPAN_RUN = '20261208-diagnostic-lora-dura-r31-phase-span-s2026112559-r01'
 PHASE_EXCHANGE_RUN = '20261208-diagnostic-lora-dura-learned-phase-band-exchange-s2026112559-r01'
 OUTER_SPLIT_RUN = '20261208-diagnostic-lora-dura-protected-outer-band-split-s2026112559-r01'
 SPLIT_EXCHANGE_RUN = '20261208-diagnostic-lora-dura-split-outer-direction-exchange-s2026112559-r01'
+OUTER_REDRAW_RUN = '20261208-diagnostic-lora-dura-outer-redraw-bias-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -116,6 +119,13 @@ SPLIT_EXCHANGE_METRICS = ('old_near_power', 'new_near_power', 'old_far_power', '
                           'swapped_near_power', 'swapped_far_power',
                           'old_near_cosine', 'new_near_cosine', 'old_far_cosine', 'new_far_cosine',
                           'near_dose_blocked_fraction', 'far_dose_blocked_fraction')
+OUTER_REDRAW_MODES = ('direct', 'exact_noise', 'r55', 'learned', 'matched_near', 'matched_both',
+                     'bias_near_matched', 'bias_both_matched', 'innovation_near_matched', 'innovation_both_matched',
+                     'full_bias', 'full_innovation')
+OUTER_REDRAW_METRICS = ('exact_near_power', 'exact_far_power', 'bias_near_cross_power', 'bias_far_cross_power',
+                       'innovation_near_power', 'innovation_far_power', 'learned_near_power', 'learned_far_power',
+                       'bias_matched_near_power', 'bias_matched_far_power',
+                       'innovation_matched_near_power', 'innovation_matched_far_power')
 
 
 def split_direction(edit, exact_edit):
@@ -470,7 +480,60 @@ def split_outer_exchange_readouts(head, old_head, dura, threshold, raw, exact):
     return outputs, metrics
 
 
+def outer_redraw_edits(learned, primary_error, half_errors, baseline, chirp):
+    """Project independent half-mean errors in the same primary R55 frame."""
+    def project(error):
+        return protected_outer_phase(chirp_shape(error, baseline), baseline, chirp)
+
+    exact = project(primary_error)
+    first, second = (project(error) for error in half_errors)
+    bias = (first + second) * .5
+    innovation = exact - bias
+    old_near, old_far, remainder = protected_outer_split(learned, baseline, chirp)
+    exact_near, exact_far, _ = protected_outer_split(exact, baseline, chirp)
+    bias_near, bias_far, _ = protected_outer_split(bias, baseline, chirp)
+    innovation_near, innovation_far, _ = protected_outer_split(innovation, baseline, chirp)
+
+    def matched(near, far):
+        near, far = match_edit_norm(near, old_near), match_edit_norm(far, old_far)
+        return (learned - old_near + near, (near + far) + remainder), (near, far)
+
+    exact_edits, _ = matched(exact_near, exact_far)
+    bias_edits, bias_matched = matched(bias_near, bias_far)
+    innovation_edits, innovation_matched = matched(innovation_near, innovation_far)
+    first_parts = protected_outer_split(first, baseline, chirp)[:2]
+    second_parts = protected_outer_split(second, baseline, chirp)[:2]
+    cross_power = [(x.conj() * y).real.mean(-1) for x, y in zip(first_parts, second_parts, strict=True)]
+
+    def powers(*values):
+        return [x.abs().square().mean(-1) for x in values]
+
+    moments = (*powers(exact_near, exact_far), *cross_power, *powers(innovation_near, innovation_far, old_near, old_far),
+               *powers(*bias_matched, *innovation_matched))
+    return (*exact_edits, *bias_edits, *innovation_edits, bias, innovation), torch.stack(moments, dim=-1)
+
+
+def outer_redraw_readouts(head, dura, threshold, raw, exact, *redrawn):
+    scale, observed, removed, learned, _, _, primary_error = response_terms(head, dura, raw, exact)
+    baseline = observed - removed
+
+    def r55_estimate(waveform):
+        draw_scale, draw, *_, predicted = observation_context(dura, waveform)
+        removal, _ = head.parent_terms(draw, predicted)
+        return keep_low_noise(waveform, (draw - removal) * draw_scale, offband_power(draw) > threshold)
+
+    estimates = torch.stack([r55_estimate(waveform) for waveform in redrawn])
+    half_errors = tuple((group.mean(0) - exact) / scale for group in estimates.chunk(2))
+    alternatives, metrics = outer_redraw_edits(learned, primary_error, half_errors, baseline, head.chirp)
+    edits = (torch.zeros_like(learned), learned, *alternatives)
+    active = offband_power(observed) > threshold
+    outputs = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    return outputs, torch.cat((metrics, active[:, None]), dim=-1)
+
+
 def audit_modes(rt):
+    if rt.get('outer_redraw', False):
+        return OUTER_REDRAW_MODES, OUTER_REDRAW_METRICS
     if rt.get('split_exchange', False):
         return SPLIT_EXCHANGE_MODES, SPLIT_EXCHANGE_METRICS
     if rt.get('outer_split', False):
@@ -511,10 +574,13 @@ def predict(rt):
     phase_span = rt.get('phase_span', False)
     phase_exchange = rt.get('phase_exchange', False)
     outer_split = rt.get('outer_split', False)
+    outer_redraw = rt.get('outer_redraw', False)
     split_exchange = rt.get('split_exchange', False)
     balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if split_exchange:
+    if outer_redraw:
+        render = partial(outer_redraw_readouts, head)
+    elif split_exchange:
         old_head, _ = outer_phase_backbone(rt, contract)
         render = partial(split_outer_exchange_readouts, head, old_head)
     elif outer_split:
@@ -547,14 +613,26 @@ def predict(rt):
         render = partial(private_readouts if rt.get('private_response', False) else readouts, head)
 
     def evaluate(batch):
-        raw, exact = (as_iq(np.stack(x)) for x in zip(*batch, strict=True))
-        outputs, metrics = render(dura, threshold, raw, exact)
+        waves = (as_iq(np.stack(x)) for x in zip(*batch, strict=True))
+        outputs, metrics = render(dura, threshold, *waves)
         if not torch.isfinite(metrics).all():
             raise ValueError('Nonfinite source shape direction metrics')
         return np.stack([class_ids(reader, waveform) for waveform in outputs]), metrics.tolist()
 
     raw = native(source, 'U_s', contract['counts']['U_s'])[0]
-    smoke = components(WAVEFORM_NAMESPACE, SCENES[-1], (0, SOURCE[0], raw))
+    smoke_row = (0, SOURCE[0], raw)
+    source_views = partial(components, WAVEFORM_NAMESPACE)
+    smoke = source_views(SCENES[-1], smoke_row)
+    if outer_redraw:
+        legacy = smoke
+        bind_redraw_simulator(rt['release_root'])
+        source_views = bias_observations
+        smoke = source_views(SCENES[-1], smoke_row)
+        if (len(smoke) != BIAS_DRAWS + 2 or not all(
+                np.array_equal(a, b) for a, b in zip(legacy, smoke[:2], strict=True))
+                or any(np.array_equal(smoke[0], draw) for draw in smoke[2:])
+                or np.array_equal(smoke[2], smoke[-1])):
+            raise ValueError('Source redraws must preserve the primary and exact replay with independent noise')
     guesses, _ = evaluate([smoke])
     if guesses.shape != (len(modes), 1):
         raise ValueError('Real source-only shape direction smoke returned the wrong modes')
@@ -584,9 +662,12 @@ def predict(rt):
         with np.load(path / 'predictions.npz', allow_pickle=False) as archive:
             expected_rows.append({scene: archive[scene][indices] for scene in SCENES})
     parent, new, *extra = expected_rows
-    if quadrature or phase_span or split_exchange:
+    if quadrature or phase_span or split_exchange or outer_redraw:
         source_controls = None
-        if split_exchange:
+        if outer_redraw:
+            prior = Path(rt['outer_split_audit_root'])
+            controls = modes[:6]
+        elif split_exchange:
             prior = Path(rt['outer_split_audit_root'])
             controls = ('direct', 'exact_noise', 'r55', 'older', 'oracle_near_matched', 'oracle_both_matched')
             source_controls = ('direct', 'exact_noise', 'r55', 'learned', 'matched_near', 'matched_both')
@@ -603,10 +684,10 @@ def predict(rt):
         historical_indices = [modes.index(name) for name in controls]
     data = native(source, 'V', contract['counts']['V'])
     jobs = [(int(i), SOURCE[int(r)], data[i]) for i, r in zip(rows, rx, strict=True)]
-    predictions, waveform = {}, {}
+    predictions, waveform, active_counts = {}, {}, {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in SCENES:
-            stream = pool.map(partial(components, WAVEFORM_NAMESPACE, scene), jobs)
+            stream = pool.map(partial(source_views, scene), jobs)
             chunks, powers = [], []
             for start in range(0, len(jobs), BATCH):
                 batch = [next(stream) for _ in range(min(BATCH, len(jobs) - start))]
@@ -617,14 +698,22 @@ def predict(rt):
             controls = np.concatenate((new[scene][:2], parent[scene], new[scene][2:], *(x[scene] for x in extra)))
             if not np.array_equal(values[:len(controls)], controls):
                 raise ValueError(f'Shape direction diagnostics failed to reproduce the registered source baseline at {scene}')
-            if ((quadrature or phase_span or split_exchange)
+            if ((quadrature or phase_span or split_exchange or outer_redraw)
                     and not np.array_equal(values[historical_indices], historical_controls[scene])):
                 raise ValueError(f'Phase diagnostics failed to reproduce earlier frozen controls at {scene}')
             predictions[scene] = values
-            waveform[scene] = np.asarray(powers).mean(0).tolist()
+            moments = np.asarray(powers)
+            if outer_redraw:
+                # Only active primary rows receive the projected correction.
+                active = moments[:, -1].astype(bool)
+                active_counts[scene] = int(active.sum())
+                waveform[scene] = moments[active, :-1].mean(0).tolist() if active.any() else None
+            else:
+                waveform[scene] = moments.mean(0).tolist()
             print('OBSERVATION_SHAPE_DIRECTION_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **predictions)
-    write(root / 'waveform.json', dict(metrics=list(metric_names), by_scene=waveform, target_reads=0))
+    redraw_count = {'draws': BIAS_DRAWS, 'active_counts': active_counts} if outer_redraw else {}
+    write(root / 'waveform.json', dict(metrics=list(metric_names), by_scene=waveform, target_reads=0, **redraw_count))
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(SCENES), source_truth_reads=0, target_reads=0))
 
@@ -650,6 +739,7 @@ def main():
     audit.add_argument('--phase-exchange', action='store_true')
     audit.add_argument('--outer-split', action='store_true')
     audit.add_argument('--split-exchange', action='store_true')
+    audit.add_argument('--outer-redraw', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -663,12 +753,13 @@ def main():
         quadrature = args.middle_quadrature
         phase_span = args.phase_span
         phase_exchange = args.phase_exchange
-        outer_split = args.outer_split
+        outer_redraw = args.outer_redraw
+        outer_split = args.outer_split or outer_redraw
         split_exchange = args.split_exchange
         band_swap = args.middle_band_swap or quadrature or phase_span
         spectral = args.spectral_bands or band_swap or phase_exchange or outer_split or split_exchange
         balanced = args.balanced_dose or packet or spectral
-        run = (SPLIT_EXCHANGE_RUN if split_exchange else OUTER_SPLIT_RUN if outer_split
+        run = (OUTER_REDRAW_RUN if outer_redraw else SPLIT_EXCHANGE_RUN if split_exchange else OUTER_SPLIT_RUN if outer_split
                else PHASE_EXCHANGE_RUN if phase_exchange else PHASE_SPAN_RUN if phase_span
                else MIDDLE_QUADRATURE_RUN if quadrature else BAND_SWAP_RUN if band_swap
                else SPECTRAL_AUDIT_RUN if spectral
@@ -696,7 +787,7 @@ def main():
                   spectral_directions=spectral, band_supervision=band_swap, middle_quadrature=quadrature,
                   phase_span=phase_span, phase_exchange=phase_exchange, middle_phase=phase_exchange,
                   outer_split=outer_split, outer_phase=outer_split or split_exchange, split_outer_phase=split_exchange,
-                  split_exchange=split_exchange,
+                  split_exchange=split_exchange, outer_redraw=outer_redraw,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -732,6 +823,9 @@ def main():
             rt['outer_split_audit_root'] = str(runs / OUTER_SPLIT_RUN)
             rt['external_releases'].extend((str(runs / WIENER_OUTER_PHASE_RUN / 'source-predictions.json'),
                                             str(runs / OUTER_SPLIT_RUN / 'source-predictions.json')))
+        if outer_redraw:
+            rt['outer_split_audit_root'] = str(runs / OUTER_SPLIT_RUN)
+            rt['external_releases'].append(rt['outer_split_audit_root'])
         if quadrature:
             rt['band_swap_audit_root'] = str(runs / BAND_SWAP_RUN)
             rt['external_releases'].append(str(runs / BAND_SWAP_RUN / 'source-predictions.json'))

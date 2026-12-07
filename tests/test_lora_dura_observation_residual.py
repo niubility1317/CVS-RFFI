@@ -1635,3 +1635,29 @@ def test_split_outer_exchange_separates_dose_from_direction():
     empty_values, empty_moments = split_outer_exchange_edits(zero, new, exact, baseline, chirp)
     assert torch.equal(empty_values[3], zero)
     assert torch.equal(empty_moments[:, 10:], torch.ones_like(empty_moments[:, 10:]))
+
+
+def test_outer_redraw_audit_preserves_doses_and_uses_independent_half_bias():
+    from experiments.pamf_lora_main.w24_observation_direction_audit import outer_redraw_edits
+    from experiments.pamf_lora_main.w24_observation_residual import chirp_shape, nominal_chirp, protected_outer_phase
+
+    chirp = nominal_chirp()
+    angle = torch.arange(len(chirp), dtype=torch.float64) * (2 * torch.pi / len(chirp))
+    tones = [(k * angle).cos().float() for k in (4, 47, 53)]
+    baseline = (chirp * (1 + .1 * tones[2])).repeat(8)[None]
+    near, far = ((1j * chirp * tone).repeat(8)[None] for tone in tones[:2])
+    learned = .2 * near + .3 * far
+    error = .4 * near + .6 * far
+    half_a = .6 * near + .4 * far
+    half_b = .6 * near - .1 * far
+    edits, moments = outer_redraw_edits(learned, error, (half_a, half_b), baseline, chirp)
+    torch.testing.assert_close(edits[0], learned, atol=1e-6, rtol=0)
+    torch.testing.assert_close(edits[1], learned, atol=1e-6, rtol=0)
+    torch.testing.assert_close(edits[2], learned, atol=1e-6, rtol=0)
+    torch.testing.assert_close(edits[3], learned, atol=3e-6, rtol=0)
+    torch.testing.assert_close(edits[4], -.2 * near + .3 * far, atol=1e-6, rtol=0)
+    torch.testing.assert_close(edits[5], -.2 * near + .3 * far, atol=1e-6, rtol=0)
+    torch.testing.assert_close(edits[6], .6 * near + .15 * far, atol=1e-6, rtol=0)
+    exact = protected_outer_phase(chirp_shape(error, baseline), baseline, chirp)
+    torch.testing.assert_close(edits[6] + edits[7], exact, atol=1e-7, rtol=0)
+    torch.testing.assert_close(moments[0, :4], torch.tensor([.08, .18, .18, -.02]), atol=1e-6, rtol=0)
