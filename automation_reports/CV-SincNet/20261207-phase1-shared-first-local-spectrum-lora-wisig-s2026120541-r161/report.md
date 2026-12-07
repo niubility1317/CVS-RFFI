@@ -37,3 +37,7 @@ R160 显示末阶段幅度方向对照不能消除困难场景差距。两个新
 ## 发布核实
 
 VERIFIED。发布提交 `8ce112f3c9beec140cc7c0afe03336589cae9001`，发布归档 SHA 和远端编译通过。控制器 PID 1398839。lora first_local_spectrum PID 1399159（GPU7）、lora first_local_waveform PID 1399160（GPU2）、wisig first_local_spectrum PID 1399298（GPU5）、wisig first_local_waveform PID 1399300（GPU4）。已核实进程、工作目录、命令、显存和实际日志。两侧真实权重无目标数据 smoke 通过，四行已完成首个有限源更新。
+
+## WiSig 冻结核实
+
+VERIFIED。两条 WiSig 训练臂分别完成 1,280 次有效更新。初始权重、目标读取计数、实际启用的首阶损失和全部三景冻结预测已核对。独立评分按登记等待 LoRa 两臂三景预测冻结。
