@@ -27,7 +27,7 @@ from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
     ChirpObservationResidual, PeerChirpObservationResidual, anchored_unroll, keep_low_noise,
-    observation_context, offband_power,
+    observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
     BATCH, DEVICE, FIRST_NOISY_UPDATE, MODES as OLD_MODES, PER_VIEW, RUN as OLD_RUN, SEED, STEPS,
@@ -45,12 +45,15 @@ REESTIMATE_RUN = '20261207-phase1-lora-dura-observation-reestimate-s2026120773-r
 EXPANDED_RUN = '20261207-phase1-lora-dura-observation-peer-expanded-s2026120773-r01'
 REDRAW_RUN = '20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01'
 CENTER_PHASE_RUN = '20261207-phase1-lora-dura-observation-center-phase-s2026120773-r01'
+PHASE_ANCHOR_RUN = '20261207-phase1-lora-dura-observation-phase-anchor-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
 MODES = (*OLD_MODES, 'chirp_noise_only', 'chirp_unbounded', 'chirp_anchored', 'exact_noise_anchored')
 TARGET_MODES = ('direct', 'chirp_noise_only', 'chirp_anchored')
 REESTIMATED_MODE = 'reestimated_anchor'
+PHASE_ANCHOR_MODE = 'phase_anchored'
+EXACT_PHASE_ANCHOR_MODE = 'exact_noise_phase_anchored'
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -294,7 +297,7 @@ def reestimated_restore(dura, corrected, estimate):
     return anchored_unroll(dura, condition, coarse, action, variance, corrected, estimate)
 
 
-def variants(raw, head, dura, threshold, exact=None, *, reestimate=False):
+def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
     active = offband_power(y) > threshold
     estimate = head(y, predicted)
@@ -306,12 +309,20 @@ def variants(raw, head, dura, threshold, exact=None, *, reestimate=False):
     if reestimate:
         restored = reestimated_restore(dura, corrected, estimate)
         extra = (keep_low_noise(raw, restored * scale, active),)
+    if phase_anchor:
+        restored = anchored_unroll(dura, input_iq, coarse, action, variance, corrected, estimate,
+                                   projection=phase_preserving_projection)
+        extra = (keep_low_noise(raw, restored * scale, active),)
     if exact is None:
         return (raw, noise_only, protected, *extra), active
     unbounded = complex_iq(dura.unroll(input_iq, coarse, action, variance, measurement=corrected))
     reference = exact / scale
     true_noise = y - reference
     oracle = anchored_unroll(dura, input_iq, coarse, action, variance, reference, true_noise)
+    if phase_anchor:
+        oracle_phase = anchored_unroll(dura, input_iq, coarse, action, variance, reference, true_noise,
+                                       projection=phase_preserving_projection)
+        extra += (oracle_phase * scale,)
     unguided = keep_low_noise(raw, unbounded * scale, active)
     effective = torch.where(active[:, None], corrected, y)
     energy = torch.stack((true_noise.abs().square().mean(-1),
@@ -325,10 +336,11 @@ def predict_source(rt):
     root, source, old = (Path(rt[key]) for key in ('run_root', 'source_root', 'old_run'))
     head, parent, reader, threshold, contract = frozen(rt)
     reestimate = rt.get('reestimate', False)
+    phase_anchor = rt.get('phase_anchor', False)
     if root != Path(rt['fit_root']):
         u = native(source, 'U_s', contract['counts']['U_s'])[0]
         packet, _ = components(TRAIN_NAMESPACE, VIEWS[-1], (0, SOURCE[0], u))
-        probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate)
+        probe, _ = variants(as_iq(packet[None]), head, parent, threshold, reestimate=reestimate, phase_anchor=phase_anchor)
         if any(not wave.isfinite().all() or class_ids(reader, wave).shape != (1,) for wave in probe):
             raise ValueError('Archived W24 reader did not score a real source packet')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', E104=True, target_reads=0))
@@ -349,7 +361,8 @@ def predict_source(rt):
             for start in range(0, len(jobs), BATCH):
                 observed, exact = (as_iq(np.stack(x)) for x in
                                    zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
-                outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate)
+                outputs, active, energy = variants(observed, head, parent, threshold, exact, reestimate=reestimate,
+                                                   phase_anchor=phase_anchor)
                 chunks.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
@@ -361,6 +374,8 @@ def predict_source(rt):
             print('OBSERVATION_ANCHOR_SOURCE_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **decisions)
     modes = (*MODES, REESTIMATED_MODE) if reestimate else MODES
+    if phase_anchor:
+        modes += (PHASE_ANCHOR_MODE, EXACT_PHASE_ANCHOR_MODE)
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
@@ -374,6 +389,7 @@ def predict_target(rt):
     root, target = (Path(rt[key]) for key in ('run_root', 'target_root'))
     head, parent, reader, threshold, _ = frozen(rt)
     reestimate = rt.get('reestimate', False)
+    phase_anchor = rt.get('phase_anchor', False)
     count = target_contract(target)['per_receiver']
     predictions, indices, activity = [], [], []
     for ordinal, rx in enumerate(TARGET):
@@ -386,7 +402,7 @@ def predict_target(rt):
             guesses, active_count = [], 0
             for start in range(0, PER_RX, BATCH):
                 outputs, active = variants(as_iq(packets[start:start + BATCH]), head, parent, threshold,
-                                           reestimate=reestimate)
+                                           reestimate=reestimate, phase_anchor=phase_anchor)
                 guesses.append(np.stack([class_ids(reader, wave) for wave in outputs]))
                 active_count += int(active.sum())
             by_view.append(np.concatenate(guesses, axis=1))
@@ -397,6 +413,8 @@ def predict_target(rt):
     out = root / 'target-predictions.npz'
     np.savez(out, decisions=np.asarray(predictions, dtype=np.int16), positions=np.stack(indices))
     modes = (*TARGET_MODES, REESTIMATED_MODE) if reestimate else TARGET_MODES
+    if phase_anchor:
+        modes += (PHASE_ANCHOR_MODE,)
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
@@ -417,6 +435,7 @@ def main():
     candidate.add_argument('--expanded-peer', action='store_true')
     candidate.add_argument('--noise-redraw', action='store_true')
     candidate.add_argument('--center-phase', action='store_true')
+    candidate.add_argument('--phase-anchor', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -424,14 +443,15 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or args.center_phase
-        train = args.paired_identity or args.peer_reference or args.expanded_peer or args.noise_redraw or args.center_phase
+        center_phase = args.center_phase or args.phase_anchor
+        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
+        train = args.paired_identity or (peer_reference and not (args.reestimate or args.phase_anchor))
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
                    (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
-                   (args.center_phase, CENTER_PHASE_RUN),
+                   (args.center_phase, CENTER_PHASE_RUN), (args.phase_anchor, PHASE_ANCHOR_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
-        fit_run = run if train else PEER_RUN if args.reestimate else FIT_RUN
+        fit_run = run if train else CENTER_PHASE_RUN if args.phase_anchor else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                   run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                   source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -440,7 +460,8 @@ def main():
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=args.center_phase,
+                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=center_phase,
+                  phase_anchor=args.phase_anchor,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
@@ -459,6 +480,10 @@ def main():
         if rt.get('reestimate', False):
             modes += (REESTIMATED_MODE,)
             contrasts += tuple((REESTIMATED_MODE, ref) for ref in TARGET_MODES)
+        if rt.get('phase_anchor', False):
+            modes += (PHASE_ANCHOR_MODE, EXACT_PHASE_ANCHOR_MODE)
+            contrasts += tuple((PHASE_ANCHOR_MODE, ref) for ref in TARGET_MODES)
+            contrasts += ((EXACT_PHASE_ANCHOR_MODE, 'exact_noise_anchored'), (EXACT_PHASE_ANCHOR_MODE, 'exact_noise'))
         score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)

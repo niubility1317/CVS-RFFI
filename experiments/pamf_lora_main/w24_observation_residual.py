@@ -116,8 +116,19 @@ def anchor_projection(measured, removed_noise, proposal):
     return measured + (transverse * (radius / norm.clamp_min(1e-12)).clamp_max(1.)).flatten(-2)
 
 
-def anchored_unroll(dura, received, coarse, action, variance, measurement, removed_noise):
-    project = partial(anchor_projection, measurement, removed_noise)
+def phase_preserving_projection(measured, removed_noise, proposal):
+    """Keep the bounded solver edit on the measured complex ray at each sample."""
+    bounded = anchor_projection(measured, removed_noise, proposal) - measured
+    amplitude = measured.abs()
+    divisor = amplitude.clamp_min(1e-12)
+    direction = measured / divisor
+    radial = (bounded * direction.conj()).real.maximum(-.5 * amplitude)
+    return measured * (1 + radial / divisor)
+
+
+def anchored_unroll(dura, received, coarse, action, variance, measurement, removed_noise, *,
+                    projection=anchor_projection):
+    project = partial(projection, measurement, removed_noise)
     return complex_iq(dura.unroll(received, coarse, action, variance, measurement=measurement, project=project))
 
 

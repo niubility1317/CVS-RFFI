@@ -91,22 +91,24 @@ def test_low_noise_bypass_returns_original_iq_exactly():
     assert torch.equal(actual[1], candidate[1])
 
 
-def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path):
+@pytest.mark.parametrize('phase_anchor', [False, True])
+def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, phase_anchor):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
     from experiments.pamf_lora_main.w24_observation_anchor_score import (
-        CENTER_PHASE_RUN, LIMIT, PER_RX, TARGET, TARGET_MODES, TARGET_SEED, VIEWS,
+        CENTER_PHASE_RUN, LIMIT, PER_RX, PHASE_ANCHOR_MODE, PHASE_ANCHOR_RUN, TARGET, TARGET_MODES, TARGET_SEED, VIEWS,
         load_prediction, positions, score,
     )
 
+    run, modes = (PHASE_ANCHOR_RUN, (*TARGET_MODES, PHASE_ANCHOR_MODE)) if phase_anchor else (CENTER_PHASE_RUN, TARGET_MODES)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
-    decisions = np.zeros((len(TARGET), len(VIEWS), len(TARGET_MODES), PER_RX), dtype=np.int16)
-    write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=CENTER_PHASE_RUN,
-          receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
+    decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
+    write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=run,
+          receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=LIMIT, sample_seed=TARGET_SEED, truth_reads=0,
           activity=np.zeros((len(TARGET), len(VIEWS)), dtype=int).tolist()))
     np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
-    assert load_prediction(tmp_path)[3:] == (CENTER_PHASE_RUN, TARGET_MODES)
+    assert load_prediction(tmp_path)[3:] == (run, modes)
     rows[0, 0] = rows[0, 1]
     np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
     with pytest.raises(ValueError, match='physical IDs'):
@@ -281,3 +283,24 @@ def test_center_phase_risk_ignores_edge_and_well_defined_amplitude_edits():
     assert torch.isfinite(rotated.grad).all()
     assert torch.count_nonzero(rotated.grad[..., center_points:]) == 0
     assert torch.count_nonzero(rotated.grad[..., :center_points]) > 0
+
+
+def test_phase_preserving_projection_bounds_edits_and_cannot_flip_phase():
+    from experiments.pamf_lora_main.w24_observation_residual import phase_preserving_projection
+
+    torch.manual_seed(17)
+    measured = torch.randn(2, 8192, dtype=torch.complex64)
+    measured[:, 0] = 0
+    removed = torch.randn_like(measured)
+    proposal = measured + 10 * torch.randn_like(measured)
+    projected = phase_preserving_projection(measured, removed, proposal)
+
+    edit = (projected - measured).unflatten(-1, (8, 1024))
+    radius = .25 * torch.linalg.vector_norm(removed.unflatten(-1, (8, 1024)), dim=-1)
+    assert torch.all(torch.linalg.vector_norm(edit, dim=-1) <= radius + 1e-6)
+    assert torch.equal(projected[:, 0], measured[:, 0])
+    ratio = projected[:, 1:] / measured[:, 1:]
+    assert torch.allclose(ratio.imag, torch.zeros_like(ratio.imag), atol=2e-6)
+    assert torch.all(ratio.real >= .5 - 2e-7)
+    assert torch.count_nonzero(edit) > 0
+    assert torch.equal(phase_preserving_projection(measured, torch.zeros_like(removed), proposal), measured)
