@@ -1,6 +1,6 @@
 # LoRa 数据集对比方法：全部已评分版本
 
-统计时间：2026-12-06 16:41（香港时间）。数据划分为 `lora_rx5_main_v1:392005`，源端有标签训练集 2,800 条，源验证集 12,000 条，目标域 clean 测试集 30,000 条、15 个接收机。表中三个准确率对应相同的冻结模型。部分历史方法已多次在同一目标基准上评估，结果需结合这一背景解读。
+统计时间：2026-12-07 09:22（香港时间）。数据划分为 `lora_rx5_main_v1:392005`，源端有标签训练集 2,800 条，源验证集 12,000 条，目标域 clean 测试集 30,000 条、15 个接收机。表中三个准确率对应相同的冻结模型。部分历史方法已多次在同一目标基准上评估，结果需结合这一背景解读。
 
 “轮数／冻结”前半为实际运行轮数，后半为冻结 checkpoint 的轮次；`200+200／阶段2:E194` 表示两阶段各训练 200 轮、最终冻结第 2 阶段第 194 轮。STAR B 的 E100 使用第 76 至 100 轮的参数平均。除特别说明，单种子均为 2026092702。链接指向该行的目标域独立评分文件。
 
@@ -40,6 +40,8 @@
 | [STAR B：原生输入初版](E:/type10-7/local_artifacts/20261205-phase1-lora-native-iq-pl-m5-r01/readout/scores-star_b-2026092702.json) | 2×256 | 0.90 | 100／E100 | 96.68% | 62.58% | 45.12% |
 | [STAR B：教师冻结第40轮](E:/type10-7/local_artifacts/20261205-phase1-lora-star-b-warm40-pl-s2026092702-r04/readout/scores-star_b-2026092702.json) | 2×256 | 0.90 | 100／E100 | 96.93% | 65.70% | 48.07% |
 | [STAR B：教师40轮＋权重衰减](E:/type10-7/local_artifacts/20261206-phase1-lora-star-b-adamwd-pl-s2026092702-r10/readout/scores-star_b-2026092702.json) | 2×256 | 0.90 | 100／E100 | 91.89% | 64.77% | 50.27% |
+| [STAR B：8192 点，PL 0.90](E:/type10-7/local_artifacts/20261206-phase1-lora-star-b-full8192-pl-s2026092702-r01/readout/scores-star_b-2026092702.json) | 2×8192 | 0.90 | 100／E100 | 100.00% | 76.78% | 68.21% |
+| [STAR B：8192 点，PL 0.95](E:/type10-7/local_artifacts/20261206-phase1-lora-star-b-full8192-pl095-s2026092702-r03/readout/scores-star_b-2026092702.json) | 2×8192 | 0.95 | 100／E100 | 100.00% | 75.18% | 66.23% |
 
 ## 统一 52×126 频谱图的历史对照
 
@@ -123,10 +125,8 @@
 | IB-RFF | [8啁啾408](E:/type10-7/local_artifacts/20261125-phase1-lora-external-nativeedge384-m4-r01/same_row_source_and_clean.json) | 100+100／阶段2:E65 | 99.18% | 93.89% | 89.13% |
 | SDG | [8啁啾408](E:/type10-7/local_artifacts/20261125-phase1-lora-external-nativeedge384-m4-r01/same_row_source_and_clean.json) | 400／E248 | 99.86% | 90.58% | 86.85% |
 
-## 正在运行的实验
+## STAR B 完成更新
 
-- STAR B 2×8192、PL 0.90：训练至 E92／100。E92 的固定 500 条训练／验证样本准确率为 100.00%／73.60%；完整训练、验证和目标测试结果待模型冻结与评分。
-- STAR B 2×8192、PL 0.95：训练至 E44／100。E44 的固定 500 条训练／验证样本准确率为 84.40%／69.40%；完整训练、验证和目标测试结果待模型冻结与评分。
-- PL 0.95 的 STAR B r02 已由 r03 接替，LoRa 论文方法 r01/r02 早期发布未形成有效评分，未重复计入已完成版本。
+两组 2×8192 实验均已完成 100 轮训练、冻结与目标 clean 独立评分。PL 0.90 的无标签接受／曝光为 149,472／560,000；PL 0.95 为 21,405／560,000。冻结模型为第 76 至 100 轮的指数参数平均。
 
 补算证据：[频谱图四种方法源训练评估](E:/type10-7/local_artifacts/lora_cis_comparisons_20261204/readout/source-l-frozen-other-methods-2026092702.json)、[LoRa 论文方法源训练评估](E:/type10-7/local_artifacts/lora_author_ra_pl_20261204/source_l_frozen_all_versions_20261206.json)、[历史三种子源训练评估](E:/type10-7/local_artifacts/20261122-phase1-lora-external-long-sup-m4-r04/r02_source_accuracy.json)、[历史 DRIFT 源训练评估](E:/type10-7/local_artifacts/20261122-phase1-lora-external-loss-m2-r03/readout/source-l-frozen-drift-2026092701.json)。

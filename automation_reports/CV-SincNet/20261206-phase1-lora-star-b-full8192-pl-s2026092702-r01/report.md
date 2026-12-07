@@ -3,7 +3,7 @@
 - run_id：`20261206-phase1-lora-star-b-full8192-pl-s2026092702-r01`
 - group_id：`phase1-lora-full8192-best-source-train`；类别：`comparison`；阶段：`Phase1`
 - 配置与矩阵：[experiment.json](experiment.json)；状态记录：[events.jsonl](events.jsonl)
-- 当前登记状态：PLANNED（实际状态按events.jsonl及独立证据更新）
+- 当前登记状态：ANALYZED（冻结预测与独立评分已完成）
 
 ## 目的与对照
 
@@ -21,7 +21,7 @@
 
 ## 结果与覆盖
 
-尚无结果。按预登记artifact逐项记录路径和缺项；保留每row与RX/day/TX/scene/K/seed的对应关系。
+已完成结果见下方“2026-12-07 完成与独立评分”。
 源域训练完成、预测完成、评分完成及协议有效性分别陈述。不得用总索引或旧状态证明当前运行。
 
 ## 交接
@@ -43,3 +43,11 @@ STAR 按原规则将 8192 点 IQ 零填充至 16384 点，再组合时域和 FFT
 ## N607 运行核验
 
 发布 commit `10843fdff7de211828a35377618db080e5aa7abf`；发布压缩包传输 VERIFIED，远端编译 PASS。GPU 7，控制器 PID 3932249、训练 PID 3933073，远端 2×8192 真实源数据及全接受 PL smoke PASS，峰值显存 8855305216 字节。冻结后独立评分进程 PID 36104，无窗口后台运行。
+
+## 2026-12-07 完成与独立评分
+
+LoRa 数据划分为 lora_rx5_main_v1:392005，输入为 2×8192 IQ，种子 2026092702。STAR B 的置信度阈值 0.90，保留源端星地增强；共完成 100 轮训练，第 76 至 100 轮进行指数参数平均，E100 冻结。
+
+冻结模型在完整源训练集的准确率为 2800/2800（100.00%），源验证集 9213/12000（76.78%）；目标域 clean 由独立 truth-last 评分，20463/30000（68.21%），Macro-F1 67.62%。无标签数据全程接受／曝光 149472/560000（26.69%）。
+
+[目标域独立评分](E:/type10-7/local_artifacts/20261206-phase1-lora-star-b-full8192-pl-s2026092702-r01/readout/scores-star_b-2026092702.json)。该结果为单种子；目标基准此前已在本对话的其他实验中使用。
