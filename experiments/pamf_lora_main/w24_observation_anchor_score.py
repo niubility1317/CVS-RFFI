@@ -13,7 +13,7 @@ from .data import CLASSES, TARGET, VIEWS, label_ids, packet_indices, recording
 from .full_packet_data import LIMIT
 from .w24_formal_score import paired
 from .w24_observation_anchor_run import (
-    EXPANDED_RUN, PAIRED_RUN, PEER_RUN, PER_RX, REDRAW_RUN, REESTIMATE_RUN, REESTIMATED_MODE, RUN,
+    CENTER_PHASE_RUN, EXPANDED_RUN, PAIRED_RUN, PEER_RUN, PER_RX, REDRAW_RUN, REESTIMATE_RUN, REESTIMATED_MODE, RUN,
     TARGET_MODES, TARGET_SEED, positions,
 )
 
@@ -25,7 +25,7 @@ def load_prediction(root):
     expected = dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET), views=list(VIEWS),
                     modes=list(modes), per_receiver=PER_RX, population_per_receiver=LIMIT,
                     sample_seed=TARGET_SEED, truth_reads=0)
-    if run not in (RUN, PAIRED_RUN, PEER_RUN, REESTIMATE_RUN, EXPANDED_RUN, REDRAW_RUN) or any(
+    if run not in (RUN, PAIRED_RUN, PEER_RUN, REESTIMATE_RUN, EXPANDED_RUN, REDRAW_RUN, CENTER_PHASE_RUN) or any(
         state.get(k) != v for k, v in expected.items()
     ):
         raise ValueError('Complete registered target prediction metadata is required before truth access')

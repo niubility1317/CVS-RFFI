@@ -95,15 +95,18 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
     from experiments.pamf_lora_main.w24_observation_anchor_score import (
-        LIMIT, PER_RX, RUN, TARGET, TARGET_MODES, TARGET_SEED, VIEWS, positions, score,
+        CENTER_PHASE_RUN, LIMIT, PER_RX, TARGET, TARGET_MODES, TARGET_SEED, VIEWS,
+        load_prediction, positions, score,
     )
 
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(TARGET_MODES), PER_RX), dtype=np.int16)
-    write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=RUN,
+    write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=CENTER_PHASE_RUN,
           receivers=list(TARGET), views=list(VIEWS), modes=list(TARGET_MODES), per_receiver=PER_RX,
           population_per_receiver=LIMIT, sample_seed=TARGET_SEED, truth_reads=0,
           activity=np.zeros((len(TARGET), len(VIEWS)), dtype=int).tolist()))
+    np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
+    assert load_prediction(tmp_path)[3:] == (CENTER_PHASE_RUN, TARGET_MODES)
     rows[0, 0] = rows[0, 1]
     np.savez(tmp_path / 'target-predictions.npz', decisions=decisions, positions=rows)
     with pytest.raises(ValueError, match='physical IDs'):
@@ -254,3 +257,27 @@ def test_aperture_audit_replaces_only_the_named_component():
     np.testing.assert_allclose(np.angle(magnitude), np.angle(learned))
     np.testing.assert_allclose(np.abs(phase), np.abs(learned))
     np.testing.assert_allclose(np.angle(phase), np.angle(ideal))
+
+
+def test_center_phase_risk_ignores_edge_and_well_defined_amplitude_edits():
+    from experiments.pamf_lora_main.w24_aperture_noise_audit import CENTER as center_points
+    from experiments.pamf_lora_main.w24_observation_anchor_run import center_phase_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (2, center_points + 48))
+
+    reference = torch.ones((1, 2, center_points + 48), dtype=torch.complex64)
+    reference[..., 1] = 0
+    same_angle = 2 * reference
+    same_angle[..., center_points:] = 8j
+    same_angle[..., 1] = 3j
+    assert center_phase_risk(Aperture(), same_angle.flatten(1), reference.flatten(1)) == 0
+
+    rotated = (same_angle * (1 + 1j)).requires_grad_()
+    phase_loss = center_phase_risk(Aperture(), rotated.flatten(1), reference.flatten(1))
+    assert phase_loss > 0
+    phase_loss.backward()
+    assert torch.isfinite(rotated.grad).all()
+    assert torch.count_nonzero(rotated.grad[..., center_points:]) == 0
+    assert torch.count_nonzero(rotated.grad[..., :center_points]) > 0

@@ -23,7 +23,7 @@ from .data import TARGET
 from .full_packet_views import native, source_contract, source_role, target_contract
 from .runner import activate
 from .w24_factor_audit import AUG_RUN, load_classifier, panel, score_source, trace_components
-from .w24_native_full import DATA_RUN, SOURCE, VIEWS, W24_RUN, channel_job
+from .w24_native_full import DATA_RUN, EDGE, SOURCE, VIEWS, W24_RUN, channel_job
 from .w24_native_training import DURA_RUN, dura_model
 from .w24_observation_residual import (
     ChirpObservationResidual, PeerChirpObservationResidual, anchored_unroll, keep_low_noise,
@@ -44,6 +44,7 @@ PEER_RUN = '20261207-phase1-lora-dura-observation-peer-reference-s2026120773-r01
 REESTIMATE_RUN = '20261207-phase1-lora-dura-observation-reestimate-s2026120773-r01'
 EXPANDED_RUN = '20261207-phase1-lora-dura-observation-peer-expanded-s2026120773-r01'
 REDRAW_RUN = '20261207-phase1-lora-dura-observation-noise-redraw-s2026120773-r01'
+CENTER_PHASE_RUN = '20261207-phase1-lora-dura-observation-center-phase-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -68,6 +69,17 @@ def aperture_risk(frontend, estimate, target):
 def matched_identity_risk(frontend, quiet_edit):
     """Quiet means the same receive operator with zero simulated additive noise."""
     return aperture_risk(frontend, quiet_edit, torch.zeros_like(quiet_edit))
+
+
+def center_phase_risk(frontend, corrected, reference):
+    """Compare complex directions in W24's center points with a quiet-sample floor."""
+    corrected, reference = (frontend.aperture(x)[..., :-2 * EDGE] for x in (corrected, reference))
+    amplitude = reference.abs()
+    floor = .05 * amplitude.square().mean(dim=(-2, -1), keepdim=True).clamp_min(1e-12).sqrt()
+    weight = (amplitude / floor).clamp_max(1.).square()
+    direction = corrected / corrected.abs().clamp_min(floor)
+    reference_direction = reference / amplitude.clamp_min(floor)
+    return (weight * (direction - reference_direction).abs().square()).mean()
 
 
 def paired_noise_risk(frontend, first, second, target_first, target_second, scale_ratio):
@@ -146,6 +158,7 @@ def fit(rt):
     root, source = (Path(rt[key]) for key in ('run_root', 'source_root'))
     paired_identity = rt.get('paired_identity', False)
     redraw = rt.get('noise_redraw', False)
+    center_phase = rt.get('center_phase', False)
     contract = source_contract(source)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
@@ -168,6 +181,10 @@ def fit(rt):
         risk = aperture_risk(frontend, estimate, (raw - clean) / scale)
         if not torch.equal(result, y) or not risk.isfinite() or not float(risk) > 0:
             raise ValueError('Real no-query smoke did not preserve the zero-radius anchor/aperture contract')
+        if center_phase:
+            phase_risk = center_phase_risk(frontend, y - estimate, clean / scale)
+            if not phase_risk.isfinite() or not phase_risk > 0:
+                raise ValueError('Real no-query smoke did not see the simulated W24 center phase error')
         if redraw and (not np.array_equal(received, legacy) or np.array_equal(received, redrawn[0])):
             raise ValueError('Noise redraw must preserve the original replay and change the second observation')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', zero_radius_parity=True, target_reads=0))
@@ -210,6 +227,8 @@ def fit(rt):
             loss = paired_noise_risk(frontend, first, second, target[batch], other_target, scale_ratio)
         else:
             loss = aperture_risk(frontend, first, target[batch])
+        if center_phase and view != 0:
+            loss = loss + 2. * center_phase_risk(frontend, y[batch] - first, y[batch] - target[batch])
         if paired_identity and view != 0:
             quiet_edit = head(*(x[batch] for x in extra_features[:2]))
             loss = loss + matched_identity_risk(frontend, quiet_edit)
@@ -230,7 +249,8 @@ def fit(rt):
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=paired_identity,
-          peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw))
+          peer_reference=rt.get('peer_reference', False), expanded_peer=expanded, noise_redraw=redraw,
+          center_phase=center_phase))
 
 
 def frozen(rt):
@@ -239,7 +259,9 @@ def frozen(rt):
     peers = rt.get('peer_reference', False)
     expanded = rt.get('expanded_peer', False)
     redraw = rt.get('noise_redraw', False)
-    expected = next(name for active, name in ((redraw, REDRAW_RUN), (expanded, EXPANDED_RUN), (peers, PEER_RUN),
+    center_phase = rt.get('center_phase', False)
+    expected = next(name for active, name in ((center_phase, CENTER_PHASE_RUN), (redraw, REDRAW_RUN),
+                    (expanded, EXPANDED_RUN), (peers, PEER_RUN),
                     (paired_identity, PAIRED_RUN), (True, FIT_RUN)) if active)
     if fit_root != Path(rt['run_root']).parent / expected or read(fit_root / 'smoke.json')['status'] != 'PASS':
         raise ValueError('Expected the verified frozen fit from the original run')
@@ -253,6 +275,7 @@ def frozen(rt):
     if (fit_record['source_contract'] != contract['protocol']
             or fit_record.get('paired_identity', False) != paired_identity
             or fit_record.get('peer_reference', False) != peers
+            or fit_record.get('center_phase', False) != center_phase
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -393,6 +416,7 @@ def main():
     candidate.add_argument('--reestimate', action='store_true')
     candidate.add_argument('--expanded-peer', action='store_true')
     candidate.add_argument('--noise-redraw', action='store_true')
+    candidate.add_argument('--center-phase', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -400,11 +424,12 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw
-        train = args.paired_identity or args.peer_reference or args.expanded_peer or args.noise_redraw
+        peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or args.center_phase
+        train = args.paired_identity or args.peer_reference or args.expanded_peer or args.noise_redraw or args.center_phase
         paired_identity = args.paired_identity or peer_reference
         run = next(name for active, name in ((args.reestimate, REESTIMATE_RUN), (args.peer_reference, PEER_RUN),
                    (args.expanded_peer, EXPANDED_RUN), (args.noise_redraw, REDRAW_RUN),
+                   (args.center_phase, CENTER_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = run if train else PEER_RUN if args.reestimate else FIT_RUN
         rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
@@ -415,8 +440,9 @@ def main():
                   training_release_root=str(releases / f'{TRAIN_RUN}-release'),
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train, reestimate=args.reestimate,
-                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw,
-                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer else [7, 0, 2, 6])
+                  expanded_peer=args.expanded_peer, noise_redraw=args.noise_redraw, center_phase=args.center_phase,
+                  allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase
+                  else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
                                    'dura_parent', 'w24_release_root', 'old_run')]
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
