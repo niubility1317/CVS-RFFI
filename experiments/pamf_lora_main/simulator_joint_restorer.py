@@ -81,6 +81,16 @@ class SimulatorObservation(NamedTuple):
     expected_noise_power: torch.Tensor
 
 
+class SimulatorStart(NamedTuple):
+    action: SimulatorAction
+    scale: torch.Tensor
+    observed: torch.Tensor
+    precision: torch.Tensor
+    anchor: torch.Tensor
+    initial: torch.Tensor
+    noise_budget: torch.Tensor
+
+
 class StageEstimate(NamedTuple):
     innovation: torch.Tensor
     disturbance: torch.Tensor
@@ -110,7 +120,7 @@ class SimulatorJointRestorer(nn.Module):
         zero_head(self.prior.net[-1])
         self.real_gain = TimeFrequencyInnovationGain(128, quadrature=False)
 
-    def estimate(self, received, metadata, *, gain=True, use_prior=True, use_disturbance=True):
+    def physical_start(self, received, metadata):
         action, expected_noise_power = metadata
         if (received.dtype != torch.complex64 or received.ndim != 2 or received.shape != action.main.shape or
                 expected_noise_power.shape != (len(received), 1)):
@@ -124,10 +134,14 @@ class SimulatorJointRestorer(nn.Module):
         precision = ridge.reciprocal()
         anchor = RIDGE_FLOOR / ridge * observed
         anchor_rhs = precision * action.adjoint(observed - action.apply(anchor))
-        state = anchor + solve_receive_increment(anchor_rhs, action, precision, INITIAL_STEPS)
-        initial = state
+        initial = anchor + solve_receive_increment(anchor_rhs, action, precision, INITIAL_STEPS)
         noise_budget = (2. * nominal.clamp_min(1e-12).sqrt() *
                         (expected_noise_power > 0.).to(nominal.dtype))
+        return SimulatorStart(action, scale, observed, precision, anchor, initial, noise_budget)
+
+    def restore_from_start(self, start, *, gain=True, use_prior=True, use_disturbance=True):
+        action, scale, observed, precision, anchor, initial, noise_budget = start
+        state = initial
         repeat = periodic_innovation(observed) if use_disturbance else None
         stages = []
         for _ in range(2):
@@ -153,6 +167,10 @@ class SimulatorJointRestorer(nn.Module):
             state = state + solve_receive_increment(rhs, action, precision, STAGE_STEPS)
             stages.append(StageEstimate(*(value * scale for value in (innovation, noise, gain_edit, prior, state))))
         return SimulatorRestoration(initial * scale, tuple(stages))
+
+    def estimate(self, received, metadata, *, gain=True, use_prior=True, use_disturbance=True):
+        start = self.physical_start(received, metadata)
+        return self.restore_from_start(start, gain=gain, use_prior=use_prior, use_disturbance=use_disturbance)
 
     def forward(self, received, metadata):
         return self.estimate(received, metadata).waveform

@@ -44,14 +44,13 @@ def interaction(hits, stage):
 def readouts(model, raw, _unused, metadata, *, restored):
     action = SimulatorAction.pack(metadata.action.actions, raw.device)
     info = SimulatorObservation(action, metadata.expected_noise_power)
+    start = restored.physical_start(raw, info)
     combined = {
-        mode: restored.estimate(raw, info, use_prior=prior, use_disturbance=disturbance)
+        mode: restored.restore_from_start(start, use_prior=prior, use_disturbance=disturbance)
         for mode, (prior, disturbance) in CONDITIONS.items()
     }
     initial = combined["joint"].initial
-    if any(not torch.equal(value.initial, initial) for value in combined.values()):
-        raise ValueError("A learned-term control changed the physical initial state")
-    gain_off = restored.estimate(raw, info, gain=False)
+    gain_off = restored.restore_from_start(start, gain=False)
     values = [raw, model(raw), model._restore(raw, solve_gain_mode="off").restored, initial, gain_off.waveform]
     statistics = {}
     scale = rms(raw).flatten()

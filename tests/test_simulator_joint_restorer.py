@@ -94,8 +94,9 @@ def test_first_stage_terms_ablation_preserves_physical_equation_and_recomputes_s
     model.prior.net[-1].bias.fill_(-.3)
     model.real_gain.net[-1].bias.fill_(.4)
     baseline = model.estimate(observed, metadata)
+    start = model.physical_start(observed, metadata)
     results = {
-        name: model.estimate(observed, metadata, use_prior=prior, use_disturbance=correction)
+        name: model.restore_from_start(start, use_prior=prior, use_disturbance=correction)
         for name, (prior, correction) in terms.CONDITIONS.items()
     }
     torch.testing.assert_close(results["joint"].waveform, baseline.waveform, atol=0, rtol=0)
