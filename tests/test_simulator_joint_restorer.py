@@ -120,3 +120,55 @@ def test_simulator_term_interaction_is_a_signed_same_packet_difference():
     hits = {f"{name}_first": np.asarray(col, dtype=bool)
             for name, col in zip(terms.CONDITIONS, columns, strict=True)}
     np.testing.assert_array_equal(terms.interaction(hits, "first"), np.array([2, -2, 0]))
+
+
+@torch.no_grad()
+def test_first_stage_reference_changes_the_noise_direction_without_changing_dose_or_initial_state():
+    from experiments.pamf_lora_main.simulator_disturbance_counterfactual import at_rms
+
+    torch.manual_seed(165)
+    length = 256
+    source = torch.randn(2, length, dtype=torch.complex64)
+    physical = ReplayAction(eye(length, format="csr"), np.full(length, .78 + .22j), np.full(length, .05j))
+    action = SimulatorAction.pack([physical, physical], "cpu")
+    model = SimulatorJointRestorer()
+    model.disturbance.net[-1].bias.fill_(.28)
+    model.prior.net[-1].bias.fill_(-.14)
+    model.real_gain.net[-1].bias.fill_(.36)
+    exact = .2 * torch.randn_like(source)
+    received = action.apply(source) + exact
+    start = model.physical_start(received, SimulatorObservation(action, torch.full((2, 1), .04)))
+    baseline = model.restore_from_start(start)
+    pred = baseline.stages[0].disturbance
+    true_direction, valid = at_rms(exact, pred, start.scale)
+    magnitude = lambda x: torch.linalg.vector_norm(x, dim=-1)
+    torch.testing.assert_close(magnitude(true_direction), magnitude(pred))
+    assert valid.all()
+    assert not torch.allclose(true_direction, pred)
+    replaced = model.restore_from_start(start, first_stage_disturbance=true_direction)
+    torch.testing.assert_close(replaced.initial, baseline.initial, atol=0, rtol=0)
+    torch.testing.assert_close(replaced.stages[0].disturbance, true_direction)
+    assert not torch.allclose(replaced.stages[0].waveform, baseline.stages[0].waveform)
+    torch.testing.assert_close(replaced.stages[1].innovation, received - action.apply(replaced.stages[0].waveform))
+    assert replaced.stages[1].gain_edit.abs().mean() > 0.
+
+    zero = torch.zeros_like(exact)
+    unmatched, valid = at_rms(zero, pred, start.scale)
+    assert not valid.any()
+    torch.testing.assert_close(unmatched, zero)
+    with pytest.raises(ValueError, match="one native waveform"):
+        model.restore_from_start(start, first_stage_disturbance=exact[..., :64])
+
+
+def test_source_only_disturbance_has_no_implication_for_clean_metadata_inputs():
+    from experiments.pamf_lora_main.observation_gain_residual_oracle import simulator_metadata_batch
+
+    real = np.tile(np.arange(256, dtype=np.float32), (2, 1))
+    clean = real + 1j * real
+    native, _, _ = simulator_metadata_batch(clean, clean, "clean", (None,) * len(clean), "cpu")
+    exact, meta, errors = simulator_metadata_batch(
+        clean, clean, "clean", (None,) * len(clean), "cpu", include_disturbance=True)
+    assert native is None
+    assert exact.shape == (2, 256) and exact.dtype == torch.complex64
+    torch.testing.assert_close(exact, torch.zeros_like(exact))
+    assert meta.expected_noise_power.count_nonzero().item() == 0 and errors == [0., 0.]

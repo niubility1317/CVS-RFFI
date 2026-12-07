@@ -139,15 +139,20 @@ class SimulatorJointRestorer(nn.Module):
                         (expected_noise_power > 0.).to(nominal.dtype))
         return SimulatorStart(action, scale, observed, precision, anchor, initial, noise_budget)
 
-    def restore_from_start(self, start, *, gain=True, use_prior=True, use_disturbance=True):
+    def restore_from_start(self, start, *, gain=True, use_prior=True, use_disturbance=True, first_stage_disturbance=None):
         action, scale, observed, precision, anchor, initial, noise_budget = start
+        if first_stage_disturbance is not None and first_stage_disturbance.shape != observed.shape:
+            raise ValueError("A source-only disturbance intervention requires one native waveform per packet")
         state = initial
         repeat = periodic_innovation(observed) if use_disturbance else None
         stages = []
-        for _ in range(2):
+        for index in range(2):
             projected = action.apply(state)
             innovation = observed - projected
-            if use_disturbance:
+            if index == 0 and first_stage_disturbance is not None:
+                noise = first_stage_disturbance / scale
+                gain_edit = torch.zeros_like(observed)
+            elif use_disturbance:
                 base_noise = noise_budget * self.disturbance(observed, projected, innovation, repeat)
                 gain_edit = self.real_gain(projected + base_noise, base_noise) if gain else torch.zeros_like(base_noise)
                 noise = base_noise + gain_edit

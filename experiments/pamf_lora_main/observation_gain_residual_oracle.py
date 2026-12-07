@@ -17,6 +17,7 @@ from . import observation_gain_receive_support as receive_support
 from . import observation_gain_stage_fates as stage_fates
 from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
+from . import simulator_disturbance_counterfactual as simulator_disturbance
 from . import simulator_joint_terms
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
@@ -53,7 +54,9 @@ SIMULATOR_FIT_RUNS = (INVERSE_GAIN_RUN, SIMULATOR_JOINT_RUN)
 STAGE_DOSE_RUN = "20261207-diagnostic-source-v-stage-dose-lora-wisig-s2026120541-r159"
 DELIVERED_STEP_RUN = "20261207-diagnostic-source-v-delivered-step-lora-wisig-s2026120541-r160"
 SIMULATOR_TERMS_RUN = "20261207-diagnostic-source-v-simulator-first-terms-lora-wisig-s2026120541-r162"
-FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN)
+SIMULATOR_DISTURBANCE_RUN = "20261207-diagnostic-source-v-simulator-disturbance-direction-lora-wisig-s2026120541-r165"
+SIMULATOR_FROZEN_RUNS = (SIMULATOR_TERMS_RUN, SIMULATOR_DISTURBANCE_RUN)
+FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
@@ -321,6 +324,9 @@ def diagnostic(run_id):
     if run_id == SIMULATOR_TERMS_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", simulator_joint_terms.MODES,
                           simulator_joint_terms.CONTRASTS)
+    if run_id == SIMULATOR_DISTURBANCE_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", simulator_disturbance.MODES,
+                          simulator_disturbance.CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -1264,22 +1270,26 @@ class SimulatorReceiveMetadata(NamedTuple):
     expected_noise_power: torch.Tensor
 
 
-def simulator_metadata_batch(clean, raw, scene, render, device):
-    actions, powers, errors = [], [], []
+def simulator_metadata_batch(clean, raw, scene, render, device, *, include_disturbance=False):
+    actions, powers, errors, disturbances = [], [], [], []
     for clean_i, raw_i, render_i in zip(clean, raw, render, strict=True):
         if scene == "clean":
-            _, action, _, error = exact.traced_packet(clean_i, raw_i, scene, render_i)
+            noiseless, action, _, error = exact.traced_packet(clean_i, raw_i, scene, render_i)
             expected_power = 0.
         else:
             recorded = render_i()
-            _, action, _, error = exact.traced_packet(clean_i, raw_i, scene, lambda: recorded)
+            noiseless, action, _, error = exact.traced_packet(clean_i, raw_i, scene, lambda: recorded)
             _, _, _, aperture, _, metadata, trace = recorded
             expected_power = simulator_noise_power(metadata, trace, aperture)
+        if include_disturbance:
+            disturbances.append(raw_i - noiseless)
         actions.append(action)
         powers.append(expected_power)
         errors.append(error)
     power_tensor = torch.as_tensor(powers, device=device, dtype=torch.float32)[:, None]
-    return None, SimulatorReceiveMetadata(oracle_batch(actions), power_tensor), errors
+    source_disturbance = (shared.source_iq_tensor(np.asarray(disturbances, dtype=np.complex64), device)
+                          if include_disturbance else None)
+    return source_disturbance, SimulatorReceiveMetadata(oracle_batch(actions), power_tensor), errors
 
 
 def simulator_assisted_readouts(model, raw, _unused, metadata):
@@ -1521,7 +1531,7 @@ def predict(runtime, side):
         from .simulator_joint_source import load_frozen
 
         readouts = partial(simulator_joint_readouts, models=load_frozen(root / side, rt["code_commit"], side, "cuda"))
-    elif rt["run_id"] == SIMULATOR_TERMS_RUN:
+    elif rt["run_id"] in SIMULATOR_FROZEN_RUNS:
         from functools import partial
         from .simulator_joint_source import load_frozen
 
@@ -1531,7 +1541,8 @@ def predict(runtime, side):
                 or read(joint_root / "state.json") != dict(status="SOURCE_SCORED", truth_last=True, target_reads=0)):
             raise ValueError("Expected the completed frozen simulator-conditioned experiment")
         models = load_frozen(joint_root / side, joint_runtime["code_commit"], side, "cuda")
-        readouts = partial(simulator_joint_terms.readouts, restored=models["gain"])
+        diagnostic_module = simulator_joint_terms if rt["run_id"] == SIMULATOR_TERMS_RUN else simulator_disturbance
+        readouts = partial(diagnostic_module.readouts, restored=models["gain"])
     reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
     classes = shared.prior.lag.parent.gain.validation.CLASSES_PER_SIDE[side]
 
@@ -1547,8 +1558,9 @@ def predict(runtime, side):
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
-        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, SIMULATOR_TERMS_RUN):
-            return simulator_metadata_batch(clean, received, scene, render, "cuda")
+        if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, *SIMULATOR_FROZEN_RUNS):
+            return simulator_metadata_batch(clean, received, scene, render, "cuda",
+                                            include_disturbance=rt["run_id"] == SIMULATOR_DISTURBANCE_RUN)
         return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
                             include_native_clean=native_reference)
 
@@ -1572,7 +1584,7 @@ def predict(runtime, side):
         if any(not np.array_equal(actual, reference) for actual, reference in zip((ids, rx, day), stage_panel[:3], strict=True)):
             raise ValueError("The R159 dose anchor must share the registered source panel")
         stage_quarter = stage_panel[-1][:, stage_dose.MODES.index("learned_first_quarter_second"), :]
-    if rt["run_id"] == SIMULATOR_TERMS_RUN:
+    if rt["run_id"] in SIMULATOR_FROZEN_RUNS:
         joint_panel = frozen(joint_runtime, joint_root, side)
         if any(not np.array_equal(a, b) for a, b in zip((ids, rx, day), joint_panel[:3], strict=True)):
             raise ValueError("The frozen R158 anchor must match all source packet and group IDs")
@@ -1627,8 +1639,8 @@ def predict(runtime, side):
                 raise ValueError("The first-stage output changed from the frozen parent")
             if not np.array_equal(decided[plan.modes.index("quarter_second")], stage_quarter[j]):
                 raise ValueError("The quarter second-stage output changed from R159")
-        if rt["run_id"] == SIMULATOR_TERMS_RUN:
-            for column, anchor in simulator_joint_terms.PAIRED_ANCHORS.items():
+        if rt["run_id"] in SIMULATOR_FROZEN_RUNS:
+            for column, anchor in diagnostic_module.PAIRED_ANCHORS.items():
                 if not np.array_equal(decided[plan.modes.index(column)], joint_panel[-1][j, SIMULATOR_JOINT_MODES.index(anchor)]):
                     raise ValueError("A simulator joint term replay disagrees with the frozen R158 decision")
         if not all(np.isfinite(value).all() for value in stats.values()):
@@ -1739,6 +1751,11 @@ def expected(rt):
                         metadata_inputs=["applied_receive_action", "nominal_noise_power"],
                         same_initial_waveform=True, terms=["native_prior", "receiver_disturbance"],
                         exact_noise_inputs=0, clean_reference_inputs=0)
+    if rt["run_id"] == SIMULATOR_DISTURBANCE_RUN:
+        evidence.update(term_anchor=SIMULATOR_JOINT_RUN, anchor_modes=simulator_disturbance.PAIRED_ANCHORS,
+                        metadata_inputs=["applied_receive_action", "nominal_noise_power"],
+                        oracle_input="same_packet_received_minus_noiseless_source_simulation",
+                        oracle_stage=1, second_stage_recomputed=True, same_initial_waveform=True)
     return evidence
 
 
@@ -1800,7 +1817,7 @@ def score(runtime):
                           for i, key in enumerate(protocol.original.CONTROLS[:-1])}
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1837,7 +1854,7 @@ def score(runtime):
                     interactions[stage] = dict(net=int(paired.sum()),
                         ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
                 results[scene]["term_interactions"] = interactions
-            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, SIMULATOR_TERMS_RUN):
+            if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, *SIMULATOR_FROZEN_RUNS):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
