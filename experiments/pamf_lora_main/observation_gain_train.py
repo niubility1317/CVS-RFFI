@@ -307,6 +307,21 @@ def remaining_noise_error(stage, noiseless_observation):
                             (PHYSICAL_INVERSE_ANCHOR_RIDGE + target).log())
 
 
+def late_inverse_error(result, observed, noiseless, reference):
+    """Fit the late solve action with its actual equation and a source-only noise-free measurement."""
+    equation = result.stages[1].equation
+    equation = equation._replace(state=equation.state.detach())
+    scale = rms(observed.detach())
+    source_measurement = noiseless.detach() / scale
+    innovation = source_measurement - equation.action.apply(equation.state)
+    source_rhs = equation.weight * equation.action.adjoint(apply_precision(innovation, equation.precision))
+    source_rhs = (source_rhs + PHYSICAL_INVERSE_ANCHOR_RIDGE * equation.weight
+                  * result.timing.advance(source_measurement) - equation.state + equation.prior_rhs.detach())
+    restored = equation.solve(source_rhs) * scale
+    target = reference.detach()
+    return relative_error(restored, target, power(target).clamp_min(1e-5))
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -366,11 +381,12 @@ def objective(model, batch, weights, *, reader=None):
     clean_joint_calibration = bool(weights.get("clean_joint_calibration"))
     measurement_geometry = weights.get("first_measurement_geometry")
     capture_measurement = measurement_loss and measurement_geometry == "adjoint"
+    supervise_late_inverse = bool(weights.get("late_inverse"))
     observed_frame = model.config.get("observation_frame", False)
     result = model._restore(observed, reference=reference,
                             capture=(before_solve or early_reconstruction or early_local or early_spectral
-                                     or capture_measurement or remaining_noise_calibration),
-                            capture_joint=capture_measurement,
+                                     or capture_measurement or remaining_noise_calibration or supervise_late_inverse),
+                            capture_joint=capture_measurement or supervise_late_inverse,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
@@ -416,6 +432,8 @@ def objective(model, batch, weights, *, reader=None):
             first_measurement_error(result.stages[1], observed, signal, "sample")
             + first_measurement_error(identity.stages[1], clean, clean, "sample")
         )
+    if supervise_late_inverse:
+        costs["late_inverse"] = late_inverse_error(result, observed, signal, reference)
     if clean_joint_calibration:
         probe_power = power(clean_probe).clamp_min(1e-12)
         operator_error = .5 * (

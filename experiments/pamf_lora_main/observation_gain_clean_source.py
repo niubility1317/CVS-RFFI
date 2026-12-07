@@ -96,9 +96,10 @@ CARRIED_NOISELESS_RUN = "20261207-phase1-r168-carried-noiseless-lora-wisig-s2026
 PHASE_ALIGNED_INVERSE_RUN = "20261207-phase1-r168-phase-aligned-lora-wisig-s2026120541-r181"
 REFINED_RECEIVER_RUN = "20261207-phase1-r168-refined-receiver-lora-wisig-s2026120541-r182"
 MULTIPEAK_REPEAT_RUN = "20261207-phase1-r168-multipeak-repeat-lora-wisig-s2026120541-r184"
+LATE_INVERSE_SUPERVISION_RUN = "20261207-phase1-r168-late-inverse-lora-wisig-s2026120541-r185"
 PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN,
                          CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN, REFINED_RECEIVER_RUN,
-                         MULTIPEAK_REPEAT_RUN)
+                         MULTIPEAK_REPEAT_RUN, LATE_INVERSE_SUPERVISION_RUN)
 STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
@@ -529,6 +530,9 @@ TRIALS[REFINED_RECEIVER_RUN] = {
 TRIALS[MULTIPEAK_REPEAT_RUN] = {
     "multipeak_repeat": {**TRIALS[CARRIED_NOISELESS_RUN]["carried_noiseless"], "repeat_peaks": 4}
 }
+TRIALS[LATE_INVERSE_SUPERVISION_RUN] = {
+    "late_inverse": {**TRIALS[REFINED_RECEIVER_RUN]["refined_receiver"], "late_inverse": .375}
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -554,7 +558,7 @@ def readouts(run):
     if run == MULTIPEAK_REPEAT_RUN:
         return (READOUTS + SOLVE_GAIN_READOUTS + tuple(JOINT_DOSE_READOUTS) + CANONICAL_PRIOR_READOUTS
                 + ("single_repeat",))
-    if run == REFINED_RECEIVER_RUN:
+    if run in (REFINED_RECEIVER_RUN, LATE_INVERSE_SUPERVISION_RUN):
         return (READOUTS + SOLVE_GAIN_READOUTS + tuple(JOINT_DOSE_READOUTS) + CANONICAL_PRIOR_READOUTS
                 + ("refine_action_off",))
     if run in JOINT_DOSE_RUNS:
@@ -916,6 +920,7 @@ def train(runtime, side, arm):
           first_measurement_geometry=cfg["loss"].get("first_measurement_geometry"),
           first_measurement_target=cfg["loss"].get("first_measurement_target"),
           second_measurement_weight=cfg["loss"].get("second_measurement", 0.),
+          late_inverse_weight=cfg["loss"].get("late_inverse", 0.),
           physical_inverse_ridge=cfg["model"].get("physical_inverse_ridge"),
           post_correction_precision=cfg["model"].get("post_correction_precision", False),
           refine_receive_action=cfg["model"].get("refine_receive_action", False),
@@ -1079,12 +1084,14 @@ def verify_weights(root, side, rt, cfg, *, only=None):
                             remaining_noise_calibration_weight=trial["remaining_noise_calibration"])
         if rt["run_id"] == CLEAN_ACTION_DISTURBANCE_RUN:
             expected["clean_joint_calibration_weight"] = trial["clean_joint_calibration"]
-        if rt["run_id"] == REFINED_RECEIVER_RUN:
+        if rt["run_id"] in (REFINED_RECEIVER_RUN, LATE_INVERSE_SUPERVISION_RUN):
             expected["refine_receive_action"] = True
         if rt["run_id"] == MULTIPEAK_REPEAT_RUN:
             expected["repeat_peaks"] = 4
+        if rt["run_id"] == LATE_INVERSE_SUPERVISION_RUN:
+            expected["late_inverse_weight"] = trial["late_inverse"]
         if rt["run_id"] in (CARRIED_NOISELESS_RUN, PHASE_ALIGNED_INVERSE_RUN, REFINED_RECEIVER_RUN,
-                            MULTIPEAK_REPEAT_RUN):
+                            MULTIPEAK_REPEAT_RUN, LATE_INVERSE_SUPERVISION_RUN):
             expected["second_measurement_weight"] = trial["second_measurement"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
@@ -1475,7 +1482,7 @@ def predict(runtime, side):
                     wave_set += (inphase.restored,)
                 if rt["run_id"] == MULTIPEAK_REPEAT_RUN:
                     wave_set += (model._restore(raw, single_repeat=True).restored,)
-                if rt["run_id"] == REFINED_RECEIVER_RUN:
+                if rt["run_id"] in (REFINED_RECEIVER_RUN, LATE_INVERSE_SUPERVISION_RUN):
                     wave_set += (model._restore(raw, refine_action_off=True).restored,)
                 if rt["run_id"] == POST_CORRECTION_PRECISION_RUN:
                     wave_set += tuple(model._restore(raw, fixed_post_correction_ridge=ridge).restored
