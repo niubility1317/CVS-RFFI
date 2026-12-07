@@ -144,3 +144,36 @@ def test_peer_reference_is_cross_fitted_and_does_not_copy_its_own_sample():
     assert torch.equal(changed_strength[0, 3, 5], strength[0, 3, 5])
     zeros = torch.zeros_like(packet)
     assert all(torch.count_nonzero(x) == 0 for x in peer_reference(zeros))
+
+
+def test_context_audit_holds_measurement_fixed_across_single_replacements(monkeypatch):
+    from experiments.pamf_lora_main import w24_observation_context_audit as audit
+
+    raw = torch.full((1, 8192), 4j)
+    exact = torch.full_like(raw, 3j)
+    noisy = pair(raw)
+    quiet = pair(exact)
+    coarse = noisy + 1
+    clean_coarse = quiet + 2
+
+    class Dura:
+        def coarse(self, x):
+            assert torch.equal(x, quiet)
+            return clean_coarse
+
+        def estimator(self, x, base):
+            assert torch.equal(x, quiet)
+            return ('all_clean', 3) if base is clean_coarse else ('quiet_only', 2)
+
+    monkeypatch.setattr(audit, 'observation_context', lambda *_: (1, raw, noisy, coarse, 'noisy', 1, raw))
+    calls = []
+
+    def capture(dura, seen, initial, action, variance, observed, removed):
+        assert torch.equal(observed, exact) and torch.equal(removed, raw - exact)
+        calls.append((bool(torch.equal(seen, quiet)), initial is clean_coarse, action, variance))
+        return observed
+
+    monkeypatch.setattr(audit, 'anchored_unroll', capture)
+    audit.contexts(Dura(), raw, exact)
+    assert calls == [(False, True, 'noisy', 1), (False, False, 'quiet_only', 2),
+                     (True, False, 'noisy', 1), (True, True, 'all_clean', 3)]
