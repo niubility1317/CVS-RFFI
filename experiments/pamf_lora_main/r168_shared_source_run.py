@@ -202,7 +202,7 @@ def capacity_reference(model, pool):
         optim.step()
     with torch.no_grad():
         action = model.compile_action(y, values, local)
-        estimated = torch.stack([action(p) for p in bank[:, 2:].unbind(1)], dim=1)
+        estimated = torch.stack([action.apply(p) for p in bank[:, 2:].unbind(1)], dim=1)
         held = (energy(estimated - known[:, 2:]) / energy(known[:, 2:]).clamp_min(1e-5)).mean(1)
         return dict(held_probe_nmse=held.flatten().tolist(), packets=len(y), steps=40)
 
