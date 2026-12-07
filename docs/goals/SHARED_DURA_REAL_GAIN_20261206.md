@@ -697,3 +697,42 @@ R174 双侧各自加载本侧冻结的 R170 样本域或伴随域恢复权重，
 #### R178 Clean 接收作用与累计减扰联合训练
 
 固定 R172 0.05 的网络结构、两段 CG12、1280 更新与种子。两侧分别从随机初始化训练。Clean 独立探针的前向和伴随平均误差以 0.375 加入拟合，第二阶段实际累计扣除量的归一化能量同样以 0.375 加入拟合。累计扣除包含继承偏移、当前直接扰动和实际剂量乘实增益编辑。推理沿用同一原生 IQ 前向。LoRa 原幅度路径与逐包归一化再还原的实际输出相对差中位数为 0.0048%，R172 0.05 在源 U 和源 V 的接收作用误差中位数均约 56%。R178 已核实两侧独立训练，正式目标读取为零。[R178 配方、原生输入复核与启动记录](../../automation_reports/CV-SincNet/20261207-phase1-shared-clean-action-disturbance-lora-wisig-s2026120541-r178/report.md)
+
+## R168 可训练版的两阶段前向
+
+下图对应 R180 与 R181 的部署前向。LoRa 和 WiSig 各用本侧独立训练的权重，通过同一计算图。每包输入与输出均保持原生长度，部署恢复器只接收当前 IQ。 [实际前向代码](../../experiments/pamf_lora_main/observation_gain.py#L1005)
+
+```mermaid
+flowchart LR
+    Y[当包原生 IQ] --> B[逐包 RMS 归一化]
+    B --> A[粗恢复、定时及接收算子 A]
+    B --> M[当前阶段测量和状态]
+    A --> M
+    M --> E[观测创新及共享阶段特征]
+    A --> E
+    E --> N[直接扰动估计和时域先验增量]
+    N --> G[去扰后的复残差，经 128 点 STFT 乘有界实增益]
+    E --> G
+    G --> W[联合剂量写入修正测量]
+    N --> W
+    W --> CG[伴随反投影和 12 步共轭梯度]
+    A --> CG
+    CG -->|第一阶段更新的状态| M
+    W -->|第一阶段实际测量| M
+    CG -->|第二阶段| X[还原输入幅度，输出原生长度 IQ]
+```
+
+阶段输入为 \(y_k,x_k\)，粗恢复给出初始状态 \(x_0\)，归一化实收 IQ 给出 \(y_0\)。时域先验与扰动头共用 \(y_k-Ax_k\) 产生的特征。直接减扰后的测量 \(m_k=y_k-\hat n_k\) 与接收投影之差为 \(r_k=m_k-Ax_k\)。实增益 \(\gamma_k\in[-0.35,0.35]\) 乘在 \(r_k\) 的复数 STFT 系数上，窗长 128、窗移 64。回到时域得到观测修正 \(c_k\)，联合剂量 \(\alpha_k\) 同时控制观测修正与时域先验增量 \(\delta p_k\)。
+
+$$
+\begin{aligned}
+\widetilde m_k &= m_k+\alpha_k c_k,\qquad y_{k+1}=\widetilde m_k,\\
+\bigl(I+\beta A^\ast A\bigr)\Delta_k &=
+\beta A^\ast(\widetilde m_k-Ax_k) + 0.05\,\beta\,T\widetilde m_k-x_k+\alpha_k\delta p_k,\\
+x_{k+1} &= x_k+\Delta_k .
+\end{aligned}
+$$
+
+这里 \(T\) 是估计定时对应的前移操作，\(\beta=1/0.15\)。下一阶段同时读取实际修正的测量与共轭梯度更新后的状态，重新估计扰动和实增益。首轮四臂的同预算表与机制读出见 R04。该表的实际结论限于首轮固定三景。 [R04 四臂、配对与分组](../../automation_reports/CV-SincNet/20261205-phase1-observation-gain-lora-wisig-s2026120541-r04/report.md)
+
+R180 同时用本侧合法源仿真的无附加噪声观测监督两个阶段的实际测量。R181 保留这一目标，将恢复监督与算子正向／伴随探针都放在同一个源仿真对齐相位坐标。两侧从零训练，网络和推理前向一致。R181 的两侧训练已启动，源训练相位核查使用 R60 缓存，正式目标读取为零。 [R180 配方](../../automation_reports/CV-SincNet/20261207-phase1-r168-carried-noiseless-lora-wisig-s2026120541-r180/report.md) · [R181 配方与源相位核查](../../automation_reports/CV-SincNet/20261207-phase1-r168-phase-aligned-lora-wisig-s2026120541-r181/report.md)
