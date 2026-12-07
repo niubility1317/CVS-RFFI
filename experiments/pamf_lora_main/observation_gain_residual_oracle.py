@@ -38,6 +38,7 @@ PRIOR_SOLVE_OVERLAP_RUN = "20261207-diagnostic-source-v-prior-solve-overlap-lora
 JOINT_OBSERVATION_RUN = "20261207-diagnostic-source-v-joint-observation-evidence-lora-wisig-s2026120541-r146"
 SIMULATOR_ASSISTED_RUN = "20261207-diagnostic-source-v-simulator-assisted-lora-wisig-s2026120541-r147"
 INVERSE_GAIN_RUN = "20261207-phase1-simulator-inverse-real-gain-lora-wisig-s2026120541-r148"
+EARLY_REFERENCE_RUN = "20261207-diagnostic-source-v-early-late-reference-lora-wisig-s2026120541-r149"
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
 PARENT, ARM = protocol.GAIN_RESIDUAL_RUN, "rhs_adjoint"
 MODES = ("raw", "learned", "off", "oracle_real", "oracle_real_capped", "exact_direction_equal",
@@ -195,6 +196,15 @@ INVERSE_GAIN_CONTRASTS = (
     ("inverse_conditional", "inverse_fixed"), ("inverse_conditional", "learned"),
     *((arm, ref) for arm in INVERSE_GAIN_MODES[3:] for ref in ("strongest", "primary_control", "other_control")),
 )
+EARLY_REFERENCE_MODES = ("raw", "learned", "off", "coarse", "first_solved", "early_equal", "early_equal_final",
+                         "late_equal", "early_half", "early_half_final", "full_timed_reference", "native_clean")
+EARLY_REFERENCE_CONTRASTS = (
+    ("first_solved", "coarse"), ("early_equal", "coarse"), ("early_equal", "first_solved"),
+    ("late_equal", "first_solved"),
+    ("early_equal", "late_equal"), ("early_equal_final", "early_equal"), ("early_equal_final", "learned"),
+    ("early_half", "early_equal"), ("early_half_final", "early_half"), ("native_clean", "full_timed_reference"),
+    *((arm, "strongest") for arm in ("early_equal_final", "late_equal", "early_half", "early_half_final", "full_timed_reference")),
+)
 
 
 class Diagnostic(NamedTuple):
@@ -240,6 +250,8 @@ def diagnostic(run_id):
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", SIMULATOR_ASSISTED_MODES, SIMULATOR_ASSISTED_CONTRASTS)
     if run_id == INVERSE_GAIN_RUN:
         return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", INVERSE_GAIN_MODES, INVERSE_GAIN_CONTRASTS)
+    if run_id == EARLY_REFERENCE_RUN:
+        return Diagnostic(protocol.JOINT_UPDATE_RUN, "calibrated", EARLY_REFERENCE_MODES, EARLY_REFERENCE_CONTRASTS)
     raise ValueError("Expected a registered source residual-oracle run")
 
 
@@ -590,6 +602,7 @@ def precision_direction_readouts(model, raw, noiseless, _oracle):
 class PriorReference(NamedTuple):
     canonical: torch.Tensor
     action: object
+    native_clean: torch.Tensor | None = None
 
 
 def frozen_second_equation(model, raw):
@@ -1072,6 +1085,74 @@ def joint_observation_readouts(model, raw, noiseless, reference):
     return output, metrics
 
 
+def early_reference_readouts(model, raw, _noiseless, reference):
+    cfg = model.config
+    if (cfg.get("joint_update") != "calibrated" or (cfg["solve_strength"], cfg["cg_steps"]) != (.7, 4)
+            or not cfg.get("observation_frame") or reference.native_clean is None):
+        raise ValueError("Expected R145 calibrated and its matched native source reference")
+    learned = model._restore(raw, capture=True)
+    off = model._restore(raw, solve_gain_mode="off")
+    scale = rms(raw)
+    raw_norm = nonzero(precise_prior_norm(raw / scale))
+    coarse = learned.coarse / scale
+    first = learned.stages[0].trajectory[2] / scale
+    final = learned.stages[1].trajectory[2] / scale
+    target = align_shape(reference.canonical / scale, coarse)
+    early_gap, late_gap = target - coarse, target - first
+    base_length = precise_prior_norm(first - coarse) + precise_prior_norm(final - first)
+    early_distance, late_distance = precise_prior_norm(early_gap), precise_prior_norm(late_gap)
+    direction = early_gap / nonzero(early_distance)
+    late_projection = (direction.conj() * late_gap).real.sum(-1, keepdim=True).clamp_min(0.)
+    dose = torch.minimum(base_length, torch.minimum(early_distance, late_projection))
+    delta = dose * direction
+    solve = restoration.solve_receive_increment
+
+    def replace_first(delta):
+        solves = 0
+
+        def update(*args, **kwargs):
+            nonlocal solves
+            solves += 1
+            return delta if solves == 1 else solve(*args, **kwargs)
+
+        with patch.object(restoration, "solve_receive_increment", side_effect=update):
+            output = model._restore(raw, capture=True)
+        if (solves != 2 or not torch.equal(output.coarse, learned.coarse)
+                or not torch.equal(output.timing.gate, learned.timing.gate)):
+            raise ValueError("The source intervention altered the coarse state or timing")
+        written = output.stages[0].trajectory[2] / scale - coarse
+        if not bool((precise_prior_norm(written - delta) <= 5e-6 * raw_norm).all()):
+            raise ValueError("The replacement did not enter the first physical writeback")
+        return output
+
+    early = replace_first(delta)
+    half = replace_first(.5 * early_gap)
+    early_actual = early.stages[0].trajectory[2] / scale - coarse
+    late_written = first + delta
+    late_actual = late_written - first
+    early_error = (precise_prior_norm(early_actual) - dose).abs()
+    late_error = (precise_prior_norm(late_actual) - dose).abs()
+    match = torch.maximum(early_error, late_error) <= 5e-6 * raw_norm
+    vector_match = precise_prior_norm(early_actual - late_actual) <= 5e-6 * raw_norm
+    if not bool((match & vector_match).all()):
+        raise ValueError("Expected the same delivered early and late reference vectors")
+    metrics = dict(equal_dose_match=match.flatten().tolist(),
+                   equal_vector_dose_match=vector_match.flatten().tolist(),
+                   distance_capped_dose_count=(dose < base_length).flatten().tolist(),
+                   zero_edit_dose_count=(dose == 0.).flatten().tolist())
+    for name, size in (("learned_path_length", base_length), ("equal_edit", dose),
+                       ("coarse_reference_gap", early_distance), ("first_reference_gap", late_distance),
+                       ("early_real_second_step", precise_prior_norm(
+                           early.stages[1].trajectory[2] / scale - early.stages[0].trajectory[2] / scale)),
+                       ("half_real_second_step", precise_prior_norm(
+                           half.stages[1].trajectory[2] / scale - half.stages[0].trajectory[2] / scale))):
+        metrics[name] = (size / raw_norm).flatten().tolist()
+    readout = learned.timing.apply
+    return [raw, learned.restored, off.restored, readout(learned.coarse), readout(learned.stages[0].trajectory[2]),
+            readout(early.stages[0].trajectory[2]), early.restored, readout(late_written * scale),
+            readout(half.stages[0].trajectory[2]), half.restored, readout(target * scale), reference.native_clean], metrics
+
+
 class SimulatorReceiveMetadata(NamedTuple):
     action: object
     expected_noise_power: torch.Tensor
@@ -1231,7 +1312,7 @@ def factorial_interaction(hits):
             - hits["exact_noise"] + hits["learned"])
 
 
-def traced_batch(clean, raw, scene, render, device, *, include_canonical=False):
+def traced_batch(clean, raw, scene, render, device, *, include_canonical=False, include_native_clean=False):
     parts = [exact.traced_packet(clean_i, raw_i, scene, trace)
              for clean_i, raw_i, trace in zip(clean, raw, render, strict=True)]
     signals, actions, canonical, errors = zip(*parts, strict=True)
@@ -1239,7 +1320,8 @@ def traced_batch(clean, raw, scene, render, device, *, include_canonical=False):
     operator = oracle_batch(actions)
     if include_canonical:
         waveform = shared.source_iq_tensor(np.asarray(canonical, dtype=np.complex64), device)
-        operator = PriorReference(waveform, operator)
+        native = shared.source_iq_tensor(np.asarray(clean, dtype=np.complex64), device) if include_native_clean else None
+        operator = PriorReference(waveform, operator, native)
     return signal, operator, list(errors)
 
 
@@ -1255,6 +1337,7 @@ def predict(runtime, side):
                  PRIOR_COMPONENT_RUN: component_prior_readouts,
                  PRIOR_SOLVE_OVERLAP_RUN: prior_solve_overlap_readouts,
                  JOINT_OBSERVATION_RUN: joint_observation_readouts,
+                 EARLY_REFERENCE_RUN: early_reference_readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     release_code = (Path(rt["release_root"]) / "code").resolve()
@@ -1283,12 +1366,14 @@ def predict(runtime, side):
 
     smoke = shared.source_iq_tensor(protocol.original.packets(source, source_ids[:2], side), "cuda")
     clean_smoke = np.asarray(smoke.tolist(), dtype=np.complex64)
-    full_reference = rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
+    native_reference = rt["run_id"] == EARLY_REFERENCE_RUN
+    full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
         if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, INVERSE_GAIN_RUN):
             return simulator_metadata_batch(clean, received, scene, render, "cuda")
-        return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference)
+        return traced_batch(clean, received, scene, render, "cuda", include_canonical=full_reference,
+                            include_native_clean=native_reference)
 
     noiseless, oracle, _ = diagnostic_batch(clean_smoke, clean_smoke, "clean", (None,) * len(smoke))
     for wave in readouts(model, smoke, noiseless, oracle)[0]:
@@ -1398,6 +1483,10 @@ def expected(rt):
         evidence.update(metadata_inputs=["applied_receive_action", "nominal_noise_power"],
                         inverse="exact_real_banded_ridge", native_timing_for_simulator_action=True,
                         exact_noise_inputs=0, clean_reference_inputs=0)
+    if rt["run_id"] == EARLY_REFERENCE_RUN:
+        evidence.update(solve_strength=.7, cg_steps=4, reference="native_source_aligned_to_coarse_shape",
+                        common_dose="identical_coarse_direction_vector_capped_at_both_origins",
+                        early_second_solve="fully_recomputed", includes_native_clean=True)
     return evidence
 
 
@@ -1495,7 +1584,8 @@ def score(runtime):
                         hits[first], hits[second], dose_by_mode[first], dose_by_mode[second],
                         rx, cells, rng, screen["draws"])
                 results[scene]["matched_dose_contrasts"] = matched
-            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, STAGE_BALANCE_RUN):
+            if rt["run_id"] in (FACTORIAL_RUN, RECEIVER_DOSE_RUN, PRIOR_ACTION_RUN, ACTION_GAUGE_RUN,
+                                STAGE_BALANCE_RUN, EARLY_REFERENCE_RUN):
                 if rt["run_id"] == FACTORIAL_RUN:
                     values = factorial_interaction(hits)
                 elif rt["run_id"] == RECEIVER_DOSE_RUN:
@@ -1504,6 +1594,8 @@ def score(runtime):
                     values = hits["partial_both"].astype(np.int8) - hits["partial_prior"] - hits["exact_action"] + hits["off"]
                 elif rt["run_id"] == ACTION_GAUGE_RUN:
                     values = hits["aligned_both"].astype(np.int8) - hits["aligned_action"] - hits["exact_noise"] + hits["off"]
+                elif rt["run_id"] == EARLY_REFERENCE_RUN:
+                    values = hits["early_equal"].astype(np.int8) - hits["coarse"] - hits["late_equal"] + hits["first_solved"]
                 else:
                     values = hits["half_both"].astype(np.int8) - hits["half_first"] - hits["half_second_prior"] + hits["learned"]
                 results[scene]["interaction"] = dict(net=int(values.sum()), delta_pp=float(values.mean() * 100),
