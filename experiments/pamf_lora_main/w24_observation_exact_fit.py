@@ -18,19 +18,21 @@ from .w24_observation_anchor_run import (
 )
 from .w24_observation_debias_fit import HOLDOUT_PER_RX, bias_risk, independent_panels
 from .w24_observation_residual import (
-    CHIRP_POINTS, WienerDirectionCalibratedRefinement, WienerPeerShapeRefinement, WienerShapeRefinement,
-    chirp_shape, keep_low_noise, observation_context, offband_power,
+    CHIRP_POINTS, WienerDirectionCalibratedRefinement, WienerFactorizedShapeRefinement, WienerPeerShapeRefinement,
+    WienerShapeRefinement, chirp_common_axis, chirp_shape, coherent_chirp_edit,
+    keep_low_noise, observation_context, offband_power,
 )
 
 
 PANEL_SEED = SEED + 46
 DIRECTION_PANEL_SEED = SEED + 57
+FACTORIZED_PANEL_SEED = SEED + 68
 PER_RX_VIEW = 96
 METRICS = ('parent_feasible_error_power', 'corrected_feasible_error_power',
            'parent_center_error_power', 'corrected_center_error_power', 'oracle_center_error_power')
 
 
-def exact_panels(rx, *, calibrated=False):
+def exact_panels(rx, *, calibrated=False, factorized=False):
     old_fit = training_panel(rx, expanded=True)
     calibration = calibration_rows(rx, old_fit)
     available = np.ones(len(rx), dtype=bool)
@@ -40,11 +42,13 @@ def exact_panels(rx, *, calibrated=False):
         fit, holdout, _ = independent_panels(rx, shape=shape)
         available[fit.ravel()] = False
         available[holdout] = False
-    if calibrated:
-        fit, holdout, _ = exact_panels(rx)
-        available[fit.ravel()] = False
-        available[holdout] = False
-    rng = np.random.default_rng(DIRECTION_PANEL_SEED if calibrated else PANEL_SEED)
+    if calibrated or factorized:
+        for old_calibration in ((False, True) if factorized else (False,)):
+            fit, holdout, _ = exact_panels(rx, calibrated=old_calibration)
+            available[fit.ravel()] = False
+            available[holdout] = False
+    seed = FACTORIZED_PANEL_SEED if factorized else DIRECTION_PANEL_SEED if calibrated else PANEL_SEED
+    rng = np.random.default_rng(seed)
     count = len(VIEWS) * PER_RX_VIEW
     rows = np.stack([rng.choice(np.flatnonzero((rx == name) & available), count + HOLDOUT_PER_RX,
                                replace=False) for name in SOURCE])
@@ -99,10 +103,21 @@ def calibrated_risk(frontend, direction, target, gain):
             + .15 * bias_risk(frontend, direction, target) + .35 * gain_risk(*native, gain))
 
 
+def factorized_risk(frontend, common, private, reference, axis, target):
+    shared = coherent_chirp_edit(common, reference, axis)
+    local = private - coherent_chirp_edit(private, reference, axis)
+    target_shared = coherent_chirp_edit(target, reference, axis)
+    target_local = target - target_shared
+    chirps = tuple(x.unflatten(-1, (8, CHIRP_POINTS)) for x in (shared, target_shared))
+    return (.55 * bias_risk(frontend, shared + local, target) + .30 * bias_risk(frontend, shared, target_shared)
+            + .15 * bias_risk(frontend, local, target_local) + .25 * signed_direction_risk(*chirps))
+
+
 @torch.no_grad()
-def heldout_summary(head, dura, threshold, frontend, observations, *, track_direction=False):
+def heldout_summary(head, dura, threshold, frontend, observations, *, track_direction=False, track_coherence=False):
     moments = []
     directional = []
+    coherence_errors = []
     for raw, _, reference in observations:
         inputs, target, error = exact_terms(head, dura, raw, reference)
         active = offband_power(inputs[0]) > threshold
@@ -114,6 +129,20 @@ def heldout_summary(head, dura, threshold, frontend, observations, *, track_dire
         errors = (feasible, feasible - delta, parent_error, parent_error - delta, oracle_error)
         center = [frontend.aperture(x)[..., :-2 * EDGE].abs().square().mean(dim=(-2, -1)) for x in errors]
         moments.extend(torch.stack(center, dim=-1).tolist())
+        if track_coherence:
+            reference = inputs[0] - inputs[2]
+            axis = chirp_common_axis(reference)
+            if isinstance(head, WienerFactorizedShapeRefinement):
+                common, private, _, _ = head.proposals(*inputs)
+                common = keep_low_noise(torch.zeros_like(common), coherent_chirp_edit(common, reference, axis), active)
+                private = keep_low_noise(torch.zeros_like(private), private - coherent_chirp_edit(private, reference, axis), active)
+            else:
+                common = coherent_chirp_edit(delta, reference, axis)
+                private = delta - common
+            target_common = coherent_chirp_edit(feasible, reference, axis)
+            errors = (target_common - common, feasible - target_common - private)
+            center = [frontend.aperture(x)[..., :-2 * EDGE].abs().square().mean(dim=(-2, -1)) for x in errors]
+            coherence_errors.extend(torch.stack(center, dim=-1).tolist())
         if track_direction:
             edit, exact = (x.unflatten(-1, (8, CHIRP_POINTS))[active] for x in (delta, target))
             power = exact.abs().square().sum(-1)
@@ -131,6 +160,11 @@ def heldout_summary(head, dura, threshold, frontend, observations, *, track_dire
         total, positive, transverse = np.sum(directional, axis=0)
         result.update(native_edit_energy=float(total), native_forward_fraction=float(positive / total) if total else None,
                       native_transverse_fraction=float(transverse / total) if total else None)
+    if track_coherence:
+        power = np.asarray(coherence_errors).mean(0)
+        if not np.isfinite(power).all():
+            raise ValueError('Factorized holdout metrics must be finite')
+        result['mean_coherence_error_center'] = power.tolist()
     return result
 
 
@@ -139,12 +173,14 @@ def fit_exact_shape(rt):
     contract = source_contract(source)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
     calibrated = rt.get('direction_calibrated', False)
-    parent, threshold = (direction_backbone if calibrated else exact_shape_parent)(rt, contract)
+    factorized = rt.get('factorized_shape', False)
+    warm_start = calibrated or factorized
+    parent, threshold = (direction_backbone if warm_start else exact_shape_parent)(rt, contract)
     if not 0 < threshold < 1:
         raise ValueError('The frozen parent source gate is invalid')
     peer = rt.get('exact_peer', False)
     torch.manual_seed(SEED)
-    constructor = WienerDirectionCalibratedRefinement if calibrated else (
+    constructor = WienerFactorizedShapeRefinement if factorized else WienerDirectionCalibratedRefinement if calibrated else (
         WienerPeerShapeRefinement if peer else WienerShapeRefinement
     )
     head = constructor(parent).to(DEVICE)
@@ -152,7 +188,7 @@ def fit_exact_shape(rt):
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
 
-    panels, holdout, cal_count = exact_panels(rx, calibrated=calibrated)
+    panels, holdout, cal_count = exact_panels(rx, calibrated=calibrated, factorized=factorized)
     i = panels[-1, 0]
     probe = exact_views(VIEWS[-1], (ids[i], rx[i], data[i]))
     raw, opposite, reference = (as_iq(x[None]) for x in probe)
@@ -163,12 +199,12 @@ def fit_exact_shape(rt):
         edit = head.removed_delta(*inputs)
         results, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         value = bias_risk(frontend, edit, target)
-        initial = parent.removed_delta(*inputs) if calibrated else torch.zeros_like(edit)
+        initial = parent.removed_delta(*inputs) if warm_start else torch.zeros_like(edit)
         if (not torch.equal(edit, initial) or not value.isfinite() or not value > 0
                 or not (error - target).abs().square().sum() < error.abs().square().sum()
                 or any(x.shape != raw.shape or not x.isfinite().all() for x in results)):
             raise ValueError('Real U smoke must preserve the initial parent and have a feasible nonzero correction')
-    parity = {'r35_initial_parity': True} if calibrated else {'zero_refinement_parity': True}
+    parity = {'r35_initial_parity': True} if warm_start else {'zero_refinement_parity': True}
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0, exact_peer=peer, **parity))
     print('OBSERVATION_EXACT_SHAPE_SMOKE PASS', flush=True)
 
@@ -184,13 +220,16 @@ def fit_exact_shape(rt):
     del cached
     steps = update_budget(rt)
     width = panels.shape[1] * 2
-    rng = np.random.default_rng((DIRECTION_PANEL_SEED if calibrated else PANEL_SEED) + 1)
-    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4 if calibrated else 3e-4, weight_decay=1e-4)
+    seed = FACTORIZED_PANEL_SEED if factorized else DIRECTION_PANEL_SEED if calibrated else PANEL_SEED
+    rng = np.random.default_rng(seed + 1)
+    optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4 if warm_start else 3e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         indices = tensor(rng.choice(width, BATCH, replace=False).astype(np.int64) + width * scene, DEVICE)
         *inputs, target = (value[indices] for value in values)
-        if calibrated:
+        if factorized:
+            loss = factorized_risk(frontend, *head.proposals(*inputs), target)
+        elif calibrated:
             direction, gain = head.direction_and_gain(*inputs)
             loss = calibrated_risk(frontend, direction, target, gain)
         else:
@@ -211,13 +250,17 @@ def fit_exact_shape(rt):
     with ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
             views = batch_views(data, ids, rx, holdout, scene, pool)
-            if calibrated:
+            if warm_start:
                 views = list(views)
-                prior[scene] = heldout_summary(parent, dura, threshold, frontend, views, track_direction=True)
-            scores[scene] = heldout_summary(head, dura, threshold, frontend, views, track_direction=calibrated)
+                prior[scene] = heldout_summary(parent, dura, threshold, frontend, views,
+                                               track_direction=True, track_coherence=factorized)
+            scores[scene] = heldout_summary(head, dura, threshold, frontend, views,
+                                            track_direction=warm_start, track_coherence=factorized)
     holdout_record = dict(source_role='U_s', target_reads=0, by_scene=scores, metrics=list(METRICS))
     if calibrated:
         holdout_record['direction_parent_by_scene'] = prior
+    if factorized:
+        holdout_record['factorized_parent_by_scene'] = prior
     write(root / 'source-u-holdout.json', holdout_record)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
@@ -228,4 +271,5 @@ def fit_exact_shape(rt):
           source_contract=contract['protocol'], parent=DURA_RUN, paired_identity=True, peer_reference=True,
           expanded_peer=True, center_phase=True, wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN,
           exact_peer=peer, direction_calibrated=calibrated,
-          direction_parent=WIENER_EXACT_PEER_RUN if calibrated else None))
+          direction_parent=WIENER_EXACT_PEER_RUN if calibrated else None, factorized_shape=factorized,
+          factorized_parent=WIENER_EXACT_PEER_RUN if factorized else None))

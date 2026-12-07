@@ -1,6 +1,7 @@
 """Estimate additive complex interference in DURA's observation coordinates."""
 
 import math
+from copy import deepcopy
 from functools import partial
 
 import torch
@@ -313,7 +314,7 @@ class WienerComplexRefinement(nn.Module):
     def edit_parameters(self, features):
         return self.refinement(features)
 
-    def removed_delta(self, observed, predicted_received, removed, log_variance):
+    def refinement_context(self, observed, predicted_received, removed, log_variance):
         sense, noise, error = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
                                for x in (observed, removed, observed - predicted_received))
         baseline = sense - noise
@@ -325,11 +326,17 @@ class WienerComplexRefinement(nn.Module):
         iq = [pair((field * frame.conj()).flatten(0, 1)) for field in fields]
         level = log_variance[:, None, None, None].expand(-1, 8, 1, CHIRP_POINTS).flatten(0, 1) / 8
         context = self.context_features(baseline, frame)
-        radial, tangent, return_noise = self.edit_parameters(torch.cat((*iq, level, *context), dim=1)).tanh().unbind(1)
-        radial, tangent, return_noise = (x.reshape_as(baseline.real) for x in (radial, tangent, return_noise))
+        return torch.cat((*iq, level, *context), dim=1), frame, noise, sigma
+
+    def synthesize_edit(self, parameters, frame, noise, sigma):
+        radial, tangent, return_noise = (x.reshape_as(frame.real) for x in parameters.tanh().unbind(1))
         local_edit = .5 * sigma * frame * self.smooth(torch.complex(radial, tangent), 9)
         edit = local_edit + .5 * return_noise * noise
         return -(edit * self.chirp).flatten(-2)
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance):
+        fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)
+        return self.synthesize_edit(self.edit_parameters(fields), *context)
 
     def residual_and_baseline(self, observed, predicted_received):
         removed, log_variance = self.parent_terms(observed, predicted_received)
@@ -401,6 +408,41 @@ class WienerDirectionCalibratedRefinement(WienerPeerShapeRefinement):
     def removed_delta(self, observed, predicted_received, removed, log_variance):
         direction, gain = self.direction_and_gain(observed, predicted_received, removed, log_variance)
         return (direction.unflatten(-1, (8, CHIRP_POINTS)) * gain).flatten(-2)
+
+
+def chirp_common_axis(reference):
+    """Estimate the packet's coherent chirp axis from the frozen receive estimate."""
+    chirps = reference.unflatten(-1, (8, CHIRP_POINTS))
+    index = chirps.abs().square().sum(-1).argmax(-1, keepdim=True)
+    anchor = chirps.gather(1, index[..., None].expand(-1, 1, CHIRP_POINTS))
+    gains = (chirps * anchor.conj()).sum(-1, keepdim=True)
+    return gains / torch.linalg.vector_norm(gains, dim=-2, keepdim=True).clamp_min(1e-12)
+
+
+def coherent_chirp_edit(edit, reference, axis):
+    chirps = edit.unflatten(-1, (8, CHIRP_POINTS))
+    profile = (axis.conj() * chirps).sum(-2, keepdim=True)
+    return chirp_shape((axis * profile).flatten(-2), reference)
+
+
+class WienerFactorizedShapeRefinement(WienerPeerShapeRefinement):
+    """Use separately supervised coherent and per-chirp correction branches."""
+    def __init__(self, backbone):
+        super().__init__(backbone.parent)
+        self.refinement.load_state_dict(backbone.refinement.state_dict())
+        self.refinement = nn.ModuleDict({'common': self.refinement, 'private': deepcopy(self.refinement)})
+
+    def proposals(self, observed, predicted_received, removed, log_variance):
+        fields, *context = self.refinement_context(observed, predicted_received, removed, log_variance)
+        reference = observed - removed
+        axis = chirp_common_axis(reference)
+        common, private = (chirp_shape(self.synthesize_edit(branch(fields), *context), reference)
+                           for branch in self.refinement.values())
+        return common, private, reference, axis
+
+    def removed_delta(self, observed, predicted_received, removed, log_variance):
+        common, private, reference, axis = self.proposals(observed, predicted_received, removed, log_variance)
+        return private + coherent_chirp_edit(common - private, reference, axis)
 
 
 class SplitObservationResidual(nn.Module):

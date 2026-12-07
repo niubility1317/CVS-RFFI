@@ -611,7 +611,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
 
 
 @pytest.mark.parametrize('method', ['complex', 'debias', 'shape', 'shape-stable', 'exact-shape', 'exact-peer',
-                                    'direction-calibrated'])
+                                    'direction-calibrated', 'factorized-shape'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -629,8 +629,9 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
 
     runs = project / 'runs'
     calibrated = method == 'direction-calibrated'
-    exact = method.startswith('exact') or calibrated
-    run_constant = 'DIRECTION' if calibrated else method.replace('-', '_').upper()
+    factorized = method == 'factorized-shape'
+    exact = method.startswith('exact') or calibrated or factorized
+    run_constant = 'DIRECTION' if calibrated else 'FACTORIZED' if factorized else method.replace('-', '_').upper()
     fit_root = str(runs / getattr(runner, f'WIENER_{run_constant}_RUN'))
     assert runtime['run_root'] == runtime['fit_root'] == fit_root
     key = 'wiener_exact_shape' if exact else f'wiener_{method.split("-")[0]}'
@@ -646,9 +647,10 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
         assert runtime['wiener_debias_fit_root'] in runtime['external_releases']
     if exact:
         assert runtime['wiener_shape_fit_root'] == str(runs / runner.WIENER_SHAPE_RUN)
-        assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated)
-    if calibrated:
-        assert runtime['direction_calibrated']
+        assert runtime['exact_peer'] == (method == 'exact-peer' or calibrated or factorized)
+    if calibrated or factorized:
+        assert runtime['direction_calibrated'] == calibrated
+        assert runtime['factorized_shape'] == factorized
         assert runtime['wiener_exact_peer_fit_root'] == str(runs / runner.WIENER_EXACT_PEER_RUN)
         assert runtime['wiener_exact_peer_fit_root'] in runtime['external_releases']
 
@@ -846,8 +848,10 @@ def test_exact_shape_source_panel_excludes_prior_fit_calibration_and_holdout():
     assert len(heldout) == 100 and size == 600 and table.shape == first.shape
     direction, direction_holdout, _ = fit.exact_panels(rx, calibrated=True)
     assert direction.shape == table.shape and direction_holdout.shape == heldout.shape
+    factorized, factorized_holdout, _ = fit.exact_panels(rx, factorized=True)
+    assert factorized.shape == table.shape and factorized_holdout.shape == heldout.shape
     combined = np.concatenate((first.ravel(), ca, p2.ravel(), h2, p3.ravel(), h3, table.ravel(), heldout,
-                               direction.ravel(), direction_holdout))
+                               direction.ravel(), direction_holdout, factorized.ravel(), factorized_holdout))
     assert np.unique(combined).size == len(combined)
 
 
@@ -892,6 +896,51 @@ def test_signed_shape_and_gain_losses_distinguish_reversed_edits():
     torch.testing.assert_close(gain_risk(2 * target, target, gain), torch.tensor(0.))
     torch.testing.assert_close(gain_risk(-target, target, torch.zeros_like(gain)), torch.tensor(0.))
     assert gain_risk(-target, target, gain) > 0
+
+
+def test_coherent_shape_keeps_the_repeatable_edit_and_eliminates_chirp_gain():
+    from experiments.pamf_lora_main.w24_observation_residual import chirp_common_axis, coherent_chirp_edit
+
+    carrier = torch.exp(1j * torch.arange(8) / 2)[None, :, None]
+    waveform = torch.ones((1, 1, 1024), dtype=torch.complex64)
+    base = (carrier * waveform).flatten(-2)
+    shape = torch.tensor([-1j, 1j], dtype=torch.complex64).repeat(512)[None, None]
+    common = carrier * shape
+    private = common * torch.tensor([1, -1] * 4)[None, :, None]
+    mixed = (common + private + .25j * carrier * waveform).flatten(-2)
+    actual = coherent_chirp_edit(mixed, base, chirp_common_axis(base)).unflatten(-1, (8, 1024))
+    torch.testing.assert_close(actual, common)
+    gain = (actual * (carrier * waveform).conj()).mean(-1)
+    torch.testing.assert_close(gain, torch.zeros_like(gain), atol=2e-7, rtol=0)
+
+
+def test_factorized_shape_inherits_r35_and_trains_both_branches():
+    from experiments.pamf_lora_main.w24_observation_exact_fit import factorized_risk
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        WienerFactorizedShapeRefinement, WienerPeerShapeRefinement, chirp_shape,
+    )
+
+    class Parent(torch.nn.Module):
+        pass
+
+    class Aperture:
+        def aperture(self, values):
+            return values.unflatten(-1, (8, 1024))[..., :432]
+
+    backbone = WienerPeerShapeRefinement(Parent())
+    with torch.no_grad():
+        backbone.refinement[-1].bias.copy_(torch.tensor([.25, .1, -.4]))
+    head = WienerFactorizedShapeRefinement(backbone)
+    torch.manual_seed(20261208)
+    observed = torch.randn(1, 8192, dtype=torch.complex64)
+    inputs = observed, observed, .25 * observed, torch.zeros(1)
+    torch.testing.assert_close(head.removed_delta(*inputs), backbone.removed_delta(*inputs), atol=0, rtol=0)
+    target = chirp_shape(.1 * torch.randn_like(observed), .75 * observed)
+    loss = factorized_risk(Aperture(), *head.proposals(*inputs), target)
+    loss.backward()
+    for branch in head.refinement.values():
+        grad = branch[-1].bias.grad
+        assert grad is not None and grad.isfinite().all() and grad.abs().sum() > 0
 
 
 def test_direction_audit_separates_signed_oracle_progress_from_wrong_shape():
