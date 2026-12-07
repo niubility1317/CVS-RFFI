@@ -25,7 +25,7 @@ from .w24_native_training import DURA_RUN
 from .w24_observation_anchor_run import (
     PEER_WIENER_RUN, WIENER_BALANCED_RUN, WIENER_BAND_SUPERVISION_RUN, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_EXACT_PEER_RUN,
     WIENER_FACTORIZED_RUN, WIENER_FULL_PHASE_RUN, WIENER_JOINT_SHAPE_RUN, WIENER_MIDDLE_PHASE_RUN,
-    WIENER_PACKET_GEOMETRY_RUN, WIENER_PHASE_RUN,
+    WIENER_OUTER_PHASE_RUN, WIENER_PACKET_GEOMETRY_RUN, WIENER_PHASE_RUN,
     WIENER_PRIVATE_RESPONSE_RUN, WIENER_SHAPE_RUN, WIENER_SPECTRAL_DIRECTION_RUN,
     direction_backbone, frozen, joint_shape_backbone, phase_backbone, spectral_backbone,
 )
@@ -34,7 +34,8 @@ from .w24_observation_private_fit import packet_signature
 from .w24_observation_residual import (
     CHIRP_POINTS, carrier_band_coordinates, chirp_shape, coherent_chirp_edit, gain_free_band,
     keep_low_noise, middle_phase_edit, mixed_shape_direction, observation_context, offband_power,
-    private_chirp_edit, private_chirp_geometry, protected_outer_edit, protected_outer_phase, split_local_quadrature,
+    private_chirp_edit, private_chirp_geometry, protected_outer_edit, protected_outer_phase, protected_outer_split,
+    split_local_quadrature,
 )
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch
 from .w24_packet_reconstruction import source_tools
@@ -52,6 +53,7 @@ BAND_SWAP_RUN = '20261208-diagnostic-lora-dura-middle-band-swap-s2026112559-r01'
 MIDDLE_QUADRATURE_RUN = '20261208-diagnostic-lora-dura-middle-quadrature-s2026112559-r01'
 PHASE_SPAN_RUN = '20261208-diagnostic-lora-dura-r31-phase-span-s2026112559-r01'
 PHASE_EXCHANGE_RUN = '20261208-diagnostic-lora-dura-learned-phase-band-exchange-s2026112559-r01'
+OUTER_SPLIT_RUN = '20261208-diagnostic-lora-dura-protected-outer-band-split-s2026112559-r01'
 MODES = ('direct', 'exact_noise', 'shape_parent', 'learned', 'half_learned',
          'oracle_aligned_only', 'oracle_transverse_only', 'half_exact_shape', 'exact_shape')
 METRICS = ('learned_edit_power', 'aligned_edit_power', 'transverse_edit_power',
@@ -103,6 +105,10 @@ PHASE_EXCHANGE_MODES = ('direct', 'exact_noise', 'r31', 'learned', 'full_phase',
                         'exact_phase', 'exact_shape')
 PHASE_EXCHANGE_METRICS = ('swapped_outer_power', 'matched_oracle_outer_power', 'exact_oracle_outer_power',
                           'outer_exchange_cosine', 'reverse_swap_power')
+OUTER_SPLIT_MODES = ('direct', 'exact_noise', 'r55', 'learned', 'without_near', 'without_far', 'matched_near',
+                     'matched_far', 'matched_both', 'exact_outer')
+OUTER_SPLIT_METRICS = ('learned_near_power', 'learned_far_power', 'matched_near_power', 'matched_far_power',
+                       'exact_near_power', 'exact_far_power', 'cross_band_remainder_power', 'learned_outer_power')
 
 
 def split_direction(edit, exact_edit):
@@ -394,7 +400,25 @@ def phase_exchange_readouts(head, full_head, dura, threshold, raw, exact):
     return outputs, torch.stack((*powers, cosine.clamp(-1, 1), reverse_swap.abs().square().mean(-1)), dim=-1)
 
 
+def outer_split_readouts(head, dura, threshold, raw, exact):
+    scale, observed, removed, learned, target, _, _ = response_terms(head, dura, raw, exact)
+    baseline = observed - removed
+    near, far, remainder = protected_outer_split(learned, baseline, head.chirp)
+    oracle = protected_outer_phase(target, baseline, head.chirp)
+    oracle_near, oracle_far, _ = protected_outer_split(oracle, baseline, head.chirp)
+    matched_near, matched_far = (match_edit_norm(new, old) for new, old in ((oracle_near, near), (oracle_far, far)))
+    edits = (torch.zeros_like(learned), learned, learned - near, learned - far,
+             learned - near + matched_near, learned - far + matched_far, (matched_near + matched_far) + remainder,
+             oracle)
+    active = offband_power(observed) > threshold
+    outputs = (raw, exact, *(keep_low_noise(raw, (observed - (removed + edit)) * scale, active) for edit in edits))
+    powers = (near, far, matched_near, matched_far, oracle_near, oracle_far, remainder, learned)
+    return outputs, torch.stack([x.abs().square().mean(-1) for x in powers], dim=-1)
+
+
 def audit_modes(rt):
+    if rt.get('outer_split', False):
+        return OUTER_SPLIT_MODES, OUTER_SPLIT_METRICS
     if rt.get('phase_exchange', False):
         return PHASE_EXCHANGE_MODES, PHASE_EXCHANGE_METRICS
     if rt.get('phase_span', False):
@@ -430,9 +454,12 @@ def predict(rt):
     quadrature = rt.get('middle_quadrature', False)
     phase_span = rt.get('phase_span', False)
     phase_exchange = rt.get('phase_exchange', False)
+    outer_split = rt.get('outer_split', False)
     balanced = rt.get('balanced_directions', False) and not (packet or spectral)
     modes, metric_names = audit_modes(rt)
-    if phase_exchange:
+    if outer_split:
+        render = partial(outer_split_readouts, head)
+    elif phase_exchange:
         full_head, _ = phase_backbone(rt, contract, full_band=True)
         render = partial(phase_exchange_readouts, head, full_head)
     elif phase_span:
@@ -475,7 +502,8 @@ def predict(rt):
     print('OBSERVATION_SHAPE_DIRECTION_SMOKE PASS', flush=True)
 
     rows, rx, ids = panel(source, contract)
-    parent_root = rt['wiener_exact_peer_fit_root'] if factorized else rt['wiener_shape_fit_root']
+    parent_root = (rt['wiener_middle_phase_fit_root'] if outer_split else
+                   rt['wiener_exact_peer_fit_root'] if factorized else rt['wiener_shape_fit_root'])
     archives = [(Path(parent_root), ('chirp_noise_only',)), (Path(rt['fit_root']), ('direct', 'exact_noise', 'chirp_noise_only'))]
     if balanced:
         archives.append((Path(rt['wiener_joint_shape_fit_root']), ('chirp_noise_only',)))
@@ -552,6 +580,7 @@ def main():
     audit.add_argument('--middle-quadrature', action='store_true')
     audit.add_argument('--phase-span', action='store_true')
     audit.add_argument('--phase-exchange', action='store_true')
+    audit.add_argument('--outer-split', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -565,15 +594,17 @@ def main():
         quadrature = args.middle_quadrature
         phase_span = args.phase_span
         phase_exchange = args.phase_exchange
+        outer_split = args.outer_split
         band_swap = args.middle_band_swap or quadrature or phase_span
-        spectral = args.spectral_bands or band_swap or phase_exchange
+        spectral = args.spectral_bands or band_swap or phase_exchange or outer_split
         balanced = args.balanced_dose or packet or spectral
-        run = (PHASE_EXCHANGE_RUN if phase_exchange else PHASE_SPAN_RUN if phase_span
+        run = (OUTER_SPLIT_RUN if outer_split else PHASE_EXCHANGE_RUN if phase_exchange else PHASE_SPAN_RUN if phase_span
                else MIDDLE_QUADRATURE_RUN if quadrature else BAND_SWAP_RUN if band_swap
                else SPECTRAL_AUDIT_RUN if spectral
                else PACKET_AUDIT_RUN if packet else BALANCED_AUDIT_RUN if balanced
                else JOINT_AUDIT_RUN if joint else PRIVATE_AUDIT_RUN if private else FACTORIZED_AUDIT_RUN if factorized else RUN)
-        fit_run = (WIENER_MIDDLE_PHASE_RUN if phase_exchange else WIENER_BAND_SUPERVISION_RUN if band_swap
+        fit_run = (WIENER_OUTER_PHASE_RUN if outer_split else WIENER_MIDDLE_PHASE_RUN if phase_exchange
+                   else WIENER_BAND_SUPERVISION_RUN if band_swap
                    else WIENER_SPECTRAL_DIRECTION_RUN if spectral
                    else WIENER_PACKET_GEOMETRY_RUN if packet else WIENER_BALANCED_RUN if balanced
                    else WIENER_JOINT_SHAPE_RUN if joint else WIENER_PRIVATE_RESPONSE_RUN if private
@@ -592,6 +623,7 @@ def main():
                   joint_shape_geometry=joint, balanced_directions=balanced, packet_geometry=packet, noise_redraw=paired_response,
                   spectral_directions=spectral, band_supervision=band_swap, middle_quadrature=quadrature,
                   phase_span=phase_span, phase_exchange=phase_exchange, middle_phase=phase_exchange,
+                  outer_split=outer_split, outer_phase=outer_split,
                   allowed_gpus=[7, 3, 0, 2, 6])
         rt['external_releases'] = [rt[k] for k in (
             'source_root', 'classifier_root', 'dura_parent', 'w24_release_root', 'fit_root', 'wiener_shape_fit_root',
@@ -607,15 +639,20 @@ def main():
         if packet or spectral:
             rt['wiener_balanced_fit_root'] = str(runs / WIENER_BALANCED_RUN)
             rt['external_releases'].append(rt['wiener_balanced_fit_root'])
-        if band_swap or phase_exchange:
+        if band_swap or phase_exchange or outer_split:
             rt['wiener_spectral_fit_root'] = str(runs / WIENER_SPECTRAL_DIRECTION_RUN)
-            rt['external_releases'].append(rt['wiener_spectral_fit_root'] if quadrature or phase_span or phase_exchange else
+            rt['external_releases'].append(rt['wiener_spectral_fit_root'] if quadrature or phase_span or phase_exchange or outer_split else
                                            str(runs / WIENER_SPECTRAL_DIRECTION_RUN / 'source-predictions.json'))
         if phase_exchange:
             rt['wiener_band_fit_root'] = str(runs / WIENER_BAND_SUPERVISION_RUN)
             rt['wiener_full_phase_fit_root'] = str(runs / WIENER_FULL_PHASE_RUN)
             rt['external_releases'].extend((rt['wiener_band_fit_root'],
                                             str(runs / WIENER_FULL_PHASE_RUN / 'source-predictions.json')))
+        if outer_split:
+            rt['wiener_band_fit_root'] = str(runs / WIENER_BAND_SUPERVISION_RUN)
+            rt['wiener_middle_phase_fit_root'] = str(runs / WIENER_MIDDLE_PHASE_RUN)
+            rt['external_releases'].extend((rt['wiener_band_fit_root'],
+                                            str(runs / WIENER_MIDDLE_PHASE_RUN / 'source-predictions.json')))
         if quadrature:
             rt['band_swap_audit_root'] = str(runs / BAND_SWAP_RUN)
             rt['external_releases'].append(str(runs / BAND_SWAP_RUN / 'source-predictions.json'))

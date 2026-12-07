@@ -519,16 +519,28 @@ def middle_phase_edit(edit, baseline, chirp):
     return split_local_quadrature(gain_free_band(spectrum * middle, baseline, chirp), baseline)[1]
 
 
-def protected_outer_edit(edit, baseline, chirp):
-    """Keep the middle coefficients and per-chirp complex gain of the baseline."""
-    spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
-                           for x in (edit, baseline))
-    outside = ~carrier_band_masks(reference)[1]
-    spectrum, reference = spectrum * outside, reference * outside
+def _gain_free_masked_band(spectrum, reference, mask, chirp):
+    spectrum, reference = spectrum * mask, reference * mask
     gain = (spectrum * reference.conj()).sum(-1, keepdim=True)
     gain = gain / reference.abs().square().sum(-1, keepdim=True).clamp_min(1e-12)
     spectrum = spectrum - gain * reference
     return (torch.fft.ifft(spectrum, norm='ortho') * chirp).flatten(-2)
+
+
+def protected_outer_edit(edit, baseline, chirp):
+    """Keep the middle coefficients and per-chirp complex gain of the baseline."""
+    spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
+                           for x in (edit, baseline))
+    return _gain_free_masked_band(spectrum, reference, ~carrier_band_masks(reference)[1], chirp)
+
+
+def protected_outer_split(edit, baseline, chirp):
+    """Split a gain-free outer edit, retaining the correction whose gain cancels across bands."""
+    spectrum, reference = (torch.fft.fft(x.unflatten(-1, (8, CHIRP_POINTS)) * chirp.conj(), norm='ortho')
+                           for x in (edit, baseline))
+    near, _, far = carrier_band_masks(reference)
+    low, high = (_gain_free_masked_band(spectrum, reference, mask, chirp) for mask in (near, far))
+    return low, high, edit - (low + high)
 
 
 def protected_outer_phase(edit, baseline, chirp):

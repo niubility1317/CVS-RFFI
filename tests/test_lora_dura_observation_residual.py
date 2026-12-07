@@ -1559,3 +1559,25 @@ def test_outer_phase_head_starts_at_its_frozen_middle_parent():
     torch.testing.assert_close(head(observed, predicted), middle(observed, predicted), atol=0, rtol=0)
     assert not any(t.requires_grad for t in head.parent.parameters())
     assert all(t.requires_grad for t in head.refinement.parameters())
+
+
+def test_outer_subband_split_preserves_gain_and_tracks_cross_band_remainder():
+    from experiments.pamf_lora_main.w24_observation_residual import (
+        carrier_band_coordinates, nominal_chirp, protected_outer_edit, protected_outer_split,
+    )
+
+    chirp = nominal_chirp()
+    angle = torch.arange(len(chirp), dtype=torch.float32) * (2 * torch.pi / len(chirp))
+    reference = (chirp * (1 + .2 * torch.exp(1j * 43 * angle))).repeat(8)[None]
+    raw = (chirp * (.4 + .3 * torch.exp(1j * 4 * angle) + .6 * torch.exp(1j * 43 * angle)
+                    + .2 * torch.exp(1j * 47 * angle))).repeat(8)[None]
+    learned = protected_outer_edit(raw, reference, chirp)
+    near, far, remainder = protected_outer_split(learned, reference, chirp)
+    assert min(near.abs().mean(), far.abs().mean(), remainder.abs().mean()) > .05
+    torch.testing.assert_close(near + far + remainder, learned)
+    for component in (near, far, remainder):
+        overlap = (component * reference.conj()).unflatten(-1, (8, len(chirp))).mean(-1)
+        torch.testing.assert_close(overlap, torch.zeros_like(overlap), atol=1e-7, rtol=0)
+    for component, band in ((near, 0), (far, 2)):
+        spectrum, masks = carrier_band_coordinates(component, reference, chirp)
+        torch.testing.assert_close(spectrum * ~masks[band], torch.zeros_like(spectrum), atol=3e-6, rtol=0)
