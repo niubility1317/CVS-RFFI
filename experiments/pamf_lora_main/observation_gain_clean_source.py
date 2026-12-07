@@ -81,7 +81,9 @@ NATIVE_COORDINATE_RUN = "20261207-phase1-shared-native-coordinate-lora-wisig-s20
 PAIRED_INNOVATION_RUN = "20261207-phase1-shared-paired-innovation-lora-wisig-s2026120541-r153"
 DELIVERED_TRAJECTORY_RUN = "20261207-phase1-shared-delivered-trajectory-lora-wisig-s2026120541-r155"
 JOINT_DOSE_RUN = "20261207-phase1-shared-joint-dose-lora-wisig-s2026120541-r157"
-REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, JOINT_DOSE_RUN)
+FIRST_LOCAL_RUN = "20261207-phase1-shared-first-local-spectrum-lora-wisig-s2026120541-r161"
+JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN)
+REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
                      DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN,
                      PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN,
@@ -465,6 +467,10 @@ TRIALS[JOINT_DOSE_RUN] = {
            "joint_dose_calibration": weight}
     for name, weight in (("dose_end_to_end", 0.), ("dose_source_calibrated", .375))
 }
+TRIALS[FIRST_LOCAL_RUN] = {
+    "first_local_waveform": {**TRIALS[JOINT_DOSE_RUN]["dose_source_calibrated"], "first_local_waveform": .5},
+    "first_local_spectrum": {**TRIALS[JOINT_DOSE_RUN]["dose_source_calibrated"], "first_local_spectrum": .5},
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -483,7 +489,7 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
-    if run == JOINT_DOSE_RUN:
+    if run in JOINT_DOSE_RUNS:
         return READOUTS + SOLVE_GAIN_READOUTS + tuple(JOINT_DOSE_READOUTS) + CANONICAL_PRIOR_READOUTS
     if run == DELIVERED_TRAJECTORY_RUN:
         return READOUTS + SOLVE_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS
@@ -834,6 +840,8 @@ def train(runtime, side, arm):
           joint_stability_weight=cfg["loss"].get("joint_stability", 0.),
           joint_dose_head=cfg["model"].get("joint_dose_head", False),
           joint_dose_calibration_weight=cfg["loss"].get("joint_dose_calibration", 0.),
+          first_local_waveform_weight=cfg["loss"].get("first_local_waveform", 0.),
+          first_local_spectrum_weight=cfg["loss"].get("first_local_spectrum", 0.),
           probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
           precision_calibration=cfg["loss"].get("precision_calibration", 0.),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
@@ -951,10 +959,13 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] in REAL_GAIN_JOINT_RUNS:
             expected.update(gain_residual_peer=trial["gain_residual_peer"], joint_update=trial["joint_update"],
                             prior_activation=trial["prior_activation"], canonical_prior_weight=trial["canonical_prior"])
-        if rt["run_id"] in (DELIVERED_TRAJECTORY_RUN, JOINT_DOSE_RUN):
+        if rt["run_id"] in (DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS):
             expected.update(clean_trajectory_on_solved=True, early_reconstruction_weight=trial["early_reconstruction"])
-        if rt["run_id"] == JOINT_DOSE_RUN:
+        if rt["run_id"] in JOINT_DOSE_RUNS:
             expected.update(joint_dose_head=True, joint_dose_calibration_weight=trial["joint_dose_calibration"])
+        if rt["run_id"] == FIRST_LOCAL_RUN:
+            expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
+                            first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
         if "operator_normal_gram" in trial:
             expected["operator_normal_gram_weight"] = trial["operator_normal_gram"]
         if rt["run_id"] == ADAPTIVE_SOLVE_RUN:
@@ -1222,7 +1233,7 @@ def predict(runtime, side):
                     extra_modes = ("fixed_rms",) if rt["run_id"] in REAL_GAIN_JOINT_RUNS else PRECISION_GAIN_READOUTS[1:]
                     wave_set += (off.restored, *(model._restore(raw, solve_gain_mode=mode).restored
                                                  for mode in extra_modes))
-                    if rt["run_id"] == JOINT_DOSE_RUN:
+                    if rt["run_id"] in JOINT_DOSE_RUNS:
                         wave_set += tuple(model._restore(raw, fixed_joint_dose=dose).restored
                                           for dose in JOINT_DOSE_READOUTS.values())
                         for i, stage in enumerate(run.stages, 1):
@@ -1230,7 +1241,7 @@ def predict(runtime, side):
                                 stage.joint_dose.flatten().tolist())
                     observed_output = model.config.get("observation_frame", False)
                     if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN,
-                                       DELIVERED_TRAJECTORY_RUN, JOINT_DOSE_RUN):
+                                       DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS):
                         states = (run.coarse, run.stages[0].trajectory[2], run.stages[1].trajectory[1])
                         wave_set += tuple(run.timing.apply(state) for state in states) if observed_output else states
                     if rt["run_id"] in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
@@ -1368,7 +1379,7 @@ def frozen(rt, project, root, cfg, side):
 
 
 def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action=None, matched_key=None,
-             modes=READOUTS):
+             modes=READOUTS, matched_first=None):
     screen = cfg["source_screen"]
     rng = np.random.default_rng(screen["bootstrap_seed"])
     cells = [np.flatnonzero(rx == label) for label in np.unique(rx)]
@@ -1449,6 +1460,20 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                 "scenes": {scene: delta(final[j], matched[j]) for j, scene in enumerate(original.VIEWS)},
                 "hard": delta(final[1:], matched[1:]),
             }
+        if matched_first is not None:
+            first = hits["stage1_solved_observed"]
+            parent_first = matched_first == truth
+            report[arm]["first_stage_vs_r157_first_stage"] = {
+                "scenes": {scene: delta(first[j], parent_first[j]) for j, scene in enumerate(original.VIEWS)},
+                "hard": delta(first[1:], parent_first[1:]),
+            }
+            if arm == "first_local_spectrum":
+                waveform = decisions[:, list(arms).index("first_local_waveform"),
+                                     modes.index("stage1_solved_observed")] == truth
+                report[arm]["first_stage_vs_local_waveform_first_stage"] = {
+                    "scenes": {scene: delta(first[j], waveform[j]) for j, scene in enumerate(original.VIEWS)},
+                    "hard": delta(first[1:], waveform[1:]),
+                }
         if arm == "supervised_gain" and "normalized_gain" in arms:
             normalized = decisions[:, list(arms).index("normalized_gain"), READOUTS.index("final")] == truth
             report[arm]["matched_normalized_gain"] = {
@@ -1470,7 +1495,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude", "directional": "scalar",
                         "canonical_prior": "bounded_control", "radial": "cartesian", "native_output": "native_phase",
                         "peer_calibration": "clean_calibration", "clean_solved_early": "clean_solved",
-                        "dose_source_calibrated": "dose_end_to_end"}
+                        "dose_source_calibrated": "dose_end_to_end", "first_local_spectrum": "first_local_waveform"}
         references = {"fixed": ("undamped",), "calibrated": ("undamped", "fixed")}.get(arm, ())
         if arm in matched_arms:
             references = (matched_arms[arm],)
@@ -1501,7 +1526,7 @@ def score(runtime):
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or read(root / "state.json")["status"] != "PREDICTIONS_FROZEN":
         raise ValueError("Score only after independent, complete frozen source predictions")
     matrices = {side: frozen(rt, project, root, cfg, side) for side in shared.WIDTH}
-    matched_action = {}
+    matched_action, matched_first = {}, {}
     matched_specs = {GAIN_NORMALIZATION_RUN: (ACTION_SUPPORT_RUN, "gain_delay", "matched_r103_gain_delay"),
                      OPERATOR_PROBE_RUN: (GAIN_NORMALIZATION_RUN, "normalized_gain", "matched_r104_normalized_gain"),
                      PROJECTED_DIRECTION_RUN: (OPERATOR_PROBE_RUN, "forward_adjoint", "matched_r105_forward_adjoint"),
@@ -1527,7 +1552,8 @@ def score(runtime):
                      NATIVE_COORDINATE_RUN: (JOINT_UPDATE_RUN, "calibrated", "matched_r145_calibrated"),
                      PAIRED_INNOVATION_RUN: (JOINT_UPDATE_RUN, "fixed", "matched_r145_fixed"),
                      DELIVERED_TRAJECTORY_RUN: (PAIRED_INNOVATION_RUN, "peer_calibration", "matched_r153_peer"),
-                     JOINT_DOSE_RUN: (DELIVERED_TRAJECTORY_RUN, "clean_solved", "matched_r155_clean_solved")}
+                     JOINT_DOSE_RUN: (DELIVERED_TRAJECTORY_RUN, "clean_solved", "matched_r155_clean_solved"),
+                     FIRST_LOCAL_RUN: (JOINT_DOSE_RUN, "dose_source_calibrated", "matched_r157_source_calibrated")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
@@ -1542,13 +1568,17 @@ def score(runtime):
             parent_arms = list(TRIALS[matched_run])
             matched_action[side] = {arm: parent[3][:, parent_arms.index(matched_arm or arm), READOUTS.index("final")]
                                     for arm in TRIALS[rt["run_id"]]}
+            if rt["run_id"] == FIRST_LOCAL_RUN:
+                stage_mode = readouts(matched_run).index("stage1_solved_observed")
+                matched_first[side] = parent[3][:, parent_arms.index(matched_arm), stage_mode]
     for side, (ids, rx, day, decisions, edits, old) in matrices.items():
         truth = source_truth(project, side, ids, rx)
         write(root / side / "source-scores.json", dict(status="SOURCE_SCORED", truth_last=True, target_reads=0,
                                                       results=evaluate(truth, rx, day, decisions, edits, old, cfg,
                                                                        TRIALS[rt["run_id"]],
                                                                        matched_action=matched_action.get(side),
-                                                                       matched_key=matched_key, modes=readouts(rt["run_id"]))))
+                                                                       matched_key=matched_key, modes=readouts(rt["run_id"]),
+                                                                       matched_first=matched_first.get(side))))
 
 
 def child(root, runtime, stage, side=None, arm=None, gpu=None):

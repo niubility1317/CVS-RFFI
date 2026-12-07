@@ -201,6 +201,33 @@ def local_waveform_error(estimate, reference):
     return sum(errors) / len(errors)
 
 
+def local_spectral_error(estimate, reference):
+    """Compare supported complex spectrum bins without weighting the strongest tones most."""
+    if (estimate.shape != reference.shape or estimate.ndim != 2 or
+            not estimate.is_complex() or not reference.is_complex() or estimate.shape[-1] < 128):
+        raise ValueError("Expected aligned complex packets with at least 128 native IQ samples")
+
+    def stft(wave, size, window):
+        return torch.stft(wave, size, hop_length=size // 2, window=window, center=False,
+                          normalized=True, onesided=False, return_complex=True)
+
+    terms = []
+    for size in (32, 128):
+        window = torch.hann_window(size, dtype=estimate.real.dtype, device=estimate.device)
+        with torch.no_grad():
+            target = stft(reference, size, window)
+            energy = target.abs().square()
+            local_power = energy.mean(dim=-2, keepdim=True)
+            packet_power = local_power.mean(dim=-1, keepdim=True)
+            stabilizer = (.15 * local_power + .05 * packet_power).clamp_min(1e-8)
+            support = energy / (energy + stabilizer)
+            frequency_weight = support / (energy + stabilizer)
+            content = (frequency_weight * energy).sum(dim=(-2, -1)).clamp_min(1.)
+        error = (stft(estimate, size, window) - target).abs().square()
+        terms.append(((frequency_weight * error).sum(dim=(-2, -1)) / content).mean())
+    return sum(terms) / len(terms)
+
+
 TEACHER_CONFIDENCE = .95
 
 
@@ -292,8 +319,10 @@ def objective(model, batch, weights, *, reader=None):
         probe_options["joint_dose_reference"] = reference
     before_solve = bool(weights.get("canonical_prior"))
     early_reconstruction = bool(weights.get("early_reconstruction"))
+    early_local = bool(weights.get("first_local_waveform"))
+    early_spectral = bool(weights.get("first_local_spectrum"))
     observed_frame = model.config.get("observation_frame", False)
-    result = model._restore(observed, reference=reference, capture=before_solve or early_reconstruction,
+    result = model._restore(observed, reference=reference, capture=before_solve or early_reconstruction or early_local or early_spectral,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
@@ -317,11 +346,17 @@ def objective(model, batch, weights, *, reader=None):
     )
     if before_solve:
         costs["canonical_prior"] = canonical_prior_error(result, reference)
-    if early_reconstruction:
-        coarse, first = result.coarse, result.stages[0].trajectory[2]
+    if early_reconstruction or early_local or early_spectral:
+        first = result.stages[0].trajectory[2]
         if observed_frame:
-            coarse, first = result.timing.apply(coarse), result.timing.apply(first)
-        costs["early_reconstruction"] = .25 * relative_error(coarse, target) + .75 * relative_error(first, target)
+            first = result.timing.apply(first)
+        if early_reconstruction:
+            coarse = result.timing.apply(result.coarse) if observed_frame else result.coarse
+            costs["early_reconstruction"] = .25 * relative_error(coarse, target) + .75 * relative_error(first, target)
+        if early_local:
+            costs["first_local_waveform"] = local_waveform_error(first, target)
+        if early_spectral:
+            costs["first_local_spectrum"] = local_spectral_error(first, target)
     if weights.get("context_signal"):
         costs["context_signal"] = .5 * (
             relative_error(result.context_signal, signal, power(observed).clamp_min(1e-5))
