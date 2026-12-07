@@ -693,10 +693,14 @@ class ObservationGainRestorer(nn.Module):
         self.precision_gain = (PrecisionGain(config.get("precision_gain_limit", PRECISION_GAIN_LIMIT))
                                if precision_mode is not None else None)
         self.joint_update = config.get("joint_update")
-        if self.joint_update is not None and (self.joint_update not in JOINT_UPDATE_MODES or precision_mode != "directional"):
-            raise ValueError("Joint updates require the directional precision path")
-        self.joint_stability = JointStability() if self.joint_update == "calibrated" else None
         context = config.get("innovation_context")
+        if self.joint_update is not None and (
+            self.joint_update not in JOINT_UPDATE_MODES
+            or not (precision_mode == "directional" or
+                    (precision_mode is None and context == "time_frequency_real"))
+        ):
+            raise ValueError("Joint updates require directional precision or real time-frequency gain")
+        self.joint_stability = JointStability() if self.joint_update == "calibrated" else None
         if precision_mode is not None:
             if (precision_mode not in PRECISION_GAIN_MODES or not self.innovation_at_solve
                     or arm not in OBSERVATION_ARMS or config.get("context_signal_mode") != "blind"
@@ -804,6 +808,11 @@ class ObservationGainRestorer(nn.Module):
             precision_gain is None or (gain_residual_target is not None and (context_off or known_action is not None))
         ):
             raise ValueError("Direct delivered supervision requires the native precision gain")
+        if gain_residual_space == "paired_observation" and (
+            precision_gain is not None or cfg.get("innovation_context") != "time_frequency_real"
+            or self.joint_update is None or gain_residual_target is None
+        ):
+            raise ValueError("Paired calibration requires a source observation and joint real gain")
         if isinstance(known_noise, tuple) and (len(known_noise) != 2 or any(value.shape != iq.shape for value in known_noise)):
             raise ValueError("A stage-specific known noise intervention requires two native IQ tensors")
         supervised = any(value is not None for value in (noise_supervision, direction_supervision, dose_supervision))
@@ -812,7 +821,8 @@ class ObservationGainRestorer(nn.Module):
             raise ValueError("Noise supervision requires the learned observation and solver path")
         if gain_residual_target is not None and (
             not self.innovation_at_solve or gain_residual_target.shape != iq.shape
-            or gain_residual_space not in ("observation", "adjoint", "solve_gain", "solve_total", "solve_direct")
+            or gain_residual_space not in ("observation", "adjoint", "solve_gain", "solve_total", "solve_direct",
+                                          "paired_observation")
             or known_noise is not None or known_action is not None or physics_off
             or gain_mode != "learned" or solve_gain_mode != "learned"
         ):
@@ -1028,6 +1038,10 @@ class ObservationGainRestorer(nn.Module):
                             elif gain_residual_space == "adjoint":
                                 error = normal_equation_noise_error(
                                     isolated, target, solve_action, stage_precision, minimum_power=.01)
+                            elif gain_residual_space == "paired_observation":
+                                # The denominator belongs to the input view. Conditioning on it
+                                # preserves the zero-mean property of the independent peer noise.
+                                error = (power(isolated - target) / power(residual.detach()).clamp_min(.01)).mean()
                             else:
                                 error = (power(isolated - target) / power(target).clamp_min(.01)).mean()
                         gain_residual_errors.append(error)

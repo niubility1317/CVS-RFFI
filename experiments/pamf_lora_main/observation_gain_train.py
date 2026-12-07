@@ -267,8 +267,16 @@ def objective(model, batch, weights, *, reader=None):
     direction_supervision = noise if weights.get("projected_noise_direction") else None
     dose_supervision = noise if weights.get("projected_noise_dose") else None
     source_signal = signal if weights.get("source_signal_solve") else None
+    paired_gain = weights.get("gain_residual_space") == "paired_observation"
+    calibrate_peer = paired_gain and weights["gain_residual_peer"]
+    identity_gain_options = {}
     if weights.get("gain_residual"):
-        probe_options.update(gain_residual_target=signal, gain_residual_space=weights["gain_residual_space"])
+        if paired_gain:
+            identity_gain_options.update(gain_residual_target=clean, gain_residual_space="paired_observation")
+        if not paired_gain or calibrate_peer:
+            # Reverse only the view axis. The peer shares the receive action but has independent noise.
+            gain_target = batch["observed"].flip((1,)).flatten(0, 1) if calibrate_peer else signal
+            probe_options.update(gain_residual_target=gain_target, gain_residual_space=weights["gain_residual_space"])
     supervise_solve = bool(weights.get("solve_direction"))
     if supervise_solve:
         probe_options["solve_direction_target"] = reference
@@ -289,7 +297,8 @@ def objective(model, batch, weights, *, reader=None):
     identity = model._restore(clean, reference=clean_reference, capture=bool(weights.get("clean_trajectory")),
                               solve_direction_target=clean if supervise_solve else None,
                               solve_relaxation_target=clean if guide_relaxation else None,
-                              joint_stability_target=clean if calibrate_stability else None)
+                              joint_stability_target=clean if calibrate_stability else None,
+                              **identity_gain_options)
     reconstructed = result.restored.reshape_as(batch["observed"])
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
     timing = (timing * torch.where(causal, weights.get("timing_positive_weight", 1.), 1.)).mean()
@@ -361,7 +370,12 @@ def objective(model, batch, weights, *, reader=None):
         costs["source_signal_solve"] = relative_error(result.source_signal_solution, reference,
                                                       power(reference).clamp_min(1e-5))
     if weights.get("gain_residual"):
-        costs["gain_residual"] = result.gain_residual_error
+        if paired_gain:
+            costs["gain_residual"] = identity.gain_residual_error
+            if calibrate_peer:
+                costs["gain_residual"] = costs["gain_residual"] + result.gain_residual_error
+        else:
+            costs["gain_residual"] = result.gain_residual_error
     if weights.get("precision_calibration"):
         costs["precision_calibration"] = result.precision_gain_error
     if supervise_solve:
