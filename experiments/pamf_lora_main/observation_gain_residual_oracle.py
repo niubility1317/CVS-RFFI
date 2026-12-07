@@ -19,7 +19,8 @@ from . import observation_gain_stage_dose as stage_dose
 from . import observation_gain_delivered_step as delivered_step
 from . import observation_gain_stage_measurement_terms as measurement_terms
 from . import simulator_disturbance_counterfactual as simulator_disturbance
-from . import clean_operator_components, physical_inverse_inputs, post_correction_oracle, stage_action_probe
+from . import clean_operator_components, physical_inverse_inputs, post_correction_oracle
+from . import stage_action_components, stage_action_probe
 from . import simulator_joint_terms, simulator_measurement_carry, simulator_physical_noise_factorial
 from .observation_gain import SOLVE_RELAXATION_BOUNDS, load_observation_restorer, radial_prior_activation, rms
 from .observation_gain_action_components import oracle_batch
@@ -74,9 +75,11 @@ PHYSICAL_INVERSE_INPUTS_RUN = "20261207-diagnostic-source-v-physical-inverse-inp
 CLEAN_OPERATOR_COMPONENTS_RUN = "20261207-diagnostic-source-v-clean-operator-components-lora-wisig-s2026120541-r177"
 POST_CORRECTION_ORACLE_RUN = "20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179"
 STAGE_ACTION_RUN = "20261207-diagnostic-source-v-stage-action-lora-wisig-s2026120541-r183"
+LATE_COMPONENTS_RUN = "20261207-diagnostic-source-v-late-action-components-lora-wisig-s2026120541-r188"
 FROZEN_FIT_ONLY_RUNS = (PHYSICAL_INVERSE_INPUTS_RUN, CLEAN_OPERATOR_COMPONENTS_RUN)
 FULL_PANELS = (*SIMULATOR_FIT_RUNS, STAGE_FATES_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-               POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS)
+               POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, LATE_COMPONENTS_RUN,
+               *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS)
 NATIVE_ONLY_RUNS = (STAGE_FATES_RUN, RECEIVE_SUPPORT_RUN, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
                     CLEAN_OPERATOR_COMPONENTS_RUN)
 MODULE = "experiments.pamf_lora_main.observation_gain_residual_oracle"
@@ -348,6 +351,9 @@ def diagnostic(run_id):
     if run_id == STAGE_ACTION_RUN:
         return Diagnostic(protocol.CARRIED_NOISELESS_RUN, "carried_noiseless",
                           stage_action_probe.MODES, stage_action_probe.CONTRASTS)
+    if run_id == LATE_COMPONENTS_RUN:
+        return Diagnostic(protocol.CARRIED_NOISELESS_RUN, "carried_noiseless",
+                          stage_action_components.MODES, stage_action_components.CONTRASTS)
     if run_id == POST_CORRECTION_ORACLE_RUN:
         return Diagnostic(protocol.POST_CORRECTION_PRECISION_RUN, "remaining_noise",
                           post_correction_oracle.MODES, post_correction_oracle.CONTRASTS)
@@ -1558,6 +1564,7 @@ def predict(runtime, side):
                  CLEAN_OPERATOR_COMPONENTS_RUN: clean_operator_components.readouts,
                  POST_CORRECTION_ORACLE_RUN: post_correction_oracle.readouts,
                  STAGE_ACTION_RUN: stage_action_probe.readouts,
+                 LATE_COMPONENTS_RUN: stage_action_components.readouts,
                  SIMULATOR_ASSISTED_RUN: simulator_assisted_readouts}.get(
         rt["run_id"], solver_readouts)
     stage_audit = rt["run_id"] == STAGE_FATES_RUN
@@ -1610,6 +1617,8 @@ def predict(runtime, side):
     full_reference = native_reference or rt["run_id"] in (PRIOR_ACTION_RUN, ACTION_GAUGE_RUN, BAND_DIRECTION_RUN, JOINT_OBSERVATION_RUN)
 
     def diagnostic_batch(clean, received, scene, render):
+        if rt["run_id"] == LATE_COMPONENTS_RUN:
+            return stage_action_components.prepare_batch(clean, received, scene, render, "cuda")
         if rt["run_id"] in (SIMULATOR_ASSISTED_RUN, *SIMULATOR_FIT_RUNS, SIMULATOR_PRECISION_RUN, *SIMULATOR_FROZEN_RUNS):
             return simulator_metadata_batch(clean, received, scene, render, "cuda",
                                             include_disturbance=rt["run_id"] in SIMULATOR_NOISE_REPLAY_RUNS)
@@ -1650,6 +1659,9 @@ def predict(runtime, side):
     elif rt["run_id"] == CLEAN_OPERATOR_COMPONENTS_RUN:
         witness_run = PHYSICAL_INVERSE_INPUTS_RUN
         witness_names = ("raw", "learned", "off")
+    elif rt["run_id"] == LATE_COMPONENTS_RUN:
+        witness_run = STAGE_ACTION_RUN
+        witness_names = ("exact_noise", "exact_second")
     if witness_run is not None:
         witness_root = project / "runs" / witness_run
         witness_runtime = read(project / "releases" / f"{witness_run}-release" / "runtime.json")
@@ -1757,6 +1769,10 @@ def expected(rt):
         evidence.update(physical_inverse_ridge=.15, cg_steps=12, exact_noise_stage=1,
                         second_stage_measurement="carried", oracle_input="same_packet_source_simulation",
                         exact_action_scope="stage_specific_solve_only")
+    if rt["run_id"] == LATE_COMPONENTS_RUN:
+        evidence.update(physical_inverse_ridge=.15, cg_steps=12, exact_noise_stage=1,
+                        second_stage_measurement="carried", oracle_input="same_packet_source_simulation",
+                        exact_action_scope="late_solve_components_only", witness_run=STAGE_ACTION_RUN)
     if rt["run_id"] == POST_CORRECTION_ORACLE_RUN:
         evidence.update(cg_steps=12, precision_source="same_packet_stage_corrected_minus_noiseless",
                         replacement_stages={"exact_first": [1], "exact_second": [2], "exact_both": [1, 2]})
@@ -1932,7 +1948,8 @@ def score(runtime):
             strongest = max(references, key=lambda key: references[key].sum())
             hits["strongest"] = references[strongest]
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
+                                POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, LATE_COMPONENTS_RUN,
+                                *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
                 hits.update(primary_control=references["full"], other_control=references["other"])
             contrasts = {}
             for first, second in plan.contrasts:
@@ -1977,7 +1994,8 @@ def score(runtime):
                         ci95_pp=np.quantile(paired[draws].mean(axis=1) * 100, [.025, .975]).tolist())
                 results[scene]["term_interactions"] = interactions
             if rt["run_id"] in (*SIMULATOR_FIT_RUNS, STAGE_DOSE_RUN, DELIVERED_STEP_RUN, STAGE_MEASUREMENT_TERMS_RUN,
-                                POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
+                                POST_CORRECTION_ORACLE_RUN, STAGE_ACTION_RUN, LATE_COMPONENTS_RUN,
+                                *FROZEN_FIT_ONLY_RUNS, *SIMULATOR_FROZEN_RUNS):
                 common_wrong = ~(references["full"] | references["other"])
                 groups = {}
                 for kind, labels in (("rx", rx), ("tx", truth), ("day", day)):
