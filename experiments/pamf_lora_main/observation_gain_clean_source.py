@@ -90,7 +90,8 @@ SIGNAL_GUARD_RUNS = (SIGNAL_GUARD_RUN, SIGNAL_GUARD_RECOVERY_RUN)
 STAGE_MEASUREMENT_RUN = "20261207-phase1-shared-carried-measurement-lora-wisig-s2026120541-r166"
 FIRST_MEASUREMENT_RUN = "20261207-phase1-shared-first-measurement-supervision-lora-wisig-s2026120541-r170"
 R168_STUDENT_RUN = "20261207-phase1-r168-trainable-lora-wisig-s2026120541-r172"
-STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN)
+POST_CORRECTION_PRECISION_RUN = "20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175"
+STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
@@ -500,6 +501,10 @@ TRIALS[R168_STUDENT_RUN] = {
            "cg_steps": 12, "solve_strength": 1. / ridge, "physical_inverse_ridge": ridge}
     for name, ridge in (("ridge005", .05), ("ridge015", .15))
 }
+TRIALS[POST_CORRECTION_PRECISION_RUN] = {
+    "remaining_noise": {**TRIALS[R168_STUDENT_RUN]["ridge015"], "post_correction_precision": True,
+                        "remaining_noise_calibration": .375}
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -509,6 +514,7 @@ CANONICAL_PRIOR_READOUTS = ("coarse_observed", "stage1_solved_observed", "stage2
 JOINT_DOSE_READOUTS = {"joint_dose_quarter": .25, "joint_dose_full": 1.}
 OTHER_SOLVE_WEIGHT = "other_solve_weight"
 FIXED_SOLVE_READOUTS = {"fixed_weak_solve": .7, "fixed_strong_solve": 3.}
+FIXED_POST_CORRECTION_READOUTS = {"fixed_ridge005": .05, "fixed_ridge015": .15}
 INPHASE_READOUT = "inphase_equal"
 CONTEXT_OFF_READOUT = "context_off"
 RECEIVER_OFF_READOUT = "receiver_context_off"
@@ -518,6 +524,9 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
+    if run == POST_CORRECTION_PRECISION_RUN:
+        return (READOUTS + SOLVE_GAIN_READOUTS + tuple(JOINT_DOSE_READOUTS) + CANONICAL_PRIOR_READOUTS
+                + tuple(FIXED_POST_CORRECTION_READOUTS))
     if run in JOINT_DOSE_RUNS:
         return READOUTS + SOLVE_GAIN_READOUTS + tuple(JOINT_DOSE_READOUTS) + CANONICAL_PRIOR_READOUTS
     if run == DELIVERED_TRAJECTORY_RUN:
@@ -558,7 +567,7 @@ def recipe_for(cfg, trial):
                       "normalize_receive_response", "band_reliability", "innovation_gain_window", "innovation_at_solve",
                       "innovation_context", "context_signal_mode", "context_signal_scale", "solve_relaxation", "receiver_context",
                       "precision_gain", "precision_gain_limit", "prior_activation", "joint_update", "joint_dose_head", "observation_signal_guard",
-                      "second_stage_measurement", "physical_inverse_ridge")
+                      "second_stage_measurement", "physical_inverse_ridge", "post_correction_precision")
     loss = {key: value for key, value in trial.items()
             if key not in (*action_options, "solve_strength", "phase_cycles", "phase_context", "raw_coordinate", "tap_limit", "zero_fraction", "continuous_timing", "spectral_timing", "observation_frame", "stage_context_dilation", "repeat_direction_limit", "repeat_spectral_limit", "global_phase", "stage_stft_windows", "steps", "spectral_width", "timing_gradient_rule", "timing_hard_threshold", "stream_source", "timing_pretrain_steps")}
     model = dict(cfg["model"])
@@ -876,6 +885,8 @@ def train(runtime, side, arm):
           first_measurement_geometry=cfg["loss"].get("first_measurement_geometry"),
           first_measurement_target=cfg["loss"].get("first_measurement_target"),
           physical_inverse_ridge=cfg["model"].get("physical_inverse_ridge"),
+          post_correction_precision=cfg["model"].get("post_correction_precision", False),
+          remaining_noise_calibration_weight=cfg["loss"].get("remaining_noise_calibration", 0.),
           observation_signal_guard=cfg["model"].get("observation_signal_guard"),
           second_stage_measurement=cfg["model"].get("second_stage_measurement"),
           probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
@@ -1017,14 +1028,17 @@ def verify_weights(root, side, rt, cfg):
             expected["observation_signal_guard"] = trial["observation_signal_guard"]
         if rt["run_id"] in STAGE_MEASUREMENT_RUNS:
             expected["second_stage_measurement"] = trial["second_stage_measurement"]
-        if rt["run_id"] in (FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN):
+        if rt["run_id"] in (FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN):
             expected.update(first_measurement_weight=trial["first_measurement"],
                             first_measurement_geometry=trial["first_measurement_geometry"])
-        if rt["run_id"] == R168_STUDENT_RUN:
+        if rt["run_id"] in (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN):
             expected.update(first_measurement_target=trial["first_measurement_target"],
                             physical_inverse_ridge=trial["physical_inverse_ridge"],
                             solve_strength=trial["solve_strength"],
                             raw_coordinate=True, probe_native_coordinate=True)
+        if rt["run_id"] == POST_CORRECTION_PRECISION_RUN:
+            expected.update(post_correction_precision=True,
+                            remaining_noise_calibration_weight=trial["remaining_noise_calibration"])
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
                             first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
@@ -1145,6 +1159,17 @@ def action_evidence(result, observed, simulated_noise=None, *, solve_gain=False,
         weight = getattr(stage, "solve_weight", None)
         if weight is not None:
             metrics[f"stage_{i}_solve_weight"] = weight.flatten()
+        correction_read = getattr(stage, "post_correction", None)
+        if correction_read is not None:
+            metrics[f"stage_{i}_predicted_remaining_noise_ratio"] = correction_read.noise_ratio.flatten()
+            if simulated_noise is not None:
+                noiseless = observed - simulated_noise
+                mismatch = correction_read.observation - noiseless
+                ratio = (mismatch.abs().square().mean(-1)
+                         / correction_read.observation.abs().square().mean(-1).clamp_min(1e-12))
+                metrics[f"stage_{i}_actual_remaining_noise_ratio"] = ratio
+                metrics[f"stage_{i}_remaining_noise_ratio_absolute_error"] = (
+                    correction_read.noise_ratio.flatten() - ratio).abs()
         step = getattr(stage, "solve_relaxation", None)
         if step is not None:
             metrics[f"stage_{i}_solve_relaxation"] = step.flatten()
@@ -1379,6 +1404,9 @@ def predict(runtime, side):
                             action_batch[arm].setdefault(f"stage_{j}_inphase_fallback", []).extend(
                                 stage.inphase_fallback.flatten().tolist())
                     wave_set += (inphase.restored,)
+                if rt["run_id"] == POST_CORRECTION_PRECISION_RUN:
+                    wave_set += tuple(model._restore(raw, fixed_post_correction_ridge=ridge).restored
+                                      for ridge in FIXED_POST_CORRECTION_READOUTS.values())
                 wave_sets.append(torch.stack(wave_set))
             waves = torch.stack(wave_sets)
             if not bool(waves.isfinite().all()):
@@ -1530,7 +1558,8 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             }
         for name in (*SOLVE_GAIN_READOUTS, OTHER_SOLVE_WEIGHT, *FIXED_SOLVE_READOUTS, INPHASE_READOUT,
                      CONTEXT_OFF_READOUT, RECEIVER_OFF_READOUT, *RELAXATION_READOUTS, *PRECISION_GAIN_READOUTS[1:],
-                     *JOINT_DOSE_READOUTS, *CANONICAL_PRIOR_READOUTS, "fixed_joint_stability", "alternate_output_timing"):
+                     *JOINT_DOSE_READOUTS, *CANONICAL_PRIOR_READOUTS, "fixed_joint_stability", "alternate_output_timing",
+                     *FIXED_POST_CORRECTION_READOUTS):
             if name in hits:
                 report[arm][f"vs_{name}"] = {
                     "scenes": {scene: delta(final[j], hits[name][j]) for j, scene in enumerate(original.VIEWS)},

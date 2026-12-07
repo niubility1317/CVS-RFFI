@@ -15,6 +15,7 @@ from torch.nn import functional as F
 from experiments.cric_dura_comparison.io import tensor
 
 from .observation_gain import (
+    PHYSICAL_INVERSE_ANCHOR_RIDGE, POST_CORRECTION_NOISE_LIMIT,
     ObservationGainRestorer, frozen_noise_projection, noise_dose_error, relative_band_log_variance, rms,
 )
 from .shared_iq_restorer import apply_precision, delay_wave, observation_precision, power
@@ -289,6 +290,16 @@ def first_measurement_error(stage, observed, peer, geometry):
     return .5 * (sample_error + receive_error)
 
 
+def remaining_noise_error(stage, noiseless_observation):
+    read = stage.post_correction
+    if read is None:
+        raise ValueError("Remaining noise supervision requires the captured post-correction observation")
+    target = power(read.observation - noiseless_observation.detach()) / power(read.observation).clamp_min(1e-12)
+    target = target.clamp(0., POST_CORRECTION_NOISE_LIMIT)
+    return F.smooth_l1_loss((PHYSICAL_INVERSE_ANCHOR_RIDGE + read.noise_ratio).log(),
+                            (PHYSICAL_INVERSE_ANCHOR_RIDGE + target).log())
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -344,11 +355,13 @@ def objective(model, batch, weights, *, reader=None):
     early_local = bool(weights.get("first_local_waveform"))
     early_spectral = bool(weights.get("first_local_spectrum"))
     measurement_loss = bool(weights.get("first_measurement"))
+    remaining_noise_calibration = bool(weights.get("remaining_noise_calibration"))
     measurement_geometry = weights.get("first_measurement_geometry")
     capture_measurement = measurement_loss and measurement_geometry == "adjoint"
     observed_frame = model.config.get("observation_frame", False)
     result = model._restore(observed, reference=reference,
-                            capture=before_solve or early_reconstruction or early_local or early_spectral or capture_measurement,
+                            capture=(before_solve or early_reconstruction or early_local or early_spectral
+                                     or capture_measurement or remaining_noise_calibration),
                             capture_joint=capture_measurement,
                             noise_supervision=noise_supervision,
                             direction_supervision=direction_supervision, dose_supervision=dose_supervision,
@@ -356,7 +369,8 @@ def objective(model, batch, weights, *, reader=None):
                             **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
     identity = model._restore(clean, reference=clean_reference,
-                              capture=bool(weights.get("clean_trajectory")) or capture_measurement,
+                              capture=(bool(weights.get("clean_trajectory")) or capture_measurement
+                                       or remaining_noise_calibration),
                               capture_joint=capture_measurement,
                               solve_direction_target=clean if supervise_solve else None,
                               solve_relaxation_target=clean if guide_relaxation else None,
@@ -385,6 +399,11 @@ def objective(model, batch, weights, *, reader=None):
             first_measurement_error(result.stages[0], observed, target_observation, measurement_geometry)
             + first_measurement_error(identity.stages[0], clean, clean, measurement_geometry)
         )
+    if remaining_noise_calibration:
+        errors = (remaining_noise_error(stage, noiseless)
+                  for restoration, noiseless in ((result, signal), (identity, clean))
+                  for stage in restoration.stages)
+        costs["remaining_noise_calibration"] = sum(errors) / (len(result.stages) + len(identity.stages))
     if before_solve:
         costs["canonical_prior"] = canonical_prior_error(result, reference)
     if early_reconstruction or early_local or early_spectral:

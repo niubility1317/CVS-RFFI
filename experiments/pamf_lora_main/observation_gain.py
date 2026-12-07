@@ -25,6 +25,7 @@ PROBE_SOLVE_STEPS = 2
 BAND_LOG_VARIANCE_LIMIT = 1.25
 SOLVE_STRENGTH_BOUNDS = (.15, 3.)
 PHYSICAL_INVERSE_ANCHOR_RIDGE = .05
+POST_CORRECTION_NOISE_LIMIT = 1.
 SOLVE_RELAXATION_BOUNDS = (.05, 1.5)
 PRECISION_GAIN_MODES = ("directional", "scalar")
 PRECISION_GAIN_LIMIT = 3.
@@ -198,6 +199,29 @@ class ResidualSolveStrength(nn.Module):
                          for value in (projected, observed)]
             features = torch.cat((*strength, *alignment), dim=-1)
         return self.lower + (self.upper - self.lower) * (self.net(features) + self.offset).sigmoid()
+
+
+class PostCorrectionPrecision(nn.Module):
+    """Estimate remaining noise power from the observation actually sent to CG."""
+
+    def __init__(self, initial_ridge):
+        super().__init__()
+        ratio = initial_ridge - PHYSICAL_INVERSE_ANCHOR_RIDGE
+        if not 0. < ratio < POST_CORRECTION_NOISE_LIMIT:
+            raise ValueError("Initial physical ridge must lie inside the post-correction range")
+        self.offset = log(ratio / (POST_CORRECTION_NOISE_LIMIT - ratio))
+        self.net = nn.Sequential(nn.Linear(5, 12), nn.SiLU(), zero_head(nn.Linear(12, 1)))
+
+    def forward(self, observed, corrected, projected):
+        with torch.no_grad():
+            residual = corrected - projected
+            level = power(corrected).clamp_min(1e-12)
+            levels = [(power(value) / level).log1p()
+                      for value in (residual, observed - corrected, projected)]
+            alignment = [(value.conj() * residual).real.mean(-1, keepdim=True) / (rms(value) * rms(residual))
+                         for value in (corrected, projected)]
+            features = torch.cat((*levels, *alignment), dim=-1)
+        return POST_CORRECTION_NOISE_LIMIT * (self.net(features) + self.offset).sigmoid()
 
 
 class SolveRelaxation(nn.Module):
@@ -505,6 +529,11 @@ def joint_dose_target(equation, measurement_rhs, learned_rhs, intended_update):
     return ideal, energy / (energy + 1e-6)
 
 
+class PostCorrectionRead(NamedTuple):
+    observation: torch.Tensor
+    noise_ratio: torch.Tensor
+
+
 class StageRead(NamedTuple):
     direction: torch.Tensor | None
     noise: torch.Tensor | None
@@ -522,6 +551,7 @@ class StageRead(NamedTuple):
     equation: JointEquation | None = None
     joint_dose: torch.Tensor | None = None
     observation_offset: torch.Tensor | None = None
+    post_correction: PostCorrectionRead | None = None
 
 
 class JointEquation(NamedTuple):
@@ -816,6 +846,11 @@ class ObservationGainRestorer(nn.Module):
         if guard is not None and (self.joint_update != "fixed" or context != "time_frequency_real"):
             raise ValueError("Observation signal protection requires the joint time-frequency real-gain solve")
         self.observation_signal_guard = ObservationSignalGuard(guard) if guard is not None else None
+        self.post_correction_precision = None
+        if config.get("post_correction_precision"):
+            if self.physical_inverse_ridge is None:
+                raise ValueError("Post-correction precision requires the physical inverse")
+            self.post_correction_precision = PostCorrectionPrecision(self.physical_inverse_ridge)
 
     def prior_delta(self, features, timing):
         logits = unpack(self.stage.prior(features))
@@ -864,10 +899,18 @@ class ObservationGainRestorer(nn.Module):
                  fixed_solve_relaxation=None, receiver_context_off=False, second_prior_fraction=None,
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False,
                  capture_joint=False, joint_learned_transform=None, joint_dose_reference=None,
-                 fixed_joint_dose=None):
+                 fixed_joint_dose=None, fixed_post_correction_ridge=None):
         cfg = self.config
         precision_gain = self.precision_gain
         signal_guard = self.observation_signal_guard
+        post_correction_precision = self.post_correction_precision
+        if fixed_post_correction_ridge is not None and (
+            post_correction_precision is None or physics_off
+            or not PHYSICAL_INVERSE_ANCHOR_RIDGE <= fixed_post_correction_ridge <= (
+                PHYSICAL_INVERSE_ANCHOR_RIDGE + POST_CORRECTION_NOISE_LIMIT
+            )
+        ):
+            raise ValueError("Fixed post-correction ridge requires an active physical inverse and a bounded ridge")
         if capture_joint and (not capture or self.joint_update is None or physics_off):
             raise ValueError("A joint equation readout requires captured active joint solves")
         if self.joint_dose is not None and (transport or joint_learned_transform is not None):
@@ -1030,7 +1073,7 @@ class ObservationGainRestorer(nn.Module):
             direction = noise = edit = through = None
             innovation_edit = solve_weight = quadrature_edit = inphase_dose_match = inphase_fallback = None
             solve_relaxation = precision_read = stability_fraction = None
-            equation = dose = None
+            equation = dose = post_correction = None
             stage_precision, log_band_variance = precision, None
             if self.arm in GAIN_ARMS and gain_mode != "off":
                 if known_noise is None:
@@ -1225,10 +1268,27 @@ class ObservationGainRestorer(nn.Module):
                             calibrated = self.joint_dose(features.detach())
                             loss = F.smooth_l1_loss(calibrated, target, beta=.1, reduction="none")
                             joint_dose_errors.append((usable * loss).mean())
+                        carry_measurement = index == 0 and self.second_stage_measurement == "carried"
+                        if carry_measurement or post_correction_precision is not None:
+                            corrected = measurement + dose * correction if apply_gain else measurement
+                        if post_correction_precision is not None:
+                            noise_ratio = post_correction_precision(observed, corrected, prior_observation)
+                            ridge = PHYSICAL_INVERSE_ANCHOR_RIDGE + noise_ratio.detach()
+                            if fixed_post_correction_ridge is not None:
+                                ridge = torch.full_like(ridge, fixed_post_correction_ridge)
+                            solve_weight = ridge.reciprocal()
+                            # Reweight only receiver terms. The dose and prior term retain their reference scale.
+                            ratio = solve_weight / weight
+                            measured_rhs = ratio * (measured_rhs + state) - state
+                            gain_rhs = ratio * gain_rhs
+                            learned_rhs = prior_edit + gain_rhs
+                            weight = solve_weight
+                            if capture:
+                                post_correction = PostCorrectionRead(corrected.detach() * scale.detach(), noise_ratio)
                         rhs = measured_rhs + dose * learned_rhs
-                        if index == 0 and self.second_stage_measurement == "carried":
+                        if carry_measurement:
                             # Preserve the observation term at the dose used by this solve.
-                            carried_observation = measurement + dose * correction if apply_gain else measurement
+                            carried_observation = corrected
                         if capture_joint:
                             equation = JointEquation(state, dose * prior_edit, measured_rhs + dose * gain_rhs,
                                                      solve_action, weight, steps, stage_precision, diagonal)
@@ -1270,7 +1330,7 @@ class ObservationGainRestorer(nn.Module):
                                     None if innovation_edit is None else innovation_edit * scale, solve_weight,
                                     None if quadrature_edit is None else quadrature_edit * scale,
                                     inphase_dose_match, inphase_fallback, solve_relaxation, precision_read,
-                                    stability_fraction, equation, dose, observation_offset))
+                                    stability_fraction, equation, dose, observation_offset, post_correction))
         source_signal_solution = None
         if source_signal is not None:
             if (self.arm not in OBSERVATION_ARMS or source_signal.shape != iq.shape
