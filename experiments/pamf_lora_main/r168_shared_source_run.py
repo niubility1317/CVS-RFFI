@@ -230,7 +230,8 @@ def fit(rt):
             for side, pool in pools.items():
                 rows = rng.choice(len(pool[0]), BATCH, replace=False)
                 seen[side].update(rows.tolist())
-                batch[side] = tuple(values[rows] for values in pool)
+                index = torch.tensor(rows.tolist(), dtype=torch.long, device=pool[0].device)
+                batch[side] = tuple(values.index_select(0, index) for values in pool)
             stats = {}
             view = step % 2
             for arm, model in models.items():
@@ -246,13 +247,26 @@ def fit(rt):
             if step == 0 or (step + 1) % 10 == 0 or step + 1 == steps:
                 print("SOURCE_FIT_STEP", stage + 1, step + 1, steps, stats, flush=True)
     for arm, model in models.items():
-        with (root / f"{arm}.pt").open("xb") as out:
+        folder = root / "models" / arm
+        folder.mkdir(parents=True)
+        with (folder / "model.pt").open("xb") as out:
             torch.save(model.state_dict(), out)
     write(root / "fit.json", dict(status="WEIGHTS_FROZEN", commit=rt["code_commit"], seeds=SEED,
                                  stages=STAGES, lr=LR, physical_packets={s: len(x) for s, x in seen.items()},
                                  params=sum(p.numel() for p in prototype.parameters()),
                                  seconds=perf_counter()-elapsed, peak_mib=torch.cuda.max_memory_allocated()/2**20,
                                  source_v_reads=0, source_truth_reads=0, target_reads=0))
+
+
+def scoring_reader(rt, side):
+    from experiments.cric_dura_comparison.bootstrap import activate
+    from .dura_real_gain_fit import activate_wisig_archive
+    from .shared_dura_realgain_run import REFERENCE as WISIG_READER
+
+    activate(rt)
+    if side == "wisig":
+        activate_wisig_archive(Path(rt["project"]) / "releases" / WISIG_READER)
+    return shared.route.joint.source_teacher(rt, side, differentiable=False)
 
 
 def classify(reader, wave, side):
@@ -271,7 +285,7 @@ def smoke(rt):
     for side in SIDES:
         packets, _, _ = source_u(rt, side, 1)
         raw = iq(packets[:2])
-        reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+        reader = scoring_reader(rt, side)
         wave = model(raw)
         if wave.shape != raw.shape:
             raise ValueError("Shared model changed native IQ length")
@@ -316,9 +330,9 @@ def predict(rt):
         models = {}
         for name in ("shared", side):
             model = SharedRestorer().cuda().eval()
-            model.load_state_dict(torch.load(root / f"{name}.pt", weights_only=True))
+            model.load_state_dict(torch.load(root / "models" / name / "model.pt", weights_only=True))
             models[name] = model
-        reader = shared.route.joint.source_teacher(rt, side, differentiable=False)
+        reader = scoring_reader(rt, side)
         ids, rx, day = panel(project, side)
         clean, render = replay.replay_inputs(project, side, ids, rx, day, with_action=True)
         all_labels, errors = [], []
