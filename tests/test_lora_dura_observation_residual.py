@@ -568,3 +568,65 @@ def test_spectral_observation_residual_edits_only_along_the_innovation():
         assert torch.count_nonzero(edit) > 0
         assert torch.allclose(cross.imag, torch.zeros_like(cross.imag), atol=6e-6)
         assert torch.allclose(edit[..., 0], torch.zeros_like(edit[..., 0]), atol=2e-6)
+
+
+def test_complex_refinement_preserves_parent_at_initialization_and_can_recover_both_components():
+    from experiments.pamf_lora_main.w24_observation_residual import WienerComplexRefinement
+
+    class FrozenPhase(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.fraction = torch.nn.Parameter(torch.tensor(.25))
+
+        def residual_and_baseline(self, observed, expected):
+            return self.fraction * observed, expected, observed.real.new_zeros(observed.shape[0])
+
+    parent = FrozenPhase()
+    head = WienerComplexRefinement(parent)
+    observed = head.chirp.repeat(1, 8)
+    torch.testing.assert_close(head(observed, observed), .25 * observed, rtol=0, atol=0)
+
+    with torch.no_grad():
+        head.refinement[-1].bias.copy_(torch.atanh(torch.tensor([.4, -.2, .2])))
+    result = observed - head(observed, observed)
+    torch.testing.assert_close(result, (.975 - .1j) * observed, rtol=2e-6, atol=2e-6)
+    result.abs().square().mean().backward()
+    assert parent.fraction.grad is None and not parent.fraction.requires_grad
+    assert torch.all(head.refinement[-1].bias.grad.abs() > 0)
+
+
+def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_edges():
+    from experiments.pamf_lora_main.w24_observation_anchor_run import center_magnitude_risk
+
+    class Aperture:
+        def aperture(self, values):
+            return values
+
+    clean = torch.ones((2, 8, 432), dtype=torch.complex64)
+    shifted = 1j * clean
+    shifted[..., 384:] *= 4
+    assert center_magnitude_risk(Aperture(), shifted, clean) == 0
+    shifted[..., :384] *= 2
+    assert center_magnitude_risk(Aperture(), shifted, clean) > .1
+
+
+def test_complex_refinement_publishes_new_run_with_both_frozen_parents(monkeypatch):
+    import sys
+    from pathlib import PurePosixPath
+
+    from experiments.pamf_lora_main import publish, w24_observation_anchor_run as runner
+
+    project = PurePosixPath('/tmp/complex-refinement')
+    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', '--wiener-complex'])
+    monkeypatch.setattr(runner, 'read', lambda _: dict(project=str(project), python='python', frozen_sources=[]))
+    monkeypatch.setattr(publish, 'release_commit', lambda _: 'existing_commit')
+    runtime = {}
+    monkeypatch.setattr(publish, 'release', lambda _root, _output, rt, _ssh: runtime.update(rt))
+    runner.main()
+
+    runs = project / 'runs'
+    fit_root = str(runs / runner.WIENER_COMPLEX_RUN)
+    assert runtime['run_root'] == runtime['fit_root'] == fit_root
+    assert runtime['train'] and runtime['wiener_complex'] and runtime['phase_anchor']
+    for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
+        assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']

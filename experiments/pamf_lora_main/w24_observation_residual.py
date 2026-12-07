@@ -280,6 +280,48 @@ class WienerSlowPhaseRefinement(nn.Module):
         return residual
 
 
+class WienerComplexRefinement(nn.Module):
+    """Refine the frozen observation estimate in a local complex carrier frame."""
+    def __init__(self, parent):
+        super().__init__()
+        self.parent = parent.eval().requires_grad_(False)
+        self.register_buffer('chirp', nominal_chirp(), persistent=False)
+        self.refinement = nn.Sequential(
+            nn.Conv1d(13, 32, 7, padding=3), nn.SiLU(),
+            nn.Conv1d(32, 32, 7, dilation=4, padding=12), nn.SiLU(),
+            nn.Conv1d(32, 32, 7, dilation=16, padding=48), nn.SiLU(),
+            nn.Conv1d(32, 32, 7, dilation=64, padding=192), nn.SiLU(),
+            nn.Conv1d(32, 3, 1),
+        )
+        nn.init.zeros_(self.refinement[-1].weight)
+        nn.init.zeros_(self.refinement[-1].bias)
+
+    @staticmethod
+    def smooth(waveform, size):
+        smooth_iq = F.avg_pool1d(pair(waveform.flatten(0, 1)), size, stride=1,
+                                 padding=size // 2, count_include_pad=False)
+        return complex_iq(smooth_iq).reshape_as(waveform)
+
+    def forward(self, observed, predicted_received):
+        with torch.no_grad():
+            removed, _, log_variance = self.parent.residual_and_baseline(observed, predicted_received)
+        sense, noise, error = (x.unflatten(-1, (8, CHIRP_POINTS)) * self.chirp.conj()
+                               for x in (observed, removed, observed - predicted_received))
+        baseline = sense - noise
+        carrier = self.smooth(baseline, 23)
+        carrier = torch.where(carrier.abs() > 1e-6, carrier, baseline)
+        frame = carrier / carrier.abs().clamp_min(1e-6)
+        sigma = (.5 * log_variance).exp()[:, None, None]
+        fields = (sense, baseline, noise, error, self.smooth(noise, 9), self.smooth(noise, 65))
+        iq = [pair((field * frame.conj()).flatten(0, 1)) for field in fields]
+        level = log_variance[:, None, None, None].expand(-1, 8, 1, CHIRP_POINTS).flatten(0, 1) / 8
+        radial, tangent, return_noise = self.refinement(torch.cat((*iq, level), dim=1)).tanh().unbind(1)
+        radial, tangent, return_noise = (x.reshape_as(baseline.real) for x in (radial, tangent, return_noise))
+        local_edit = .5 * sigma * frame * self.smooth(torch.complex(radial, tangent), 9)
+        edit = local_edit + .5 * return_noise * noise
+        return removed - (edit * self.chirp).flatten(-2)
+
+
 class SplitObservationResidual(nn.Module):
     """Use an amplitude estimate and a separate phase estimate for the same observation."""
     def __init__(self, amplitude_head, phase_head):

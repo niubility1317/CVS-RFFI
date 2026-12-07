@@ -30,7 +30,7 @@ from .w24_observation_residual import (
     ChirpObservationResidual, LocalPeerSlowPhaseObservationResidual, LocalPhaseObservationResidual,
     PeerChirpObservationResidual, PeerSlowPhaseObservationResidual, PeerWienerObservationResidual,
     SlowPhaseObservationResidual, SpectralObservationResidual,
-    SplitObservationResidual, WienerSlowPhaseRefinement, anchor_projection, anchored_unroll, keep_low_noise,
+    SplitObservationResidual, WienerComplexRefinement, WienerSlowPhaseRefinement, anchor_projection, anchored_unroll, keep_low_noise,
     observation_context, offband_power, phase_preserving_projection,
 )
 from .w24_observation_residual_source import (
@@ -61,6 +61,7 @@ SPECTRAL_RESIDUAL_RUN = '20261207-phase1-lora-dura-observation-spectral-residual
 PEER_WIENER_RUN = '20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01'
 WIENER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01'
 WIENER_REESTIMATE_RUN = '20261208-phase1-lora-dura-observation-wiener-reestimate-s2026120773-r01'
+WIENER_COMPLEX_RUN = '20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -124,6 +125,12 @@ def slow_wiener_phase_risk(frontend, corrected, baseline, reference):
     rotation = torch.where(magnitude > 1e-8, rotation / magnitude.clamp_min(1e-8), 1.)
     desired, (direction,), weight = aperture_phase_coordinates(baseline * rotation, corrected)
     return (weight * (direction - desired).abs().square()).mean()
+
+
+def center_magnitude_risk(frontend, corrected, reference):
+    magnitude, expected = (frontend.aperture(x)[..., :-2 * EDGE].abs() for x in (corrected, reference))
+    floor = .05 * expected.square().mean(dim=(-2, -1), keepdim=True).clamp_min(1e-12).sqrt()
+    return F.smooth_l1_loss((magnitude + floor).log(), (expected + floor).log())
 
 
 def center_phase_risk(frontend, corrected, reference, *, use_increments=False):
@@ -193,6 +200,12 @@ def calibrate(data, rx, fit_panel):
 
 
 def build_head(rt, contract=None):
+    if rt.get('wiener_complex', False):
+        parent_rt = dict(run_root=rt['run_root'], fit_root=rt['wiener_phase_fit_root'],
+                         wiener_fit_root=rt['wiener_fit_root'], wiener_phase=True,
+                         paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True)
+        parent, _ = frozen_head(parent_rt, contract)
+        return WienerComplexRefinement(parent).to(DEVICE)
     if rt.get('wiener_phase', False):
         base_rt = dict(run_root=rt['run_root'], fit_root=rt['wiener_fit_root'], peer_wiener=True,
                        paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True)
@@ -239,6 +252,7 @@ def fit(rt):
     phase_increment = rt.get('phase_increment', False)
     phase_pair = rt.get('phase_pair', False)
     wiener_phase = rt.get('wiener_phase', False)
+    wiener_complex = rt.get('wiener_complex', False)
     contract = source_contract(source)
     parent = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     data, rx, ids, _ = source_role(source, contract, 'U_s')
@@ -257,7 +271,7 @@ def fit(rt):
         raw, clean = as_iq(received[None]), as_iq(noiseless[None])
         scale, y, channels, coarse, action, variance, predicted = observation_context(parent, raw)
         estimate = head(y, predicted)
-        nonzero_initial = rt.get('peer_wiener', False) or wiener_phase
+        nonzero_initial = rt.get('peer_wiener', False) or wiener_phase or wiener_complex
         radius = torch.zeros_like(estimate) if nonzero_initial else estimate
         result = anchored_unroll(parent, channels, coarse, action, variance, y, radius)
         risk = aperture_risk(frontend, estimate, (raw - clean) / scale)
@@ -269,6 +283,8 @@ def fit(rt):
                                          projection=projection)
                 if output.shape != y.shape or not output.isfinite().all():
                     raise ValueError('The Wiener observation did not produce finite native DURA output')
+        if wiener_complex and not torch.equal(estimate, head.parent(y, predicted)):
+            raise ValueError('Zero-initialized complex refinement must reproduce the frozen parent')
         if center_phase:
             phase_risk = center_phase_risk(frontend, y - estimate, clean / scale, use_increments=phase_increment)
             if not phase_risk.isfinite() or not phase_risk > 0:
@@ -332,6 +348,9 @@ def fit(rt):
             slow = slow_wiener_phase_risk(frontend, y[batch] - first, baseline, y[batch] - target[batch])
             true_log_variance = target[batch].abs().square().mean(-1).clamp_min(1e-6).log()
             loss = loss + 4. * slow + .1 * F.smooth_l1_loss(log_variance, true_log_variance)
+        if wiener_complex and view != 0:
+            corrected, noiseless = y[batch] - first, y[batch] - target[batch]
+            loss = loss + 2. * center_magnitude_risk(frontend, corrected, noiseless)
         if paired_identity and view != 0:
             quiet_edit = head(*(x[batch] for x in extra_features[:2]))
             loss = loss + matched_identity_risk(frontend, quiet_edit)
@@ -347,7 +366,7 @@ def fit(rt):
     if not 0 < threshold < 1:
         raise ValueError('Nonfinite or unusable source threshold')
     with (root / 'observation-anchor.pt').open('xb') as stream:
-        torch.save((head.refinement if wiener_phase else head).state_dict(), stream)
+        torch.save((head.refinement if wiener_phase or wiener_complex else head).state_dict(), stream)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count,
           parameters=sum(p.numel() for p in head.parameters()), trainable_parameters=sum(p.numel() for p in learned),
@@ -358,7 +377,8 @@ def fit(rt):
           coherent_phase=rt.get('coherent_phase', False), phase_increment=phase_increment,
           local_peer=rt.get('local_peer', False), phase_pair=phase_pair,
           spectral_residual=rt.get('spectral_residual', False), peer_wiener=rt.get('peer_wiener', False),
-          wiener_phase=wiener_phase, wiener_parent=PEER_WIENER_RUN if wiener_phase else None))
+          wiener_phase=wiener_phase, wiener_parent=PEER_WIENER_RUN if wiener_phase else None,
+          wiener_complex=wiener_complex, complex_parent=WIENER_PHASE_RUN if wiener_complex else None))
 
 
 def frozen_head(rt, contract):
@@ -377,7 +397,9 @@ def frozen_head(rt, contract):
     spectral_residual = rt.get('spectral_residual', False)
     peer_wiener = rt.get('peer_wiener', False)
     wiener_phase = rt.get('wiener_phase', False)
-    expected = next(name for active, name in ((wiener_phase, WIENER_PHASE_RUN), (peer_wiener, PEER_WIENER_RUN),
+    wiener_complex = rt.get('wiener_complex', False)
+    expected = next(name for active, name in ((wiener_complex, WIENER_COMPLEX_RUN),
+                    (wiener_phase, WIENER_PHASE_RUN), (peer_wiener, PEER_WIENER_RUN),
                     (spectral_residual, SPECTRAL_RESIDUAL_RUN), (phase_pair, PHASE_PAIR_RUN),
                     (local_peer, LOCAL_PEER_RUN),
                     (phase_increment, PHASE_INCREMENT_RUN),
@@ -408,6 +430,8 @@ def frozen_head(rt, contract):
             or fit_record.get('peer_wiener', False) != peer_wiener
             or fit_record.get('wiener_phase', False) != wiener_phase
             or fit_record.get('wiener_parent') != (PEER_WIENER_RUN if wiener_phase else None)
+            or fit_record.get('wiener_complex', False) != wiener_complex
+            or fit_record.get('complex_parent') != (WIENER_PHASE_RUN if wiener_complex else None)
             or fit_record.get('expanded_peer', False) != expanded or fit_record.get('noise_redraw', False) != redraw):
         raise ValueError('Unexpected source fitting contract or objective')
     if any(
@@ -415,7 +439,7 @@ def frozen_head(rt, contract):
     ):
         raise ValueError('Unexpected source fitting identity or permissions')
     head = build_head(rt, contract).eval()
-    saved = head.refinement if wiener_phase else head
+    saved = head.refinement if wiener_phase or wiener_complex else head
     saved.load_state_dict(torch.load(fit_root / 'observation-anchor.pt', map_location=DEVICE, weights_only=True))
     return head, fit_record['threshold']
 
@@ -595,6 +619,7 @@ def main():
     candidate.add_argument('--peer-wiener', action='store_true')
     candidate.add_argument('--wiener-phase', action='store_true')
     candidate.add_argument('--wiener-reestimate', action='store_true')
+    candidate.add_argument('--wiener-complex', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -606,7 +631,7 @@ def main():
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
         wiener_phase = args.wiener_phase or args.wiener_reestimate
         center_phase = (args.center_phase or args.phase_anchor or args.local_phase or slow_phase
-                        or args.spectral_residual or args.peer_wiener or wiener_phase)
+                        or args.spectral_residual or args.peer_wiener or wiener_phase or args.wiener_complex)
         peer_reference = args.peer_reference or args.reestimate or args.expanded_peer or args.noise_redraw or center_phase
         train = args.paired_identity or (peer_reference and not (
             args.reestimate or args.phase_anchor or args.split_amplitude or args.wiener_reestimate
@@ -621,6 +646,7 @@ def main():
                    (args.phase_pair, PHASE_PAIR_RUN), (args.spectral_residual, SPECTRAL_RESIDUAL_RUN),
                    (args.peer_wiener, PEER_WIENER_RUN), (args.wiener_phase, WIENER_PHASE_RUN),
                    (args.wiener_reestimate, WIENER_REESTIMATE_RUN),
+                   (args.wiener_complex, WIENER_COMPLEX_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -634,14 +660,16 @@ def main():
                   old_run=str(runs / OLD_RUN), fit_root=str(runs / fit_run),
                   paired_identity=paired_identity, peer_reference=peer_reference, train=train,
                   reestimate=args.reestimate or args.wiener_reestimate, reestimate_phase=args.wiener_reestimate,
-                  expanded_peer=args.expanded_peer or args.peer_wiener or wiener_phase,
+                  expanded_peer=args.expanded_peer or args.peer_wiener or wiener_phase or args.wiener_complex,
                   noise_redraw=args.noise_redraw or args.phase_pair,
                   center_phase=center_phase,
-                  phase_anchor=args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener or args.wiener_phase,
+                  phase_anchor=(args.phase_anchor or slow_phase or args.spectral_residual or args.peer_wiener
+                                or args.wiener_phase or args.wiener_complex),
                   local_phase=args.local_phase or slow_phase,
                   slow_phase=slow_phase, coherent_phase=coherent_phase, split_amplitude=args.split_amplitude,
                   phase_increment=args.phase_increment, local_peer=args.local_peer, phase_pair=args.phase_pair,
                   spectral_residual=args.spectral_residual, peer_wiener=args.peer_wiener, wiener_phase=wiener_phase,
+                  wiener_complex=args.wiener_complex,
                   allowed_gpus=[0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                   else [7, 0, 2, 6])
         rt['external_releases'] = [rt[key] for key in ('source_root', 'target_root', 'classifier_root',
@@ -650,9 +678,12 @@ def main():
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])
-        if wiener_phase:
+        if wiener_phase or args.wiener_complex:
             rt['wiener_fit_root'] = str(runs / PEER_WIENER_RUN)
             rt['external_releases'].append(rt['wiener_fit_root'])
+        if args.wiener_complex:
+            rt['wiener_phase_fit_root'] = str(runs / WIENER_PHASE_RUN)
+            rt['external_releases'].append(rt['wiener_phase_fit_root'])
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')
