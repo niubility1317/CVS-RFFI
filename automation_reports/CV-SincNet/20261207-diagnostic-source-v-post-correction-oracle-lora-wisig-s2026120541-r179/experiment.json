@@ -1,0 +1,222 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179",
+  "group_id": "shared-lora-wisig-post-correction-oracle",
+  "display_name": "R179 冻结 R175 同包剩余扰动精度诊断",
+  "description": "只在实际求解采用岭参数前替换估计剩余扰动。分别干预首阶段、第二阶段和两阶段，定位估计偏差是否限制已冻结模型的纠错。",
+  "kind": "diagnostic",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "source-only",
+    "frozen",
+    "remaining-disturbance",
+    "physical-inverse"
+  ],
+  "comparison_group_id": "shared-lora-wisig-physical-inverse-inputs",
+  "parent_run_ids": [
+    "20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175",
+    "20261207-phase1-r168-trainable-lora-wisig-s2026120541-r172",
+    "20261207-diagnostic-source-v-physical-noise-precision-lora-wisig-s2026120541-r171"
+  ],
+  "replaces_run_id": null,
+  "authorization": "按活跃的跨数据集共同恢复器目标，复用合法 source V 和各侧冻结的 R172 0.05 权重，只做机制反事实。",
+  "code": {
+    "commit": "0f011d476ae42b2ea2e257a908da3976dbf6bd47",
+    "checkout": "E:\\codex\\home\\worktrees\\shared-iq-restoration\\CVS-RFFI-repo",
+    "environment": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python / N607 RTX 3090 / FP32 TF32 off",
+    "cwd": "/home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179-release",
+    "config_refs": [
+      "experiments/pamf_lora_main/observation_gain_residual_oracle.py",
+      "experiments/pamf_lora_main/post_correction_oracle.py"
+    ]
+  },
+  "data": {
+    "dataset": "LoRa Full lora_rx5_main_v1 和 WiSig ManySig Main 7/63/30",
+    "version": "既有源划分 392005",
+    "representation": "LoRa complex64 [B,8192] 与 WiSig I/Q [B,2,256]，共享复数核心，原生时间网格",
+    "contract_ref": "20261203-phase1-unified-practical-independent-dura-source-s2026123083-r01 源 U 角色与接收机合同，20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的冻结源 V 接收观测与对应默认头",
+    "physical_ids_ref": "R172 采用的既有均衡 600 个同侧源 V 包。一包三个固定场景。",
+    "label_map_ref": "LoRa W24 E104 与 WiSig Tri-SIG-TIME SSL F0 源 V 原默认头索引",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "U_s": "仅使用每侧原有合法源 U 波形做无查询、无标签真实权重 smoke。",
+      "V": "固定 R175 的每侧 600 个物理包、三景和原默认头。合法逐包回放提取确切无额外扰动的观测，仅替换求解岭参数。双侧全部预测冻结后独立连接源 V 真值。"
+    },
+    "train_ratio": "no training",
+    "capsule_id": null,
+    "split_id": "LoRa lora_rx5_main_v1:392005 / WiSig ManySig Main:392005",
+    "validation_ref": "已验证的 R172/R171 同侧源 V 观测缓存，实际扰动和接收算子从同一次合法源仿真重放取得。",
+    "support_query_ref": null,
+    "leo_config_ref": "逐包重放原冻结 practical，实收 IQ 逐点一致。解析无额外扰动观测；Clean 使用同包 IQ。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "Source V predictions on both sides freeze before independent CPU scorer connects source V truth; no target access.",
+    "external_method_exception": null,
+    "claim_scope": "单种子同包源域机制反事实。无新训练或正式目标读取。精确模拟量只在当前诊断替换求解权重。"
+  },
+  "checkpoint": {
+    "initialization": "复用两侧各自从随机初始化训练且已经独立评分的 R175 末轮权重。",
+    "sources": [
+      {
+        "ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175/SIDE/remaining_noise/model.pt",
+        "role": "训练来源为本侧源 U 的冻结恢复器，同侧原默认头。"
+      }
+    ],
+    "contract_check_ref": "要求父状态 SOURCE_SCORED，truth_last=true，target_reads=0，训练源和模型核对沿用 R175 fit。逐一重放直通、学习、实增益关停和固定岭 0.15 波形判决。",
+    "provenance_verdict": "已核实 R175 双侧 fit.json、prediction.json、source-scores.json。",
+    "selection_rule": "同一 R175 权重中比较只改第一阶段、只改第二阶段及同时改，固定岭 0.15 和原冻结强对照均保留。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前 LoRa/WiSig 双侧恢复研发",
+    "gpu_policy": "LoRa GPU7，WiSig GPU6，各一个预测进程，按当次空闲显存。R178 独立运行无资源冲突。",
+    "remote_run_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179",
+    "remote_log_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179",
+    "local_artifact_root": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179",
+    "launch_command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle dispatch /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179-release/runtime.json",
+    "stop_rule": "冻结权重、原生长度、同包重放、原始判决或有限值验证失败时保留产物技术停止。双侧预测全冻结后独立评分。",
+    "preflight_ref": "E:\\type10-7\\local_artifacts\\20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179\\preflight.txt"
+  },
+  "expected_artifacts": [
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/state.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/source-scores.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/prediction.json",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/predictions.npz",
+    "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "Clean、低郊区、低城区逐侧记录修对、误改、净变化、分层配对区间、逐 RX/TX/日期和两强共同错误修正。",
+      "逐阶段记录预测采用和同一已修正测量上的精确剩余扰动相对功率、实际求解权重。"
+    ],
+    "dimensions": [
+      "dataset",
+      "scene",
+      "replacement_stage",
+      "RX",
+      "TX",
+      "day"
+    ],
+    "prediction_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/SIDE/predictions.npz",
+    "scorer_ref": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle score /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179-release/runtime.json"
+  },
+  "rows": [
+    {
+      "row_id": "lora-post-correction-oracle",
+      "method": "post_correction_oracle",
+      "purpose": "固定 R175 权重，以同包源精确剩余扰动标定其实际采用的岭。",
+      "config_ref": "experiments/pamf_lora_main/post_correction_oracle.py#readouts",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 7,
+        "physical_packets": 600,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701,
+        "receivers": 5,
+        "per_receiver": 120,
+        "conditions": [
+          "learned",
+          "exact_first",
+          "exact_second",
+          "exact_both"
+        ],
+        "physical_ridge": "0.05 + bounded remaining power",
+        "cg_steps": 12,
+        "diagnostic_controls": [
+          "raw",
+          "off",
+          "fixed_ridge015"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "冻结模型 2026120541。固定源 V 2026120319，配对抽样 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179-release/runtime.json lora",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/lora/source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig-post-correction-oracle",
+      "method": "post_correction_oracle",
+      "purpose": "固定 R175 权重，以同包源精确剩余扰动标定其实际采用的岭。",
+      "config_ref": "experiments/pamf_lora_main/post_correction_oracle.py#readouts",
+      "resolved_config_ref": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/prediction.json",
+      "optimizer": null,
+      "lr": null,
+      "budget_ref": null,
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 6,
+        "physical_packets": 600,
+        "truth_reads": "zero during prediction; independent source-V scorer after both freeze",
+        "training": false,
+        "panel_seed": 2026120701,
+        "receivers": 5,
+        "per_receiver": 120,
+        "conditions": [
+          "learned",
+          "exact_first",
+          "exact_second",
+          "exact_both"
+        ],
+        "physical_ridge": "0.05 + bounded remaining power",
+        "cg_steps": 12,
+        "diagnostic_controls": [
+          "raw",
+          "off",
+          "fixed_ridge015"
+        ]
+      },
+      "seeds": {
+        "model": 2026120541,
+        "split": 392005,
+        "data": 2026120542,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026120315
+      },
+      "seed_notes": "冻结模型 2026120541。固定源 V 2026120319，配对抽样 2026120315。",
+      "command": "/home/szu2070436088/.conda/envs/CVS-RFFI/bin/python -u -m experiments.pamf_lora_main.observation_gain_residual_oracle predict /home/szu2070436088/2510044040/CV-SincNet/releases/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179-release/runtime.json wisig",
+      "output_root": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig",
+      "log_path": "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/predict.log",
+      "expected_artifacts": [
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/prediction.json",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/predictions.npz",
+        "/home/szu2070436088/2510044040/CV-SincNet/runs/20261207-diagnostic-source-v-post-correction-oracle-lora-wisig-s2026120541-r179/wisig/source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "使用源仿真无附加扰动观测 s。每阶段先完成网络的直接扰动与有剂量实增益，按实际测量 m 计算相对剩余功率 P(m−s)／P(m)，在 R175 原范围截断后加到 0.05，取倒数更新求解权重。",
+    "单独干预第二阶段时，首解重复校验一致。含首阶段干预时其实际进入求解的修正观测保持一致。阶段二对新状态重新估计，剩余功率针对其新校正测量重新计算。",
+    "两侧各 600 个物理包和原默认识别头，预测完整冻结后独立 CPU 评分。模拟数据不进入任何正式推理。"
+  ],
+  "registered_at": "2026-12-07T09:30:54+00:00"
+}
