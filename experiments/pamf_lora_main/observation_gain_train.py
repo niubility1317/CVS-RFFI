@@ -233,6 +233,13 @@ def canonical_prior_error(result, reference):
             + .50 * relative_error(second, reference))
 
 
+def native_probe_rotation(clean, phase_aligned):
+    """Map old probe inputs and old adjoints into the original source IQ gauge."""
+    cross = (clean.conj() * phase_aligned).mean(-1, keepdim=True)
+    magnitude = cross.abs()
+    return torch.where(magnitude > 1e-8, cross.conj() / magnitude.clamp_min(1e-8), torch.ones_like(cross))
+
+
 def objective(model, batch, weights, *, reader=None):
     observed, noise = batch["observed"].flatten(0, 1), batch["noise"].flatten(0, 1)
     reference, signal, causal = (batch[key].repeat_interleave(2, dim=0) for key in ("reference", "signal", "causal"))
@@ -240,10 +247,20 @@ def objective(model, batch, weights, *, reader=None):
     if model.config.get("raw_coordinate", False):
         # The same source packet's original Clean phase is the output coordinate.
         reference = clean.repeat_interleave(2, dim=0)
+    probe_rotation = None
+    if weights.get("probe_native_coordinate"):
+        if not model.config.get("raw_coordinate", False) or not weights.get("operator_probe_forward"):
+            raise ValueError("Native probe targets require original source coordinates and operator supervision")
+        probe_rotation = native_probe_rotation(clean, batch["reference"])
     probe_options = {}
     if weights.get("operator_probe_forward"):
-        probe_options = dict(action_probe=batch["action_probe"].repeat_interleave(2, dim=0),
+        probe = batch["action_probe"]
+        if probe_rotation is not None:
+            probe = probe_rotation * probe
+        probe_options = dict(action_probe=probe.repeat_interleave(2, dim=0),
                              probe_adjoint=bool(weights.get("operator_probe_adjoint")))
+        if probe_rotation is not None and probe_options["probe_adjoint"]:
+            probe_options["adjoint_action_probe"] = batch["action_probe"].repeat_interleave(2, dim=0)
     if weights.get("operator_probe_solve"):
         probe_options["probe_observation"] = batch["probe_forward_target"].repeat_interleave(2, dim=0)
     noise_supervision = noise if weights.get("normal_equation_noise") else None
@@ -325,7 +342,10 @@ def objective(model, batch, weights, *, reader=None):
         costs["action_fidelity"] = relative_error(result.signal_prediction, signal, power(observed).clamp_min(1e-5))
     for name, prediction in (("forward", result.probe_forward), ("adjoint", result.probe_adjoint)):
         if prediction is not None:
-            target = batch[f"probe_{name}_target"].repeat_interleave(2, dim=0)
+            target = batch[f"probe_{name}_target"]
+            if name == "adjoint" and probe_rotation is not None:
+                target = probe_rotation * target
+            target = target.repeat_interleave(2, dim=0)
             costs[f"operator_probe_{name}"] = relative_error(prediction, target, power(target).clamp_min(1e-5))
     if weights.get("operator_normal_gram"):
         estimated = torch.stack((result.signal_prediction, result.probe_forward), dim=1)

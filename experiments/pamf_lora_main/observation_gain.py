@@ -782,7 +782,7 @@ class ObservationGainRestorer(nn.Module):
 
     def _restore(self, iq, *, gain_mode="learned", transport=False, reference=None,
                  known_noise=None, known_action=None, capture=False, physics_off=False, noise_supervision=None,
-                 action_probe=None, probe_adjoint=False, direction_supervision=None, dose_supervision=None,
+                 action_probe=None, probe_adjoint=False, adjoint_action_probe=None, direction_supervision=None, dose_supervision=None,
                  probe_observation=None, source_signal=None, detach_signal_prior=True, solve_gain_mode="learned",
                  gain_residual_target=None, gain_residual_space="observation", solve_direction_target=None,
                  fixed_solve_weight=None, context_off=False, solve_relaxation_target=None,
@@ -790,6 +790,8 @@ class ObservationGainRestorer(nn.Module):
                  second_prior_transform=None, joint_stability_target=None, fixed_joint_stability=False):
         cfg = self.config
         precision_gain = self.precision_gain
+        if adjoint_action_probe is not None and (not probe_adjoint or action_probe is None or adjoint_action_probe.shape != iq.shape):
+            raise ValueError("A separate adjoint probe requires paired forward and receiver-space inputs")
         if precision_gain is not None and solve_gain_mode not in ("learned", "off", "fixed_precision_gain", "other_precision_geometry"):
             raise ValueError("Invalid precision-gain readout")
         if joint_stability_target is not None and (
@@ -873,7 +875,8 @@ class ObservationGainRestorer(nn.Module):
                 raise ValueError("Action probes require the same native coordinates as the input and receive action")
             probe_forward = action.apply(action_probe)
             if probe_adjoint:
-                probe_reverse = action.adjoint(action_probe)
+                receiver_probe = action_probe if adjoint_action_probe is None else adjoint_action_probe
+                probe_reverse = action.adjoint(receiver_probe)
         if known_action is not None:
             # Replace only the solve operator. Later stages consume the updated state.
             solve_action = known_action

@@ -77,8 +77,9 @@ PRECISION_GAIN_RUN = "20261207-phase1-shared-precision-gain-lora-wisig-s20261205
 CANONICAL_PRIOR_RUN = "20261207-phase1-shared-canonical-prior-lora-wisig-s2026120541-r138"
 BOUNDED_ACTIVATION_RUN = "20261207-phase1-shared-bounded-activation-lora-wisig-s2026120541-r142"
 JOINT_UPDATE_RUN = "20261207-phase1-shared-joint-update-lora-wisig-s2026120541-r145"
+NATIVE_COORDINATE_RUN = "20261207-phase1-shared-native-coordinate-lora-wisig-s2026120541-r151"
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
-                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN, PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN)
+                     DELIVERED_GAIN_RUN, CONTEXT_SIGNAL_RUN, CONTEXT_SCALE_RUN, RELAXATION_RUN, RECEIVER_CONTEXT_RUN, PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN)
 PROBE_FAMILY = (OPERATOR_PROBE_RUN, PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN, SOLVER_PROBE_RUN,
                 SOURCE_SIGNAL_SOLVE_RUN, SPECTRAL_RELIABILITY_RUN, INNOVATION_GAIN_RUN, *SOLVE_GAIN_FAMILY)
 ACTION_FAMILY = (ACTION_SUPPORT_RUN, GAIN_NORMALIZATION_RUN, *PROBE_FAMILY)
@@ -437,6 +438,11 @@ TRIALS[JOINT_UPDATE_RUN] = {
     mode: {**TRIALS[BOUNDED_ACTIVATION_RUN]["radial"], "joint_update": mode, "joint_stability": calibration}
     for mode, calibration in (("undamped", 0.), ("fixed", 0.), ("calibrated", .25))
 }
+TRIALS[NATIVE_COORDINATE_RUN] = {
+    mode: {**TRIALS[JOINT_UPDATE_RUN]["calibrated"], "raw_coordinate": True,
+           "probe_native_coordinate": True, "observation_frame": observed}
+    for mode, observed in (("native_phase", True), ("native_output", False))
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -454,8 +460,9 @@ read, write, atomic = original.read, original.write, original.atomic
 
 
 def readouts(run):
-    if run == JOINT_UPDATE_RUN:
-        return READOUTS + PRECISION_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS + ("fixed_joint_stability",)
+    if run in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
+        channels = READOUTS + PRECISION_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS + ("fixed_joint_stability",)
+        return channels + ("alternate_output_timing",) if run == NATIVE_COORDINATE_RUN else channels
     if run in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN):
         return READOUTS + PRECISION_GAIN_READOUTS + CANONICAL_PRIOR_READOUTS
     if run == PRECISION_GAIN_RUN:
@@ -795,6 +802,7 @@ def train(runtime, side, arm):
           prior_activation=cfg["model"].get("prior_activation", "complex"),
           joint_update=cfg["model"].get("joint_update"),
           joint_stability_weight=cfg["loss"].get("joint_stability", 0.),
+          probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
           precision_calibration=cfg["loss"].get("precision_calibration", 0.),
           gain_residual_weight=cfg["loss"].get("gain_residual", 0.),
           gain_residual_space=cfg["loss"].get("gain_residual_space"),
@@ -843,7 +851,7 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] in (SPECTRAL_RUN, FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected.update(spectral_timing=True, timing_positive_weight=trial.get("timing_positive_weight", 1.))
         if rt["run_id"] in (FRAME_RUN, CLEAN_FRAME_RUN, FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
-            expected.update(observation_frame=True, clean_identity=trial["clean_identity"])
+            expected.update(observation_frame=trial.get("observation_frame", True), clean_identity=trial["clean_identity"])
         if rt["run_id"] in (FRAME_DIRECTION_RUN, NOISE_CONTEXT_RUN, RELATIVE_NOISE_RUN, REPEAT_DIRECTION_RUN, SPECTRAL_REPEAT_RUN, GLOBAL_PHASE_RUN, PHASE_SUPERVISION_RUN, STFT_DIRECTION_RUN, ACTION_FIDELITY_RUN, LARGE_SOURCE_RUN, LARGE_SCHEDULE_RUN, SPECTRAL_CAPACITY_RUN, TIMING_SCALE_RUN, TIMING_GRADIENT_RUN, HARD_TIMING_RUN, WEIGHTED_TIMING_RUN, PRETRAIN_TIMING_RUN, OVERLAP_NOISE_RUN, OUTSIDE_NOISE_RUN, TEMPORAL_STRUCTURE_RUN, LOCAL_STRUCTURE_RUN, NORMAL_EQUATION_RUN, TEACHER_RUN, *ACTION_FAMILY):
             expected["noise_direction"] = trial["noise_direction"]
         if rt["run_id"] == NOISE_CONTEXT_RUN:
@@ -924,7 +932,7 @@ def verify_weights(root, side, rt, cfg):
         if "precision_gain" in trial:
             expected.update(precision_gain=trial["precision_gain"],
                             precision_calibration=trial["precision_calibration"])
-        if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN):
+        if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
             expected.update(precision_gain_limit=trial["precision_gain_limit"],
                             canonical_prior_weight=trial["canonical_prior"])
         if rt["run_id"] in (PROJECTED_DIRECTION_RUN, CONDITIONAL_DOSE_RUN):
@@ -932,10 +940,12 @@ def verify_weights(root, side, rt, cfg):
         if rt["run_id"] == CONDITIONAL_DOSE_RUN:
             expected.update(noise_weight=trial["noise"], noise_dose_weight=trial.get("noise_dose", 0.),
                             projected_noise_dose_weight=trial.get("projected_noise_dose", 0.))
-        if rt["run_id"] in (BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN):
+        if rt["run_id"] in (BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
             expected["prior_activation"] = trial["prior_activation"]
-        if rt["run_id"] == JOINT_UPDATE_RUN:
+        if rt["run_id"] in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
             expected.update(joint_update=trial["joint_update"], joint_stability_weight=trial["joint_stability"])
+        if rt["run_id"] == NATIVE_COORDINATE_RUN:
+            expected.update(raw_coordinate=True, probe_native_coordinate=True)
         if rt["run_id"] == TEACHER_RUN:
             from .shared_iq_recognizer import TEACHER_ID
 
@@ -1161,7 +1171,8 @@ def predict(runtime, side):
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
                             *equal_edit(raw, run.restored, prior), *equal_edit(raw, run.restored, legacy_wave))
-                if rt["run_id"] in (PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN):
+                if rt["run_id"] in (PRECISION_GAIN_RUN, CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN,
+                                   JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
                     off = model._restore(raw, solve_gain_mode="off", capture=True)
                     for i, (learned, disabled) in enumerate(zip(run.stages, off.stages, strict=True), 1):
                         for position, label in ((0, "innovation"), (2, "output")):
@@ -1170,10 +1181,11 @@ def predict(runtime, side):
                             action_batch[arm].setdefault(f"stage_{i}_off_{label}_rms_ratio", []).extend(value.tolist())
                     wave_set += (off.restored, *(model._restore(raw, solve_gain_mode=mode).restored
                                                  for mode in PRECISION_GAIN_READOUTS[1:]))
-                    if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN):
-                        wave_set += tuple(run.timing.apply(state) for state in (
-                            run.coarse, run.stages[0].trajectory[2], run.stages[1].trajectory[1]))
-                    if rt["run_id"] == JOINT_UPDATE_RUN:
+                    observed_output = model.config.get("observation_frame", False)
+                    if rt["run_id"] in (CANONICAL_PRIOR_RUN, BOUNDED_ACTIVATION_RUN, JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
+                        states = (run.coarse, run.stages[0].trajectory[2], run.stages[1].trajectory[1])
+                        wave_set += tuple(run.timing.apply(state) for state in states) if observed_output else states
+                    if rt["run_id"] in (JOINT_UPDATE_RUN, NATIVE_COORDINATE_RUN):
                         wave_set += (model._restore(raw, fixed_joint_stability=True).restored,)
                         previous = run.coarse
                         scale = rms(raw)
@@ -1185,6 +1197,9 @@ def predict(runtime, side):
                                 action_batch[arm].setdefault(f"stage_{i}_{label}_rms_ratio", []).extend(
                                     (rms(change) / scale).flatten().tolist())
                             previous = solved
+                    if rt["run_id"] == NATIVE_COORDINATE_RUN:
+                        latent = run.stages[-1].trajectory[2]
+                        wave_set += (latent if observed_output else run.timing.apply(latent),)
                     if rt["run_id"] == BOUNDED_ACTIVATION_RUN:
                         state = run.coarse
                         denom = rms(raw).flatten() * model.config["prior_limit"]
@@ -1369,7 +1384,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
             }
         for name in (*SOLVE_GAIN_READOUTS, OTHER_SOLVE_WEIGHT, *FIXED_SOLVE_READOUTS, INPHASE_READOUT,
                      CONTEXT_OFF_READOUT, RECEIVER_OFF_READOUT, *RELAXATION_READOUTS, *PRECISION_GAIN_READOUTS[1:],
-                     *CANONICAL_PRIOR_READOUTS, "fixed_joint_stability"):
+                     *CANONICAL_PRIOR_READOUTS, "fixed_joint_stability", "alternate_output_timing"):
             if name in hits:
                 report[arm][f"vs_{name}"] = {
                     "scenes": {scene: delta(final[j], hits[name][j]) for j, scene in enumerate(original.VIEWS)},
@@ -1405,7 +1420,7 @@ def evaluate(truth, rx, day, decisions, edits, old, cfg, arms, *, matched_action
                         "guided_strength": "learned_strength", "tf_complex": "tf_real",
                         "delivered_total": "delivered_gain", "context_blind": "context_center",
                         "guided_step": "learned_step", "receiver_coherent": "receiver_magnitude", "directional": "scalar",
-                        "canonical_prior": "bounded_control", "radial": "cartesian"}
+                        "canonical_prior": "bounded_control", "radial": "cartesian", "native_output": "native_phase"}
         references = {"fixed": ("undamped",), "calibrated": ("undamped", "fixed")}.get(arm, ())
         if arm in matched_arms:
             references = (matched_arms[arm],)
@@ -1447,7 +1462,8 @@ def score(runtime):
                      PRECISION_GAIN_RUN: (RECEIVER_CONTEXT_RUN, "receiver_coherent", "matched_r132_coherent"),
                      CANONICAL_PRIOR_RUN: (PRECISION_GAIN_RUN, "directional", "matched_r134_directional"),
                      BOUNDED_ACTIVATION_RUN: (CANONICAL_PRIOR_RUN, "canonical_prior", "matched_r138_canonical"),
-                     JOINT_UPDATE_RUN: (BOUNDED_ACTIVATION_RUN, "radial", "matched_r142_radial")}
+                     JOINT_UPDATE_RUN: (BOUNDED_ACTIVATION_RUN, "radial", "matched_r142_radial"),
+                     NATIVE_COORDINATE_RUN: (JOINT_UPDATE_RUN, "calibrated", "matched_r145_calibrated")}
     matched_key = None
     if rt["run_id"] in matched_specs:
         matched_run, matched_arm, matched_key = matched_specs[rt["run_id"]]
