@@ -270,12 +270,17 @@ def native_probe_rotation(clean, phase_aligned):
     return torch.where(magnitude > 1e-8, cross.conj() / magnitude.clamp_min(1e-8), torch.ones_like(cross))
 
 
-def first_measurement_error(stage, observed, peer, geometry):
-    """Train the observation correction actually used by the first joint solve."""
-    scale = rms(observed.detach())
-    # StageRead stores both edits in the same noise-subtraction convention.
+def applied_measurement_correction(stage):
+    """Return the full disturbance removed from the original packet in this solve."""
     correction = stage.noise + stage.joint_dose * stage.innovation_edit
-    error = ((observed - peer).detach() - correction) / scale
+    offset = getattr(stage, "observation_offset", None)
+    return correction if offset is None else offset + correction
+
+
+def first_measurement_error(stage, observed, peer, geometry):
+    """Train the observation correction actually used by the joint solve."""
+    scale = rms(observed.detach())
+    error = ((observed - peer).detach() - applied_measurement_correction(stage)) / scale
     sample_error = power(error).mean()
     if geometry == "sample":
         return sample_error
@@ -356,6 +361,7 @@ def objective(model, batch, weights, *, reader=None):
     early_spectral = bool(weights.get("first_local_spectrum"))
     measurement_loss = bool(weights.get("first_measurement"))
     remaining_noise_calibration = bool(weights.get("remaining_noise_calibration"))
+    clean_joint_calibration = bool(weights.get("clean_joint_calibration"))
     measurement_geometry = weights.get("first_measurement_geometry")
     capture_measurement = measurement_loss and measurement_geometry == "adjoint"
     observed_frame = model.config.get("observation_frame", False)
@@ -368,6 +374,10 @@ def objective(model, batch, weights, *, reader=None):
                             source_signal=source_signal, detach_signal_prior=weights.get("source_signal_detach_prior", True),
                             **probe_options)
     clean_reference = clean if weights.get("clean_action") else None
+    clean_probe_options = {}
+    if clean_joint_calibration:
+        clean_probe = batch["action_probe"].detach()
+        clean_probe_options = dict(action_probe=clean_probe, probe_adjoint=True)
     identity = model._restore(clean, reference=clean_reference,
                               capture=(bool(weights.get("clean_trajectory")) or capture_measurement
                                        or remaining_noise_calibration),
@@ -376,7 +386,7 @@ def objective(model, batch, weights, *, reader=None):
                               solve_relaxation_target=clean if guide_relaxation else None,
                               joint_stability_target=clean if calibrate_stability else None,
                               joint_dose_reference=clean if calibrate_dose else None,
-                              **identity_gain_options)
+                              **clean_probe_options, **identity_gain_options)
     reconstructed = result.restored.reshape_as(batch["observed"])
     target = restoration_target(reference, causal, observed_frame)
     timing = F.binary_cross_entropy_with_logits(result.timing_logit[:, 0], causal.float(), reduction="none")
@@ -399,6 +409,14 @@ def objective(model, batch, weights, *, reader=None):
             first_measurement_error(result.stages[0], observed, target_observation, measurement_geometry)
             + first_measurement_error(identity.stages[0], clean, clean, measurement_geometry)
         )
+    if clean_joint_calibration:
+        probe_power = power(clean_probe).clamp_min(1e-12)
+        operator_error = .5 * (
+            relative_error(identity.probe_forward, clean_probe, probe_power)
+            + relative_error(identity.probe_adjoint, clean_probe, probe_power)
+        )
+        correction_error = first_measurement_error(identity.stages[1], clean, clean, "sample")
+        costs["clean_joint_calibration"] = .5 * (operator_error + correction_error)
     if remaining_noise_calibration:
         errors = (remaining_noise_error(stage, noiseless)
                   for restoration, noiseless in ((result, signal), (identity, clean))

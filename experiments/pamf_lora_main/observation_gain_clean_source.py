@@ -16,7 +16,7 @@ import torch
 from experiments.cric_dura_comparison.io import tensor
 from . import observation_gain_source as original
 from .observation_gain import ObservationGainRestorer, equal_edit, load_observation_restorer, relative_band_log_variance, rms
-from .observation_gain_train import TEACHER_CONFIDENCE, fit, fit_pairs
+from .observation_gain_train import TEACHER_CONFIDENCE, applied_measurement_correction, fit, fit_pairs
 
 
 RUN = "20261205-phase1-clean-trajectory-lora-wisig-s2026120541-r05"
@@ -91,7 +91,9 @@ STAGE_MEASUREMENT_RUN = "20261207-phase1-shared-carried-measurement-lora-wisig-s
 FIRST_MEASUREMENT_RUN = "20261207-phase1-shared-first-measurement-supervision-lora-wisig-s2026120541-r170"
 R168_STUDENT_RUN = "20261207-phase1-r168-trainable-lora-wisig-s2026120541-r172"
 POST_CORRECTION_PRECISION_RUN = "20261207-phase1-shared-post-correction-precision-lora-wisig-s2026120541-r175"
-STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN)
+CLEAN_ACTION_DISTURBANCE_RUN = "20261207-phase1-shared-clean-action-disturbance-lora-wisig-s2026120541-r178"
+PHYSICAL_INVERSE_RUNS = (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN, CLEAN_ACTION_DISTURBANCE_RUN)
+STAGE_MEASUREMENT_RUNS = (STAGE_MEASUREMENT_RUN, FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS)
 JOINT_DOSE_RUNS = (JOINT_DOSE_RUN, FIRST_LOCAL_RUN, *STAGE_MEASUREMENT_RUNS, *SIGNAL_GUARD_RUNS)
 REAL_GAIN_JOINT_RUNS = (PAIRED_INNOVATION_RUN, DELIVERED_TRAJECTORY_RUN, *JOINT_DOSE_RUNS)
 SOLVE_GAIN_FAMILY = (PROXIMAL_GAIN_RUN, GAIN_RESIDUAL_RUN, SOLVE_GRAM_RUN, ADAPTIVE_SOLVE_RUN, TF_GAIN_RUN,
@@ -505,6 +507,9 @@ TRIALS[POST_CORRECTION_PRECISION_RUN] = {
     "remaining_noise": {**TRIALS[R168_STUDENT_RUN]["ridge015"], "post_correction_precision": True,
                         "remaining_noise_calibration": .375}
 }
+TRIALS[CLEAN_ACTION_DISTURBANCE_RUN] = {
+    "clean_joint": {**TRIALS[R168_STUDENT_RUN]["ridge005"], "clean_joint_calibration": .75}
+}
 LARGE_SOURCE_PER_RECEIVER = 2560
 READOUTS = ("final", "stage1_prior", "equal_base", "base_equal", "equal_prior", "prior_equal",
             "equal_legacy", "legacy_equal")
@@ -887,6 +892,7 @@ def train(runtime, side, arm):
           physical_inverse_ridge=cfg["model"].get("physical_inverse_ridge"),
           post_correction_precision=cfg["model"].get("post_correction_precision", False),
           remaining_noise_calibration_weight=cfg["loss"].get("remaining_noise_calibration", 0.),
+          clean_joint_calibration_weight=cfg["loss"].get("clean_joint_calibration", 0.),
           observation_signal_guard=cfg["model"].get("observation_signal_guard"),
           second_stage_measurement=cfg["model"].get("second_stage_measurement"),
           probe_native_coordinate=cfg["loss"].get("probe_native_coordinate", False),
@@ -1030,10 +1036,10 @@ def verify_weights(root, side, rt, cfg, *, only=None):
             expected["observation_signal_guard"] = trial["observation_signal_guard"]
         if rt["run_id"] in STAGE_MEASUREMENT_RUNS:
             expected["second_stage_measurement"] = trial["second_stage_measurement"]
-        if rt["run_id"] in (FIRST_MEASUREMENT_RUN, R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN):
+        if rt["run_id"] in (FIRST_MEASUREMENT_RUN, *PHYSICAL_INVERSE_RUNS):
             expected.update(first_measurement_weight=trial["first_measurement"],
                             first_measurement_geometry=trial["first_measurement_geometry"])
-        if rt["run_id"] in (R168_STUDENT_RUN, POST_CORRECTION_PRECISION_RUN):
+        if rt["run_id"] in PHYSICAL_INVERSE_RUNS:
             expected.update(first_measurement_target=trial["first_measurement_target"],
                             physical_inverse_ridge=trial["physical_inverse_ridge"],
                             solve_strength=trial["solve_strength"],
@@ -1041,6 +1047,8 @@ def verify_weights(root, side, rt, cfg, *, only=None):
         if rt["run_id"] == POST_CORRECTION_PRECISION_RUN:
             expected.update(post_correction_precision=True,
                             remaining_noise_calibration_weight=trial["remaining_noise_calibration"])
+        if rt["run_id"] == CLEAN_ACTION_DISTURBANCE_RUN:
+            expected["clean_joint_calibration_weight"] = trial["clean_joint_calibration"]
         if rt["run_id"] == FIRST_LOCAL_RUN:
             expected.update(first_local_waveform_weight=trial.get("first_local_waveform", 0.),
                             first_local_spectrum_weight=trial.get("first_local_spectrum", 0.))
@@ -1316,6 +1324,13 @@ def predict(runtime, side):
                     diagnostics = action_evidence(
                         run, raw, noise_truth, solve_gain=model.innovation_at_solve,
                         actual_joint_measurement=rt["run_id"] in STAGE_MEASUREMENT_RUNS)
+                    if rt["run_id"] == CLEAN_ACTION_DISTURBANCE_RUN and clean_reference is not None:
+                        scale = rms(raw)
+                        diagnostics["clean_action_identity_error_ratio"] = (
+                            rms(run.signal_prediction - raw) / scale).flatten()
+                        for stage_id, state in enumerate(run.stages, 1):
+                            diagnostics[f"stage_{stage_id}_clean_applied_disturbance_ratio"] = (
+                                rms(applied_measurement_correction(state)) / scale).flatten()
                     for key, values in diagnostics.items():
                         action_batch[arm].setdefault(key, []).extend(values.tolist())
                 wave_set = (run.restored, run.stages[0].trajectory[1], *equal_edit(raw, run.restored, base),
