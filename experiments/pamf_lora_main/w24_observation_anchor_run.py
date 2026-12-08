@@ -102,6 +102,7 @@ SPECTRAL_PEER_RUN = '20261208-phase1-lora-dura-received-spectral-peer-s202612077
 RECEIVED_CONTINUATION_RUN = '20261208-phase1-lora-dura-received-continuation-s2026120773-r01'
 RECEIVED_BAND_MIXER_RUN = '20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01'
 RECEIVED_COMPLEMENT_RUN = '20261208-phase1-lora-dura-received-complement-s2026120773-r01'
+RECEIVED_PROXY_MARGIN_RUN = '20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -129,6 +130,8 @@ BAND_MIXER_MODES = ('band_mix_shared', 'band_mix_local')
 BAND_MIXER_SOURCE_MODES = (*BAND_MIXER_MODES, 'exact_noise_band_mix_local')
 COMPLEMENT_MODES = ('complement_outside', 'complement_full')
 COMPLEMENT_SOURCE_MODES = (*COMPLEMENT_MODES, 'exact_noise_complement_full')
+PROXY_MARGIN_MODES = ('proxy_margin_waveform', 'proxy_margin_signed')
+PROXY_MARGIN_SOURCE_MODES = (*PROXY_MARGIN_MODES, 'exact_noise_proxy_margin_signed')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -443,6 +446,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('received_proxy_margin', False):
+        from .w24_received_proxy_margin_fit import fit as fit_proxy_margin
+
+        return fit_proxy_margin(rt)
     if rt.get('received_complement', False):
         from .w24_received_complement_fit import fit as fit_complement
 
@@ -809,6 +816,10 @@ def load_received_gate(rt, contract, threshold):
 
 
 def load_received_unroll(rt, contract, threshold, head):
+    if rt.get('received_proxy_margin', False):
+        from .w24_received_proxy_margin_fit import frozen_proxy
+
+        return frozen_proxy(rt, contract, threshold, head.parent)
     if rt.get('received_complement', False):
         from .w24_received_complement_fit import frozen_complement
 
@@ -830,6 +841,8 @@ def load_received_unroll(rt, contract, threshold, head):
 
 
 def received_readout_modes(rt):
+    if rt.get('received_proxy_margin', False):
+        return PROXY_MARGIN_SOURCE_MODES
     if rt.get('received_complement', False):
         return COMPLEMENT_SOURCE_MODES
     if rt.get('received_band_mixer', False):
@@ -947,6 +960,7 @@ def predict_source(rt):
         for scene in VIEWS:
             pairs = pool.map(partial(components, WAVEFORM_NAMESPACE, scene), jobs)
             chunks, direct, energies, count = [], [], [], 0
+            margin_rows = []
             for start in range(0, len(jobs), BATCH):
                 observed, exact = (as_iq(np.stack(x)) for x in
                                    zip(*(next(pairs) for _ in range(min(BATCH, len(jobs) - start))), strict=True))
@@ -958,10 +972,28 @@ def predict_source(rt):
                 direct.append(class_ids(reader, observed))
                 energies.extend(energy.tolist())
                 count += int(active.sum())
+                if rt.get('received_proxy_margin', False) and scene == VIEWS[-1]:
+                    from .w24_received_proxy_margin_fit import source_e104_margin
+
+                    margin_rows.extend(source_e104_margin(
+                        reader, received_unroll, head, parent, threshold, observed, exact, outputs[-3:-1],
+                    ))
             if not np.array_equal(np.concatenate(direct), archive[scene][0]):
                 raise ValueError(f'Observation replay did not match the frozen direct source decisions at {scene}')
             decisions[scene] = np.concatenate((archive[scene], np.concatenate(chunks, axis=1)), axis=0)
             stats[scene] = dict(active=count, power_median=np.median(energies, axis=0).tolist())
+            if margin_rows:
+                coefficients = np.asarray(margin_rows)
+                valid = np.square(coefficients[:, 0]) > 1e-10
+                if not valid.any():
+                    raise ValueError('The frozen low-urban margin audit measured no nonzero reference direction')
+                ratios = coefficients[valid, 1:] / coefficients[valid, :1]
+                stats[scene]['frozen_margin'] = dict(
+                    modes=['r79_full', *PROXY_MARGIN_MODES], n=int(valid.sum()),
+                    sign_match=(ratios > 0).mean(0).tolist(), median_signed_ratio=np.median(ratios, axis=0).tolist(),
+                    relative_absolute_error=(np.abs(coefficients[valid, 1:] - coefficients[valid, :1]).sum(0)
+                                             / np.abs(coefficients[valid, 0]).sum()).tolist(),
+                )
             print('OBSERVATION_ANCHOR_SOURCE_PREDICTED', scene, len(jobs), flush=True)
     np.savez(root / 'predictions.npz', **decisions)
     modes = (*MODES, REESTIMATED_MODE) if reestimate else MODES
@@ -1089,6 +1121,7 @@ def main():
     candidate.add_argument('--received-continuation', action='store_true')
     candidate.add_argument('--received-band-mixer', action='store_true')
     candidate.add_argument('--received-complement', action='store_true')
+    candidate.add_argument('--received-proxy-margin', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1109,7 +1142,7 @@ def main():
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
         received_unroll = (args.received_unroll or args.received_spectral_peer or args.received_continuation
-                           or args.received_band_mixer or args.received_complement)
+                           or args.received_band_mixer or args.received_complement or args.received_proxy_margin)
         frozen_receive_head = args.solver_received_gate or received_unroll
         complex_shape = args.complex_shape or frozen_receive_head
         recovery_cross_channel = args.recovery_cross_channel or complex_shape
@@ -1165,6 +1198,7 @@ def main():
                    (args.received_continuation, RECEIVED_CONTINUATION_RUN),
                    (args.received_band_mixer, RECEIVED_BAND_MIXER_RUN),
                    (args.received_complement, RECEIVED_COMPLEMENT_RUN),
+                   (args.received_proxy_margin, RECEIVED_PROXY_MARGIN_RUN),
                    (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
@@ -1212,6 +1246,7 @@ def main():
                   received_unroll=received_unroll, received_spectral_peer=args.received_spectral_peer,
                   received_continuation=args.received_continuation, received_band_mixer=args.received_band_mixer,
                   received_complement=args.received_complement,
+                  received_proxy_margin=args.received_proxy_margin,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
                   recovery_cross_channel=recovery_cross_channel, complex_shape=complex_shape,
@@ -1226,12 +1261,16 @@ def main():
         rt['external_releases'].append(rt['training_release_root' if train else 'fit_root'])
         if frozen_receive_head:
             rt['external_releases'].append(rt['fit_root'])
-        if args.received_band_mixer or args.received_complement:
+        if args.received_band_mixer or args.received_complement or args.received_proxy_margin:
             rt['continuation_root'] = str(runs / RECEIVED_CONTINUATION_RUN)
             rt['external_releases'].append(rt['continuation_root'])
-        if args.received_complement:
+        if args.received_complement or args.received_proxy_margin:
             rt['band_mixer_root'] = str(runs / RECEIVED_BAND_MIXER_RUN)
             rt['external_releases'].append(rt['band_mixer_root'])
+        if args.received_proxy_margin:
+            rt['complement_root'] = str(runs / RECEIVED_COMPLEMENT_RUN)
+            rt['packet_comparator_root'] = str(runs / SIGNATURE_CHANNEL_RUN)
+            rt['external_releases'].extend(rt[key] for key in ('complement_root', 'packet_comparator_root'))
         if args.split_amplitude:
             rt['amplitude_fit_root'] = str(runs / EXPANDED_RUN)
             rt['external_releases'].append(rt['amplitude_fit_root'])

@@ -1849,6 +1849,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('received_continuation', 'RECEIVED_CONTINUATION_RUN', 4096),
     ('received_band_mixer', 'RECEIVED_BAND_MIXER_RUN', 4096),
     ('received_complement', 'RECEIVED_COMPLEMENT_RUN', 4096),
+    ('received_proxy_margin', 'RECEIVED_PROXY_MARGIN_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1866,7 +1867,7 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
     if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer', 'received_continuation',
-                'received_band_mixer', 'received_complement'):
+                'received_band_mixer', 'received_complement', 'received_proxy_margin'):
         frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
         assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
         assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
@@ -1883,12 +1884,17 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
         assert runtime['signature_distill'] and not runtime['signature_cross_channel']
     if flag == 'complex_shape':
         assert runtime['recovery_cross_channel'] and runtime['multiscale_phase']
-    if flag in ('received_band_mixer', 'received_complement'):
+    if flag in ('received_band_mixer', 'received_complement', 'received_proxy_margin'):
         assert runtime['continuation_root'].endswith(runner.RECEIVED_CONTINUATION_RUN)
         assert runtime['continuation_root'] in runtime['external_releases']
-    if flag == 'received_complement':
+    if flag in ('received_complement', 'received_proxy_margin'):
         assert runtime['band_mixer_root'].endswith(runner.RECEIVED_BAND_MIXER_RUN)
         assert runtime['band_mixer_root'] in runtime['external_releases']
+    if flag == 'received_proxy_margin':
+        assert runtime['complement_root'].endswith(runner.RECEIVED_COMPLEMENT_RUN)
+        assert runtime['packet_comparator_root'].endswith(runner.SIGNATURE_CHANNEL_RUN)
+        assert runtime['complement_root'] in runtime['external_releases']
+        assert runtime['packet_comparator_root'] in runtime['external_releases']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 

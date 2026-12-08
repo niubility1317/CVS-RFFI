@@ -66,9 +66,9 @@ def source_examples(model, dura, head, threshold, raw, exact, *, include_exact=F
     return ordinary, quiet, reference
 
 
-def objective(module, frontend, inputs, exact):
+def objective(module, frontend, inputs, exact, *, outputs=None):
     _, anchor, noise, _, frame = inputs
-    missing, full = module(*inputs)
+    missing, full = module(*inputs) if outputs is None else outputs
     full_target = module.constrain(exact - anchor, anchor, noise)
     missing_target = module.missing(exact - anchor, anchor, noise, frame)
     reference = readout_error(frontend, anchor, exact).clamp_min(1e-5)
