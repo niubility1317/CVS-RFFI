@@ -29,6 +29,7 @@ from .w24_observation_residual import (
     mixed_shape_direction, observation_context, offband_power, private_chirp_edit, private_chirp_geometry,
     protected_outer_split,
 )
+from .w24_peer_signal_prior import WienerPeerSignalPrior
 
 
 METRICS = ('parent_private_error_power', 'corrected_private_error_power', 'parent_pair_error_power',
@@ -48,6 +49,8 @@ SPLIT_OUTER_PHASE_METRICS = ('near_phase_cosine', 'far_phase_cosine',
                             'exact_near_phase_power', 'exact_far_phase_power')
 NEAR_LADDER_METRICS = ('parent_near_response_error', 'corrected_near_response_error', 'near_response_cosine',
                       'outside_near_leakage_power')
+PEER_SIGNAL_METRICS = ('peer_signal_error', 'parent_peer_phase_error', 'corrected_peer_phase_error',
+                       'peer_phase_cosine', 'peer_phase_gain_leakage')
 GEOMETRY_LAGS = (1, 4, 16)
 
 
@@ -61,13 +64,14 @@ def half_noise_view(primary, reference):
 
 
 @torch.no_grad()
-def private_terms(head, dura, raw, reference, *, joint=False):
+def private_terms(head, dura, raw, reference, *, joint=False, exact_signal=False):
     scale, observed, *_, predicted = observation_context(dura, raw)
     removed, variance = head.parent_terms(observed, predicted)
     baseline = observed - removed
     geometry = private_chirp_geometry(baseline)
-    error = baseline - reference / scale
-    target = chirp_shape(error, baseline) if joint else private_chirp_edit(error, *geometry)
+    reference = reference / scale
+    error = baseline - reference
+    target = reference if exact_signal else chirp_shape(error, baseline) if joint else private_chirp_edit(error, *geometry)
     return (observed, predicted, removed, variance), geometry, target, scale
 
 
@@ -239,6 +243,31 @@ def carrier_prior_pair_risk(frontend, first, second):
     return .92 * coupled_response_risk(frontend, first[0], second[0]) + .04 * (first[1] + second[1])
 
 
+def peer_signal_prior_view(head, inputs, reference, scale):
+    baseline = inputs[0] - inputs[2]
+    edit, prior, uncertainty, frame, raw_blend, proposal = head.correction(*inputs)
+    target = head.phase_target(baseline - reference, baseline)
+    aligned_reference = head.dechirp(reference) / frame
+    likelihood = (prior - aligned_reference).abs().square() / uncertainty + (uncertainty / .015).log()
+    gain_loss = peer_signal_gate_risk(raw_blend, head.phase_target(proposal, baseline), target)
+    return (edit, target, scale, baseline), likelihood.mean(), gain_loss
+
+
+def peer_signal_gate_risk(raw, proposal, target):
+    # Supervise the pre-clamp value so an over-negative initialization can
+    # recover even while the deployed correction is exactly zero.
+    with torch.no_grad():
+        power = proposal.abs().square()
+        optimal = ((proposal.conj() * target).real / power.clamp_min(1e-10)).clamp(0, 1)
+        weight = (power / power.mean(-1, keepdim=True).clamp_min(1e-8)).clamp_max(4)
+    return (weight * F.smooth_l1_loss(raw, optimal, beta=.15, reduction='none')).mean()
+
+
+def peer_signal_prior_risk(frontend, first, second):
+    reconstruction = coupled_response_risk(frontend, first[0], second[0])
+    return .9 * reconstruction + .05 * (first[1] + second[1]) + .075 * (first[2] + second[2])
+
+
 def phase_direction_view(head, inputs, geometry, target, scale):
     observed, _, removed, _ = inputs
     direction, gain, level = head.phase_terms(*inputs, geometry=geometry)
@@ -350,7 +379,7 @@ def ladder_response(head, threshold, primary, weaker, primary_probe, weaker_prob
 @torch.no_grad()
 def private_holdout(head, dura, threshold, frontend, observations, *, joint=False, balanced=False,
                     packet_geometry=False, measure_bands=False, phase_direction=False, outer_phase=False,
-                    split_outer_phase=False, near_noise_ladder=False):
+                    split_outer_phase=False, near_noise_ladder=False, peer_signal_prior=False):
     moments = []
     for primary, redraw, reference in observations:
         values = []
@@ -358,7 +387,10 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
             terms = private_terms(head, dura, raw, reference, joint=joint)
             inputs, geometry, target, scale = terms
             active = (offband_power(inputs[0]) > threshold)[:, None]
-            edit = head.removed_delta(*inputs, geometry=geometry)
+            if peer_signal_prior:
+                edit, prior, _, frame, *_ = head.correction(*inputs)
+            else:
+                edit = head.removed_delta(*inputs, geometry=geometry)
             correction = torch.where(active, edit, 0)
             feasible_edit = torch.where(active, target, 0)
             baseline = inputs[0] - torch.where(active, inputs[2], 0)
@@ -375,6 +407,17 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
                 target_signature = packet_signature(frontend, baseline - feasible_edit)
                 signature_errors = [(packet_signature(frontend, x) - target_signature).square().mean(-1)
                                     for x in (baseline, baseline - correction)]
+            if peer_signal_prior and view == 0:
+                exact = reference / scale
+                shaped = head.phase_target(error, baseline)
+                restored_prior = (prior * frame * head.chirp).flatten(-2)
+                errors = (restored_prior - exact, shaped, shaped - correction)
+                peer_errors = [frontend.aperture(x)[..., :-2 * EDGE].abs().square().mean((-2, -1)) for x in errors]
+                inner = (correction.conj() * shaped).real.mean(-1)
+                norm = (correction.abs().square().mean(-1) * shaped.abs().square().mean(-1)).sqrt()
+                leakage = (correction * baseline.conj()).unflatten(-1, (8, -1)).mean(-1)
+                peer_metrics = (*peer_errors, (inner / norm.clamp_min(1e-12)).clamp(-1, 1),
+                                leakage.abs().square().mean(-1))
             if measure_bands and view == 0:
                 direction, learned_power, exact_power = band_agreement(correction, feasible_edit, baseline, head.chirp)
                 band_metrics = (*direction.unbind(-1), band_fractions(learned_power)[:, 1],
@@ -422,6 +465,8 @@ def private_holdout(head, dura, threshold, frontend, observations, *, joint=Fals
             power.extend(band_metrics)
         if phase_direction:
             power.extend(phase_metrics)
+        if peer_signal_prior:
+            power.extend(peer_metrics)
         moments.extend(torch.stack(power, dim=-1).tolist())
     values = np.asarray(moments)
     if not np.isfinite(values).all():
@@ -446,6 +491,7 @@ def fit_private_response(rt):
     near_noise_ladder = rt.get('near_noise_ladder', False)
     phase_direction = middle_phase or full_phase or outer_phase
     carrier_prior = rt.get('carrier_prior', False)
+    peer_signal_prior = rt.get('peer_signal_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     full_shape = joint or balanced
     warm_direction = packet_geometry or spectral
@@ -462,7 +508,8 @@ def fit_private_response(rt):
     if not 0 < threshold < 1:
         raise ValueError('The frozen R31 source gate is invalid')
     torch.manual_seed(SEED)
-    constructor = (WienerCarrierPriorRefinement if carrier_prior else
+    constructor = (WienerPeerSignalPrior if peer_signal_prior else
+                   WienerCarrierPriorRefinement if carrier_prior else
                    WienerSpectralDirectionRefinement if spectral else WienerBalancedDirectionRefinement if balanced
                    else WienerJointShapeRefinement if joint
                    else WienerPrivateResponseRefinement)
@@ -490,7 +537,8 @@ def fit_private_response(rt):
         raise ValueError('Fresh noise must keep the real primary and clean reference without reusing its draw')
     raw, other, quiet = (as_iq(x[None]) for x in (primary, redraw, reference))
     with torch.no_grad():
-        first, second = (private_terms(head, dura, x, quiet, joint=full_shape) for x in (raw, other))
+        first, second = (private_terms(head, dura, x, quiet, joint=full_shape, exact_signal=peer_signal_prior)
+                         for x in (raw, other))
         initial = [head.removed_delta(*x[0], geometry=x[1]) for x in (first, second)]
         outputs, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         expected, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
@@ -517,6 +565,9 @@ def fit_private_response(rt):
         elif carrier_prior:
             probes = [carrier_prior_view(head, terms[0], terms[2], terms[3]) for terms in (first, second)]
             risk = carrier_prior_pair_risk(frontend, *probes)
+        elif peer_signal_prior:
+            probes = [peer_signal_prior_view(head, terms[0], terms[2], terms[3]) for terms in (first, second)]
+            risk = peer_signal_prior_risk(frontend, *probes)
         elif joint:
             probes = tuple((edit, terms[2], terms[3], terms[0][0] - terms[0][2])
                            for edit, terms in zip(initial, (first, second), strict=True))
@@ -534,6 +585,7 @@ def fit_private_response(rt):
                                     band_supervision=band_supervision, middle_phase=middle_phase, full_phase=full_phase,
                                     outer_phase=outer_phase, split_outer_phase=split_outer_phase,
                                     near_noise_ladder=near_noise_ladder,
+                                    peer_signal_prior=peer_signal_prior,
                                     carrier_prior=carrier_prior,
                                     fixed_carrier_prior=fixed_carrier_prior))
     print('OBSERVATION_PRIVATE_RESPONSE_SMOKE PASS', flush=True)
@@ -545,7 +597,9 @@ def fit_private_response(rt):
         for scene, rows in zip(VIEWS, panels, strict=True):
             for raw, other, reference in batch_views(data, ids, rx, rows, scene, pool, view_builder=independent_views):
                 for view, cache in ((raw, primary_cache), (other, redraw_cache)):
-                    inputs, geometry, target, scale = private_terms(head, dura, view, reference, joint=full_shape)
+                    inputs, geometry, target, scale = private_terms(
+                        head, dura, view, reference, joint=full_shape, exact_signal=peer_signal_prior,
+                    )
                     cache.append((*inputs, *geometry, target, scale))
                 if near_noise_ladder:
                     inputs, geometry, target, scale = private_terms(
@@ -580,6 +634,10 @@ def fit_private_response(rt):
             views = [carrier_prior_estimate(head, cache, indices, supervise_prior=scene != 0)
                      for cache in (primary_values, redraw_values)]
             loss = carrier_prior_pair_risk(frontend, *views)
+        elif peer_signal_prior:
+            first, second = (phase_inputs(cache, indices) for cache in (primary_values, redraw_values))
+            views = [peer_signal_prior_view(head, terms[0], terms[2], terms[3]) for terms in (first, second)]
+            loss = peer_signal_prior_risk(frontend, *views)
         else:
             estimate = balanced_estimate if balanced else paired_estimate
             first = estimate(head, primary_values, indices)
@@ -614,7 +672,8 @@ def fit_private_response(rt):
             data, ids, rx, holdout, scene, pool, view_builder=independent_views,
         ), joint=full_shape, balanced=balanced, packet_geometry=packet_geometry,
                       measure_bands=measure_bands, phase_direction=phase_direction, outer_phase=outer_phase,
-                      split_outer_phase=split_outer_phase, near_noise_ladder=near_noise_ladder)
+                      split_outer_phase=split_outer_phase, near_noise_ladder=near_noise_ladder,
+                      peer_signal_prior=peer_signal_prior)
                   for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
     metrics = (*JOINT_METRICS, *BALANCED_METRICS) if balanced else JOINT_METRICS if joint else METRICS
     if packet_geometry:
@@ -628,11 +687,14 @@ def fit_private_response(rt):
         metrics = (*metrics, *SPLIT_OUTER_PHASE_METRICS)
     if near_noise_ladder:
         metrics = (*metrics, *NEAR_LADDER_METRICS)
+    if peer_signal_prior:
+        metrics = (*metrics, *PEER_SIGNAL_METRICS)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metrics), by_scene=scores))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold,
           source_role='U_s', physical_packets=int(panels.size), clean_calibration=cal_count, calibration_reused=True,
           heldout_packets=len(holdout), student_views=3 if near_noise_ladder else 2, independent_student_noise=True,
           near_noise_ladder=near_noise_ladder, matched_noise_amplitude=.5 if near_noise_ladder else None,
+          peer_signal_prior=peer_signal_prior,
           parameters=sum(p.numel() for p in head.parameters()),
           trainable_parameters=sum(p.numel() for p in head.refinement.parameters() if p.requires_grad),
           target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,

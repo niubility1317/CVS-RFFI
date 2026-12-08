@@ -44,6 +44,7 @@ from .w24_observation_residual_source import (
     TRAIN_NAMESPACE, WAVEFORM_NAMESPACE, as_iq, class_ids, components, dispatch, select_training_panel,
 )
 from .w24_packet_reconstruction import source_tools
+from .w24_peer_signal_prior import WienerPeerSignalPrior
 from .w24_wide_transfer import TRAIN_RUN
 
 
@@ -88,6 +89,7 @@ WIENER_FULL_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-full-phase
 WIENER_OUTER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-outer-phase-s2026120773-r01'
 WIENER_SPLIT_OUTER_PHASE_RUN = '20261208-phase1-lora-dura-observation-wiener-split-outer-phase-s2026120773-r01'
 WIENER_NEAR_LADDER_RUN = '20261208-phase1-lora-dura-observation-wiener-near-noise-ladder-s2026120773-r01'
+WIENER_PEER_SIGNAL_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-peer-signal-prior-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -338,6 +340,8 @@ def build_head(rt, contract=None):
     joint = rt.get('joint_shape_geometry', False)
     if rt.get('private_response', False) or joint:
         parent, _ = exact_shape_parent(rt, contract)
+        if rt.get('peer_signal_prior', False):
+            return WienerPeerSignalPrior(parent).to(DEVICE)
         if rt.get('carrier_prior', False):
             return WienerCarrierPriorRefinement(parent).to(DEVICE)
         constructor = WienerJointShapeRefinement if joint else WienerPrivateResponseRefinement
@@ -586,10 +590,12 @@ def frozen_head(rt, contract):
     outer_phase = rt.get('outer_phase', False)
     split_outer_phase = rt.get('split_outer_phase', False)
     near_noise_ladder = rt.get('near_noise_ladder', False)
+    peer_signal_prior = rt.get('peer_signal_prior', False)
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                     (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
+                    (peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                     (near_noise_ladder, WIENER_NEAR_LADDER_RUN), (split_outer_phase, WIENER_SPLIT_OUTER_PHASE_RUN),
                     (outer_phase, WIENER_OUTER_PHASE_RUN),
                     (full_phase, WIENER_FULL_PHASE_RUN),
@@ -659,6 +665,7 @@ def frozen_head(rt, contract):
             or fit_record.get('outer_phase', False) != outer_phase
             or fit_record.get('split_outer_phase', False) != split_outer_phase
             or fit_record.get('near_noise_ladder', False) != near_noise_ladder
+            or fit_record.get('peer_signal_prior', False) != peer_signal_prior
             or (near_noise_ladder and (fit_record.get('student_views'), fit_record.get('matched_noise_amplitude'))
                 != (3, .5))
             or fit_record.get('carrier_prior', False) != carrier_prior
@@ -878,6 +885,7 @@ def main():
     candidate.add_argument('--wiener-outer-phase', action='store_true')
     candidate.add_argument('--wiener-split-outer-phase', action='store_true')
     candidate.add_argument('--wiener-near-noise-ladder', action='store_true')
+    candidate.add_argument('--wiener-peer-signal-prior', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -895,7 +903,7 @@ def main():
         spectral = args.wiener_spectral_direction or args.wiener_band_supervision or phase_direction
         balanced = args.wiener_balanced_direction or args.wiener_packet_geometry or spectral
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
-        joint = args.wiener_joint_shape or carrier_prior
+        joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
         exact_shape = args.wiener_exact_shape or exact_peer or paired_response
         distillation = args.wiener_debias or wiener_shape
@@ -937,6 +945,7 @@ def main():
                    (args.wiener_outer_phase, WIENER_OUTER_PHASE_RUN),
                    (args.wiener_split_outer_phase, WIENER_SPLIT_OUTER_PHASE_RUN),
                    (args.wiener_near_noise_ladder, WIENER_NEAR_LADDER_RUN),
+                   (args.wiener_peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
         fit_run = next(name for active, name in ((train, run), (args.phase_anchor, CENTER_PHASE_RUN),
                        (args.split_amplitude, COHERENT_PHASE_RUN), (args.reestimate, PEER_RUN),
@@ -971,6 +980,7 @@ def main():
                   middle_phase=args.wiener_middle_phase, full_phase=args.wiener_full_phase,
                   outer_phase=outer_phase, split_outer_phase=args.wiener_split_outer_phase,
                   near_noise_ladder=args.wiener_near_noise_ladder,
+                  peer_signal_prior=args.wiener_peer_signal_prior,
                   allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))

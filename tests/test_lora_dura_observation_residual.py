@@ -173,7 +173,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
-                                       'outer-phase', 'split-outer-phase', 'near-ladder'])
+                                       'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -183,13 +183,14 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     )
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
-        WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN,
+        WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
            'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
-           'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN}[candidate]
+           'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
+           'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -623,7 +624,7 @@ def test_center_magnitude_risk_tracks_gain_independently_of_phase_and_ignores_ed
                                     'direction-calibrated', 'factorized-shape', 'private-response', 'joint-shape',
                                     'balanced-direction', 'packet-geometry', 'spectral-direction', 'band-supervision',
                                     'carrier-prior', 'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
-                                    'split-outer-phase', 'near-noise-ladder'])
+                                    'split-outer-phase', 'near-noise-ladder', 'peer-signal-prior'])
 def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, method):
     import sys
     from pathlib import PurePosixPath
@@ -644,7 +645,8 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     factorized = method == 'factorized-shape'
     private = method == 'private-response'
     carrier_prior = method in ('carrier-prior', 'fixed-carrier-prior')
-    joint = method == 'joint-shape' or carrier_prior
+    peer_signal_prior = method == 'peer-signal-prior'
+    joint = method == 'joint-shape' or carrier_prior or peer_signal_prior
     packet_geometry = method == 'packet-geometry'
     band_supervision = method == 'band-supervision'
     middle_phase = method == 'middle-phase'
@@ -666,7 +668,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
                                                  'joint-shape', 'balanced-direction', 'packet-geometry',
                                                  'spectral-direction', 'band-supervision', 'carrier-prior',
                                                  'fixed-carrier-prior', 'middle-phase', 'full-phase', 'outer-phase',
-                                                 'split-outer-phase', 'near-noise-ladder'))
+                                                 'split-outer-phase', 'near-noise-ladder', 'peer-signal-prior'))
     assert runtime['shape_stable'] == (method == 'shape-stable')
     for key, name in (('wiener_phase_fit_root', runner.WIENER_PHASE_RUN), ('wiener_fit_root', runner.PEER_WIENER_RUN)):
         assert runtime[key] == str(runs / name) and runtime[key] in runtime['external_releases']
@@ -689,6 +691,7 @@ def test_complex_refinement_publishes_new_run_with_frozen_parents(monkeypatch, m
     assert runtime.get('outer_phase', False) == outer_phase
     assert runtime.get('split_outer_phase', False) == split_outer_phase
     assert runtime.get('near_noise_ladder', False) == near_noise_ladder
+    assert runtime.get('peer_signal_prior', False) == peer_signal_prior
     assert runtime.get('carrier_prior', False) == carrier_prior
     assert runtime.get('fixed_carrier_prior', False) == (method == 'fixed-carrier-prior')
     if balanced:
@@ -1714,3 +1717,62 @@ def test_near_noise_ladder_reuses_the_noise_direction_and_protects_other_bands()
     _, target = near_noise_response(stage, signal, (near, received),
                                     (near / ratio, partial / ratio), ratio)
     torch.testing.assert_close(target, near * .5, atol=1e-6, rtol=0)
+
+
+def test_peer_signal_prior_excludes_the_local_chirp_even_with_active_decoder():
+    from experiments.pamf_lora_main.w24_peer_signal_prior import LeaveOneOutChirpPrior
+
+    torch.manual_seed(61)
+    model = LeaveOneOutChirpPrior()
+    aligned = torch.randn(2, 8, 64, dtype=torch.complex64)
+    changed = aligned.clone()
+    changed[:, 3] = 2 * changed[:, 3] + .7j
+    with torch.no_grad():
+        model.decode[-1].weight.normal_(std=.03)
+        first = model(aligned)
+        second = model(changed)
+    for a, b in zip(first, second, strict=True):
+        assert torch.equal(a[:, 3], b[:, 3])
+    assert not torch.equal(first[0][:, 4], second[0][:, 4])
+    assert first[1].min() > .015
+
+
+def test_peer_signal_stage_aligned_phase_edit_preserves_the_frozen_response():
+    from experiments.pamf_lora_main.w24_peer_signal_prior import WienerPeerSignalPrior
+
+    class FixedParent(torch.nn.Module):
+        def residual_and_baseline(self, observed, predicted):
+            return .1 * observed, predicted, observed.real.new_full((observed.shape[0],), -1.)
+
+    stage = WienerPeerSignalPrior(FixedParent())
+    phase = (2 * torch.pi) * stage.time
+    bins = torch.arange(8) - 4.2
+    carrier = torch.exp(1j * bins[:, None] * phase)
+    baseline = (stage.chirp * carrier).flatten()[None]
+    frame, _ = stage.carrier_frame(baseline)
+    aligned = stage.dechirp(baseline) / frame
+    assert (aligned - 1).abs().amax() < .1
+    raw = baseline.clone()
+    raw[:, :stage.time.shape[0]] *= 1 + .2j * phase.sin()
+    removed = stage(raw, baseline)
+    assert torch.equal(removed, .1 * raw)
+
+    with torch.no_grad():
+        stage.refinement['gate'][-1].bias.fill_(.5)
+    correction = stage(raw, baseline) - removed
+    measured = raw - removed
+    overlap = correction * measured.conj()
+    assert correction.abs().amax() > .001
+    assert overlap.real.abs().amax() < 1e-6
+    assert overlap.reshape(1, 8, -1).mean(-1).abs().amax() < 1e-6
+
+
+def test_peer_signal_raw_gate_recovers_after_crossing_below_zero():
+    from experiments.pamf_lora_main.w24_observation_private_fit import peer_signal_gate_risk
+
+    proposal = torch.ones(1, 8, dtype=torch.complex64) * 1j
+    raw = torch.full((1, 8), -.4, requires_grad=True)
+    target = .7 * proposal
+    assert torch.count_nonzero(raw.clamp(0, 1)) == 0
+    gradient, = torch.autograd.grad(peer_signal_gate_risk(raw, proposal, target), raw)
+    assert torch.all(gradient < 0)
