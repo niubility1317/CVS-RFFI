@@ -62,9 +62,9 @@ def heldout(frontend, inputs, reference, module):
     return torch.stack(errors, dim=-1)
 
 
-def source_batches(dura, head, threshold, data, ids, receivers, scene, rows, workers):
+def source_batches(dura, head, threshold, data, ids, receivers, scene, rows, workers, *, namespace=NAMESPACE):
     tasks = ((ids[i], receivers[i], data[i]) for i in rows)
-    stream = workers.map(partial(components, NAMESPACE, scene), tasks)
+    stream = workers.map(partial(components, namespace, scene), tasks)
     for start in range(0, len(rows), BATCH):
         batch = [next(stream) for _ in range(min(BATCH, len(rows) - start))]
         raw, exact = (as_iq(np.stack(column)) for column in zip(*batch, strict=True))

@@ -107,6 +107,7 @@ R31_SPLIT_RUN = '20261208-phase1-lora-dura-r31-residual-split-s2026120773-r02'
 R31_RELIABILITY_RUN = '20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02'
 R31_CONTEXT_PRIOR_RUN = '20261208-phase1-lora-dura-r31-context-prior-s2026120773-r01'
 R31_DIRECTION_RUN = '20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01'
+R31_RISK_MIX_RUN = '20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -140,6 +141,7 @@ R31_SPLIT_MODES = ('r31_split_control', 'r31_repeatable_only', 'r31_split_total'
 R31_RELIABILITY_MODES = ('r31_reliable_repeatable', 'r31_reliable_total')
 R31_CONTEXT_PRIOR_MODES = ('r31_full_signal_prior', 'r31_masked_signal_prior')
 R31_DIRECTION_MODES = ('r31_direction_waveform', 'r31_local_direction', 'r31_local_direction_increment')
+R31_RISK_MIX_MODES = ('r31_packet_risk_mix', 'r31_window_risk_mix')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -454,6 +456,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_risk_mix', False):
+        from .w24_r31_risk_mix_fit import fit as fit_risk_mix
+
+        return fit_risk_mix(rt)
     if rt.get('r31_direction', False):
         from .w24_r31_direction_fit import fit as fit_direction
 
@@ -882,6 +888,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_risk_mix', False):
+        from .w24_r31_risk_mix_fit import frozen_risk_mix
+
+        return frozen_risk_mix(rt, contract)
     if rt.get('r31_direction', False):
         from .w24_r31_direction_fit import frozen_direction
 
@@ -898,6 +908,8 @@ def load_r31_split(rt, contract):
 
 
 def r31_residual_modes(rt):
+    if rt.get('r31_risk_mix', False):
+        return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES)
     if rt.get('r31_direction', False):
         return R31_DIRECTION_MODES
     if rt.get('r31_context_prior', False):
@@ -1190,6 +1202,7 @@ def main():
     candidate.add_argument('--r31-residual-reliability', action='store_true')
     candidate.add_argument('--r31-context-prior', action='store_true')
     candidate.add_argument('--r31-direction', action='store_true')
+    candidate.add_argument('--r31-risk-mix', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1197,13 +1210,16 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        if args.r31_residual_split or args.r31_residual_reliability or args.r31_context_prior or args.r31_direction:
+        if (args.r31_residual_split or args.r31_residual_reliability or args.r31_context_prior
+                or args.r31_direction or args.r31_risk_mix):
             reliability = args.r31_residual_reliability
             run = R31_RELIABILITY_RUN if reliability else R31_SPLIT_RUN
             if args.r31_context_prior:
                 run = R31_CONTEXT_PRIOR_RUN
             if args.r31_direction:
                 run = R31_DIRECTION_RUN
+            if args.r31_risk_mix:
+                run = R31_RISK_MIX_RUN
             rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                       run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -1217,10 +1233,12 @@ def main():
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
                       train=True, r31_residual_split=True, r31_reliability=reliability,
                       r31_context_prior=args.r31_context_prior, r31_direction=args.r31_direction,
+                      r31_risk_mix=args.r31_risk_mix,
                       wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
-                      allowed_gpus=[3, 7, 6, 1] if args.r31_direction else
+                      allowed_gpus=[7, 3, 6, 1] if args.r31_risk_mix else
+                      [3, 7, 6, 1] if args.r31_direction else
                       [1, 6, 3, 7, 0, 2, 5] if args.r31_context_prior
                       else ([1, 5, 7, 2] if reliability else [3, 6, 0]))
             rt['external_releases'] = [rt[key] for key in (
@@ -1228,6 +1246,9 @@ def main():
                 'training_release_root', 'old_run', 'fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
                 'wiener_phase_fit_root', 'wiener_fit_root',
             )]
+            if args.r31_risk_mix:
+                rt['direction_root'] = str(runs / R31_DIRECTION_RUN)
+                rt['external_releases'].append(rt['direction_root'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
