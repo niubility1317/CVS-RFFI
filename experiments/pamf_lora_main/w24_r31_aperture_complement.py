@@ -176,3 +176,18 @@ class FrozenComplement(nn.Module):
 
 def native_edit(lift, desired, removed):
     return cap_chirp_edit(lift(desired), .5 * removed)
+
+
+def packet_norm(wave):
+    dtype = torch.complex128 if wave.is_complex() else torch.float64
+    return wave.flatten(1).to(dtype).norm(dim=-1)
+
+
+def scale_packet(wave, factor):
+    return wave * factor.to(wave.real.dtype).reshape((-1,) + (1,) * (wave.ndim - 1))
+
+
+def cap_packet(wave, radius):
+    norm = packet_norm(wave)
+    factor = (radius / norm.clamp_min(torch.finfo(norm.dtype).tiny)).clamp_max(1.)
+    return scale_packet(wave, factor)

@@ -21,7 +21,8 @@ from .w24_observation_anchor_run import (
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_observation_residual import CHIRP_POINTS
 from .w24_r31_aperture_complement import (
-    CENTER, EDGE, ApertureLift, drop_span, native_edit, restrict, shape_inputs, tile_coordinates,
+    CENTER, EDGE, ApertureLift, cap_packet, drop_span, native_edit, packet_norm, restrict, scale_packet,
+    shape_inputs, tile_coordinates,
 )
 from .w24_r31_aperture_complement_fit import parent_model, power, risk
 from .w24_r31_context_prior_fit import source_batches
@@ -36,6 +37,8 @@ NAMESPACE = 'lora-r31-aperture-complement-v1'
 OBJECTIVE = 'r31_lifted_direction_and_dose_v1'
 NATIVE_OBJECTIVE = 'r31_lifted_direction_and_dose_native_evidence_v1'
 PACKET_OBJECTIVE = 'r31_lifted_local_and_packet_direction_v1'
+NATIVE_BUDGET_OBJECTIVE = 'r31_lifted_native_packet_budget_v1'
+NATIVE_BUDGET_ARMS = ('native_budget_local', 'native_budget_joint')
 METRICS = ('w24_error', 'full_alignment', 'outside_alignment', 'native_to_oracle_dose', 'dose_fraction')
 
 
@@ -44,10 +47,11 @@ def scale_chirps(wave, dose):
 
 
 class DirectionDose(nn.Module):
-    def __init__(self, *, native=False, packet=False):
+    def __init__(self, *, native=False, packet=False, pooled=False):
         super().__init__()
         channels = 11 + CHANNELS if native else 11
         self.context = PacketContext(channels) if packet else None
+        self.pooled = pooled
         self.dose_channels = channels - SIGNED_CHANNELS if native else channels
         self.field = PhaseField(channels + CONTEXT_CHANNELS if packet else channels, 2)
         nn.init.normal_(self.field.output.weight, std=.002)
@@ -65,8 +69,13 @@ class DirectionDose(nn.Module):
         u, v = torch.cat(parts, dim=-1).tanh().unbind(2)
         requested = torch.complex(u, v) * axis * sigma
         direction = restrict(requested, gains, requested.detach().norm(dim=-1, keepdim=True), active)
-        unit = direction / direction.norm(dim=-1, keepdim=True).clamp_min(1e-6)
-        maximum = native_edit(aperture, unit * budget, removed)
+        if self.pooled:
+            # Keep the predicted distribution across chirps and normalize only the entire packet.
+            lifted = aperture(direction)
+            maximum = scale_packet(lifted, .5 * packet_norm(removed) / packet_norm(lifted).clamp_min(1e-10))
+        else:
+            unit = direction / direction.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+            maximum = native_edit(aperture, unit * budget, removed)
         unsigned = features[:, :, :self.dose_channels]
         detail = torch.cat((unsigned.mean(-1), unsigned.square().mean(-1).sqrt()), dim=-1)
         dose = self.dose(detail).sigmoid().squeeze(-1)
@@ -74,12 +83,12 @@ class DirectionDose(nn.Module):
 
 
 class Heads(nn.ModuleDict):
-    def __init__(self, *, native=False, packet=False):
-        original = DirectionDose(native=native, packet=packet)
-        arms = PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
+    def __init__(self, *, native=False, packet=False, pooled=False):
+        original = DirectionDose(native=native, packet=packet, pooled=pooled)
+        arms = NATIVE_BUDGET_ARMS if pooled else PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
         super().__init__({arm: deepcopy(original) for arm in arms})
         if packet:
-            self['packet_joint'].context.cross_chirp = True
+            self[arms[-1]].context.cross_chirp = True
 
 
 class FrozenDirectionDose(nn.Module):
@@ -110,12 +119,17 @@ def direction_inputs(aperture, terms, controls, evidence, *, start_at_r31=False)
 
 
 @torch.no_grad()
-def example(aperture, parent, terms, exact, evidence=None, *, start_at_r31=False):
+def example(aperture, parent, terms, exact, evidence=None, *, start_at_r31=False, pooled=False):
     controls = parent(*terms)
     inputs, base = direction_inputs(aperture, terms, controls, evidence, start_at_r31=start_at_r31)
     _, _, _, budget, active, gains, _, _ = inputs
     target = aperture.aperture(exact)
-    teacher = native_edit(aperture, restrict(target - base, gains, budget, active), terms[3])
+    difference = target - base
+    if pooled:
+        requested = restrict(difference, gains, difference.norm(dim=-1, keepdim=True), active)
+        teacher = cap_packet(aperture(requested), .5 * packet_norm(terms[3]))
+    else:
+        teacher = native_edit(aperture, restrict(difference, gains, budget, active), terms[3])
     return inputs, base, terms[3], target, teacher
 
 
@@ -182,13 +196,14 @@ def fit(rt):
     aperture = ApertureLift(frontend).to(DEVICE)
     native = rt.get('r31_native_evidence', False)
     packet = rt.get('r31_packet_direction', False)
+    pooled = rt.get('r31_native_budget', False)
     native_cues = NativeEvidence(frontend).to(DEVICE) if native else None
     parent = parent_model(rt, contract)
     panels, heldout, _ = exact_panels(receivers, private=True)
     torch.manual_seed(SEED)
-    heads = Heads(native=native, packet=packet).to(DEVICE)
+    heads = Heads(native=native, packet=packet, pooled=pooled).to(DEVICE)
     batches = partial(source_batches, dura, head, threshold, data, ids, receivers, namespace=NAMESPACE)
-    build_example = partial(example, aperture, parent, evidence=native_cues, start_at_r31=packet)
+    build_example = partial(example, aperture, parent, evidence=native_cues, start_at_r31=packet, pooled=pooled)
     cache = []
     with ThreadPoolExecutor(max_workers=6) as pool:
         terms, exact = next(batches(VIEWS[-1], panels[-1, :BATCH], pool))
@@ -215,7 +230,7 @@ def fit(rt):
                 raise ValueError(f'Missing R31 native bypass or real-source dose/direction gradient for {arm}')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', R89_bypass=True,
               native_teacher=True, two_gradients=True, native_evidence=native, packet_direction=packet,
-              F_reads=0, target_reads=0))
+              native_budget=pooled, F_reads=0, target_reads=0))
         print('R31_DIRECTION_DOSE_SMOKE PASS', flush=True)
         for scene, rows in zip(VIEWS, panels, strict=True):
             examples = []
@@ -258,7 +273,7 @@ def fit(rt):
             evidence[scene] = dict(n=len(rows), mean=rows.mean(0).tolist())
     write(root / 'source-u-holdout.json', dict(metrics=list(METRICS), modes=['r31' if packet else 'r89', *heads],
           by_scene=evidence, target_reads=0))
-    loss_name = PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
+    loss_name = NATIVE_BUDGET_OBJECTIVE if pooled else PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=loss_name, source_role='U_s',
           source_contract=contract['protocol'], parent=R31_RISK_MIX_RUN, seed=SEED, steps=STEPS,
           physical_packets=panels.size, heldout_packets=len(heldout), arms=list(heads),
@@ -273,19 +288,21 @@ def frozen_direction_dose(rt, contract):
     fields = ('status', 'source_role', 'objective', 'source_contract', 'parent', 'seed', 'steps', 'arms')
     native = rt.get('r31_native_evidence', False)
     packet = rt.get('r31_packet_direction', False)
-    arms = PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
-    loss_name = PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
+    pooled = rt.get('r31_native_budget', False)
+    arms = NATIVE_BUDGET_ARMS if pooled else PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
+    loss_name = NATIVE_BUDGET_OBJECTIVE if pooled else PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
     expected = ('SOURCE_FROZEN', 'U_s', loss_name,
                 contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(arms))
     if (tuple(stamp[key] for key in fields) != expected or smoke['status'] != 'PASS'
             or not all(smoke[key] for key in ('R89_bypass', 'native_teacher', 'two_gradients'))
             or smoke.get('native_evidence', False) != native
             or smoke.get('packet_direction', False) != packet
+            or smoke.get('native_budget', False) != pooled
             or any(stamp[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Incomplete or incompatible W24 direction/dose fit')
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
-    heads = Heads(native=native, packet=packet).to(DEVICE)
+    heads = Heads(native=native, packet=packet, pooled=pooled).to(DEVICE)
     heads.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     evidence = NativeEvidence(frontend).to(DEVICE) if native else None
     return FrozenDirectionDose(parent, aperture, heads, evidence, start_at_r31=packet).eval().requires_grad_(False)

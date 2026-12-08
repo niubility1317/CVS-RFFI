@@ -26,7 +26,7 @@ from .w24_observation_aperture_audit import native_aperture, native_numpy, reado
 from .w24_observation_context_audit import score
 from .w24_observation_residual import CHIRP_POINTS, keep_low_noise
 from .w24_observation_residual_source import BATCH, WAVEFORM_NAMESPACE, as_iq, components, dispatch
-from .w24_r31_aperture_complement import native_edit, restrict, shape_inputs
+from .w24_r31_aperture_complement import cap_packet, native_edit, packet_norm, restrict, shape_inputs
 from .w24_r31_aperture_complement_fit import frozen_aperture_complement
 from .w24_r31_residual_split_fit import r31_terms
 from .w24_r31_risk_span import runtime_config as span_runtime
@@ -57,16 +57,6 @@ def exact_views(aperture, inputs, base, target, anchor, removed, learned_dose):
     outside = restrict(delta, free_gains, budget, active, span)
     full, outside = (native_edit(aperture, edit, removed) for edit in (full, outside))
     return anchor + full, anchor + outside, anchor + match_norm(outside, learned_dose)
-
-
-def packet_norm(wave):
-    return wave.flatten(1).to(torch.complex128 if wave.is_complex() else torch.float64).norm(dim=-1)
-
-
-def cap_packet(proposal, radius):
-    norm = packet_norm(proposal)
-    factor = (radius / norm.clamp_min(torch.finfo(norm.dtype).tiny)).clamp_max(1.)
-    return proposal * factor.to(proposal.real.dtype).reshape((-1,) + (1,) * (proposal.ndim - 1))
 
 
 def packet_budget_edits(aperture, inputs, desired, removed):
