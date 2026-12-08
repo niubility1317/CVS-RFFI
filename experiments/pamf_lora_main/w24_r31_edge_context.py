@@ -56,9 +56,14 @@ def energy(wave, dims):
 
 
 class EdgeGeometry(nn.Module):
-    def __init__(self, frontend):
+    def __init__(self, frontend, *, preserve_center=True):
         super().__init__()
-        self.register_buffer('basis', center_null_basis(frontend), persistent=False)
+        if preserve_center:
+            basis = center_null_basis(frontend)
+        else:
+            # The source-only oracle control writes directly to the raw edge samples.
+            basis = torch.eye(EDGE, WINDOW, dtype=torch.complex64).expand(len(frontend.indices), 2, -1, -1).contiguous()
+        self.register_buffer('basis', basis, persistent=False)
 
     def encode(self, edit):
         return (self.basis @ edit.unsqueeze(-1)).squeeze(-1)
