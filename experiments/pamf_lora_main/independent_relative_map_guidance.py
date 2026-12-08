@@ -64,9 +64,12 @@ def native_clean_target(clean, observed):
 
 
 SOURCE_REFERENCES = ('receive_signal', 'timing_phase_aligned_clean', 'phase_aligned_clean', 'native_clean')
+NATIVE_DELAY_REFERENCE = 'native_clean_reliable_delay'
+NATIVE_DELAY_MIN_SAMPLES = 8
+NATIVE_DELAY_MIN_COHERENCE = .80
 
 
-def clean_in_receive_coordinates(clean, signal):
+def _source_alignment(clean, signal):
     """Align paired source IQ to the receive signal without wrapping packet edges."""
     length = clean.shape[-1]
     radius = min(48, length - 1)
@@ -75,7 +78,8 @@ def clean_in_receive_coordinates(clean, signal):
     match = torch.fft.ifft(product).index_select(-1, shifts.remainder(2 * length))
     energy = F.pad(clean.abs().square().cumsum(-1), (1, 0))
     energy = energy[:, length - shifts.clamp_min(0)] - energy[:, (-shifts).clamp_min(0)]
-    best = (match.abs() / energy.clamp_min(1.e-12).sqrt()).argmax(-1, keepdim=True)
+    normalized = match.abs() / energy.clamp_min(1.e-12).sqrt()
+    best = normalized.argmax(-1, keepdim=True)
     lag = shifts[best]
     position = torch.arange(length, device=clean.device) - lag
     aligned = clean.gather(-1, position.clamp(0, length - 1)) * ((position >= 0) & (position < length))
@@ -85,13 +89,23 @@ def clean_in_receive_coordinates(clean, signal):
         phase = torch.where(magnitude > 1.e-8, dot / magnitude.clamp_min(1.e-8), 1.)
         return wave * phase
 
-    return with_phase(aligned, match.gather(-1, best)), with_phase(clean, (signal * clean.conj()).sum(-1, keepdim=True))
+    alignment = with_phase(aligned, match.gather(-1, best))
+    phase_only = with_phase(clean, (signal * clean.conj()).sum(-1, keepdim=True))
+    coherence = normalized.gather(-1, best) / signal.norm(dim=-1, keepdim=True).clamp_min(1.e-8)
+    return alignment, phase_only, lag.squeeze(-1), coherence.squeeze(-1)
+
+
+def clean_in_receive_coordinates(clean, signal):
+    aligned, phase_aligned, _, _ = _source_alignment(clean, signal)
+    return aligned, phase_aligned
 
 
 @torch.no_grad()
-def closest_source_reference(reader, clean, observed, signal, targets):
+def closest_source_reference(reader, clean, observed, signal, targets, *, resolve_delay=False):
     """Select the smallest RMS edit that preserves the frozen clean decision and margin."""
-    aligned, phase_aligned = clean_in_receive_coordinates(clean, signal)
+    aligned, phase_aligned, lag, coherence = _source_alignment(clean, signal)
+    native_required = ((lag.abs() >= NATIVE_DELAY_MIN_SAMPLES) & (coherence >= NATIVE_DELAY_MIN_COHERENCE)
+                       if resolve_delay else torch.zeros_like(lag, dtype=torch.bool))
     candidates = torch.stack((signal, aligned, phase_aligned, clean))
     candidates = candidates * rms(observed) / rms(candidates)
     labels = targets.argmax(-1)
@@ -105,7 +119,7 @@ def closest_source_reference(reader, clean, observed, signal, targets):
 
     verified_signal = supports(reader(candidates[0]), labels, floor)
     alternative_distance = torch.minimum(distance[1:].amin(0), clean_distance)
-    unresolved = ~verified_signal | (distance[0] > alternative_distance)
+    unresolved = native_required | ~verified_signal | (distance[0] > alternative_distance)
     result = candidates[0].clone()
     choice = torch.zeros_like(labels)
     if bool(unresolved.any()):
@@ -118,10 +132,14 @@ def closest_source_reference(reader, clean, observed, signal, targets):
         eligible[-1] = True
         compared = torch.cat((result[None, unresolved], alternatives))
         allowed = torch.cat((verified_signal[None, unresolved], eligible))
+        # Resolvable receive delay must use the recorded sample grid. The clean
+        # fallback above still protects the frozen reader at its original scale.
+        force = native_required[unresolved]
+        allowed[:-1] &= ~force
         error = (compared - observed[unresolved]).abs().square().mean(-1)
         indices = error.masked_fill(~allowed, torch.inf).argmin(0)
         result[unresolved] = compared[indices, torch.arange(len(indices), device=clean.device)]
-        choice[unresolved] = indices
+        choice[unresolved] = torch.where(force, len(SOURCE_REFERENCES), indices)
     return result, choice
 
 

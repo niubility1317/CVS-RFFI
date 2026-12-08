@@ -16,8 +16,9 @@ from experiments.pamf_lora_main.independent_relative_map_components import (
 )
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map_guidance import (
-    SOURCE_REFERENCES, anchor_objective, bounded_edit_target, closest_source_reference, denoising_objective,
-    feasible_margin, fingerprint_loss, fingerprint_repair_objective, refinement_objective, training_reader,
+    NATIVE_DELAY_MIN_COHERENCE, NATIVE_DELAY_MIN_SAMPLES, NATIVE_DELAY_REFERENCE, SOURCE_REFERENCES,
+    anchor_objective, bounded_edit_target, closest_source_reference, denoising_objective, feasible_margin,
+    fingerprint_loss, fingerprint_repair_objective, refinement_objective, training_reader,
 )
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
@@ -35,6 +36,8 @@ DENOISE_GAIN_SOURCE_RUN = '20261208-phase1-independent-relative-map-denoise-then
 FINGERPRINT_SOURCE_RUN = '20261208-phase1-independent-relative-map-feasible-fingerprint-lora-wisig-s2026120801-r01'
 CANONICAL_SOURCE_RUN = '20261208-phase1-independent-relative-map-canonical-anchor-lora-wisig-s2026120801-r01'
 SOURCE_REFERENCE_RUN = '20261208-phase1-independent-relative-map-source-reference-lora-wisig-s2026120801-r01'
+TIMING_REFERENCE_RUN = '20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01'
+SOURCE_REFERENCE_RUNS = (SOURCE_REFERENCE_RUN, TIMING_REFERENCE_RUN)
 REUSED_ANCHOR_RUNS = (EDIT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN, FINGERPRINT_SOURCE_RUN)
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
@@ -59,7 +62,7 @@ read, write = archived.read, archived.write
 def source_recipe(run):
     if run == WIDE_SOURCE_RUN:
         return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
-    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, CANONICAL_SOURCE_RUN, SOURCE_REFERENCE_RUN, *REUSED_ANCHOR_RUNS):
+    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN, CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS, *REUSED_ANCHOR_RUNS):
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
 
@@ -73,7 +76,7 @@ def spec(runtime):
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
     allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN,
-               CANONICAL_SOURCE_RUN, SOURCE_REFERENCE_RUN, *REUSED_ANCHOR_RUNS, *TARGET_REPAIR_RUNS)
+               CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS, *REUSED_ANCHOR_RUNS, *TARGET_REPAIR_RUNS)
     if run not in allowed or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
@@ -232,7 +235,7 @@ def proof(side, commit, run):
         fit.update(steps=ANCHOR_STEPS + 3 * REFINEMENT_STEPS, refinement_steps=3 * REFINEMENT_STEPS,
                    restoration_ancestors=[STAGED_RUN, DENOISE_GAIN_SOURCE_RUN],
                    feasible_fingerprint_steps=REFINEMENT_STEPS, fingerprint_gradient_cap_relative_to_waveform=.5)
-    if run in (CANONICAL_SOURCE_RUN, SOURCE_REFERENCE_RUN):
+    if run in (CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS):
         fit.update(steps=ANCHOR_STEPS + 2 * REFINEMENT_STEPS, refinement_steps=2 * REFINEMENT_STEPS,
                    new_training_steps=ANCHOR_STEPS + 2 * REFINEMENT_STEPS, temporal_denoising_steps=REFINEMENT_STEPS,
                    identity_gain_steps=REFINEMENT_STEPS, anchor_fingerprint_gradient_cap_relative_to_waveform=.5)
@@ -241,6 +244,10 @@ def proof(side, commit, run):
         else:
             fit.update(training_references=list(SOURCE_REFERENCES), minimum_edit_reference=True,
                        projected_edit_target='teacher_supported_source_iq')
+            if run == TIMING_REFERENCE_RUN:
+                fit['training_references'].append(NATIVE_DELAY_REFERENCE)
+                fit.update(native_delay_min_samples=NATIVE_DELAY_MIN_SAMPLES,
+                           native_delay_min_coherence=NATIVE_DELAY_MIN_COHERENCE)
     return fit
 
 
@@ -347,16 +354,18 @@ def train_fingerprint_repair(model, reader, clean, received, receive_signal, tar
 
 
 @torch.no_grad()
-def select_training_references(reader, clean, received, signal, targets, batch):
+def select_training_references(reader, clean, received, signal, targets, batch, *, resolve_delay=False):
     reference = torch.empty_like(received)
     counts = []
+    names = (*SOURCE_REFERENCES, NATIVE_DELAY_REFERENCE) if resolve_delay else SOURCE_REFERENCES
     for dst, raw, noiseless in zip(reference, received, signal, strict=True):
-        totals = torch.zeros(len(SOURCE_REFERENCES), dtype=torch.long, device=clean.device)
+        totals = torch.zeros(len(names), dtype=torch.long, device=clean.device)
         for start in range(0, len(clean), batch):
             rows = slice(start, start + batch)
-            dst[rows], choice = closest_source_reference(reader, clean[rows], raw[rows], noiseless[rows], targets[rows])
-            totals += torch.bincount(choice, minlength=len(SOURCE_REFERENCES))
-        counts.append(dict(zip(SOURCE_REFERENCES, totals.tolist(), strict=True)))
+            dst[rows], choice = closest_source_reference(
+                reader, clean[rows], raw[rows], noiseless[rows], targets[rows], resolve_delay=resolve_delay)
+            totals += torch.bincount(choice, minlength=len(names))
+        counts.append(dict(zip(names, totals.tolist(), strict=True)))
     return reference, counts
 
 
@@ -370,11 +379,11 @@ def worker(runtime, side):
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
     canonical = rt['run_id'] == CANONICAL_SOURCE_RUN
-    select_reference = rt['run_id'] == SOURCE_REFERENCE_RUN
-    denoise_then_gain = rt['run_id'] in (DENOISE_GAIN_SOURCE_RUN, CANONICAL_SOURCE_RUN, SOURCE_REFERENCE_RUN)
+    select_reference = rt['run_id'] in SOURCE_REFERENCE_RUNS
+    denoise_then_gain = rt['run_id'] in (DENOISE_GAIN_SOURCE_RUN, CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS)
     repair_fingerprints = rt['run_id'] == FINGERPRINT_SOURCE_RUN
     with_components = rt['run_id'] in (COMPONENT_SOURCE_RUN, DENOISE_SOURCE_RUN, DENOISE_GAIN_SOURCE_RUN,
-                                      FINGERPRINT_SOURCE_RUN, CANONICAL_SOURCE_RUN, SOURCE_REFERENCE_RUN)
+                                      FINGERPRINT_SOURCE_RUN, CANONICAL_SOURCE_RUN, *SOURCE_REFERENCE_RUNS)
     supervise_edit = rt['run_id'] in REUSED_ANCHOR_RUNS
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
@@ -409,7 +418,10 @@ def worker(runtime, side):
         with torch.no_grad():
             targets = torch.cat([reader(waves).softmax(-1) for waves in clean.split(stage.BATCH[side])])
     if select_reference:
-        source_reference, counts = select_training_references(reader, clean, received, receive_signal, targets, stage.BATCH[side])
+        source_reference, counts = select_training_references(
+            reader, clean, received, receive_signal, targets, stage.BATCH[side],
+            resolve_delay=rt['run_id'] == TIMING_REFERENCE_RUN,
+        )
         write(folder/'reference-selection.json', dict(dataset=side, packets=len(clean), by_view=counts))
         print('INDEPENDENT_RELATIVE_MAP_SOURCE_REFERENCES_READY', side, counts, flush=True)
     torch.cuda.synchronize()
