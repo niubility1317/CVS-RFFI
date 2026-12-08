@@ -260,3 +260,7 @@ R110 与 R111 用同样的整包原生复增益头融合可观测方向，包括
 | 精准扣噪 | 1714 | 270 | 457 | 2623 | 410 |
 
 R111 较 R31 的目标六景净增 7（95% 同包区间 −26 至 +39）。其低城区较 R104 净差 −13（−26 至 −1）。R113 将源 U 低城区 W24 均方误差降低 29.6%，目标低城区较 R104 净差 −15（−30 至 −1）。三版均未达到 457/2575/392 的先导接近线。R112 留出的空间仍未转化为目标包的可靠修正。 [R110 同 chirp](../../automation_reports/CV-SincNet/20261208-phase1-lora-dura-r31-native-local-transfer-s2026120773-r01/report.md) · [R111 跨 chirp](../../automation_reports/CV-SincNet/20261208-phase1-lora-dura-r31-native-peer-transfer-s2026120773-r01/report.md) · [R113 自由复残差](../../automation_reports/CV-SincNet/20261208-phase1-lora-dura-r31-native-open-transfer-s2026120773-r01/report.md)
+
+## 同剂量下的相位闭合、相对包络和波形方向
+
+R116 固定 R104 单视图与可行原生精确修正。分别以 W24 波形误差、单位相位二阶差分和相对对数包络变化计算原生局部梯度。相位从真正的单位复数计算，可靠性权重来自精确教师。三个梯度方向与精确方向共用逐 chirp 复增益约束及原生整包预算，实际回写后按四路最小范数逐包匹配。源 V 低城区基底为 158/300，等剂量的波形、相位、包络和精确方向分别为 185、155、162、262。相位和包络较波形净差 −30（95% 同包区间 −49 至 −13）与 −23（−42 至 −5）。这两种解析结构的一阶方向在这一诊断内弱于波形方向，三种局部方向都与可行精确原生方向有差距。 [R116 等剂量结构方向](../../automation_reports/CV-SincNet/20261208-diagnostic-lora-dura-r31-native-local-structure-s2026120773-r01/report.md)
