@@ -11,6 +11,7 @@
 | 各层尺寸、28 维局部描述、336→160 融合、参数和种子 | E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-repl-shuffled-views-m16-r02/results_analysis.md |
 | 无标签配对、外推和完整 L 梯度保护 | E:/type10-7/experiments/pamf_ssl_research/hard_pl_receiver_extrapolation.py；E:/type10-7/experiments/pamf_ssl_research/u_gradprotect_objective.py；上述 SSL 配置 |
 | DURA 作用算子、两阶段先验、四次 CG、训练目标和推理预算 | E:/type10-7/docs/DURA_V1.md；E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json |
+| 圆度、PA输入、遍历及求解配置 | E:/type10-7/code/worktrees/standard_ce_baselines_20261010/experiments/adv3b02_xuc/code/model.py；E:/type10-7/experiments/cvs_reference_identity/model.py；E:/type10-7/experiments/pamf_ssl_research/supervised_physics.py；E:/type10-7/experiments/pamf_action_restore/operators.py 与 stage_polyphase.py；E:/type10-7/experiments/pamf_r65_four_route/design.py。图中门参数在训练后固定；DURA两阶段均使用粗估计作为先验输入。 |
 | Main split DURA-LU 的模型身份和执行路径 | E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables/DURA_contract_audit.csv：Main split 的 LU 行指向 R69 stage2/native_map_prior/final.pt，与 DURA v1.0 权重相同；三个识别器种子共享一个恢复器。论文主结果使用已有恢复 IQ 缓存。2026-12-04 只读核对 N607 的缓存完成记录、预测配置、r04 调度状态和执行代码：该缓存由 `InferenceEngine(model, reuse=True, graph=True, native=False)` 生成，输出为 FP32。关键证据见 evidence/dura_lu_cache_route.json 和同目录原始 JSON。旧 F50 的时延保留原识别器身份。 |
 
 ## 主要结果与正式实验
@@ -35,10 +36,10 @@
 | 同源留出RX 24-12 | E:/type10-7/automation_reports/CV-SincNet/20261205-phase1-pamf-star-heldrx24-12-s2026092701-r02/report.md、summary.json、scores.csv；本工程 evidence/supplement_heldrx24_summary.json、supplement_heldrx24_scores.csv。单识别器种子、单恢复器、20,216条记录；14-10类21条；逐TX宏准确率与样本加权准确率分列。报告中STAR为A组变体，论文遵照用户要求仅采用B组，因此此留出比较仅列PAMF及PAMF+DURA。 |
 | 四次新模拟实现 | E:/type10-7/automation_reports/CV-SincNet/20261204-phase1-dura-channel-repeats-m2-r01/report.md 和 20261204-phase1-dura-channel-extra-m2-r01/report.md；本工程 evidence/supplement_channel_02_03.json、supplement_channel_04_05.json。固定一个识别器、一个恢复器和每视图3,072条物理记录，改变模拟接收机配置及逐包信道；各次不是独立采集或独立模型训练。 |
 | 1% 训练标签配置 | E:/type10-7/docs/reports/pamf_paper_results_20261028/report.md 和对应结果包 tables/09_label_fraction.csv、tables/all_overall_per_seed.csv；正式运行 E:/type10-7/automation_reports/CV-SincNet/20261027-phase1-pamf-paper-completion-m119-r03/report.md 中 labeled_1pct-factorial-ssl-full-permuted 三种子、E50、cross-RX。原始 clean 均值 83.1524%，六景均值 69.8635%，验证集另有 27,000 条。20261125 的独立 E20 配置属于另一项实验，未作为本表该行的来源。 |
-| Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
+| Phase1 扩展矩阵与训练机制 | data/data_settings.csv记录源／目标接收机和L/U/V数量；data/phase1_cross_setting.csv（正式表01）、data/phase1_source_receiver_common6.csv（正式表08）、data/phase1_restoration_setting.csv（正式表01和08的恢复结果）、data/phase1_factorial.csv（正式表02）、data/phase1_architecture_e200.csv（正式表15）及data/phase1_u_exposure.csv（正式表17）。监督PAMF增强前后未舍入均值分别为43.482275%和71.285979%，差为27.80个百分点；表中两位展示值之差为27.81。完整表来源为 E:/type10-7/outputs/01a178ea-7011-7fa3-8a1f-64c15b215104/pamf_paper_results_20261028/tables；五源共同目标和七目标 Main split 分开。 |
 | 参数和历史时延 | E:/type10-7/experiments/pamf_stage2_inference/frozen_version.json；E:/type10-7/automation_reports/CV-SincNet/20261021-phase1-restoration-stage2-graph-s2026092701-r01/report.md；后一项当前 PAMF 压力测试时延来自 20261124 run 的报告。历史 4.532 ms 是 F50＋DURA，13.35 ms 是另一共享 GPU 测量。 |
 
-运行 python verify_results.py 可检查 90 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对424项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置及84项干净数据结果；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
+运行 python verify_results.py 可检查 93 项表格与正文相关的数值、种子数和样本数。verify_phase1_expansion.py 核对424项结果及接收机映射、架构图的逐种子统计，另核对12项STAR设置及84项干净数据结果；verify_supplement_results.py 核对新增补充实验与源数据。这些检查补充上述实验身份与模型配置核对。
 
 引言与结果部分的结构参考 [IEEE Author Center 论文结构指南](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/structure-your-article/)，并对照相关领域论文；具体实验判断仍以本工程数据和上表所列原始记录为依据。
 
@@ -49,13 +50,13 @@
 | 文件 | 论文位置 | 来源及处理 |
 |---|---|---|
 | figures/ground_to_space_overview.pdf、.svg | Fig. 1，星地场景总图 | 用户在「比较科研绘图工具」对话中选定的 A1 最新版，复用其可编辑 SVG 并转换为论文用 PDF。背景与设备插图是内嵌位图，文字、框图、波形和连线为矢量。卫星、海上路径和波形仅为场景示意；正式实验使用地面记录与模拟郊区／城区信道。 |
-| figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照当前三视图方法定义与层尺寸记录。SVG 原图与转换后的矢量 PDF 均随工程提供。 |
-| figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 使用用户在「比较科研绘图工具」对话中明确指定的 DURA-B2-Compact-4x.svg；图中残差路径为示意，完整公式以正文为准。 |
+| figures/pamf_network_selected.pdf、.svg | Fig. 2，PAMF 结构 | 使用项目已有 PAMF-network-final-4x-joint-fusion.svg；对照三视图方法定义与层尺寸记录，补充门和融合表示标注。SVG 与矢量 PDF 均随工程提供；标注脚本为 revise_pamf_figure.py。 |
+| figures/dura_network_selected.pdf、.svg | Fig. 3，DURA | 使用用户指定的 DURA-B2-Compact-4x.svg，保留主结构并标明估计算子、阶段、先验输入及CG步骤；完整公式以正文为准。 |
 | figures/report_conditions.pdf | Fig. 4，逐景比较 | 参考用户报告 Fig. 2；依据 data/star_b_method_columns.csv 以 build_report_figures.py 重绘。STAR 使用完成后的 B 组结果。 |
 | figures/report_source_receivers.pdf | Fig. 5，源接收机数量 | 参考报告 Fig. 7；依据 data/star_b_all_summary.csv 与 data/phase1_restoration_setting.csv 重绘，STAR 使用 B 组结果。五源采用共同六目标接收机口径。 |
 | figures/seven_scenes.pdf | Fig. 6，直接与 DURA 配对 | data/scene_summary.csv，由 build_figures.py 重绘；误差棒为三个识别器种子的样本 SD。 |
 | figures/report_restoration_transfer.pdf | Fig. 7，跨识别器恢复 | 参考报告 Fig. 3；依据 data/star_b_method_columns.csv 重绘，STAR 使用 B 组结果。 |
-| figures/report_architecture_comparison_en.pdf | Fig. 8，网络架构对比 | 基于用户提供的域泛化报告 Fig. 10 原图翻译文字标注，去除标题和一维名称后缀；保留原数据点、误差线及坐标。原图 SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a，统计口径由配套逐种子数据核验，改图脚本为 revise_figure_labels.py。 |
+| figures/report_architecture_comparison_en.pdf | Fig. 8，网络架构对比 | 基于用户提供的域泛化报告 Fig. 10 原图翻译标注，补全一维／二维名称并标出82.05%、75.05%；保留原数据点、误差线及坐标。原图 SHA-256 为 13486449ad35f3633bedf85fb8734d1490cc43ae845503f361419b2c6743d70a，统计口径由配套逐种子数据核验，改图脚本为 revise_architecture_comparison.py。 |
 | 主比较表和分支消融表 | 正文主结果和分支消融 | 分别对应 data/star_b_all_summary.csv 和 data/branch_summary.csv。 |
 
 架构比较图以报告原图为基础翻译标注并导出PDF；其余数值图为PDF。原始汇总和绘图脚本随工程提供。正文中由图替代的两张明细表保存在 evidence/report_figure_source_tables.tex，供数值核验。

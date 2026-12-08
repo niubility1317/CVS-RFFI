@@ -1,5 +1,6 @@
 """Check the manuscript's displayed two-decimal results against saved summaries."""
 from pathlib import Path
+import re
 import pandas as pd
 
 root = Path(__file__).resolve().parent
@@ -90,15 +91,14 @@ for panel, route, value in (
     assert int(row["count"]) == 3072
     close("stress " + panel + " " + route, 100 * row.accuracy, value)
 
-profiles = pd.read_csv(data / "setting_profiles_per_seed.csv")
-p = profiles[(profiles.setting == "labeled_1pct") & (profiles.route == "raw")]
-clean = p[p["view"] == "clean"]
-assert len(clean) == 3
-close("1% setting clean", clean.accuracy.mean(), 84.53)
-six = p[p["view"].str.startswith("practical_")].groupby("seed").accuracy.mean()
-assert len(six) == 3
-close("1% setting six mean", six.mean(), 70.33)
-close("1% setting six SD", six.std(ddof=1), 0.35)
+label01 = summary[(summary.setting == "label01") & (summary.population == "cross_rx") &
+                  (summary.route == "raw") & (summary.method == "PAMF")]
+clean = one(label01[label01["view"] == "clean"])
+six = one(label01[label01["view"] == "six_practical_mean"])
+assert int(clean.n) == int(six.n) == 3
+close("1% E50 setting clean", clean.accuracy_mean, 83.15)
+close("1% E50 setting six mean", six.accuracy_mean, 69.86)
+close("1% E50 setting six SD", six.accuracy_sd, 0.75)
 
 columns = pd.read_csv(data / "star_b_method_columns.csv")
 paired = columns[(columns.setting == "F0") & (columns.population == "cross_rx")]
@@ -135,5 +135,20 @@ for route, expected in (("raw", 53.93), ("DURA-LU", 94.82)):
     observations = classes[(classes.transmitter == "6-15") & (classes.readout == route)]
     assert len(observations) == 3 and observations.model_seed.nunique() == 3
     close("6-15 recall " + route, observations.recall_pct.mean(), expected)
+
+# Table I: low-elevation blocked probability averaged over uniform 10--30 degrees.
+tex = (root / 'main.tex').read_text(encoding='utf-8')
+channel_table = tex.split(r'\label{tab:channel}', 1)[1].split(r'\end{tabular}', 1)[0]
+for environment, k, c in (('Suburban', 16600, 0.8), ('Urban', 7000, 0.2)):
+    match = re.search(environment + r' \([SU]\) & ([\d,]+) & ([\d.]+) & ([\d.]+)\\%', channel_table)
+    assert match and int(match.group(1).replace(',', '')) == k and float(match.group(2)) == c
+    average_squared = (80**3 - 60**3) / (3 * 20)
+    close(environment + ' low blocked probability', 100 * (1 - c) * average_squared / k,
+          float(match.group(3)))
+
+factorial = pd.read_csv(data / 'phase1_factorial.csv')
+sup = factorial[(factorial.method == 'PAMF-Sup') & (factorial.scene == 'six_practical_mean')]
+gain = float(one(sup[sup.channel_augmentation == True]).accuracy_mean_pct) - float(one(sup[sup.channel_augmentation == False]).accuracy_mean_pct)
+close('supervised PAMF augmentation gain before rounding', gain, 27.80)
 
 print(f"PASS: {len(checks)} numerical checks, source row counts, and seed counts")

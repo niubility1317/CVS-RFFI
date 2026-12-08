@@ -53,7 +53,7 @@ cohort = load_json('supplement_dura_cohort_3seeds.json')
 assert cohort['status'] == 'ANALYZED' and cohort['shared_restorer'] is True
 assert len(set(cohort['model_seeds'])) == 3 and cohort['population_counts']['cross_rx'] == 126000
 stages = table('tab:stages')
-stage_names = {'Direct': 'raw', 'Internal coarse': 'coarse', 'One DURA stage': 'one_stage',
+stage_names = {'Direct': 'raw', 'Internal coarse': 'coarse', 'First-stage intermediate': 'one_stage',
                'CoarseOnly': 'trained_single', 'Two DURA stages': 'DURA-LU'}
 stage_views = ('clean', 'six_practical_mean', 'practical_low_urban')
 for label, readout in stage_names.items():
@@ -65,7 +65,7 @@ for label, readout in stage_names.items():
 stage_mean = lambda route: one(cohort['rows'], test='cross_rx', readout=route,
                                view='six_practical_mean')['accuracy_pct']
 stage_narrative = passage(r'Table~\ref{tab:stages} separates the restoration outputs.')
-match = re.search(r'first-stage output by (\d+\.\d+) pp.*?CoarseOnly output by (\d+\.\d+) pp', stage_narrative)
+match = re.search(r'first-stage intermediate output by (\d+\.\d+) pp.*?CoarseOnly output by (\d+\.\d+) pp', stage_narrative)
 assert match, 'stage differences'
 approx(match.group(1), stage_mean('DURA-LU') - stage_mean('one_stage'), 'two versus one stage')
 approx(match.group(2), stage_mean('DURA-LU') - stage_mean('trained_single'), 'two stages versus CoarseOnly')
@@ -131,9 +131,9 @@ controls = table('tab:training_dura')
 routes = {'Supervised': ('PAMF-Sup', 'Permuted'), 'Ordinary PL': ('PAMF-PL', 'Natural'),
           'Complete PAMF': ('PAMF', 'Permuted')}
 for label, (method, order) in routes.items():
-    for cell, view in zip(controls[label], stage_views):
-        values = cell.split('/')
-        assert len(values) == 2, (label, view, cell)
+    assert len(controls[label]) == 2 * len(stage_views), (label, controls[label])
+    for index, view in enumerate(stage_views):
+        values = controls[label][2 * index:2 * index + 2]
         for shown, route in zip(values, ('raw', 'DURA-LU')):
             result = one(permission, method=method, temporal_order=order, test='cross_rx',
                          scene=view, dimension='overall', readout=route)
