@@ -1,0 +1,229 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 原生包络监督的模拟硬件对照",
+  "description": "保持冻结 R104 底座及 R115 架构、包络损失与训练开销，只改变源 U 第二观测的模拟器条件。第二视图更换模拟接收机硬件，同包保持原传播种子。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "W24",
+    "source-coverage",
+    "envelope",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-aperture-comp-oracle-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-direction-dose-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-native-evidence-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-packet-direction-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-packet-budget-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-native-budget-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-coherent-direction-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-split-direction-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-private-redraw-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-paired-private-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-r31-native-transfer-span-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-native-open-transfer-s2026120773-r01",
+    "20261208-phase1-lora-dura-r31-native-relative-envelope-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "2fdc4c07fcfaa68221df336709f4bc204f5c0f7c",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "固定七景各 480 个源 U 拟合包，100 个独立源 U 留出包。固定 300 源 V 与 480 目标包。",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3360,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "只修改源 U 的第二训练视图。原始 Clean 复制，六景第一份使用原固定登记模拟流。第二视图更换模拟接收机硬件，同包保持原传播种子。"
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "只用合法源 U 实收与模拟器同信道无新增噪声配对拟合。F、TX、V、目标不进入拟合。独立 truth-last 评分。"
+  },
+  "checkpoint": {
+    "initialization": "冻结同源契约的 R104 单视图底座。与 R115 相同的随机初始化及包络目标，权重从零拟合。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-local-direction-s2026120773-r01",
+        "role": "完整 R88 三条冻结源 U 方向，均作为输入，且保持全部评测对照",
+        "commit": "1a2e7b007ea6f978e2b7a4a5eddb9d08df5043f9"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01",
+        "role": "固定合规 R89，包含全部 R88 分支；分窗输出作为新残差两组共同起点",
+        "commit": "6860bb856c85f9d4dfcfbe72e801e9cfa1e47ec0"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-r31-paired-private-s2026120773-r01",
+        "role": "验证合同的 R104 单视图作为基底；配对差分路径只供冻结回放。"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "核对全部冻结源契约、原拟合预算、物理源角色及读权限。E104 只参与冻结后预测。",
+    "selection_rule": "固定 2560 步后冻结；源 V 300 包、目标 480 包的七景直接独立评分。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "GPU 3、6 依次考虑，至少 6144 MiB；候选 GPU 集合互斥。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/release --r31-native-transfer native_coverage_receiver",
+    "stop_rule": "第一观测不逐点复现、第二观测精确参考失配、真实梯度、旁路、预算、冻结预测或独立评分有系统错误时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/state.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/r31-direction-dose.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/source-u-holdout.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/target-predictions.npz",
+    "local_artifacts/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/readback/target-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "七景同包正确数与 95% 配对区间",
+      "源 U 两种条件的输入信噪比、W24 误差与方向误差"
+    ],
+    "dimensions": [
+      "固定 300 源 V 和 480 目标",
+      "模拟硬件、传播和共同扩展",
+      "R115 同结构固定作用版"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "w24-r31-native_coverage_receiver-s2026120773",
+      "method": "LoRa DURA 原生包络监督的模拟硬件对照",
+      "purpose": "检验改变训练第二份观测的模拟条件能否改善未知接收机的精确扣噪。",
+      "config_ref": "experiments.pamf_lora_main.w24_r31_native_transfer_fit",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "与 R115 相同的物理包、更新次数、结构和损失；第二观测的标准复高斯噪声种子固定。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, lr=0.0002, weight_decay=0.0001",
+      "lr": 0.0002,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "2560 步，3360 个源 U 双观测包及 100 个两类条件专用留出包。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-r31-native-coverage-receiver-s2026120773-r01/release --r31-native-transfer native_coverage_receiver",
+      "expected_artifacts": [
+        "state.json",
+        "smoke.json",
+        "fit.json",
+        "r31-direction-dose.pt",
+        "source-u-holdout.json",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "target-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "三版轮换同一个已登记的源 U 物理面板；每包两份，第一份逐点相同。第二份标准复高斯种子与 R115 一致，各自通过新的物理作用，每份使用对应的精确无新增噪声参考。第二视图更换模拟接收机硬件，同包保持原传播种子。",
+    "硬件随机的两版为每个源接收机生成 16 个独立模拟硬件会话。传播版本只重抽几何、可见状态、阴影和散射，保留接收端噪声、相位、同步和跟踪的随机驱动。批次与训练架构、0.35 包络辅助损失及精确原生修正保持一致。模拟硬件不使用目标接收机身份或参数。",
+    "源 U 独立留出分别报告已登记主视图及扩展视图的信噪比和波形、结构误差。目标输入保持原盲测物理记录、冻结识别器及七景。",
+    "预登记接近线 Clean 457/480、六景 2575/2880、低城区 392/480。同一冻结候选同时达到才启动正式全量测试。"
+  ],
+  "registered_at": "2026-12-08T14:45:50+00:00"
+}
