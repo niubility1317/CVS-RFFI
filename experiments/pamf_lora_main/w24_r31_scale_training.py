@@ -16,6 +16,8 @@ SCALE_ARMS = {
     'native_noise_cross_full': (4, True),
     'native_noise_cross_untouched': (4, True),
     'native_noise_cross_dual_band': (4, True),
+    'native_trajectory_rollout': (4, True),
+    'native_trajectory_replay': (4, True),
 }
 
 

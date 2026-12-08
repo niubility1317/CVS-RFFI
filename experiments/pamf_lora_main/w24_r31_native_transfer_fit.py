@@ -29,6 +29,9 @@ from .w24_r31_noise_cross import (
 )
 from .w24_r31_paired_private_fit import draw_pair, pair_batches
 from .w24_r31_recorded_response import RECORDED_ARMS, RECORDED_PAIRS, RECORDED_VIEWS, donor_rows, recorded_views
+from .w24_r31_recurrent_bridge import (
+    REPLAY_WEIGHT, TRAJECTORY_ARMS, TRAJECTORY_FRACTIONS, TRAJECTORY_METRICS, RecurrentBandTransfer, replay_start,
+)
 from .w24_r31_residual_split_fit import r31_terms
 from .w24_r31_scale_training import SCALE_ARMS, noise_offset_db, scale_settings, strength_views
 from .w24_r31_signal_response import SIGNAL_ARMS, SIGNAL_METRICS, SIGNAL_VIEWS, response_metrics, signal_views
@@ -47,6 +50,7 @@ RECORDED_OBJECTIVE = 'r104_native_recorded_crossed_signal_response_v1'
 SCALE_OBJECTIVE = 'r104_native_training_scale_v1'
 PEER_OBJECTIVE = 'r104_native_validated_peer_transfer_v1'
 NOISE_CROSS_OBJECTIVE = 'r104_native_bandwise_noise_response_v1'
+TRAJECTORY_OBJECTIVE = 'r104_native_constrained_recovery_trajectory_v1'
 PEER_METRICS = ('peer_support', 'peer_w24_mse', 'peer_alignment')
 UNROLL_METRICS = ('stage1_w24_mse', 'observation_reference_mse', 'prior_reference_mse')
 METRICS = ('parent_w24_mse', 'w24_mse', 'teacher_w24_mse', 'transfer_alignment',
@@ -92,9 +96,9 @@ def pack_examples(example_fn, views, *, include_scale=False):
     return tuple(torch.stack(values, dim=1) for values in zip(*frames, strict=True))
 
 
-def examples(example_fn, primary, exact, redraw, redraw_exact=None):
+def examples(example_fn, primary, exact, redraw, redraw_exact=None, *, include_scale=False):
     paired_reference = exact if redraw_exact is None else redraw_exact
-    return pack_examples(example_fn, ((primary, exact), (redraw, paired_reference)))
+    return pack_examples(example_fn, ((primary, exact), (redraw, paired_reference)), include_scale=include_scale)
 
 
 def noise_cross_examples(example_fn, primary, exact, redraw, mixed):
@@ -118,6 +122,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in TRAJECTORY_ARMS:
+        return RecurrentBandTransfer().to(DEVICE)
     if arm == DUAL_BAND_ARM:
         return DualBandTransfer().to(DEVICE)
     if arm in UNROLL_ARMS:
@@ -150,6 +156,8 @@ def fit_objective(arm):
         return PEER_OBJECTIVE
     if arm in NOISE_CROSS_ARMS:
         return NOISE_CROSS_OBJECTIVE
+    if arm in TRAJECTORY_ARMS:
+        return TRAJECTORY_OBJECTIVE
     if arm in SCALE_ARMS:
         return SCALE_OBJECTIVE
     return STRUCTURE_OBJECTIVE if arm in STRUCTURE_ARMS else OBJECTIVE
@@ -180,6 +188,18 @@ def unroll_loss(aperture, stages, base, target, teacher, active):
         fidelity = sum(torch.log1p(power(wave - exact) / scale) for wave in (stage.observation, stage.prior))
         losses.append(weight * (joint + .10 * (fidelity * active).sum() / active.sum().clamp_min(1)))
     return torch.stack(losses).sum()
+
+
+def trajectory_loss(aperture, stages, base, target, teacher, active):
+    def intermediate(edit, fraction):
+        partial_teacher = fraction * teacher
+        return loss(aperture, edit, partial_teacher, partial_teacher, active, base=base, structure='envelope')
+
+    endpoint = loss(aperture, stages[-1], target, teacher, active, base=base, structure='envelope')
+    fractions = TRAJECTORY_FRACTIONS[-len(stages):-1]
+    weights = (.2, .3)[-len(fractions):]
+    return endpoint + sum(weight * intermediate(edit, fraction)
+                          for weight, edit, fraction in zip(weights, stages[:-1], fractions, strict=True))
 
 
 def signal_objective(aperture, base, target, update, active, scale, *, views, pairs):
@@ -225,6 +245,18 @@ def noise_cross_diagnostic(aperture, head, grouped):
 
 
 @torch.no_grad()
+def trajectory_diagnostic(aperture, head, grouped):
+    *columns, scale = grouped
+    inputs, target, teacher = on_device(columns)
+    scale = scale.flatten(0, 1).to(DEVICE)
+    start = replay_start(inputs, target, teacher, scale)
+    stages = head.stages(*inputs)
+    replayed = head.stages(*inputs, start=start)[-1]
+    errors = tuple(power(aperture(target - edit)) for edit in (*stages, start, replayed))
+    return torch.stack(errors, dim=-1).unflatten(0, (-1, 2)).cpu()
+
+
+@torch.no_grad()
 def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view=0):
     inputs, target, teacher = on_device(tuple(column[:, view:view + 1] for column in columns))
     unrolled = isinstance(head, NativeDuraUnroll)
@@ -258,7 +290,8 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     return torch.stack(result, dim=-1).cpu()
 
 
-def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=None, signal_pairs=((0, 2),), cross_group=None):
+def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=None, signal_pairs=((0, 2),),
+          cross_group=None, trajectory_group=None):
     aperture = parent.aperture
     observed, anchor, base, old, radius, active = inputs
     arm = rt['r31_native_transfer']
@@ -271,6 +304,14 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
         valid_grad = (solver_rows.isfinite().all() and solver_rows.abs().sum(dim=-1).gt(0.).all()
                       and grad[:2].abs().any() and grad[2:].abs().any())
         stage_edits = tuple(stage.edit for stage in stages)
+    elif isinstance(head, RecurrentBandTransfer):
+        stage_edits = head.stages(*inputs)
+        criterion = trajectory_loss(aperture, stage_edits, base, target, teacher, active)
+        grad, *branch_gradients = torch.autograd.grad(
+            criterion, (head.gain.output.weight, head.near.output.weight, head.far.output.weight,
+                        head.context.output.weight))
+        valid_grad = all(gradient.isfinite().all() and gradient.abs().any()
+                         for gradient in (grad, *branch_gradients))
     else:
         update = head(*inputs)
         criterion = loss(aperture, update, target, teacher, active, base=base, structure=structure, endpoint=arm == ENDPOINT_ARM)
@@ -307,10 +348,26 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
         gradients = torch.autograd.grad(response, weights)
         if any(not gradient.isfinite().all() or not gradient.abs().any() for gradient in gradients):
             raise ValueError('Bandwise source noise response has no finite nonzero source gradient')
+    if trajectory_group is not None:
+        *columns, scale = trajectory_group
+        paired, paired_target, paired_teacher = on_device(columns)
+        scale = scale.flatten(0, 1).to(DEVICE)
+        start = replay_start(paired, paired_target, paired_teacher, scale)
+        replayed = head.stages(*paired, start=start)
+        _, _, paired_base, paired_old, paired_radius, paired_active = paired
+        replay_risk = trajectory_loss(aperture, replayed, paired_base, paired_target, paired_teacher, paired_active)
+        replay_grad, = torch.autograd.grad(replay_risk, head.context.output.weight)
+        replay_excess = torch.stack([packet_norm(paired_old + edit) - paired_radius for edit in (start, *replayed)])
+        if (not replay_grad.isfinite().all() or not replay_grad.abs().any()
+                or not replay_excess.isfinite().all() or replay_excess.max() > 2e-5
+                or not (start - TRAJECTORY_FRACTIONS[0] * paired_teacher).abs().any()):
+            raise ValueError('Replayed trajectory must stay within the budget and have a real source gradient')
     probe = realize_edit(target, base, old, radius, active)
     off = (*inputs[:-1], torch.zeros_like(active))
     if isinstance(head, NativeDuraUnroll):
         bypass = any(stage.edit.any() for stage in head.stages(*off))
+    elif isinstance(head, RecurrentBandTransfer):
+        bypass = any(edit.any() for edit in head.stages(*off))
     else:
         bypass = head(*off).any()
     budget_excess = torch.stack(tuple(packet_norm(base + edit - anchor) - .5 * packet_norm(removed)
@@ -324,6 +381,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           structural_gradient=bool(structure), source_coverage=COVERAGE_ARMS.get(arm),
           signal_response_probe=signal_group is not None,
           noise_cross_probe=cross_group is not None,
+          trajectory_replay_probe=trajectory_group is not None,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -337,7 +395,8 @@ def fit(rt):
     recorded = arm in RECORDED_ARMS
     signal = recorded or arm in SIGNAL_ARMS
     cross = NOISE_CROSS_ARMS.get(arm)
-    use_scales = bool(signal or cross)
+    trajectory = arm in TRAJECTORY_ARMS
+    use_scales = bool(signal or cross or trajectory)
     signal_weight = .35 if RECORDED_ARMS.get(arm) else SIGNAL_ARMS.get(arm)
     if recorded and not RECORDED_ARMS[arm]:
         signal_weight = 0.
@@ -415,6 +474,8 @@ def fit(rt):
     head = transfer_head(arm)
     example_fn = partial(example, observer, dura, threshold, parent)
     build = partial(noise_cross_examples if cross else signal_examples if signal else examples, example_fn)
+    if trajectory:
+        build = partial(build, include_scale=True)
     with ThreadPoolExecutor(max_workers=6) as pool:
         smoke_rows = ((ids[i], receivers[i], data[i]) for i in panels[-1, :BATCH])
         probes = list(pool.map(partial(view_builder, VIEWS[-1]), smoke_rows))
@@ -422,7 +483,8 @@ def fit(rt):
         probe, probe_reference = (as_iq(np.stack(column)) for column in zip(*smoke_pairs, strict=True))
         group = build(*(as_iq(np.stack(column)) for column in zip(*probes, strict=True))) if use_scales else None
         smoke(rt, parent, head, *example_fn(probe, probe_reference)[:4], signal_group=group if signal else None,
-              signal_pairs=signal_probe_pairs, cross_group=group if cross else None)
+              signal_pairs=signal_probe_pairs, cross_group=group if cross else None,
+              trajectory_group=group if trajectory else None)
         batches = partial(pair_batches, build, data, ids, receivers, view_builder=view_builder)
         cache = []
         for scene, rows in zip(VIEWS, panels, strict=True):
@@ -439,6 +501,12 @@ def fit(rt):
         optimizer.zero_grad(set_to_none=True)
         if isinstance(head, NativeDuraUnroll):
             risk = unroll_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
+        elif trajectory:
+            risk = trajectory_loss(parent.aperture, head.stages(*inputs), inputs[2], target, teacher, inputs[-1])
+            if TRAJECTORY_ARMS[arm]:
+                start = replay_start(inputs, target, teacher, selected[-1].flatten(0, 1).to(DEVICE))
+                replayed = head.stages(*inputs, start=start)
+                risk = risk + REPLAY_WEIGHT * trajectory_loss(parent.aperture, replayed, inputs[2], target, teacher, inputs[-1])
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -467,6 +535,7 @@ def fit(rt):
     signal_evidence = {}
     response_by_noise = {}
     cross_evidence = {}
+    trajectory_evidence = {}
     compare_levels = bool(coverage or source_scale)
     if source_scale and not cross:
         batches = partial(pair_batches, build, data, ids, receivers, view_builder=scaled_builder)
@@ -475,11 +544,14 @@ def fit(rt):
             slices = []
             responses = []
             noise_responses = []
+            trajectories = []
             for column in batches(scene, heldout, pool):
                 if signal and scene != VIEWS[0]:
                     responses.append(signal_diagnostic(parent.aperture.aperture, head, column, signal_probe_pairs))
                 if cross and scene != VIEWS[0]:
                     noise_responses.append(noise_cross_diagnostic(parent.aperture.aperture, head, column))
+                if trajectory and scene != VIEWS[0]:
+                    trajectories.append(trajectory_diagnostic(parent.aperture.aperture, head, column))
                 measures = tuple(diagnostic(parent.aperture, head, column[:-1] if use_scales else column,
                                             structure=bool(structure),
                                             coverage=compare_levels, view=view) for view in range(2 if compare_levels else 1))
@@ -506,6 +578,11 @@ def fit(rt):
                     raise ValueError('Missing finite source-U responses to both bandwise noise changes')
                 cross_evidence[scene] = dict(n=len(differences), active=counts.tolist(),
                                              mean=((differences * mask).sum(0) / counts.repeat(2)).tolist())
+            if trajectories:
+                destinations = torch.cat(trajectories)
+                if not destinations.isfinite().all():
+                    raise ValueError('Nonfinite source-U recovery trajectory')
+                trajectory_evidence[scene] = dict(n=len(destinations), mean=destinations.mean(0).tolist())
     metrics = (*METRICS, *STRUCTURE_METRICS) if structure else METRICS
     if arm in UNROLL_ARMS:
         metrics = (*metrics, *UNROLL_METRICS)
@@ -520,6 +597,8 @@ def fit(rt):
         holdout['signal_by_noise'] = response_by_noise
     if cross:
         holdout.update(noise_response_metrics=list(NOISE_CROSS_METRICS), noise_response_by_scene=cross_evidence)
+    if trajectory:
+        holdout.update(trajectory_metrics=list(TRAJECTORY_METRICS), trajectory_by_scene=trajectory_evidence)
     write(root / 'source-u-holdout.json', holdout)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=fit_objective(arm), transfer_arm=arm,
           source_role='U_s', source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
@@ -528,7 +607,7 @@ def fit(rt):
           parameters=sum(p.numel() for p in head.parameters()), F_reads=0, TX_reads=0, V_reads=0, target_reads=0,
           source_coverage=coverage, signal_response_weight=signal_weight,
           recorded_response_pairs=RECORDED_ARMS.get(arm), source_scale=source_scale, peer_taps=PEER_FIT_ARMS.get(arm),
-          noise_cross=cross))
+          noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -538,6 +617,7 @@ def frozen_transfer(rt, contract):
     structure = transfer_structure(arm) is not None
     recorded = arm in RECORDED_ARMS
     cross = NOISE_CROSS_ARMS.get(arm)
+    trajectory = arm in TRAJECTORY_ARMS
     views = NOISE_CROSS_VIEWS if cross else RECORDED_VIEWS if recorded else SIGNAL_VIEWS if arm in SIGNAL_ARMS else 2
     response_weight = (.35 if RECORDED_ARMS[arm] else 0.) if recorded else SIGNAL_ARMS.get(arm)
     recorded_pairs = [list(pair) for pair in RECORDED_ARMS[arm]] if recorded else None
@@ -558,8 +638,10 @@ def frozen_transfer(rt, contract):
             or stamp.get('peer_taps') != PEER_FIT_ARMS.get(arm)
             or stamp.get('noise_cross') != cross
             or smoke.get('noise_cross_probe', False) != bool(cross)
+            or stamp.get('trajectory_replay') != TRAJECTORY_ARMS.get(arm)
+            or smoke.get('trajectory_replay_probe', False) != trajectory
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
-            or smoke.get('unrolled_stages', 1) != (2 if arm in UNROLL_ARMS else 1)):
+            or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')
     parent = load_parent(rt, contract)
     head = transfer_head(arm)
