@@ -33,7 +33,7 @@ from .w24_observation_anchor_run import (
     R31_PACKET_DIRECTION_RUN, R31_PACKET_DIRECTION_MODES,
     R31_NATIVE_BUDGET_RUN, R31_NATIVE_BUDGET_MODES,
     R31_SPLIT_DIRECTION_RUN, R31_SPLIT_DIRECTION_MODES,
-    R31_PAIRED_PRIVATE_RUN, R31_PAIRED_PRIVATE_MODES, R31_EDGE_RUNS, r31_residual_modes,
+    R31_PAIRED_PRIVATE_RUN, R31_PAIRED_PRIVATE_MODES, R31_EDGE_RUNS, R31_TRANSFER_RUNS, r31_residual_modes,
     TARGET_MODES, TARGET_SEED, WIENER_COMPLEX_RUN, WIENER_DEBIAS_RUN, WIENER_PHASE_RUN, WIENER_REESTIMATE_RUN, WIENER_SHAPE_RUN,
     WIENER_DIRECTION_RUN, WIENER_EXACT_PEER_RUN, WIENER_EXACT_SHAPE_RUN, WIENER_FACTORIZED_RUN,
     WIENER_BALANCED_RUN, WIENER_BAND_SUPERVISION_RUN, WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN,
@@ -62,7 +62,7 @@ def load_prediction(root):
                R31_SPLIT_RUN, R31_RELIABILITY_RUN, R31_CONTEXT_PRIOR_RUN, R31_DIRECTION_RUN, R31_RISK_MIX_RUN,
                R31_APERTURE_RUN, R31_APERTURE_BASE_RUN, R31_DIRECTION_DOSE_RUN, R31_NATIVE_EVIDENCE_RUN,
                R31_PACKET_DIRECTION_RUN, R31_NATIVE_BUDGET_RUN, R31_SPLIT_DIRECTION_RUN, R31_PAIRED_PRIVATE_RUN,
-               *R31_EDGE_RUNS.values()):
+               *R31_EDGE_RUNS.values(), *R31_TRANSFER_RUNS.values()):
         modes += (PHASE_ANCHOR_MODE,)
     if run == SOLVER_RECEIVED_RUN:
         modes += RECEIVED_MODES
@@ -105,6 +105,9 @@ def load_prediction(root):
     for arm, edge_run in R31_EDGE_RUNS.items():
         if run == edge_run:
             modes += r31_residual_modes({'r31_edge_context': arm})
+    for arm, transfer_run in R31_TRANSFER_RUNS.items():
+        if run == transfer_run:
+            modes += r31_residual_modes({'r31_native_transfer': arm})
     expected = dict(status='PREDICTIONS_FROZEN', receivers=list(TARGET), views=list(VIEWS),
                     modes=list(modes), per_receiver=PER_RX, population_per_receiver=LIMIT,
                     sample_seed=TARGET_SEED, truth_reads=0)
@@ -125,7 +128,7 @@ def load_prediction(root):
                    R31_CONTEXT_PRIOR_RUN, R31_DIRECTION_RUN, R31_RISK_MIX_RUN,
                    R31_APERTURE_RUN, R31_APERTURE_BASE_RUN, R31_DIRECTION_DOSE_RUN, R31_NATIVE_EVIDENCE_RUN,
                    R31_PACKET_DIRECTION_RUN, R31_NATIVE_BUDGET_RUN, R31_SPLIT_DIRECTION_RUN, R31_PAIRED_PRIVATE_RUN,
-                   *R31_EDGE_RUNS.values()) or any(
+                   *R31_EDGE_RUNS.values(), *R31_TRANSFER_RUNS.values()) or any(
         state.get(k) != v for k, v in expected.items()
     ):
         raise ValueError('Complete registered target prediction metadata is required before truth access')

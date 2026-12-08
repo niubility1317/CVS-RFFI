@@ -122,6 +122,10 @@ R31_EDGE_RUNS = {
     'edge_context_calibrated': '20261208-phase1-lora-dura-r31-edge-context-calibrated-s2026120773-r01',
     'edge_context_direct': '20261208-phase1-lora-dura-r31-edge-context-direct-s2026120773-r01',
 }
+R31_TRANSFER_RUNS = {
+    'native_local': '20261208-phase1-lora-dura-r31-native-local-transfer-s2026120773-r01',
+    'native_peer': '20261208-phase1-lora-dura-r31-native-peer-transfer-s2026120773-r01',
+}
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -477,6 +481,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_native_transfer'):
+        from .w24_r31_native_transfer_fit import fit as fit_transfer
+
+        return fit_transfer(rt)
     if rt.get('r31_edge_context'):
         from .w24_r31_edge_context_fit import fit as fit_edge
 
@@ -925,6 +933,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_native_transfer'):
+        from .w24_r31_native_transfer_fit import frozen_transfer
+
+        return frozen_transfer(rt, contract)
     if rt.get('r31_edge_context'):
         from .w24_r31_edge_context_fit import frozen_edge
 
@@ -957,6 +969,8 @@ def load_r31_split(rt, contract):
 
 
 def r31_residual_modes(rt):
+    if arm := rt.get('r31_native_transfer'):
+        return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES, f'r31_{arm}_transfer')
     if arm := rt.get('r31_edge_context'):
         return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_PAIRED_PRIVATE_MODES, f'r31_{arm}')
     if rt.get('r31_paired_private', False):
@@ -1277,6 +1291,7 @@ def main():
     candidate.add_argument('--r31-split-direction', action='store_true')
     candidate.add_argument('--r31-paired-private', action='store_true')
     candidate.add_argument('--r31-edge-context', choices=tuple(R31_EDGE_RUNS))
+    candidate.add_argument('--r31-native-transfer', choices=tuple(R31_TRANSFER_RUNS))
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1285,7 +1300,8 @@ def main():
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
         aperture_complement = args.r31_aperture_complement or args.r31_aperture_from_r31
-        split_direction = args.r31_split_direction or args.r31_paired_private or bool(args.r31_edge_context)
+        split_direction = (args.r31_split_direction or args.r31_paired_private
+                           or bool(args.r31_edge_context) or bool(args.r31_native_transfer))
         native_budget = args.r31_native_budget or split_direction
         packet_direction = args.r31_packet_direction or native_budget
         direction_dose = args.r31_direction_dose or args.r31_native_evidence or packet_direction
@@ -1313,6 +1329,8 @@ def main():
                 run = R31_PAIRED_PRIVATE_RUN
             if args.r31_edge_context:
                 run = R31_EDGE_RUNS[args.r31_edge_context]
+            if args.r31_native_transfer:
+                run = R31_TRANSFER_RUNS[args.r31_native_transfer]
             rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                       run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -1332,10 +1350,13 @@ def main():
                       r31_packet_direction=packet_direction, r31_native_budget=native_budget,
                       r31_split_direction=split_direction, r31_paired_private=args.r31_paired_private,
                       r31_edge_context=args.r31_edge_context,
+                      r31_native_transfer=args.r31_native_transfer,
                       wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
-                      allowed_gpus=[3, 6, 7] if args.r31_edge_context == 'edge_only' else
+                      allowed_gpus=[3, 6] if args.r31_native_transfer == 'native_local' else
+                      [1, 2] if args.r31_native_transfer == 'native_peer' else
+                      [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
                       [7, 0, 5] if args.r31_edge_context == 'edge_context_direct' else
@@ -1358,7 +1379,7 @@ def main():
             if aperture_complement or direction_dose:
                 rt['risk_mix_root'] = str(runs / R31_RISK_MIX_RUN)
                 rt['external_releases'].append(rt['risk_mix_root'])
-            if args.r31_edge_context:
+            if args.r31_edge_context or args.r31_native_transfer:
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
