@@ -114,6 +114,7 @@ R31_DIRECTION_DOSE_RUN = '20261208-phase1-lora-dura-r31-direction-dose-s20261207
 R31_NATIVE_EVIDENCE_RUN = '20261208-phase1-lora-dura-r31-native-evidence-s2026120773-r01'
 R31_PACKET_DIRECTION_RUN = '20261208-phase1-lora-dura-r31-packet-direction-s2026120773-r01'
 R31_NATIVE_BUDGET_RUN = '20261208-phase1-lora-dura-r31-native-budget-s2026120773-r01'
+R31_SPLIT_DIRECTION_RUN = '20261208-phase1-lora-dura-r31-split-direction-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -153,6 +154,7 @@ R31_DIRECTION_DOSE_MODES = ('r31_dose_waveform', 'r31_dose_feasible', 'r31_dose_
 R31_NATIVE_EVIDENCE_MODES = ('r31_native_power', 'r31_native_signed')
 R31_PACKET_DIRECTION_MODES = ('r31_packet_local', 'r31_packet_joint')
 R31_NATIVE_BUDGET_MODES = ('r31_native_budget_local', 'r31_native_budget_joint')
+R31_SPLIT_DIRECTION_MODES = ('r31_split_control', 'r31_split_balanced', 'r31_split_private')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -935,6 +937,8 @@ def load_r31_split(rt, contract):
 
 
 def r31_residual_modes(rt):
+    if rt.get('r31_split_direction', False):
+        return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_SPLIT_DIRECTION_MODES)
     if rt.get('r31_native_budget', False):
         return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_NATIVE_BUDGET_MODES)
     if rt.get('r31_packet_direction', False):
@@ -1246,6 +1250,7 @@ def main():
     candidate.add_argument('--r31-native-evidence', action='store_true')
     candidate.add_argument('--r31-packet-direction', action='store_true')
     candidate.add_argument('--r31-native-budget', action='store_true')
+    candidate.add_argument('--r31-split-direction', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1254,7 +1259,8 @@ def main():
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
         aperture_complement = args.r31_aperture_complement or args.r31_aperture_from_r31
-        packet_direction = args.r31_packet_direction or args.r31_native_budget
+        native_budget = args.r31_native_budget or args.r31_split_direction
+        packet_direction = args.r31_packet_direction or native_budget
         direction_dose = args.r31_direction_dose or args.r31_native_evidence or packet_direction
         if (args.r31_residual_split or args.r31_residual_reliability or args.r31_context_prior
                 or args.r31_direction or args.r31_risk_mix or aperture_complement or direction_dose):
@@ -1274,6 +1280,8 @@ def main():
                 run = R31_PACKET_DIRECTION_RUN
             if args.r31_native_budget:
                 run = R31_NATIVE_BUDGET_RUN
+            if args.r31_split_direction:
+                run = R31_SPLIT_DIRECTION_RUN
             rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                       run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -1290,7 +1298,8 @@ def main():
                       r31_risk_mix=args.r31_risk_mix, r31_aperture_complement=aperture_complement,
                       r31_aperture_from_r31=args.r31_aperture_from_r31, r31_direction_dose=direction_dose,
                       r31_native_evidence=args.r31_native_evidence,
-                      r31_packet_direction=packet_direction, r31_native_budget=args.r31_native_budget,
+                      r31_packet_direction=packet_direction, r31_native_budget=native_budget,
+                      r31_split_direction=args.r31_split_direction,
                       wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,

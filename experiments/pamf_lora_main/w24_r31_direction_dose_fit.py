@@ -28,6 +28,9 @@ from .w24_r31_aperture_complement_fit import parent_model, power, risk
 from .w24_r31_context_prior_fit import source_batches
 from .w24_r31_native_evidence import ARMS as NATIVE_ARMS, CHANNELS, SIGNED_CHANNELS, NativeEvidence, inputs_for_arm
 from .w24_r31_packet_direction import ARMS as PACKET_ARMS, CONTEXT_CHANNELS, PacketContext
+from .w24_r31_private_direction import (
+    ARMS as SPLIT_ARMS, COMPONENT_WEIGHTS, OBJECTIVE as SPLIT_OBJECTIVE, chirp_components, split_request,
+)
 
 
 STEPS = 2560
@@ -47,13 +50,14 @@ def scale_chirps(wave, dose):
 
 
 class DirectionDose(nn.Module):
-    def __init__(self, *, native=False, packet=False, pooled=False):
+    def __init__(self, *, native=False, packet=False, pooled=False, split=False):
         super().__init__()
         channels = 11 + CHANNELS if native else 11
         self.context = PacketContext(channels) if packet else None
         self.pooled = pooled
+        self.split = split
         self.dose_channels = channels - SIGNED_CHANNELS if native else channels
-        self.field = PhaseField(channels + CONTEXT_CHANNELS if packet else channels, 2)
+        self.field = PhaseField(channels + CONTEXT_CHANNELS if packet else channels, 4 if split else 2)
         nn.init.normal_(self.field.output.weight, std=.002)
         self.dose = nn.Sequential(nn.Linear(2 * self.dose_channels, 32), nn.SiLU(), nn.Linear(32, 1))
         nn.init.zeros_(self.dose[-1].weight)
@@ -66,8 +70,12 @@ class DirectionDose(nn.Module):
             direction_features = torch.cat((features, self.context(features)), dim=2)
         parts = [self.field(piece.flatten(0, 1)).unflatten(0, axis.shape[:2])
                  for piece in direction_features.split((CENTER, EDGE, EDGE), dim=-1)]
-        u, v = torch.cat(parts, dim=-1).tanh().unbind(2)
-        requested = torch.complex(u, v) * axis * sigma
+        coordinates = torch.cat(parts, dim=-1).tanh()
+        if self.split:
+            proposal = split_request(coordinates)
+        else:
+            proposal = torch.complex(*coordinates.unbind(2))
+        requested = proposal * axis * sigma
         direction = restrict(requested, gains, requested.detach().norm(dim=-1, keepdim=True), active)
         if self.pooled:
             # Keep the predicted distribution across chirps and normalize only the entire packet.
@@ -82,12 +90,22 @@ class DirectionDose(nn.Module):
         return scale_chirps(maximum, dose), maximum, dose
 
 
+def recipe(*, native, packet, pooled, split):
+    if split:
+        return SPLIT_ARMS, SPLIT_OBJECTIVE
+    if pooled:
+        return NATIVE_BUDGET_ARMS, NATIVE_BUDGET_OBJECTIVE
+    if packet:
+        return PACKET_ARMS, PACKET_OBJECTIVE
+    return (NATIVE_ARMS, NATIVE_OBJECTIVE) if native else (ARMS, OBJECTIVE)
+
+
 class Heads(nn.ModuleDict):
-    def __init__(self, *, native=False, packet=False, pooled=False):
-        original = DirectionDose(native=native, packet=packet, pooled=pooled)
-        arms = NATIVE_BUDGET_ARMS if pooled else PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
+    def __init__(self, *, native=False, packet=False, pooled=False, split=False):
+        original = DirectionDose(native=native, packet=packet, pooled=pooled, split=split)
+        arms, _ = recipe(native=native, packet=packet, pooled=pooled, split=split)
         super().__init__({arm: deepcopy(original) for arm in arms})
-        if packet:
+        if packet and not split:
             self[arms[-1]].context.cross_chirp = True
 
 
@@ -142,6 +160,12 @@ def local_alignment(estimate, target):
     return ((numerator / denominator) * weight).sum((-2, -1)) / weight.sum((-2, -1)).clamp_min(1e-6)
 
 
+def component_alignment(estimate, target, axis):
+    predicted = chirp_components(estimate * axis.conj())
+    expected = chirp_components(target * axis.conj())
+    return tuple(local_alignment(p, t) for p, t in zip(predicted, expected, strict=True))
+
+
 @torch.no_grad()
 def ideal_dose(direction, teacher):
     axis, wanted = (wave.unflatten(-1, (-1, CHIRP_POINTS)) for wave in (direction, teacher))
@@ -162,26 +186,32 @@ def objective(aperture, base, target, teacher, estimate, maximum, dose, inputs, 
         score = .5 * (score + local_alignment(*outside))
     active = inputs[4]
     angular = ((1. - score) * active).sum() / active.sum().clamp_min(1.)
+    if arm in COMPONENT_WEIGHTS:
+        scores = component_alignment(maximum_aperture, wanted, inputs[1])
+        for component_score, weight in zip(scores, COMPONENT_WEIGHTS[arm], strict=True):
+            result = result + weight * ((1. - component_score) * active).sum() / active.sum().clamp_min(1.)
     fraction, weight = ideal_dose(maximum, teacher)
     scale = (F.smooth_l1_loss(dose, fraction, reduction='none', beta=.15) * weight).sum()
     return result + .25 * angular + .15 * scale / weight.sum().clamp_min(1e-8)
 
 
 @torch.no_grad()
-def diagnostic(aperture, heads, inputs, base, removed, target, teacher):
+def diagnostic(aperture, heads, inputs, base, removed, target, teacher, *, split=False):
     expected = aperture.aperture(teacher)
     expected_out = drop_span(expected, inputs[-1])
     expected_norm = teacher.norm(dim=-1)
     zero = torch.zeros_like(power(base))
-    rows = [torch.stack((power(base - target), zero, zero, zero, zero), dim=-1)]
+    extra_zeros = (zero, zero) if split else ()
+    rows = [torch.stack((power(base - target), zero, zero, zero, zero, *extra_zeros), dim=-1)]
     for arm, head in heads.items():
         edit, _, dose = head(aperture, inputs_for_arm(inputs, arm), removed)
         actual = aperture.aperture(edit)
         outside = drop_span(actual, inputs[-1])
         relative = torch.where(expected_norm > 1e-8, edit.norm(dim=-1) / expected_norm.clamp_min(1e-8), 0.)
+        components = component_alignment(actual, expected, inputs[1]) if split else ()
         rows.append(torch.stack((power(base + actual - target), local_alignment(actual, expected),
-                                 local_alignment(outside, expected_out), relative,
-                                 dose.mean(-1) * inputs[4]), dim=-1))
+                                 local_alignment(outside, expected_out), relative, dose.mean(-1) * inputs[4],
+                                 *components), dim=-1))
     return torch.stack(rows, dim=1)
 
 
@@ -197,11 +227,12 @@ def fit(rt):
     native = rt.get('r31_native_evidence', False)
     packet = rt.get('r31_packet_direction', False)
     pooled = rt.get('r31_native_budget', False)
+    split = rt.get('r31_split_direction', False)
     native_cues = NativeEvidence(frontend).to(DEVICE) if native else None
     parent = parent_model(rt, contract)
     panels, heldout, _ = exact_panels(receivers, private=True)
     torch.manual_seed(SEED)
-    heads = Heads(native=native, packet=packet, pooled=pooled).to(DEVICE)
+    heads = Heads(native=native, packet=packet, pooled=pooled, split=split).to(DEVICE)
     batches = partial(source_batches, dura, head, threshold, data, ids, receivers, namespace=NAMESPACE)
     build_example = partial(example, aperture, parent, evidence=native_cues, start_at_r31=packet, pooled=pooled)
     cache = []
@@ -230,7 +261,7 @@ def fit(rt):
                 raise ValueError(f'Missing R31 native bypass or real-source dose/direction gradient for {arm}')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', R89_bypass=True,
               native_teacher=True, two_gradients=True, native_evidence=native, packet_direction=packet,
-              native_budget=pooled, F_reads=0, target_reads=0))
+              native_budget=pooled, split_direction=split, F_reads=0, target_reads=0))
         print('R31_DIRECTION_DOSE_SMOKE PASS', flush=True)
         for scene, rows in zip(VIEWS, panels, strict=True):
             examples = []
@@ -265,15 +296,16 @@ def fit(rt):
     evidence = {}
     with torch.no_grad(), ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
-            samples = [diagnostic(aperture, heads, *build_example(terms, exact)).cpu()
+            samples = [diagnostic(aperture, heads, *build_example(terms, exact), split=split).cpu()
                        for terms, exact in batches(scene, heldout, pool)]
             rows = torch.cat(samples)
             if not rows.isfinite().all():
                 raise ValueError('Nonfinite source U directional dose evidence')
             evidence[scene] = dict(n=len(rows), mean=rows.mean(0).tolist())
-    write(root / 'source-u-holdout.json', dict(metrics=list(METRICS), modes=['r31' if packet else 'r89', *heads],
+    metrics = (*METRICS, 'common_alignment', 'private_alignment') if split else METRICS
+    write(root / 'source-u-holdout.json', dict(metrics=list(metrics), modes=['r31' if packet else 'r89', *heads],
           by_scene=evidence, target_reads=0))
-    loss_name = NATIVE_BUDGET_OBJECTIVE if pooled else PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
+    _, loss_name = recipe(native=native, packet=packet, pooled=pooled, split=split)
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=loss_name, source_role='U_s',
           source_contract=contract['protocol'], parent=R31_RISK_MIX_RUN, seed=SEED, steps=STEPS,
           physical_packets=panels.size, heldout_packets=len(heldout), arms=list(heads),
@@ -289,8 +321,8 @@ def frozen_direction_dose(rt, contract):
     native = rt.get('r31_native_evidence', False)
     packet = rt.get('r31_packet_direction', False)
     pooled = rt.get('r31_native_budget', False)
-    arms = NATIVE_BUDGET_ARMS if pooled else PACKET_ARMS if packet else NATIVE_ARMS if native else ARMS
-    loss_name = NATIVE_BUDGET_OBJECTIVE if pooled else PACKET_OBJECTIVE if packet else NATIVE_OBJECTIVE if native else OBJECTIVE
+    split = rt.get('r31_split_direction', False)
+    arms, loss_name = recipe(native=native, packet=packet, pooled=pooled, split=split)
     expected = ('SOURCE_FROZEN', 'U_s', loss_name,
                 contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(arms))
     if (tuple(stamp[key] for key in fields) != expected or smoke['status'] != 'PASS'
@@ -298,11 +330,12 @@ def frozen_direction_dose(rt, contract):
             or smoke.get('native_evidence', False) != native
             or smoke.get('packet_direction', False) != packet
             or smoke.get('native_budget', False) != pooled
+            or smoke.get('split_direction', False) != split
             or any(stamp[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Incomplete or incompatible W24 direction/dose fit')
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
-    heads = Heads(native=native, packet=packet, pooled=pooled).to(DEVICE)
+    heads = Heads(native=native, packet=packet, pooled=pooled, split=split).to(DEVICE)
     heads.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     evidence = NativeEvidence(frontend).to(DEVICE) if native else None
     return FrozenDirectionDose(parent, aperture, heads, evidence, start_at_r31=packet).eval().requires_grad_(False)
