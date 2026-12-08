@@ -36,6 +36,7 @@ STAGED_L_PER_RX, STAGED_U_PER_RX = 192, 1024
 ANCHOR_STEPS, REFINEMENT_STEPS = 3200, 1600
 REFINEMENT_LR = .0004
 GPUS = {'lora': 3, 'wisig': 7}
+WIDE_SOURCE_GPUS = {'lora': 1, 'wisig': 6}
 REUSED = ('full', 'other', 'half_strength_merge')
 READOUTS = ('relative_map', 'coarse', 'nominal')
 MODES = (*REUSED, *READOUTS)
@@ -49,6 +50,10 @@ def source_recipe(run):
     if run == STAGED_RUN:
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
+
+
+def source_gpus(run):
+    return WIDE_SOURCE_GPUS if run == WIDE_SOURCE_RUN else GPUS
 
 
 def spec(runtime):
@@ -208,7 +213,7 @@ def train_staged(model, reader, clean, received, targets, side):
 
 def worker(runtime, side):
     rt, project, root = spec(runtime)
-    if os.environ.get('CUDA_VISIBLE_DEVICES') != str(GPUS[side]):
+    if os.environ.get('CUDA_VISIBLE_DEVICES') != str(source_gpus(rt['run_id'])[side]):
         raise ValueError('Worker GPU differs from preregistration')
     base.numerical_policy()
     torch.manual_seed(SEED)
@@ -295,7 +300,7 @@ def dispatch(runtime):
         from experiments.pamf_lora_main import independent_relative_map_formal as formal
 
         return formal.repair_lora(runtime, rt, project, root, MODULE, GPUS['lora'], STAGED_RUN)
-    base.dispatch_run(runtime, spec, rt['run_id'], MODULE, STATUS, frozen, READOUTS, gpus=GPUS)
+    base.dispatch_run(runtime, spec, rt['run_id'], MODULE, STATUS, frozen, READOUTS, gpus=source_gpus(rt['run_id']))
     if rt['run_id'] == STAGED_RUN:
         from experiments.pamf_lora_main import independent_relative_map_formal as formal
 
