@@ -105,6 +105,7 @@ RECEIVED_COMPLEMENT_RUN = '20261208-phase1-lora-dura-received-complement-s202612
 RECEIVED_PROXY_MARGIN_RUN = '20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01'
 R31_SPLIT_RUN = '20261208-phase1-lora-dura-r31-residual-split-s2026120773-r02'
 R31_RELIABILITY_RUN = '20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r02'
+R31_CONTEXT_PRIOR_RUN = '20261208-phase1-lora-dura-r31-context-prior-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -136,6 +137,7 @@ PROXY_MARGIN_MODES = ('proxy_margin_waveform', 'proxy_margin_signed')
 PROXY_MARGIN_SOURCE_MODES = (*PROXY_MARGIN_MODES, 'exact_noise_proxy_margin_signed')
 R31_SPLIT_MODES = ('r31_split_control', 'r31_repeatable_only', 'r31_split_total')
 R31_RELIABILITY_MODES = ('r31_reliable_repeatable', 'r31_reliable_total')
+R31_CONTEXT_PRIOR_MODES = ('r31_full_signal_prior', 'r31_masked_signal_prior')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -450,6 +452,10 @@ def update_budget(rt):
 
 
 def fit(rt):
+    if rt.get('r31_context_prior', False):
+        from .w24_r31_context_prior_fit import fit as fit_context_prior
+
+        return fit_context_prior(rt)
     if rt.get('r31_residual_split', False):
         from .w24_r31_residual_split_fit import fit as fit_residual_split
 
@@ -870,6 +876,10 @@ def received_solver_readouts(gate, action, observed, predicted, variance, latent
 
 
 def load_r31_split(rt, contract):
+    if rt.get('r31_context_prior', False):
+        from .w24_r31_context_prior_fit import frozen_prior
+
+        return frozen_prior(rt, contract)
     if rt.get('r31_residual_split', False):
         from .w24_r31_residual_split_fit import frozen_split
 
@@ -878,6 +888,8 @@ def load_r31_split(rt, contract):
 
 
 def r31_residual_modes(rt):
+    if rt.get('r31_context_prior', False):
+        return R31_CONTEXT_PRIOR_MODES
     return R31_RELIABILITY_MODES if rt.get('r31_reliability', False) else R31_SPLIT_MODES
 
 
@@ -1164,6 +1176,7 @@ def main():
     candidate.add_argument('--received-proxy-margin', action='store_true')
     candidate.add_argument('--r31-residual-split', action='store_true')
     candidate.add_argument('--r31-residual-reliability', action='store_true')
+    candidate.add_argument('--r31-context-prior', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1171,9 +1184,11 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        if args.r31_residual_split or args.r31_residual_reliability:
+        if args.r31_residual_split or args.r31_residual_reliability or args.r31_context_prior:
             reliability = args.r31_residual_reliability
             run = R31_RELIABILITY_RUN if reliability else R31_SPLIT_RUN
+            if args.r31_context_prior:
+                run = R31_CONTEXT_PRIOR_RUN
             rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                       run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -1186,10 +1201,12 @@ def main():
                       wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
                       train=True, r31_residual_split=True, r31_reliability=reliability,
+                      r31_context_prior=args.r31_context_prior,
                       wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
-                      allowed_gpus=[1, 5, 7, 2] if reliability else [3, 6, 0])
+                      allowed_gpus=[1, 6, 3, 7, 0, 2, 5] if args.r31_context_prior
+                      else ([1, 5, 7, 2] if reliability else [3, 6, 0]))
             rt['external_releases'] = [rt[key] for key in (
                 'source_root', 'target_root', 'classifier_root', 'dura_parent', 'w24_release_root',
                 'training_release_root', 'old_run', 'fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
