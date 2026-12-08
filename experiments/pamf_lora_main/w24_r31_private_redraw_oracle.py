@@ -62,9 +62,9 @@ def normalize_or_replay(request, matched):
 
 
 @torch.no_grad()
-def evaluate(head, dura, reader, threshold, learned, raw, reference, *draws):
+def measure_errors(head, dura, threshold, learned, raw, reference, draws, arm):
     aperture = learned.aperture
-    same_chirp = learned.heads['native_budget_local']
+    predictor = learned.heads[arm]
 
     def source_state(observed):
         terms, scale = r31_terms(dura, head, threshold, observed)
@@ -73,18 +73,28 @@ def evaluate(head, dura, reader, threshold, learned, raw, reference, *draws):
         return terms, scale, inputs, removed, teacher
 
     terms, scale, inputs, _, teacher = source_state(raw)
-    start, _, active = terms[2:]
+    start = terms[2]
     outputs = learned(*terms)
-    original = outputs[-2] - start
+    index = list(learned.heads).index(arm) - len(learned.heads)
+    original = outputs[index] - start
     estimated, wanted = (aperture.aperture(edit) for edit in (original, teacher))
     redraws = []
     for draw in draws:
         redrawn, draw_scale, draw_inputs, removed, draw_teacher = source_state(draw)
-        edit = same_chirp(aperture, draw_inputs, removed)[0]
+        edit = predictor(aperture, draw_inputs, removed)[0]
         realized_edit = (redrawn[2] + edit) - redrawn[2]
         # The simulator fixes AGC. Undo each restoration's internal normalization before averaging.
         redraws.append(aperture.aperture(draw_teacher - realized_edit) * (draw_scale / scale)[..., None])
     stable, innovation = private_errors(wanted - estimated, redraws, inputs[1])
+    return terms, scale, inputs, outputs, original, estimated, wanted, stable, innovation
+
+
+@torch.no_grad()
+def evaluate(head, dura, reader, threshold, learned, raw, reference, *draws):
+    aperture = learned.aperture
+    bundle = measure_errors(head, dura, threshold, learned, raw, reference, draws, 'native_budget_local')
+    terms, scale, inputs, outputs, original, estimated, wanted, stable, innovation = bundle
+    start, _, active = terms[2:]
     requests = phase_aligned_replacements(estimated, wanted, inputs[1])
     proposals = tuple(project_request(aperture, inputs, wave) for wave in requests)
     replay, _, full_private, _ = match_actual_dose(proposals, original)
