@@ -58,3 +58,24 @@
 **VERIFIED。** N607 发布包一致，远端编译通过。LoRa GPU3 和 WiSig GPU7 的进程、命令、工作目录和日志增长匹配本轮。两侧真实源 IQ 无目标 smoke、本域冻结教师梯度及模拟信号回放均通过。启动证据见 `local_artifacts/20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01/launch-verification.json`。
 
 实际源行、仿真 ID 和两条视图均已读回，分别与各自的最小改动前版逐项相同。WiSig 已生成参考，12,160 条训练观测中有 10,473 条按可靠时延规则使用原生 Clean 坐标。LoRa 尚在生成参考。本次读回见 `local_artifacts/20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01/reference-start-readback.json`，匹配的源 V 预测与独立评分待训练冻结。
+
+## 实际训练参考计数
+
+两侧源行、仿真 ID 与两条受扰视图均与各自最小改动前版逐项一致。每侧 6,080 个源包、12,160 条训练观测。LoRa 两条视图各有 21 和 49 条触发可靠时延规则，合计 70 条（0.58%）。WiSig 各有 5,423 和 5,050 条，合计 10,473 条（86.13%）。这是实际训练参考计数，详细分布见 `local_artifacts/20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01/source-reference-counts.json`。
+
+## 固定 DURA v1.0 的同包源域核对
+
+复用前期已经冻结的 DURA v1.0 预测。历史实现使用原 R69 stage2 E20/4,940、266,951 参数、Graph-RR 运行路径，以及同一冻结 WiSig Main Tri-SIG 识别头。历史参考和当前使用同一已登记 `validation_full` 输入，1,800 个源 V 物理 ID、顺序、七景均一致。三条比较候选的两侧预测已有独立评分终态。另行只读复算 `dura_v1`、R17 及各候选同包正确性。无新推理、训练或目标读取。证据见 `local_artifacts/20261208-phase1-independent-relative-map-timing-reference-lora-wisig-s2026120801-r01/wisig-dura-v1-matched-source.json`。
+
+| 已冻结读出 | Clean | 六景均值 | 低城区 | 六景相对 DURA v1.0（百分点） |
+| --- | ---: | ---: | ---: | ---: |
+| DURA v1.0 | 98.61% | 94.39% | 85.72% | 0.00 |
+| R17 | 98.50% | 94.64% | 87.44% | +0.25 |
+| 实收直通 | 98.61% | 83.86% | 60.06% | -10.53 |
+| 原生 Clean 锚点版 | 98.39% | 87.45% | 69.17% | -6.94 |
+| 指纹微调版 | 98.56% | 83.91% | 60.89% | -10.48 |
+| 最小改动参考版 | 98.61% | 82.52% | 57.50% | -11.87 |
+
+原生 Clean 锚点版在六景较 DURA v1.0 少判对 749 个包景，95% 配对区间为 −7.60 至 −6.27 个百分点；低城区少判对 298 包。R17 相对 DURA v1.0 六景高 0.25 个百分点，低城区高 1.72 个百分点。当前可靠时延版仍在训练，以上均为已完成的历史候选。
+
+在相同物理包上，对实收直通和三个历史独立候选取同包正确集合的并集，六景仍较 DURA v1.0 少 119 个包景，低城区少 55 包。低城区有 204 包 DURA v1.0 判对且这四条读出均判错，其中 173 包能由完整 R17 恢复后判对。并集使用源 V 评分标签，只是现有选择空间的覆盖上限。该对照说明，仅在这些已完成的独立候选和直通之间选择，仍缺少中、低城区所需的恢复覆盖。
