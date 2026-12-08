@@ -18,7 +18,8 @@ from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_r31_aperture_complement import CENTER, packet_norm
 from .w24_observation_residual import peer_reference
 from .w24_r31_boundary_transfer import (
-    BOUNDARY_ARMS, BOUNDARY_METRICS, BOUNDARY_OBJECTIVE, PEER_CHANNELS, BoundaryTransfer, boundary_loss,
+    BOUNDARY_ARMS, BOUNDARY_DISTILL_ARM, BOUNDARY_METRICS, BOUNDARY_OBJECTIVE, PEER_CHANNELS, BoundaryTransfer,
+    source_boundary_loss,
 )
 from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS, PEER_LEGACY_ARM
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
@@ -457,7 +458,8 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
     elif isinstance(head, BoundaryTransfer):
         output = head.details(*inputs)
         criterion = loss(aperture, output.edit, target, teacher, active, base=base, structure=structure)
-        criterion = criterion + boundary_loss(aperture, output, teacher, active)
+        criterion = criterion + source_boundary_loss(aperture, head, output, inputs, teacher,
+                                                    distill=arm == BOUNDARY_DISTILL_ARM)
         grad, stem = torch.autograd.grad(criterion, (head.output.weight, head.stem.weight))
         valid_grad = stem.isfinite().all() and stem.abs().any() and grad.abs().any()
         if head.paired:
@@ -572,6 +574,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           local_direction_probe=LOCAL_ARMS.get(arm),
           regional_balance_probe=REGIONAL_ARMS.get(arm),
           boundary_peer_probe=BOUNDARY_ARMS.get(arm),
+          boundary_distill_probe=arm == BOUNDARY_DISTILL_ARM,
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -741,7 +744,8 @@ def fit(rt):
         elif isinstance(head, BoundaryTransfer):
             output = head.details(*inputs)
             risk = loss(parent.aperture, output.edit, target, teacher, inputs[-1], base=inputs[2], structure=structure)
-            risk = risk + boundary_loss(parent.aperture, output, teacher, inputs[-1])
+            risk = risk + source_boundary_loss(parent.aperture, head, output, inputs, teacher,
+                                               distill=arm == BOUNDARY_DISTILL_ARM)
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -873,7 +877,8 @@ def fit(rt):
           wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM,
           joint_precision=JOINT_ARMS.get(arm), local_direction=LOCAL_ARMS.get(arm),
           local_direction_parent=local_parent, trainable_parameters=trainable, regional_balance=REGIONAL_ARMS.get(arm),
-          boundary_parent=boundary_parent, boundary_peer=BOUNDARY_ARMS.get(arm)))
+          boundary_parent=boundary_parent, boundary_peer=BOUNDARY_ARMS.get(arm),
+          boundary_distill=arm == BOUNDARY_DISTILL_ARM))
 
 
 def frozen_transfer(rt, contract):
@@ -925,6 +930,8 @@ def frozen_transfer(rt, contract):
             or stamp.get('boundary_parent') != boundary_parent
             or stamp.get('boundary_peer') != BOUNDARY_ARMS.get(arm)
             or smoke.get('boundary_peer_probe') != BOUNDARY_ARMS.get(arm)
+            or stamp.get('boundary_distill', False) != (arm == BOUNDARY_DISTILL_ARM)
+            or smoke.get('boundary_distill_probe', False) != (arm == BOUNDARY_DISTILL_ARM)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

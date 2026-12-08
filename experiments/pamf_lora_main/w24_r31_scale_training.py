@@ -33,6 +33,7 @@ SCALE_ARMS = {
     'native_regional_direction_balanced': (4, True),
     'native_boundary_direct': (4, True),
     'native_boundary_paired': (4, True),
+    'native_boundary_oracle_supervision': (4, True),
 }
 
 
