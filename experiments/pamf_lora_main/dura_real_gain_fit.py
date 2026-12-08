@@ -66,12 +66,12 @@ def activate_wisig_archive(reference):
     experiments = importlib.import_module('experiments')
     root = str(Path(reference) / 'experiments')
     if root not in experiments.__path__:
-        experiments.__path__.insert(0, root)
+        experiments.__path__ = [root, *experiments.__path__]
     for name in ('pamf_lora_main', 'cric_dura_comparison', 'pamf_unrolled_restore'):
         package = importlib.import_module('experiments.' + name)
         path = str(Path(reference) / 'experiments' / name)
         if path not in package.__path__:
-            package.__path__.insert(0, path)
+            package.__path__ = [path, *package.__path__]
 
 
 def wisig_reference(project, frozen_sources):

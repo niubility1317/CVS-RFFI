@@ -1,2 +1,3 @@
-{"at": "2026-12-08T05:05:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "row_id": null}
-{"at": "2026-12-08T05:07:58+00:00", "status": "RUNNING", "note": "活跃控制器与 LoRa 预测已核实，首台接收机前三个 Practical 有完整向量。原 WiSig 继续运行，原冻结训练复用。", "row_id": null}
+{"at": "2026-12-08T05:05:41+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-08T05:07:58+00:00", "status": "RUNNING", "note": "活跃控制器与 LoRa 预测已核实，首台接收机前三个 Practical 有完整向量。原 WiSig 继续运行，原冻结训练复用。", "evidence": ["launch-verification.json"], "row_id": null}
+{"at": "2026-12-08T05:42:00+00:00", "status": "ANALYZED", "note": "VERIFIED。LoRa 30000 包及 WiSig 168000 包的正式七景已完成独立 truth-last 评分。两侧六景及低城区未达本域主基线。", "evidence": ["formal-freeze-verification.json", "lora-target-scores.json", "wisig-target-scores.json"], "row_id": null}

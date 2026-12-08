@@ -162,12 +162,12 @@
       },
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
-      "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
-      "lr": 0.00065,
+      "scenario": "Phase1 formal target, Clean and six Practical views",
+      "optimizer": null,
+      "lr": null,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "Prediction only with original staged weights frozen at 4800 source updates (3200 + 1600)",
       "expected_artifacts": [
         "predictions-frozen.json",
         "source-b1.json",
@@ -203,12 +203,12 @@
       },
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
-      "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
-      "lr": 0.00065,
+      "scenario": "Phase1 formal target, Clean and six Practical views",
+      "optimizer": null,
+      "lr": null,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "Prediction only with original staged weights frozen at 4800 source updates (3200 + 1600)",
       "expected_artifacts": [
         "predictions-frozen.json",
         "source-b1.json",
@@ -221,7 +221,8 @@
     "来源独立，训练无跨语料祖先；源V与正式真值都隔离。阶段二以冻结锚点与Clean软目标的类别一致性划分修复与保持，不接入标签。",
     "正式对照按既有同样本同观测，不用目标得分回流调参。",
     "修复版不重新训练，不读取目标真值。候选及对照与原预登记完全一致。",
-    "r02 收到不同的归档命名空间初始化错误。N607 新解释器上复现旧错误并验证修复后渲染合成原生 IQ。仅已核实失败的 r02 LoRa 工作进程退出。"
+    "r02 收到不同的归档命名空间初始化错误。N607 新解释器上复现旧错误并验证修复后渲染合成原生 IQ。仅已核实失败的 r02 LoRa 工作进程退出。",
+    "登记校正：逐行训练预算和目标场景按实际冻结权重、执行流程及原预测日志记录。历史发布归档保留。"
   ],
   "registered_at": "2026-12-08T05:05:41+00:00"
 }

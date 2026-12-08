@@ -185,11 +185,11 @@
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
       "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "optimizer": "AdamW weight_decay=0.0001, stage-specific cosine decay to 0.1 of initial rate, grad clip 1",
       "lr": 0.00065,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "3200 anchor + 1600 refinement source updates, batch 8; initial rates 0.00065 and 0.0004",
       "expected_artifacts": [
         "fit.json",
         "model.pt",
@@ -245,11 +245,11 @@
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
       "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "optimizer": "AdamW weight_decay=0.0001, stage-specific cosine decay to 0.1 of initial rate, grad clip 1",
       "lr": 0.00065,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "3200 anchor + 1600 refinement source updates, batch 8; initial rates 0.00065 and 0.0004",
       "expected_artifacts": [
         "fit.json",
         "model.pt",
@@ -325,12 +325,12 @@
       },
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
-      "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
-      "lr": 0.00065,
+      "scenario": "Phase1 formal target, Clean and six Practical views",
+      "optimizer": null,
+      "lr": null,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "Prediction only with original staged weights frozen at 4800 source updates (3200 + 1600)",
       "expected_artifacts": [
         "predictions-frozen.json",
         "source-b1.json",
@@ -365,12 +365,12 @@
       },
       "seed_notes": "源码固定源包抽样顺序及两条源观测，模型 seed 还派生两阶段训练抽样。",
       "k": null,
-      "scenario": "seven-view source V",
-      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
-      "lr": 0.00065,
+      "scenario": "Phase1 formal target, Clean and six Practical views",
+      "optimizer": null,
+      "lr": null,
       "epochs": null,
       "fl_rounds": null,
-      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "budget_ref": "Prediction only with original staged weights frozen at 4800 source updates (3200 + 1600)",
       "expected_artifacts": [
         "predictions-frozen.json",
         "source-b1.json",
@@ -381,7 +381,8 @@
   "notes": [
     "源域已完成对照 20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02。保持其物理 ID、仿真视图、结构、初始化、batch、优化器和学习率。新增匹配同域 Clean 软分布约束。只按 V 晋级，原目标不回流。",
     "来源独立，训练无跨语料祖先；源V与正式真值都隔离。阶段二以冻结锚点与Clean软目标的类别一致性划分修复与保持，不接入标签。",
-    "正式对照按既有同样本同观测，不用目标得分回流调参。"
+    "正式对照按既有同样本同观测，不用目标得分回流调参。",
+    "登记校正：逐行训练预算和目标场景按实际冻结权重、执行流程及原预测日志记录。历史发布归档保留。"
   ],
   "registered_at": "2026-12-08T04:33:07+00:00"
 }
