@@ -176,7 +176,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
                                        'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill',
                                        'signature-channel', 'recovery-channel', 'multiscale-complex', 'solver-received',
-                                       'received-unroll'])
+                                       'received-unroll', 'spectral-peer'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -189,7 +189,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
         MULTISCALE_PHASE_RUN, SIGNATURE_CHANNEL_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
         RECOVERY_CHANNEL_RUN, MULTISCALE_COMPLEX_RUN, SOLVER_RECEIVED_RUN, RECEIVED_MODES,
-        RECEIVED_UNROLL_RUN, RECEIVED_UNROLL_MODES,
+        RECEIVED_UNROLL_RUN, RECEIVED_UNROLL_MODES, SPECTRAL_PEER_RUN, SPECTRAL_PEER_MODES,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -200,12 +200,15 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN,
            'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN,
            'recovery-channel': RECOVERY_CHANNEL_RUN, 'multiscale-complex': MULTISCALE_COMPLEX_RUN,
-           'solver-received': SOLVER_RECEIVED_RUN, 'received-unroll': RECEIVED_UNROLL_RUN}[candidate]
+           'solver-received': SOLVER_RECEIVED_RUN, 'received-unroll': RECEIVED_UNROLL_RUN,
+           'spectral-peer': SPECTRAL_PEER_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     if candidate == 'solver-received':
         modes += RECEIVED_MODES
     if candidate == 'received-unroll':
         modes += RECEIVED_UNROLL_MODES
+    if candidate == 'spectral-peer':
+        modes += SPECTRAL_PEER_MODES
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
     write(tmp_path / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=run,
@@ -1842,6 +1845,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('complex_shape', 'MULTISCALE_COMPLEX_RUN', 4096),
     ('solver_received_gate', 'SOLVER_RECEIVED_RUN', 4096),
     ('received_unroll', 'RECEIVED_UNROLL_RUN', 4096),
+    ('received_spectral_peer', 'SPECTRAL_PEER_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1858,7 +1862,7 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_id'] == getattr(runner, run_name)
     assert runtime['train'] and runtime['phase_anchor'] and runtime[flag] and runtime['expanded_peer']
     assert runner.update_budget(runtime) == budget
-    if flag in ('solver_received_gate', 'received_unroll'):
+    if flag in ('solver_received_gate', 'received_unroll', 'received_spectral_peer'):
         frozen_parent = str(project / 'runs' / runner.MULTISCALE_COMPLEX_RUN)
         assert runtime['fit_root'] == frozen_parent and frozen_parent in runtime['external_releases']
         assert runtime['complex_shape'] and runtime['signature_distill'] and runtime['recovery_cross_channel']
@@ -2101,3 +2105,39 @@ def test_received_unroll_stages_share_the_original_complex_gain_and_noise_budget
         assert (change * shape.conj()).mean(-1).abs().max() < 2e-7
         assert (change.norm(dim=-1) <= limit * (1 + 2e-6)).all()
     assert all(torch.equal(wave, anchor) for wave in solver(anchor, anchor, torch.zeros_like(anchor)))
+
+
+def test_received_spectral_peer_masks_self_and_keeps_r73_constraints():
+    from experiments.pamf_lora_main.w24_received_spectral_peer import CHANNELS, ReceivedSpectralPeer
+
+    torch.manual_seed(76)
+    model = ReceivedSpectralPeer()
+    tokens = torch.randn(2, 4, 8, CHANNELS)
+    weights = model.peer.weights(tokens)
+    assert torch.count_nonzero(weights.diagonal(dim1=-2, dim2=-1)) == 0
+    torch.testing.assert_close(weights.sum(-1), torch.ones_like(weights[..., 0]))
+
+    anchor = torch.randn(2, 8192, dtype=torch.complex64)
+    removed = .2 * torch.randn_like(anchor)
+    observed = anchor + removed
+    private, joint = model(observed, anchor, removed)
+    assert torch.equal(private, anchor) and torch.equal(joint, anchor)
+    ((joint - observed).abs().square().mean() + (private - observed).abs().square().mean()).backward()
+    assert model.private.weight.grad.isfinite().all() and torch.count_nonzero(model.private.weight.grad)
+    assert model.joint[-1].weight.grad.isfinite().all() and torch.count_nonzero(model.joint[-1].weight.grad)
+
+    with torch.no_grad():
+        model.private.weight.normal_(std=.1)
+        model.joint[-1].weight.normal_(std=.1)
+        private, joint = model(observed, anchor, removed)
+        modified_anchor = anchor.clone()
+        modified_anchor[:, 1024:] += .2j
+        next_private, next_joint = model(observed, modified_anchor, observed - modified_anchor)
+    torch.testing.assert_close(private[:, :1024], next_private[:, :1024])
+    assert (joint[:, :1024] - next_joint[:, :1024]).abs().max() > 1e-6
+    base = anchor.unflatten(-1, (8, 1024))
+    radius = removed.unflatten(-1, (8, 1024)).norm(dim=-1)
+    for out in (private, joint):
+        edit = (out - anchor).reshape_as(base)
+        assert (edit * base.conj()).mean(-1).abs().max() < 2e-7
+        assert (edit.norm(dim=-1) <= radius * (1 + 2e-6)).all()

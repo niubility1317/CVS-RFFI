@@ -17,6 +17,7 @@ from .w24_observation_anchor_run import (
 )
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, batch_views, exact_panels
 from .w24_observation_residual import keep_low_noise, observation_context, offband_power
+from .w24_received_spectral_peer import ReceivedSpectralPeer
 from .w24_received_unroll import ReceivedResidualUnroll
 from .w24_solver_amplitude_fit import readout_error
 
@@ -25,6 +26,13 @@ STEPS = 4096
 FIT_FILE = 'solver-received-unroll.pt'
 FIT_CONTRACT = 'source_simulator_received_unroll_v1'
 METRICS = ('anchor_error', 'first_stage_error', 'second_stage_error', 'exact_second_stage_error')
+PEER_METRICS = ('anchor_error', 'private_error', 'joint_error', 'exact_joint_error')
+
+
+def definition(rt):
+    if rt.get('received_spectral_peer', False):
+        return ReceivedSpectralPeer, 'solver-spectral-peer.pt', 'source_simulator_spectral_peer_v1', PEER_METRICS, 'readouts'
+    return ReceivedResidualUnroll, FIT_FILE, FIT_CONTRACT, METRICS, 'stages'
 
 
 @torch.no_grad()
@@ -77,7 +85,8 @@ def fit(rt):
     frontend.requires_grad_(False)
     panels, excluded, calibration = exact_panels(rx, private=True)
     torch.manual_seed(SEED)
-    refiner = ReceivedResidualUnroll().to(DEVICE)
+    constructor, filename, objective, metric_names, count_name = definition(rt)
+    refiner = constructor().to(DEVICE)
     view_builder = partial(recovery_views, cross_channel=True)
 
     with ThreadPoolExecutor(max_workers=6) as workers:
@@ -124,31 +133,34 @@ def fit(rt):
             print('OBSERVATION_RECEIVED_UNROLL_UPDATE', step, float(risk.detach()), flush=True)
     del pools
 
-    with (root / FIT_FILE).open('xb') as stream:
+    with (root / filename).open('xb') as stream:
         torch.save(refiner.state_dict(), stream)
     with ThreadPoolExecutor(max_workers=6) as workers:
         moments = {scene: holdout(refiner, dura, head, threshold, frontend, batch_views(
             data, ids, rx, excluded, scene, workers, view_builder=view_builder,
         )) for scene in (VIEWS[0], VIEWS[1], VIEWS[-1])}
-    write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(METRICS), by_scene=moments))
+    write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metric_names), by_scene=moments))
     write(root / 'fit.json', dict(
-        status='SOURCE_FROZEN', objective=FIT_CONTRACT, seed=SEED, steps=STEPS, stages=2, threshold=threshold,
+        status='SOURCE_FROZEN', objective=objective, seed=SEED, steps=STEPS, threshold=threshold,
         source_role='U_s', parameters=sum(p.numel() for p in refiner.parameters()),
         source_contract=contract['protocol'], parent=DURA_RUN, recovery_parent=MULTISCALE_COMPLEX_RUN,
         physical_packets=int(panels.size), heldout_packets=len(excluded), clean_calibration=calibration,
         exact_input_supervision=True, independent_channel=True, target_reads=0, F_reads=0, TX_reads=0, V_reads=0,
+        **{count_name: 2},
     ))
 
 
 def frozen_received_unroll(rt, contract, threshold):
     root = Path(rt['run_root'])
     record, smoke = read(root / 'fit.json'), read(root / 'smoke.json')
-    keys = ('status', 'objective', 'seed', 'steps', 'stages', 'threshold', 'source_role', 'source_contract', 'parent', 'recovery_parent')
-    expected = ('SOURCE_FROZEN', FIT_CONTRACT, SEED, STEPS, 2, threshold, 'U_s', contract['protocol'], DURA_RUN, MULTISCALE_COMPLEX_RUN)
+    constructor, filename, objective, _, count_name = definition(rt)
+    keys = ('status', 'objective', 'seed', 'steps', count_name, 'threshold', 'source_role', 'source_contract', 'parent',
+            'recovery_parent')
+    expected = ('SOURCE_FROZEN', objective, SEED, STEPS, 2, threshold, 'U_s', contract['protocol'], DURA_RUN, MULTISCALE_COMPLEX_RUN)
     if (smoke['status'] != 'PASS' or not smoke['zero_step_identity'] or not record['exact_input_supervision']
             or not record['independent_channel'] or tuple(record[key] for key in keys) != expected
             or any(record[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Expected frozen source-only receive-domain residual stages matched to R73')
-    refiner = ReceivedResidualUnroll().to(DEVICE)
-    refiner.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
+    refiner = constructor().to(DEVICE)
+    refiner.load_state_dict(torch.load(root / filename, map_location=DEVICE, weights_only=True))
     return refiner.eval().requires_grad_(False)

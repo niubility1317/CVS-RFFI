@@ -98,6 +98,7 @@ WIENER_PEER_SIGNAL_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-pee
 SOLVER_AMPLITUDE_RUN = '20261208-phase1-lora-dura-solver-amplitude-gate-s2026120773-r01'
 SOLVER_RECEIVED_RUN = '20261208-phase1-lora-dura-solver-received-gate-s2026120773-r01'
 RECEIVED_UNROLL_RUN = '20261208-phase1-lora-dura-received-unroll-s2026120773-r01'
+SPECTRAL_PEER_RUN = '20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -117,6 +118,8 @@ RECEIVED_MODES = ('received_projected', 'received_gated')
 RECEIVED_SOURCE_MODES = (*RECEIVED_MODES, 'exact_noise_received_gated')
 RECEIVED_UNROLL_MODES = ('received_stage1', 'received_stage2')
 RECEIVED_UNROLL_SOURCE_MODES = (*RECEIVED_UNROLL_MODES, 'exact_noise_received_stage2')
+SPECTRAL_PEER_MODES = ('spectral_private', 'spectral_joint')
+SPECTRAL_PEER_SOURCE_MODES = (*SPECTRAL_PEER_MODES, 'exact_noise_spectral_joint')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -927,7 +930,7 @@ def predict_source(rt):
     if received_gate is not None:
         modes += RECEIVED_SOURCE_MODES
     if received_unroll is not None:
-        modes += RECEIVED_UNROLL_SOURCE_MODES
+        modes += SPECTRAL_PEER_SOURCE_MODES if rt.get('received_spectral_peer', False) else RECEIVED_UNROLL_SOURCE_MODES
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
@@ -976,7 +979,7 @@ def predict_target(rt):
     if received_gate is not None:
         modes += RECEIVED_MODES
     if received_unroll is not None:
-        modes += RECEIVED_UNROLL_MODES
+        modes += SPECTRAL_PEER_MODES if rt.get('received_spectral_peer', False) else RECEIVED_UNROLL_MODES
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
@@ -1040,6 +1043,7 @@ def main():
     candidate.add_argument('--complex-shape', action='store_true')
     candidate.add_argument('--solver-received-gate', action='store_true')
     candidate.add_argument('--received-unroll', action='store_true')
+    candidate.add_argument('--received-spectral-peer', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1059,7 +1063,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        frozen_receive_head = args.solver_received_gate or args.received_unroll
+        received_unroll = args.received_unroll or args.received_spectral_peer
+        frozen_receive_head = args.solver_received_gate or received_unroll
         complex_shape = args.complex_shape or frozen_receive_head
         recovery_cross_channel = args.recovery_cross_channel or complex_shape
         signature_distill = args.signature_distill or recovery_cross_channel
@@ -1110,6 +1115,7 @@ def main():
                    (args.solver_amplitude_gate, SOLVER_AMPLITUDE_RUN),
                    (args.solver_received_gate, SOLVER_RECEIVED_RUN),
                    (args.received_unroll, RECEIVED_UNROLL_RUN),
+                   (args.received_spectral_peer, SPECTRAL_PEER_RUN),
                    (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
@@ -1154,7 +1160,7 @@ def main():
                   peer_signal_prior=args.wiener_peer_signal_prior,
                   solver_amplitude_gate=args.solver_amplitude_gate,
                   solver_received_gate=args.solver_received_gate,
-                  received_unroll=args.received_unroll,
+                  received_unroll=received_unroll, received_spectral_peer=args.received_spectral_peer,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
                   recovery_cross_channel=recovery_cross_channel, complex_shape=complex_shape,
@@ -1237,9 +1243,10 @@ def main():
             contrasts += (('received_projected', 'chirp_noise_only'), ('received_gated', 'chirp_noise_only'),
                           ('received_gated', 'received_projected'), ('exact_noise_received_gated', 'exact_noise'))
         if rt.get('received_unroll', False):
-            modes += RECEIVED_UNROLL_SOURCE_MODES
-            contrasts += (('received_stage1', 'chirp_noise_only'), ('received_stage2', 'chirp_noise_only'),
-                          ('received_stage2', 'received_stage1'), ('exact_noise_received_stage2', 'exact_noise'))
+            first, second, exact = (SPECTRAL_PEER_SOURCE_MODES if rt.get('received_spectral_peer', False)
+                                    else RECEIVED_UNROLL_SOURCE_MODES)
+            modes += (first, second, exact)
+            contrasts += ((first, 'chirp_noise_only'), (second, 'chirp_noise_only'), (second, first), (exact, 'exact_noise'))
         score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)

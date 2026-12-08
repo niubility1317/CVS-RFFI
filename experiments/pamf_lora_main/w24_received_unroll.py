@@ -11,6 +11,10 @@ from .w24_multiscale_phase import PhaseField, cap_chirp_edit
 from .w24_observation_residual import CHIRP_POINTS, chirp_shape, nominal_chirp, offband_power, peer_reference
 
 
+def constrain_received_edit(edit, anchor, removed):
+    return cap_chirp_edit(chirp_shape(edit, anchor), removed)
+
+
 class ReceivedResidualUnroll(nn.Module):
     """Share the time-frequency update across stages while retaining the original anchor."""
 
@@ -21,9 +25,7 @@ class ReceivedResidualUnroll(nn.Module):
         self.register_buffer('chirp', nominal_chirp(), persistent=False)
         self.register_buffer('bins', torch.arange(CHIRP_POINTS), persistent=False)
 
-    @staticmethod
-    def constrain(edit, anchor, removed):
-        return cap_chirp_edit(chirp_shape(edit, anchor), removed)
+    constrain = staticmethod(constrain_received_edit)
 
     def forward(self, observed, anchor, removed):
         y, base = (x.unflatten(-1, (-1, CHIRP_POINTS)) for x in (observed, anchor))
