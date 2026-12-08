@@ -71,7 +71,7 @@ class NativeTransfer(nn.Module):
         features = torch.stack((narrow, missed - narrow, local, prior - baseline, peer_delta), dim=2)
         return features, baseline, coherence
 
-    def forward(self, observed, anchor, base, old, radius, active):
+    def proposal(self, observed, anchor, base):
         features, baseline, coherence = self.innovations(observed, anchor, base)
         sigma = (offband_power(observed) / math.log(2.)).clamp_min(1e-5).sqrt()
         sigma = sigma[:, None, None]
@@ -88,4 +88,7 @@ class NativeTransfer(nn.Module):
         if self.free_residual:
             residual = torch.complex(*field[:, :, 2 * PROPOSALS:].unbind(2))
             proposal = proposal + residual * sigma * axis
-        return realize_edit((proposal * self.chirp).flatten(-2), base, old, radius, active)
+        return (proposal * self.chirp).flatten(-2)
+
+    def forward(self, observed, anchor, base, old, radius, active):
+        return realize_edit(self.proposal(observed, anchor, base), base, old, radius, active)

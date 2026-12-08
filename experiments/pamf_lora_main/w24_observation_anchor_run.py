@@ -145,6 +145,10 @@ R31_TRANSFER_RUNS = {
     'native_peer_scalar': '20261209-phase1-lora-dura-r31-native-peer-scalar-s2026120773-r01',
     'native_peer_fir': '20261209-phase1-lora-dura-r31-native-peer-fir-s2026120773-r01',
     'native_peer_legacy': '20261209-phase1-lora-dura-r31-native-peer-legacy-s2026120773-r01',
+    'native_noise_cross_aug': '20261209-phase1-lora-dura-r31-native-noise-cross-aug-s2026120773-r01',
+    'native_noise_cross_full': '20261209-phase1-lora-dura-r31-native-noise-cross-full-s2026120773-r01',
+    'native_noise_cross_untouched': '20261209-phase1-lora-dura-r31-native-noise-cross-untouched-s2026120773-r01',
+    'native_noise_cross_dual_band': '20261209-phase1-lora-dura-r31-native-noise-cross-dual-band-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1401,6 +1405,10 @@ def main():
                       [1, 3] if args.r31_native_transfer == 'native_peer_scalar' else
                       [2, 6] if args.r31_native_transfer == 'native_peer_fir' else
                       [7, 4] if args.r31_native_transfer == 'native_peer_legacy' else
+                      [1, 4] if args.r31_native_transfer == 'native_noise_cross_aug' else
+                      [2, 6] if args.r31_native_transfer == 'native_noise_cross_full' else
+                      [3] if args.r31_native_transfer == 'native_noise_cross_untouched' else
+                      [7] if args.r31_native_transfer == 'native_noise_cross_dual_band' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else

@@ -12,6 +12,10 @@ SCALE_ARMS = {
     'native_peer_scalar': (4, True),
     'native_peer_fir': (4, True),
     'native_peer_legacy': (4, True),
+    'native_noise_cross_aug': (4, True),
+    'native_noise_cross_full': (4, True),
+    'native_noise_cross_untouched': (4, True),
+    'native_noise_cross_dual_band': (4, True),
 }
 
 
