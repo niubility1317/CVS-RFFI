@@ -1,0 +1,3 @@
+{"at": "2026-12-08T16:19:02+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-08T16:21:09+00:00", "status": "RUNNING", "note": "N607 GPU 1，独立核验了运行进程、工作目录、日志增长、真实源 U 同作用强度冒烟与回写约束。", "evidence": ["local_artifacts/20261209-phase1-lora-dura-r31-native-long-training-s2026120773-r01/release/submit.json"], "row_id": null}
+{"at": "2026-12-08T16:50:27+00:00", "status": "ANALYZED", "note": "源域规模及噪声强度挑战、源 V 与冻结目标独立七景的同包评分已完成。", "evidence": ["local_artifacts\\20261209-phase1-lora-dura-r31-native-long-training-s2026120773-r01\\readback\\target-scores.json", "local_artifacts\\20261209-lora-r31-scale-training-checks\\cohort-comparison.json"], "row_id": null}
