@@ -99,6 +99,7 @@ SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s20
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
 SIGNATURE_CHANNEL_RUN = '20261208-phase1-lora-dura-observation-signature-channel-s2026120773-r01'
 RECOVERY_CHANNEL_RUN = '20261208-phase1-lora-dura-observation-recovery-channel-s2026120773-r01'
+MULTISCALE_COMPLEX_RUN = '20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -331,7 +332,7 @@ def outer_phase_backbone(rt, contract):
 def build_head(rt, contract=None):
     if rt.get('multiscale_phase', False):
         parent, _ = exact_shape_parent(rt, contract)
-        return MultiscalePhaseResidual(parent).to(DEVICE)
+        return MultiscalePhaseResidual(parent, complex_shape=rt.get('complex_shape', False)).to(DEVICE)
     if rt.get('balanced_directions', False):
         spectral = rt.get('spectral_directions', False)
         if rt.get('outer_phase', False):
@@ -619,11 +620,13 @@ def frozen_head(rt, contract):
     signature_distill = rt.get('signature_distill', False)
     signature_cross_channel = rt.get('signature_cross_channel', False)
     recovery_cross_channel = rt.get('recovery_cross_channel', False)
+    complex_shape = rt.get('complex_shape', False)
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                     (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
-                    (recovery_cross_channel, RECOVERY_CHANNEL_RUN), (signature_cross_channel, SIGNATURE_CHANNEL_RUN),
+                    (complex_shape, MULTISCALE_COMPLEX_RUN), (recovery_cross_channel, RECOVERY_CHANNEL_RUN),
+                    (signature_cross_channel, SIGNATURE_CHANNEL_RUN),
                     (signature_distill, SIGNATURE_DISTILL_RUN), (signature_phase, SIGNATURE_PHASE_RUN),
                     (multiscale_phase, MULTISCALE_PHASE_RUN),
                     (peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
@@ -702,6 +705,7 @@ def frozen_head(rt, contract):
             or fit_record.get('signature_distill', False) != signature_distill
             or fit_record.get('signature_cross_channel', False) != signature_cross_channel
             or fit_record.get('recovery_cross_channel', False) != recovery_cross_channel
+            or fit_record.get('complex_shape', False) != complex_shape
             or (signature_phase and fit_record.get('signature_steps') != (0 if signature_distill else SIGNATURE_STEPS))
             or (signature_distill and fit_record.get('signature_parent') != SIGNATURE_PHASE_RUN)
             or (signature_cross_channel and fit_record.get('signature_holdout_control') != SIGNATURE_PHASE_RUN)
@@ -960,6 +964,7 @@ def main():
     candidate.add_argument('--signature-distill', action='store_true')
     candidate.add_argument('--signature-cross-channel', action='store_true')
     candidate.add_argument('--recovery-cross-channel', action='store_true')
+    candidate.add_argument('--complex-shape', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -979,7 +984,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        signature_distill = args.signature_distill or args.recovery_cross_channel
+        recovery_cross_channel = args.recovery_cross_channel or args.complex_shape
+        signature_distill = args.signature_distill or recovery_cross_channel
         signature_phase = args.signature_phase or signature_distill or args.signature_cross_channel
         multiscale_phase = args.multiscale_phase or signature_phase
         exact_shape = (args.wiener_exact_shape or exact_peer or paired_response
@@ -1025,6 +1031,7 @@ def main():
                    (args.wiener_near_noise_ladder, WIENER_NEAR_LADDER_RUN),
                    (args.wiener_peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                    (args.solver_amplitude_gate, SOLVER_AMPLITUDE_RUN),
+                   (args.complex_shape, MULTISCALE_COMPLEX_RUN),
                    (args.recovery_cross_channel, RECOVERY_CHANNEL_RUN),
                    (args.signature_cross_channel, SIGNATURE_CHANNEL_RUN), (args.signature_distill, SIGNATURE_DISTILL_RUN),
                    (args.signature_phase, SIGNATURE_PHASE_RUN),
@@ -1068,7 +1075,7 @@ def main():
                   solver_amplitude_gate=args.solver_amplitude_gate,
                   multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=signature_distill,
                   signature_cross_channel=args.signature_cross_channel,
-                  recovery_cross_channel=args.recovery_cross_channel,
+                  recovery_cross_channel=recovery_cross_channel, complex_shape=args.complex_shape,
                   allowed_gpus=([7, 0, 2, 6, 3] if signature_distill else
                                 [3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 or args.solver_amplitude_gate or multiscale_phase

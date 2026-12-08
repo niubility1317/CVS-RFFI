@@ -175,7 +175,7 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
                                        'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
                                        'solver-amplitude', 'multiscale-phase', 'signature-phase', 'signature-distill',
-                                       'signature-channel', 'recovery-channel'])
+                                       'signature-channel', 'recovery-channel', 'multiscale-complex'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -187,7 +187,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
         MULTISCALE_PHASE_RUN, SIGNATURE_CHANNEL_RUN, SIGNATURE_DISTILL_RUN, SIGNATURE_PHASE_RUN, SOLVER_AMPLITUDE_RUN,
-        RECOVERY_CHANNEL_RUN,
+        RECOVERY_CHANNEL_RUN, MULTISCALE_COMPLEX_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
@@ -197,7 +197,7 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
            'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN,
            'multiscale-phase': MULTISCALE_PHASE_RUN, 'signature-phase': SIGNATURE_PHASE_RUN,
            'signature-distill': SIGNATURE_DISTILL_RUN, 'signature-channel': SIGNATURE_CHANNEL_RUN,
-           'recovery-channel': RECOVERY_CHANNEL_RUN}[candidate]
+           'recovery-channel': RECOVERY_CHANNEL_RUN, 'multiscale-complex': MULTISCALE_COMPLEX_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -1832,6 +1832,7 @@ def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
     ('signature_distill', 'SIGNATURE_DISTILL_RUN', 4096),
     ('signature_cross_channel', 'SIGNATURE_CHANNEL_RUN', 4096),
     ('recovery_cross_channel', 'RECOVERY_CHANNEL_RUN', 4096),
+    ('complex_shape', 'MULTISCALE_COMPLEX_RUN', 4096),
 ))
 def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, run_name, budget):
     import sys
@@ -1851,12 +1852,14 @@ def test_observation_extension_publishes_frozen_r31_contract(monkeypatch, flag, 
     assert runtime['run_root'] == runtime['fit_root']
     if flag.startswith('signature'):
         assert runtime['multiscale_phase'] and runtime['signature_phase']
-    if flag in ('signature_distill', 'signature_cross_channel', 'recovery_cross_channel'):
+    if flag in ('signature_distill', 'signature_cross_channel', 'recovery_cross_channel', 'complex_shape'):
         teacher = str(project / 'runs' / runner.SIGNATURE_PHASE_RUN)
         assert runtime['signature_source_root'] == teacher
         assert f'{teacher}/fit.json' in runtime['external_releases']
-    if flag == 'recovery_cross_channel':
+    if flag in ('recovery_cross_channel', 'complex_shape'):
         assert runtime['signature_distill'] and not runtime['signature_cross_channel']
+    if flag == 'complex_shape':
+        assert runtime['recovery_cross_channel'] and runtime['multiscale_phase']
     parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
     assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
 
@@ -1995,3 +1998,38 @@ def test_phase_ceiling_is_native_l2_projection_at_each_chirp_radius():
     torch.testing.assert_close(matched.abs().mean(-1), torch.tensor([.25, .25]))
     torch.testing.assert_close(capped_shape.abs().mean(-1), torch.tensor([.5, 10.**.5]))
     torch.testing.assert_close(shape.real[:, ::2], torch.ones_like(shape.real[:, ::2]))
+
+
+def test_multiscale_complex_uses_signed_feasible_amplitude_and_phase():
+    from experiments.pamf_lora_main.w24_multiscale_phase import MultiscalePhaseResidual
+    from experiments.pamf_lora_main.w24_multiscale_phase_fit import balanced_complex_error, phase_update
+    from experiments.pamf_lora_main.w24_observation_residual import split_local_quadrature
+
+    class Parent(torch.nn.Module):
+        def residual_and_baseline(self, raw, predicted):
+            return .15 * raw, predicted, raw.real.new_zeros(raw.shape[0])
+
+    torch.manual_seed(73)
+    model = MultiscalePhaseResidual(Parent(), complex_shape=True)
+    raw = torch.randn(1, 8192, dtype=torch.complex64)
+    predicted = .85 * raw
+    removed, variance = model.parent_terms(raw, predicted)
+    exact = .7 * raw + .3 * torch.randn_like(raw)
+    measured, edit, target = phase_update(model, (raw, predicted, removed, variance, exact))
+    assert torch.equal(model(raw, predicted), removed)
+    assert torch.count_nonzero(edit) == 0
+    assert all(part.abs().max() > .001 for part in split_local_quadrature(target, measured))
+    radius = removed.reshape(1, 8, -1).norm(dim=-1)
+    assert (target.reshape(1, 8, -1).norm(dim=-1) <= radius * (1 + 2e-6)).all()
+    assert balanced_complex_error(target, target, measured).item() == 0.
+    assert balanced_complex_error(-target, target, measured).item() > 1.
+    balanced_complex_error(edit, target, measured).mean().backward()
+    gradient = model.refinement['temporal'].output.weight.grad
+    assert torch.isfinite(gradient).all() and all(torch.count_nonzero(g) for g in gradient)
+
+    with torch.no_grad():
+        model.refinement['temporal'].output.bias.fill_(.5)
+        _, edit, _ = phase_update(model, (raw, predicted, removed, variance, exact))
+    parts = split_local_quadrature(edit, measured)
+    assert all(part.abs().max() > .001 for part in parts)
+    assert (edit * measured.conj()).reshape(1, 8, -1).mean(-1).abs().max() < 2e-7

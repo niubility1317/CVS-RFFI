@@ -12,7 +12,7 @@ from experiments.cric_dura_comparison.io import read, write
 
 from .full_packet_views import source_role
 from .w24_factor_audit import trace_components
-from .w24_multiscale_phase import MultiscalePhaseResidual
+from .w24_multiscale_phase import MultiscalePhaseResidual, cap_chirp_edit
 from .w24_observation_anchor_run import (
     BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, SIGNATURE_PHASE_RUN, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
     as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, source_contract,
@@ -20,7 +20,7 @@ from .w24_observation_anchor_run import (
 )
 from .w24_observation_exact_fit import PER_RX_VIEW, PRIVATE_PANEL_SEED, batch_views, exact_panels
 from .w24_observation_private_fit import independent_views
-from .w24_observation_residual import observation_context, offband_power
+from .w24_observation_residual import CHIRP_POINTS, observation_context, offband_power, split_local_quadrature
 from .w24_source_signature import (
     SIGNATURE_BATCH, SIGNATURE_STEPS, SourceSignature, pair_loss, signature_alignment, signature_geometry,
 )
@@ -30,6 +30,9 @@ NOISE_AMPLITUDES = (.45, .65, .82, 1.)
 LAGS = (1, 4, 16)
 METRICS = ('parent_phase_error', 'restored_phase_error', 'phase_direction_cosine',
            'learned_phase_power', 'exact_phase_power', 'chirp_gain_leakage', 'measurement_error', 'restored_error')
+COMPLEX_METRICS = ('parent_complex_error', 'restored_complex_error', 'complex_direction_cosine',
+                   'learned_complex_power', 'exact_capped_complex_power', *METRICS[5:],
+                   'radial_direction_cosine', 'quadrature_direction_cosine')
 SIGNATURE_METRICS = ('parent_signature_error', 'restored_signature_error', 'matched_signature_similarity',
                      'other_packet_signature_similarity')
 SIGNATURE_NOISE_DOSE = .55
@@ -87,7 +90,9 @@ def phase_examples(head, dura, raw, exact):
 def phase_update(head, examples):
     observed, predicted, removed, variance, exact = examples
     measured = observed - removed
-    target = head.phase_target(measured - exact, measured)
+    target = head.project_edit(measured - exact, measured)
+    if head.complex_shape:
+        target = cap_chirp_edit(target, removed)
     estimate = head.removed_delta(observed, predicted, removed, variance)
     return measured, estimate, target
 
@@ -115,10 +120,24 @@ def phase_increment_error(measured, restored, oracle):
     return torch.stack(errors).mean()
 
 
+def balanced_complex_error(estimate, target, measured):
+    predicted = split_local_quadrature(estimate, measured)
+    expected = split_local_quadrature(target, measured)
+    losses = []
+    for a, b in zip(predicted, expected, strict=True):
+        err = (a - b).unflatten(-1, (-1, CHIRP_POINTS)).abs().square().mean(-1)
+        power = b.unflatten(-1, (-1, CHIRP_POINTS)).abs().square().mean(-1)
+        losses.append(err / (power + 1e-4))
+    return .5 * (losses[0].mean(-1) + losses[1].mean(-1))
+
+
 def loss(head, frontend, examples, signature=None, *, distill=False):
     measured, edit, desired = phase_update(head, examples)
-    native_target = desired.abs().square().mean(-1)
-    native_error = (edit - desired).abs().square().mean(-1) / (native_target + 1e-4)
+    if head.complex_shape:
+        native_error = balanced_complex_error(edit, desired, measured)
+    else:
+        native_target = desired.abs().square().mean(-1)
+        native_error = (edit - desired).abs().square().mean(-1) / (native_target + 1e-4)
     baseline, proposed, oracle = (center_window(frontend, x) for x in (measured, measured - edit, measured - desired))
     target_power = (baseline - oracle).abs().square().mean((-2, -1))
     visible = (proposed - oracle).abs().square().mean((-2, -1)) / (target_power + 1e-5)
@@ -227,6 +246,16 @@ def signature_channel_holdout(data, ids, rx, excluded, frontend, workers, curren
     return dict(source_role='U_s', target_reads=0, n=len(excluded), by_scene=by_scene)
 
 
+def direction_cosine(proposed, desired, proposed_power, desired_power):
+    overlap = (proposed.conj() * desired).real.mean(-1)
+    return (overlap / (proposed_power * desired_power).sqrt().clamp_min(1e-12)).clamp(-1, 1)
+
+
+def holdout_metrics(head, signature=None):
+    base = COMPLEX_METRICS if head.complex_shape else METRICS
+    return (*base, *SIGNATURE_METRICS) if signature is not None else base
+
+
 @torch.no_grad()
 def holdout(head, dura, threshold, frontend, views, signature=None):
     rows = []
@@ -237,12 +266,16 @@ def holdout(head, dura, threshold, frontend, views, signature=None):
         baseline = torch.where(active, baseline, example[0])
         proposed, desired = (torch.where(active, edit, 0.) for edit in (proposed, desired))
         x, y = (t.abs().square().mean(-1) for t in (proposed, desired))
-        dot = (proposed.conj() * desired).real.mean(-1)
-        cosine = (dot / (x * y).sqrt().clamp_min(1e-12)).clamp(-1, 1)
+        cosine = direction_cosine(proposed, desired, x, y)
         gain = (proposed * baseline.conj()).unflatten(-1, (8, -1)).mean(-1).abs().square().mean(-1)
         wave_errors = [center_window(frontend, wave).abs().square().mean((-2, -1))
                        for wave in (desired, desired - proposed, baseline - example[-1], baseline - proposed - example[-1])]
         values = (*wave_errors[:2], cosine, x, y, gain, *wave_errors[2:])
+        if head.complex_shape:
+            pred_parts = split_local_quadrature(proposed, baseline)
+            exact_parts = split_local_quadrature(desired, baseline)
+            values += tuple(direction_cosine(a, b, a.abs().square().mean(-1), b.abs().square().mean(-1))
+                            for a, b in zip(pred_parts, exact_parts, strict=True))
         if signature is not None:
             base, result, oracle = (signature(center_window(frontend, z))
                                     for z in (baseline, baseline - proposed, baseline - desired))
@@ -256,7 +289,7 @@ def holdout(head, dura, threshold, frontend, views, signature=None):
             values += (base_error, result_error, matched, others)
         rows.extend(torch.stack(values, dim=-1).tolist())
     metrics = np.asarray(rows)
-    metric_count = len(METRICS) + (len(SIGNATURE_METRICS) if signature is not None else 0)
+    metric_count = len(holdout_metrics(head, signature))
     if metrics.shape[1:] != (metric_count,) or not np.isfinite(metrics).all():
         raise ValueError('Expected finite full-band phase holdout metrics')
     return dict(n=len(metrics), mean_center_power=metrics.mean(0).tolist(),
@@ -269,7 +302,8 @@ def fit(rt):
     data, rx, ids, _ = source_role(source, contract, 'U_s')
     parent, threshold = exact_shape_parent(rt, contract)
     torch.manual_seed(SEED)
-    head = MultiscalePhaseResidual(parent).to(DEVICE)
+    complex_shape = rt.get('complex_shape', False)
+    head = MultiscalePhaseResidual(parent, complex_shape=complex_shape).to(DEVICE)
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     frontend.requires_grad_(False)
@@ -317,6 +351,7 @@ def fit(rt):
                                    signature_distill=signature_distill,
                                    signature_cross_channel=signature_cross_channel,
                                    recovery_cross_channel=recovery_cross_channel,
+                                   complex_shape=complex_shape,
                                    independent_student_noise=True))
     print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
 
@@ -371,9 +406,9 @@ def fit(rt):
                 data, ids, rx, excluded, scene, workers, view_builder=recovery_peer_holdout_views,
             )) for scene in (VIEWS[1], VIEWS[-1])}
             write(root / 'source-u-channel-holdout.json', dict(
-                source_role='U_s', target_reads=0, metrics=list(METRICS), by_scene=independent,
+                source_role='U_s', target_reads=0, metrics=list(holdout_metrics(head)), by_scene=independent,
             ))
-    metric_names = (*METRICS, *SIGNATURE_METRICS) if signature_phase else METRICS
+    metric_names = holdout_metrics(head, signature)
     write(root / 'source-u-holdout.json', dict(source_role='U_s', target_reads=0, metrics=list(metric_names), by_scene=evidence))
     write(root / 'fit.json', dict(
         status='SOURCE_FROZEN', seed=SEED, steps=steps, threshold=threshold, source_role='U_s',
@@ -389,5 +424,6 @@ def fit(rt):
         signature_parent=SIGNATURE_PHASE_RUN if signature_distill else None,
         signature_cross_channel=signature_cross_channel,
         recovery_cross_channel=recovery_cross_channel,
+        complex_shape=complex_shape,
         signature_holdout_control=SIGNATURE_PHASE_RUN if signature_cross_channel else None,
     ))

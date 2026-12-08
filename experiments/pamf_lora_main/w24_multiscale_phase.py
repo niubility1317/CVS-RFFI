@@ -1,4 +1,4 @@
-"""Estimate native LoRa phase residuals from time and frequency evidence."""
+"""Estimate native LoRa residuals from time and frequency evidence."""
 
 import math
 
@@ -41,13 +41,14 @@ class PhaseField(nn.Module):
 
 
 class MultiscalePhaseResidual(nn.Module):
-    """Add full-band phase detail while keeping the frozen observer gain."""
+    """Add full-band detail while keeping the frozen observer gain."""
 
-    def __init__(self, parent):
+    def __init__(self, parent, *, complex_shape=False):
         super().__init__()
         self.parent = parent.eval().requires_grad_(False)
+        self.complex_shape = complex_shape
         self.refinement = nn.ModuleDict({
-            'temporal': PhaseField(7, 1),
+            'temporal': PhaseField(7, 2 if complex_shape else 1),
             'spectral': PhaseField(8, 2, circular=True),
         })
         self.register_buffer('chirp', nominal_chirp(), persistent=False)
@@ -62,6 +63,9 @@ class MultiscalePhaseResidual(nn.Module):
     def phase_target(delta, measured):
         return chirp_shape(split_local_quadrature(delta, measured)[1], measured)
 
+    def project_edit(self, delta, measured):
+        return chirp_shape(delta, measured) if self.complex_shape else self.phase_target(delta, measured)
+
     def removed_delta(self, observed, predicted, removed, log_variance):
         measured = observed - removed
         sigma = (offband_power(observed) / math.log(2)).clamp_min(1e-5).sqrt()[:, None, None]
@@ -74,8 +78,13 @@ class MultiscalePhaseResidual(nn.Module):
         innovations = (wave - measurement, model - measurement)
         time_iq = [pair((x * axis.conj() / sigma).flatten(0, 1)).asinh() for x in innovations]
         time_context = torch.stack(((amplitude / sigma).log1p(), level, variance), dim=-2).flatten(0, 1)
-        radial_phase = self.refinement['temporal'](torch.cat((*time_iq, time_context), dim=1)).reshape_as(amplitude)
-        time_edit = 1j * axis * (radial_phase.tanh() * sigma)
+        coordinates = self.refinement['temporal'](torch.cat((*time_iq, time_context), dim=1))
+        if self.complex_shape:
+            coordinate_edit = complex_iq(coordinates.tanh()).reshape_as(measurement)
+            time_edit = axis * (coordinate_edit * sigma)
+        else:
+            radial_phase = coordinates.reshape_as(amplitude)
+            time_edit = 1j * axis * (radial_phase.tanh() * sigma)
 
         spectra = [torch.fft.fft(x * self.chirp.conj(), norm='ortho') for x in (measurement, *innovations)]
         center = spectra[0].abs().argmax(-1, keepdim=True)
@@ -89,8 +98,8 @@ class MultiscalePhaseResidual(nn.Module):
         spectrum_edit = complex_iq(update).reshape_as(spectra[0]) * carrier_phase * sigma
         spectrum_edit = spectrum_edit.gather(-1, (self.bins - center) % CHIRP_POINTS)
         wave_edit = (time_edit + torch.fft.ifft(spectrum_edit, norm='ortho') * self.chirp).flatten(-2)
-        projected = self.phase_target(wave_edit, measured)
-        # Bound the proposed phase edit by the power already assigned to noise.
+        projected = self.project_edit(wave_edit, measured)
+        # Bound the proposed edit by the power already assigned to noise.
         return cap_chirp_edit(projected, removed)
 
     def forward(self, observed, predicted):
