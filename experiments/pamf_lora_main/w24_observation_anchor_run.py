@@ -111,6 +111,7 @@ R31_RISK_MIX_RUN = '20261208-phase1-lora-dura-r31-risk-mix-s2026120773-r01'
 R31_APERTURE_RUN = '20261208-phase1-lora-dura-r31-aperture-complement-s2026120773-r01'
 R31_APERTURE_BASE_RUN = '20261208-phase1-lora-dura-r31-w24-complement-anchor-s2026120773-r01'
 R31_DIRECTION_DOSE_RUN = '20261208-phase1-lora-dura-r31-direction-dose-s2026120773-r01'
+R31_NATIVE_EVIDENCE_RUN = '20261208-phase1-lora-dura-r31-native-evidence-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -147,6 +148,7 @@ R31_DIRECTION_MODES = ('r31_direction_waveform', 'r31_local_direction', 'r31_loc
 R31_RISK_MIX_MODES = ('r31_packet_risk_mix', 'r31_window_risk_mix')
 R31_APERTURE_MODES = ('r31_w24_full', 'r31_w24_complement')
 R31_DIRECTION_DOSE_MODES = ('r31_dose_waveform', 'r31_dose_feasible', 'r31_dose_outside')
+R31_NATIVE_EVIDENCE_MODES = ('r31_native_power', 'r31_native_signed')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -929,6 +931,8 @@ def load_r31_split(rt, contract):
 
 
 def r31_residual_modes(rt):
+    if rt.get('r31_native_evidence', False):
+        return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_NATIVE_EVIDENCE_MODES)
     if rt.get('r31_direction_dose', False):
         return (*R31_DIRECTION_MODES, *R31_RISK_MIX_MODES, *R31_DIRECTION_DOSE_MODES)
     if rt.get('r31_aperture_complement', False):
@@ -1231,6 +1235,7 @@ def main():
     candidate.add_argument('--r31-aperture-complement', action='store_true')
     candidate.add_argument('--r31-aperture-from-r31', action='store_true')
     candidate.add_argument('--r31-direction-dose', action='store_true')
+    candidate.add_argument('--r31-native-evidence', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1239,8 +1244,9 @@ def main():
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
         aperture_complement = args.r31_aperture_complement or args.r31_aperture_from_r31
+        direction_dose = args.r31_direction_dose or args.r31_native_evidence
         if (args.r31_residual_split or args.r31_residual_reliability or args.r31_context_prior
-                or args.r31_direction or args.r31_risk_mix or aperture_complement or args.r31_direction_dose):
+                or args.r31_direction or args.r31_risk_mix or aperture_complement or direction_dose):
             reliability = args.r31_residual_reliability
             run = R31_RELIABILITY_RUN if reliability else R31_SPLIT_RUN
             if args.r31_context_prior:
@@ -1251,8 +1257,8 @@ def main():
                 run = R31_RISK_MIX_RUN
             if aperture_complement:
                 run = R31_APERTURE_BASE_RUN if args.r31_aperture_from_r31 else R31_APERTURE_RUN
-            if args.r31_direction_dose:
-                run = R31_DIRECTION_DOSE_RUN
+            if direction_dose:
+                run = R31_NATIVE_EVIDENCE_RUN if args.r31_native_evidence else R31_DIRECTION_DOSE_RUN
             rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
                       run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
@@ -1267,11 +1273,12 @@ def main():
                       train=True, r31_residual_split=True, r31_reliability=reliability,
                       r31_context_prior=args.r31_context_prior, r31_direction=args.r31_direction,
                       r31_risk_mix=args.r31_risk_mix, r31_aperture_complement=aperture_complement,
-                      r31_aperture_from_r31=args.r31_aperture_from_r31, r31_direction_dose=args.r31_direction_dose,
+                      r31_aperture_from_r31=args.r31_aperture_from_r31, r31_direction_dose=direction_dose,
+                      r31_native_evidence=args.r31_native_evidence,
                       wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
                       center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
-                      allowed_gpus=[7, 3, 6, 1] if args.r31_direction_dose else
+                      allowed_gpus=[7, 3, 6, 1] if direction_dose else
                       [7, 1, 6, 3] if args.r31_aperture_from_r31 else
                       [3, 7, 6, 1] if aperture_complement else
                       [7, 3, 6, 1] if args.r31_risk_mix else
@@ -1283,10 +1290,10 @@ def main():
                 'training_release_root', 'old_run', 'fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
                 'wiener_phase_fit_root', 'wiener_fit_root',
             )]
-            if args.r31_risk_mix or aperture_complement or args.r31_direction_dose:
+            if args.r31_risk_mix or aperture_complement or direction_dose:
                 rt['direction_root'] = str(runs / R31_DIRECTION_RUN)
                 rt['external_releases'].append(rt['direction_root'])
-            if aperture_complement or args.r31_direction_dose:
+            if aperture_complement or direction_dose:
                 rt['risk_mix_root'] = str(runs / R31_RISK_MIX_RUN)
                 rt['external_releases'].append(rt['risk_mix_root'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)

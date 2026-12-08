@@ -25,6 +25,7 @@ from .w24_r31_aperture_complement import (
 )
 from .w24_r31_aperture_complement_fit import parent_model, power, risk
 from .w24_r31_context_prior_fit import source_batches
+from .w24_r31_native_evidence import ARMS as NATIVE_ARMS, CHANNELS, SIGNED_CHANNELS, NativeEvidence, inputs_for_arm
 
 
 STEPS = 2560
@@ -32,6 +33,7 @@ ARMS = ('waveform', 'feasible', 'feasible_outside')
 FIT_FILE = 'r31-direction-dose.pt'
 NAMESPACE = 'lora-r31-aperture-complement-v1'
 OBJECTIVE = 'r31_lifted_direction_and_dose_v1'
+NATIVE_OBJECTIVE = 'r31_lifted_direction_and_dose_native_evidence_v1'
 METRICS = ('w24_error', 'full_alignment', 'outside_alignment', 'native_to_oracle_dose', 'dose_fraction')
 
 
@@ -40,11 +42,13 @@ def scale_chirps(wave, dose):
 
 
 class DirectionDose(nn.Module):
-    def __init__(self):
+    def __init__(self, *, native=False):
         super().__init__()
-        self.field = PhaseField(11, 2)
+        channels = 11 + CHANNELS if native else 11
+        self.dose_channels = channels - SIGNED_CHANNELS if native else channels
+        self.field = PhaseField(channels, 2)
         nn.init.normal_(self.field.output.weight, std=.002)
-        self.dose = nn.Sequential(nn.Linear(22, 32), nn.SiLU(), nn.Linear(32, 1))
+        self.dose = nn.Sequential(nn.Linear(2 * self.dose_channels, 32), nn.SiLU(), nn.Linear(32, 1))
         nn.init.zeros_(self.dose[-1].weight)
         nn.init.constant_(self.dose[-1].bias, -3.)
 
@@ -57,35 +61,47 @@ class DirectionDose(nn.Module):
         direction = restrict(requested, gains, requested.detach().norm(dim=-1, keepdim=True), active)
         unit = direction / direction.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         maximum = native_edit(aperture, unit * budget, removed)
-        detail = torch.cat((features.mean(-1), features.square().mean(-1).sqrt()), dim=-1)
+        unsigned = features[:, :, :self.dose_channels]
+        detail = torch.cat((unsigned.mean(-1), unsigned.square().mean(-1).sqrt()), dim=-1)
         dose = self.dose(detail).sigmoid().squeeze(-1)
         return scale_chirps(maximum, dose), maximum, dose
 
 
 class Heads(nn.ModuleDict):
-    def __init__(self):
-        original = DirectionDose()
-        super().__init__({arm: deepcopy(original) for arm in ARMS})
+    def __init__(self, *, native=False):
+        original = DirectionDose(native=native)
+        super().__init__({arm: deepcopy(original) for arm in (NATIVE_ARMS if native else ARMS)})
 
 
 class FrozenDirectionDose(nn.Module):
-    def __init__(self, parent, aperture, heads):
+    def __init__(self, parent, aperture, heads, evidence=None):
         super().__init__()
         self.parent = parent
         self.aperture = aperture
         self.heads = heads
+        self.evidence = evidence
 
     def forward(self, *terms):
         controls = self.parent(*terms)
-        inputs, _ = shape_inputs(self.aperture, terms, controls, compact=True)
-        more = (controls[-1] + head(self.aperture, inputs, terms[3])[0] for head in self.heads.values())
+        inputs, _ = direction_inputs(self.aperture, terms, controls, self.evidence)
+        more = (controls[-1] + head(self.aperture, inputs_for_arm(inputs, arm), terms[3])[0]
+                for arm, head in self.heads.items())
         return (*controls, *more)
 
 
 @torch.no_grad()
-def example(aperture, parent, terms, exact):
-    controls = parent(*terms)
+def direction_inputs(aperture, terms, controls, evidence):
     inputs, base = shape_inputs(aperture, terms, controls, compact=True)
+    if evidence is not None:
+        extra = evidence(terms[0], controls[-1], inputs[2])
+        inputs = (torch.cat((inputs[0], extra), dim=2), *inputs[1:])
+    return inputs, base
+
+
+@torch.no_grad()
+def example(aperture, parent, terms, exact, evidence=None):
+    controls = parent(*terms)
+    inputs, base = direction_inputs(aperture, terms, controls, evidence)
     _, _, _, budget, active, gains, _, _ = inputs
     target = aperture.aperture(exact)
     teacher = native_edit(aperture, restrict(target - base, gains, budget, active), terms[3])
@@ -133,8 +149,8 @@ def diagnostic(aperture, heads, inputs, base, removed, target, teacher):
     expected_norm = teacher.norm(dim=-1)
     zero = torch.zeros_like(power(base))
     rows = [torch.stack((power(base - target), zero, zero, zero, zero), dim=-1)]
-    for arm in ARMS:
-        edit, _, dose = heads[arm](aperture, inputs, removed)
+    for arm, head in heads.items():
+        edit, _, dose = head(aperture, inputs_for_arm(inputs, arm), removed)
         actual = aperture.aperture(edit)
         outside = drop_span(actual, inputs[-1])
         relative = torch.where(expected_norm > 1e-8, edit.norm(dim=-1) / expected_norm.clamp_min(1e-8), 0.)
@@ -153,20 +169,29 @@ def fit(rt):
     dura = dura_model(Path(rt['dura_parent']), contract, DEVICE).eval().requires_grad_(False)
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
+    native = rt.get('r31_native_evidence', False)
+    native_cues = NativeEvidence(frontend).to(DEVICE) if native else None
     parent = parent_model(rt, contract)
     panels, heldout, _ = exact_panels(receivers, private=True)
     torch.manual_seed(SEED)
-    heads = Heads().to(DEVICE)
+    heads = Heads(native=native).to(DEVICE)
     batches = partial(source_batches, dura, head, threshold, data, ids, receivers, namespace=NAMESPACE)
     cache = []
     with ThreadPoolExecutor(max_workers=6) as pool:
         terms, exact = next(batches(VIEWS[-1], panels[-1, :BATCH], pool))
-        inputs, base, removed, target, teacher = example(aperture, parent, terms, exact)
+        inputs, base, removed, target, teacher = example(aperture, parent, terms, exact, native_cues)
         if not inputs[4].any() or not teacher.abs().any() or not teacher.isfinite().all():
             raise ValueError('A finite, active and realizable source teacher is required')
-        for arm in ARMS:
-            edit, maximum, dose = heads[arm](aperture, inputs, removed)
-            off = (*inputs[:4], torch.zeros_like(inputs[4]), *inputs[5:])
+        if native:
+            hidden = native_cues.invisible(terms[0])
+            visible_error = aperture.aperture(hidden).abs().max()
+            signed = inputs[0][:, :, -SIGNED_CHANNELS:]
+            if visible_error > 3e-6 * terms[0].abs().amax().clamp_min(1.) or not signed.any():
+                raise ValueError('Expected active native IQ evidence with no W24 component')
+        for arm, learner in heads.items():
+            model_inputs = inputs_for_arm(inputs, arm)
+            edit, maximum, dose = learner(aperture, model_inputs, removed)
+            off = (*model_inputs[:4], torch.zeros_like(model_inputs[4]), *model_inputs[5:])
             bypass, _, _ = heads[arm](aperture, off, removed)
             value = objective(aperture, base, target, teacher, edit, maximum, dose, inputs, arm)
             parameters = (heads[arm].field.output.weight, heads[arm].dose[-1].weight)
@@ -174,12 +199,12 @@ def fit(rt):
             if bypass.any() or any(not grad.isfinite().all() or not grad.abs().any() for grad in gradients):
                 raise ValueError(f'Missing R31 native bypass or real-source dose/direction gradient for {arm}')
         write(root / 'smoke.json', dict(status='PASS', source_role='U_s', R89_bypass=True,
-              native_teacher=True, two_gradients=True, F_reads=0, target_reads=0))
+              native_teacher=True, two_gradients=True, native_evidence=native, F_reads=0, target_reads=0))
         print('R31_DIRECTION_DOSE_SMOKE PASS', flush=True)
         for scene, rows in zip(VIEWS, panels, strict=True):
             examples = []
             for terms, exact in batches(scene, rows, pool):
-                inputs, base, removed, target, teacher = example(aperture, parent, terms, exact)
+                inputs, base, removed, target, teacher = example(aperture, parent, terms, exact, native_cues)
                 examples.append(tuple(item.cpu() for item in (*inputs, base, removed, target, teacher)))
             cache.append(tuple(torch.cat(column) for column in zip(*examples, strict=True)))
             print('R31_DIRECTION_DOSE_CACHE', scene, len(rows), flush=True)
@@ -194,7 +219,7 @@ def fit(rt):
         step_loss = {}
         for arm, optimizer in optimizers.items():
             optimizer.zero_grad(set_to_none=True)
-            edit, maximum, dose = heads[arm](aperture, inputs, removed)
+            edit, maximum, dose = heads[arm](aperture, inputs_for_arm(inputs, arm), removed)
             value = objective(aperture, base, target, teacher, edit, maximum, dose, inputs, arm)
             value.backward()
             nn.utils.clip_grad_norm_(heads[arm].parameters(), 1., error_if_nonfinite=True)
@@ -209,18 +234,18 @@ def fit(rt):
     evidence = {}
     with torch.no_grad(), ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
-            samples = [diagnostic(aperture, heads, *example(aperture, parent, terms, exact)).cpu()
+            samples = [diagnostic(aperture, heads, *example(aperture, parent, terms, exact, native_cues)).cpu()
                        for terms, exact in batches(scene, heldout, pool)]
             rows = torch.cat(samples)
             if not rows.isfinite().all():
                 raise ValueError('Nonfinite source U directional dose evidence')
             evidence[scene] = dict(n=len(rows), mean=rows.mean(0).tolist())
-    write(root / 'source-u-holdout.json', dict(metrics=list(METRICS), modes=['r89', *ARMS],
+    write(root / 'source-u-holdout.json', dict(metrics=list(METRICS), modes=['r89', *heads],
           by_scene=evidence, target_reads=0))
-    write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=OBJECTIVE, source_role='U_s',
+    write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=NATIVE_OBJECTIVE if native else OBJECTIVE, source_role='U_s',
           source_contract=contract['protocol'], parent=R31_RISK_MIX_RUN, seed=SEED, steps=STEPS,
-          physical_packets=panels.size, heldout_packets=len(heldout), arms=list(ARMS),
-          parameters_per_arm=sum(p.numel() for p in heads[ARMS[0]].parameters()),
+          physical_packets=panels.size, heldout_packets=len(heldout), arms=list(heads),
+          parameters_per_arm=sum(p.numel() for p in next(iter(heads.values())).parameters()),
           F_reads=0, TX_reads=0, V_reads=0, target_reads=0))
 
 
@@ -229,13 +254,18 @@ def frozen_direction_dose(rt, contract):
     parent = parent_model(rt, contract)
     stamp, smoke = (read(root / key) for key in ('fit.json', 'smoke.json'))
     fields = ('status', 'source_role', 'objective', 'source_contract', 'parent', 'seed', 'steps', 'arms')
-    expected = ('SOURCE_FROZEN', 'U_s', OBJECTIVE, contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(ARMS))
+    native = rt.get('r31_native_evidence', False)
+    arms = NATIVE_ARMS if native else ARMS
+    expected = ('SOURCE_FROZEN', 'U_s', NATIVE_OBJECTIVE if native else OBJECTIVE,
+                contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(arms))
     if (tuple(stamp[key] for key in fields) != expected or smoke['status'] != 'PASS'
             or not all(smoke[key] for key in ('R89_bypass', 'native_teacher', 'two_gradients'))
+            or smoke.get('native_evidence', False) != native
             or any(stamp[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Incomplete or incompatible W24 direction/dose fit')
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
-    heads = Heads().to(DEVICE)
+    heads = Heads(native=native).to(DEVICE)
     heads.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
-    return FrozenDirectionDose(parent, aperture, heads).eval().requires_grad_(False)
+    evidence = NativeEvidence(frontend).to(DEVICE) if native else None
+    return FrozenDirectionDose(parent, aperture, heads, evidence).eval().requires_grad_(False)
