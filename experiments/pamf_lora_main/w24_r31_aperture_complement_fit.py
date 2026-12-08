@@ -35,8 +35,8 @@ def parent_model(rt, contract):
 
 
 @torch.no_grad()
-def example(aperture, parent, terms, exact):
-    features, base = shape_inputs(aperture, terms, parent(*terms))
+def example(aperture, parent, terms, exact, *, start_at_r31=False):
+    features, base = shape_inputs(aperture, terms, parent(*terms), start_at_r31=start_at_r31)
     return features, base, terms[3], aperture.aperture(exact)
 
 
@@ -59,14 +59,14 @@ def span_fraction(wave, axes):
     return power(wave - drop_span(wave, axes)) / power(wave).clamp_min(1e-12)
 
 
-def diagnostic(aperture, heads, terms, exact, parent):
+def diagnostic(aperture, heads, terms, exact, parent, *, start_at_r31=False):
     controls = parent(*terms)
-    features, base = shape_inputs(aperture, terms, controls)
+    features, base = shape_inputs(aperture, terms, controls, start_at_r31=start_at_r31)
     target = aperture.aperture(exact)
-    r31 = aperture.aperture(terms[2])
+    r31, r89 = (aperture.aperture(wave) for wave in (terms[2], controls[-1]))
     needed = (target - base).flatten(1)
     zero = torch.zeros_like(power(base))
-    metrics = [torch.stack((power(wave-target), zero, zero, zero), dim=-1) for wave in (r31, base)]
+    metrics = [torch.stack((power(wave-target), zero, zero, zero), dim=-1) for wave in (r31, r89)]
     for arm in ARMS:
         request, _, actual = prediction(aperture, heads, features, terms[3], arm)
         flat = actual.flatten(1)
@@ -86,6 +86,7 @@ def fit(rt):
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
     parent = parent_model(rt, contract)
+    start_at_r31 = rt.get('r31_aperture_from_r31', False)
     panels, retained, _ = exact_panels(receivers, private=True)
     torch.manual_seed(SEED)
     heads = ApertureHeads().to(DEVICE)
@@ -93,7 +94,7 @@ def fit(rt):
     cache = []
     with ThreadPoolExecutor(max_workers=6) as pool:
         terms, exact = next(batches(VIEWS[-1], panels[-1, :BATCH], pool))
-        features, base, removed, target = example(aperture, parent, terms, exact)
+        features, base, removed, target = example(aperture, parent, terms, exact, start_at_r31=start_at_r31)
         if (not terms[-1].any() or not torch.allclose(aperture.aperture(terms[0]), frontend.aperture(terms[0]),
                                                     rtol=5e-6, atol=2e-7)):
             raise ValueError('W24 complement requires an active real packet and registered aperture parity')
@@ -102,13 +103,13 @@ def fit(rt):
             gradients, = torch.autograd.grad(risk(base, actual, target), (heads.arms[arm].output.weight,))
             if request.any() or native.any() or not gradients.isfinite().all() or not gradients.abs().any():
                 raise ValueError(f'Invalid lifted source gradient or initialization for {arm}')
-        write(root / 'smoke.json', dict(status='PASS', source_role='U_s', R89_zero_edit=True,
+        write(root / 'smoke.json', dict(status='PASS', source_role='U_s', anchor_zero_edit=True,
               aperture_parity=True, real_source_gradients=True, F_reads=0, target_reads=0))
         print('R31_APERTURE_COMPLEMENT_SMOKE PASS', flush=True)
         for scene, rows in zip(VIEWS, panels, strict=True):
             packed = []
             for terms, exact in batches(scene, rows, pool):
-                features, base, removed, target = example(aperture, parent, terms, exact)
+                features, base, removed, target = example(aperture, parent, terms, exact, start_at_r31=start_at_r31)
                 packed.append(tuple(value.cpu() for value in (*features, base, removed, target)))
             cache.append(tuple(torch.cat(values) for values in zip(*packed, strict=True)))
             print('R31_APERTURE_COMPLEMENT_CACHE', scene, len(rows), flush=True)
@@ -138,7 +139,7 @@ def fit(rt):
     evidence = {}
     with torch.no_grad(), ThreadPoolExecutor(max_workers=6) as pool:
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
-            samples = [diagnostic(aperture, heads, terms, exact, parent).cpu()
+            samples = [diagnostic(aperture, heads, terms, exact, parent, start_at_r31=start_at_r31).cpu()
                        for terms, exact in batches(scene, retained, pool)]
             rows = torch.cat(samples)
             if not rows.isfinite().all():
@@ -148,7 +149,7 @@ def fit(rt):
           by_scene=evidence, target_reads=0))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=OBJECTIVE, source_role='U_s',
           source_contract=contract['protocol'], parent=R31_RISK_MIX_RUN, seed=SEED, steps=STEPS,
-          physical_packets=panels.size, heldout_packets=len(retained), arms=list(ARMS),
+          physical_packets=panels.size, heldout_packets=len(retained), arms=list(ARMS), start_at_r31=start_at_r31,
           parameters_per_arm=sum(p.numel() for p in heads.arms[ARMS[0]].parameters()),
           F_reads=0, TX_reads=0, V_reads=0, target_reads=0))
 
@@ -159,12 +160,15 @@ def frozen_aperture_complement(rt, contract):
     stamp, smoke = (read(root / key) for key in ('fit.json', 'smoke.json'))
     fields = ('status', 'source_role', 'objective', 'source_contract', 'parent', 'seed', 'steps', 'arms')
     expected = ('SOURCE_FROZEN', 'U_s', OBJECTIVE, contract['protocol'], R31_RISK_MIX_RUN, SEED, STEPS, list(ARMS))
+    start_at_r31 = rt.get('r31_aperture_from_r31', False)
     if (tuple(stamp[key] for key in fields) != expected or smoke['status'] != 'PASS'
-            or not all(smoke[key] for key in ('R89_zero_edit', 'aperture_parity', 'real_source_gradients'))
+            or stamp.get('start_at_r31', False) != start_at_r31
+            or not smoke.get('anchor_zero_edit', smoke.get('R89_zero_edit', False))
+            or not all(smoke[key] for key in ('aperture_parity', 'real_source_gradients'))
             or any(stamp[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
         raise ValueError('Incomplete or incompatible aperture complement fit')
     frontend, _ = source_tools(rt, DEVICE)
     aperture = ApertureLift(frontend).to(DEVICE)
     heads = ApertureHeads().to(DEVICE)
     heads.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
-    return FrozenComplement(parent, aperture, heads).eval().requires_grad_(False)
+    return FrozenComplement(parent, aperture, heads, start_at_r31=start_at_r31).eval().requires_grad_(False)

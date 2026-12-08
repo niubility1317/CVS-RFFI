@@ -72,10 +72,17 @@ def complex_tiles(coords):
     return torch.view_as_complex(coords.reshape(*coords.shape[:-2], W24, 2).contiguous())
 
 
-def complement_basis(edits):
+def complement_basis(edits, *, compact=False):
     rows = tile_coordinates(edits).transpose(2, 3)
     magnitude = rows.norm(dim=-1, keepdim=True)
     directions = rows / magnitude.clamp_min(1e-10)
+    if compact:
+        # Solve only the 3-by-3 Gram system, in FP64 to preserve the small axes.
+        vectors = directions.double()
+        values, rotations = torch.linalg.eigh(vectors @ vectors.transpose(-1, -2))
+        rotated = rotations.transpose(-1, -2) @ vectors
+        normalized = rotated / values.clamp_min(4e-10).sqrt()[..., None]
+        return (normalized * (values > 4e-10)[..., None]).to(rows.dtype)
     _, rank, axes = torch.linalg.svd(directions, full_matrices=False)
     return axes * (rank > 2e-5)[..., None]
 
@@ -128,38 +135,41 @@ class ApertureHeads(nn.Module):
 
 
 @torch.no_grad()
-def shape_inputs(aperture, terms, controls):
+def shape_inputs(aperture, terms, controls, *, start_at_r31=False):
     observed, measured, anchor, _, active = terms
     received, denoised, r31, *old = (aperture.aperture(wave) for wave in (observed, measured, anchor, *controls))
-    base = old[-1]
+    r89 = old[-1]
+    base, auxiliary = (r31, r89) if start_at_r31 else (r89, r31)
     original = torch.stack([old[i] - r31 for i in range(3)], dim=2)
-    span = complement_basis(original)
+    span = complement_basis(original, compact=start_at_r31)
     level = base.abs()
     axis = torch.where(level > 1e-8, base / level.clamp_min(1e-8), 1.)
     sigma = (offband_power(observed) / math.log(2.)).clamp_min(1e-6).sqrt()[:, None, None]
-    physical = [(wave - base) * axis.conj() / sigma for wave in (received, denoised, r31)]
+    physical = [(wave - base) * axis.conj() / sigma for wave in (received, denoised, auxiliary)]
     consensus = physical[-1].mean(1, keepdim=True).expand_as(base)
     features = [part.asinh() for wave in (*physical, consensus) for part in (wave.real, wave.imag)]
     center = torch.arange(W24, device=base.device) < CENTER
     features += [(level / sigma).log1p(), sigma.log().expand_as(level), center.to(level.dtype).expand_as(level)]
-    budget = .75 * (base - r31).norm(dim=-1, keepdim=True)
+    budget = .75 * (r89 - r31).norm(dim=-1, keepdim=True)
     features = (torch.stack(features, dim=2), axis, sigma, budget, active,
                 gain_basis(base), gain_basis(base, span), span)
     return features, base
 
 
 class FrozenComplement(nn.Module):
-    def __init__(self, parent, aperture, heads):
+    def __init__(self, parent, aperture, heads, *, start_at_r31=False):
         super().__init__()
         self.parent = parent
         self.aperture = aperture
         self.heads = heads
+        self.start_at_r31 = start_at_r31
 
     def forward(self, *terms):
         controls = self.parent(*terms)
-        inputs, _ = shape_inputs(self.aperture, terms, controls)
+        inputs, _ = shape_inputs(self.aperture, terms, controls, start_at_r31=self.start_at_r31)
+        base = terms[2] if self.start_at_r31 else controls[-1]
         removed = terms[3]
-        additional = tuple(controls[-1] + native_edit(self.aperture, self.heads(*inputs, arm), removed)
+        additional = tuple(base + native_edit(self.aperture, self.heads(*inputs, arm), removed)
                            for arm in ARMS)
         return (*controls, *additional)
 
