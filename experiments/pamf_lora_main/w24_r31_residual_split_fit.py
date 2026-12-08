@@ -159,7 +159,8 @@ def fit(rt):
             print('OBSERVATION_R31_SPLIT_CACHE', scene, len(rows), flush=True)
 
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 83)
-    optimizers = {key: torch.optim.AdamW(arms[key].parameters(), lr=1e-4, weight_decay=1e-4) for key in ARMS}
+    optimizers = {key: torch.optim.AdamW(module.parameters(), lr=1e-4, weight_decay=1e-4)
+                  for key, module in arms.items()}
     for step in range(1, STEPS + 1):
         cache = cached[(step - 1) % len(VIEWS)]
         indices = torch.tensor(rng.choice(PER_SCENE, BATCH, replace=False).tolist(), dtype=torch.long)
