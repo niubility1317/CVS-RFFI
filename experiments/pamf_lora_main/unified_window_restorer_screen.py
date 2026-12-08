@@ -59,16 +59,16 @@ def source_with_spawn_path(rt, dataset):
     return source, ids, spawn_imports
 
 
-def simulate_batches(batches, dataset, spawn_imports):
+def simulate_batches(batches, dataset, spawn_imports, *, simulate=probe.practical_observations):
     if dataset != 'lora':
-        return [probe.practical_observations(packets, ids, dataset, scene) for packets, ids, scene in batches]
+        return [simulate(packets, ids, dataset, scene) for packets, ids, scene in batches]
     parent_imports = sys.path.copy()
     try:
         # Spawn must import this release's runner before resolving the frozen simulator.
         if spawn_imports is not None:
             sys.path[:] = spawn_imports
         with ProcessPoolExecutor(max_workers=4, mp_context=multiprocessing.get_context('spawn')) as pool:
-            jobs = [pool.submit(probe.practical_observations, packets, ids, dataset, scene)
+            jobs = [pool.submit(simulate, packets, ids, dataset, scene)
                     for packets, ids, scene in batches]
             return [job.result() for job in jobs]
     finally:

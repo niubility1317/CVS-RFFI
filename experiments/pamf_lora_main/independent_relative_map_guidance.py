@@ -56,13 +56,13 @@ def fingerprint_loss(reader, result, targets, batch):
     return .65 * identity.mean() + .35 * identity.amax(0).mean() + .25 * anchor_error.mean() + protect.mean()
 
 
-def anchor_objective(model, reader, clean, views, targets, rows):
+def anchor_objective(model, reader, clean, views, targets, rows, *, receive_signal=None):
     reference = clean[rows]
     observed = views[:, rows].flatten(0, 1)
     quiet = reference[::4]
     raw = torch.cat((observed, quiet))
     prepared = model.prepare(raw)
-    normalized, _, scale, coarse, _, action, variance = prepared
+    normalized, _, scale, coarse, spectral, action, variance = prepared
     coarse = torch.complex(coarse[:, 0], coarse[:, 1]) * scale
     noisy_iq, quiet_iq = coarse.split((len(observed), len(quiet)))
     noisy_scores, quiet_scores = reader(coarse).split((len(observed), len(quiet)))
@@ -74,10 +74,21 @@ def anchor_objective(model, reader, clean, views, targets, rows):
     rotation = (cross / cross.abs().clamp_min(1.e-8)).detach()
     wave = (noisy_iq - rotation * paired_clean).abs().square().mean()
     identity = (quiet_iq - quiet).abs().square().mean()
-    match = (normalized - action(torch.cat((paired_clean, quiet)) / scale)).abs().square().mean(-1, keepdim=True)
-    noise_fit = F.smooth_l1_loss(variance.log(), match.detach().clamp_min(1.e-8).log())
+    measured = normalized
+    spectral_fit = 0.
+    if receive_signal is not None:
+        noiseless = receive_signal[:, rows].flatten(0, 1)
+        measured = torch.cat((noiseless, quiet)) / scale
+        # The simulator signal still carries the receive action. Only its
+        # independent additive noise has been removed.
+        expected = model.gains[0].spectrum(measured)
+        spectrum = model.gains[0].spectrum(spectral)
+        spectral_fit = ((spectrum - expected).abs().square() / (.10 + expected.abs())).mean()
+    match = (measured - action(torch.cat((paired_clean, quiet)) / scale)).abs().square().mean(-1, keepdim=True)
+    residual_power = (normalized - measured).abs().square().mean(-1, keepdim=True) if receive_signal is not None else match.detach()
+    noise_fit = F.smooth_l1_loss(variance.log(), residual_power.clamp_min(1.e-8).log())
     return (.65 * logits_error.mean() + .35 * logits_error.amax(0).mean() + preserve
-            + .10 * wave + 2. * identity + .10 * match.mean() + .01 * noise_fit)
+            + .10 * wave + 2. * identity + .10 * match.mean() + .01 * noise_fit + .25 * spectral_fit)
 
 
 def clean_class_margin(logits, labels):

@@ -10,8 +10,11 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map import IndependentRelativeMap, rms
+from experiments.pamf_lora_main.independent_relative_map_components import (
+    practical_components, source_component_smoke,
+)
+from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
 from experiments.pamf_lora_main.independent_relative_map_guidance import (
     anchor_objective, fingerprint_loss, refinement_objective, training_reader,
 )
@@ -24,6 +27,7 @@ RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
 GUIDED_RUN = '20261208-phase1-independent-relative-map-guided-lora-wisig-s2026120801-r01'
 STAGED_RUN = '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r01'
 WIDE_SOURCE_RUN = '20261208-phase1-independent-relative-map-wide-source-lora-wisig-s2026120801-r01'
+COMPONENT_SOURCE_RUN = '20261208-phase1-independent-relative-map-source-components-lora-wisig-s2026120801-r01'
 TARGET_REPAIR_RUNS = (
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r02',
     '20261208-phase1-independent-relative-map-anchor-repair-lora-wisig-s2026120801-r03',
@@ -47,7 +51,7 @@ read, write = archived.read, archived.write
 def source_recipe(run):
     if run == WIDE_SOURCE_RUN:
         return 2 * STAGED_L_PER_RX, 2 * STAGED_U_PER_RX, True
-    if run == STAGED_RUN:
+    if run in (STAGED_RUN, COMPONENT_SOURCE_RUN):
         return STAGED_L_PER_RX, STAGED_U_PER_RX, True
     return L_PER_RX, U_PER_RX, False
 
@@ -60,7 +64,8 @@ def spec(runtime):
     rt = read(runtime)
     project, root = Path(rt['project']), Path(rt['run_root'])
     run = rt['run_id']
-    if run not in (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, *TARGET_REPAIR_RUNS) or rt['runner'] != MODULE or root != project/'runs'/run:
+    allowed = (RUN, GUIDED_RUN, STAGED_RUN, WIDE_SOURCE_RUN, COMPONENT_SOURCE_RUN, *TARGET_REPAIR_RUNS)
+    if run not in allowed or rt['runner'] != MODULE or root != project/'runs'/run:
         raise ValueError('Expected an unused registered standalone relative-MAP run')
     return rt, project, root
 
@@ -110,16 +115,26 @@ def views_for_fit(ids):
     return np.stack((ordinary, np.where(ordinary == hard, 7 - hard, hard)))
 
 
-def make_observations(packets, ids, assignment, side, spawn):
+def make_observations(packets, ids, assignment, side, spawn, *, with_components=False):
     groups = [(v, np.flatnonzero(assignment[v] == n), scene)
               for v in range(len(assignment)) for n, scene in enumerate(stage.VIEWS[1:])
               if np.any(assignment[v] == n)]
-    simulated = window.simulate_batches([(packets[rows], ids[rows], scene) for _, rows, scene in groups],
-                                        side, spawn)
-    result = np.empty((len(assignment), *packets.shape), dtype=np.complex64)
-    for (v, rows, _), received in zip(groups, simulated, strict=True):
-        result[v, rows] = received
-    return torch.stack(tuple(route.joint.as_complex(view) for view in result))
+    batches = [(packets[rows], ids[rows], scene) for _, rows, scene in groups]
+    shape = (len(assignment), *packets.shape)
+    received = np.empty(shape, dtype=np.complex64)
+    signal = None
+    if with_components:
+        simulated = window.simulate_batches(batches, side, spawn, simulate=practical_components)
+        signal = np.empty_like(received)
+        for (v, rows, _), (noisy_part, signal_part) in zip(groups, simulated, strict=True):
+            received[v, rows], signal[v, rows] = noisy_part, signal_part
+    else:
+        simulated = window.simulate_batches(batches, side, spawn)
+        for (v, rows, _), noisy_part in zip(groups, simulated, strict=True):
+            received[v, rows] = noisy_part
+    observed = torch.stack(tuple(route.joint.as_complex(view) for view in received))
+    receive_signal = None if signal is None else torch.stack(tuple(route.joint.as_complex(view) for view in signal))
+    return observed, receive_signal
 
 
 def align_to(reference, wave):
@@ -190,13 +205,16 @@ def proof(side, commit, run):
     if staged:
         fit.update(steps=ANCHOR_STEPS + REFINEMENT_STEPS, anchor_steps=ANCHOR_STEPS,
                    refinement_steps=REFINEMENT_STEPS, repair_against_frozen_anchor=True)
+    if run == COMPONENT_SOURCE_RUN:
+        fit['source_signal_and_added_noise_supervision'] = True
     return fit
 
 
-def train_staged(model, reader, clean, received, targets, side):
+def train_staged(model, reader, clean, received, targets, side, *, receive_signal=None):
     train = route.joint.optimizer.train_steps
     anchor = torch.nn.ModuleList((model.coarse, model.estimator))
-    train(anchor, lambda rows: anchor_objective(model, reader, clean, received, targets, rows),
+    train(anchor, lambda rows: anchor_objective(
+        model, reader, clean, received, targets, rows, receive_signal=receive_signal),
           clean.device, size=len(clean), batch=BATCH, steps=ANCHOR_STEPS, seed=SEED+3, lr=LR,
           label='relative-map-anchor', dataset=side)
     anchor.eval().requires_grad_(False)
@@ -220,6 +238,7 @@ def worker(runtime, side):
     start = monotonic()
     l_per_rx, u_per_rx, staged = source_recipe(rt['run_id'])
     packets, ids, (u_rows, l_rows), spawn = fit_pools(rt, project, side, l_per_rx=l_per_rx, u_per_rx=u_per_rx)
+    with_components = rt['run_id'] == COMPONENT_SOURCE_RUN
     clean = route.joint.source_io.unit_iq(packets)
     model = IndependentRelativeMap().cuda()
     guided = staged or rt['run_id'] == GUIDED_RUN
@@ -234,11 +253,16 @@ def worker(runtime, side):
         if not bool(gradient.isfinite().all() & (gradient.abs().sum() > 0.)):
             raise FloatingPointError('The same-domain classifier must provide a finite IQ gradient')
         print('INDEPENDENT_RELATIVE_MAP_FINGERPRINT_GRADIENT', side, 'PASS', flush=True)
+    if with_components:
+        source_component_smoke(packets[:2], ids[:2], side)
+        print('INDEPENDENT_RELATIVE_MAP_SOURCE_COMPONENT_SMOKE', side, 'PASS', flush=True)
     assignment = views_for_fit(ids)
     folder = root/side
     with (folder/'source-selection.npz').open('xb') as stream:
         np.savez(stream, u_rows=u_rows, l_rows=l_rows, sim_ids=ids, views=assignment)
-    received = make_observations(packets, ids, assignment, side, spawn)
+    received, receive_signal = make_observations(
+        packets, ids, assignment, side, spawn, with_components=with_components,
+    )
     targets = None
     if guided:
         with torch.no_grad():
@@ -246,7 +270,7 @@ def worker(runtime, side):
     torch.cuda.synchronize()
     prepared = monotonic() - start
     if staged:
-        train_staged(model, reader, clean, received, targets, side)
+        train_staged(model, reader, clean, received, targets, side, receive_signal=receive_signal)
     else:
         route.joint.optimizer.train_steps(
             model, lambda rows: objective(model, clean, received, rows,
@@ -263,7 +287,7 @@ def worker(runtime, side):
     with (folder/'model.pt').open('xb') as stream:
         torch.save(dict(proof=frozen, state_dict=model.state_dict()), stream)
     write(folder/'fit.json', frozen)
-    del packets, clean, received, targets, reader
+    del packets, clean, received, receive_signal, targets, reader
 
     def readouts(raw):
         ctx = model.prepare(raw)
