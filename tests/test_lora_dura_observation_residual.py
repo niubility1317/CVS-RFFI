@@ -173,7 +173,8 @@ def test_low_noise_bypass_returns_original_iq_exactly():
 
 
 @pytest.mark.parametrize('candidate', ['center', 'phase', 'carrier', 'fixed-carrier', 'middle-phase', 'full-phase',
-                                       'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior'])
+                                       'outer-phase', 'split-outer-phase', 'near-ladder', 'peer-signal-prior',
+                                       'solver-amplitude'])
 def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, candidate):
     import numpy as np
     from experiments.cric_dura_comparison.io import write
@@ -184,13 +185,14 @@ def test_formal_scorer_rejects_bad_physical_positions_before_truth_io(tmp_path, 
     from experiments.pamf_lora_main.w24_observation_anchor_run import (
         WIENER_CARRIER_PRIOR_RUN, WIENER_FIXED_CARRIER_PRIOR_RUN, WIENER_FULL_PHASE_RUN, WIENER_MIDDLE_PHASE_RUN,
         WIENER_OUTER_PHASE_RUN, WIENER_SPLIT_OUTER_PHASE_RUN, WIENER_NEAR_LADDER_RUN, WIENER_PEER_SIGNAL_PRIOR_RUN,
+        SOLVER_AMPLITUDE_RUN,
     )
 
     run = {'center': CENTER_PHASE_RUN, 'phase': PHASE_ANCHOR_RUN, 'carrier': WIENER_CARRIER_PRIOR_RUN,
            'fixed-carrier': WIENER_FIXED_CARRIER_PRIOR_RUN, 'middle-phase': WIENER_MIDDLE_PHASE_RUN,
            'full-phase': WIENER_FULL_PHASE_RUN, 'outer-phase': WIENER_OUTER_PHASE_RUN,
            'split-outer-phase': WIENER_SPLIT_OUTER_PHASE_RUN, 'near-ladder': WIENER_NEAR_LADDER_RUN,
-           'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN}[candidate]
+           'peer-signal-prior': WIENER_PEER_SIGNAL_PRIOR_RUN, 'solver-amplitude': SOLVER_AMPLITUDE_RUN}[candidate]
     modes = TARGET_MODES if candidate == 'center' else (*TARGET_MODES, PHASE_ANCHOR_MODE)
     rows = np.stack([positions(i, LIMIT) for i in range(len(TARGET))])
     decisions = np.zeros((len(TARGET), len(VIEWS), len(modes), PER_RX), dtype=np.int16)
@@ -1776,3 +1778,53 @@ def test_peer_signal_raw_gate_recovers_after_crossing_below_zero():
     assert torch.count_nonzero(raw.clamp(0, 1)) == 0
     gradient, = torch.autograd.grad(peer_signal_gate_risk(raw, proposal, target), raw)
     assert torch.all(gradient < 0)
+
+
+def test_amplitude_oracle_and_gate_preserve_phase_endpoints_and_zero_update():
+    from experiments.pamf_lora_main.w24_solver_amplitude import (
+        SolverAmplitudeGate, amplitude_features, amplitude_gate_loss, amplitude_mix, optimal_amplitude_weight, windows,
+    )
+    from experiments.pamf_lora_main.w24_observation_residual import nominal_chirp
+
+    observed = nominal_chirp().repeat(8)[None]
+    measured = .8 * observed
+    solver = measured.clone()
+    solver[:, :128] = .5 * measured[:, :128]
+    teacher = measured.clone()
+    teacher[:, :64] *= .875
+    teacher[:, 64:128] *= .375
+    oracle, energy = optimal_amplitude_weight(measured, solver, teacher)
+    torch.testing.assert_close(oracle[0, 0, :3], torch.tensor([.25, 1., 0.]))
+    assert torch.count_nonzero(energy[:, 1:]) == 0
+
+    features = amplitude_features(observed, measured, solver, measured, torch.zeros(1))
+    gate = SolverAmplitudeGate()
+    initial = gate(features)
+    assert torch.equal(amplitude_mix(measured, solver, initial), solver)
+    assert torch.equal(amplitude_mix(measured, solver, torch.zeros_like(initial)), measured)
+    restored = amplitude_mix(measured, solver, oracle)
+    torch.testing.assert_close(windows(restored)[0, 0, 0], windows(teacher)[0, 0, 0])
+    assert (restored * measured.conj()).imag.abs().amax() < 1e-7
+
+    over = torch.full_like(initial, 1.4, requires_grad=True)
+    gradient, = torch.autograd.grad(amplitude_gate_loss(over, measured, solver, teacher), over)
+    assert gradient[0, 0, 0] > 0 and gradient[0, 0, 2] == 0
+
+
+def test_solver_amplitude_publishes_frozen_r31_contract(monkeypatch):
+    import sys
+    from pathlib import PurePosixPath
+    from experiments.pamf_lora_main import publish, w24_observation_anchor_run as runner
+
+    project = PurePosixPath('/tmp/amplitude-gate')
+    monkeypatch.setattr(sys, 'argv', ['runner', 'publish', 'runtime.json', '--solver-amplitude-gate'])
+    monkeypatch.setattr(runner, 'read', lambda _: dict(project=str(project), python='python', frozen_sources=[]))
+    monkeypatch.setattr(publish, 'release_commit', lambda _: 'existing_commit')
+    runtime = {}
+    monkeypatch.setattr(publish, 'release', lambda root, output, rt, ssh: runtime.update(rt))
+    runner.main()
+    assert runtime['run_id'] == runner.SOLVER_AMPLITUDE_RUN
+    assert runtime['train'] and runtime['phase_anchor'] and runtime['solver_amplitude_gate'] and runtime['expanded_peer']
+    assert runtime['run_root'] == runtime['fit_root']
+    parent = str(project / 'runs' / runner.WIENER_SHAPE_RUN)
+    assert runtime['wiener_shape_fit_root'] == parent and parent in runtime['external_releases']
