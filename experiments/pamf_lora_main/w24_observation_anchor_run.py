@@ -103,7 +103,8 @@ RECEIVED_CONTINUATION_RUN = '20261208-phase1-lora-dura-received-continuation-s20
 RECEIVED_BAND_MIXER_RUN = '20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01'
 RECEIVED_COMPLEMENT_RUN = '20261208-phase1-lora-dura-received-complement-s2026120773-r01'
 RECEIVED_PROXY_MARGIN_RUN = '20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01'
-R31_SPLIT_RUN = '20261208-phase1-lora-dura-r31-residual-split-s2026120773-r01'
+R31_SPLIT_RUN = '20261208-phase1-lora-dura-r31-residual-split-s2026120773-r02'
+R31_RELIABILITY_RUN = '20261208-phase1-lora-dura-r31-residual-reliability-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
 SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
@@ -134,6 +135,7 @@ COMPLEMENT_SOURCE_MODES = (*COMPLEMENT_MODES, 'exact_noise_complement_full')
 PROXY_MARGIN_MODES = ('proxy_margin_waveform', 'proxy_margin_signed')
 PROXY_MARGIN_SOURCE_MODES = (*PROXY_MARGIN_MODES, 'exact_noise_proxy_margin_signed')
 R31_SPLIT_MODES = ('r31_split_control', 'r31_repeatable_only', 'r31_split_total')
+R31_RELIABILITY_MODES = ('r31_reliable_repeatable', 'r31_reliable_total')
 CONTRASTS = (
     ('chirp_anchored', 'direct'), ('chirp_anchored', 'residual_r17'),
     ('chirp_anchored', 'chirp_noise_only'), ('chirp_anchored', 'chirp_unbounded'),
@@ -875,6 +877,10 @@ def load_r31_split(rt, contract):
     return None
 
 
+def r31_residual_modes(rt):
+    return R31_RELIABILITY_MODES if rt.get('r31_reliability', False) else R31_SPLIT_MODES
+
+
 def variants(raw, head, dura, threshold, exact=None, *, reestimate=False, phase_anchor=False,
              reestimate_phase=False, solver_gate=None, received_gate=None, received_unroll=None, r31_split=None):
     scale, y, input_iq, coarse, action, variance, predicted = observation_context(dura, raw)
@@ -1034,7 +1040,7 @@ def predict_source(rt):
     if received_unroll is not None:
         modes += received_readout_modes(rt)
     if r31_split is not None:
-        modes += R31_SPLIT_MODES
+        modes += r31_residual_modes(rt)
     write(root / 'source-predictions.json', dict(status='PREDICTIONS_FROZEN', physical_ids=ids,
           modes=list(modes), views=list(VIEWS), waveform=stats, source_truth_reads=0, target_reads=0))
 
@@ -1087,7 +1093,7 @@ def predict_target(rt):
     if received_unroll is not None:
         modes += received_readout_modes(rt)[:2]
     if r31_split is not None:
-        modes += R31_SPLIT_MODES
+        modes += r31_residual_modes(rt)
     write(root / 'target-predictions.json', dict(status='PREDICTIONS_FROZEN', run_id=rt['run_id'],
           receivers=list(TARGET), views=list(VIEWS), modes=list(modes), per_receiver=PER_RX,
           population_per_receiver=count, sample_seed=TARGET_SEED, truth_reads=0, activity=activity))
@@ -1157,6 +1163,7 @@ def main():
     candidate.add_argument('--received-complement', action='store_true')
     candidate.add_argument('--received-proxy-margin', action='store_true')
     candidate.add_argument('--r31-residual-split', action='store_true')
+    candidate.add_argument('--r31-residual-reliability', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -1164,9 +1171,11 @@ def main():
         runs = PurePosixPath(rt['project']) / 'runs'
         releases = runs.parent / 'releases'
         data = releases / f'{DATA_RUN}-release' / 'data'
-        if args.r31_residual_split:
-            rt.update(run_id=R31_SPLIT_RUN, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
-                      run_root=str(runs / R31_SPLIT_RUN), release_root=str(releases / f'{R31_SPLIT_RUN}-release'),
+        if args.r31_residual_split or args.r31_residual_reliability:
+            reliability = args.r31_residual_reliability
+            run = R31_RELIABILITY_RUN if reliability else R31_SPLIT_RUN
+            rt.update(run_id=run, runner=__spec__.name, code_commit=release_commit(Path.cwd()),
+                      run_root=str(runs / run), release_root=str(releases / f'{run}-release'),
                       source_root=str(data / 'source'), target_root=str(data / 'target'),
                       classifier_root=str(runs / AUG_RUN), dura_parent=str(runs / DURA_RUN),
                       w24_release_root=str(releases / f'{W24_RUN}-release'),
@@ -1176,9 +1185,11 @@ def main():
                       wiener_debias_fit_root=str(runs / WIENER_DEBIAS_RUN),
                       wiener_complex_fit_root=str(runs / WIENER_COMPLEX_RUN),
                       wiener_phase_fit_root=str(runs / WIENER_PHASE_RUN), wiener_fit_root=str(runs / PEER_WIENER_RUN),
-                      train=True, r31_residual_split=True, wiener_shape=True, paired_identity=True,
+                      train=True, r31_residual_split=True, r31_reliability=reliability,
+                      wiener_shape=True, paired_identity=True,
                       peer_reference=True, expanded_peer=True, noise_redraw=True,
-                      center_phase=True, phase_anchor=True, allowed_gpus=[7, 3, 0, 2, 6])
+                      center_phase=True, phase_anchor=True, gpu_min_free_mib=6144,
+                      allowed_gpus=[1, 5, 7, 2] if reliability else [3, 6, 0])
             rt['external_releases'] = [rt[key] for key in (
                 'source_root', 'target_root', 'classifier_root', 'dura_parent', 'w24_release_root',
                 'training_release_root', 'old_run', 'fit_root', 'wiener_debias_fit_root', 'wiener_complex_fit_root',
@@ -1399,10 +1410,10 @@ def main():
             modes += (first, second, exact)
             contrasts += ((first, 'chirp_noise_only'), (second, 'chirp_noise_only'), (second, first), (exact, 'exact_noise'))
         if rt.get('r31_residual_split', False):
-            control, repeatable, split = R31_SPLIT_MODES
-            modes += R31_SPLIT_MODES
-            contrasts += tuple((mode, PHASE_ANCHOR_MODE) for mode in R31_SPLIT_MODES)
-            contrasts += ((split, control), (split, repeatable))
+            readouts = r31_residual_modes(rt)
+            modes += readouts
+            contrasts += tuple((mode, PHASE_ANCHOR_MODE) for mode in readouts)
+            contrasts += tuple((readouts[-1], ref) for ref in readouts[:-1])
         score_source(args.runtime, modes=modes, contrasts=contrasts)
     else:
         activate(rt)

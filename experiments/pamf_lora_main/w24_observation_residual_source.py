@@ -203,9 +203,10 @@ def dispatch(runtime, rt, *, worker_module=None, worker_file=__file__,
     root.mkdir()
     state = root / 'state.json'
     try:
-        cards = available(rt['allowed_gpus'], max_compute_processes=8)
+        min_free_mib = rt.get('gpu_min_free_mib', 12_288)
+        cards = available(rt['allowed_gpus'], max_compute_processes=8, min_free_mib=min_free_mib)
         if not cards:
-            raise RuntimeError('No approved GPU with 12 GiB free')
+            raise RuntimeError(f'No approved GPU with {min_free_mib} MiB free')
         card = next(gpu for gpu in rt['allowed_gpus'] if gpu in cards)
         for phase in phases:
             visible = '' if phase.startswith('score') else str(card)

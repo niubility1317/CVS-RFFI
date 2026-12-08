@@ -43,9 +43,9 @@ class FrozenResidualSplit(nn.Module):
 
     def forward(self, *inputs):
         anchor = inputs[2]
-        total = self.arms['total'](*inputs)
+        control = (anchor + sum(self.arms['total'](*inputs)),) if 'total' in self.arms else ()
         stable, innovation = self.arms['split'](*inputs)
-        return anchor + sum(total), anchor + stable, anchor + stable + innovation
+        return (*control, anchor + stable, anchor + stable + innovation)
 
 
 @torch.no_grad()
@@ -85,8 +85,14 @@ def examples(dura, head, threshold, raw, exact, *draws):
         replays.append(keep_low_noise(draw, redraw_inputs[2] * redraw_scale, redraw_inputs[-1]) / scale)
     repeats = torch.stack(replays) if replays else anchor.unsqueeze(0)
     stable, innovation = split_target(reference, reference - anchor, repeats)
+    stable_power = stable.abs().square().mean(-1)
+    redraw_variance = (repeats - repeats.mean(0)).abs().square().mean((0, -1))
+    # Population variance divided by n-1 estimates the variance of the replay mean.
+    variance_of_mean = redraw_variance / max(len(replays) - 1, 1)
+    stable_power = (stable_power - variance_of_mean).clamp_min(0.)
+    reliability = stable_power / (stable_power + variance_of_mean).clamp_min(1e-12)
     stable, innovation = constrain_parts(stable, innovation, anchor, removed, active)
-    return inputs, reference, stable, innovation
+    return inputs, reference, stable, innovation, reliability
 
 
 def error(frontend, estimate, target):
@@ -94,15 +100,15 @@ def error(frontend, estimate, target):
     return .25 * native + .75 * readout_error(frontend, estimate, target)
 
 
-def loss(frontend, inputs, reference, outputs, stable, innovation, *, split):
+def loss(frontend, inputs, reference, outputs, stable, innovation, *, split_weight):
     anchor = inputs[2]
     total = anchor + outputs[0] + outputs[1]
     scale = error(frontend, anchor, reference).clamp_min(1e-5)
     primary = error(frontend, total, reference) / scale
-    if split:
+    if split_weight is not None:
         stable_error = error(frontend, outputs[0], stable) / scale
         innovation_error = error(frontend, outputs[1], innovation) / scale
-        primary = .5 * primary + .25 * stable_error + .25 * innovation_error
+        primary = (1. - split_weight) * primary + .5 * split_weight * (stable_error + innovation_error)
     return primary.mean()
 
 
@@ -118,18 +124,21 @@ def fit(rt):
     panels, holdout, _ = exact_panels(rx, private=True)
     receivers = len(SOURCE)
     panels = panels.reshape(len(VIEWS), receivers, -1)[:, :, :PER_SCENE // receivers].reshape(len(VIEWS), PER_SCENE)
+    reliability_arm = rt.get('r31_reliability', False)
+    arm_names = ('split',) if reliability_arm else ARMS
     torch.manual_seed(SEED)
     prototype = BiasInnovationResidual().to(DEVICE)
-    arms = nn.ModuleDict({name: deepcopy(prototype) for name in ARMS})
+    arms = nn.ModuleDict({name: deepcopy(prototype) for name in arm_names})
     row = panels[-1, 0]
     packet = ids[row], rx[row], data[row]
     original, clean = components(NAMESPACE, VIEWS[-1], packet)
     bind_redraw_simulator(rt['release_root'])
     replay = source_views(VIEWS[-1], packet)
-    inputs, reference, stable, innovation = examples(dura, head, threshold,
-                                                      *(as_iq(wave[None]) for wave in replay))
+    inputs, reference, stable, innovation, reliability = examples(dura, head, threshold,
+                                                                   *(as_iq(wave[None]) for wave in replay))
     output = arms['split'](*inputs)
-    gradient = torch.autograd.grad(loss(frontend, inputs, reference, output, stable, innovation, split=True),
+    gradient = torch.autograd.grad(loss(frontend, inputs, reference, output, stable, innovation,
+                                        split_weight=.5 * reliability if reliability_arm else .5),
                                    (arms['split'].shared.output.weight, arms['split'].local.output.weight))
     if (not np.array_equal(original, replay[0]) or not np.array_equal(clean, replay[1].astype(np.complex64))
             or any(np.array_equal(replay[0], draw) for draw in replay[2:])
@@ -144,8 +153,8 @@ def fit(rt):
         for scene, rows in zip(VIEWS, panels, strict=True):
             values = []
             for raw, exact, *draws in batches(data, ids, rx, scene, rows, workers):
-                feat, reference, stable, innovation = examples(dura, head, threshold, raw, exact, *draws)
-                values.append(tuple(x.cpu() for x in (*feat, reference, stable, innovation)))
+                feat, reference, stable, innovation, reliability = examples(dura, head, threshold, raw, exact, *draws)
+                values.append(tuple(x.cpu() for x in (*feat, reference, stable, innovation, reliability)))
             cached.append(tuple(torch.cat(x) for x in zip(*values, strict=True)))
             print('OBSERVATION_R31_SPLIT_CACHE', scene, len(rows), flush=True)
 
@@ -154,11 +163,12 @@ def fit(rt):
     for step in range(1, STEPS + 1):
         cache = cached[(step - 1) % len(VIEWS)]
         indices = torch.tensor(rng.choice(PER_SCENE, BATCH, replace=False).tolist(), dtype=torch.long)
-        *inputs, reference, stable, innovation = (x[indices].to(DEVICE) for x in cache)
+        *inputs, reference, stable, innovation, reliability = (x[indices].to(DEVICE) for x in cache)
         losses = {}
         for key, optimizer in optimizers.items():
             optimizer.zero_grad(set_to_none=True)
-            value = loss(frontend, inputs, reference, arms[key](*inputs), stable, innovation, split=key == 'split')
+            weight = (.5 * reliability if reliability_arm else .5) if key == 'split' else None
+            value = loss(frontend, inputs, reference, arms[key](*inputs), stable, innovation, split_weight=weight)
             value.backward()
             nn.utils.clip_grad_norm_(arms[key].parameters(), 1., error_if_nonfinite=True)
             optimizer.step()
@@ -174,17 +184,18 @@ def fit(rt):
         for scene in (VIEWS[0], VIEWS[1], VIEWS[-1]):
             samples = []
             for raw, exact, *draws in batches(data, ids, rx, scene, holdout, workers):
-                inputs, reference, stable, innovation = examples(dura, head, threshold, raw, exact, *draws)
+                inputs, reference, stable, innovation, _ = examples(dura, head, threshold, raw, exact, *draws)
                 modes = (inputs[2], *frozen(*inputs))
                 estimates = frozen.arms['split'](*inputs)
                 values = tuple(error(frontend, item, reference) for item in modes)
                 values += (error(frontend, estimates[0], stable), error(frontend, estimates[1], innovation))
                 samples.extend(torch.stack(values, dim=1).tolist())
             evidence[scene] = dict(n=len(samples), mean=np.asarray(samples).mean(0).tolist())
-    write(root / 'source-u-holdout.json', dict(metrics=list(METRICS), by_scene=evidence, target_reads=0))
+    fields = (METRICS[0], *METRICS[2:]) if reliability_arm else METRICS
+    write(root / 'source-u-holdout.json', dict(metrics=list(fields), by_scene=evidence, target_reads=0))
     write(root / 'fit.json', dict(status='SOURCE_FROZEN', objective=OBJECTIVE, source_role='U_s',
           source_contract=contract['protocol'], parent=WIENER_SHAPE_RUN, seed=SEED, steps=STEPS,
-          physical_packets=panels.size, heldout_packets=len(holdout), redraws=DRAWS,
+          physical_packets=panels.size, heldout_packets=len(holdout), redraws=DRAWS, reliability_arm=reliability_arm,
           parameters_per_arm=sum(p.numel() for p in prototype.parameters()), F_reads=0, TX_reads=0, V_reads=0,
           target_reads=0))
 
@@ -194,12 +205,16 @@ def frozen_split(rt, contract):
     if Path(rt['fit_root']) != root.parent / WIENER_SHAPE_RUN:
         raise ValueError('Residual split requires the registered R31 checkpoint')
     fit, smoke = read(root / 'fit.json'), read(root / 'smoke.json')
-    fields = ('status', 'objective', 'source_role', 'source_contract', 'parent', 'seed', 'steps', 'redraws')
-    expected = ('SOURCE_FROZEN', OBJECTIVE, 'U_s', contract['protocol'], WIENER_SHAPE_RUN, SEED, STEPS, DRAWS)
+    reliability_arm = rt.get('r31_reliability', False)
+    fields = ('status', 'objective', 'source_role', 'source_contract', 'parent', 'seed', 'steps', 'redraws',
+              'reliability_arm')
+    expected = ('SOURCE_FROZEN', OBJECTIVE, 'U_s', contract['protocol'], WIENER_SHAPE_RUN, SEED, STEPS, DRAWS,
+                reliability_arm)
     if (tuple(fit[key] for key in fields) != expected
             or any(fit[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))
             or smoke['status'] != 'PASS' or not all(smoke[key] for key in ('R31_zero_edit', 'both_gradients'))):
         raise ValueError('Invalid frozen R31 split provenance')
-    arms = nn.ModuleDict({key: BiasInnovationResidual() for key in ARMS}).to(DEVICE)
+    arm_names = ('split',) if reliability_arm else ARMS
+    arms = nn.ModuleDict({key: BiasInnovationResidual() for key in arm_names}).to(DEVICE)
     arms.load_state_dict(torch.load(root / FIT_FILE, map_location=DEVICE, weights_only=True))
     return FrozenResidualSplit(arms).eval().requires_grad_(False)
