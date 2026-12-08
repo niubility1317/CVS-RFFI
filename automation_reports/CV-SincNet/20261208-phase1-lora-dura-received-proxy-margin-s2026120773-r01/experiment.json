@@ -1,0 +1,240 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+  "group_id": "phase1-lora-dura-observation-residual",
+  "display_name": "LoRa DURA 无标签包级方向代理与匹配波形续训",
+  "description": "两组同样从冻结 R79 初始化。主读出对同一个源包双独立信道精确参考和同接收机异包的判别方向使用有符号剂量监督，对照组只用同预算波形损失。无识别器参与拟合。",
+  "kind": "cvs",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [
+    "LoRa",
+    "DURA",
+    "chirp",
+    "bounded-update",
+    "truth-last"
+  ],
+  "comparison_group_id": "phase1-lora-dura-observation-residual",
+  "parent_run_ids": [
+    "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01",
+    "20261208-phase1-lora-dura-observation-recovery-channel-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-phase-ceiling-s2026112559-r01",
+    "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+    "20261208-phase1-lora-dura-solver-received-gate-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-unroll-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-spectral-peer-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01",
+    "20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+    "20261208-diagnostic-lora-dura-w24-margin-direction-s2026112559-r01",
+    "20261208-phase1-lora-dura-observation-signature-channel-s2026120773-r01"
+  ],
+  "replaces_run_id": null,
+  "authorization": "用户要求不断优化模块，直至靠近精准扣噪。",
+  "code": {
+    "commit": "9d7a9213d872db04fad5fcd668e9ede88304ed6f",
+    "checkout": "codex/lora-dura-observation-residual-20261207",
+    "environment": "N607 CVS-RFFI, FP32 and TF32 off; local independent CPU scorer.",
+    "cwd": "<N607 project>/releases/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01-release; prediction uses frozen W24 archive as CWD."
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa",
+    "version": "lora_full_packets_v1",
+    "representation": "1 MS/s、8192 点连续复 IQ。每条候选在恢复后采用原生 W24 8×2×432。",
+    "contract_ref": "<N607 project>/releases/20261122-phase1-lora-full-aligned-data-r01-release/data/source/contract.json",
+    "physical_ids_ref": "Original source V panel and LoRa target archive slots. 32 each of 15 receivers with fixed 2026120761 positional RNG; existing R168 same physical slots.",
+    "label_map_ref": "Original W24 label map. Official test labels open in local independent scorer only.",
+    "source_receivers": [
+      "b200_1",
+      "b200_mini_1",
+      "b210_1",
+      "pluto_1",
+      "rtl_1"
+    ],
+    "target_receivers": [
+      "b200_2",
+      "b200_mini_2",
+      "b210_2",
+      "pluto_2",
+      "n210_1",
+      "n210_2",
+      "n210_3",
+      "rtl_2",
+      "rtl_3",
+      "rtl_4",
+      "rtl_5",
+      "rtl_6",
+      "rtl_7",
+      "rtl_8",
+      "rtl_9"
+    ],
+    "source_days": [],
+    "target_days": [],
+    "tx_sets_ref": null,
+    "roles": {
+      "L_s": 0,
+      "U_s": 3460,
+      "V": 300
+    },
+    "train_ratio": null,
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1:392005",
+    "validation_ref": "沿用已验证源归档，按物理角色复用。",
+    "support_query_ref": null,
+    "leo_config_ref": "LoRa native Full Clean plus six practical views, registered target simulator namespace."
+  },
+  "permissions": {
+    "regime": "source_only",
+    "query_use": "test_only",
+    "external_method_exception": null,
+    "claim_scope": "父链同一源 U 契约。拟合仅使用源 U、同信道无新增噪声参考与独立重抽。训练零 F、TX、V、目标读取。冻结后源和目标评分独立，目标结果不回流。"
+  },
+  "checkpoint": {
+    "initialization": "冻结 R31、R73、R77、R78 和 R70 包级比较器。R79 原始权重各复制一次为两组恢复器，初始逐点复现。仅更新两个新副本。",
+    "sources": [
+      {
+        "ref": "20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01",
+        "role": "冻结原生三阶段 DURA",
+        "commit": "39be84764f9c1340823f4e9d94df958911307056"
+      },
+      {
+        "ref": "20261125-phase1-lora-pamf-w24-sat-aug-s2026092702-r01",
+        "role": "冻结 E104，只参与拟合结束后的预测"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-slow-phase-s2026120773-r01",
+        "role": "冻结慢相位父版及其源码契约"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-peer-wiener-s2026120773-r01",
+        "role": "冻结源 U 维纳父版"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-complex-s2026120773-r01",
+        "role": "冻结联合幅相教师和冻结 clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-debias-s2026120773-r01",
+        "role": "冻结源 U 的同信道去偏父版及门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-wiener-local-shape-s2026120773-r01",
+        "role": "冻结的局部形状父版与既有 Clean 门限"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01",
+        "role": "R73 历史训练的冻结源域祖先，本轮只加载 R73 恢复权重。"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-multiscale-complex-s2026120773-r01",
+        "role": "冻结的 R73 完整复数扣噪头及合法源域祖先"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-continuation-s2026120773-r01",
+        "role": "冻结 R77 source-U 恢复器，加载时核对数据契约与训练身份",
+        "commit": "2c707c5b80093c364c36079dec82d94705f71675"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-band-mixer-s2026120773-r01",
+        "role": "冻结同源契约 R78，运行时检查源 U 与已有精确参考权限",
+        "commit": "7b68ff65b04a66d0ccb73da4a188d02230a530cd"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-received-complement-s2026120773-r01",
+        "role": "两组相同的冻结 R79 原生恢复初始化",
+        "commit": "9bea82f08a02439b61c2abb888a5c9ebbd78eda5"
+      },
+      {
+        "ref": "20261208-phase1-lora-dura-observation-signature-channel-s2026120773-r01",
+        "role": "源 U 双信道无标签包级表征，权重冻结，只生成训练方向代理"
+      }
+    ],
+    "contract_check_ref": "<N607 project>/runs/20261127-phase1-lora-raw8192-r02-r07-r17-s2026113009-r01/raw_r17/complete.json",
+    "provenance_verdict": "父链匹配 lora_full_packets_v1 和源物理角色。实际冻载时逐代验固定训练预算、真实源检查和禁入身份读取。使用互斥源 U 面板和从祖先沿用的源域校准门。",
+    "selection_rule": "主读出有符号方向，匹配对照继续原波形目标。每组各冻结 2,048 次更新。Clean ≥457、六景 ≥2575、低城区 ≥392 按历史同包 480 主面板。"
+  },
+  "execution": {
+    "host": "N607 plus local CPU truth scorer",
+    "launch_owner": "本对话主代理",
+    "gpu_policy": "优先 GPU 3，其余 7、0、2、6。计入实际容量及其他 owner 进程，每次一个本 run GPU worker。",
+    "remote_run_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+    "remote_log_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+    "local_artifact_root": "local_artifacts/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+    "launch_command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/release --received-proxy-margin",
+    "stop_rule": "已有冻结权重资格、真实源 R79 逐点复现、独立精确配对、有穷且非零的代理梯度、正式预测覆盖和独立评分失败时停止。"
+  },
+  "expected_artifacts": [
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/smoke.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/fit.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/solver-received-proxy-margin.pt",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/source-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/source-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/target-predictions.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/target-predictions.npz",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/state.json",
+    "local_artifacts/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/readback/target-scores.json",
+    "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/source-u-holdout.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "七景正确数、绝对差、同包 95% 区间及目标接近线",
+      "源 U 双信道留出的代理方向符号与误差；冻结后同一 300 个源 V 的 E104 低城区判决方向诊断"
+    ],
+    "dimensions": [
+      "场景",
+      "receiver",
+      "TX（目标评分）",
+      "物理配对"
+    ],
+    "prediction_ref": "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/target-predictions.json",
+    "scorer_ref": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_score \"local_artifacts/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/readback\" \"<official LoRa test archive>\""
+  },
+  "rows": [
+    {
+      "row_id": "w24-received-proxy-margin-s2026120773",
+      "method": "LoRa DURA 无标签包级方向代理与匹配波形续训",
+      "purpose": "primary",
+      "config_ref": "experiments.pamf_lora_main.w24_observation_anchor_run (RECEIVED_PROXY_MARGIN_RUN, PROXY_MARGIN_MODES)",
+      "resolved_config_ref": "<N607 project>/releases/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01-release/runtime.json",
+      "data_overrides": {},
+      "seeds": {
+        "model": 2026120773,
+        "split": 392005,
+        "data": 2026120852,
+        "augmentation": 2026112207,
+        "support": null,
+        "evaluation": 2026120761
+      },
+      "seed_notes": "两组同样从冻结 R79 初始化。主读出对同一个源包双独立信道精确参考和同接收机异包的判别方向使用有符号剂量监督，对照组只用同预算波形损失。无识别器参与拟合。",
+      "k": null,
+      "scenario": "LoRa Full Clean + 六景。300 源 V，480 目标。",
+      "optimizer": "AdamW, fixed per arm",
+      "lr": 5e-05,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "3,360 个合法源 U 物理包，双信道各有精确参考，固定 2,048 步／组，100 个互斥留出包。",
+      "output_root": "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01",
+      "log_path": "<N607 project>/runs/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/fit.log",
+      "command": "local_envs/phase1-cu128/Scripts/python.exe -m experiments.pamf_lora_main.w24_observation_anchor_run publish local_artifacts/20261126-phase1-lora-w24-joint-pamf-s2026112991-r01/source-context.json --ssh-config tools/n607_ssh_config --output local_artifacts/20261208-phase1-lora-dura-received-proxy-margin-s2026120773-r01/release --received-proxy-margin",
+      "expected_artifacts": [
+        "smoke.json",
+        "fit.json",
+        "solver-received-proxy-margin.pt",
+        "source-predictions.json",
+        "source-scores.json",
+        "target-predictions.json",
+        "target-predictions.npz",
+        "state.json",
+        "source-u-holdout.json"
+      ]
+    }
+  ],
+  "notes": [
+    "代理通过合法 U_s 同包双信道真值签名和同接收机最相似异包签名产生，物理身份来自既有源条目，仅做自监督配对，不读取 TX。",
+    "真实 E104 仅在训练冻结后的预测和源域诊断中加载。E104 输入梯度不更新任何参数，不回到两臂拟合。",
+    "两组训练预算、数据、优化器、初始化、精确输入保护一致。主读出实用场景按 0.65 原波形损失和 0.35 归一化有符号方向损失联合优化。"
+  ],
+  "registered_at": "2026-12-08T06:35:51+00:00"
+}
