@@ -1,0 +1,267 @@
+{
+  "schema": "experiment_record_v1",
+  "run_id": "20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r01",
+  "group_id": "phase1-independent-relative-map-restoration",
+  "display_name": "逐包作用能量归一化的双侧独立源训练",
+  "description": "同一原生双阶段模型对 LoRa 和 WiSig 各自从恒等初始化。两侧只用本域源 L/U IQ，预登记同包源 V 七景独立比较。",
+  "kind": "comparison",
+  "stage": "Phase1",
+  "aliases": [],
+  "tags": [],
+  "comparison_group_id": null,
+  "parent_run_ids": [],
+  "replaces_run_id": null,
+  "authorization": "2026-12-08 用户 /goal 指定同结构、同配方、数据集独立并以 WiSig DURA 和 LoRa 实增益验收。",
+  "code": {
+    "commit": "2a351ed85c523ddf20fb30a7d3410bf9a0bd5db8",
+    "environment": "N607 普通账号 CVS-RFFI Conda, FP32, TF32 off, CPU truth-last",
+    "config_refs": [
+      "experiments/pamf_lora_main/independent_relative_map_source.py"
+    ]
+  },
+  "data": {
+    "dataset": "IEEE DataPort LoRa native Full / WiSig ManySig Main",
+    "version": "lora_rx5_main_v1 / ManySig Main F0",
+    "representation": "原生 [B,8192] complex64 或 [B,2,256] float32，内部均为复数 IQ。",
+    "contract_ref": "既有 lora_rx5_main_v1 物理源角色与 ManySig Main F0 7/63/30 固定源划分，split seed 392005。",
+    "physical_ids_ref": "L/U 见各行 source-selection.npz；V 匹配 20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 冻结顺序和 20261203-phase1-unified-practical-trajectory-factor-source-s2026123031-r01 原对照。",
+    "label_map_ref": "LoRa 原同域 W24 E104 10 类；WiSig 原同域 Tri-SIG-TIME SSL F0 默认头 6 类。仅独立 V scorer 读 V 标签。",
+    "source_receivers": [
+      "LoRa B200-1, B200 mini-1, B210-1, Pluto-1, RTL-1",
+      "WiSig 1, 3, 4, 6, 8"
+    ],
+    "target_receivers": [],
+    "source_days": [
+      "LoRa 单采集批次",
+      "WiSig 原 Main 缓存的采集日期"
+    ],
+    "target_days": [],
+    "tx_sets_ref": "同各侧冻结源识别头原类别映射",
+    "roles": {
+      "L_s": "只读同域 IQ，每侧 480 包",
+      "U_s": "只读同域 IQ，每侧 2560 包，TX 不可见",
+      "V": "训练冻结后 LoRa 1200，WiSig 1800，匹配七景"
+    },
+    "train_ratio": "原 7/63/30，实际每 RX 96 条 L 和 512 条 U",
+    "capsule_id": null,
+    "split_id": "lora_rx5_main_v1 与 ManySig Main F0 392005",
+    "validation_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01",
+    "support_query_ref": null,
+    "leo_config_ref": "既有合法源模拟；每包独立同窗 2 个不同 practical，至少一个困难景。",
+    "views": [
+      "clean",
+      "practical_high",
+      "practical_mid",
+      "practical_low_suburban",
+      "practical_high_urban",
+      "practical_mid_urban",
+      "practical_low_urban"
+    ]
+  },
+  "permissions": {
+    "regime": "仅本域 L/U IQ 拟合，不读 TX、不加载恢复权重或识别器指导；各自冻结读出仅用于无目标 smoke 与 V 预测。",
+    "query_use": "源筛选阶段目标读取为 0；独立 CPU scorer 在两侧全部预测固定后连接 V 真值。",
+    "external_method_exception": null,
+    "claim_scope": "本轮源 V 单种子。LoRa 源强对照为原生实增益，WiSig 为原完整 R17；达成正式目标需另以匹配 DURA v1.0 和原生实增益七景验收。"
+  },
+  "checkpoint": {
+    "initialization": "两侧全层独立从恒等输出初始化",
+    "sources": [
+      {
+        "ref": "LoRa W24 E104",
+        "role": "仅 LoRa 无目标准确性 smoke 和冻结预测"
+      },
+      {
+        "ref": "WiSig Tri-SIG-TIME SSL F0",
+        "role": "仅 WiSig 无目标 smoke 和冻结预测"
+      }
+    ],
+    "contract_check_ref": "20261202-phase1-unified-practical-overlap-spectral-source-s2026122181-r01 的 V 预测合同，检测原基线的真实分类读回。",
+    "provenance_verdict": "全部恢复层从零。冻结识别器各自使用原同域源数据契约，不参与损失或优化。",
+    "selection_rule": "固定第 1800 步。两侧相对各自 source full 在 Clean、六景等权均值及低城区净纠错均非负，六景 95% 配对区间下界大于零，关键 RX/TX 组最大降幅 1 个百分点。仅完整归一化端作为候选。"
+  },
+  "execution": {
+    "host": "N607",
+    "launch_owner": "当前独立逐包作用能量归一化目标",
+    "gpu_policy": "LoRa GPU3，WiSig GPU7。每卡本任务一进程，保留其他已有任务。",
+    "stop_rule": "仅错数据角色、无目标 smoke 失败、非有限结果、输出冲突、运行失败或无法形成完整合法预测矩阵。"
+  },
+  "expected_artifacts": [
+    "state.json",
+    "fit.json",
+    "model.pt",
+    "source-selection.npz",
+    "source-predictions.npz",
+    "predictions-frozen.json",
+    "source-scores.json",
+    "fit.json",
+    "model.pt",
+    "source-selection.npz",
+    "source-predictions.npz",
+    "predictions-frozen.json",
+    "source-scores.json"
+  ],
+  "metrics_plan": {
+    "metric_names": [
+      "准确率、同包改对改错净变化与 95% 配对区间",
+      "按 RX/TX/日期分组",
+      "训练时间、参数及峰值显存"
+    ],
+    "dimensions": [
+      "源 V 七景",
+      "完整归一化、粗恢复、同权重原方差、三条原源对照"
+    ]
+  },
+  "rows": [
+    {
+      "row_id": "lora",
+      "method": "independent_relative_map",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "lora",
+        "gpu": 3,
+        "steps": 1800,
+        "batch": 8,
+        "L_s": 480,
+        "U_s": 2560,
+        "V": 1200,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS"
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "augmentation 为源场景分派 seed，波形随机种子由已登记模拟器和样本 ID 固定。V 顺序复用已有资产。Phase1 无 support。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt",
+        "source-selection.npz",
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "wisig",
+      "method": "independent_relative_map",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "dataset": "wisig",
+        "gpu": 7,
+        "steps": 1800,
+        "batch": 8,
+        "L_s": 480,
+        "U_s": 2560,
+        "V": 1800,
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "readouts": [
+          "relative_map",
+          "coarse",
+          "nominal"
+        ],
+        "prior": "two stages, each two CG steps, cumulative 45% anchor RMS"
+      },
+      "seeds": {
+        "model": 2026120801,
+        "split": 392005,
+        "data": 2026120802,
+        "augmentation": 2026120803,
+        "support": null,
+        "evaluation": null
+      },
+      "seed_notes": "augmentation 为源场景分派 seed，波形随机种子由已登记模拟器和样本 ID 固定。V 顺序复用已有资产。Phase1 无 support。",
+      "k": null,
+      "scenario": "seven-view source V",
+      "optimizer": "AdamW weight_decay=0.0001, cosine to 0.000065, grad clip 1",
+      "lr": 0.00065,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": "1800 updates, batch 8 physical paired examples",
+      "expected_artifacts": [
+        "fit.json",
+        "model.pt",
+        "source-selection.npz",
+        "source-predictions.npz",
+        "predictions-frozen.json",
+        "source-scores.json"
+      ]
+    },
+    {
+      "row_id": "score-source",
+      "method": "independent_cpu_truth_last",
+      "purpose": "primary",
+      "config_ref": "experiments/pamf_lora_main/independent_relative_map_source.py",
+      "data_overrides": {
+        "views": [
+          "clean",
+          "practical_high",
+          "practical_mid",
+          "practical_low_suburban",
+          "practical_high_urban",
+          "practical_mid_urban",
+          "practical_low_urban"
+        ],
+        "target_reads": 0
+      },
+      "seeds": {
+        "model": null,
+        "split": 392005,
+        "data": null,
+        "augmentation": null,
+        "support": null,
+        "evaluation": 2026122391
+      },
+      "seed_notes": "读取已冻结预测，无训练或数据生成。源配对重抽样 seed 由复用评估器固定。",
+      "k": null,
+      "scenario": null,
+      "optimizer": null,
+      "lr": null,
+      "epochs": null,
+      "fl_rounds": null,
+      "budget_ref": null,
+      "expected_artifacts": [
+        "source-scores.json",
+        "source-scores.json"
+      ]
+    }
+  ],
+  "notes": [
+    "不使用源 L TX 或 U 的隐藏 TX。源 V 对照仅评分读回；候选前向只获取实收 IQ。正式目标阈值不回流。"
+  ],
+  "registered_at": "2026-12-08T03:50:06+00:00"
+}
