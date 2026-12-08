@@ -1,0 +1,3 @@
+{"at": "2026-12-08T13:14:44+00:00", "status": "PLANNED", "note": "已登记，未启动", "evidence": ["experiment.json"], "row_id": null}
+{"at": "2026-12-08T13:15:56+00:00", "status": "RUNNING", "note": "N607 GPU4，真实源 U 幅度监督冒烟通过。", "evidence": ["local_artifacts/20261208-phase1-lora-dura-r31-edge-context-calibrated-s2026120773-r01/release/submit.json"], "row_id": null}
+{"at": "2026-12-08T13:32:40+00:00", "status": "ANALYZED", "note": "冻结源 V 和 480 目标包七景已独立 truth-last；可行幅度与两种边缘几何完成同包比较。", "evidence": ["local_artifacts/20261208-phase1-lora-dura-r31-edge-context-calibrated-s2026120773-r01/readback/target-scores.json"], "row_id": null}
