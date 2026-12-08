@@ -11,14 +11,13 @@ import torch
 from torch.nn import functional as F
 
 from experiments.pamf_lora_main import unified_practical_independent_dura_source as archived
-from experiments.pamf_lora_main.full_packet_views import source_contract, source_role
 from experiments.pamf_lora_main.independent_relative_map import IndependentRelativeMap, rms
 from experiments.pamf_lora_main.shared_practical_urban_run import source_teacher
 from experiments.pamf_r46_cuda_graph.graph import GraphCache
 from experiments.pamf_restoration.models import complex_iq, pair
 
 
-RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r01'
+RUN = '20261208-phase1-independent-relative-map-lora-wisig-s2026120801-r02'
 MODULE = 'experiments.pamf_lora_main.independent_relative_map_source'
 STATUS = 'SOURCE_INDEPENDENT_RELATIVE_MAP'
 SEED, STEPS, BATCH, LR = 2026120801, 1800, 8, .00065
@@ -44,6 +43,9 @@ def fit_pools(rt, project, side):
     u_ids = np.asarray(u_ids)
     u_rx = archived.source_receivers(project, side, u_ids)
     if side == 'lora':
+        # Resolve the source assets after activating the original LoRa release and reader modules.
+        from experiments.pamf_lora_main.full_packet_views import source_contract, source_role
+
         source_root = archived.lag.parent.gain.validation.lora_source(project)
         contract = source_contract(source_root)
         labeled, _, _, _ = source_role(source_root, contract, 'L_s')
@@ -83,7 +85,8 @@ def views_for_fit(ids):
 
 def make_observations(packets, ids, assignment, side, spawn):
     groups = [(v, np.flatnonzero(assignment[v] == n), scene)
-              for v in range(len(assignment)) for n, scene in enumerate(stage.VIEWS[1:])]
+              for v in range(len(assignment)) for n, scene in enumerate(stage.VIEWS[1:])
+              if np.any(assignment[v] == n)]
     simulated = window.simulate_batches([(packets[rows], ids[rows], scene) for _, rows, scene in groups],
                                         side, spawn)
     result = np.empty((len(assignment), *packets.shape), dtype=np.complex64)
