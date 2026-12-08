@@ -17,6 +17,9 @@ from .w24_observation_anchor_run import (
 from .w24_observation_exact_fit import PRIVATE_PANEL_SEED, exact_panels
 from .w24_r31_aperture_complement import CENTER, packet_norm
 from .w24_observation_residual import peer_reference
+from .w24_r31_boundary_transfer import (
+    BOUNDARY_ARMS, BOUNDARY_METRICS, BOUNDARY_OBJECTIVE, PEER_CHANNELS, BoundaryTransfer, boundary_loss,
+)
 from .w24_r31_crossfit_peer import CrossFittedPeer, PEER_FIT_ARMS, PEER_LEGACY_ARM
 from .w24_r31_direction_dose_fit import FIT_FILE, NAMESPACE, STEPS
 from .w24_r31_dual_band import DUAL_BAND_ARM, DualBandTransfer
@@ -154,6 +157,8 @@ def power(wave):
 
 
 def transfer_head(arm):
+    if arm in BOUNDARY_ARMS:
+        return BoundaryTransfer(paired=BOUNDARY_ARMS[arm]).to(DEVICE)
     if arm in LOCAL_ARMS:
         return LocalDirectionTransfer(free=LOCAL_ARMS[arm], regional=arm in REGIONAL_ARMS).to(DEVICE)
     if arm in JOINT_ARMS:
@@ -204,6 +209,8 @@ def fit_objective(arm):
         return RF_TANGENT_OBJECTIVE
     if arm in NOISE_LAW_ARMS:
         return NOISE_LAW_OBJECTIVE
+    if arm in BOUNDARY_ARMS:
+        return BOUNDARY_OBJECTIVE
     if arm in LOCAL_ARMS:
         return LOCAL_OBJECTIVE
     if arm in JOINT_ARMS:
@@ -334,7 +341,7 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
     unrolled = isinstance(head, NativeDuraUnroll)
     stages = head.stages(*inputs) if unrolled else ()
     joint = head.details(*inputs) if isinstance(head, NativeJointRestoration) else None
-    local = head.details(*inputs) if isinstance(head, LocalDirectionTransfer) else None
+    local = head.details(*inputs) if isinstance(head, (LocalDirectionTransfer, BoundaryTransfer)) else None
     readout = joint if joint is not None else local
     if stages:
         actual = stages[-1].edit
@@ -390,7 +397,10 @@ def diagnostic(aperture, head, columns, *, structure=False, coverage=False, view
         increment, desired = actual - local.baseline, teacher - local.baseline
         angle = (increment.conj() * desired).real.sum(-1)
         angle = angle / (packet_norm(increment) * packet_norm(desired)).clamp_min(1e-10)
-        result += (power(start - aperture.aperture(local.baseline)), angle, power(increment).sqrt())
+        baseline_error = start - aperture.aperture(local.baseline)
+        result += (power(baseline_error), angle, power(increment).sqrt())
+        if isinstance(head, BoundaryTransfer):
+            result += (power((start - update)[..., CENTER:]), power(baseline_error[..., CENTER:]))
     if coverage:
         exact = inputs[2] + target
         input_snr = 10. * (power(exact).clamp_min(1e-8) / power(inputs[0] - exact).clamp_min(1e-8)).log10()
@@ -443,6 +453,15 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
             weights += tuple(layer.weight for layer in head.regional_gain)
         grad, *gradients = torch.autograd.grad(criterion, weights)
         valid_grad = all(g.isfinite().all() and g.abs().any() for g in (grad, *gradients))
+        stage_edits = (output.edit,)
+    elif isinstance(head, BoundaryTransfer):
+        output = head.details(*inputs)
+        criterion = loss(aperture, output.edit, target, teacher, active, base=base, structure=structure)
+        criterion = criterion + boundary_loss(aperture, output, teacher, active)
+        grad, stem = torch.autograd.grad(criterion, (head.output.weight, head.stem.weight))
+        valid_grad = stem.isfinite().all() and stem.abs().any() and grad.abs().any()
+        if head.paired:
+            valid_grad = valid_grad and stem[:, PEER_CHANNELS].abs().any()
         stage_edits = (output.edit,)
     else:
         update = head(*inputs)
@@ -552,6 +571,7 @@ def smoke(rt, parent, head, inputs, target, teacher, removed, *, signal_group=No
           joint_precision_probe=JOINT_ARMS.get(arm),
           local_direction_probe=LOCAL_ARMS.get(arm),
           regional_balance_probe=REGIONAL_ARMS.get(arm),
+          boundary_peer_probe=BOUNDARY_ARMS.get(arm),
           unrolled_stages=len(stage_edits)))
     print('R31_NATIVE_TRANSFER_SMOKE PASS', rt['r31_native_transfer'], flush=True)
 
@@ -655,12 +675,16 @@ def fit(rt):
     torch.manual_seed(SEED)
     head = transfer_head(arm)
     local_parent = None
+    boundary_parent = None
     if arm in LOCAL_ARMS:
         from .w24_r31_joint_oracle import frozen_joint
 
         checkpoint = Path(rt['local_direction_parent'])
         head.baseline = frozen_joint(checkpoint, contract)
         local_parent = checkpoint.name
+    if arm in BOUNDARY_ARMS:
+        head.baseline = frozen_regional_head(rt, contract)
+        boundary_parent = Path(rt['boundary_parent_root']).name
     trainable = sum(p.numel() for p in head.parameters() if p.requires_grad)
     example_fn = partial(example, observer, dura, threshold, parent)
     if rf_mode == 'preserve':
@@ -714,6 +738,10 @@ def fit(rt):
             output = head.details(*inputs)
             risk = loss(parent.aperture, output.edit, target, teacher, inputs[-1], base=inputs[2], structure=structure)
             risk = risk + local_direction_loss(output, teacher, inputs[-1], balanced=REGIONAL_ARMS.get(arm, False))
+        elif isinstance(head, BoundaryTransfer):
+            output = head.details(*inputs)
+            risk = loss(parent.aperture, output.edit, target, teacher, inputs[-1], base=inputs[2], structure=structure)
+            risk = risk + boundary_loss(parent.aperture, output, teacher, inputs[-1])
         else:
             update = head(*inputs)
             risk = loss(parent.aperture, update, target, teacher, inputs[-1], base=inputs[2],
@@ -818,6 +846,8 @@ def fit(rt):
             metrics = (*metrics, *PRECISION_METRICS)
     if arm in LOCAL_ARMS:
         metrics = (*metrics, *LOCAL_METRICS)
+    if arm in BOUNDARY_ARMS:
+        metrics = (*metrics, *BOUNDARY_METRICS)
     holdout = dict(metrics=list(metrics), arm=arm, by_scene=evidence, target_reads=0)
     if compare_levels:
         holdout.update(metrics=[*metrics, 'input_snr_db'], by_scene_varied=varied_evidence)
@@ -842,7 +872,8 @@ def fit(rt):
           noise_cross=cross, trajectory_replay=TRAJECTORY_ARMS.get(arm), rf_tangent_mode=rf_mode, noise_law_mode=law_mode,
           wavelet_detail_supervision=WAVELET_ARMS.get(arm), wavelet_reliability=arm == WAVELET_RELIABILITY_ARM,
           joint_precision=JOINT_ARMS.get(arm), local_direction=LOCAL_ARMS.get(arm),
-          local_direction_parent=local_parent, trainable_parameters=trainable, regional_balance=REGIONAL_ARMS.get(arm)))
+          local_direction_parent=local_parent, trainable_parameters=trainable, regional_balance=REGIONAL_ARMS.get(arm),
+          boundary_parent=boundary_parent, boundary_peer=BOUNDARY_ARMS.get(arm)))
 
 
 def frozen_transfer(rt, contract):
@@ -859,6 +890,7 @@ def frozen_transfer(rt, contract):
     source_scale = scale_settings(arm)
     updates = STEPS * source_scale['step_multiplier'] if source_scale else STEPS
     local_parent = Path(rt['local_direction_parent']).name if arm in LOCAL_ARMS else None
+    boundary_parent = Path(rt['boundary_parent_root']).name if arm in BOUNDARY_ARMS else None
     expected = dict(status='SOURCE_FROZEN', objective=fit_objective(arm),
                     transfer_arm=arm, source_role='U_s',
                     source_contract=contract['protocol'], parent=R31_PAIRED_PRIVATE_RUN,
@@ -890,6 +922,9 @@ def frozen_transfer(rt, contract):
             or smoke.get('local_direction_probe') != LOCAL_ARMS.get(arm)
             or stamp.get('regional_balance') != REGIONAL_ARMS.get(arm)
             or smoke.get('regional_balance_probe') != REGIONAL_ARMS.get(arm)
+            or stamp.get('boundary_parent') != boundary_parent
+            or stamp.get('boundary_peer') != BOUNDARY_ARMS.get(arm)
+            or smoke.get('boundary_peer_probe') != BOUNDARY_ARMS.get(arm)
             or smoke.get('signal_response_probe', False) != (recorded or arm in SIGNAL_ARMS)
             or smoke.get('unrolled_stages', 1) != (len(TRAJECTORY_FRACTIONS) if trajectory else 2 if arm in UNROLL_ARMS else 1)):
         raise ValueError('Incomplete or incompatible native transfer fit')

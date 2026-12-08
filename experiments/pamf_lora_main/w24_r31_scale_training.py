@@ -31,6 +31,8 @@ SCALE_ARMS = {
     'native_local_direction_free': (4, True),
     'native_regional_direction': (4, True),
     'native_regional_direction_balanced': (4, True),
+    'native_boundary_direct': (4, True),
+    'native_boundary_paired': (4, True),
 }
 
 

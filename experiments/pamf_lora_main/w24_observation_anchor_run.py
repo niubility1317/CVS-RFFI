@@ -164,6 +164,8 @@ R31_TRANSFER_RUNS = {
     'native_local_direction_free': '20261209-phase1-lora-dura-r31-native-local-direction-free-s2026120773-r01',
     'native_regional_direction': '20261209-phase1-lora-dura-r31-native-regional-direction-s2026120773-r01',
     'native_regional_direction_balanced': '20261209-phase1-lora-dura-r31-native-regional-direction-balanced-s2026120773-r01',
+    'native_boundary_direct': '20261209-phase1-lora-dura-r31-native-boundary-direct-s2026120773-r01',
+    'native_boundary_paired': '20261209-phase1-lora-dura-r31-native-boundary-paired-s2026120773-r01',
 }
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
@@ -1439,6 +1441,8 @@ def main():
                       [4, 7] if args.r31_native_transfer == 'native_local_direction_free' else
                       [1] if args.r31_native_transfer == 'native_regional_direction' else
                       [7] if args.r31_native_transfer == 'native_regional_direction_balanced' else
+                      [2, 3] if args.r31_native_transfer == 'native_boundary_direct' else
+                      [4, 7] if args.r31_native_transfer == 'native_boundary_paired' else
                       [3, 6, 7] if args.r31_edge_context == 'edge_only' else
                       [1, 2, 4] if args.r31_edge_context == 'edge_context' else
                       [4, 6, 2] if args.r31_edge_context == 'edge_context_calibrated' else
@@ -1466,9 +1470,13 @@ def main():
                 rt['edge_parent_root'] = str(runs / R31_PAIRED_PRIVATE_RUN)
                 rt['external_releases'].append(rt['edge_parent_root'])
             if args.r31_native_transfer in ('native_local_direction_bank', 'native_local_direction_free',
-                                            'native_regional_direction', 'native_regional_direction_balanced'):
+                                            'native_regional_direction', 'native_regional_direction_balanced',
+                                            'native_boundary_direct', 'native_boundary_paired'):
                 rt['local_direction_parent'] = str(runs / R31_TRANSFER_RUNS['native_joint_precision'])
                 rt['external_releases'].append(rt['local_direction_parent'])
+            if args.r31_native_transfer in ('native_boundary_direct', 'native_boundary_paired'):
+                rt['boundary_parent_root'] = str(runs / R31_TRANSFER_RUNS['native_regional_direction'])
+                rt['external_releases'].append(rt['boundary_parent_root'])
             return release(Path.cwd(), args.output, rt, args.ssh_config)
         coherent_phase = args.coherent_phase or args.split_amplitude or args.local_peer or args.phase_pair
         slow_phase = args.slow_phase or coherent_phase or args.phase_increment
