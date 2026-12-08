@@ -96,6 +96,7 @@ WIENER_PEER_SIGNAL_PRIOR_RUN = '20261208-phase1-lora-dura-observation-wiener-pee
 SOLVER_AMPLITUDE_RUN = '20261208-phase1-lora-dura-solver-amplitude-gate-s2026120773-r01'
 MULTISCALE_PHASE_RUN = '20261208-phase1-lora-dura-observation-multiscale-phase-s2026120773-r01'
 SIGNATURE_PHASE_RUN = '20261208-phase1-lora-dura-observation-signature-phase-s2026120773-r01'
+SIGNATURE_DISTILL_RUN = '20261208-phase1-lora-dura-observation-signature-distill-s2026120773-r01'
 EXPANSION = 4
 TARGET_SEED, PER_RX = 2026120761, 32
 CAL_PER_RX, CLEAN_QUANTILE = 120, .995
@@ -613,11 +614,13 @@ def frozen_head(rt, contract):
     peer_signal_prior = rt.get('peer_signal_prior', False)
     multiscale_phase = rt.get('multiscale_phase', False)
     signature_phase = rt.get('signature_phase', False)
+    signature_distill = rt.get('signature_distill', False)
     carrier_prior = rt.get('carrier_prior', False)
     fixed_carrier_prior = rt.get('fixed_carrier_prior', False)
     expected = next(name for active, name in ((fixed_carrier_prior, WIENER_FIXED_CARRIER_PRIOR_RUN),
                     (carrier_prior, WIENER_CARRIER_PRIOR_RUN),
-                    (signature_phase, SIGNATURE_PHASE_RUN), (multiscale_phase, MULTISCALE_PHASE_RUN),
+                    (signature_distill, SIGNATURE_DISTILL_RUN), (signature_phase, SIGNATURE_PHASE_RUN),
+                    (multiscale_phase, MULTISCALE_PHASE_RUN),
                     (peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                     (near_noise_ladder, WIENER_NEAR_LADDER_RUN), (split_outer_phase, WIENER_SPLIT_OUTER_PHASE_RUN),
                     (outer_phase, WIENER_OUTER_PHASE_RUN),
@@ -691,7 +694,9 @@ def frozen_head(rt, contract):
             or fit_record.get('peer_signal_prior', False) != peer_signal_prior
             or fit_record.get('multiscale_phase', False) != multiscale_phase
             or fit_record.get('signature_phase', False) != signature_phase
-            or (signature_phase and fit_record.get('signature_steps') != SIGNATURE_STEPS)
+            or fit_record.get('signature_distill', False) != signature_distill
+            or (signature_phase and fit_record.get('signature_steps') != (0 if signature_distill else SIGNATURE_STEPS))
+            or (signature_distill and fit_record.get('signature_parent') != SIGNATURE_PHASE_RUN)
             or (multiscale_phase and (
                 fit_record.get('student_views'), fit_record.get('independent_student_noise'),
                 fit_record.get('physical_packets'), fit_record.get('noise_amplitudes')
@@ -944,6 +949,7 @@ def main():
     candidate.add_argument('--solver-amplitude-gate', action='store_true')
     candidate.add_argument('--multiscale-phase', action='store_true')
     candidate.add_argument('--signature-phase', action='store_true')
+    candidate.add_argument('--signature-distill', action='store_true')
     args = parser.parse_args()
     rt = read(args.runtime)
     if args.phase == 'publish':
@@ -963,7 +969,8 @@ def main():
         carrier_prior = args.wiener_carrier_prior or args.wiener_fixed_carrier_prior
         joint = args.wiener_joint_shape or carrier_prior or args.wiener_peer_signal_prior
         paired_response = args.wiener_private_response or joint or balanced
-        multiscale_phase = args.multiscale_phase or args.signature_phase
+        signature_phase = args.signature_phase or args.signature_distill
+        multiscale_phase = args.multiscale_phase or signature_phase
         exact_shape = (args.wiener_exact_shape or exact_peer or paired_response
                        or args.solver_amplitude_gate or multiscale_phase)
         distillation = args.wiener_debias or wiener_shape
@@ -1007,6 +1014,7 @@ def main():
                    (args.wiener_near_noise_ladder, WIENER_NEAR_LADDER_RUN),
                    (args.wiener_peer_signal_prior, WIENER_PEER_SIGNAL_PRIOR_RUN),
                    (args.solver_amplitude_gate, SOLVER_AMPLITUDE_RUN),
+                   (args.signature_distill, SIGNATURE_DISTILL_RUN),
                    (args.signature_phase, SIGNATURE_PHASE_RUN),
                    (args.multiscale_phase, MULTISCALE_PHASE_RUN),
                    (args.paired_identity, PAIRED_RUN), (True, RUN)) if active)
@@ -1046,8 +1054,9 @@ def main():
                   near_noise_ladder=args.wiener_near_noise_ladder,
                   peer_signal_prior=args.wiener_peer_signal_prior,
                   solver_amplitude_gate=args.solver_amplitude_gate,
-                  multiscale_phase=multiscale_phase, signature_phase=args.signature_phase,
-                  allowed_gpus=([3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
+                  multiscale_phase=multiscale_phase, signature_phase=signature_phase, signature_distill=args.signature_distill,
+                  allowed_gpus=([7, 0, 2, 6, 3] if args.signature_distill else
+                                [3, 0, 2, 6, 7] if args.wiener_shape_stable or exact_peer or paired_response
                                 or args.solver_amplitude_gate or multiscale_phase
                                 else [0, 2, 6, 7] if args.peer_reference or args.expanded_peer or args.center_phase or (slow_phase and train)
                                 else [7, 0, 2, 6]))
@@ -1090,6 +1099,11 @@ def main():
         if outer_phase:
             rt['wiener_middle_phase_fit_root'] = str(runs / WIENER_MIDDLE_PHASE_RUN)
             rt['external_releases'].append(rt['wiener_middle_phase_fit_root'])
+        if args.signature_distill:
+            teacher = runs / SIGNATURE_PHASE_RUN
+            rt['signature_source_root'] = str(teacher)
+            rt['external_releases'].extend(str(teacher / name)
+                                           for name in ('fit.json', 'smoke.json', 'source-signature.pt'))
         release(Path.cwd(), args.output, rt, args.ssh_config)
     elif args.phase == 'dispatch':
         phases = ('predict-source', 'score-source', 'predict-target')

@@ -7,19 +7,21 @@ from zlib import crc32
 import numpy as np
 import torch
 
-from experiments.cric_dura_comparison.io import write
+from experiments.cric_dura_comparison.io import read, write
 
 from .full_packet_views import source_role
 from .w24_multiscale_phase import MultiscalePhaseResidual
 from .w24_observation_anchor_run import (
-    BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
+    BATCH, DEVICE, DURA_RUN, EDGE, FIRST_NOISY_UPDATE, SEED, SIGNATURE_PHASE_RUN, TRAIN_NAMESPACE, VIEWS, WIENER_SHAPE_RUN,
     as_iq, bind_redraw_simulator, components, dura_model, exact_shape_parent, source_contract,
     source_tools, update_budget, variants,
 )
 from .w24_observation_exact_fit import PER_RX_VIEW, PRIVATE_PANEL_SEED, batch_views, exact_panels
 from .w24_observation_private_fit import independent_views
 from .w24_observation_residual import observation_context, offband_power
-from .w24_source_signature import SIGNATURE_BATCH, SIGNATURE_STEPS, SourceSignature, pair_loss, signature_alignment
+from .w24_source_signature import (
+    SIGNATURE_BATCH, SIGNATURE_STEPS, SourceSignature, pair_loss, signature_alignment, signature_geometry,
+)
 
 
 NOISE_AMPLITUDES = (.45, .65, .82, 1.)
@@ -74,7 +76,7 @@ def phase_increment_error(measured, restored, oracle):
     return torch.stack(errors).mean()
 
 
-def loss(head, frontend, examples, signature=None):
+def loss(head, frontend, examples, signature=None, *, distill=False):
     measured, edit, desired = phase_update(head, examples)
     native_target = desired.abs().square().mean(-1)
     native_error = (edit - desired).abs().square().mean(-1) / (native_target + 1e-4)
@@ -85,7 +87,8 @@ def loss(head, frontend, examples, signature=None):
     physical = .25 * native_error.mean() + .55 * visible.mean() + .20 * increments
     if signature is None:
         return physical
-    return .55 * physical + .45 * signature_alignment(signature, proposed, oracle)
+    align = signature_geometry if distill else signature_alignment
+    return .55 * physical + .45 * align(signature, proposed, oracle)
 
 
 def pretrain_signature(root, frontend, pools, width):
@@ -114,6 +117,20 @@ def pretrain_signature(root, frontend, pools, width):
             print('OBSERVATION_SOURCE_SIGNATURE_UPDATE', step, float(objective.detach()), flush=True)
     with (root / 'source-signature.pt').open('xb') as stream:
         torch.save(signature.state_dict(), stream)
+    return signature.eval().requires_grad_(False)
+
+
+def load_signature(root, contract):
+    record = read(root / 'fit.json')
+    smoke = read(root / 'smoke.json')
+    if (root.name != SIGNATURE_PHASE_RUN or smoke['status'] != 'PASS' or smoke['source_role'] != 'U_s'
+            or (record['status'], record['signature_phase'], record['source_contract'], record['source_role'],
+                record['signature_steps'], record['seed'], record['exact_shape_parent'])
+            != ('SOURCE_FROZEN', True, contract['protocol'], 'U_s', SIGNATURE_STEPS, SEED, WIENER_SHAPE_RUN)
+            or any(record[key] for key in ('F_reads', 'TX_reads', 'V_reads', 'target_reads'))):
+        raise ValueError('The signature must be the frozen source-U encoder from R68')
+    signature = SourceSignature().to(DEVICE)
+    signature.load_state_dict(torch.load(root / 'source-signature.pt', map_location=DEVICE, weights_only=True))
     return signature.eval().requires_grad_(False)
 
 
@@ -164,6 +181,8 @@ def fit(rt):
     frontend.requires_grad_(False)
     panels, excluded, calibration = exact_panels(rx, private=True, expand_private=True)
     signature_phase = rt.get('signature_phase', False)
+    signature_distill = rt.get('signature_distill', False)
+    signature = load_signature(Path(rt['signature_source_root']), contract) if signature_distill else None
 
     row = panels[-1, 0]
     packet = ids[row], rx[row], data[row]
@@ -177,7 +196,7 @@ def fit(rt):
     with torch.no_grad():
         example = phase_examples(head, dura, raw, exact)
         _, edit, target = phase_update(head, example)
-        risk = loss(head, frontend, phase_examples(head, dura, other, exact))
+        risk = loss(head, frontend, phase_examples(head, dura, other, exact), signature, distill=signature_distill)
         actual, _ = variants(raw, head, dura, threshold, phase_anchor=True)
         original, _ = variants(raw, parent, dura, threshold, phase_anchor=True)
         if (torch.count_nonzero(edit) or not torch.count_nonzero(target) or not risk.isfinite()
@@ -185,6 +204,7 @@ def fit(rt):
             raise ValueError('Real phase smoke must reproduce R31 at zero initial edit')
     write(root / 'smoke.json', dict(status='PASS', source_role='U_s', target_reads=0,
                                    r31_initial_parity=True, multiscale_phase=True, signature_phase=signature_phase,
+                                   signature_distill=signature_distill,
                                    independent_student_noise=True))
     print('OBSERVATION_MULTISCALE_PHASE_SMOKE PASS', flush=True)
 
@@ -198,13 +218,15 @@ def fit(rt):
     pools = tuple(tuple(torch.cat(column) for column in zip(*cache, strict=True)) for cache in caches)
     del caches
     steps, width = update_budget(rt), panels.shape[1]
-    signature = pretrain_signature(root, frontend, pools, width) if signature_phase else None
+    if signature_phase and signature is None:
+        signature = pretrain_signature(root, frontend, pools, width)
     rng = np.random.default_rng(PRIVATE_PANEL_SEED + 11)
     optimizer = torch.optim.AdamW(head.refinement.parameters(), lr=1e-4, weight_decay=1e-4)
     for step in range(1, steps + 1):
         scene = (step - 1) % len(VIEWS)
         rows = torch.tensor((rng.choice(width, BATCH, replace=False) + width * scene).tolist(), dtype=torch.long)
-        first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool), signature) for pool in pools)
+        first, second = (loss(head, frontend, tuple(x[rows].to(DEVICE) for x in pool),
+                              signature, distill=signature_distill) for pool in pools)
         risk = .6 * first + .4 * second
         optimizer.zero_grad(set_to_none=True)
         risk.backward()
@@ -232,5 +254,7 @@ def fit(rt):
         target_reads=0, F_reads=0, TX_reads=0, V_reads=0, source_contract=contract['protocol'], parent=DURA_RUN,
         paired_identity=True, peer_reference=True, expanded_peer=True, center_phase=True, noise_redraw=True,
         wiener_exact_shape=True, exact_shape_parent=WIENER_SHAPE_RUN, multiscale_phase=True,
-        signature_phase=signature_phase, signature_steps=SIGNATURE_STEPS if signature_phase else 0,
+        signature_phase=signature_phase, signature_distill=signature_distill,
+        signature_steps=SIGNATURE_STEPS if signature_phase and not signature_distill else 0,
+        signature_parent=SIGNATURE_PHASE_RUN if signature_distill else None,
     ))

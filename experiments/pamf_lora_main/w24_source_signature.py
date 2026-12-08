@@ -59,3 +59,16 @@ def signature_alignment(encoder, estimate, oracle):
     restored = encoder(estimate)
     error = 1 - (restored * target).sum(-1)
     return .65 * error.mean() + .35 * pair_loss(restored, target)
+
+
+def signature_geometry(encoder, estimate, oracle):
+    """Distill the teacher's similarities, including non-matching packets."""
+    with torch.no_grad():
+        target = encoder(oracle)
+        expected = (target @ target.T / .12).softmax(-1)
+    restored = encoder(estimate)
+    observed = restored @ target.T / .12
+    relative = .5 * (F.kl_div(observed.log_softmax(-1), expected, reduction='batchmean')
+                     + F.kl_div(observed.T.log_softmax(-1), expected, reduction='batchmean'))
+    pointwise = .5 * (restored - target).square().sum(-1).mean()
+    return .65 * pointwise + .35 * relative
